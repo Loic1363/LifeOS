@@ -1,0 +1,186 @@
+.stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: var(--border-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.step:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.step:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.quantity {
+  min-width: var(--space-8);
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.quantity[data-empty="true"] {
+  color: var(--color-text-muted);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.controls {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.row[data-density="sub"] .name {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.row[data-density="sub"] .step {
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  border-radius: var(--radius-md);
+}
+
+.row[data-density="sub"] .quantity {
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.extra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.row[data-density="tile"] {
+  flex: 1;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-raised);
+  transition:
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
+}
+
+.row[data-density="tile"] .main {
+  align-items: flex-start;
+}
+
+.row[data-density="tile"] .name {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  font: var(--text-body-large);
+}
+
+.row[data-density="tile"] .detail {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.row[data-density="tile"] .step {
+  border-radius: var(--radius-full);
+}
+
+.row[data-density="tile"] .quantity {
+  min-width: var(--space-6);
+}
+
+.row[data-density="tile"] .row[data-density="sub"] .step {
+  border-radius: var(--radius-full);
+}
+
+.row[data-highlight="body"] {
+  border-color: var(--color-area-body-tint-line);
+  background: var(--color-area-body-tint);
+}
+
+.row[data-highlight="sleep"] {
+  border-color: var(--color-area-sleep-tint-line);
+  background: var(--color-area-sleep-tint);
+}
+
+.row[data-highlight="activity"] {
+  border-color: var(--color-area-activity-tint-line);
+  background: var(--color-area-activity-tint);
+}
+
+.row[data-highlight="heart"] {
+  border-color: var(--color-area-heart-tint-line);
+  background: var(--color-area-heart-tint);
+}
+
+.row[data-highlight="drinks"] {
+  border-color: var(--color-area-drinks-tint-line);
+  background: var(--color-area-drinks-tint);
+}
+
+.row[data-highlight="social"] {
+  border-color: var(--color-area-social-tint-line);
+  background: var(--color-area-social-tint);
+}
+
+.row[data-highlight="learning"] {
+  border-color: var(--color-area-learning-tint-line);
+  background: var(--color-area-learning-tint);
+}

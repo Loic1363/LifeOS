@@ -1,0 +1,402 @@
+import { describe, expect, it } from "vitest";
+import {
+  SCORE_CRITERIA,
+  SCORE_CRITERION_MAXIMUM,
+  SCORE_MAXIMUM,
+  SCORE_PILLARS,
+  SCORE_PILLAR_CRITERIA,
+  SCORE_PILLAR_MAXIMUM,
+  SCORE_PILLAR_STATES,
+  SCORE_WINDOW_DAYS,
+  scoreHistoryQuerySchema,
+  scoreHistoryResponseSchema,
+  scoreQuerySchema,
+  scoreResponseSchema,
+} from "./score.js";
+
+const HEALTH = {
+  key: "health",
+  points: 236,
+  maximum: 400,
+  state: "tracked",
+  criteria: [
+    {
+      key: "sleep",
+      points: 78,
+      maximum: 100,
+      inputs: { nights: 30, averageScore: 78.266667 },
+    },
+    {
+      key: "alcohol",
+      points: 68,
+      maximum: 100,
+      inputs: {
+        weeks: 5,
+        daysElapsed: 33,
+        alcoholFreeDays: 18,
+        alcoholFreeDaysPerWeek: 3.818182,
+        alcoholFreeDaysTarget: 5,
+        weeklyDrinkLimit: 7,
+        weeksWithinLimit: 4,
+        comparedWeeks: 5,
+        weeksNotAbovePrevious: 3,
+      },
+    },
+    {
+      key: "running",
+      points: 40,
+      maximum: 100,
+      inputs: {
+        distanceKm: 34.3,
+        runs: 6,
+        weeklyGoalKm: 20,
+        targetKm: 85.714286,
+      },
+    },
+    {
+      key: "weight",
+      points: 50,
+      maximum: 100,
+      inputs: {
+        headline: "slowing_down",
+        weightKg: 101,
+        weightDate: "2026-11-13",
+      },
+    },
+  ],
+};
+
+const LEARNING = {
+  key: "learning",
+  points: 172,
+  maximum: 300,
+  state: "tracked",
+  criteria: [
+    {
+      key: "englishEpisodes",
+      points: 84,
+      maximum: 120,
+      inputs: {
+        count: 17,
+        weeklyTarget: 5,
+        cappedCount: 15,
+        windowTarget: 21.428571,
+      },
+    },
+    {
+      key: "reading",
+      points: 60,
+      maximum: 120,
+      inputs: {
+        count: 214,
+        weeklyTarget: 100,
+        cappedCount: 214,
+        windowTarget: 428.571429,
+      },
+    },
+    {
+      key: "vocabulary",
+      points: 28,
+      maximum: 60,
+      inputs: {
+        count: 60,
+        weeklyTarget: 30,
+        cappedCount: 60,
+        windowTarget: 128.571429,
+      },
+    },
+  ],
+};
+
+const UNTRACKED = {
+  key: "learning",
+  points: 0,
+  maximum: 300,
+  state: "not_tracked",
+  criteria: [],
+};
+
+const SOCIAL = {
+  key: "social",
+  points: 200,
+  maximum: 300,
+  state: "tracked",
+  criteria: [
+    {
+      key: "outings",
+      points: 200,
+      maximum: 300,
+      inputs: {
+        count: 7,
+        weeklyTarget: 2,
+        cappedCount: 5.714286,
+        windowTarget: 8.571429,
+      },
+    },
+  ],
+};
+
+const SCORE = {
+  date: "2026-11-13",
+  windowFrom: "2026-10-15",
+  total: 608,
+  maximum: 1000,
+  change: -12,
+  changeSince: "2026-10-14",
+  pillars: [HEALTH, LEARNING, SOCIAL],
+};
+
+describe("scoreQuerySchema", () => {
+  it("accepts a calendar date or nothing", () => {
+    expect(scoreQuerySchema.parse({})).toEqual({});
+    expect(scoreQuerySchema.parse({ date: "2026-11-13" })).toEqual({
+      date: "2026-11-13",
+    });
+  });
+
+  it("refuses another date format and an unknown field", () => {
+    expect(scoreQuerySchema.safeParse({ date: "13/11/2026" }).success).toBe(
+      false,
+    );
+    expect(scoreQuerySchema.safeParse({ day: "2026-11-13" }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("scoreHistoryQuerySchema", () => {
+  it("requires both bounds as calendar dates", () => {
+    expect(
+      scoreHistoryQuerySchema.parse({ from: "2026-05-18", to: "2026-11-13" }),
+    ).toEqual({ from: "2026-05-18", to: "2026-11-13" });
+    expect(
+      scoreHistoryQuerySchema.safeParse({ from: "2026-05-18" }).success,
+    ).toBe(false);
+    expect(
+      scoreHistoryQuerySchema.safeParse({ from: "2026-W21", to: "2026-W46" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("scoreResponseSchema", () => {
+  it("accepts a score with its pillars, criteria and inputs", () => {
+    expect(scoreResponseSchema.parse(SCORE)).toEqual(SCORE);
+  });
+
+  it("accepts criteria without data", () => {
+    const empty = {
+      ...SCORE,
+      total: 0,
+      change: 0,
+      pillars: [
+        {
+          ...HEALTH,
+          points: 0,
+          criteria: [
+            {
+              key: "sleep",
+              points: 0,
+              maximum: 100,
+              inputs: { nights: 0, averageScore: null },
+            },
+            {
+              key: "alcohol",
+              points: 0,
+              maximum: 100,
+              inputs: {
+                weeks: 0,
+                daysElapsed: 0,
+                alcoholFreeDays: 0,
+                alcoholFreeDaysPerWeek: null,
+                alcoholFreeDaysTarget: 5,
+                weeklyDrinkLimit: 7,
+                weeksWithinLimit: 0,
+                comparedWeeks: 0,
+                weeksNotAbovePrevious: 0,
+              },
+            },
+            {
+              key: "running",
+              points: 0,
+              maximum: 100,
+              inputs: {
+                distanceKm: 0,
+                runs: 0,
+                weeklyGoalKm: null,
+                targetKm: 40,
+              },
+            },
+            {
+              key: "weight",
+              points: 0,
+              maximum: 100,
+              inputs: { headline: null, weightKg: null, weightDate: null },
+            },
+          ],
+        },
+        UNTRACKED,
+        { ...SOCIAL, points: 0, criteria: [] },
+      ],
+    };
+
+    expect(scoreResponseSchema.parse(empty)).toEqual(empty);
+  });
+
+  it("refuses a weekly-capped criterion without its weekly target or with a target of zero", () => {
+    const withSocial = (inputs: unknown) => ({
+      ...SCORE,
+      pillars: [
+        HEALTH,
+        LEARNING,
+        {
+          ...SOCIAL,
+          criteria: [{ key: "outings", points: 200, maximum: 300, inputs }],
+        },
+      ],
+    });
+
+    expect(
+      scoreResponseSchema.safeParse(
+        withSocial({ count: 7, cappedCount: 5, windowTarget: 8.57 }),
+      ).success,
+    ).toBe(false);
+    expect(
+      scoreResponseSchema.safeParse(
+        withSocial({
+          count: 0,
+          weeklyTarget: 0,
+          cappedCount: 0,
+          windowTarget: 8.57,
+        }),
+      ).success,
+    ).toBe(false);
+    expect(
+      scoreResponseSchema.safeParse(
+        withSocial({ eveningsOut: 4, targetEvenings: 6 }),
+      ).success,
+    ).toBe(false);
+  });
+
+  it("refuses points that are not whole or are negative", () => {
+    expect(
+      scoreResponseSchema.safeParse({ ...SCORE, total: 608.5 }).success,
+    ).toBe(false);
+    expect(scoreResponseSchema.safeParse({ ...SCORE, total: -1 }).success).toBe(
+      false,
+    );
+    expect(
+      scoreResponseSchema.safeParse({ ...SCORE, change: 1.5 }).success,
+    ).toBe(false);
+  });
+
+  it("refuses a pillar, a state, a criterion or an input it does not know", () => {
+    const withPillar = (pillar: unknown) => ({
+      ...SCORE,
+      pillars: [pillar, LEARNING, SOCIAL],
+    });
+
+    expect(
+      scoreResponseSchema.safeParse(withPillar({ ...HEALTH, key: "money" }))
+        .success,
+    ).toBe(false);
+    expect(
+      scoreResponseSchema.safeParse(withPillar({ ...HEALTH, state: "paused" }))
+        .success,
+    ).toBe(false);
+    expect(
+      scoreResponseSchema.safeParse(
+        withPillar({
+          ...HEALTH,
+          criteria: [
+            { key: "steps", points: 1, maximum: 100, inputs: { steps: 9000 } },
+          ],
+        }),
+      ).success,
+    ).toBe(false);
+    expect(
+      scoreResponseSchema.safeParse(
+        withPillar({
+          ...HEALTH,
+          criteria: [
+            {
+              key: "sleep",
+              points: 78,
+              maximum: 100,
+              inputs: { nights: 30, averageScore: 78, bestScore: 91 },
+            },
+          ],
+        }),
+      ).success,
+    ).toBe(false);
+  });
+});
+
+describe("scoreHistoryResponseSchema", () => {
+  it("accepts one whole total per ISO week", () => {
+    const history = {
+      weeks: [
+        { week: "2026-W45", date: "2026-11-08", total: 421 },
+        { week: "2026-W46", date: "2026-11-13", total: 436 },
+      ],
+    };
+
+    expect(scoreHistoryResponseSchema.parse(history)).toEqual(history);
+    expect(scoreHistoryResponseSchema.parse({ weeks: [] })).toEqual({
+      weeks: [],
+    });
+  });
+
+  it("refuses a week without its date and a total that is not whole", () => {
+    expect(
+      scoreHistoryResponseSchema.safeParse({
+        weeks: [{ week: "2026-W46", total: 436 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      scoreHistoryResponseSchema.safeParse({
+        weeks: [{ week: "2026-W46", date: "2026-11-13", total: 436.2 }],
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("the constants of the score", () => {
+  it("add the pillars up to 1000 and the criteria up to their pillar", () => {
+    expect(SCORE_WINDOW_DAYS).toBe(30);
+    expect(
+      SCORE_PILLARS.reduce(
+        (total, pillar) => total + SCORE_PILLAR_MAXIMUM[pillar],
+        0,
+      ),
+    ).toBe(SCORE_MAXIMUM);
+    expect(
+      SCORE_PILLAR_CRITERIA.health.reduce(
+        (total, criterion) => total + SCORE_CRITERION_MAXIMUM[criterion],
+        0,
+      ),
+    ).toBe(SCORE_PILLAR_MAXIMUM.health);
+    expect(
+      SCORE_PILLAR_CRITERIA.learning.reduce(
+        (total, criterion) => total + SCORE_CRITERION_MAXIMUM[criterion],
+        0,
+      ),
+    ).toBe(SCORE_PILLAR_MAXIMUM.learning);
+    expect(SCORE_CRITERION_MAXIMUM.outings).toBe(SCORE_PILLAR_MAXIMUM.social);
+  });
+
+  it("know the pillars, their states and the criteria", () => {
+    expect(SCORE_PILLARS).toEqual(["health", "learning", "social"]);
+    expect(SCORE_PILLAR_STATES).toEqual(["tracked", "not_tracked"]);
+    expect(SCORE_CRITERIA).toEqual([
+      "sleep",
+      "alcohol",
+      "running",
+      "weight",
+      "englishEpisodes",
+      "reading",
+      "vocabulary",
+      "outings",
+    ]);
+  });
+});

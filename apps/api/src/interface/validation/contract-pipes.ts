@@ -1,0 +1,216 @@
+import {
+  type AddBookInput,
+  type AddSeriesInput,
+  type BookSearchQuery,
+  type BookUpdateInput,
+  type CalendarEventFields,
+  type CalendarFields,
+  type DayFields,
+  type DayPath,
+  type DayRangeQuery,
+  type GarminActivitiesQuery,
+  type GarminDayRangeQuery,
+  type GoalsResponse,
+  type LearningDayPath,
+  type NewSenseInput,
+  type NewWordInput,
+  type NextViewingInput,
+  type OccurrencesQuery,
+  type ReadingProgressInput,
+  type ReadingProgressPath,
+  type RecordIdPath,
+  type RunningWeeksQuery,
+  type PeopleSeenQuery,
+  type ScoreHistoryQuery,
+  type ScoreQuery,
+  type SeriesSearchQuery,
+  type SenseUpdateInput,
+  type SeriesUpdateInput,
+  type SightingInput,
+  type SightingUpdateInput,
+  type VocabularyLookupQuery,
+  type ViewingInput,
+  type ViewingUpdateInput,
+  type WeekPath,
+  type WeekProgressQuery,
+  type WeekRangeQuery,
+  type WeightRangeQuery,
+  type WordListQuery,
+  type WordMatchQuery,
+  addBookInputSchema,
+  addSeriesInputSchema,
+  bookSearchQuerySchema,
+  bookUpdateInputSchema,
+  calendarEventInputSchema,
+  calendarInputSchema,
+  dayInputSchema,
+  dayPathSchema,
+  dayRangeQuerySchema,
+  garminActivitiesQuerySchema,
+  garminDayRangeQuerySchema,
+  goalsSchema,
+  learningDayPathSchema,
+  newSenseInputSchema,
+  newWordInputSchema,
+  nextViewingInputSchema,
+  occurrencesQuerySchema,
+  readingProgressInputSchema,
+  readingProgressPathSchema,
+  recordIdPathSchema,
+  runningWeeksQuerySchema,
+  peopleSeenQuerySchema,
+  scoreHistoryQuerySchema,
+  scoreQuerySchema,
+  seriesSearchQuerySchema,
+  senseUpdateInputSchema,
+  seriesUpdateInputSchema,
+  sightingInputSchema,
+  sightingUpdateInputSchema,
+  vocabularyLookupQuerySchema,
+  viewingInputSchema,
+  viewingUpdateInputSchema,
+  weekPathSchema,
+  weekProgressQuerySchema,
+  weekRangeQuerySchema,
+  weightRangeQuerySchema,
+  wordListQuerySchema,
+  wordMatchQuerySchema,
+} from "@lifeos/contracts";
+import { ZodValidationPipe } from "./zod-validation.pipe.js";
+
+export const dayPathPipe = new ZodValidationPipe<DayPath>(dayPathSchema);
+
+export const dayRangeQueryPipe = new ZodValidationPipe<DayRangeQuery>(
+  dayRangeQuerySchema,
+);
+
+export const dayInputPipe = new ZodValidationPipe<DayFields>(dayInputSchema);
+
+export const goalsPipe = new ZodValidationPipe<GoalsResponse>(goalsSchema);
+
+export const weekPathPipe = new ZodValidationPipe<WeekPath>(weekPathSchema);
+
+export const weekProgressQueryPipe = new ZodValidationPipe<WeekProgressQuery>(
+  weekProgressQuerySchema,
+);
+
+export const weekRangeQueryPipe = new ZodValidationPipe<WeekRangeQuery>(
+  weekRangeQuerySchema,
+);
+
+export const weightRangeQueryPipe = new ZodValidationPipe<WeightRangeQuery>(
+  weightRangeQuerySchema,
+);
+
+export const garminDayRangeQueryPipe =
+  new ZodValidationPipe<GarminDayRangeQuery>(garminDayRangeQuerySchema);
+
+export const garminActivitiesQueryPipe =
+  new ZodValidationPipe<GarminActivitiesQuery>(garminActivitiesQuerySchema);
+
+export const runningWeeksQueryPipe = new ZodValidationPipe<RunningWeeksQuery>(
+  runningWeeksQuerySchema,
+);
+
+export const peopleSeenQueryPipe = new ZodValidationPipe<PeopleSeenQuery>(
+  peopleSeenQuerySchema,
+);
+
+export const scoreQueryPipe = new ZodValidationPipe<ScoreQuery>(
+  scoreQuerySchema,
+);
+
+export const scoreHistoryQueryPipe = new ZodValidationPipe<ScoreHistoryQuery>(
+  scoreHistoryQuerySchema,
+);
+
+export const recordIdPathPipe = new ZodValidationPipe<RecordIdPath>(
+  recordIdPathSchema,
+);
+
+export const calendarInputPipe = new ZodValidationPipe<CalendarFields>(
+  calendarInputSchema,
+);
+
+export const calendarEventInputPipe =
+  new ZodValidationPipe<CalendarEventFields>(calendarEventInputSchema);
+
+export const occurrencesQueryPipe = new ZodValidationPipe<OccurrencesQuery>(
+  occurrencesQuerySchema,
+);
+
+export const seriesSearchQueryPipe = new ZodValidationPipe<SeriesSearchQuery>(
+  seriesSearchQuerySchema,
+);
+
+export const addSeriesInputPipe = new ZodValidationPipe<AddSeriesInput>(
+  addSeriesInputSchema,
+);
+
+export const seriesUpdateInputPipe = new ZodValidationPipe<SeriesUpdateInput>(
+  seriesUpdateInputSchema,
+);
+
+export const viewingInputPipe = new ZodValidationPipe<ViewingInput>(
+  viewingInputSchema,
+);
+
+export const nextViewingInputPipe = new ZodValidationPipe<NextViewingInput>(
+  nextViewingInputSchema,
+);
+
+export const viewingUpdateInputPipe = new ZodValidationPipe<ViewingUpdateInput>(
+  viewingUpdateInputSchema,
+);
+
+export const bookSearchQueryPipe = new ZodValidationPipe<BookSearchQuery>(
+  bookSearchQuerySchema,
+);
+
+export const addBookInputPipe = new ZodValidationPipe<AddBookInput>(
+  addBookInputSchema,
+);
+
+export const bookUpdateInputPipe = new ZodValidationPipe<BookUpdateInput>(
+  bookUpdateInputSchema,
+);
+
+export const readingProgressInputPipe =
+  new ZodValidationPipe<ReadingProgressInput>(readingProgressInputSchema);
+
+export const readingProgressPathPipe =
+  new ZodValidationPipe<ReadingProgressPath>(readingProgressPathSchema);
+
+export const learningDayPathPipe = new ZodValidationPipe<LearningDayPath>(
+  learningDayPathSchema,
+);
+
+export const vocabularyLookupQueryPipe =
+  new ZodValidationPipe<VocabularyLookupQuery>(vocabularyLookupQuerySchema);
+
+export const wordMatchQueryPipe = new ZodValidationPipe<WordMatchQuery>(
+  wordMatchQuerySchema,
+);
+
+export const wordListQueryPipe = new ZodValidationPipe<WordListQuery>(
+  wordListQuerySchema,
+);
+
+export const newWordInputPipe = new ZodValidationPipe<NewWordInput>(
+  newWordInputSchema,
+);
+
+export const newSenseInputPipe = new ZodValidationPipe<NewSenseInput>(
+  newSenseInputSchema,
+);
+
+export const sightingInputPipe = new ZodValidationPipe<SightingInput>(
+  sightingInputSchema,
+);
+
+export const sightingUpdateInputPipe =
+  new ZodValidationPipe<SightingUpdateInput>(sightingUpdateInputSchema);
+
+export const senseUpdateInputPipe = new ZodValidationPipe<SenseUpdateInput>(
+  senseUpdateInputSchema,
+);

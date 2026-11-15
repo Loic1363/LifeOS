@@ -1,0 +1,398 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.searchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.searchNote {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.searchError {
+  color: var(--color-feedback-error);
+  font: var(--text-body);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+.groupHeading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.groupCount {
+  color: var(--color-text-muted);
+  font: var(--text-body-large);
+}
+
+.shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-6);
+}
+
+.shelf[data-layout="feature"] {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--size-library-row-min), 1fr)
+  );
+  gap: var(--space-6) var(--space-8);
+}
+
+.shelf[data-layout="row"] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.shelf[data-layout="row"] > * + * {
+  border-top: var(--border-hairline) solid var(--color-hairline-soft);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.panelTitle {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panelStatus {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.question {
+  min-width: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.footerActions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: 0 var(--space-1) var(--space-2);
+}
+
+.identityText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.caption {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.identityLine {
+  color: var(--color-text-primary);
+  font: var(--text-body-large);
+}
+
+.identityStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+}
+
+.languageChoice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.choiceLabel {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.note {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.seasons {
+  display: flex;
+  flex-direction: column;
+}
+
+.season + .season {
+  border-top: var(--border-hairline) solid var(--color-hairline-soft);
+}
+
+.seasonSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  cursor: pointer;
+}
+
+.seasonSummary:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}
+
+.seasonName {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.seasonCount {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.episodes,
+.history {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.episode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-control-lg);
+}
+
+.episodeCode {
+  flex: none;
+  width: var(--size-episode-code);
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.episodeTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.episode[data-watched="true"] .episodeTitle {
+  color: var(--color-text-primary);
+}
+
+.episodeMark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.historyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-control-display);
+}
+
+.historyRow + .historyRow,
+.historyRow + .historyEditor,
+.historyEditor + .historyRow {
+  border-top: var(--border-hairline) solid var(--color-hairline-soft);
+}
+
+.historyDay {
+  flex: none;
+  width: var(--size-field-md);
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.historyWhat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.historyTitle {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyDetail {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.historyEditor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.editorRow,
+.editorActions,
+.pageEntry,
+.fieldRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fieldRow {
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: 0 var(--space-1);
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.creditLink {
+  color: var(--color-area-learning-edge);
+  font: var(--text-caption-strong);
+  text-decoration: underline;
+  text-underline-offset: var(--border-focus);
+}
+
+.entryRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.entryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.entryRow + .entryRow {
+  border-top: var(--border-hairline) solid var(--color-hairline-soft);
+}
+
+.entryName {
+  display: flex;
+  flex: 1 1 var(--size-kpi-min);
+  flex-direction: column;
+  min-width: 0;
+}
+
+.entryTitle {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entryDetail {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.entryControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.loggedList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  border-top: var(--border-hairline) solid var(--color-hairline);
+  list-style: none;
+}
+
+.loggedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--size-control-lg);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}

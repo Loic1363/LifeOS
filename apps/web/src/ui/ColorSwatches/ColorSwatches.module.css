@@ -1,0 +1,27 @@
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--calendar-swatch);
+  height: var(--calendar-swatch);
+  padding: 0;
+  border: var(--border-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+
+.swatch:hover {
+  background: var(--color-surface-hover);
+}
+
+.swatch[aria-checked="true"] {
+  border-color: var(--color-action-primary);
+  outline: var(--border-hairline) solid var(--color-action-primary);
+}

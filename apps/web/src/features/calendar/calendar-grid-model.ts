@@ -1,0 +1,273 @@
+import type { CalendarDateText, Occurrence } from "@lifeos/contracts";
+import { toLocalDate, type LocalMoment } from "../../data";
+import { formatDate, formatDayHeading, formatWeekday } from "../../style";
+import type {
+  MonthBar,
+  MonthCell,
+  MonthGridProps,
+  MonthLine,
+  MonthWeek,
+  TimeGridBar,
+  TimeGridBlock,
+  TimeGridDay,
+  TimeGridMore,
+  TimeGridProps,
+} from "../../ui";
+import type { CalendarDirectory } from "./calendar-directory";
+import { weeksOf } from "./calendar-view";
+import {
+  MINUTES_PER_HOUR,
+  allDayBars,
+  busyHours,
+  daySegments,
+  densityOf,
+  isShownInTimeGrid,
+  limitBars,
+  placeInLanes,
+  type PlacedBar,
+  type PlacedSegment,
+} from "./event-layout";
+import { occurrenceTimeText, runFiguresText } from "./occurrence-detail";
+
+export type OpenOccurrence = (
+  occurrence: Occurrence,
+  anchor: HTMLElement,
+) => void;
+
+const DETAIL_FROM_MINUTES = 75;
+
+function dayLabel(day: CalendarDateText): string {
+  return formatDate(toLocalDate(day));
+}
+
+function hoursOfMinute(minute: number): number {
+  return minute / MINUTES_PER_HOUR;
+}
+
+function timeOfMinute(minute: number): string {
+  const hours = Math.floor(minute / MINUTES_PER_HOUR);
+  return `${String(hours).padStart(2, "0")}:${String(minute % MINUTES_PER_HOUR).padStart(2, "0")}`;
+}
+
+function isHoliday(
+  occurrences: readonly Occurrence[],
+  day: CalendarDateText,
+): boolean {
+  return occurrences.some(
+    (occurrence) =>
+      occurrence.kind === "holiday" &&
+      occurrence.startDate <= day &&
+      day <= occurrence.endDate,
+  );
+}
+
+function blockOf(
+  segment: PlacedSegment,
+  day: CalendarDateText,
+  directory: CalendarDirectory,
+  onOpen: OpenOccurrence,
+): TimeGridBlock {
+  const { occurrence } = segment;
+  const calendar = directory(occurrence);
+  const minutes = segment.endMinute - segment.startMinute;
+  const time = occurrenceTimeText(occurrence);
+  const detail = runFiguresText(occurrence);
+  return {
+    key: `${occurrence.key}#${day}`,
+    tone: calendar.tone,
+    title: occurrence.title,
+    time,
+    ...(detail !== undefined && minutes >= DETAIL_FROM_MINUTES
+      ? { detail }
+      : {}),
+    label: `${occurrence.title}, ${time}, ${calendar.name}`,
+    startHours: hoursOfMinute(segment.startMinute),
+    lengthHours: hoursOfMinute(minutes),
+    lane: segment.lane,
+    lanes: segment.lanes,
+    density: densityOf(minutes),
+    onOpen: (anchor) => {
+      onOpen(occurrence, anchor);
+    },
+  };
+}
+
+export interface TimeGridSources {
+  readonly days: readonly CalendarDateText[];
+  readonly occurrences: readonly Occurrence[];
+  readonly directory: CalendarDirectory;
+  readonly now: LocalMoment;
+  readonly onOpen: OpenOccurrence;
+  readonly onOpenDay: (day: CalendarDateText) => void;
+}
+
+export type TimeGridModel = Pick<
+  TimeGridProps,
+  "days" | "bars" | "more" | "barLanes"
+> & { readonly nowLabel?: string };
+
+export function timeGridModel(sources: TimeGridSources): TimeGridModel {
+  const { days, occurrences, directory, now, onOpen, onOpenDay } = sources;
+  const gridDays: TimeGridDay[] = days.map((day) => {
+    const segments = daySegments(occurrences, day);
+    const today = day === now.date;
+    return {
+      key: day,
+      heading: formatDayHeading(toLocalDate(day)),
+      label: dayLabel(day),
+      today,
+      holiday: isHoliday(occurrences, day),
+      blocks: placeInLanes(segments).map((segment) =>
+        blockOf(segment, day, directory, onOpen),
+      ),
+      busyHours: busyHours(segments),
+      ...(today ? { nowHours: hoursOfMinute(now.minute) } : {}),
+    };
+  });
+  const limited = limitBars(allDayBars(occurrences, days), days.length);
+  const bars: TimeGridBar[] = limited.bars.map((bar) => {
+    const calendar = directory(bar.occurrence);
+    return {
+      key: bar.occurrence.key,
+      tone: calendar.tone,
+      title: bar.occurrence.title,
+      label: `${bar.occurrence.title}, ${occurrenceTimeText(bar.occurrence).toLowerCase()}, ${calendar.name}`,
+      column: bar.column,
+      span: bar.span,
+      lane: bar.lane,
+      continuesBefore: bar.continuesBefore,
+      continuesAfter: bar.continuesAfter,
+      onOpen: (anchor) => {
+        onOpen(bar.occurrence, anchor);
+      },
+    };
+  });
+  const more: TimeGridMore[] = limited.hidden.flatMap(({ column, count }) => {
+    const day = days[column];
+    return day === undefined
+      ? []
+      : [
+          {
+            column,
+            lane: limited.lanes - 1,
+            label: `+ ${String(count)} more`,
+            onOpen: () => {
+              onOpenDay(day);
+            },
+          },
+        ];
+  });
+  return {
+    days: gridDays,
+    bars,
+    more,
+    barLanes: limited.lanes,
+    ...(days.includes(now.date) ? { nowLabel: timeOfMinute(now.minute) } : {}),
+  };
+}
+
+export interface MonthGridSources {
+  readonly date: CalendarDateText;
+  readonly days: readonly CalendarDateText[];
+  readonly occurrences: readonly Occurrence[];
+  readonly directory: CalendarDirectory;
+  readonly today: CalendarDateText;
+  readonly onOpen: OpenOccurrence;
+  readonly onOpenDay: (day: CalendarDateText) => void;
+  readonly onCreate: (day: CalendarDateText) => void;
+}
+
+function byStartTime(left: Occurrence, right: Occurrence): number {
+  return (
+    (left.startTime ?? "").localeCompare(right.startTime ?? "") ||
+    left.title.localeCompare(right.title, "en")
+  );
+}
+
+function lineOf(
+  occurrence: Occurrence,
+  day: CalendarDateText,
+  directory: CalendarDirectory,
+  onOpen: OpenOccurrence,
+): MonthLine {
+  const calendar = directory(occurrence);
+  const time = occurrence.startTime ?? "";
+  return {
+    key: `${occurrence.key}#${day}`,
+    tone: calendar.tone,
+    title: occurrence.title,
+    time,
+    label: `${occurrence.title}, ${time}, ${calendar.name}`,
+    onOpen: (anchor) => {
+      onOpen(occurrence, anchor);
+    },
+  };
+}
+
+function monthBarOf(
+  bar: PlacedBar,
+  week: CalendarDateText,
+  directory: CalendarDirectory,
+  onOpen: OpenOccurrence,
+): MonthBar {
+  const { occurrence } = bar;
+  const calendar = directory(occurrence);
+  return {
+    key: `${occurrence.key}#${week}`,
+    tone: calendar.tone,
+    title: occurrence.title,
+    label: `${occurrence.title}, ${occurrenceTimeText(occurrence).toLowerCase()}, ${calendar.name}`,
+    column: bar.column,
+    span: bar.span,
+    lane: bar.lane,
+    continuesBefore: bar.continuesBefore,
+    continuesAfter: bar.continuesAfter,
+    onOpen: (anchor) => {
+      onOpen(occurrence, anchor);
+    },
+  };
+}
+
+function sameMonth(day: CalendarDateText, date: CalendarDateText): boolean {
+  return day.slice(0, "YYYY-MM".length) === date.slice(0, "YYYY-MM".length);
+}
+
+export function monthGridModel(
+  sources: MonthGridSources,
+): Pick<MonthGridProps, "weekdays" | "weeks"> {
+  const { date, days, occurrences, directory, today } = sources;
+  const weeks = weeksOf(days);
+  const timed = occurrences.filter(isShownInTimeGrid);
+  const cellOf = (day: CalendarDateText): MonthCell => ({
+    key: day,
+    dayNumber: String(toLocalDate(day).getDate()),
+    label: dayLabel(day),
+    outside: !sameMonth(day, date),
+    today: day === today,
+    holiday: isHoliday(occurrences, day),
+    lines: timed
+      .filter((occurrence) => occurrence.startDate === day)
+      .sort(byStartTime)
+      .map((occurrence) => lineOf(occurrence, day, directory, sources.onOpen)),
+    onOpenDay: () => {
+      sources.onOpenDay(day);
+    },
+    onCreate: () => {
+      sources.onCreate(day);
+    },
+  });
+  const weekOf = (week: readonly CalendarDateText[]): MonthWeek => {
+    const key = week[0] ?? "";
+    return {
+      key,
+      cells: week.map(cellOf),
+      bars: allDayBars(occurrences, week).map((bar) =>
+        monthBarOf(bar, key, directory, sources.onOpen),
+      ),
+    };
+  };
+  return {
+    weekdays: (weeks[0] ?? []).map((day) => formatWeekday(toLocalDate(day))),
+    weeks: weeks.map(weekOf),
+  };
+}

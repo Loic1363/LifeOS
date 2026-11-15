@@ -1,0 +1,458 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  color: var(--color-text-primary);
+  font: var(--text-heading);
+}
+
+.lead {
+  color: var(--color-text-secondary);
+  font: var(--text-body-large);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sectionTitle {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.sectionDescription {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.groupLabel {
+  color: var(--color-text-muted);
+  font: var(--text-label);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  list-style: none;
+}
+
+.tokenGrid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--size-card-min), 100%), 1fr)
+  );
+  gap: var(--space-3) var(--space-4);
+  list-style: none;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--size-card-min), 100%), 1fr)
+  );
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.token {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.swatch,
+.radiusSample {
+  flex: none;
+  width: var(--size-swatch);
+  height: var(--size-swatch);
+  border: var(--border-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+}
+
+.radiusSample {
+  background: var(--color-surface-raised);
+}
+
+.tokenCaption {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tokenName {
+  color: var(--color-text-primary);
+  font: var(--text-label);
+  overflow-wrap: anywhere;
+}
+
+.tokenValue {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.typeRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.typeSample {
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.spacingRow {
+  display: grid;
+  grid-template-columns: var(--size-card-min) 1fr;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+[data-layout="narrow"] .spacingRow {
+  grid-template-columns: 1fr 1fr;
+}
+
+.spacingBar {
+  height: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-action-primary);
+}
+
+.glyphSample {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.sidebarFrame {
+  width: var(--size-sidebar);
+  max-width: 100%;
+  overflow: hidden;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+}
+
+.hatched {
+  height: var(--space-16);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-hatched);
+}
+
+.chartSwatch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chartSample {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--space-16);
+  padding: var(--space-3);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.chartLabel {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.line {
+  width: 100%;
+  height: var(--chart-line-width);
+  background: var(--chart-line-color);
+}
+
+.outsideLine {
+  width: 100%;
+  height: var(--chart-line-width);
+  background: var(--chart-outside-corridor);
+}
+
+.projection {
+  width: 100%;
+  height: var(--space-2);
+}
+
+.projection line {
+  stroke: var(--chart-projection-color);
+  stroke-width: var(--chart-line-width);
+  stroke-dasharray: var(--chart-projection-dash);
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+}
+
+.bar {
+  flex: 1;
+  height: 60%;
+  border-radius: var(--border-hairline);
+  background: var(--chart-bar);
+}
+
+.bar:nth-child(3n + 1) {
+  height: 40%;
+}
+
+.bar:nth-child(3n + 2) {
+  height: 85%;
+}
+
+.bars[data-emphasized="true"] .bar:nth-last-child(-n + 2) {
+  background: var(--chart-bar-emphasis);
+}
+
+.marker {
+  width: 100%;
+  height: 100%;
+  stroke: var(--chart-marker-color);
+  stroke-width: var(--border-hairline);
+  stroke-dasharray: var(--chart-marker-dash);
+}
+
+.gridlines {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+}
+
+.gridlines > span {
+  border-top: var(--border-hairline) solid var(--chart-gridline);
+}
+
+.format {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.formatText {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.chartPair {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(var(--size-drawer), 100%), 1fr)
+  );
+  gap: var(--space-3);
+}
+
+.controlSample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: var(--size-panel);
+  max-width: 100%;
+}
+
+.fieldSamples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  width: var(--size-panel);
+  max-width: 100%;
+}
+
+.stateSample {
+  display: flex;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-canvas);
+}
+
+.tileGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  width: var(--size-panel);
+  max-width: 100%;
+}
+
+.tileWithError {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.sampleError {
+  color: var(--color-feedback-error);
+  font: var(--text-caption);
+}
+
+.panelCanvas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: var(--size-panel);
+  max-width: 100%;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-canvas);
+}
+
+.panelCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sampleNote {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.statusGrid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--size-status-min), 100%), 1fr)
+  );
+  gap: var(--space-4);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sheetSample {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-sheet);
+  background: var(--color-surface-raised);
+}
+
+.sheetPart {
+  min-width: 0;
+  padding: var(--space-8) var(--space-10);
+}
+
+.sheetPart + .sheetPart {
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+[data-layout="narrow"] .sheetPart {
+  padding: var(--space-6) var(--space-5);
+}
+
+.sheetRow {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(var(--size-kpi-min), 100%), 1fr)
+  );
+  gap: var(--space-6);
+}
+
+.figureSample {
+  color: var(--color-text-primary);
+  font: var(--text-figure);
+}
+
+.switchSample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: var(--size-status-min);
+  max-width: 100%;
+}
+
+.timeFieldSample {
+  display: grid;
+  grid-template-columns: repeat(2, var(--size-kpi-min));
+  align-items: start;
+  gap: var(--space-3);
+  max-width: 100%;
+}
+
+.calendarRows {
+  display: flex;
+  flex-direction: column;
+  width: var(--size-sidebar);
+  max-width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sidebar);
+  list-style: none;
+}
+
+.calendarSample,
+.monthSample {
+  display: flex;
+  overflow: hidden;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+}
+
+.calendarSample {
+  height: calc(var(--chart-height-lg) + var(--chart-height-sm));
+}
+
+.monthSample {
+  height: var(--chart-height-md);
+}

@@ -1,0 +1,91 @@
+import { HomeIcon } from "@solar-icons/react/linear/home";
+import { PaletteIcon } from "@solar-icons/react/linear/palette";
+import { SettingsIcon } from "@solar-icons/react/linear/settings";
+import type { ReactElement, ReactNode } from "react";
+import { useLinkClickHandler, useLocation } from "react-router";
+import { CalendarSidebarSection } from "../features/calendar/CalendarSidebarSection";
+import { useOpenGoals } from "../features/goals/GoalsPanelProvider";
+import { areaNames } from "../style";
+import {
+  areaLabels,
+  AreaMarker,
+  Brand,
+  Icon,
+  Sidebar,
+  SidebarAddItem,
+  SidebarItem,
+  SidebarSection,
+} from "../ui";
+import { areaPath, CALENDAR_PATH, STYLE_GUIDE_PATH, TODAY_PATH } from "./paths";
+
+interface SidebarLinkProps {
+  to: string;
+  icon: ReactNode;
+  label: string;
+}
+
+function leadsTo(to: string, pathname: string): boolean {
+  return (
+    pathname === to || (to !== TODAY_PATH && pathname.startsWith(`${to}/`))
+  );
+}
+
+function SidebarLink({ to, icon, label }: SidebarLinkProps): ReactElement {
+  const { pathname } = useLocation();
+  const follow = useLinkClickHandler<HTMLElement>(to);
+  return (
+    <SidebarItem
+      icon={icon}
+      label={label}
+      href={to}
+      active={leadsTo(to, pathname)}
+      onClick={follow}
+    />
+  );
+}
+
+function HomeBrand(): ReactElement {
+  const follow = useLinkClickHandler<HTMLElement>(TODAY_PATH);
+  return <Brand name="LifeOS" href={TODAY_PATH} onClick={follow} />;
+}
+
+export function AppSidebar(): ReactElement {
+  const openGoals = useOpenGoals();
+  const followCalendar = useLinkClickHandler<HTMLElement>(CALENDAR_PATH);
+
+  return (
+    <Sidebar header={<HomeBrand />}>
+      <SidebarSection>
+        <SidebarLink
+          to={TODAY_PATH}
+          icon={<Icon glyph={HomeIcon} />}
+          label="Today"
+        />
+      </SidebarSection>
+      <SidebarSection label="Areas">
+        {areaNames.map((area) => (
+          <SidebarLink
+            key={area}
+            to={areaPath(area)}
+            icon={<AreaMarker area={area} size="md" />}
+            label={areaLabels[area]}
+          />
+        ))}
+        <SidebarAddItem label="Add area" />
+      </SidebarSection>
+      <CalendarSidebarSection href={CALENDAR_PATH} onFollow={followCalendar} />
+      <SidebarSection label="Others">
+        <SidebarLink
+          to={STYLE_GUIDE_PATH}
+          icon={<Icon glyph={PaletteIcon} />}
+          label="Style guide"
+        />
+        <SidebarItem
+          icon={<Icon glyph={SettingsIcon} />}
+          label="Settings"
+          onClick={openGoals}
+        />
+      </SidebarSection>
+    </Sidebar>
+  );
+}

@@ -1,0 +1,923 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FakeApi } from "../../test/fake-api";
+import { NARROW_VIEWPORT_WIDTH, setViewportWidth } from "../../test/viewport";
+import { createDataClient, DataProvider } from "../data";
+import { areaNames, lightTheme, toCustomProperties } from "../style";
+import { AppLayout } from "./AppLayout";
+import { RouteError } from "./RouteError";
+import { appRoutes } from "./routes";
+
+const AREA_LABELS = [
+  "Body",
+  "Sleep",
+  "Activity",
+  "Heart",
+  "Drinks",
+  "Social",
+  "Learning",
+];
+
+function renderAt(path: string): void {
+  const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
+  render(
+    <DataProvider client={createDataClient({ retries: 0 })}>
+      <RouterProvider router={router} />
+    </DataProvider>,
+  );
+}
+
+beforeEach(() => {
+  new FakeApi("2026-11-11").install();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('route "/"', () => {
+  it("renders the Today view inside the shell", async () => {
+    renderAt("/");
+    expect(
+      await within(screen.getByRole("main")).findByRole("heading", {
+        level: 1,
+        name: "Wed 11 Nov",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("main")).getByRole("button", { name: "Log day" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("LifeOS")).toBeInTheDocument();
+    expect(
+      screen.getByRole("searchbox", { name: "Search" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Account: Loïc" }),
+    ).toBeInTheDocument();
+  });
+
+  it('lists the seven areas as links and "Add area" under "Areas"', () => {
+    renderAt("/");
+    const areas = screen.getByRole("region", { name: "Areas" });
+    expect(
+      within(areas)
+        .getAllByRole("link")
+        .map((row) => [row.textContent, row.getAttribute("href")]),
+    ).toEqual(
+      AREA_LABELS.map((label) => [label, `/areas/${label.toLowerCase()}`]),
+    );
+    expect(
+      within(areas).getByRole("button", { name: "Add area" }),
+    ).toBeInTheDocument();
+    for (const row of within(areas).getAllByRole("link")) {
+      expect(row).not.toHaveAttribute("aria-current");
+    }
+  });
+
+  it('shows "Today" above "Areas", active on "/"', () => {
+    renderAt("/");
+    const navigation = screen.getByRole("navigation", { name: "Main" });
+    const links = within(navigation).getAllByRole("link");
+    const today = within(navigation).getByRole("link", { name: "Today" });
+    expect(today).toHaveAttribute("href", "/");
+    expect(today).toHaveAttribute("aria-current", "page");
+    expect(links.indexOf(today)).toBeLessThan(
+      links.indexOf(within(navigation).getByRole("link", { name: "Body" })),
+    );
+    expect(
+      today.compareDocumentPosition(
+        within(navigation).getByRole("heading", { name: "Areas" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("links the brand to Today", () => {
+    renderAt("/style-guide");
+    fireEvent.click(screen.getByRole("link", { name: "LifeOS" }));
+    expect(screen.getByRole("link", { name: "Today" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it('opens the goals panel from "Settings"', async () => {
+    renderAt("/");
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Goals" }),
+    ).toBeInTheDocument();
+  });
+
+  it('lists "Style guide" and "Settings" under "Others", neither active', () => {
+    renderAt("/");
+    const others = screen.getByRole("region", { name: "Others" });
+    const styleGuide = within(others).getByRole("link", {
+      name: "Style guide",
+    });
+    expect(styleGuide).not.toHaveAttribute("aria-current");
+    expect(
+      within(others).getByRole("button", { name: "Settings" }),
+    ).not.toHaveAttribute("aria-current");
+  });
+
+  it("opens the style guide from the sidebar", () => {
+    renderAt("/");
+    fireEvent.click(screen.getByRole("link", { name: "Style guide" }));
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Style guide" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('route "/style-guide"', () => {
+  it("renders the style guide inside the shell", () => {
+    renderAt("/style-guide");
+    expect(
+      within(screen.getByRole("main")).getByRole("heading", {
+        level: 1,
+        name: "Style guide",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+  });
+
+  it('marks "Style guide" as the current page', () => {
+    renderAt("/style-guide");
+    expect(screen.getByRole("link", { name: "Style guide" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("shows every token with its name and value", () => {
+    renderAt("/style-guide");
+    const main = screen.getByRole("main");
+    for (const [name, value] of Object.entries(
+      toCustomProperties(lightTheme),
+    )) {
+      const caption = within(main).getByText(name, { selector: "code" });
+      expect(caption.parentElement).toHaveTextContent(value);
+    }
+  });
+
+  it("shows entry cards for every area, filled and empty, and neutral", () => {
+    renderAt("/style-guide");
+    const main = screen.getByRole("main");
+    for (const area of areaNames) {
+      expect(
+        main.querySelectorAll(
+          `article[data-area="${area}"][data-state="filled"]`,
+        ).length,
+      ).toBeGreaterThanOrEqual(1);
+    }
+    expect(main.querySelectorAll('article[data-state="empty"]')).toHaveLength(
+      2,
+    );
+    expect(main.querySelectorAll('article[data-area="neutral"]')).toHaveLength(
+      1,
+    );
+  });
+
+  it("shows KPI cards with every badge color and every arrow", () => {
+    renderAt("/style-guide");
+    const main = screen.getByRole("main");
+    for (const direction of ["positive", "negative", "neutral"]) {
+      expect(
+        main.querySelectorAll(`article [data-direction="${direction}"]`).length,
+      ).toBeGreaterThanOrEqual(1);
+    }
+    for (const trend of ["up", "down", "flat", "none"]) {
+      expect(
+        main.querySelectorAll(`article [data-trend="${trend}"]`).length,
+      ).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("shows every entry control", () => {
+    renderAt("/style-guide");
+    const entry = screen.getByRole("region", { name: "Entry controls" });
+    expect(
+      within(entry).getByRole("group", { name: "Sample day navigation" }),
+    ).toBeInTheDocument();
+    expect(
+      within(entry).getByRole("radiogroup", { name: "Sample mood" }),
+    ).toBeInTheDocument();
+    expect(
+      within(entry).getByRole("radiogroup", { name: "Sample answer" }),
+    ).toBeInTheDocument();
+    const people = within(entry).getAllByRole("combobox", {
+      name: "Sample people",
+    });
+    expect(people).toHaveLength(2);
+    expect(people[0]).toHaveValue("Romain, sa");
+    expect(
+      within(entry).getByRole("combobox", { name: "Sample people, refused" }),
+    ).toBeInvalid();
+    expect(
+      within(entry).getByRole("region", { name: "Outings" }),
+    ).toHaveTextContent("2 outings · Romain, Sarah");
+    expect(
+      within(entry).getByRole("radiogroup", { name: "Sample beer size" }),
+    ).toBeInTheDocument();
+    expect(
+      within(entry).getByRole("group", { name: "Sample beer" }),
+    ).toHaveAttribute("data-highlight", "drinks");
+    expect(
+      within(entry).getByRole("button", { name: "Sample wine ABV: – %" }),
+    ).toHaveAttribute("data-invalid", "true");
+    expect(
+      within(entry).getByRole("region", { name: "Body" }),
+    ).toHaveTextContent("Last weigh-in Thu · 101.2 kg");
+    expect(within(entry).getByLabelText("Sample day")).toBeInTheDocument();
+    expect(
+      within(entry).getByRole("textbox", { name: "Memo" }),
+    ).toBeInTheDocument();
+    for (const status of ["Saving…", "Saved", "Couldn't save"]) {
+      expect(within(entry).getAllByText(status)).toHaveLength(2);
+    }
+    expect(within(entry).getAllByRole("alert").length).toBeGreaterThanOrEqual(
+      2,
+    );
+    fireEvent.click(
+      within(entry).getByRole("button", { name: "Open sample panel" }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Sample panel" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows every chart component and its empty state", () => {
+    renderAt("/style-guide");
+    const charts = screen.getByRole("region", { name: "Charts" });
+    expect(within(charts).getAllByRole("figure")).toHaveLength(9);
+    expect(within(charts).getAllByRole("slider")).toHaveLength(7);
+    const stages = within(charts).getByRole("figure", {
+      name: "Sample nights by stage",
+    });
+    expect(stages.querySelectorAll('[data-part="segment"]')).toHaveLength(40);
+    expect(
+      within(stages).getByRole("list", { name: "Sample stages" }),
+    ).toHaveTextContent("DeepREMLightAwake");
+    const weight = within(charts).getByRole("figure", {
+      name: "Sample weight",
+    });
+    expect(
+      weight.querySelector('[data-part="line"][data-tone="projection"]'),
+    ).not.toBeNull();
+    expect(
+      weight.querySelector('[data-part="line"][data-outside="true"]'),
+    ).not.toBeNull();
+    const daily = within(charts).getByRole("figure", {
+      name: "Sample weight, day by day",
+    });
+    expect(within(daily).getByRole("slider")).toHaveAttribute(
+      "aria-valuemax",
+      "30",
+    );
+    expect(
+      within(charts).getByText("Log two weights to see the curve"),
+    ).toBeInTheDocument();
+    expect(within(charts).getByText("Not enough data yet")).toBeInTheDocument();
+    expect(within(charts).getAllByRole("progressbar")).toHaveLength(8);
+    expect(
+      within(charts)
+        .getAllByText("2 over your max")
+        .map((badge) => badge.getAttribute("data-direction")),
+    ).toEqual(["negative", "negative"]);
+    expect(
+      within(charts).getByText("2nd alcohol-free week in a row"),
+    ).toHaveAttribute("data-direction", "positive");
+    expect(
+      within(charts).getByRole("progressbar", { name: "Alcohol in Week 45" }),
+    ).toHaveAttribute("aria-valuetext", "0 of 7 max");
+    expect(within(charts).getByText("Not tracked yet")).toBeInTheDocument();
+    const health = within(charts).getByRole("group", { name: "Health" });
+    fireEvent.focus(health);
+    expect(within(charts).getByRole("tooltip")).toHaveTextContent(
+      "Weight plan50 / 100",
+    );
+    fireEvent.blur(health);
+    expect(
+      within(charts)
+        .getByRole("progressbar", { name: "Running this week" })
+        .closest("[data-layout]"),
+    ).toHaveAttribute("data-layout", "inline");
+    expect(
+      within(charts).getByRole("progressbar", {
+        name: "Alcohol energy this week",
+      }).firstElementChild,
+    ).toHaveAttribute("data-tone", "muted");
+    expect(
+      within(charts).getByText(
+        "5.1 drinks a week on average · max kept in 6 of 8 weeks",
+      ),
+    ).toBeInTheDocument();
+    const trend = within(charts).getByRole("img", {
+      name: "Sample weights over sixty days, from 101 kg to 95.6 kg.",
+    });
+    expect(trend.querySelector('[data-part="latest"]')).not.toBeNull();
+    expect(
+      within(charts).getByRole("img", {
+        name: "One sample weight only: the trend cannot be drawn yet.",
+      }),
+    ).toHaveTextContent("Log two weights to see the journey");
+    expect(
+      within(charts).getByLabelText("Sample week against the previous one"),
+    ).toBeInTheDocument();
+    expect(
+      within(charts).getByRole("heading", { level: 1, name: "Sample area" }),
+    ).toBeInTheDocument();
+    expect(
+      within(charts).getByText("No Garmin data yet. Sync Garmin to import it."),
+    ).toBeInTheDocument();
+    expect(
+      within(charts).getByRole("list", { name: "Sample records" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the hero card, the milestone card and the records list", () => {
+    renderAt("/style-guide");
+    const cards = screen.getByRole("region", { name: "Cards" });
+    expect(
+      within(cards).getAllByRole("heading", {
+        level: 3,
+        name: "Evolution score",
+      }),
+    ).toHaveLength(2);
+    expect(within(cards).getAllByText("/ 1000")).toHaveLength(2);
+    expect(within(cards).getAllByText("last 30 days of habits")).toHaveLength(
+      2,
+    );
+    expect(within(cards).getByText("+38")).toHaveAttribute(
+      "data-direction",
+      "positive",
+    );
+    expect(
+      within(cards).getByRole("img", {
+        name: "Sample evolution scores from 352 up to 436 over 26 weeks.",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(cards).queryByText("Not tracked yet"),
+    ).not.toBeInTheDocument();
+    expect(
+      within(cards).getAllByText("English, reading, vocabulary"),
+    ).toHaveLength(2);
+    const [learning] = within(cards).getAllByRole("group", {
+      name: "Learning",
+    });
+    if (learning === undefined) {
+      throw new Error("The hero card has no Learning pillar");
+    }
+    fireEvent.focus(learning);
+    expect(within(cards).getByRole("tooltip")).toHaveTextContent(
+      "English episodes84 / 12017 episodes in 30 days · 5 a week",
+    );
+    fireEvent.blur(learning);
+    expect(within(cards).getByText("No score history yet")).toBeInTheDocument();
+    const [health] = within(cards).getAllByRole("group", { name: "Health" });
+    if (health === undefined) {
+      throw new Error("The hero card has no Health pillar");
+    }
+    fireEvent.mouseEnter(health);
+    expect(within(cards).getByRole("tooltip")).toHaveTextContent(
+      "Sleep78 / 100",
+    );
+    fireEvent.mouseLeave(health);
+    expect(
+      within(cards).getAllByRole("heading", {
+        level: 3,
+        name: "Next milestone",
+      }),
+    ).toHaveLength(1);
+    expect(
+      within(cards).getByRole("progressbar", { name: "Under 100 kg" }),
+    ).toHaveAttribute("aria-valuenow", "85");
+    expect(
+      within(cards).getAllByRole("list", { name: "Records" }),
+    ).toHaveLength(2);
+    expect(
+      within(cards).getByText("No milestone or record yet"),
+    ).toBeInTheDocument();
+    expect(
+      within(
+        within(cards).getByRole("list", { name: "Sample records" }),
+      ).getAllByRole("listitem"),
+    ).toHaveLength(3);
+    expect(within(cards).getByText("so far today")).toHaveAttribute(
+      "data-trend",
+      "none",
+    );
+  });
+
+  it("shows the quantity formats", () => {
+    renderAt("/style-guide");
+    const formats = screen.getByRole("region", { name: "Quantity formats" });
+    for (const text of [
+      "83 cl",
+      "1.33 L",
+      "3 drinks",
+      "1 drink",
+      "3 of 7 max",
+      "≈ 8.6 standard units",
+      "82.45 kg",
+      "2 cups",
+    ]) {
+      expect(within(formats).getByText(text)).toBeInTheDocument();
+    }
+  });
+
+  it("shows the hatched surface and the date and time formats", () => {
+    renderAt("/style-guide");
+    expect(screen.getByTestId("hatched-surface")).toBeInTheDocument();
+    const formats = screen.getByRole("region", {
+      name: "Date and time formats",
+    });
+    expect(within(formats).getByText("14:00")).toBeInTheDocument();
+    expect(within(formats).getByText("Wed 11 Nov")).toBeInTheDocument();
+    expect(within(formats).getByText("11/11/2026")).toBeInTheDocument();
+  });
+
+  it("shows the not-found, error and unreachable states", () => {
+    renderAt("/style-guide");
+    const states = screen.getByRole("region", { name: "States" });
+    for (const title of [
+      "Page not found",
+      "Something went wrong",
+      "LifeOS can't reach its server",
+    ]) {
+      expect(
+        within(states).getByRole("heading", { name: title }),
+      ).toBeInTheDocument();
+    }
+    expect(within(states).getByText("Technical details")).toBeInTheDocument();
+  });
+
+  it("shows the area squares, in two sizes, and the three headline tones", () => {
+    renderAt("/style-guide");
+    const components = screen.getByRole("region", { name: "Components" });
+    for (const size of ["sm", "md"]) {
+      expect(
+        components.querySelectorAll(`[data-area][data-size="${size}"]`).length,
+      ).toBeGreaterThanOrEqual(7);
+    }
+    const cards = screen.getByRole("region", { name: "Cards" });
+    expect(
+      [...cards.querySelectorAll("dd[data-tone]")].map((headline) => [
+        headline.textContent,
+        headline.getAttribute("data-tone"),
+      ]),
+    ).toEqual([
+      ["On track", "positive"],
+      ["Catching up", "neutral"],
+      ["Behind plan", "negative"],
+    ]);
+  });
+
+  it("shows the learning components: covers in three sizes, media tiles, search and episode select", () => {
+    renderAt("/style-guide");
+    const learning = within(screen.getByRole("main")).getByRole("region", {
+      name: "Learning",
+    });
+
+    expect(
+      ["large", "medium", "small"].map((size) =>
+        within(learning)
+          .getByRole("img", { name: `No cover for Sample cover ${size}` })
+          .parentElement?.getAttribute("data-size"),
+      ),
+    ).toEqual(["lg", "md", "sm"]);
+    expect(
+      within(learning)
+        .getAllByRole("article")
+        .map((tile) => tile.getAttribute("data-layout")),
+    ).toEqual(["shelf", "feature", "row"]);
+    expect(
+      within(learning).getByRole("combobox", { name: "Sample search" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(
+      within(learning).getByRole("combobox", { name: "Sample episode" }),
+    ).toHaveValue("1-1");
+  });
+
+  it("shows the calendar components: view menu, swatches, rows, switches, time fields, time grid and month grid", () => {
+    renderAt("/style-guide");
+    const calendar = within(screen.getByRole("main")).getByRole("region", {
+      name: "Calendar",
+    });
+
+    expect(
+      within(calendar).getByRole("button", { name: "View: Week" }),
+    ).toBeInTheDocument();
+    expect(
+      within(calendar).getByRole("radiogroup", { name: "Sample colour" }),
+    ).toBeInTheDocument();
+    expect(
+      within(calendar).getByRole("switch", { name: "Show My calendar" }),
+    ).toBeChecked();
+    expect(
+      within(calendar).getByRole("switch", { name: "Show Work" }),
+    ).not.toBeChecked();
+    expect(
+      within(calendar).getByRole("button", { name: "Add sample calendar" }),
+    ).toBeInTheDocument();
+    expect(
+      within(calendar).getByRole("switch", { name: "Belgian holidays" }),
+    ).toBeChecked();
+    expect(
+      within(calendar).getByRole("switch", { name: "Outings" }),
+    ).not.toBeChecked();
+    expect(within(calendar).getByLabelText("Sample start time")).toHaveValue(
+      "14:00",
+    );
+    expect(
+      within(calendar).getByLabelText("Sample end time"),
+    ).toHaveAccessibleDescription("Must be after the start");
+    expect(
+      within(within(calendar).getByTestId("month-bars"))
+        .getAllByRole("button")
+        .map((bar) => bar.textContent),
+    ).toEqual(["Conference", "Armistice Day", "Weekend in the Ardennes"]);
+    expect(within(calendar).getByText("Thu 12")).toHaveAttribute(
+      "aria-current",
+      "date",
+    );
+    expect(within(calendar).getByTestId("now-line")).toBeInTheDocument();
+    expect(
+      within(calendar).getByRole("button", { name: "Site visit, 09:00–11:00" }),
+    ).toHaveAttribute("data-density", "tall");
+    expect(
+      within(calendar).getByRole("button", { name: "2 more on 12 Nov" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the components of the sheet: plain cards, timer, plain-text deltas, time field and hatched bar", () => {
+    renderAt("/style-guide");
+    const sheet = within(screen.getByRole("main")).getByRole("region", {
+      name: "Sheet",
+    });
+
+    expect(
+      within(sheet)
+        .getAllByRole("article")
+        .map((card) => card.getAttribute("data-surface")),
+    ).toEqual(["plain", "plain", "plain", "plain", "plain"]);
+    expect(
+      within(sheet)
+        .getAllByRole("timer")
+        .map((timer) => timer.getAttribute("aria-label")),
+    ).toEqual([
+      "5 h 12 min 08 s",
+      "3 d 4 h 12 min",
+      "2 mo 3 d 4 h",
+      "7 h 19 min 38 s",
+    ]);
+    expect(
+      within(sheet).getByRole("timer", { name: "7 h 19 min 38 s" }),
+    ).toHaveAttribute("data-size", "compact");
+    expect(
+      sheet.querySelector('[data-delta="text"][data-size="sm"]'),
+    ).not.toBeNull();
+    expect(sheet.querySelector('[data-delta="badge"]')).toBeNull();
+    expect(
+      sheet.querySelectorAll('[data-delta="text"]').length,
+    ).toBeGreaterThanOrEqual(4);
+    expect(
+      within(sheet).getByRole("button", { name: "Sample last drink: 16:28" }),
+    ).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("button", {
+        name: "Sample time not set: not set",
+      }),
+    ).toHaveTextContent("--:--");
+    expect(
+      within(sheet).getByRole("progressbar", { name: "Sample pillar" }),
+    ).toHaveAttribute("data-state", "missing");
+    const overTheMax = within(sheet).getByRole("progressbar", {
+      name: "Sample alcohol this week",
+    });
+    expect(overTheMax).toHaveAttribute("aria-valuetext", "8 of 7 max");
+    expect(
+      overTheMax.parentElement?.querySelector('[data-tone="negative"]'),
+    ).toHaveTextContent("8");
+  });
+
+  it("shows every section of the guide", () => {
+    renderAt("/style-guide");
+    const main = screen.getByRole("main");
+    expect(
+      within(main)
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent)
+        .filter(
+          (title) =>
+            title !== "Areas" &&
+            title !== "Others" &&
+            title !== "Status" &&
+            title !== "Sample calendars",
+        ),
+    ).toEqual([
+      "Colors",
+      "Typography",
+      "Spacing, layout and radii",
+      "Components",
+      "Entry controls",
+      "Cards",
+      "Sheet",
+      "Charts",
+      "Calendar",
+      "Learning",
+      "Hatched surface and chart tokens",
+      "States",
+      "Date and time formats",
+      "Quantity formats",
+    ]);
+  });
+});
+
+describe('route "/areas/:area"', () => {
+  it.each(AREA_LABELS)("opens the %s page from the sidebar", (label) => {
+    renderAt("/");
+    fireEvent.click(screen.getByRole("link", { name: label }));
+    expect(
+      within(screen.getByRole("main")).getByRole("heading", {
+        level: 1,
+        name: label,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: label })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Today" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
+  it("shows the not-found page for an unknown area", async () => {
+    renderAt("/areas/nicotine");
+    expect(
+      await within(screen.getByRole("main")).findByRole("heading", {
+        level: 1,
+        name: "Page not found",
+      }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("the error states", () => {
+  it("shows the not-found page inside the shell for an unknown route, and leads back to Today", async () => {
+    renderAt("/nowhere");
+    const main = screen.getByRole("main");
+    expect(
+      within(main).getByRole("heading", { level: 1, name: "Page not found" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Areas" })).toBeInTheDocument();
+    fireEvent.click(within(main).getByRole("button", { name: "Go to Today" }));
+    expect(
+      await within(main).findByRole("heading", {
+        level: 1,
+        name: "Wed 11 Nov",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the error page inside the shell when a page fails", () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    function FailingPage(): never {
+      throw new Error("The page broke");
+    }
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/",
+          element: <AppLayout />,
+          children: [
+            {
+              errorElement: <RouteError showDetails />,
+              children: [{ index: true, element: <FailingPage /> }],
+            },
+          ],
+        },
+      ],
+      { initialEntries: ["/"] },
+    );
+    render(
+      <DataProvider client={createDataClient({ retries: 0 })}>
+        <RouterProvider router={router} />
+      </DataProvider>,
+    );
+    const main = screen.getByRole("main");
+    expect(
+      within(main).getByRole("heading", { name: "Something went wrong" }),
+    ).toBeInTheDocument();
+    expect(
+      within(main).getByRole("button", { name: "Reload" }),
+    ).toBeInTheDocument();
+    expect(within(main).getByText(/The page broke/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Areas" })).toBeInTheDocument();
+  });
+
+  it("hides the technical details outside development", () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    function FailingPage(): never {
+      throw new Error("The page broke");
+    }
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/",
+          errorElement: <RouteError showDetails={false} />,
+          element: <FailingPage />,
+        },
+      ],
+      { initialEntries: ["/"] },
+    );
+    render(<RouterProvider router={router} />);
+    expect(
+      screen.getByRole("heading", { name: "Something went wrong" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Technical details")).toBeNull();
+  });
+
+  it("says when the server cannot be reached, and comes back on retry", async () => {
+    const api = new FakeApi("2026-11-11");
+    api.offline = true;
+    api.install();
+    renderAt("/");
+    const main = screen.getByRole("main");
+    expect(
+      await within(main).findByRole("heading", {
+        name: "LifeOS can't reach its server",
+      }),
+    ).toBeInTheDocument();
+    api.offline = false;
+    fireEvent.click(within(main).getByRole("button", { name: "Retry" }));
+    expect(
+      await within(main).findByRole("heading", {
+        level: 1,
+        name: "Wed 11 Nov",
+      }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("the app on a narrow screen", () => {
+  it("opens an area from the drawer and closes it", () => {
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    renderAt("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    fireEvent.click(screen.getByRole("link", { name: "Drinks" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Drinks" }),
+    ).toBeInTheDocument();
+  });
+
+  it("navigates from the drawer and closes it", () => {
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    renderAt("/");
+    expect(screen.queryByRole("link", { name: "Style guide" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    fireEvent.click(screen.getByRole("link", { name: "Style guide" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Style guide" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('route "/calendar"', () => {
+  function shell(): HTMLElement {
+    const main = screen.getByRole("main");
+    const element = main.closest<HTMLElement>("[data-bleed]");
+    if (element === null) {
+      throw new Error("The shell says whether it bleeds");
+    }
+    return element;
+  }
+
+  it("renders the calendar edge to edge inside the shell", () => {
+    renderAt("/calendar?date=2026-11-14");
+    const main = screen.getByRole("main");
+
+    expect(
+      within(main).getByRole("heading", { level: 1, name: "Calendar" }),
+    ).toBeInTheDocument();
+    expect(
+      within(main).getByRole("button", { name: "View: Week" }),
+    ).toBeInTheDocument();
+    expect(
+      within(main).getByRole("group", { name: "Period" }),
+    ).toHaveTextContent("9 – 15 Nov 2026");
+    expect(shell()).toHaveAttribute("data-bleed", "true");
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+  });
+
+  it("keeps the other pages inside their frame", () => {
+    renderAt("/");
+
+    expect(shell()).toHaveAttribute("data-bleed", "false");
+  });
+
+  it("reads the view and the date from the address", () => {
+    renderAt("/calendar?view=month&date=2026-12-10");
+
+    expect(screen.getByRole("group", { name: "Period" })).toHaveTextContent(
+      "December 2026",
+    );
+    expect(
+      screen.getByRole("button", { name: "View: Month" }),
+    ).toBeInTheDocument();
+  });
+
+  it("falls back to the week for an unknown view", () => {
+    renderAt("/calendar?view=fortnight&date=2026-11-14");
+
+    expect(
+      screen.getByRole("button", { name: "View: Week" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the view and the date in the address while moving", () => {
+    renderAt("/calendar?view=workWeek&date=2026-11-14");
+    const period = screen.getByRole("group", { name: "Period" });
+
+    fireEvent.click(within(period).getByRole("button", { name: "Next" }));
+
+    expect(period).toHaveTextContent("16 – 20 Nov 2026");
+    expect(
+      screen.getByRole("button", { name: "View: Work week" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens on the day view on a narrow screen", () => {
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    renderAt("/calendar?date=2026-11-14");
+
+    expect(
+      screen.getByRole("button", { name: "View: Day" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Period" })).toHaveTextContent(
+      "Sat 14 Nov 2026",
+    );
+  });
+});
+
+describe('the "Calendars" section of the sidebar', () => {
+  it('sits under "Areas", with the user calendars only and "Add calendar"', async () => {
+    renderAt("/");
+    const navigation = screen.getByRole("navigation", { name: "Main" });
+    const calendars = within(navigation).getByRole("region", {
+      name: "Calendars",
+    });
+
+    expect(
+      await within(calendars).findByRole("link", { name: "My calendar" }),
+    ).toHaveAttribute("href", "/calendar");
+    expect(
+      within(calendars)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["My calendar", "Professional"]);
+    expect(
+      within(calendars).getByRole("button", { name: "Add calendar" }),
+    ).toBeInTheDocument();
+    expect(
+      within(navigation)
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["Areas", "Calendars", "Others"]);
+  });
+
+  it("leads to the calendar page from a calendar row", async () => {
+    renderAt("/style-guide");
+    const calendars = screen.getByRole("region", { name: "Calendars" });
+
+    fireEvent.click(
+      await within(calendars).findByRole("link", { name: "Professional" }),
+    );
+
+    expect(
+      within(screen.getByRole("main")).getByRole("heading", {
+        level: 1,
+        name: "Calendar",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the calendar panel from the add row", async () => {
+    renderAt("/");
+    const calendars = screen.getByRole("region", { name: "Calendars" });
+    await within(calendars).findByRole("link", { name: "My calendar" });
+
+    fireEvent.click(
+      within(calendars).getByRole("button", { name: "Add calendar" }),
+    );
+
+    expect(
+      screen.getByRole("dialog", { name: "New calendar" }),
+    ).toBeInTheDocument();
+  });
+});

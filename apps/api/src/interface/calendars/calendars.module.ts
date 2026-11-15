@@ -1,0 +1,59 @@
+import { Module } from "@nestjs/common";
+import {
+  CALENDAR_EVENT_REPOSITORY,
+  type CalendarEventRepository,
+} from "../../application/calendars/calendar-event-repository.js";
+import {
+  CALENDAR_REPOSITORY,
+  type CalendarRepository,
+} from "../../application/calendars/calendar-repository.js";
+import { ListOccurrences } from "../../application/calendars/list-occurrences.js";
+import { ManageCalendarEvents } from "../../application/calendars/manage-calendar-events.js";
+import { ManageCalendars } from "../../application/calendars/manage-calendars.js";
+import {
+  DAY_LOG_REPOSITORY,
+  type DayLogRepository,
+} from "../../application/day-log/day-log-repository.js";
+import {
+  GARMIN_RECORD_REPOSITORY,
+  type GarminRecordRepository,
+} from "../../application/garmin/garmin-record-repository.js";
+import { RepositoryModule } from "../repository/repository.module.js";
+import { CalendarController } from "./calendar.controller.js";
+
+@Module({
+  imports: [RepositoryModule],
+  controllers: [CalendarController],
+  providers: [
+    {
+      provide: ManageCalendars,
+      useFactory: (calendars: CalendarRepository) =>
+        new ManageCalendars(calendars),
+      inject: [CALENDAR_REPOSITORY],
+    },
+    {
+      provide: ManageCalendarEvents,
+      useFactory: (
+        events: CalendarEventRepository,
+        calendars: CalendarRepository,
+      ) => new ManageCalendarEvents(events, calendars),
+      inject: [CALENDAR_EVENT_REPOSITORY, CALENDAR_REPOSITORY],
+    },
+    {
+      provide: ListOccurrences,
+      useFactory: (
+        calendars: CalendarRepository,
+        events: CalendarEventRepository,
+        dayLogs: DayLogRepository,
+        garminRecords: GarminRecordRepository,
+      ) => new ListOccurrences(calendars, events, dayLogs, garminRecords),
+      inject: [
+        CALENDAR_REPOSITORY,
+        CALENDAR_EVENT_REPOSITORY,
+        DAY_LOG_REPOSITORY,
+        GARMIN_RECORD_REPOSITORY,
+      ],
+    },
+  ],
+})
+export class CalendarsModule {}

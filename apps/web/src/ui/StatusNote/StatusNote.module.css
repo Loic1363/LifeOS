@@ -1,0 +1,65 @@
+.note {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  white-space: nowrap;
+}
+
+.text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.dot {
+  flex: none;
+  width: var(--size-status-dot);
+  height: var(--size-status-dot);
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+}
+
+.note[data-tone="success"] .dot {
+  background: var(--color-delta-positive-text);
+}
+
+.note[data-tone="error"] .dot {
+  background: var(--color-feedback-error);
+}
+
+.note[data-indicator="dot"] .text {
+  gap: var(--space-2);
+}
+
+.note[data-tone="progress"] .icon {
+  animation: turn var(--motion-spin) linear infinite;
+}
+
+.note[data-tone="error"] {
+  color: var(--color-feedback-error);
+}
+
+.action {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-primary);
+  font: var(--text-caption-strong);
+  text-decoration: underline;
+  text-underline-offset: var(--border-focus);
+  cursor: pointer;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

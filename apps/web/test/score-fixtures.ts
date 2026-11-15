@@ -1,0 +1,265 @@
+import type {
+  CalendarDateText,
+  ScoreHistoryResponse,
+  ScoreResponse,
+} from "@lifeos/contracts";
+import { addDays, isoWeekOf } from "../src/data";
+
+const DAYS_PER_WEEK = 7;
+
+export const SCORE: ScoreResponse = {
+  date: "2026-11-13",
+  windowFrom: "2026-10-15",
+  total: 520,
+  maximum: 1000,
+  change: 38,
+  changeSince: "2026-10-14",
+  pillars: [
+    {
+      key: "health",
+      points: 236,
+      maximum: 400,
+      state: "tracked",
+      criteria: [
+        {
+          key: "sleep",
+          points: 78,
+          maximum: 100,
+          inputs: { nights: 30, averageScore: 78.3 },
+        },
+        {
+          key: "alcohol",
+          points: 68,
+          maximum: 100,
+          inputs: {
+            weeks: 5,
+            daysElapsed: 33,
+            alcoholFreeDays: 18,
+            alcoholFreeDaysPerWeek: 3.818182,
+            alcoholFreeDaysTarget: 5,
+            weeklyDrinkLimit: 7,
+            weeksWithinLimit: 4,
+            comparedWeeks: 5,
+            weeksNotAbovePrevious: 3,
+          },
+        },
+        {
+          key: "running",
+          points: 40,
+          maximum: 100,
+          inputs: {
+            distanceKm: 34.3,
+            runs: 6,
+            weeklyGoalKm: 20,
+            targetKm: 85.714286,
+          },
+        },
+        {
+          key: "weight",
+          points: 50,
+          maximum: 100,
+          inputs: {
+            headline: "slowing_down",
+            weightKg: 101,
+            weightDate: "2026-11-13",
+          },
+        },
+      ],
+    },
+    {
+      key: "learning",
+      points: 84,
+      maximum: 300,
+      state: "tracked",
+      criteria: [
+        {
+          key: "englishEpisodes",
+          points: 48,
+          maximum: 120,
+          inputs: {
+            count: 9,
+            weeklyTarget: 5,
+            cappedCount: 8.571429,
+            windowTarget: 21.428571,
+          },
+        },
+        {
+          key: "reading",
+          points: 24,
+          maximum: 120,
+          inputs: {
+            count: 86,
+            weeklyTarget: 100,
+            cappedCount: 86,
+            windowTarget: 428.571429,
+          },
+        },
+        {
+          key: "vocabulary",
+          points: 12,
+          maximum: 60,
+          inputs: {
+            count: 26,
+            weeklyTarget: 30,
+            cappedCount: 26,
+            windowTarget: 128.571429,
+          },
+        },
+      ],
+    },
+    {
+      key: "social",
+      points: 200,
+      maximum: 300,
+      state: "tracked",
+      criteria: [
+        {
+          key: "outings",
+          points: 200,
+          maximum: 300,
+          inputs: {
+            count: 6,
+            weeklyTarget: 2,
+            cappedCount: 5.714286,
+            windowTarget: 8.571429,
+          },
+        },
+      ],
+    },
+  ],
+};
+
+export const EMPTY_SCORE: ScoreResponse = {
+  date: "2026-11-13",
+  windowFrom: "2026-10-15",
+  total: 0,
+  maximum: 1000,
+  change: 0,
+  changeSince: "2026-10-14",
+  pillars: [
+    {
+      key: "health",
+      points: 0,
+      maximum: 400,
+      state: "tracked",
+      criteria: [
+        {
+          key: "sleep",
+          points: 0,
+          maximum: 100,
+          inputs: { nights: 0, averageScore: null },
+        },
+        {
+          key: "alcohol",
+          points: 0,
+          maximum: 100,
+          inputs: {
+            weeks: 0,
+            daysElapsed: 0,
+            alcoholFreeDays: 0,
+            alcoholFreeDaysPerWeek: null,
+            alcoholFreeDaysTarget: 5,
+            weeklyDrinkLimit: 7,
+            weeksWithinLimit: 0,
+            comparedWeeks: 0,
+            weeksNotAbovePrevious: 0,
+          },
+        },
+        {
+          key: "running",
+          points: 0,
+          maximum: 100,
+          inputs: { distanceKm: 0, runs: 0, weeklyGoalKm: null, targetKm: 40 },
+        },
+        {
+          key: "weight",
+          points: 0,
+          maximum: 100,
+          inputs: { headline: null, weightKg: null, weightDate: null },
+        },
+      ],
+    },
+    {
+      key: "learning",
+      points: 0,
+      maximum: 300,
+      state: "tracked",
+      criteria: [
+        {
+          key: "englishEpisodes",
+          points: 0,
+          maximum: 120,
+          inputs: {
+            count: 0,
+            weeklyTarget: 5,
+            cappedCount: 0,
+            windowTarget: 21.428571,
+          },
+        },
+        {
+          key: "reading",
+          points: 0,
+          maximum: 120,
+          inputs: {
+            count: 0,
+            weeklyTarget: 100,
+            cappedCount: 0,
+            windowTarget: 428.571429,
+          },
+        },
+        {
+          key: "vocabulary",
+          points: 0,
+          maximum: 60,
+          inputs: {
+            count: 0,
+            weeklyTarget: 30,
+            cappedCount: 0,
+            windowTarget: 128.571429,
+          },
+        },
+      ],
+    },
+    {
+      key: "social",
+      points: 0,
+      maximum: 300,
+      state: "tracked",
+      criteria: [
+        {
+          key: "outings",
+          points: 0,
+          maximum: 300,
+          inputs: {
+            count: 0,
+            weeklyTarget: 2,
+            cappedCount: 0,
+            windowTarget: 8.571429,
+          },
+        },
+      ],
+    },
+  ],
+};
+
+function sundayOf(day: CalendarDateText): CalendarDateText {
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  return addDays(day, (DAYS_PER_WEEK - weekday) % DAYS_PER_WEEK);
+}
+
+export function scoreHistory(
+  from: CalendarDateText,
+  to: CalendarDateText,
+  totalOf: (index: number) => number,
+): ScoreHistoryResponse {
+  const weeks: ScoreHistoryResponse["weeks"] = [];
+  for (
+    let sunday = sundayOf(from);
+    addDays(sunday, 1 - DAYS_PER_WEEK) <= to;
+    sunday = addDays(sunday, DAYS_PER_WEEK)
+  ) {
+    const date = sunday <= to ? sunday : to;
+    weeks.push({ week: isoWeekOf(date), date, total: totalOf(weeks.length) });
+  }
+  return { weeks };
+}

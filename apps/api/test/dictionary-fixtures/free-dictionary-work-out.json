@@ -1,0 +1,251 @@
+{
+  "word": "work out",
+  "entries": [
+    {
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "partOfSpeech": "verb",
+      "pronunciations": [
+        {
+          "type": "ipa",
+          "text": "/ˌwɜːk ˈaʊt/",
+          "tags": ["UK"]
+        },
+        {
+          "type": "ipa",
+          "text": "/ˌwɝk ˈaʊt/",
+          "tags": ["US"]
+        }
+      ],
+      "forms": [],
+      "senses": [
+        {
+          "definition": "(transitive) To calculate.",
+          "tags": ["transitive"],
+          "examples": [
+            "Can you work out 250 × 12 in your head for me?",
+            "Can you work out how to get to the university by car?"
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [
+            {
+              "language": {
+                "code": "fr",
+                "name": "French"
+              },
+              "word": "calculer"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "ausrechnen"
+            }
+          ],
+          "subsenses": []
+        },
+        {
+          "definition": "(transitive) To make sense of.",
+          "tags": ["transitive"],
+          "examples": ["I can't work these instructions out."],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(transitive) To decide.",
+          "tags": ["transitive"],
+          "examples": ["I can't work out if I like him or not."],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(transitive) To bring about or cause to happen by work or effort.",
+          "tags": ["transitive"],
+          "examples": [
+            "Near-synonyms: hash out, hammer out",
+            "I think we can work out a compromise."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(transitive) To resolve; to find a solution for.",
+          "tags": ["transitive"],
+          "examples": [
+            "Near-synonyms: straighten out, sort out",
+            "They managed to work out their differences."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(transitive) To develop or devise in detail; to elaborate.",
+          "tags": ["transitive"],
+          "examples": [
+            "Near-synonyms: plan out, lay out",
+            "to work out a plan"
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(transitive) To smooth or perfect.",
+          "tags": ["transitive"],
+          "examples": [
+            "Near-synonyms: iron out, smooth out",
+            "This is a beta version; we're still working out the kinks."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(intransitive) To conclude with the correct solution.",
+          "tags": ["intransitive"],
+          "examples": [
+            "Near-synonym: add up",
+            "These figures just don't work out."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(intransitive) To succeed; to result in a satisfactory situation.",
+          "tags": ["intransitive"],
+          "examples": [
+            "Near-synonym: pan out",
+            "Are you still seeing John? – No, it didn't work out."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "Erfolg haben"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "gelingen"
+            }
+          ],
+          "subsenses": []
+        },
+        {
+          "definition": "(intransitive) To exercise, especially by lifting weights.",
+          "tags": ["intransitive"],
+          "examples": [
+            "John won't be here for a while because he's working out.",
+            "Wow, you're looking good! Do you work out?"
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [
+            {
+              "language": {
+                "code": "fr",
+                "name": "French"
+              },
+              "word": "s'entraîner"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "trainieren"
+            }
+          ],
+          "subsenses": []
+        },
+        {
+          "definition": "(transitive) To strengthen a part of one’s body by exercise.",
+          "tags": ["transitive"],
+          "examples": ["To work out your core"],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(intransitive, US) To earn a wage working away from one's farm.",
+          "tags": ["US", "intransitive"],
+          "examples": [],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(transitive, intransitive) Used other than figuratively or idiomatically: see work, out.",
+          "tags": ["intransitive", "transitive"],
+          "examples": [
+            "Using some tweezers, he worked the bee sting out of his hand.",
+            "He works out of a small office shared with three others."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(mining) To remove all the mineral that can be profitably exploited.",
+          "tags": [],
+          "examples": [
+            "The gravel pit had been worked out.",
+            "A worked-out chalk pit or quarry"
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        }
+      ],
+      "synonyms": [],
+      "antonyms": []
+    }
+  ],
+  "source": {
+    "url": "https://en.wiktionary.org/wiki/work out",
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  }
+}

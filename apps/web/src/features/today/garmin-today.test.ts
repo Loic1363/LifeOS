@@ -1,0 +1,261 @@
+import { goalsSchema, type GarminDay } from "@lifeos/contracts";
+import { describe, expect, it } from "vitest";
+import { dayResponse } from "../../../test/fake-api";
+import {
+  emptyGarminDay,
+  garminNight,
+  garminRun,
+} from "../../../test/fake-garmin-api";
+import { addDays } from "../../data";
+import { dayCards, NO_GARMIN_DATA, runSummary } from "./day-cards";
+import {
+  garminHistoryRange,
+  garminKpis,
+  NO_GARMIN_VALUE,
+  restingHeartRateKpi,
+  sleepScoreKpi,
+  SO_FAR_TODAY,
+  stepsKpi,
+  withGarminKpis,
+} from "./garmin-kpis";
+import { runningBar } from "./week-recap";
+
+const DAY = "2026-11-13";
+
+function history(
+  valueOf: (offset: number) => Partial<GarminDay>,
+  days = 31,
+): readonly GarminDay[] {
+  return Array.from({ length: days }, (_, index) => {
+    const offset = index - (days - 1);
+    const date = addDays(DAY, offset);
+    return { ...emptyGarminDay(date), ...valueOf(offset), date };
+  });
+}
+
+describe("the Garmin KPIs", () => {
+  it("compares the sleep score with the average of the 7 nights before", () => {
+    const days = history((offset) => ({
+      sleep: garminNight({ score: offset === 0 ? 78 : 72 }),
+    }));
+
+    expect(sleepScoreKpi({ days, selectedDay: DAY })).toEqual({
+      label: "Sleep score",
+      value: "78",
+      delta: { direction: "positive", trend: "up", label: "6" },
+      comparison: "vs 7-day average",
+    });
+  });
+
+  it("compares the steps with the daily average of last week, in percent", () => {
+    const days = history((offset) => ({
+      steps: offset === 0 ? 9842 : 8787,
+    }));
+
+    expect(stepsKpi({ days, selectedDay: DAY })).toEqual({
+      label: "Steps",
+      value: "9,842",
+      delta: { direction: "positive", trend: "up", label: "12 %" },
+      comparison: "vs last week",
+    });
+  });
+
+  it("does not compare the steps of the current day, which are still adding up", () => {
+    const days = history((offset) => ({
+      steps: offset === 0 ? 3120 : 8787,
+    }));
+
+    expect(SO_FAR_TODAY).toBe("so far today");
+    expect(stepsKpi({ days, selectedDay: DAY, today: DAY })).toEqual({
+      label: "Steps",
+      value: "3,120",
+      comparison: "so far today",
+    });
+  });
+
+  it("keeps the normal comparison of the steps on a past day", () => {
+    const days = history((offset) => ({
+      steps: offset === 0 ? 9842 : 8787,
+    }));
+
+    expect(
+      stepsKpi({ days, selectedDay: DAY, today: addDays(DAY, 1) }),
+    ).toEqual({
+      label: "Steps",
+      value: "9,842",
+      delta: { direction: "positive", trend: "up", label: "12 %" },
+      comparison: "vs last week",
+    });
+  });
+
+  it("still compares the sleep score and the resting heart rate on the current day", () => {
+    const days = history((offset) => ({
+      restingHeartRate: offset === 0 ? 52 : 54,
+      sleep: garminNight({ score: offset === 0 ? 78 : 72 }),
+    }));
+    const sources = { days, selectedDay: DAY, today: DAY };
+
+    expect(sleepScoreKpi(sources).comparison).toBe("vs 7-day average");
+    expect(sleepScoreKpi(sources).delta?.label).toBe("6");
+    expect(restingHeartRateKpi(sources).comparison).toBe("vs last month");
+    expect(restingHeartRateKpi(sources).delta).toEqual({
+      direction: "positive",
+      trend: "down",
+      label: "2",
+    });
+  });
+
+  it("compares the resting heart rate with last month, lower being better", () => {
+    const days = history((offset) => ({
+      restingHeartRate: offset === 0 ? 52 : 54,
+    }));
+
+    expect(restingHeartRateKpi({ days, selectedDay: DAY })).toEqual({
+      label: "Resting heart rate",
+      value: "52",
+      unit: "bpm",
+      delta: { direction: "positive", trend: "down", label: "2" },
+      comparison: "vs last month",
+    });
+  });
+
+  it("says when the day has no Garmin value and waits while loading", () => {
+    const days = history(() => ({}));
+
+    expect(sleepScoreKpi({ days, selectedDay: DAY })).toEqual({
+      label: "Sleep score",
+      value: "–",
+      placeholder: NO_GARMIN_VALUE,
+    });
+    expect(stepsKpi({ days: undefined, selectedDay: DAY })).toEqual({
+      label: "Steps",
+      value: "–",
+    });
+  });
+
+  it("shows the figure without a delta when nothing came before", () => {
+    const days = history((offset) =>
+      offset === 0 ? { sleep: garminNight({ score: 80 }) } : {},
+    );
+
+    expect(sleepScoreKpi({ days, selectedDay: DAY }).comparison).toBe(
+      "No earlier nights",
+    );
+  });
+
+  it("puts the three Garmin cards after the weight and marks their areas", () => {
+    const garmin = garminKpis({ days: undefined, selectedDay: DAY });
+    const manual = [
+      { label: "Weight", value: "–" },
+      { label: "Alcohol this week", value: "–" },
+    ];
+
+    expect(
+      withGarminKpis(manual, garmin).map((card) => [card.label, card.marker]),
+    ).toEqual([
+      ["Weight", undefined],
+      ["Sleep score", "sleep"],
+      ["Steps", "activity"],
+      ["Resting heart rate", "heart"],
+      ["Alcohol this week", undefined],
+    ]);
+    expect(garminHistoryRange(DAY)).toEqual({ from: "2026-10-14", to: DAY });
+  });
+});
+
+describe("the Garmin day cards", () => {
+  it("show the night, the run and the resting heart rate", () => {
+    const cards = dayCards(dayResponse(DAY), {
+      day: {
+        ...emptyGarminDay(DAY),
+        steps: 9842,
+        restingHeartRate: 52,
+        sleep: garminNight({ score: 78, totalSeconds: 7 * 3600 + 12 * 60 }),
+      },
+      runs: [garminRun(1, DAY, 8200, { durationSeconds: 8.2 * 322 })],
+    });
+
+    expect(
+      cards.slice(1, 4).map((card) => [card.title, card.lines, card.empty]),
+    ).toEqual([
+      ["Sleep", ["Score 78 · 7 h 12 min"], undefined],
+      ["Run", ["8.2 km · 5:22 /km", "9,842 steps"], undefined],
+      ["Heart", ["Resting 52 bpm"], undefined],
+    ]);
+  });
+
+  it("show the steps when there was no run, and say when there is no data", () => {
+    const cards = dayCards(dayResponse(DAY), {
+      day: { ...emptyGarminDay(DAY), steps: 4210 },
+      runs: [],
+    });
+
+    expect(
+      cards.slice(1, 4).map((card) => [card.title, card.lines, card.empty]),
+    ).toEqual([
+      ["Sleep", [], NO_GARMIN_DATA],
+      ["Activity", ["4,210 steps"], undefined],
+      ["Heart", [], NO_GARMIN_DATA],
+    ]);
+  });
+
+  it("sum several runs and derive the pace from the timed ones", () => {
+    expect(
+      runSummary([
+        garminRun(1, DAY, 5000, { durationSeconds: 1500 }),
+        garminRun(2, DAY, 3000, { durationSeconds: 900 }),
+      ]),
+    ).toBe("8 km · 5:00 /km");
+    expect(
+      runSummary([garminRun(3, DAY, 850, { durationSeconds: null })]),
+    ).toBe("850 m");
+  });
+});
+
+describe("runningBar", () => {
+  const week = {
+    isoWeek: "2026-W46",
+    from: "2026-11-09",
+    to: "2026-11-15",
+    distanceM: 18_400,
+    runs: 3,
+  };
+
+  it("measures the week against the weekly running goal", () => {
+    const bar = runningBar(week, goalsSchema.parse({ weeklyRunningKm: 20 }));
+
+    expect(bar).toEqual({
+      label: "Running this week",
+      value: "18.4",
+      valueRest: "of 20 km",
+      fraction: 18.4 / 20,
+      detail: "3 runs",
+    });
+  });
+
+  it("counts the runs under the bar, in the singular for one run", () => {
+    const goals = goalsSchema.parse({ weeklyRunningKm: 20 });
+
+    expect(runningBar({ ...week, runs: 1 }, goals).detail).toBe("1 run");
+    expect(runningBar({ ...week, runs: 2 }, goals).detail).toBe("2 runs");
+    expect(runningBar({ ...week, distanceM: 0, runs: 0 }, goals)).toMatchObject(
+      { value: "0", valueRest: "of 20 km", detail: "No run yet" },
+    );
+  });
+
+  it("goes past the goal without another word, and shows the distance alone without a goal", () => {
+    expect(
+      runningBar(
+        { ...week, distanceM: 21_000, runs: 4 },
+        goalsSchema.parse({ weeklyRunningKm: 20 }),
+      ),
+    ).toMatchObject({ value: "21", valueRest: "of 20 km", detail: "4 runs" });
+    expect(runningBar(week, goalsSchema.parse({}))).toEqual({
+      label: "Running this week",
+      value: "18.4 km",
+      fraction: null,
+      detail: "3 runs",
+    });
+    expect(runningBar(undefined, goalsSchema.parse({})).value).toBe("–");
+  });
+});

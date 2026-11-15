@@ -1,0 +1,146 @@
+import type { Server } from "node:http";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { Test } from "@nestjs/testing";
+import { CALENDAR_EVENT_REPOSITORY } from "../src/application/calendars/calendar-event-repository.js";
+import { CALENDAR_REPOSITORY } from "../src/application/calendars/calendar-repository.js";
+import { CLOCK } from "../src/application/clock.js";
+import { DAY_LOG_REPOSITORY } from "../src/application/day-log/day-log-repository.js";
+import { GARMIN_RECORD_REPOSITORY } from "../src/application/garmin/garmin-record-repository.js";
+import {
+  GARMIN_SOURCE,
+  type GarminSource,
+  UNCONFIGURED_GARMIN_SOURCE,
+} from "../src/application/garmin/garmin-source.js";
+import { GARMIN_SYNC_LOG } from "../src/application/garmin/garmin-sync-log.js";
+import { GOALS_REPOSITORY } from "../src/application/goals/goals-repository.js";
+import { BOOK_REPOSITORY } from "../src/application/learning/book-repository.js";
+import {
+  BOOK_CATALOG,
+  SERIES_CATALOG,
+} from "../src/application/learning/catalogs.js";
+import { COVER_REPOSITORY } from "../src/application/learning/cover-image.js";
+import { SERIES_REPOSITORY } from "../src/application/learning/series-repository.js";
+import { VOCABULARY_REPOSITORY } from "../src/application/learning/vocabulary-repository.js";
+import { PEOPLE_REPOSITORY } from "../src/application/people/people-repository.js";
+import { createDictionaryServices } from "../src/infrastructure/dictionary/create-dictionary-services.js";
+import { DICTIONARY_SERVICES } from "../src/interface/learning/learning.module.js";
+import {
+  createBookCatalog,
+  createSeriesCatalog,
+} from "../src/infrastructure/catalogs/create-catalogs.js";
+import { DATABASE_PROBE } from "../src/application/health/database-probe.js";
+import { AppModule } from "../src/interface/app.module.js";
+import {
+  API_CONFIGURATION,
+  type ApiConfiguration,
+} from "../src/interface/configuration/api-configuration.js";
+import {
+  GARMIN_CONFIGURATION,
+  type GarminConfiguration,
+} from "../src/interface/configuration/garmin-configuration.js";
+import { configureApp } from "../src/interface/configure-app.js";
+import {
+  FakeCalendarEventRepository,
+  FakeCalendarRepository,
+} from "./fake-calendar-repositories.js";
+import { FakeCatalogServer } from "./fake-catalog-server.js";
+import { FakeDatabaseProbe } from "./fake-database-probe.js";
+import { FakeDayLogRepository } from "./fake-day-log-repository.js";
+import { FakeGarminRecordRepository } from "./fake-garmin-records.js";
+import { FakeGarminSyncLog } from "./fake-garmin-sync-log.js";
+import { FakeGoalsRepository } from "./fake-goals-repository.js";
+import {
+  type FakeLearningStore,
+  createFakeLearningStore,
+} from "./fake-learning-repositories.js";
+import { FixedClock } from "./fixed-clock.js";
+
+const TEST_CONFIGURATION: ApiConfiguration = {
+  port: 0,
+  databaseUrl: "postgresql://lifeos:unused@127.0.0.1:1/lifeos",
+};
+
+export const TEST_GARMIN_CONFIGURATION: GarminConfiguration = {
+  apiKey: null,
+  keyExpiresOn: null,
+  syncIntervalMinutes: 0,
+  baseUrl: "https://garmin.invalid",
+};
+
+export interface TestApi {
+  readonly app: NestExpressApplication;
+  readonly server: Server;
+}
+
+export async function startTestApi(parts: {
+  readonly dayLogs: FakeDayLogRepository;
+  readonly goals: FakeGoalsRepository;
+  readonly clock: FixedClock;
+  readonly garminRecords?: FakeGarminRecordRepository;
+  readonly garminSyncLog?: FakeGarminSyncLog;
+  readonly garminSource?: GarminSource;
+  readonly garminConfiguration?: GarminConfiguration;
+  readonly calendars?: FakeCalendarRepository;
+  readonly calendarEvents?: FakeCalendarEventRepository;
+  readonly learning?: FakeLearningStore;
+  readonly catalogServer?: FakeCatalogServer;
+}): Promise<TestApi> {
+  const calendarEvents =
+    parts.calendarEvents ?? new FakeCalendarEventRepository();
+  const learning = parts.learning ?? createFakeLearningStore();
+  const transport = {
+    fetch: (parts.catalogServer ?? new FakeCatalogServer()).fetch,
+    pause: () => Promise.resolve(),
+  };
+  const catalogSettings = { openLibraryContact: null, ...transport };
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(API_CONFIGURATION)
+    .useValue(TEST_CONFIGURATION)
+    .overrideProvider(DATABASE_PROBE)
+    .useValue(new FakeDatabaseProbe(true))
+    .overrideProvider(DAY_LOG_REPOSITORY)
+    .useValue(parts.dayLogs)
+    .overrideProvider(PEOPLE_REPOSITORY)
+    .useValue(parts.dayLogs)
+    .overrideProvider(GOALS_REPOSITORY)
+    .useValue(parts.goals)
+    .overrideProvider(CLOCK)
+    .useValue(parts.clock)
+    .overrideProvider(GARMIN_CONFIGURATION)
+    .useValue(parts.garminConfiguration ?? TEST_GARMIN_CONFIGURATION)
+    .overrideProvider(GARMIN_RECORD_REPOSITORY)
+    .useValue(parts.garminRecords ?? new FakeGarminRecordRepository())
+    .overrideProvider(GARMIN_SYNC_LOG)
+    .useValue(parts.garminSyncLog ?? new FakeGarminSyncLog())
+    .overrideProvider(GARMIN_SOURCE)
+    .useValue(parts.garminSource ?? UNCONFIGURED_GARMIN_SOURCE)
+    .overrideProvider(CALENDAR_EVENT_REPOSITORY)
+    .useValue(calendarEvents)
+    .overrideProvider(CALENDAR_REPOSITORY)
+    .useValue(parts.calendars ?? new FakeCalendarRepository(calendarEvents))
+    .overrideProvider(SERIES_REPOSITORY)
+    .useValue(learning.series)
+    .overrideProvider(BOOK_REPOSITORY)
+    .useValue(learning.books)
+    .overrideProvider(COVER_REPOSITORY)
+    .useValue(learning.covers)
+    .overrideProvider(SERIES_CATALOG)
+    .useValue(createSeriesCatalog(catalogSettings))
+    .overrideProvider(BOOK_CATALOG)
+    .useValue(createBookCatalog(catalogSettings))
+    .overrideProvider(VOCABULARY_REPOSITORY)
+    .useValue(learning.vocabulary)
+    .overrideProvider(DICTIONARY_SERVICES)
+    .useValue(
+      createDictionaryServices({
+        deeplApiKey: null,
+        myMemoryContact: null,
+        ...transport,
+      }),
+    )
+    .compile();
+  const app = moduleRef.createNestApplication<NestExpressApplication>();
+  configureApp(app);
+  await app.init();
+  return { app, server: app.getHttpServer() };
+}

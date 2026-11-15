@@ -1,0 +1,40 @@
+.timer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-timer);
+  font-variant-numeric: tabular-nums;
+}
+
+.slot {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.value {
+  display: inline-flex;
+}
+
+.digit {
+  display: inline-block;
+}
+
+.unit {
+  color: var(--color-text-muted);
+  font: var(--text-timer-unit);
+}
+
+.timer[data-size="compact"] {
+  gap: 0 var(--space-2);
+  font: var(--text-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer[data-size="compact"] .unit {
+  font: var(--text-body);
+}

@@ -1,0 +1,121 @@
+import { CloseIcon } from "@solar-icons/react/linear/close";
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type ReactElement,
+} from "react";
+import { calendarMetricsPx, spacingUnitPx } from "../../style";
+import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
+import { AreaMarker } from "../AreaMarker/AreaMarker";
+import { Icon } from "../Icon/Icon";
+import styles from "./calendar.module.css";
+import type { CalendarTone } from "./calendar-types";
+
+export interface AnchorBox {
+  readonly top: number;
+  readonly left: number;
+  readonly right: number;
+}
+
+export interface EventDetailCardProps {
+  anchor: AnchorBox;
+  tone: CalendarTone;
+  calendar: string;
+  title: string;
+  lines: readonly string[];
+  onClose: () => void;
+}
+
+const GAP = 2 * spacingUnitPx;
+
+export function detailCardPosition(
+  anchor: AnchorBox,
+  viewportWidth: number,
+): { top: number; left: number } {
+  const width = calendarMetricsPx.detailCard;
+  const beside = anchor.right + GAP;
+  const left =
+    beside + width + GAP <= viewportWidth
+      ? beside
+      : Math.max(GAP, anchor.left - width - GAP);
+  return { top: Math.max(GAP, anchor.top), left };
+}
+
+export function EventDetailCard({
+  anchor,
+  tone,
+  calendar,
+  title,
+  lines,
+  onClose,
+}: EventDetailCardProps): ReactElement {
+  const narrow = useNarrowViewport();
+  const card = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    card.current?.focus();
+    const closeOnEscape = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        close.current();
+      }
+    };
+    const closeOnOutsidePress = (event: PointerEvent): void => {
+      if (
+        event.target instanceof Node &&
+        !card.current?.contains(event.target)
+      ) {
+        close.current();
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+    };
+  }, []);
+
+  const position: CSSProperties = narrow
+    ? {}
+    : detailCardPosition(anchor, window.innerWidth);
+
+  return (
+    <div
+      ref={card}
+      className={`${styles["detail"] ?? ""} ${styles["toned"] ?? ""}`}
+      data-tone={tone}
+      data-layout={narrow ? "narrow" : "wide"}
+      role="dialog"
+      aria-label={title}
+      tabIndex={-1}
+      style={position}
+    >
+      <div className={styles["detailHead"]}>
+        <span className={styles["detailCalendar"]}>
+          <AreaMarker area={tone} />
+          {calendar}
+        </span>
+        <button
+          type="button"
+          className={styles["detailClose"]}
+          aria-label="Close the details"
+          onClick={onClose}
+        >
+          <Icon glyph={CloseIcon} size="sm" />
+        </button>
+      </div>
+      <h3 className={styles["detailTitle"]}>{title}</h3>
+      {lines.map((line) => (
+        <p key={line} className={styles["detailLine"]}>
+          {line}
+        </p>
+      ))}
+    </div>
+  );
+}

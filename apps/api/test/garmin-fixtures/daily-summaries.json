@@ -1,0 +1,64 @@
+{
+  "data": [
+    {
+      "uuid": "00000000-0000-4000-8000-000000000109",
+      "userProfilePk": 1,
+      "calendarDate": "2026-11-09",
+      "source": "garmin",
+      "includesWellnessData": true,
+      "includesActivityData": true,
+      "wellnessChronology": {
+        "startTimestampGmt": "2026-11-08T23:00:00.0",
+        "startTimestampLocal": "2026-11-09T00:00:00.0",
+        "endTimestampGmt": "2026-11-09T23:00:00.0",
+        "endTimestampLocal": "2026-11-10T00:00:00.0",
+        "totalDurationInMillis": 86400000
+      },
+      "movement": {
+        "steps": { "goal": 8000, "value": 9842, "distanceInMeters": 7600 },
+        "floorsAscended": { "goal": 10, "value": 6 }
+      },
+      "calories": {
+        "burnedResting": 2000,
+        "burnedActive": 612,
+        "burnedTotal": 2612
+      },
+      "heartRate": {
+        "minValue": 47,
+        "maxValue": 163,
+        "restingValue": 52,
+        "alertCount": 0
+      },
+      "intensityMinutes": { "goal": 150, "moderate": 24, "vigorous": 31 },
+      "stress": { "avgLevel": 28, "maxLevel": 91, "qualifier": "balanced" },
+      "bodyBattery": {
+        "minValue": 21,
+        "maxValue": 88,
+        "chargedValue": 60,
+        "drainedValue": 67
+      },
+      "respiration": { "avgValue": 14, "minValue": 9, "maxValue": 22 }
+    },
+    {
+      "uuid": "00000000-0000-4000-8000-000000000110",
+      "calendarDate": "2026-11-10",
+      "movement": { "steps": { "value": 6120 } },
+      "heartRate": { "minValue": null, "maxValue": 140, "restingValue": null },
+      "calories": null
+    },
+    {
+      "calendarDate": "2026-11-11",
+      "movement": { "steps": { "value": 11003 } },
+      "heartRate": { "restingValue": 54, "minValue": 49, "maxValue": 171 },
+      "stress": { "avgLevel": -1 },
+      "bodyBattery": { "minValue": 15, "maxValue": 140 },
+      "intensityMinutes": { "moderate": 0, "vigorous": 45 },
+      "futureField": { "nested": [1, 2, 3] }
+    },
+    {
+      "calendarDate": null,
+      "movement": { "steps": { "value": 10 } }
+    }
+  ],
+  "pagination": { "unknown": true }
+}

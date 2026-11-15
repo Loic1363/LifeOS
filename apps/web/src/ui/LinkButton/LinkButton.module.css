@@ -1,0 +1,16 @@
+.link {
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  font: var(--text-caption-strong);
+  text-decoration: underline;
+  text-underline-offset: var(--border-focus);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--color-text-primary);
+}

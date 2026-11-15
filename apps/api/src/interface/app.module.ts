@@ -1,0 +1,31 @@
+import { Module } from "@nestjs/common";
+import { CalendarsModule } from "./calendars/calendars.module.js";
+import { ConfigurationModule } from "./configuration/configuration.module.js";
+import { DayModule } from "./day/day.module.js";
+import { DrinksModule } from "./drinks/drinks.module.js";
+import { GarminModule } from "./garmin/garmin.module.js";
+import { GoalsModule } from "./goals/goals.module.js";
+import { HealthModule } from "./health/health.module.js";
+import { LearningModule } from "./learning/learning.module.js";
+import { PeopleModule } from "./people/people.module.js";
+import { RecordsModule } from "./records/records.module.js";
+import { ScoreModule } from "./score/score.module.js";
+import { WeightModule } from "./weight/weight.module.js";
+
+@Module({
+  imports: [
+    ConfigurationModule,
+    HealthModule,
+    DayModule,
+    PeopleModule,
+    DrinksModule,
+    GoalsModule,
+    WeightModule,
+    GarminModule,
+    CalendarsModule,
+    RecordsModule,
+    ScoreModule,
+    LearningModule,
+  ],
+})
+export class AppModule {}

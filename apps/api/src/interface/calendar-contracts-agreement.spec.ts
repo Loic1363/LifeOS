@@ -1,0 +1,98 @@
+import {
+  AUTOMATIC_SOURCES as CONTRACT_AUTOMATIC_SOURCES,
+  CALENDAR_COLORS as CONTRACT_CALENDAR_COLORS,
+  CALENDAR_NAME_MAX_LENGTH as CONTRACT_CALENDAR_NAME_MAX_LENGTH,
+  CALENDAR_NAME_MIN_LENGTH as CONTRACT_CALENDAR_NAME_MIN_LENGTH,
+  EVENT_MAX_SPAN_DAYS as CONTRACT_EVENT_MAX_SPAN_DAYS,
+  EVERY_SOURCE_INCLUDED as CONTRACT_EVERY_SOURCE_INCLUDED,
+  EVENT_NOTES_MAX_LENGTH as CONTRACT_EVENT_NOTES_MAX_LENGTH,
+  EVENT_TITLE_MAX_LENGTH as CONTRACT_EVENT_TITLE_MAX_LENGTH,
+  EVENT_TITLE_MIN_LENGTH as CONTRACT_EVENT_TITLE_MIN_LENGTH,
+  OCCURRENCE_KINDS as CONTRACT_OCCURRENCE_KINDS,
+  OCCURRENCE_RANGE_MAX_DAYS as CONTRACT_OCCURRENCE_RANGE_MAX_DAYS,
+  RECURRENCE_FREQUENCIES as CONTRACT_RECURRENCE_FREQUENCIES,
+  RECURRENCE_INTERVAL_MAX as CONTRACT_RECURRENCE_INTERVAL_MAX,
+  RECURRENCE_INTERVAL_MIN as CONTRACT_RECURRENCE_INTERVAL_MIN,
+  calendarInputSchema,
+  occurrenceSchema,
+} from "@lifeos/contracts";
+import { describe, expect, it } from "vitest";
+import { OCCURRENCE_RANGE_MAX_DAYS } from "../application/calendars/list-occurrences.js";
+import { unsafeCalendarDate } from "../domain/calendar/calendar-date.js";
+import {
+  belgianHolidays,
+  holidayOccurrence,
+} from "../domain/calendars/belgian-holidays.js";
+import {
+  AUTOMATIC_SOURCE_KEYS,
+  EVERY_SOURCE_INCLUDED,
+} from "../domain/calendars/automatic-sources.js";
+import { CALENDAR_COLORS } from "../domain/calendars/calendar-color.js";
+import {
+  EVENT_MAX_SPAN_DAYS,
+  EVENT_NOTES_MAX_LENGTH,
+  EVENT_TITLE_MAX_LENGTH,
+  EVENT_TITLE_MIN_LENGTH,
+} from "../domain/calendars/event.js";
+import { OCCURRENCE_KINDS } from "../domain/calendars/occurrence.js";
+import {
+  RECURRENCE_FREQUENCIES,
+  RECURRENCE_INTERVAL_MAX,
+  RECURRENCE_INTERVAL_MIN,
+} from "../domain/calendars/recurrence.js";
+import {
+  CALENDAR_NAME_MAX_LENGTH,
+  CALENDAR_NAME_MIN_LENGTH,
+} from "../domain/calendars/user-calendar.js";
+import { toOccurrencesResponse } from "./calendars/calendar-response.js";
+
+describe("the calendar rules of the contracts and of the API", () => {
+  it("agree on the colours and the automatic sources", () => {
+    expect(CONTRACT_CALENDAR_COLORS).toEqual(CALENDAR_COLORS);
+    expect(CONTRACT_AUTOMATIC_SOURCES).toEqual(AUTOMATIC_SOURCE_KEYS);
+  });
+
+  it("agree that a new calendar includes every source", () => {
+    expect(CONTRACT_EVERY_SOURCE_INCLUDED).toEqual(EVERY_SOURCE_INCLUDED);
+    expect(
+      calendarInputSchema.parse({ name: "Work", color: "drinks" }).sources,
+    ).toEqual(EVERY_SOURCE_INCLUDED);
+  });
+
+  it("agree on the bounds of calendars and events", () => {
+    expect(CONTRACT_CALENDAR_NAME_MIN_LENGTH).toBe(CALENDAR_NAME_MIN_LENGTH);
+    expect(CONTRACT_CALENDAR_NAME_MAX_LENGTH).toBe(CALENDAR_NAME_MAX_LENGTH);
+    expect(CONTRACT_EVENT_TITLE_MIN_LENGTH).toBe(EVENT_TITLE_MIN_LENGTH);
+    expect(CONTRACT_EVENT_TITLE_MAX_LENGTH).toBe(EVENT_TITLE_MAX_LENGTH);
+    expect(CONTRACT_EVENT_NOTES_MAX_LENGTH).toBe(EVENT_NOTES_MAX_LENGTH);
+    expect(CONTRACT_EVENT_MAX_SPAN_DAYS).toBe(EVENT_MAX_SPAN_DAYS);
+  });
+
+  it("agree on the recurrence", () => {
+    expect(CONTRACT_RECURRENCE_FREQUENCIES).toEqual(RECURRENCE_FREQUENCIES);
+    expect(CONTRACT_RECURRENCE_INTERVAL_MIN).toBe(RECURRENCE_INTERVAL_MIN);
+    expect(CONTRACT_RECURRENCE_INTERVAL_MAX).toBe(RECURRENCE_INTERVAL_MAX);
+  });
+
+  it("agree on the occurrences", () => {
+    expect(CONTRACT_OCCURRENCE_KINDS).toEqual(OCCURRENCE_KINDS);
+    expect(CONTRACT_OCCURRENCE_RANGE_MAX_DAYS).toBe(OCCURRENCE_RANGE_MAX_DAYS);
+  });
+
+  it("carry the same fields in an occurrence", () => {
+    const [newYear] = belgianHolidays(2026);
+    if (newYear === undefined) {
+      throw new Error("A year has holidays");
+    }
+    const day = unsafeCalendarDate(2026, 1, 1);
+    const [answered] = toOccurrencesResponse({
+      from: day,
+      to: day,
+      occurrences: [holidayOccurrence(newYear)],
+    }).occurrences;
+
+    expect(Object.keys(answered ?? {}).sort()).toEqual(
+      Object.keys(occurrenceSchema.shape).sort(),
+    );
+  });
+});

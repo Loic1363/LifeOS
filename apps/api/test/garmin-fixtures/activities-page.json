@@ -1,0 +1,63 @@
+[
+  {
+    "activityId": 900001,
+    "activityUUID": "00000000-0000-4000-8000-000000900001",
+    "activityName": "Invented morning run",
+    "startTimeLocal": "2026-11-09 07:30:00",
+    "startTimeGMT": "2026-11-09 06:30:00",
+    "endTimeGMT": "2026-11-09 07:14:00",
+    "beginTimestamp": 1794205800000,
+    "activityType": { "typeId": 1, "typeKey": "running", "parentTypeId": 17 },
+    "eventType": { "typeId": 9, "typeKey": "uncategorized" },
+    "distance": 8200.4,
+    "duration": 2640.5,
+    "elapsedDuration": 2700,
+    "movingDuration": 2611,
+    "averageSpeed": 3.105,
+    "maxSpeed": 4.2,
+    "averageHR": 148,
+    "maxHR": 171,
+    "calories": 612,
+    "elevationGain": 42,
+    "startLatitude": 0,
+    "startLongitude": 0,
+    "splitSummaries": []
+  },
+  {
+    "activityId": 900002,
+    "activityUUID": "00000000-0000-4000-8000-000000900002",
+    "activityName": "Invented trail",
+    "startTimeLocal": "2026-11-10 18:05:00",
+    "startTimeGMT": "2026-11-10 17:05:00",
+    "activityType": {
+      "typeId": 6,
+      "typeKey": "trail_running",
+      "parentTypeId": 1
+    },
+    "distance": 6400,
+    "duration": 2400,
+    "movingDuration": null,
+    "averageSpeed": 2.667,
+    "averageHR": null,
+    "elevationGain": -3
+  },
+  {
+    "activityId": 900003,
+    "activityName": "Invented ride",
+    "startTimeLocal": "2026-11-10 12:00:00",
+    "startTimeGMT": "2026-11-10 11:00:00",
+    "activityType": { "typeId": 2, "typeKey": "cycling", "parentTypeId": 17 },
+    "distance": 20000,
+    "duration": 3600,
+    "averageSpeed": 5.556
+  },
+  {
+    "activityId": 900004,
+    "activityType": { "typeKey": "running" },
+    "distance": 5000
+  },
+  {
+    "activityName": "No identifier",
+    "startTimeLocal": "2026-11-11 08:00:00"
+  }
+]

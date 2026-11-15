@@ -1,0 +1,34 @@
+{
+  "responseData": {
+    "translatedText": "faire une farce",
+    "match": 0.99
+  },
+  "quotaFinished": false,
+  "mtLangSupported": null,
+  "responseDetails": "",
+  "responseStatus": 200,
+  "responderId": null,
+  "exception_code": null,
+  "matches": [
+    {
+      "id": "692475685",
+      "segment": "pull a prank",
+      "translation": "faire une farce",
+      "source": "en-US",
+      "target": "fr-FR",
+      "quality": "100",
+      "created-by": "a contributor",
+      "match": 0.99
+    },
+    {
+      "id": "545982476",
+      "segment": "pull a prank",
+      "translation": "faire une farce",
+      "source": "en-US",
+      "target": "fr-FR",
+      "quality": "74",
+      "created-by": "a contributor",
+      "match": 0.99
+    }
+  ]
+}

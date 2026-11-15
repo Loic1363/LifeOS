@@ -1,0 +1,53 @@
+{
+  "word": "that's what she said",
+  "entries": [
+    {
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "partOfSpeech": "phrase",
+      "pronunciations": [],
+      "forms": [],
+      "senses": [
+        {
+          "definition": "(humorous, idiomatic) A joking retort that draws attention to the possibility of sexual innuendo in what was just said.",
+          "tags": ["humorous", "idiomatic"],
+          "examples": [
+            "Coordinate term: that's what he said",
+            "Arthur: \"That assignment took me all week to finish. It was so long and hard.\"\nBob: \"That's what she said.\""
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "das hat sie gesagt"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "das hat sie auch gesagt"
+            }
+          ],
+          "subsenses": []
+        }
+      ],
+      "synonyms": [],
+      "antonyms": []
+    }
+  ],
+  "source": {
+    "url": "https://en.wiktionary.org/wiki/that's what she said",
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  }
+}

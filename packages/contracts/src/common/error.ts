@@ -1,0 +1,31 @@
+import { z } from "zod";
+
+export const API_ERROR_CODES = [
+  "validation_failed",
+  "not_found",
+  "conflict",
+  "catalog_unavailable",
+  "dictionary_unavailable",
+  "internal_error",
+] as const;
+
+export const apiErrorCodeSchema = z.enum(API_ERROR_CODES);
+
+export const apiErrorIssueSchema = z.strictObject({
+  path: z.string(),
+  message: z.string(),
+});
+
+export const apiErrorResponseSchema = z.strictObject({
+  error: z.strictObject({
+    code: apiErrorCodeSchema,
+    message: z.string(),
+    issues: z.array(apiErrorIssueSchema),
+  }),
+});
+
+export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;
+export type ApiErrorIssue = z.infer<typeof apiErrorIssueSchema>;
+export type ApiErrorResponse = z.infer<typeof apiErrorResponseSchema>;
+
+export type { ZodType } from "zod";

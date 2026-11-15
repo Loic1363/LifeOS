@@ -1,0 +1,153 @@
+import type { ReactElement, ReactNode } from "react";
+import { chartMetricsPx } from "../../style";
+import { EmptySurface } from "../EmptySurface/EmptySurface";
+import {
+  barChartModel,
+  type BarChartModel,
+  type ChartBar,
+  type ChartLimit,
+} from "./bar-chart-model";
+import { ChartAxes, ReferenceLine } from "./ChartAxes";
+import { ChartFrame, ChartTooltip } from "./ChartFrame";
+import type { ChartSize } from "./chart-geometry";
+import styles from "./charts.module.css";
+import { useActivePoint } from "./use-active-point";
+import { useChartWidth } from "./use-chart-width";
+
+export interface BarChartProps {
+  title: string;
+  summary: string;
+  bars: readonly ChartBar[];
+  limit?: ChartLimit;
+  size?: ChartSize;
+  emptyMessage?: string;
+  aside?: ReactNode;
+  note?: string;
+  formatTick?: (value: number) => string;
+}
+
+interface PlotProps {
+  model: BarChartModel;
+  title: string;
+  summaryId: string;
+  limit: ChartLimit | undefined;
+  formatTick: (value: number) => string;
+}
+
+function BarPlot({
+  model,
+  title,
+  summaryId,
+  limit,
+  formatTick,
+}: PlotProps): ReactElement {
+  const { box, bars } = model;
+  const { index, reader } = useActivePoint(bars.map((bar) => bar.center));
+  const active = index === null ? undefined : bars[index];
+  const read = active ?? bars.at(-1);
+
+  return (
+    <>
+      <svg
+        className={styles["canvas"]}
+        viewBox={`0 0 ${String(box.outerWidth)} ${String(box.outerHeight)}`}
+        aria-hidden="true"
+      >
+        <ChartAxes
+          box={box}
+          valueTicks={model.valueTicks}
+          labels={bars
+            .filter((bar) => bar.labelled)
+            .map((bar) => ({ key: bar.key, x: bar.center, label: bar.label }))}
+          formatTick={formatTick}
+        />
+        {bars.map((bar) =>
+          bar.plottedSegments.length === 0 ? (
+            <rect
+              key={bar.key}
+              className={styles["bar"]}
+              data-part="bar"
+              data-emphasis={bar.emphasized}
+              data-active={bar === active}
+              x={bar.x}
+              y={bar.y}
+              width={bar.width}
+              height={bar.height}
+              rx={Math.min(chartMetricsPx.barRadius, bar.height)}
+            />
+          ) : (
+            <g key={bar.key} data-part="bar" data-active={bar === active}>
+              {bar.plottedSegments.map((segment) => (
+                <rect
+                  key={segment.key}
+                  className={styles["segment"]}
+                  data-part="segment"
+                  data-tone={segment.tone}
+                  x={bar.x}
+                  y={segment.y}
+                  width={bar.width}
+                  height={segment.height}
+                />
+              ))}
+            </g>
+          ),
+        )}
+        {model.limitY !== null && limit !== undefined && (
+          <ReferenceLine box={box} y={model.limitY} label={limit.label} />
+        )}
+      </svg>
+      <div
+        className={styles["reader"]}
+        aria-label={`${title}, bar by bar`}
+        aria-describedby={summaryId}
+        aria-valuetext={
+          read === undefined ? undefined : `${read.title}: ${read.valueText}`
+        }
+        {...reader}
+      />
+      {active !== undefined && (
+        <ChartTooltip
+          lead={active.title}
+          value={active.valueText}
+          x={active.center}
+          y={active.y}
+          plotWidth={box.outerWidth}
+        />
+      )}
+    </>
+  );
+}
+
+export function BarChart({
+  title,
+  summary,
+  bars,
+  limit,
+  size = "md",
+  emptyMessage = "Not enough data yet",
+  aside,
+  note,
+  formatTick = String,
+}: BarChartProps): ReactElement {
+  const [plot, width] = useChartWidth();
+  const model = barChartModel({ bars, limit, width, size });
+  return (
+    <ChartFrame title={title} summary={summary} aside={aside} note={note}>
+      {(summaryId) => (
+        <div ref={plot} className={styles["plot"]} data-size={size}>
+          {model === null ? (
+            <EmptySurface message={emptyMessage} size={size} />
+          ) : (
+            <BarPlot
+              model={model}
+              title={title}
+              summaryId={summaryId}
+              limit={limit}
+              formatTick={formatTick}
+            />
+          )}
+        </div>
+      )}
+    </ChartFrame>
+  );
+}

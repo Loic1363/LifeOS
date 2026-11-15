@@ -1,0 +1,19 @@
+{
+  "activityId": 900004,
+  "activityUUID": { "uuid": "00000000-0000-4000-8000-000000900004" },
+  "activityName": "Invented detailed run",
+  "activityTypeDTO": { "typeId": 1, "typeKey": "running" },
+  "timeZoneUnitDTO": { "timeZone": "Europe/Brussels" },
+  "summaryDTO": {
+    "startTimeLocal": "2026-11-11T18:00:00.0",
+    "startTimeGMT": "2026-11-11T17:00:00.0",
+    "distance": 5010,
+    "duration": 1650,
+    "movingDuration": 1640,
+    "averageSpeed": 3.036,
+    "averageHR": 152,
+    "maxHR": 168,
+    "calories": 380,
+    "elevationGain": 12
+  }
+}

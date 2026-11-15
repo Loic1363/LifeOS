@@ -1,0 +1,83 @@
+.control {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  white-space: nowrap;
+}
+
+.control[data-state="error"] .status {
+  color: var(--color-feedback-error);
+}
+
+.glyph {
+  display: inline-flex;
+  flex: none;
+}
+
+.control[data-state="running"] .action .glyph,
+.compact[data-state="running"] .glyph {
+  animation: turn var(--motion-spin) linear infinite;
+}
+
+.action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: var(--border-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.compact {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: var(--border-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.compact[data-state="error"] {
+  color: var(--color-feedback-error);
+}
+
+.action:hover,
+.compact:hover {
+  background: var(--color-surface-hover);
+}
+
+.action:disabled,
+.compact:disabled {
+  cursor: progress;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

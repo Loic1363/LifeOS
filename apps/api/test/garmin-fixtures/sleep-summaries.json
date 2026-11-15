@@ -1,0 +1,59 @@
+[
+  {
+    "id": null,
+    "calendarDate": null,
+    "deviceRemCapable": true,
+    "retro": false,
+    "nextSleepNeed": { "calendarDate": "2026-11-09", "actual": 480 }
+  },
+  {
+    "id": 7001,
+    "userProfilePK": 1,
+    "calendarDate": "2026-11-10",
+    "sleepTimeSeconds": 25920,
+    "napTimeSeconds": 0,
+    "deepSleepSeconds": 5400,
+    "lightSleepSeconds": 14400,
+    "remSleepSeconds": 6120,
+    "awakeSleepSeconds": 600,
+    "unmeasurableSleepSeconds": 0,
+    "sleepStartTimestampGMT": 1794264000000,
+    "sleepEndTimestampGMT": 1794291900000,
+    "sleepStartTimestampLocal": 1794267600000,
+    "sleepEndTimestampLocal": 1794295500000,
+    "sleepWindowConfirmed": true,
+    "sleepWindowConfirmationType": "enhanced_confirmed_final",
+    "sleepScores": {
+      "overall": { "value": 78, "qualifierKey": "FAIR" },
+      "deepPercentage": { "value": 21, "qualifierKey": "GOOD" }
+    },
+    "avgHeartRate": 51,
+    "retro": false
+  },
+  {
+    "id": 7002,
+    "calendarDate": "2026-11-11",
+    "sleepTimeSeconds": 25500,
+    "deepSleepSeconds": null,
+    "sleepStartTimestampGMT": 1794347700000,
+    "sleepEndTimestampGMT": 1794376200000,
+    "sleepStartTimestampLocal": 1794351300000,
+    "sleepEndTimestampLocal": 1794379800000,
+    "sleepScores": { "overall": { "value": null } }
+  },
+  {
+    "id": 7003,
+    "calendarDate": "2026-11-13",
+    "sleepTimeSeconds": 27000,
+    "deepSleepSeconds": 6000,
+    "lightSleepSeconds": 15000,
+    "remSleepSeconds": -60,
+    "awakeSleepSeconds": 1500,
+    "sleepStartTimestampGMT": 1794525000000,
+    "sleepEndTimestampGMT": 1794553500000,
+    "sleepStartTimestampLocal": 1794528600000,
+    "sleepEndTimestampLocal": 1794557100000,
+    "sleepScores": { "overall": { "value": 140 } },
+    "newSleepField": "kept"
+  }
+]

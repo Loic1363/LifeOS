@@ -1,0 +1,136 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: var(--space-16);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
+  border-left: var(--border-edge) solid var(--entry-edge);
+  border-radius: var(--radius-lg);
+  background: var(--entry-tint);
+}
+
+.card[data-area="body"] {
+  --entry-edge: var(--color-area-body-edge);
+  --entry-tint: var(--color-area-body-tint);
+}
+
+.card[data-area="sleep"] {
+  --entry-edge: var(--color-area-sleep-edge);
+  --entry-tint: var(--color-area-sleep-tint);
+}
+
+.card[data-area="activity"] {
+  --entry-edge: var(--color-area-activity-edge);
+  --entry-tint: var(--color-area-activity-tint);
+}
+
+.card[data-area="heart"] {
+  --entry-edge: var(--color-area-heart-edge);
+  --entry-tint: var(--color-area-heart-tint);
+}
+
+.card[data-area="drinks"] {
+  --entry-edge: var(--color-area-drinks-edge);
+  --entry-tint: var(--color-area-drinks-tint);
+}
+
+.card[data-area="social"] {
+  --entry-edge: var(--color-area-social-edge);
+  --entry-tint: var(--color-area-social-tint);
+}
+
+.card[data-area="learning"] {
+  --entry-edge: var(--color-area-learning-edge);
+  --entry-tint: var(--color-area-learning-tint);
+}
+
+.card[data-area="neutral"] {
+  --entry-edge: var(--color-card-neutral-edge);
+  --entry-tint: var(--color-card-neutral-tint);
+}
+
+.card[data-state="empty"] {
+  padding-left: calc(var(--space-3) + var(--border-edge));
+  border-left: none;
+  background: var(--surface-hatched);
+  outline: var(--border-hairline) solid var(--color-hairline);
+  outline-offset: calc(var(--border-hairline) * -1);
+}
+
+.card:has(.open:focus-visible) {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}
+
+.card:has(.open):hover {
+  filter: brightness(0.98);
+}
+
+.marker {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-3);
+  display: inline-flex;
+}
+
+.title {
+  max-width: 100%;
+  padding-right: var(--space-6);
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.link {
+  margin-top: var(--space-4);
+  color: var(--entry-edge);
+  font: var(--text-body-strong);
+  text-decoration: underline;
+  text-underline-offset: var(--border-focus);
+}
+
+.card[data-state="empty"] .title {
+  color: var(--color-text-secondary);
+}
+
+.open {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.open::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.empty {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+[data-surface="plain"] .card[data-state="empty"] {
+  outline: none;
+}
+
+[data-surface="plain"] .card:has(.open:focus-visible) {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+}

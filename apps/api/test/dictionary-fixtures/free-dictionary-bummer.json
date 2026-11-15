@@ -1,0 +1,232 @@
+{
+  "word": "bummer",
+  "entries": [
+    {
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "partOfSpeech": "noun",
+      "pronunciations": [
+        {
+          "type": "ipa",
+          "text": "/ˈbʌ.mɚ/",
+          "tags": []
+        }
+      ],
+      "forms": [],
+      "senses": [
+        {
+          "definition": "(obsolete, historical) A forager, especially in Sherman's March to the Sea of November to December 1864.",
+          "tags": ["historical", "obsolete"],
+          "examples": [],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "(US, slang, dated) An idle, worthless fellow, without any visible means of support; a dissipated sponger.",
+          "tags": ["US", "dated", "slang"],
+          "examples": [],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        },
+        {
+          "definition": "A lamb (typically the smallest of a multiple birth) which has been abandoned by its mother or orphaned, and as a consequence is raised in part or in whole by humans.",
+          "tags": [],
+          "examples": [],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        }
+      ],
+      "synonyms": [],
+      "antonyms": []
+    },
+    {
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "partOfSpeech": "noun",
+      "pronunciations": [
+        {
+          "type": "ipa",
+          "text": "/ˈbʌ.mɚ/",
+          "tags": []
+        }
+      ],
+      "forms": [],
+      "senses": [
+        {
+          "definition": "(colloquial) A disappointment, a pity, a shame.",
+          "tags": ["colloquial"],
+          "examples": ["That's a total bummer."],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [
+            {
+              "language": {
+                "code": "fr",
+                "name": "French"
+              },
+              "word": "déception"
+            },
+            {
+              "language": {
+                "code": "fr",
+                "name": "French"
+              },
+              "word": "flop"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "Reinfall"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "Frusterlebnis"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "Enttäuschung"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "Flop"
+            }
+          ],
+          "subsenses": []
+        },
+        {
+          "definition": "(slang, dated, drug use) A psychedelic crisis; hallucinogenic drug use producing undesirable dysphoric psychological effects, most often fear, paranoia, and especially horrifying hallucinations; a bad trip.",
+          "tags": ["dated", "slang"],
+          "examples": [],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        }
+      ],
+      "synonyms": [],
+      "antonyms": []
+    },
+    {
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "partOfSpeech": "interjection",
+      "pronunciations": [
+        {
+          "type": "ipa",
+          "text": "/ˈbʌ.mɚ/",
+          "tags": []
+        }
+      ],
+      "forms": [],
+      "senses": [
+        {
+          "definition": "(colloquial) Exclamation of annoyance or frustration at a bummer (disappointment).",
+          "tags": ["colloquial"],
+          "examples": [],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        }
+      ],
+      "synonyms": [],
+      "antonyms": []
+    },
+    {
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "partOfSpeech": "noun",
+      "pronunciations": [
+        {
+          "type": "ipa",
+          "text": "/ˈbʌ.mɚ/",
+          "tags": []
+        }
+      ],
+      "forms": [],
+      "senses": [
+        {
+          "definition": "(UK, slang, derogatory, offensive) A gay man.",
+          "tags": ["UK", "derogatory", "offensive", "slang"],
+          "examples": [
+            "You know, the kind of guy who would, if he wasn't gay, probably be shouting ‘Oi, gay boy!’ or ‘You bummer!’ or even ‘Oi, paki!’ or what have you. They're not enlightened."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        }
+      ],
+      "synonyms": [],
+      "antonyms": []
+    },
+    {
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciations": [
+        {
+          "type": "ipa",
+          "text": "/ˈbʌ.mɚ/",
+          "tags": []
+        }
+      ],
+      "forms": [],
+      "senses": [
+        {
+          "definition": "comparative form of bum: more bum",
+          "tags": ["comparative", "form of"],
+          "examples": [],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        }
+      ],
+      "synonyms": [],
+      "antonyms": []
+    }
+  ],
+  "source": {
+    "url": "https://en.wiktionary.org/wiki/bummer",
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  }
+}

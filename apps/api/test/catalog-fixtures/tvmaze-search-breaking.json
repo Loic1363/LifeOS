@@ -1,0 +1,464 @@
+[
+  {
+    "score": 0.68292683,
+    "show": {
+      "id": 169,
+      "url": "https://www.tvmaze.com/shows/169/breaking-bad",
+      "name": "Breaking Bad",
+      "type": "Scripted",
+      "language": "English",
+      "genres": ["Drama", "Crime", "Thriller"],
+      "status": "Ended",
+      "runtime": 60,
+      "averageRuntime": 60,
+      "premiered": "2008-01-20",
+      "ended": "2019-10-11",
+      "officialSite": "http://www.amc.com/shows/breaking-bad",
+      "schedule": {
+        "time": "22:00",
+        "days": ["Sunday"]
+      },
+      "rating": {
+        "average": 9.2
+      },
+      "weight": 100,
+      "network": {
+        "id": 20,
+        "name": "AMC",
+        "country": {
+          "name": "United States",
+          "code": "US",
+          "timezone": "America/New_York"
+        },
+        "officialSite": null
+      },
+      "webChannel": null,
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": 18164,
+        "thetvdb": 81189,
+        "imdb": "tt0903747"
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/501/1253519.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/501/1253519.jpg"
+      },
+      "updated": 1792795009
+    }
+  },
+  {
+    "score": 0.6789514,
+    "show": {
+      "id": 63542,
+      "url": "https://www.tvmaze.com/shows/63542/breaking-bear",
+      "name": "Breaking Bear",
+      "type": "Animation",
+      "language": "English",
+      "genres": ["Comedy"],
+      "status": "To Be Determined",
+      "runtime": null,
+      "averageRuntime": 24,
+      "premiered": "2026-07-24",
+      "ended": null,
+      "officialSite": "https://tubitv.com/series/300018951/breaking-bear",
+      "schedule": {
+        "time": "",
+        "days": []
+      },
+      "rating": {
+        "average": null
+      },
+      "weight": 92,
+      "network": null,
+      "webChannel": {
+        "id": 401,
+        "name": "Tubi",
+        "country": null,
+        "officialSite": "https://tubitv.com/"
+      },
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": null,
+        "thetvdb": 423510,
+        "imdb": "tt21806310"
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/630/1575832.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/630/1575832.jpg"
+      },
+      "updated": 1785783080
+    }
+  },
+  {
+    "score": 0.6764937,
+    "show": {
+      "id": 510,
+      "url": "https://www.tvmaze.com/shows/510/breaking-in",
+      "name": "Breaking In",
+      "type": "Scripted",
+      "language": "English",
+      "genres": ["Comedy", "Action", "Crime"],
+      "status": "Ended",
+      "runtime": 30,
+      "averageRuntime": 30,
+      "premiered": "2011-04-06",
+      "ended": "2012-08-22",
+      "officialSite": "https://web.archive.org/web/20120701202417/http://www.fox.com/breakingin/",
+      "schedule": {
+        "time": "21:30",
+        "days": ["Wednesday"]
+      },
+      "rating": {
+        "average": 7.4
+      },
+      "weight": 88,
+      "network": {
+        "id": 4,
+        "name": "FOX",
+        "country": {
+          "name": "United States",
+          "code": "US",
+          "timezone": "America/New_York"
+        },
+        "officialSite": "https://www.fox.com/"
+      },
+      "webChannel": null,
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": 26082,
+        "thetvdb": 206751,
+        "imdb": "tt1630574"
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/8/22035.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/8/22035.jpg"
+      },
+      "updated": 1704793317
+    }
+  },
+  {
+    "score": 0.6749599,
+    "show": {
+      "id": 35848,
+      "url": "https://www.tvmaze.com/shows/35848/breaking-homicide",
+      "name": "Breaking Homicide",
+      "type": "Documentary",
+      "language": "English",
+      "genres": ["Crime"],
+      "status": "To Be Determined",
+      "runtime": 60,
+      "averageRuntime": 67,
+      "premiered": "2018-04-15",
+      "ended": null,
+      "officialSite": "http://www.investigationdiscovery.com/tv-shows/breaking-homicide/",
+      "schedule": {
+        "time": "22:00",
+        "days": ["Monday"]
+      },
+      "rating": {
+        "average": 6.2
+      },
+      "weight": 85,
+      "network": {
+        "id": 89,
+        "name": "Investigation Discovery",
+        "country": {
+          "name": "United States",
+          "code": "US",
+          "timezone": "America/New_York"
+        },
+        "officialSite": "https://www.investigationdiscovery.com/"
+      },
+      "webChannel": null,
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": null,
+        "thetvdb": 344851,
+        "imdb": "tt7878864"
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/205/513139.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/205/513139.jpg"
+      },
+      "updated": 1719140078
+    }
+  },
+  {
+    "score": 0.6725993,
+    "show": {
+      "id": 7908,
+      "url": "https://www.tvmaze.com/shows/7908/breaking-magic",
+      "name": "Breaking Magic",
+      "type": "Reality",
+      "language": "English",
+      "genres": [],
+      "status": "Ended",
+      "runtime": 30,
+      "averageRuntime": 30,
+      "premiered": "2012-11-11",
+      "ended": "2014-04-30",
+      "officialSite": "http://www.discovery.com/tv-shows/breaking-magic/",
+      "schedule": {
+        "time": "22:30",
+        "days": ["Friday"]
+      },
+      "rating": {
+        "average": null
+      },
+      "weight": 82,
+      "network": {
+        "id": 66,
+        "name": "Discovery",
+        "country": {
+          "name": "United States",
+          "code": "US",
+          "timezone": "America/New_York"
+        },
+        "officialSite": "https://www.discovery.com/"
+      },
+      "webChannel": null,
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": null,
+        "thetvdb": 263737,
+        "imdb": "tt2445546"
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/28/72420.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/28/72420.jpg"
+      },
+      "updated": 1704795356
+    }
+  },
+  {
+    "score": 0.6643773,
+    "show": {
+      "id": 1725,
+      "url": "https://www.tvmaze.com/shows/1725/breaking-borders",
+      "name": "Breaking Borders",
+      "type": "Reality",
+      "language": "English",
+      "genres": [],
+      "status": "Ended",
+      "runtime": 60,
+      "averageRuntime": 60,
+      "premiered": "2015-03-15",
+      "ended": "2015-06-07",
+      "officialSite": null,
+      "schedule": {
+        "time": "21:00",
+        "days": ["Sunday"]
+      },
+      "rating": {
+        "average": null
+      },
+      "weight": 70,
+      "network": {
+        "id": 82,
+        "name": "Travel Channel",
+        "country": {
+          "name": "United States",
+          "code": "US",
+          "timezone": "America/New_York"
+        },
+        "officialSite": null
+      },
+      "webChannel": null,
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": 48088,
+        "thetvdb": 293247,
+        "imdb": null
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/12/31467.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/12/31467.jpg"
+      },
+      "updated": 1738131033
+    }
+  },
+  {
+    "score": 0.6619586,
+    "show": {
+      "id": 531,
+      "url": "https://www.tvmaze.com/shows/531/breaking-amish",
+      "name": "Breaking Amish",
+      "type": "Reality",
+      "language": "English",
+      "genres": [],
+      "status": "Ended",
+      "runtime": 60,
+      "averageRuntime": 60,
+      "premiered": "2012-09-09",
+      "ended": "2014-11-20",
+      "officialSite": "http://www.tlc.com/tv-shows/breaking-amish/",
+      "schedule": {
+        "time": "22:00",
+        "days": ["Thursday"]
+      },
+      "rating": {
+        "average": null
+      },
+      "weight": 67,
+      "network": {
+        "id": 80,
+        "name": "TLC",
+        "country": {
+          "name": "United States",
+          "code": "US",
+          "timezone": "America/New_York"
+        },
+        "officialSite": null
+      },
+      "webChannel": null,
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": 32524,
+        "thetvdb": 261926,
+        "imdb": "tt2386354"
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/589/1473736.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/589/1473736.jpg"
+      },
+      "updated": 1758948808
+    }
+  },
+  {
+    "score": 0.6614584,
+    "show": {
+      "id": 1393,
+      "url": "https://www.tvmaze.com/shows/1393/breaking-point",
+      "name": "Breaking Point",
+      "type": "Documentary",
+      "language": "English",
+      "genres": ["Crime"],
+      "status": "Ended",
+      "runtime": 60,
+      "averageRuntime": 60,
+      "premiered": "2015-01-15",
+      "ended": "2015-05-14",
+      "officialSite": "http://www.investigationdiscovery.com/tv-shows/breaking-point/",
+      "schedule": {
+        "time": "20:00",
+        "days": ["Thursday"]
+      },
+      "rating": {
+        "average": null
+      },
+      "weight": 67,
+      "network": {
+        "id": 89,
+        "name": "Investigation Discovery",
+        "country": {
+          "name": "United States",
+          "code": "US",
+          "timezone": "America/New_York"
+        },
+        "officialSite": "https://www.investigationdiscovery.com/"
+      },
+      "webChannel": null,
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": 46898,
+        "thetvdb": 290365,
+        "imdb": "tt4245192"
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/8/22061.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/8/22061.jpg"
+      },
+      "updated": 1655225448
+    }
+  },
+  {
+    "score": 0.65797246,
+    "show": {
+      "id": 57880,
+      "url": "https://www.tvmaze.com/shows/57880/bangkok-breaking",
+      "name": "Bangkok Breaking",
+      "type": "Scripted",
+      "language": "Thai",
+      "genres": ["Drama", "Crime"],
+      "status": "To Be Determined",
+      "runtime": null,
+      "averageRuntime": 60,
+      "premiered": "2021-09-23",
+      "ended": null,
+      "officialSite": "https://www.netflix.com/title/81287826",
+      "schedule": {
+        "time": "",
+        "days": []
+      },
+      "rating": {
+        "average": null
+      },
+      "weight": 63,
+      "network": null,
+      "webChannel": {
+        "id": 1,
+        "name": "Netflix",
+        "country": null,
+        "officialSite": "https://www.netflix.com/"
+      },
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": null,
+        "thetvdb": 404462,
+        "imdb": "tt14202282"
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/360/901524.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/360/901524.jpg"
+      },
+      "updated": 1640354147
+    }
+  },
+  {
+    "score": 0.6576087,
+    "show": {
+      "id": 6101,
+      "url": "https://www.tvmaze.com/shows/6101/breaking-band",
+      "name": "Breaking Band",
+      "type": "Reality",
+      "language": "English",
+      "genres": ["Music"],
+      "status": "Ended",
+      "runtime": 30,
+      "averageRuntime": 30,
+      "premiered": "2016-01-24",
+      "ended": "2016-02-28",
+      "officialSite": "http://breakingband.com",
+      "schedule": {
+        "time": "21:30",
+        "days": ["Sunday"]
+      },
+      "rating": {
+        "average": null
+      },
+      "weight": 62,
+      "network": {
+        "id": 170,
+        "name": "AXS TV",
+        "country": {
+          "name": "United States",
+          "code": "US",
+          "timezone": "America/New_York"
+        },
+        "officialSite": null
+      },
+      "webChannel": null,
+      "dvdCountry": null,
+      "externals": {
+        "tvrage": null,
+        "thetvdb": 306432,
+        "imdb": "tt4854852"
+      },
+      "image": {
+        "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/23/59291.jpg",
+        "original": "https://static.tvmaze.com/uploads/images/original_untouched/23/59291.jpg"
+      },
+      "updated": 1627133994
+    }
+  }
+]

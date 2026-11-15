@@ -1,0 +1,312 @@
+{
+  "word": "awkward",
+  "entries": [
+    {
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciations": [
+        {
+          "type": "ipa",
+          "text": "/ˈɔːk.wəd/",
+          "tags": ["Received Pronunciation", "UK"]
+        },
+        {
+          "type": "ipa",
+          "text": "/ˈaːk.wɐd/",
+          "tags": ["Northumbria", "UK"]
+        },
+        {
+          "type": "ipa",
+          "text": "/ˈɔk.wɚd/",
+          "tags": ["General American"]
+        },
+        {
+          "type": "ipa",
+          "text": "/ˈɑk.wɚd/",
+          "tags": ["cot caught merger"]
+        },
+        {
+          "type": "ipa",
+          "text": "/ˈoːk.wəd/",
+          "tags": ["Australia", "New Zealand"]
+        }
+      ],
+      "forms": [],
+      "senses": [
+        {
+          "definition": "Lacking dexterity in the use of the hands or of tools.",
+          "tags": [],
+          "examples": [
+            "John was awkward at performing the trick. He'll have to practice to improve."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [
+            {
+              "language": {
+                "code": "fr",
+                "name": "French"
+              },
+              "word": "maladroit"
+            },
+            {
+              "language": {
+                "code": "fr",
+                "name": "French"
+              },
+              "word": "gauche"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "ungeschickt"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "unbeholfen"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "umständlich"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "tollpatschig"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "tölpelhaft"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "patschert"
+            }
+          ],
+          "subsenses": []
+        },
+        {
+          "definition": "Not easily managed; embarrassing.",
+          "tags": [],
+          "examples": [
+            "That was an extremely awkward moment. Everyone was watching.",
+            "An awkward silence had fallen."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [
+            {
+              "language": {
+                "code": "fr",
+                "name": "French"
+              },
+              "word": "embarrassant"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "peinlich"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "betreten"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "unangenehm"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "umständlich"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "patschert"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "beklemmend"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "awkward"
+            }
+          ],
+          "subsenses": []
+        },
+        {
+          "definition": "Lacking social skills, or uncomfortable with social interaction.",
+          "tags": [],
+          "examples": ["I'm very awkward at parties."],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "peinlich"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "ungelenk"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "umständlich"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "schüchtern"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "unbeholfen"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "verlegen"
+            },
+            {
+              "language": {
+                "code": "de",
+                "name": "German"
+              },
+              "word": "awkward"
+            }
+          ],
+          "subsenses": []
+        },
+        {
+          "definition": "Perverse; adverse; difficult to handle.",
+          "tags": [],
+          "examples": [
+            "He's a right awkward chap.",
+            "These cabinets are going to be very awkward when we move."
+          ],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        }
+      ],
+      "synonyms": [],
+      "antonyms": []
+    },
+    {
+      "language": {
+        "code": "en",
+        "name": "English"
+      },
+      "partOfSpeech": "noun",
+      "pronunciations": [
+        {
+          "type": "ipa",
+          "text": "/ˈɔːk.wəd/",
+          "tags": ["Received Pronunciation", "UK"]
+        },
+        {
+          "type": "ipa",
+          "text": "/ˈaːk.wɐd/",
+          "tags": ["Northumbria", "UK"]
+        },
+        {
+          "type": "ipa",
+          "text": "/ˈɔk.wɚd/",
+          "tags": ["General American"]
+        },
+        {
+          "type": "ipa",
+          "text": "/ˈɑk.wɚd/",
+          "tags": ["cot caught merger"]
+        },
+        {
+          "type": "ipa",
+          "text": "/ˈoːk.wəd/",
+          "tags": ["Australia", "New Zealand"]
+        }
+      ],
+      "forms": [],
+      "senses": [
+        {
+          "definition": "Someone or something that is awkward.",
+          "tags": [],
+          "examples": [],
+          "quotes": [],
+          "synonyms": [],
+          "antonyms": [],
+          "translations": [],
+          "subsenses": []
+        }
+      ],
+      "synonyms": [],
+      "antonyms": []
+    }
+  ],
+  "source": {
+    "url": "https://en.wiktionary.org/wiki/awkward",
+    "license": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  }
+}

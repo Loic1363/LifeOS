@@ -1,0 +1,25 @@
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  font: var(--text-caption-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.delta[data-direction="positive"] {
+  background: var(--color-delta-positive-surface);
+  color: var(--color-delta-positive-text);
+}
+
+.delta[data-direction="negative"] {
+  background: var(--color-delta-negative-surface);
+  color: var(--color-delta-negative-text);
+}
+
+.delta[data-direction="neutral"] {
+  background: var(--color-delta-neutral-surface);
+  color: var(--color-delta-neutral-text);
+}

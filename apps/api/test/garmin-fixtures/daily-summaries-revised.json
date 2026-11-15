@@ -1,0 +1,18 @@
+{
+  "data": [
+    {
+      "calendarDate": "2026-11-11",
+      "movement": { "steps": { "value": 11250 } },
+      "heartRate": { "restingValue": 53, "minValue": 49, "maxValue": 171 },
+      "stress": { "avgLevel": 33 },
+      "bodyBattery": { "minValue": 15, "maxValue": 82 },
+      "intensityMinutes": { "moderate": 0, "vigorous": 45 },
+      "futureField": { "nested": [1, 2, 3] }
+    },
+    {
+      "calendarDate": "2026-11-12",
+      "movement": { "steps": { "value": 4210 } },
+      "heartRate": { "restingValue": 55 }
+    }
+  ]
+}

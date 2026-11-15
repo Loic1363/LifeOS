@@ -1,0 +1,34 @@
+{
+  "responseData": {
+    "translatedText": "Faire de l'exercice, en particulier en soulevant des poids.",
+    "match": 0.85
+  },
+  "quotaFinished": false,
+  "mtLangSupported": null,
+  "responseDetails": "",
+  "responseStatus": 200,
+  "responderId": null,
+  "exception_code": null,
+  "matches": [
+    {
+      "id": 0,
+      "segment": "To exercise, especially by lifting weights.",
+      "translation": "Faire de l'exercice, en particulier en soulevant des poids.",
+      "source": "en-GB",
+      "target": "fr-FR",
+      "quality": 70,
+      "created-by": "MT!",
+      "match": 0.85
+    },
+    {
+      "id": "494144354",
+      "segment": "lifting weights",
+      "translation": "Haltérophilie",
+      "source": "en-GB",
+      "target": "fr-FR",
+      "quality": "67",
+      "created-by": "a contributor",
+      "match": 0.55
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+.value {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--text-caption-strong);
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline dotted;
+  text-underline-offset: var(--space-1);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.value[data-empty="true"] {
+  color: var(--color-text-muted);
+}
+
+.value:hover {
+  color: var(--color-text-primary);
+}
+
+.value:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}
+
+.editor {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.input {
+  width: var(--size-time-field);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+  border: var(--border-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-feedback-error);
+}
+
+.input:focus {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}
+
+.error {
+  color: var(--color-feedback-error);
+  font: var(--text-caption);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.caption {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.fieldInput {
+  width: 100%;
+  min-width: 0;
+  height: var(--size-control-lg);
+  padding: 0 var(--space-3);
+  border: var(--border-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--text-body-large);
+  font-variant-numeric: tabular-nums;
+}
+
+.fieldInput::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.fieldInput[aria-invalid="true"] {
+  border-color: var(--color-feedback-error);
+}
+
+.fieldInput:focus {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}

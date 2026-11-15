@@ -1,0 +1,101 @@
+{
+  "links": {
+    "self": "/works/OL26500168W/editions.json?limit=10",
+    "work": "/works/OL26500168W"
+  },
+  "size": 5,
+  "entries": [
+    {
+      "key": "/books/OL44150686M",
+      "title": "Bird Box",
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ],
+      "publish_date": "2014",
+      "works": [
+        {
+          "key": "/works/OL26500168W"
+        }
+      ],
+      "type": {
+        "key": "/type/edition"
+      }
+    },
+    {
+      "key": "/books/OL39196764M",
+      "title": "Bird box",
+      "covers": [12825467],
+      "languages": [
+        {
+          "key": "/languages/fre"
+        }
+      ],
+      "number_of_pages": 373,
+      "publish_date": "2014",
+      "works": [
+        {
+          "key": "/works/OL26500168W"
+        }
+      ],
+      "type": {
+        "key": "/type/edition"
+      }
+    },
+    {
+      "key": "/books/OL37402068M",
+      "title": "Bird Box",
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ],
+      "publish_date": "2014",
+      "works": [
+        {
+          "key": "/works/OL26500168W"
+        }
+      ],
+      "type": {
+        "key": "/type/edition"
+      }
+    },
+    {
+      "key": "/books/OL37162817M",
+      "title": "Bird Box",
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ],
+      "publish_date": "2014",
+      "works": [
+        {
+          "key": "/works/OL26500168W"
+        }
+      ],
+      "type": {
+        "key": "/type/edition"
+      }
+    },
+    {
+      "key": "/books/OL35829159M",
+      "title": "Bird Box",
+      "languages": [
+        {
+          "key": "/languages/eng"
+        }
+      ],
+      "publish_date": "2018",
+      "works": [
+        {
+          "key": "/works/OL26500168W"
+        }
+      ],
+      "type": {
+        "key": "/type/edition"
+      }
+    }
+  ]
+}

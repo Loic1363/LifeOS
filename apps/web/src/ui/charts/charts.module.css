@@ -1,0 +1,630 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  min-height: var(--size-control);
+}
+
+.title {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.summary {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.plot {
+  position: relative;
+  width: 100%;
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.plot[data-size="sm"] {
+  height: var(--chart-height-sm);
+}
+
+.plot[data-size="md"] {
+  height: var(--chart-height-md);
+}
+
+.plot[data-size="lg"] {
+  height: var(--chart-height-lg);
+}
+
+.plot[data-size="xl"] {
+  height: var(--chart-height-xl);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gridline {
+  stroke: var(--chart-gridline);
+  stroke-width: var(--border-hairline);
+  shape-rendering: crispEdges;
+}
+
+.tick {
+  fill: var(--color-text-muted);
+  font: var(--text-tick);
+  font-variant-numeric: tabular-nums;
+}
+
+.tick[data-axis="value"] {
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+.tick[data-axis="time"] {
+  text-anchor: middle;
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart-line-color);
+  stroke-width: var(--chart-line-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line[data-tone="strong"] {
+  stroke: var(--chart-line-strong);
+}
+
+.line[data-dashed="true"] {
+  stroke-dasharray: var(--chart-reference-dash);
+}
+
+.line[data-tone="projection"] {
+  stroke: var(--chart-projection-color);
+  stroke-dasharray: var(--chart-projection-dash);
+}
+
+.line[data-outside="true"] {
+  stroke: var(--chart-outside-corridor);
+}
+
+.dot {
+  fill: var(--chart-line-strong);
+}
+
+.dot[data-outside="true"] {
+  fill: var(--chart-outside-corridor);
+}
+
+.bandGround {
+  fill: var(--chart-band-fill);
+}
+
+.bandHatch {
+  stroke: var(--chart-band-hatch);
+  stroke-width: var(--border-hairline);
+}
+
+.reference {
+  stroke: var(--chart-reference-color);
+  stroke-width: var(--border-hairline);
+  stroke-dasharray: var(--chart-reference-dash);
+}
+
+.referenceLabel {
+  fill: var(--color-text-muted);
+  font: var(--text-tick);
+  font-variant-numeric: tabular-nums;
+  text-anchor: end;
+}
+
+.referenceLabel[data-align="start"] {
+  text-anchor: start;
+}
+
+.marker {
+  stroke: var(--chart-marker-color);
+  stroke-width: var(--border-hairline);
+  stroke-dasharray: var(--chart-marker-dash);
+}
+
+.point {
+  fill: var(--chart-marker-color);
+  stroke: var(--color-surface-raised);
+  stroke-width: var(--border-focus);
+}
+
+.annotation {
+  fill: var(--color-surface-raised);
+  stroke: var(--chart-line-strong);
+  stroke-width: var(--chart-line-width);
+}
+
+.annotationLabel {
+  fill: var(--color-text-secondary);
+  font: var(--text-tick);
+  font-variant-numeric: tabular-nums;
+}
+
+.annotationLabel[data-align="end"] {
+  text-anchor: end;
+}
+
+.guide {
+  stroke: var(--chart-line-color);
+  stroke-width: var(--border-hairline);
+}
+
+.bar {
+  fill: var(--chart-bar);
+}
+
+.bar[data-active="true"] {
+  fill: var(--chart-line-color);
+}
+
+.bar[data-emphasis="true"] {
+  fill: var(--chart-bar-emphasis);
+}
+
+.segment[data-tone="strongest"] {
+  fill: var(--chart-stack-strongest);
+}
+
+.segment[data-tone="strong"] {
+  fill: var(--chart-stack-strong);
+}
+
+.segment[data-tone="soft"] {
+  fill: var(--chart-stack-soft);
+}
+
+.segment[data-tone="softest"] {
+  fill: var(--chart-stack-softest);
+}
+
+[data-active="true"] > .segment {
+  opacity: var(--opacity-chart-active);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.legendSwatch {
+  flex: none;
+  width: var(--size-marker-sm);
+  height: var(--size-marker-sm);
+  border-radius: var(--radius-marker);
+}
+
+.legendSwatch[data-tone="strongest"] {
+  background: var(--chart-stack-strongest);
+}
+
+.legendSwatch[data-tone="strong"] {
+  background: var(--chart-stack-strong);
+}
+
+.legendSwatch[data-tone="soft"] {
+  background: var(--chart-stack-soft);
+}
+
+.legendSwatch[data-tone="softest"] {
+  background: var(--chart-stack-softest);
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: var(--size-tooltip-max);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - var(--space-3)));
+}
+
+.tooltip[data-align="start"] {
+  transform: translate(0, calc(-100% - var(--space-3)));
+}
+
+.tooltip[data-align="end"] {
+  transform: translate(-100%, calc(-100% - var(--space-3)));
+}
+
+.tooltipLead {
+  color: var(--color-text-muted);
+  font: var(--text-tick);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipValue {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipNote {
+  color: var(--chart-outside-corridor);
+  font: var(--text-caption);
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.progressHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.progressLead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-width: 0;
+}
+
+.progressLabel {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.progress[data-layout="inline"] .progressLabel {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.progressNote {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  --entrance-order: 0;
+}
+
+.progressValue {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.progressValue[data-state="missing"] {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.progressFigure[data-tone="negative"] {
+  color: var(--color-delta-negative-text);
+}
+
+.progressValueRest {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.progressTrack {
+  height: var(--chart-progress-height);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--chart-progress-track);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--chart-progress-fill);
+  transition: width var(--motion-drawer);
+}
+
+.progressTrack[data-state="missing"] {
+  height: var(--chart-hatched-progress-height);
+  border-radius: 0;
+  background: var(--chart-progress-hatch);
+}
+
+[data-entrance="play"] .progressFill {
+  transform-origin: left center;
+  animation: progress-grow var(--motion-entrance) ease-out both;
+  animation-delay: calc(var(--motion-stagger) * var(--entrance-order));
+}
+
+@keyframes progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.progressFill[data-tone="over"] {
+  background: var(--chart-progress-over);
+}
+
+.progressFill[data-tone="muted"] {
+  background: var(--chart-progress-muted);
+}
+
+.progressFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+.progressDetail {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.progressPlaceholder {
+  padding-top: var(--space-1);
+  border-top: var(--chart-progress-height) dashed var(--chart-progress-track);
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.progress[data-breakdown] {
+  position: relative;
+  border-radius: var(--radius-sm);
+  outline-offset: var(--space-1);
+}
+
+.progress[data-breakdown]:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+}
+
+.breakdown {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: var(--size-tooltip-max);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  pointer-events: none;
+}
+
+.breakdown[hidden] {
+  display: none;
+}
+
+.breakdown:not([hidden]) {
+  animation: breakdown-in var(--motion-fast) ease-out both;
+}
+
+@keyframes breakdown-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.breakdownTitle {
+  color: var(--color-text-muted);
+  font: var(--text-tick);
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdownRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.breakdownRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-4);
+}
+
+.breakdownLabel {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.breakdownValue {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.breakdownDetail {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font: var(--text-tick);
+}
+
+.breakdownNote {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.frameNote {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: var(--chart-height-sm);
+}
+
+.trend[data-size="tall"] {
+  height: var(--chart-trend-height-tall);
+}
+
+[data-entrance="play"] .line[data-part="line"] {
+  stroke-dasharray: 1;
+  animation: line-draw var(--motion-draw) ease-out both;
+}
+
+[data-entrance="play"] [data-part="latest"] {
+  animation: breakdown-in var(--motion-fast) ease-out both;
+  animation-delay: var(--motion-draw);
+}
+
+@keyframes line-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+[data-surface="plain"] .progress .progressLabel {
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+}
+
+[data-surface="plain"] .progressNote {
+  color: var(--color-text-muted);
+  font: var(--text-body-large);
+}
+
+[data-surface="plain"] .progressValue {
+  font: var(--text-body-large-strong);
+}
+
+[data-surface="plain"] .progressValue[data-state="missing"] {
+  font: var(--text-body-large);
+}
+
+[data-surface="plain"] .progressValueRest {
+  font: var(--text-body-large);
+}
+
+[data-surface="plain"] .progressDetail {
+  font: var(--text-body);
+}
+
+[data-surface="plain"] .frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+[data-surface="plain"] .caption {
+  grid-row: 1;
+  grid-column: 1;
+  min-height: 0;
+}
+
+[data-surface="plain"] .title {
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+}
+
+[data-surface="plain"] .frameNote {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
+  font: var(--text-body);
+  text-align: right;
+}
+
+[data-surface="plain"] .plot {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+[data-layout="narrow"] [data-surface="plain"] .frame {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-layout="narrow"] [data-surface="plain"] .frameNote {
+  grid-row: 2;
+  grid-column: 1;
+  justify-self: start;
+  text-align: left;
+}
+
+[data-layout="narrow"] [data-surface="plain"] .plot {
+  grid-row: 3;
+}
+
+[data-surface="plain"] .progressFill {
+  transition: none;
+}

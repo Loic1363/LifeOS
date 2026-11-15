@@ -1,0 +1,45 @@
+.track {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-hover);
+}
+
+.segment {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: var(--text-caption-strong);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.segment:hover {
+  color: var(--color-text-primary);
+}
+
+.segment[aria-checked="true"] {
+  background: var(--color-action-primary);
+  color: var(--color-text-on-primary);
+}
+
+.track[data-stretch="true"] {
+  display: flex;
+}
+
+.track[data-stretch="true"] .segment {
+  flex: 1;
+  height: var(--size-control);
+}
+
+.track[data-size="large"] .segment {
+  height: var(--size-control-lg);
+  font: var(--text-body-large);
+}

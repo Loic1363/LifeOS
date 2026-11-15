@@ -1,0 +1,135 @@
+{
+  "numFound": 5276,
+  "start": 0,
+  "numFoundExact": true,
+  "num_found": 5276,
+  "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+  "q": "l'étranger",
+  "offset": null,
+  "docs": [
+    {
+      "author_name": ["Albert Camus"],
+      "cover_i": 13151269,
+      "first_publish_year": 1942,
+      "key": "/works/OL1230613W",
+      "number_of_pages_median": 143,
+      "title": "L’étranger",
+      "editions": {
+        "numFound": 470,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL58707091M",
+            "title": "L’étranger",
+            "cover_i": 15152916,
+            "language": ["fre"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Caroline B. Cooney"],
+      "cover_i": 384157,
+      "first_publish_year": 1993,
+      "key": "/works/OL12429W",
+      "number_of_pages_median": 198,
+      "title": "The Stranger",
+      "editions": {
+        "numFound": 14,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL26469658M",
+            "title": "L'etranger",
+            "cover_i": 15140982,
+            "language": ["fre"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Marc Bloch"],
+      "cover_i": 249723,
+      "first_publish_year": 1946,
+      "key": "/works/OL1184047W",
+      "number_of_pages_median": 194,
+      "title": "L' étrange défaite",
+      "editions": {
+        "numFound": 58,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL37005780M",
+            "title": "L'Étrange Défaite",
+            "language": ["fre"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Dean Koontz"],
+      "cover_i": 7075051,
+      "first_publish_year": 2003,
+      "key": "/works/OL263273W",
+      "number_of_pages_median": 399,
+      "title": "Odd Thomas",
+      "editions": {
+        "numFound": 36,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL28173143M",
+            "title": "L'Étrange Odd Thomas",
+            "cover_i": 10110886,
+            "language": ["fre"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Pierre-Georges Castex"],
+      "cover_i": 9296138,
+      "first_publish_year": 1965,
+      "key": "/works/OL9970293W",
+      "number_of_pages_median": 126,
+      "title": "Albert Camus et l'étranger",
+      "editions": {
+        "numFound": 4,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL12527631M",
+            "title": "Albert Camus et \"L'étranger\"",
+            "cover_i": 9296138,
+            "language": ["fre"]
+          }
+        ]
+      }
+    },
+    {
+      "author_name": ["Neil Gaiman"],
+      "cover_i": 7099583,
+      "first_publish_year": 2008,
+      "key": "/works/OL679348W",
+      "number_of_pages_median": 304,
+      "title": "The Graveyard Book",
+      "editions": {
+        "numFound": 40,
+        "start": 0,
+        "numFoundExact": true,
+        "docs": [
+          {
+            "key": "/books/OL27307725M",
+            "title": "L'Etrange Vie de Nobody Owens (French Edition)",
+            "cover_i": 8780237
+          }
+        ]
+      }
+    }
+  ]
+}

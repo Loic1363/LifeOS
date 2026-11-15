@@ -1,0 +1,15 @@
+[
+  { "id": "alcohol-free-weekend", "title": "Dry weekend", "category": "alcohol",
+    "kind": "count", "period": "weekend", "condition": "alcoholUnits == 0",
+    "tiers": [1, 2, 5, 10, 25, 50, 100] },
+  { "id": "alcohol-free-streak", "title": "Days without alcohol", "category": "alcohol",
+    "kind": "streak", "condition": "alcoholUnits == 0", "tiers": [7, 14, 30, 60, 100, 365] },
+  { "id": "dry-friday-13", "title": "Dry Friday the 13th", "category": "alcohol",
+    "kind": "once", "on": { "weekday": "friday", "dayOfMonth": 13 }, "condition": "alcoholUnits == 0" },
+  { "id": "holiday-run", "title": "Running on a public holiday", "category": "running",
+    "kind": "count", "on": { "holiday": "BE" }, "condition": "runDistanceKm > 0", "tiers": [1, 5, 10] },
+  { "id": "first-10k", "title": "First 10 km", "category": "running",
+    "kind": "once", "condition": "longestRunKm >= 10" },
+  { "id": "under-100", "title": "Under 100 kg", "category": "body",
+    "kind": "once", "condition": "weightKg < 100" }
+]

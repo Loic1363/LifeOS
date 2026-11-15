@@ -1,0 +1,40 @@
+{
+  "publishers": ["Random House Business"],
+  "number_of_pages": 320,
+  "subtitle": "An Easy & Proven Way to Build Good Habits & Break Bad Ones",
+  "covers": [15267567, 15217381, 15267501, 14622877, 15108516, 15144377, -1],
+  "physical_format": "Paperback",
+  "key": "/books/OL27918581M",
+  "title": "Atomic Habits",
+  "languages": [
+    {
+      "key": "/languages/eng"
+    }
+  ],
+  "publish_date": "2018",
+  "works": [
+    {
+      "key": "/works/OL17930368W"
+    }
+  ],
+  "type": {
+    "key": "/type/edition"
+  },
+  "local_id": ["urn:bwbsku:KR-457-388"],
+  "ocaid": "atomichabitseasy0000clea",
+  "isbn_10": ["1847941834"],
+  "isbn_13": ["9781847941831"],
+  "lc_classifications": ["BF335"],
+  "lccn": ["2018377469"],
+  "oclc_numbers": ["1452523804"],
+  "latest_revision": 219,
+  "revision": 219,
+  "created": {
+    "type": "/type/datetime",
+    "value": "2020-02-23T19:46:41.201408"
+  },
+  "last_modified": {
+    "type": "/type/datetime",
+    "value": "2026-11-09T03:56:33.735292"
+  }
+}

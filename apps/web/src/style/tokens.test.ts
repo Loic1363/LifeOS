@@ -1,0 +1,500 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyTheme,
+  areaNames,
+  calendarHours,
+  contrastRatio,
+  fontFamilies,
+  lightTheme,
+  motion,
+  motionMilliseconds,
+  radiiPx,
+  sizesPx,
+  spacingSteps,
+  textStyles,
+  toCustomProperties,
+} from ".";
+import { hatchColors } from "./themes/light";
+
+const AA_TEXT_CONTRAST = 4.5;
+const NON_TEXT_CONTRAST = 3;
+const MONOSPACE = /mono|plex|courier|consolas|menlo/i;
+
+const { color } = lightTheme;
+
+const areaTints = areaNames.map((area) => color.area[area].tint);
+
+interface TextUsage {
+  readonly name: string;
+  readonly text: string;
+  readonly surfaces: readonly string[];
+}
+
+const TEXT_USAGES: readonly TextUsage[] = [
+  {
+    name: "primary text",
+    text: color.text.primary,
+    surfaces: [...Object.values(color.surface), ...areaTints],
+  },
+  {
+    name: "secondary text",
+    text: color.text.secondary,
+    surfaces: [...Object.values(color.surface), ...areaTints],
+  },
+  {
+    name: "muted text",
+    text: color.text.muted,
+    surfaces: Object.values(color.surface),
+  },
+  {
+    name: "text on the primary action",
+    text: color.text.onPrimary,
+    surfaces: [color.action.primary, color.action.primaryHover],
+  },
+  {
+    name: "muted text on the hatched surface",
+    text: color.text.muted,
+    surfaces: Object.values(hatchColors),
+  },
+  {
+    name: "error feedback text",
+    text: color.feedback.error,
+    surfaces: [
+      color.surface.raised,
+      color.surface.canvas,
+      color.surface.topbar,
+    ],
+  },
+  ...Object.entries(color.delta).map(([direction, delta]) => ({
+    name: `${direction} delta text`,
+    text: delta.text,
+    surfaces: [delta.surface],
+  })),
+  ...areaNames.map((area) => ({
+    name: `${area} link text`,
+    text: color.area[area].edge,
+    surfaces: [color.area[area].tint],
+  })),
+];
+
+describe("light theme", () => {
+  it.each(areaNames)(
+    "gives the %s area an accent, an edge, a tint and a tint line",
+    (area) => {
+      const colors = color.area[area];
+      expect(colors.accent).toMatch(/^#[0-9a-f]{6}$/);
+      expect(colors.edge).toMatch(/^#[0-9a-f]{6}$/);
+      expect(colors.tint).toMatch(/^#[0-9a-f]{6}$/);
+      expect(colors.tintLine).toMatch(/^#[0-9a-f]{6}$/);
+    },
+  );
+
+  it("defines exactly the seven areas", () => {
+    expect(Object.keys(color.area)).toEqual([
+      "body",
+      "sleep",
+      "activity",
+      "heart",
+      "drinks",
+      "social",
+      "learning",
+    ]);
+  });
+
+  it.each(TEXT_USAGES)(
+    "keeps $name at 4.5:1 or more on every surface it is used on",
+    ({ text, surfaces }) => {
+      expect(surfaces.length).toBeGreaterThan(0);
+      for (const surface of surfaces) {
+        expect(
+          contrastRatio(text, surface),
+          `${text} on ${surface}`,
+        ).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
+      }
+    },
+  );
+});
+
+describe("area markers", () => {
+  it("are small squares with a token size and radius", () => {
+    expect(sizesPx.markerSm).toBe(10);
+    expect(sizesPx.markerMd).toBe(12);
+    expect(radiiPx.marker).toBe(3);
+  });
+
+  it("keep the neutral square visible at 3:1 on the panel and page surfaces", () => {
+    for (const surface of [color.surface.raised, color.surface.canvas]) {
+      expect(
+        contrastRatio(color.marker.neutral, surface),
+      ).toBeGreaterThanOrEqual(NON_TEXT_CONTRAST);
+    }
+  });
+});
+
+describe("headline tones", () => {
+  it.each(["positive", "negative", "neutral"] as const)(
+    "keeps the %s headline at 4.5:1 on a raised card",
+    (tone) => {
+      expect(
+        contrastRatio(color.headline[tone], color.surface.raised),
+      ).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
+    },
+  );
+});
+
+describe("one typeface", () => {
+  it("defines Onest as the only font family", () => {
+    expect(Object.keys(fontFamilies)).toEqual(["sans"]);
+    expect(fontFamilies.sans).toMatch(/^"Onest"/);
+  });
+
+  it("has no monospace font family anywhere in the tokens", () => {
+    for (const family of Object.values(fontFamilies)) {
+      expect(family).not.toMatch(MONOSPACE);
+    }
+    for (const style of Object.values(textStyles)) {
+      expect(style.family).toBe("sans");
+    }
+    const fontValues = Object.entries(toCustomProperties(lightTheme))
+      .filter(
+        ([name]) => name.startsWith("--font-") || name.startsWith("--text-"),
+      )
+      .map(([, value]) => value);
+    expect(fontValues.length).toBeGreaterThan(0);
+    for (const value of fontValues) {
+      expect(value).not.toMatch(MONOSPACE);
+    }
+  });
+
+  it("sets small section labels in Onest, weight 500", () => {
+    expect(textStyles.label).toEqual({
+      family: "sans",
+      sizePx: 12,
+      lineHeightPx: 16,
+      weight: 500,
+    });
+  });
+});
+
+describe("contrastRatio", () => {
+  it("returns 21 for black on white and 1 for identical colors", () => {
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#777777", "#777777")).toBe(1);
+  });
+
+  it("does not depend on the order of the colors", () => {
+    expect(contrastRatio("#141414", "#f7f7f7")).toBe(
+      contrastRatio("#f7f7f7", "#141414"),
+    );
+  });
+
+  it("rejects a value that is not a six-digit hex color", () => {
+    expect(() => contrastRatio("#fff", "#000000")).toThrow();
+  });
+});
+
+describe("toCustomProperties", () => {
+  const properties = toCustomProperties(lightTheme);
+
+  it("exposes theme colors under kebab-case names", () => {
+    expect(properties["--color-surface-sidebar"]).toBe("#f7f7f7");
+    expect(properties["--color-hairline-soft"]).toBe("#f4f4f4");
+    expect(properties["--color-border-control"]).toBe("#e5e5e5");
+    expect(properties["--color-action-primary-hover"]).toBe("#2b2b2b");
+    expect(properties["--color-delta-positive-text"]).toBe("#177245");
+    expect(properties["--color-area-sleep-tint"]).toBe("#f3f1ff");
+    expect(properties["--surface-hatched"]).toContain(
+      "repeating-linear-gradient",
+    );
+    expect(properties["--chart-marker-dash"]).toBe("3 3");
+  });
+
+  it("draws the hatch with a faint line on the canvas colour", () => {
+    expect(properties["--surface-hatched"]).toBe(
+      "repeating-linear-gradient(135deg, #fcfbfc 0 7px, #f5f4f5 7px 8px)",
+    );
+  });
+
+  it("keeps a stronger line for the thin hatched track of a missing figure", () => {
+    expect(properties["--chart-progress-hatch"]).toBe(
+      "repeating-linear-gradient(135deg, #fcfbfc 0 7px, #f0eff0 7px 8px)",
+    );
+    expect(
+      contrastRatio(hatchColors.trackLine, hatchColors.ground),
+    ).toBeGreaterThan(contrastRatio(hatchColors.line, hatchColors.ground));
+  });
+
+  it("exposes the chart colors and metrics under the same prefix", () => {
+    expect(properties["--chart-band-fill"]).toBe("#f6f6f6");
+    expect(properties["--chart-stack-strongest"]).toBe("#3a3a3a");
+    expect(properties["--chart-stack-softest"]).toBe("#e2e2e2");
+    expect(properties["--chart-reference-dash"]).toBe("2 4");
+    expect(properties["--chart-progress-fill"]).toBe("#141414");
+    expect(properties["--chart-height-lg"]).toBe("320px");
+    expect(properties["--chart-height-xl"]).toBe("716px");
+    expect(properties["--chart-progress-track"]).toBe("#ececec");
+    expect(properties["--chart-progress-height"]).toBe("4px");
+    expect(properties["--chart-point-radius"]).toBe("3px");
+  });
+
+  it("exposes the muted progress fill and the inset of the compact chart", () => {
+    expect(properties["--chart-progress-muted"]).toBe("#8f8f8f");
+    expect(properties["--chart-trend-inset"]).toBe("24px");
+  });
+
+  it("exposes four colors per area", () => {
+    for (const area of areaNames) {
+      expect(properties[`--color-area-${area}-accent`]).toBe(
+        color.area[area].accent,
+      );
+      expect(properties[`--color-area-${area}-edge`]).toBe(
+        color.area[area].edge,
+      );
+      expect(properties[`--color-area-${area}-tint`]).toBe(
+        color.area[area].tint,
+      );
+      expect(properties[`--color-area-${area}-tint-line`]).toBe(
+        color.area[area].tintLine,
+      );
+    }
+  });
+
+  it("exposes the spacing scale on a 4 px grid", () => {
+    expect(
+      spacingSteps.map((step) => properties[`--space-${String(step)}`]),
+    ).toEqual([
+      "4px",
+      "8px",
+      "12px",
+      "16px",
+      "20px",
+      "24px",
+      "32px",
+      "40px",
+      "48px",
+      "52px",
+      "64px",
+    ]);
+  });
+
+  it("exposes one font shorthand per text style", () => {
+    expect(properties["--text-body"]).toBe(
+      '400 13px/20px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-label"]).toBe(
+      '500 12px/16px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-tick"]).toBe(
+      '400 11px/16px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-hero"]).toBe(
+      '600 44px/48px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-label-mono"]).toBeUndefined();
+    const textProperties = Object.keys(properties).filter((name) =>
+      name.startsWith("--text-"),
+    );
+    expect(textProperties).toHaveLength(Object.keys(textStyles).length);
+  });
+
+  it("exposes the layout gutters and the widest content", () => {
+    expect(properties["--gutter-narrow"]).toBe("16px");
+    expect(properties["--gutter-regular"]).toBe("24px");
+    expect(properties["--gutter-wide"]).toBe("32px");
+    expect(properties["--size-content-max"]).toBe("1760px");
+  });
+
+  it("exposes the projection, outside-corridor and illustration colors", () => {
+    expect(properties["--chart-projection-dash"]).toBe("6 4");
+    expect(properties["--chart-outside-corridor"]).toBe(
+      color.delta.negative.text,
+    );
+    expect(properties["--color-illustration-tone"]).toBe("#dcdcdc");
+    expect(properties["--color-illustration-detail"]).toBe(color.text.primary);
+  });
+
+  it("exposes radii, borders and sizes in pixels", () => {
+    expect(properties["--radius-lg"]).toBe("8px");
+    expect(properties["--border-edge"]).toBe("3px");
+    expect(properties["--size-sidebar"]).toBe("232px");
+    expect(properties["--size-control-sm"]).toBe("24px");
+  });
+});
+
+describe("the tokens of the Today sheet", () => {
+  const properties = toCustomProperties(lightTheme);
+
+  it("sets the size scale of direction A in Onest at weights 400 to 600", () => {
+    expect(properties["--text-score"]).toBe(
+      '600 132px/132px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-timer"]).toBe(
+      '600 48px/56px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-figure"]).toBe(
+      '600 30px/36px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-heading-sm"]).toBe(
+      '600 16px/24px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-body-large"]).toBe(
+      '400 14px/20px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-body-large-strong"]).toBe(
+      '500 14px/20px "Onest", system-ui, sans-serif',
+    );
+    expect(properties["--text-body"]).toBe(
+      '400 13px/20px "Onest", system-ui, sans-serif',
+    );
+    for (const style of Object.values(textStyles)) {
+      expect([400, 500, 600]).toContain(style.weight);
+    }
+  });
+
+  it("sets the units beside the timer and the score smaller than their figures", () => {
+    expect(textStyles.timerUnit.sizePx).toBeLessThan(textStyles.timer.sizePx);
+    expect(textStyles.scoreUnit.sizePx).toBeLessThan(textStyles.score.sizePx);
+    expect(textStyles.timerUnit.weight).toBe(400);
+  });
+
+  it("rounds the sheet at 14 px and the controls and day cards at 8 px", () => {
+    expect(properties["--radius-sheet"]).toBe("14px");
+    expect(properties["--radius-lg"]).toBe("8px");
+  });
+
+  it("pads the sheet with 40 to 48 px and separates the score zones by 52 px", () => {
+    expect(properties["--space-10"]).toBe("40px");
+    expect(properties["--space-12"]).toBe("48px");
+    expect(properties["--space-13"]).toBe("52px");
+    expect(properties["--size-sheet-aside"]).toBe("392px");
+    expect(properties["--size-score-summary"]).toBe("316px");
+  });
+
+  it("times the motion of the page", () => {
+    expect(properties["--motion-timer"]).toBe("150ms");
+    expect(properties["--motion-fast"]).toBe("120ms");
+    expect(properties["--motion-entrance"]).toBe("400ms");
+    expect(properties["--motion-stagger"]).toBe("60ms");
+    expect(properties["--motion-draw"]).toBe("600ms");
+    expect(motion.timer).toBe(`${String(motionMilliseconds.timer)}ms`);
+  });
+
+  it("gives the hatched track of a missing figure its own height", () => {
+    expect(properties["--chart-hatched-progress-height"]).toBe("8px");
+  });
+});
+
+describe("applyTheme", () => {
+  it("sets every custom property and the theme name on the root element", () => {
+    const root = document.createElement("div");
+    applyTheme(lightTheme, root);
+    for (const [name, value] of Object.entries(
+      toCustomProperties(lightTheme),
+    )) {
+      expect(root.style.getPropertyValue(name)).toBe(value);
+    }
+    expect(root.dataset["theme"]).toBe("light");
+  });
+});
+
+describe("the calendar tokens", () => {
+  const properties = toCustomProperties(lightTheme);
+
+  it("gives the neutral calendar colour set the four values of an area", () => {
+    expect(Object.keys(color.calendar.neutral).sort()).toEqual(
+      Object.keys(color.area.body).sort(),
+    );
+    expect(properties["--color-calendar-neutral-accent"]).toBe(
+      color.marker.neutral,
+    );
+    expect(properties["--color-calendar-neutral-tint"]).toBe("#f5f5f5");
+  });
+
+  it("keeps event text readable on every calendar tint", () => {
+    const tints = [
+      ...areaNames.map((area) => color.area[area].tint),
+      color.calendar.neutral.tint,
+    ];
+    for (const tint of tints) {
+      expect(contrastRatio(color.text.primary, tint)).toBeGreaterThanOrEqual(
+        AA_TEXT_CONTRAST,
+      );
+      expect(contrastRatio(color.text.secondary, tint)).toBeGreaterThanOrEqual(
+        AA_TEXT_CONTRAST,
+      );
+    }
+    expect(
+      contrastRatio(color.calendar.neutral.edge, color.calendar.neutral.tint),
+    ).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
+  });
+
+  it("shades a holiday with a solid neutral tint, apart from the surfaces, the hatch and the event tints", () => {
+    const holiday = color.calendar.holiday;
+    expect(properties["--color-calendar-holiday"]).toBe(holiday);
+    expect(holiday).toMatch(/^#([0-9a-f]{2})\1\1$/);
+    for (const other of [
+      color.surface.raised,
+      color.surface.canvas,
+      color.surface.topbar,
+      color.hairline,
+      hatchColors.ground,
+      hatchColors.line,
+      color.calendar.neutral.tint,
+      ...areaNames.map((area) => color.area[area].tint),
+    ]) {
+      expect(holiday).not.toBe(other);
+    }
+    expect(lightTheme.surface.hatched).not.toContain(holiday);
+    for (const text of [color.text.primary, color.text.secondary]) {
+      expect(contrastRatio(text, holiday)).toBeGreaterThanOrEqual(
+        AA_TEXT_CONTRAST,
+      );
+    }
+  });
+
+  it("marks the current time in a colour that stands out on the canvas", () => {
+    expect(
+      contrastRatio(color.calendar.now, color.surface.canvas),
+    ).toBeGreaterThanOrEqual(NON_TEXT_CONTRAST);
+  });
+
+  it("exposes the grid metrics measured on the reference", () => {
+    expect(properties["--calendar-hour-height"]).toBe("80px");
+    expect(properties["--calendar-day-heading"]).toBe("48px");
+    expect(properties["--calendar-hour-column"]).toBe("104px");
+    expect(properties["--calendar-toolbar"]).toBe("64px");
+    expect(properties["--calendar-event-inset-x"]).toBe("8px");
+    expect(properties["--calendar-event-inset-bottom"]).toBe("6px");
+  });
+
+  it("opens the day at 07:00 out of 24 hours", () => {
+    expect(calendarHours).toEqual({ perDay: 24, opensAt: 7 });
+  });
+});
+
+describe("the neutral day card", () => {
+  const properties = toCustomProperties(lightTheme);
+
+  it("has its own tint and edge, like the tint and edge of an area", () => {
+    expect(properties["--color-card-neutral-tint"]).toBe(
+      color.card.neutral.tint,
+    );
+    expect(properties["--color-card-neutral-edge"]).toBe(
+      color.card.neutral.edge,
+    );
+    expect(color.card.neutral.tint).not.toBe(color.surface.raised);
+    expect(color.card.neutral.tint).not.toBe(color.surface.canvas);
+  });
+
+  it("keeps its text and its link readable on the tint", () => {
+    for (const text of [
+      color.text.primary,
+      color.text.secondary,
+      color.card.neutral.edge,
+    ]) {
+      expect(
+        contrastRatio(text, color.card.neutral.tint),
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

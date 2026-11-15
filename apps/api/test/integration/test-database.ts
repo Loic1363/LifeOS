@@ -1,0 +1,20 @@
+import { createPrismaClient } from "../../src/infrastructure/database/create-prisma-client.js";
+import type { PrismaClient } from "../../src/infrastructure/database/generated/prisma/client.js";
+import { requireTestDatabaseUrl } from "./test-database-url.js";
+
+export function testDatabaseUrl(): string {
+  return requireTestDatabaseUrl(process.env["DATABASE_URL"]);
+}
+
+export function createTestPrismaClient(): PrismaClient {
+  return createPrismaClient(testDatabaseUrl());
+}
+
+export async function truncateAll(prisma: PrismaClient): Promise<void> {
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE TABLE "learning_sighting", "learning_sense", "learning_word", "learning_word_audio", "learning_viewing", "learning_episode", "learning_series", "learning_reading_progress", "learning_book", "learning_cover", "outing_person", "outing", "person", "drink_time", "drink_serving", "day_log", "goals", "garmin_daily_summary", "garmin_sleep", "garmin_activity", "garmin_sync", "calendar_event", "calendar" RESTART IDENTITY',
+  );
+  await prisma.$executeRawUnsafe(
+    `INSERT INTO "calendar" ("name", "color", "visible", "position", "is_default", "updated_at") VALUES ('My calendar', 'sleep', true, 0, true, CURRENT_TIMESTAMP)`,
+  );
+}

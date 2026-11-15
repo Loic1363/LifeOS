@@ -1,0 +1,16 @@
+.select {
+  min-width: 0;
+  max-width: 100%;
+  height: var(--size-control);
+  padding: 0 var(--space-2);
+  border: var(--border-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--text-body);
+}
+
+.select:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}

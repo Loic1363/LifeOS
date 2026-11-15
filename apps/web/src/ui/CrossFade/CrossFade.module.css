@@ -1,0 +1,43 @@
+.crossFade {
+  --cross-fade-duration: var(--motion-fast);
+  position: relative;
+  display: inline-block;
+}
+
+.crossFade[data-speed="timer"] {
+  --cross-fade-duration: var(--motion-timer);
+}
+
+.crossFade[data-leaving]::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  content: attr(data-leaving);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: cross-fade-out var(--cross-fade-duration) ease-out both;
+}
+
+.crossFade[data-leaving] > .entering {
+  animation: cross-fade-in var(--cross-fade-duration) ease-out both;
+}
+
+@keyframes cross-fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cross-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

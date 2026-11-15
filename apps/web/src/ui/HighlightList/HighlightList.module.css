@@ -1,0 +1,50 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.value {
+  margin-left: var(--space-1);
+}
+
+[data-surface="plain"] .list {
+  gap: var(--space-1);
+}
+
+[data-surface="plain"] .title {
+  font: var(--text-body-large);
+}
+
+[data-surface="plain"] .value {
+  font: var(--text-body-large-strong);
+}
+
+[data-surface="plain"] .detail {
+  font: var(--text-body-large);
+}

@@ -1,0 +1,48 @@
+.marker {
+  --marker-color: var(--color-marker-neutral);
+
+  display: inline-block;
+  flex: none;
+  width: var(--size-marker-sm);
+  height: var(--size-marker-sm);
+  border: var(--border-focus) solid var(--marker-color);
+  border-radius: var(--radius-marker);
+  background: var(--marker-color);
+}
+
+.marker[data-size="md"] {
+  width: var(--size-marker-md);
+  height: var(--size-marker-md);
+}
+
+.marker[data-outlined="true"] {
+  background: transparent;
+}
+
+.marker[data-area="body"] {
+  --marker-color: var(--color-area-body-accent);
+}
+
+.marker[data-area="sleep"] {
+  --marker-color: var(--color-area-sleep-accent);
+}
+
+.marker[data-area="activity"] {
+  --marker-color: var(--color-area-activity-accent);
+}
+
+.marker[data-area="heart"] {
+  --marker-color: var(--color-area-heart-accent);
+}
+
+.marker[data-area="drinks"] {
+  --marker-color: var(--color-area-drinks-accent);
+}
+
+.marker[data-area="social"] {
+  --marker-color: var(--color-area-social-accent);
+}
+
+.marker[data-area="learning"] {
+  --marker-color: var(--color-area-learning-accent);
+}

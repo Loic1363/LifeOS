@@ -1,0 +1,249 @@
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dayHeading {
+  display: flex;
+  flex-direction: column;
+  min-width: var(--space-16);
+  padding: 0 var(--space-1);
+}
+
+.day {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.distance {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.status {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.footnote {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.dayError {
+  color: var(--color-feedback-error);
+  font: var(--text-caption);
+}
+
+.weight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.weightDifference {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.drinkGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.groupLabel {
+  color: var(--color-text-muted);
+  font: var(--text-label);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+[data-layout="narrow"] .tiles {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.subLine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+.lastDrink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-sm);
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.lineError {
+  color: var(--color-feedback-error);
+  font: var(--text-caption);
+}
+
+.alcoholLine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sidebar);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.alcoholDrinks {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.nextDay {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.outings {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outing {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.outing + .outing {
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+.outingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.outingRow:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}
+
+.outingTitle {
+  min-width: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+  overflow-wrap: anywhere;
+}
+
+.outingRow:hover .outingTitle {
+  text-decoration: underline;
+  text-underline-offset: var(--border-focus);
+}
+
+.outingDetail {
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.outingForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1) 0 var(--space-4);
+}
+
+.outingActions,
+.outingConfirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+}
+
+.outingQuestion {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body);
+}
+
+.addOuting {
+  display: flex;
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.scoreRow {
+  display: contents;
+}
+
+.scoreLabel {
+  color: var(--color-text-secondary);
+  font: var(--text-body-large);
+}
+
+.scoreError {
+  grid-column: 2;
+  color: var(--color-feedback-error);
+  font: var(--text-caption);
+}
+
+.scaleEnds {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}

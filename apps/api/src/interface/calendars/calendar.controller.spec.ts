@@ -1,0 +1,789 @@
+import {
+  apiErrorResponseSchema,
+  calendarEventSchema,
+  calendarSchema,
+  calendarsResponseSchema,
+  occurrencesResponseSchema,
+} from "@lifeos/contracts";
+import request from "supertest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  FakeCalendarEventRepository,
+  FakeCalendarRepository,
+} from "../../../test/fake-calendar-repositories.js";
+import { FakeDayLogRepository } from "../../../test/fake-day-log-repository.js";
+import { FakeGarminRecordRepository } from "../../../test/fake-garmin-records.js";
+import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
+import { FixedClock } from "../../../test/fixed-clock.js";
+import { testActivity } from "../../../test/garmin-records.js";
+import { parseBody } from "../../../test/response-body.js";
+import { type TestApi, startTestApi } from "../../../test/start-test-api.js";
+import { unsafeCalendarDate } from "../../domain/calendar/calendar-date.js";
+import { EVERY_SOURCE_INCLUDED } from "../../domain/calendars/automatic-sources.js";
+import type { CalendarDetails } from "../../domain/calendars/user-calendar.js";
+import { emptyDayLog } from "../../domain/day/day-log.js";
+import { DEFAULT_CALENDAR_KEPT_MESSAGE } from "./calendar.controller.js";
+
+const NOW = new Date("2026-11-14T10:00:00Z");
+const PERSONAL_ID = 1;
+const WORK_ID = 2;
+
+const MEETING = {
+  calendarId: WORK_ID,
+  title: "Team meeting",
+  allDay: false,
+  startDate: "2026-11-16",
+  startTime: "10:00",
+  endDate: "2026-11-16",
+  endTime: "11:00",
+};
+
+const EVERY_SOURCE = { belgianHolidays: true, runs: true, outings: true };
+const NO_SOURCE = { belgianHolidays: false, runs: false, outings: false };
+
+const SOURCES = [
+  { key: "belgianHolidays", name: "Belgian holidays", color: "neutral" },
+  { key: "runs", name: "Runs", color: "activity" },
+  { key: "outings", name: "Outings", color: "social" },
+];
+
+const WORK: CalendarDetails = {
+  name: "Work",
+  color: "drinks",
+  visible: true,
+  sources: EVERY_SOURCE_INCLUDED,
+};
+
+let calendarEvents: FakeCalendarEventRepository;
+let calendars: FakeCalendarRepository;
+let dayLogs: FakeDayLogRepository;
+let garminRecords: FakeGarminRecordRepository;
+let api: TestApi;
+
+beforeEach(async () => {
+  calendarEvents = new FakeCalendarEventRepository();
+  calendars = new FakeCalendarRepository(calendarEvents, [WORK]);
+  dayLogs = new FakeDayLogRepository([
+    {
+      ...emptyDayLog(unsafeCalendarDate(2026, 11, 13)),
+      outings: [
+        {
+          description: "Dinner with Anne",
+          startMinute: 1170,
+          endMinute: 1500,
+          people: ["Anne"],
+        },
+      ],
+    },
+  ]);
+  garminRecords = new FakeGarminRecordRepository({
+    activities: [
+      testActivity(1001, unsafeCalendarDate(2026, 11, 12)),
+      testActivity(1002, unsafeCalendarDate(2026, 11, 12), {
+        typeKey: "cycling",
+      }),
+    ],
+  });
+  api = await startTestApi({
+    dayLogs,
+    goals: new FakeGoalsRepository(),
+    clock: new FixedClock(NOW),
+    garminRecords,
+    calendars,
+    calendarEvents,
+  });
+});
+
+afterEach(async () => {
+  await api.app.close();
+});
+
+function issuesOf(response: request.Response) {
+  return parseBody(response, apiErrorResponseSchema).error.issues;
+}
+
+function pathsOf(response: request.Response): readonly string[] {
+  return issuesOf(response).map((issue) => issue.path);
+}
+
+async function occurrences(from: string, to: string) {
+  const response = await request(api.server)
+    .get(`/api/calendar/occurrences?from=${from}&to=${to}`)
+    .expect(200);
+  return parseBody(response, occurrencesResponseSchema).occurrences;
+}
+
+async function titles(from: string, to: string): Promise<readonly string[]> {
+  return (await occurrences(from, to)).map((occurrence) => occurrence.title);
+}
+
+async function putCalendar(id: number, calendar: Record<string, unknown>) {
+  const response = await request(api.server)
+    .put(`/api/calendar/calendars/${String(id)}`)
+    .send(calendar)
+    .expect(200);
+  return parseBody(response, calendarSchema);
+}
+
+async function addEvent(event: Record<string, unknown>) {
+  const response = await request(api.server)
+    .post("/api/calendar/events")
+    .send(event)
+    .expect(201);
+  return parseBody(response, calendarEventSchema);
+}
+
+describe("GET /api/calendar/calendars", () => {
+  it("lists the calendars, the default one first, then the automatic sources", async () => {
+    await addEvent(MEETING);
+
+    const response = await request(api.server)
+      .get("/api/calendar/calendars")
+      .expect(200);
+
+    expect(parseBody(response, calendarsResponseSchema)).toEqual({
+      calendars: [
+        {
+          id: PERSONAL_ID,
+          name: "My calendar",
+          color: "sleep",
+          visible: true,
+          isDefault: true,
+          sources: EVERY_SOURCE,
+          eventCount: 0,
+        },
+        {
+          id: WORK_ID,
+          name: "Work",
+          color: "drinks",
+          visible: true,
+          isDefault: false,
+          sources: EVERY_SOURCE,
+          eventCount: 1,
+        },
+      ],
+      sources: SOURCES,
+    });
+  });
+});
+
+describe("POST /api/calendar/calendars", () => {
+  it("adds a visible calendar at the end, with every source, that is not the default", async () => {
+    const response = await request(api.server)
+      .post("/api/calendar/calendars")
+      .send({ name: "  Family ", color: "heart" })
+      .expect(201);
+
+    expect(parseBody(response, calendarSchema)).toEqual({
+      id: 3,
+      name: "Family",
+      color: "heart",
+      visible: true,
+      isDefault: false,
+      sources: EVERY_SOURCE,
+      eventCount: 0,
+    });
+  });
+
+  it("adds a calendar with some sources switched off", async () => {
+    const sources = { belgianHolidays: true, runs: false, outings: false };
+
+    const response = await request(api.server)
+      .post("/api/calendar/calendars")
+      .send({ name: "Family", color: "heart", sources })
+      .expect(201);
+
+    expect(parseBody(response, calendarSchema).sources).toEqual(sources);
+  });
+
+  it("refuses a blank name and an unknown colour on their fields", async () => {
+    const blank = await request(api.server)
+      .post("/api/calendar/calendars")
+      .send({ name: "   ", color: "heart" })
+      .expect(400);
+    const unknownColor = await request(api.server)
+      .post("/api/calendar/calendars")
+      .send({ name: "Family", color: "blue" })
+      .expect(400);
+
+    expect(issuesOf(blank)).toEqual([
+      { path: "name", message: "must be between 1 and 40 characters" },
+    ]);
+    expect(pathsOf(unknownColor)).toEqual(["color"]);
+  });
+
+  it("refuses a missing switch, an unknown source and a request to be the default", async () => {
+    const missing = await request(api.server)
+      .post("/api/calendar/calendars")
+      .send({
+        name: "Family",
+        color: "heart",
+        sources: { belgianHolidays: true, runs: true },
+      })
+      .expect(400);
+    const unknown = await request(api.server)
+      .post("/api/calendar/calendars")
+      .send({
+        name: "Family",
+        color: "heart",
+        sources: { ...EVERY_SOURCE, gym: true },
+      })
+      .expect(400);
+    const asDefault = await request(api.server)
+      .post("/api/calendar/calendars")
+      .send({ name: "Family", color: "heart", isDefault: true })
+      .expect(400);
+
+    expect(pathsOf(missing)).toEqual(["sources.outings"]);
+    expect(pathsOf(unknown)).toEqual(["sources"]);
+    expect(pathsOf(asDefault)).toEqual([""]);
+  });
+});
+
+describe("PUT /api/calendar/calendars/:id", () => {
+  it("renames, recolours and hides a calendar, keeping its event count", async () => {
+    await addEvent(MEETING);
+
+    expect(
+      await putCalendar(WORK_ID, {
+        name: "Office",
+        color: "body",
+        visible: false,
+      }),
+    ).toEqual({
+      id: WORK_ID,
+      name: "Office",
+      color: "body",
+      visible: false,
+      isDefault: false,
+      sources: EVERY_SOURCE,
+      eventCount: 1,
+    });
+  });
+
+  it("switches each source of a calendar off and on again", async () => {
+    const off = await putCalendar(WORK_ID, {
+      name: "Work",
+      color: "drinks",
+      sources: NO_SOURCE,
+    });
+    const on = await putCalendar(WORK_ID, {
+      name: "Work",
+      color: "drinks",
+      sources: { ...NO_SOURCE, runs: true },
+    });
+
+    expect(off.sources).toEqual(NO_SOURCE);
+    expect(on.sources).toEqual({ ...NO_SOURCE, runs: true });
+  });
+
+  it("renames and recolours the default calendar, which stays the default", async () => {
+    expect(
+      await putCalendar(PERSONAL_ID, { name: "Home", color: "heart" }),
+    ).toMatchObject({
+      id: PERSONAL_ID,
+      name: "Home",
+      color: "heart",
+      isDefault: true,
+    });
+  });
+
+  it("answers 404 for a calendar that does not exist", async () => {
+    const response = await request(api.server)
+      .put("/api/calendar/calendars/99")
+      .send({ name: "Work", color: "body" })
+      .expect(404);
+
+    expect(parseBody(response, apiErrorResponseSchema).error.code).toBe(
+      "not_found",
+    );
+  });
+
+  it("refuses an identifier that is not a positive whole number", async () => {
+    const response = await request(api.server)
+      .put("/api/calendar/calendars/abc")
+      .send({ name: "Work", color: "body" })
+      .expect(400);
+
+    expect(pathsOf(response)).toEqual(["id"]);
+  });
+});
+
+describe("DELETE /api/calendar/calendars/:id", () => {
+  it("removes the calendar and its events, and leaves the other events alone", async () => {
+    const meeting = await addEvent(MEETING);
+    const dentist = await addEvent({
+      ...MEETING,
+      calendarId: PERSONAL_ID,
+      title: "Dentist",
+    });
+
+    await request(api.server)
+      .delete(`/api/calendar/calendars/${String(WORK_ID)}`)
+      .expect(204);
+
+    await request(api.server)
+      .get(`/api/calendar/events/${String(meeting.id)}`)
+      .expect(404);
+    await request(api.server)
+      .get(`/api/calendar/events/${String(dentist.id)}`)
+      .expect(200);
+    expect(await titles("2026-11-16", "2026-11-16")).toEqual(["Dentist"]);
+  });
+
+  it("refuses to delete the default calendar with 409, and keeps it and its events", async () => {
+    await addEvent({ ...MEETING, calendarId: PERSONAL_ID });
+
+    const response = await request(api.server)
+      .delete(`/api/calendar/calendars/${String(PERSONAL_ID)}`)
+      .expect(409);
+
+    expect(parseBody(response, apiErrorResponseSchema)).toEqual({
+      error: {
+        code: "conflict",
+        message: DEFAULT_CALENDAR_KEPT_MESSAGE,
+        issues: [],
+      },
+    });
+    expect(await titles("2026-11-16", "2026-11-16")).toEqual(["Team meeting"]);
+  });
+
+  it("still refuses once the default calendar is renamed", async () => {
+    await putCalendar(PERSONAL_ID, { name: "Home", color: "heart" });
+
+    await request(api.server)
+      .delete(`/api/calendar/calendars/${String(PERSONAL_ID)}`)
+      .expect(409);
+  });
+
+  it("answers 404 for a calendar that does not exist", async () => {
+    await request(api.server).delete("/api/calendar/calendars/99").expect(404);
+  });
+});
+
+describe("the removed route of the built-in calendars", () => {
+  it("answers 404", async () => {
+    await request(api.server)
+      .put("/api/calendar/built-in/runs")
+      .send({ visible: false })
+      .expect(404);
+  });
+});
+
+describe("the events of /api/calendar/events", () => {
+  it("stores a timed event and answers with it", async () => {
+    const added = await addEvent({ ...MEETING, notes: " Room 2 " });
+
+    expect(added).toEqual({
+      id: 1,
+      ...MEETING,
+      notes: "Room 2",
+      recurrence: null,
+    });
+
+    const read = await request(api.server)
+      .get("/api/calendar/events/1")
+      .expect(200);
+
+    expect(parseBody(read, calendarEventSchema)).toEqual(added);
+  });
+
+  it("stores a yearly all-day event", async () => {
+    const birthday = await addEvent({
+      calendarId: PERSONAL_ID,
+      title: "Anne's birthday",
+      allDay: true,
+      startDate: "2024-02-29",
+      endDate: "2024-02-29",
+      recurrence: { frequency: "yearly" },
+    });
+
+    expect(birthday).toMatchObject({
+      startTime: null,
+      endTime: null,
+      recurrence: { frequency: "yearly", interval: 1, until: null },
+    });
+    expect(await titles("2027-02-28", "2027-02-28")).toEqual([
+      "Anne's birthday",
+    ]);
+  });
+
+  it("replaces the whole series", async () => {
+    const weekly = await addEvent({
+      ...MEETING,
+      recurrence: { frequency: "weekly" },
+    });
+
+    const response = await request(api.server)
+      .put(`/api/calendar/events/${String(weekly.id)}`)
+      .send({
+        ...MEETING,
+        calendarId: PERSONAL_ID,
+        title: "Stand-up",
+        startTime: "09:00",
+        endTime: "09:15",
+        recurrence: { frequency: "daily", until: "2026-11-18" },
+      })
+      .expect(200);
+
+    expect(parseBody(response, calendarEventSchema)).toMatchObject({
+      id: weekly.id,
+      calendarId: PERSONAL_ID,
+      title: "Stand-up",
+      recurrence: { frequency: "daily", interval: 1, until: "2026-11-18" },
+    });
+    expect(await titles("2026-11-16", "2026-11-23")).toEqual([
+      "Stand-up",
+      "Stand-up",
+      "Stand-up",
+    ]);
+  });
+
+  it("removes the whole series", async () => {
+    const weekly = await addEvent({
+      ...MEETING,
+      recurrence: { frequency: "weekly" },
+    });
+
+    await request(api.server)
+      .delete(`/api/calendar/events/${String(weekly.id)}`)
+      .expect(204);
+
+    expect(await titles("2026-11-16", "2026-12-31")).toEqual(["Christmas Day"]);
+  });
+
+  it("answers 404 for an event that does not exist", async () => {
+    await request(api.server).get("/api/calendar/events/99").expect(404);
+    await request(api.server)
+      .put("/api/calendar/events/99")
+      .send(MEETING)
+      .expect(404);
+    await request(api.server).delete("/api/calendar/events/99").expect(404);
+  });
+
+  it("refuses an event of a calendar that does not exist", async () => {
+    const response = await request(api.server)
+      .post("/api/calendar/events")
+      .send({ ...MEETING, calendarId: 99 })
+      .expect(400);
+
+    expect(issuesOf(response)).toEqual([
+      {
+        path: "calendarId",
+        message: "must be the identifier of an existing calendar",
+      },
+    ]);
+  });
+
+  it("reports each wrong field of an event", async () => {
+    const response = await request(api.server)
+      .post("/api/calendar/events")
+      .send({
+        ...MEETING,
+        title: "   ",
+        endTime: "09:00",
+        recurrence: { frequency: "weekly", until: "2026-11-01" },
+      })
+      .expect(400);
+
+    expect(issuesOf(response)).toEqual([
+      { path: "title", message: "must be between 1 and 120 characters" },
+      {
+        path: "recurrence.until",
+        message: "must not be before the start date",
+      },
+      { path: "endTime", message: "must be after the start" },
+    ]);
+  });
+
+  it("refuses times on an all-day event and a span over 31 days", async () => {
+    const withTimes = await request(api.server)
+      .post("/api/calendar/events")
+      .send({ ...MEETING, allDay: true })
+      .expect(400);
+    const tooLong = await request(api.server)
+      .post("/api/calendar/events")
+      .send({ ...MEETING, endDate: "2026-12-18" })
+      .expect(400);
+
+    expect(pathsOf(withTimes)).toEqual(["startTime", "endTime"]);
+    expect(pathsOf(tooLong)).toEqual(["endDate"]);
+  });
+});
+
+describe("GET /api/calendar/occurrences", () => {
+  it("gathers events, holidays, runs and outings in order", async () => {
+    await addEvent({
+      ...MEETING,
+      startDate: "2026-11-12",
+      endDate: "2026-11-12",
+    });
+    await addEvent({
+      calendarId: PERSONAL_ID,
+      title: "Trip",
+      allDay: true,
+      startDate: "2026-11-13",
+      endDate: "2026-11-15",
+    });
+
+    const listed = await occurrences("2026-11-09", "2026-11-15");
+
+    expect(
+      listed.map((occurrence) => [
+        occurrence.kind,
+        occurrence.title,
+        occurrence.startDate,
+        occurrence.startTime,
+        occurrence.endDate,
+        occurrence.endTime,
+      ]),
+    ).toEqual([
+      ["holiday", "Armistice Day", "2026-11-11", null, "2026-11-11", null],
+      ["event", "Team meeting", "2026-11-12", "10:00", "2026-11-12", "11:00"],
+      ["run", "Run", "2026-11-12", "18:30", "2026-11-12", "19:14"],
+      ["event", "Trip", "2026-11-13", null, "2026-11-15", null],
+      [
+        "outing",
+        "Dinner with Anne",
+        "2026-11-13",
+        "19:30",
+        "2026-11-14",
+        "01:00",
+      ],
+    ]);
+  });
+
+  it("names the calendar of each occurrence and the figures of a run", async () => {
+    await addEvent({
+      ...MEETING,
+      startDate: "2026-11-12",
+      endDate: "2026-11-12",
+    });
+
+    const listed = await occurrences("2026-11-11", "2026-11-13");
+
+    expect(
+      listed.map((occurrence) => [
+        occurrence.key,
+        occurrence.calendarId,
+        occurrence.source,
+        occurrence.eventId,
+      ]),
+    ).toEqual([
+      ["holiday-armistice-day@2026-11-11", null, "belgianHolidays", null],
+      ["event-1@2026-11-12", WORK_ID, null, 1],
+      ["run-1001", null, "runs", null],
+      ["outing-2026-11-13-0", null, "outings", null],
+    ]);
+    expect(listed.find((occurrence) => occurrence.kind === "run")?.run).toEqual(
+      {
+        distanceM: 8000,
+        durationSeconds: 2640,
+        paceSecondsPerKm: 330.03,
+      },
+    );
+  });
+
+  it("includes an outing that began the day before the range", async () => {
+    expect(await titles("2026-11-14", "2026-11-14")).toEqual([
+      "Dinner with Anne",
+    ]);
+  });
+
+  it("shows each outing of a day on its time range, and one without times as an all-day item", async () => {
+    await dayLogs.save({
+      ...emptyDayLog(unsafeCalendarDate(2026, 11, 14)),
+      outings: [
+        {
+          description: "Shopping at Rive Gauche",
+          startMinute: 780,
+          endMinute: 960,
+          people: ["Romain"],
+        },
+        {
+          description: "Coffee with Clara",
+          startMinute: null,
+          endMinute: null,
+          people: [],
+        },
+        {
+          description: "Bar",
+          startMinute: 1320,
+          endMinute: 1530,
+          people: [],
+        },
+      ],
+    });
+
+    const listed = await occurrences("2026-11-14", "2026-11-14");
+
+    expect(
+      listed
+        .filter((occurrence) => occurrence.startDate === "2026-11-14")
+        .map((occurrence) => [
+          occurrence.key,
+          occurrence.kind,
+          occurrence.source,
+          occurrence.title,
+          occurrence.allDay,
+          occurrence.startTime,
+          occurrence.endDate,
+          occurrence.endTime,
+        ]),
+    ).toEqual([
+      [
+        "outing-2026-11-14-1",
+        "outing",
+        "outings",
+        "Coffee with Clara",
+        true,
+        null,
+        "2026-11-14",
+        null,
+      ],
+      [
+        "outing-2026-11-14-0",
+        "outing",
+        "outings",
+        "Shopping at Rive Gauche",
+        false,
+        "13:00",
+        "2026-11-14",
+        "16:00",
+      ],
+      [
+        "outing-2026-11-14-2",
+        "outing",
+        "outings",
+        "Bar",
+        false,
+        "22:00",
+        "2026-11-15",
+        "01:30",
+      ],
+    ]);
+  });
+
+  it("hides the outings once the Outings source is switched off on every visible calendar", async () => {
+    const withoutOutings = { ...EVERY_SOURCE, outings: false };
+    await putCalendar(WORK_ID, { ...WORK, sources: withoutOutings });
+    await putCalendar(PERSONAL_ID, {
+      name: "My calendar",
+      color: "sleep",
+      visible: true,
+      sources: withoutOutings,
+    });
+
+    const hidden = await occurrences("2026-11-09", "2026-11-15");
+    await putCalendar(WORK_ID, { ...WORK, sources: EVERY_SOURCE });
+    const shown = await occurrences("2026-11-09", "2026-11-15");
+
+    expect(hidden.map((occurrence) => occurrence.kind)).toEqual([
+      "holiday",
+      "run",
+    ]);
+    expect(shown.map((occurrence) => occurrence.kind)).toEqual([
+      "holiday",
+      "run",
+      "outing",
+    ]);
+  });
+
+  it("shows an automatic item once when two visible calendars include it", async () => {
+    const listed = await occurrences("2026-11-09", "2026-11-15");
+
+    expect(listed.map((occurrence) => occurrence.key)).toEqual([
+      "holiday-armistice-day@2026-11-11",
+      "run-1001",
+      "outing-2026-11-13-0",
+    ]);
+  });
+
+  it("keeps a source that one visible calendar still includes", async () => {
+    await putCalendar(WORK_ID, { ...WORK, sources: NO_SOURCE });
+
+    expect(await titles("2026-11-09", "2026-11-15")).toEqual([
+      "Armistice Day",
+      "Run",
+      "Dinner with Anne",
+    ]);
+  });
+
+  it("leaves out a source that every visible calendar has switched off", async () => {
+    const withoutHolidays = { ...EVERY_SOURCE, belgianHolidays: false };
+    await putCalendar(WORK_ID, { ...WORK, sources: withoutHolidays });
+    await putCalendar(PERSONAL_ID, {
+      name: "My calendar",
+      color: "sleep",
+      sources: withoutHolidays,
+    });
+
+    expect(await titles("2026-11-09", "2026-11-15")).toEqual([
+      "Run",
+      "Dinner with Anne",
+    ]);
+  });
+
+  it("leaves out the events and the sources of a hidden calendar", async () => {
+    await addEvent({
+      ...MEETING,
+      startDate: "2026-11-12",
+      endDate: "2026-11-12",
+    });
+    await putCalendar(WORK_ID, { ...WORK, visible: false });
+    await putCalendar(PERSONAL_ID, {
+      name: "My calendar",
+      color: "sleep",
+      sources: { ...NO_SOURCE, runs: true },
+    });
+
+    expect(await titles("2026-11-09", "2026-11-15")).toEqual(["Run"]);
+  });
+
+  it("shows nothing automatic when every calendar is hidden", async () => {
+    await putCalendar(WORK_ID, { ...WORK, visible: false });
+    await putCalendar(PERSONAL_ID, {
+      name: "My calendar",
+      color: "sleep",
+      visible: false,
+    });
+
+    expect(await titles("2026-11-09", "2026-11-15")).toEqual([]);
+  });
+
+  it("answers for a range in the future", async () => {
+    expect(await titles("2027-07-19", "2027-07-25")).toEqual(["National Day"]);
+  });
+
+  it("accepts 400 days and refuses 401", async () => {
+    await request(api.server)
+      .get("/api/calendar/occurrences?from=2026-01-01&to=2027-02-04")
+      .expect(200);
+
+    const response = await request(api.server)
+      .get("/api/calendar/occurrences?from=2026-01-01&to=2027-02-05")
+      .expect(400);
+
+    expect(issuesOf(response)).toEqual([
+      { path: "to", message: "the range must cover at most 400 days" },
+    ]);
+  });
+
+  it("refuses a range that ends before it starts, and malformed dates", async () => {
+    const backwards = await request(api.server)
+      .get("/api/calendar/occurrences?from=2026-11-15&to=2026-11-09")
+      .expect(400);
+    const malformed = await request(api.server)
+      .get("/api/calendar/occurrences?from=today&to=2026-11-09")
+      .expect(400);
+    const missing = await request(api.server)
+      .get("/api/calendar/occurrences?from=2026-11-09")
+      .expect(400);
+
+    expect(issuesOf(backwards)).toEqual([
+      { path: "to", message: "must not be before from" },
+    ]);
+    expect(pathsOf(malformed)).toEqual(["from"]);
+    expect(pathsOf(missing)).toEqual(["to"]);
+  });
+});

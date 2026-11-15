@@ -1,0 +1,61 @@
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--size-control);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--text-body-large);
+  text-align: left;
+  cursor: pointer;
+}
+
+.switch:focus-visible {
+  border-radius: var(--radius-md);
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.switch[aria-checked="false"] .label {
+  color: var(--color-text-secondary);
+}
+
+.track {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: var(--size-switch-track);
+  padding: var(--border-focus);
+  border-radius: var(--radius-full);
+  background: var(--color-marker-neutral);
+  transition: background-color var(--motion-fast);
+}
+
+.switch[aria-checked="true"] .track {
+  background: var(--color-action-primary);
+}
+
+.thumb {
+  width: var(--size-switch-thumb);
+  height: var(--size-switch-thumb);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  transition: transform var(--motion-fast);
+}
+
+.switch[aria-checked="true"] .thumb {
+  transform: translateX(
+    calc(
+      var(--size-switch-track) - var(--size-switch-thumb) - 2 *
+        var(--border-focus)
+    )
+  );
+}

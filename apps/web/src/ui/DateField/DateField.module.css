@@ -1,0 +1,16 @@
+.field {
+  flex: none;
+  height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: var(--border-hairline) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.field:hover {
+  background: var(--color-surface-hover);
+}

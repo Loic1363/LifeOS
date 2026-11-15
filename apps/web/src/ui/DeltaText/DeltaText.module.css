@@ -1,0 +1,34 @@
+.delta {
+  display: inline;
+  color: var(--color-text-muted);
+  font: var(--text-body-large);
+}
+
+.figure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+  white-space: nowrap;
+}
+
+.figure[data-direction="positive"] {
+  color: var(--color-delta-positive-text);
+}
+
+.figure[data-direction="negative"] {
+  color: var(--color-delta-negative-text);
+}
+
+.rest {
+  color: var(--color-text-muted);
+}
+
+.delta[data-size="sm"] {
+  font: var(--text-caption);
+}
+
+.delta[data-size="sm"] .figure {
+  font: var(--text-caption-strong);
+}

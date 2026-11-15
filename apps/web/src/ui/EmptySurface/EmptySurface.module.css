@@ -1,0 +1,35 @@
+.surface {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-hatched);
+}
+
+.surface[data-size="sm"] {
+  min-height: var(--chart-height-sm);
+}
+
+.surface[data-size="md"] {
+  min-height: var(--chart-height-md);
+}
+
+.surface[data-size="lg"] {
+  min-height: var(--chart-height-lg);
+}
+
+.surface[data-size="xl"] {
+  min-height: var(--chart-height-xl);
+}
+
+.message {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-canvas);
+  color: var(--color-text-muted);
+  font: var(--text-body);
+  text-align: center;
+}

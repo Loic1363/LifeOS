@@ -1,0 +1,34 @@
+{
+  "responseData": {
+    "translatedText": "Réussir ; aboutir à une situation satisfaisante.",
+    "match": 0.85
+  },
+  "quotaFinished": false,
+  "mtLangSupported": null,
+  "responseDetails": "",
+  "responseStatus": 200,
+  "responderId": null,
+  "exception_code": null,
+  "matches": [
+    {
+      "id": 0,
+      "segment": "To succeed; to result in a satisfactory situation.",
+      "translation": "Réussir ; aboutir à une situation satisfaisante.",
+      "source": "en-GB",
+      "target": "fr-FR",
+      "quality": 70,
+      "created-by": "MT!",
+      "match": 0.85
+    },
+    {
+      "id": "833876112",
+      "segment": "could result in a hazardous situation.",
+      "translation": "pourrait entraîner une situation dangereuse.",
+      "source": "en-GB",
+      "target": "fr-CA",
+      "quality": "74",
+      "created-by": "a contributor",
+      "match": 0.52
+    }
+  ]
+}

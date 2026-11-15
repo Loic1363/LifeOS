@@ -1,0 +1,482 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/infrastructure/database/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DrinkType {
+  water
+  coffee
+  soda
+  beer
+  wine
+  spirits
+
+  @@map("drink_type")
+}
+
+model DayLog {
+  date       DateTime       @id @db.Date
+  weightKg   Decimal?       @map("weight_kg") @db.Decimal(5, 2)
+  mood       Int?           @db.SmallInt
+  energy     Int?           @db.SmallInt
+  memo       String?        @db.VarChar(2000)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  drinks     DrinkServing[]
+  drinkTimes DrinkTime[]
+  outings    Outing[]
+
+  @@map("day_log")
+}
+
+model DrinkServing {
+  dayDate    DateTime  @map("day_date") @db.Date
+  position   Int       @db.SmallInt
+  type       DrinkType
+  sizeMl     Int?      @map("size_ml") @db.SmallInt
+  quantity   Int       @db.SmallInt
+  abvPercent Decimal?  @map("abv_percent") @db.Decimal(3, 1)
+  day        DayLog    @relation(fields: [dayDate], references: [date], onDelete: Cascade)
+
+  @@id([dayDate, position])
+  @@map("drink_serving")
+}
+
+model DrinkTime {
+  dayDate  DateTime  @map("day_date") @db.Date
+  type     DrinkType
+  position Int       @db.SmallInt
+  drunkAt  DateTime  @map("drunk_at") @db.Timestamptz(3)
+  day      DayLog    @relation(fields: [dayDate], references: [date], onDelete: Cascade)
+
+  @@id([dayDate, type, position])
+  @@map("drink_time")
+}
+
+model Outing {
+  id          Int            @id @default(autoincrement())
+  dayDate     DateTime       @map("day_date") @db.Date
+  position    Int            @db.SmallInt
+  description String         @db.VarChar(120)
+  startMinute Int?           @map("start_minute") @db.SmallInt
+  endMinute   Int?           @map("end_minute") @db.SmallInt
+  day         DayLog         @relation(fields: [dayDate], references: [date], onDelete: Cascade)
+  people      OutingPerson[]
+
+  @@unique([dayDate, position])
+  @@map("outing")
+}
+
+model Person {
+  id             Int            @id @default(autoincrement())
+  name           String         @db.VarChar(40)
+  normalizedName String         @unique @map("normalized_name") @db.VarChar(40)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  outings        OutingPerson[]
+
+  @@map("person")
+}
+
+model OutingPerson {
+  outingId Int    @map("outing_id")
+  personId Int    @map("person_id")
+  position Int    @db.SmallInt
+  outing   Outing @relation(fields: [outingId], references: [id], onDelete: Cascade)
+  person   Person @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@id([outingId, personId])
+  @@index([personId])
+  @@map("outing_person")
+}
+
+model Goals {
+  id                    Int       @id @db.SmallInt
+  targetWeightKg        Decimal?  @map("target_weight_kg") @db.Decimal(5, 2)
+  targetWeightDate      DateTime? @map("target_weight_date") @db.Date
+  weeklyWeightChangeKg  Decimal?  @map("weekly_weight_change_kg") @db.Decimal(4, 2)
+  planStartDate         DateTime? @map("plan_start_date") @db.Date
+  planStartWeightKg     Decimal?  @map("plan_start_weight_kg") @db.Decimal(5, 2)
+  weeklyRunningKm       Decimal?  @map("weekly_running_km") @db.Decimal(4, 1)
+  weeklyDrinkLimit      Int?      @map("weekly_drink_limit") @db.SmallInt
+  weeklyAlcoholFreeDays Int?      @map("weekly_alcohol_free_days") @db.SmallInt
+  weeklyEnglishEpisodes Int?      @map("weekly_english_episodes") @db.SmallInt
+  weeklyPagesRead       Int?      @map("weekly_pages_read") @db.SmallInt
+  weeklyNewSenses       Int?      @map("weekly_new_senses") @db.SmallInt
+  weeklyOutings         Int?      @map("weekly_outings") @db.SmallInt
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("goals")
+}
+
+enum GarminSyncTrigger {
+  manual
+  scheduled
+
+  @@map("garmin_sync_trigger")
+}
+
+enum GarminSyncOutcome {
+  running
+  succeeded
+  failed
+
+  @@map("garmin_sync_outcome")
+}
+
+model GarminDailySummary {
+  date                     DateTime @id @db.Date
+  garminUuid               String?  @map("garmin_uuid") @db.VarChar(64)
+  steps                    Int?
+  restingHeartRate         Int?     @map("resting_heart_rate") @db.SmallInt
+  minHeartRate             Int?     @map("min_heart_rate") @db.SmallInt
+  maxHeartRate             Int?     @map("max_heart_rate") @db.SmallInt
+  averageStress            Int?     @map("average_stress") @db.SmallInt
+  bodyBatteryHighest       Int?     @map("body_battery_highest") @db.SmallInt
+  bodyBatteryLowest        Int?     @map("body_battery_lowest") @db.SmallInt
+  activeKcal               Int?     @map("active_kcal")
+  moderateIntensityMinutes Int?     @map("moderate_intensity_minutes")
+  vigorousIntensityMinutes Int?     @map("vigorous_intensity_minutes")
+  rawPayload               Json     @map("raw_payload") @db.JsonB
+  fetchedAt                DateTime @map("fetched_at") @db.Timestamptz(3)
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("garmin_daily_summary")
+}
+
+model GarminSleep {
+  date          DateTime  @id @db.Date
+  garminSleepId BigInt?   @map("garmin_sleep_id")
+  score         Int?      @db.SmallInt
+  totalSeconds  Int?      @map("total_seconds")
+  deepSeconds   Int?      @map("deep_seconds")
+  lightSeconds  Int?      @map("light_seconds")
+  remSeconds    Int?      @map("rem_seconds")
+  awakeSeconds  Int?      @map("awake_seconds")
+  startUtc      DateTime? @map("start_utc") @db.Timestamptz(3)
+  endUtc        DateTime? @map("end_utc") @db.Timestamptz(3)
+  startLocal    DateTime? @map("start_local") @db.Timestamp(0)
+  endLocal      DateTime? @map("end_local") @db.Timestamp(0)
+  rawPayload    Json      @map("raw_payload") @db.JsonB
+  fetchedAt     DateTime  @map("fetched_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("garmin_sleep")
+}
+
+model GarminActivity {
+  activityId            BigInt   @id @map("activity_id")
+  activityUuid          String?  @map("activity_uuid") @db.VarChar(64)
+  typeKey               String   @map("type_key") @db.VarChar(80)
+  name                  String?  @db.VarChar(255)
+  localDate             DateTime @map("local_date") @db.Date
+  startLocal            DateTime @map("start_local") @db.Timestamp(0)
+  startUtc              DateTime @map("start_utc") @db.Timestamptz(3)
+  distanceM             Float?   @map("distance_m")
+  durationSeconds       Float?   @map("duration_seconds")
+  movingDurationSeconds Float?   @map("moving_duration_seconds")
+  averageSpeedMps       Float?   @map("average_speed_mps")
+  averageHeartRate      Float?   @map("average_heart_rate")
+  maxHeartRate          Float?   @map("max_heart_rate")
+  calories              Float?
+  elevationGainM        Float?   @map("elevation_gain_m")
+  rawPayload            Json     @map("raw_payload") @db.JsonB
+  fetchedAt             DateTime @map("fetched_at") @db.Timestamptz(3)
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([localDate])
+  @@map("garmin_activity")
+}
+
+model GarminSync {
+  id                    Int               @id @default(autoincrement())
+  trigger               GarminSyncTrigger
+  startedAt             DateTime          @map("started_at") @db.Timestamptz(3)
+  finishedAt            DateTime?         @map("finished_at") @db.Timestamptz(3)
+  rangeFrom             DateTime          @map("range_from") @db.Date
+  rangeTo               DateTime          @map("range_to") @db.Date
+  outcome               GarminSyncOutcome
+  errorCode             String?           @map("error_code") @db.VarChar(40)
+  requests              Int               @default(0)
+  dailySummariesCreated Int               @default(0) @map("daily_summaries_created")
+  dailySummariesUpdated Int               @default(0) @map("daily_summaries_updated")
+  sleepCreated          Int               @default(0) @map("sleep_created")
+  sleepUpdated          Int               @default(0) @map("sleep_updated")
+  activitiesCreated     Int               @default(0) @map("activities_created")
+  activitiesUpdated     Int               @default(0) @map("activities_updated")
+
+  @@index([outcome, startedAt])
+  @@map("garmin_sync")
+}
+
+enum CalendarColor {
+  body
+  sleep
+  activity
+  heart
+  drinks
+  social
+  neutral
+
+  @@map("calendar_color")
+}
+
+enum RecurrenceFrequency {
+  daily
+  weekly
+  monthly
+  yearly
+
+  @@map("recurrence_frequency")
+}
+
+model Calendar {
+  id                      Int             @id @default(autoincrement())
+  name                    String          @db.VarChar(40)
+  color                   CalendarColor
+  visible                 Boolean         @default(true)
+  position                Int             @db.SmallInt
+  includesBelgianHolidays Boolean         @default(true) @map("includes_belgian_holidays")
+  includesRuns            Boolean         @default(true) @map("includes_runs")
+  includesOutings         Boolean         @default(true) @map("includes_outings")
+  isDefault               Boolean?        @unique @map("is_default")
+  createdAt               DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  events                  CalendarEvent[]
+
+  @@map("calendar")
+}
+
+model CalendarEvent {
+  id                  Int                  @id @default(autoincrement())
+  calendarId          Int                  @map("calendar_id")
+  title               String               @db.VarChar(120)
+  notes               String?              @db.VarChar(2000)
+  allDay              Boolean              @map("all_day")
+  startDate           DateTime             @map("start_date") @db.Date
+  startMinute         Int?                 @map("start_minute") @db.SmallInt
+  endDate             DateTime             @map("end_date") @db.Date
+  endMinute           Int?                 @map("end_minute") @db.SmallInt
+  recurrenceFrequency RecurrenceFrequency? @map("recurrence_frequency")
+  recurrenceInterval  Int?                 @map("recurrence_interval") @db.SmallInt
+  recurrenceUntil     DateTime?            @map("recurrence_until") @db.Date
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  calendar            Calendar             @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+
+  @@index([calendarId])
+  @@index([startDate])
+  @@map("calendar_event")
+}
+
+enum LearningStatus {
+  want
+  in_progress
+  finished
+  dropped
+
+  @@map("learning_status")
+}
+
+enum LearningLanguage {
+  english
+  french
+
+  @@map("learning_language")
+}
+
+enum LearningSubtitles {
+  english
+  french
+  none
+
+  @@map("learning_subtitles")
+}
+
+model LearningCover {
+  id        Int             @id @default(autoincrement())
+  mediaType String          @map("media_type") @db.VarChar(40)
+  content   Bytes
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  series    LearningSeries?
+  book      LearningBook?
+
+  @@map("learning_cover")
+}
+
+model LearningSeries {
+  id          Int               @id @default(autoincrement())
+  tvmazeId    Int               @unique @map("tvmaze_id")
+  name        String            @db.VarChar(200)
+  premiered   DateTime?         @db.Date
+  ended       DateTime?         @db.Date
+  network     String?           @db.VarChar(120)
+  tvmazeUrl   String?           @map("tvmaze_url") @db.VarChar(300)
+  status      LearningStatus    @default(want)
+  coverId     Int?              @unique @map("cover_id")
+  refreshedAt DateTime          @map("refreshed_at") @db.Timestamptz(3)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  cover       LearningCover?    @relation(fields: [coverId], references: [id], onDelete: SetNull)
+  episodes    LearningEpisode[]
+
+  @@map("learning_series")
+}
+
+model LearningEpisode {
+  id        Int                @id @default(autoincrement())
+  seriesId  Int                @map("series_id")
+  tvmazeId  Int                @unique @map("tvmaze_id")
+  season    Int                @db.SmallInt
+  number    Int                @db.SmallInt
+  title     String             @db.VarChar(300)
+  airDate   DateTime?          @map("air_date") @db.Date
+  series    LearningSeries     @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  viewings  LearningViewing[]
+  sightings LearningSighting[]
+
+  @@index([seriesId, season, number])
+  @@map("learning_episode")
+}
+
+model LearningViewing {
+  id            Int               @id @default(autoincrement())
+  episodeId     Int               @map("episode_id")
+  logDay        DateTime          @map("log_day") @db.Date
+  audioLanguage LearningLanguage  @map("audio_language")
+  subtitles     LearningSubtitles
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  episode       LearningEpisode   @relation(fields: [episodeId], references: [id], onDelete: Restrict)
+
+  @@index([episodeId])
+  @@index([logDay])
+  @@map("learning_viewing")
+}
+
+model LearningBook {
+  id                    Int                       @id @default(autoincrement())
+  openLibraryWorkKey    String?                   @map("open_library_work_key") @db.VarChar(20)
+  openLibraryEditionKey String?                   @map("open_library_edition_key") @db.VarChar(20)
+  title                 String                    @db.VarChar(200)
+  authors               String[]
+  language              LearningLanguage
+  pageCount             Int?                      @map("page_count")
+  status                LearningStatus            @default(want)
+  finishedOn            DateTime?                 @map("finished_on") @db.Date
+  coverId               Int?                      @unique @map("cover_id")
+  createdAt             DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  cover                 LearningCover?            @relation(fields: [coverId], references: [id], onDelete: SetNull)
+  progress              LearningReadingProgress[]
+  sightings             LearningSighting[]
+
+  @@map("learning_book")
+}
+
+model LearningReadingProgress {
+  bookId    Int          @map("book_id")
+  logDay    DateTime     @map("log_day") @db.Date
+  page      Int
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  book      LearningBook @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, logDay])
+  @@map("learning_reading_progress")
+}
+
+enum LearningPartOfSpeech {
+  noun
+  verb
+  adjective
+  adverb
+  pronoun
+  preposition
+  conjunction
+  determiner
+  interjection
+  phrase
+  other
+
+  @@map("learning_part_of_speech")
+}
+
+enum LearningSenseSource {
+  dictionary
+  own
+
+  @@map("learning_sense_source")
+}
+
+model LearningWordAudio {
+  id        Int           @id @default(autoincrement())
+  mediaType String        @map("media_type") @db.VarChar(40)
+  content   Bytes
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  word      LearningWord?
+
+  @@map("learning_word_audio")
+}
+
+model LearningWord {
+  id             Int                @id @default(autoincrement())
+  term           String             @db.VarChar(120)
+  normalizedTerm String             @unique @map("normalized_term") @db.VarChar(120)
+  phonetic       String?            @db.VarChar(120)
+  sourceUrl      String?            @map("source_url") @db.VarChar(300)
+  audioId        Int?               @unique @map("audio_id")
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  audio          LearningWordAudio? @relation(fields: [audioId], references: [id], onDelete: SetNull)
+  senses         LearningSense[]
+
+  @@map("learning_word")
+}
+
+model LearningSense {
+  id           Int                  @id @default(autoincrement())
+  wordId       Int                  @map("word_id")
+  partOfSpeech LearningPartOfSpeech @map("part_of_speech")
+  definition   String?              @db.VarChar(1000)
+  translation  String?              @db.VarChar(300)
+  example      String?              @db.VarChar(500)
+  source       LearningSenseSource
+  ownNote      String?              @map("own_note") @db.VarChar(1000)
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  word         LearningWord         @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  sightings    LearningSighting[]
+
+  @@index([wordId])
+  @@map("learning_sense")
+}
+
+model LearningSighting {
+  id          Int              @id @default(autoincrement())
+  senseId     Int              @map("sense_id")
+  episodeId   Int?             @map("episode_id")
+  bookId      Int?             @map("book_id")
+  page        Int?
+  logDay      DateTime         @map("log_day") @db.Date
+  line        String?          @db.VarChar(500)
+  contextNote String?          @map("context_note") @db.VarChar(1000)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  sense       LearningSense    @relation(fields: [senseId], references: [id], onDelete: Cascade)
+  episode     LearningEpisode? @relation(fields: [episodeId], references: [id], onDelete: Restrict)
+  book        LearningBook?    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([senseId])
+  @@index([episodeId])
+  @@index([bookId])
+  @@map("learning_sighting")
+}
