@@ -1,0 +1,164 @@
+# LifeOS
+
+LifeOS is a personal dashboard that tracks daily habits and Garmin data on the local network and shows trends and correlations.
+
+## Prerequisites
+
+- Node.js 26 (Active LTS) and npm
+- Docker with Docker Compose
+
+## Setup
+
+1. Copy `.env.example` to `.env` at the repository root. Replace `change-me` with a development password in both `POSTGRES_PASSWORD` and `DATABASE_URL`. `.env` is never committed.
+2. Run `npm install`. It installs the dependencies, builds `packages/contracts` and generates the Prisma client, which reads `DATABASE_URL` from `.env`.
+
+## Commands
+
+| Command                          | Purpose                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm install`                    | Install dependencies, build the contracts and generate the Prisma client                      |
+| `npm run db:up`                  | Start PostgreSQL on 127.0.0.1:5432 and Adminer on http://localhost:8080                       |
+| `npm run db:down`                | Stop the database services; the data stays in the `postgres-data` volume                      |
+| `npm run db:migrate`             | Apply pending migrations to the development database                                          |
+| `npm run db:reset`               | Drop and recreate the development database, then apply the migrations; asks for confirmation  |
+| `npm run db:seed -- <name>_test` | Replace the content of a test database with demo data; refuses any other database (see below) |
+| `npm run dev:api`                | Run the API in watch mode on http://localhost:3000/api (health check: `/api/health`)          |
+| `npm run dev:web`                | Run the web app on http://localhost:5173                                                      |
+| `npm run build`                  | Build the contracts, the API and the web app                                                  |
+| `npm run lint`                   | Lint all workspaces, including the layer boundaries                                           |
+| `npm run format`                 | Format all files with Prettier (`npm run format:check` only checks)                           |
+| `npm run test`                   | Run the unit and HTTP tests of all workspaces                                                 |
+| `npm run test:integration`       | Run the API integration tests; the database services must be running                          |
+
+`npm run test:integration` creates and uses `<database>_test` on the same database service.
+
+## Demo data
+
+`npm run db:seed -- lifeos_test` fills the test database with demo data, so every screen can be checked with realistic values without touching the development database. It takes the credentials from `DATABASE_URL` in `.env` and the database name from the command line, builds the API, creates the test database when it is missing, applies pending migrations, then writes:
+
+- one entry per day from 2025-10-20 to today, about 5 % of the days left empty but never the last 12;
+- weights from 111.5 kg on 2025-10-20 to 101 kg today, with a faster loss over the last five weeks;
+- drinks, outings in the evening and by day with the first names of fictional people, mood, energy and memos with fictional values;
+- the goals: at most 7 alcoholic drinks and 5 alcohol-free days a week, 20 km of running a week, a weight plan from 101 kg today to 80 kg one year later, and −0.4 kg a week;
+- Garmin data for every day: sleep with its score and stages, steps, heart rate, stress and Body Battery, and three to four runs a week over the last five weeks, the long run reaching 10 km. It is written through the same use case as the Garmin sync and replaces any Garmin record and sync log;
+- "My calendar" alone, with every automatic source switched on and 16 events around the current week: meetings, a yearly birthday, overlapping events and a weekend trip. Every other calendar and event is removed;
+- learning data, written without any network access: The Office with its first four seasons and five weeks of viewings up to season 3 episode 12, a few rewatches, and one finished and one current book in French and in English. Covers are placeholders. Every other series and book is removed;
+- vocabulary: 26 words met in the watched episodes and in the English book being read, one of them with two meanings, without pronunciation. Every other word is removed.
+
+The data is the same for the same day. The script never writes to the development database: it refuses any database whose name does not end with `_test`, so plain `npm run db:seed` refuses `lifeos` and names the command to use. It also refuses to run when `NODE_ENV` is `production`. If the database already holds a logged day, a goal, Garmin data, a calendar event, a series, a book or a word, it asks you to type the database name before replacing everything; any other answer changes nothing. `npm run test:integration` empties the same test database when it runs. To look at the demo data, start the API and the web app with `DATABASE_URL` pointing to the test database. `npm run db:migrate` only applies pending migrations.
+
+Adminer login: system PostgreSQL, server `postgres`, and the user, password and database from `.env`.
+
+## Garmin
+
+LifeOS reads Garmin data through the Garmin Connect Personal API (ADR-0015). The key lives only in the root `.env`:
+
+| Variable                          | Purpose                                                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `GARMIN_PERSONAL_API_KEY`         | The Personal API key created in Garmin Connect. Without it the API starts normally and reports Garmin as not configured.            |
+| `GARMIN_PERSONAL_API_KEY_EXPIRES` | Expiry date of the key, `YYYY-MM-DD`. The app shows a banner from 14 days before it.                                                |
+| `GARMIN_SYNC_INTERVAL_MINUTES`    | Minutes between automatic syncs, 180 by default; `0` turns them off. The first automatic sync runs one minute after the API starts. |
+
+A sync reads daily summaries, sleep and activities from 2026-04-16 the first time, then from three days before the last successful sync. Records are upserted, never duplicated and never deleted. Garmin weight and body composition are ignored.
+
+| Route                                              | Purpose                                                        |
+| -------------------------------------------------- | -------------------------------------------------------------- |
+| `GET /api/garmin/status`                           | Key, expiry, running sync and last sync                        |
+| `POST /api/garmin/sync`                            | Start a sync, or get the one already running                   |
+| `GET /api/garmin/days?from=&to=`                   | Garmin values per day, with the night and the running distance |
+| `GET /api/garmin/activities?from=&to=&runs=true`   | Activities, runs only with `runs=true`                         |
+| `GET /api/garmin/running-weeks?from=&to=&through=` | Running distance per ISO week                                  |
+
+## Calendar
+
+The calendar at `/calendar` (ADR-0018, ADR-0020) stores calendars and events with Europe/Brussels wall times. A recurrence (daily, weekly, monthly or yearly, every N, until a date) applies to the whole series; a day missing from a month falls on its last day. Belgian public holidays are computed, never fetched.
+
+Only user calendars exist. Each has one switch per automatic source (`belgianHolidays`, `runs`, `outings`), on for a new calendar, and one calendar is the default: it receives new events and cannot be deleted. An automatic item appears once, as soon as one visible calendar includes its source.
+
+| Route                                           | Purpose                                                                                        |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `GET /api/calendar/calendars`                   | Calendars with their default flag, source switches and event counts, and the automatic sources |
+| `POST /api/calendar/calendars`                  | Add a calendar, with every source unless `sources` says otherwise                              |
+| `PUT /api/calendar/calendars/:id`               | Rename, recolour, hide a calendar or change its source switches                                |
+| `DELETE /api/calendar/calendars/:id`            | Delete a calendar with its events; 409 for the default calendar                                |
+| `GET /api/calendar/occurrences?from=&to=`       | Events of the visible calendars and the sources they include, for 400 days at most             |
+| `GET`, `PUT`, `DELETE /api/calendar/events/:id` | Read, replace or delete an event and its whole series                                          |
+| `POST /api/calendar/events`                     | Add an event                                                                                   |
+
+## Outings, people and the score
+
+A log day holds any number of outings (ADR-0024). They travel with the day: `PUT /api/days/:date` takes `outings`, each with a description, optional `start` and `end` times and optional `people`; an end earlier than the start is on the next day. Names are matched without case or accents, and a person named on no outing any more is forgotten.
+
+| Route                        | Purpose                                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------------------- |
+| `GET /api/people`            | The known names, for the suggestions of the entry panel                                       |
+| `GET /api/people/seen?date=` | Each person with a number of outings over the 30 days ending on that day, most seen first     |
+| `GET /api/score?date=`       | The evolution score out of 1000 with its pillars and criteria (ADR-0016, ADR-0023)            |
+| `GET /api/score/history`     | One total per ISO week between `from` and `to`, recomputed with the current rules and targets |
+
+Learning and Social use weekly targets, which are goals: `weeklyEnglishEpisodes`, `weeklyPagesRead`, `weeklyNewSenses` and `weeklyOutings` on `GET` and `PUT /api/goals`. Left empty, they default to 5, 100, 30 and 2.
+
+## Learning
+
+The Learning page at `/areas/learning` (ADR-0021) tracks series and books. Series come from TVmaze and books from Open Library, both without a key; only the API calls them, for a search, an addition or a refresh. What is added is stored with its episodes and cover, so the library works without network access. The findings on both services are in [docs/learning/external-catalogs.md](docs/learning/external-catalogs.md).
+
+| Variable               | Purpose                                                                                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPEN_LIBRARY_CONTACT` | Optional contact address sent to Open Library in the User-Agent, which raises its limit from 1 to 3 requests per second. Empty by default; never sent to TVmaze. |
+
+| Route                                                  | Purpose                                                                                |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `GET /api/learning/series/search?q=`                   | Search TVmaze; 503 `catalog_unavailable` when it cannot be reached                     |
+| `GET`, `POST /api/learning/series`                     | Library with progress; add a series with all its episodes and its poster               |
+| `GET`, `PUT`, `DELETE /api/learning/series/:id`        | Detail, status, removal with its episodes, viewings and poster                         |
+| `POST /api/learning/series/:id/refresh`                | Update the episode list from TVmaze, viewings untouched                                |
+| `POST /api/learning/series/:id/viewings/next`          | Mark the episode after the latest viewing as watched                                   |
+| `POST /api/learning/series/:id/viewings`               | Record a viewing of a chosen episode                                                   |
+| `PUT`, `DELETE /api/learning/viewings/:id`             | Edit or delete a viewing                                                               |
+| `GET /api/learning/books/search?q=&language=`          | Search Open Library, preferring the edition in the language                            |
+| `GET`, `POST /api/learning/books`                      | Shelf; add a book from the catalog or entered by hand                                  |
+| `GET`, `PUT`, `DELETE /api/learning/books/:id`         | Detail with pages read per day, description and status, removal                        |
+| `PUT`, `DELETE /api/learning/books/:id/progress/:date` | Enter, edit or delete the current page of a log day                                    |
+| `GET /api/learning/days/:date`                         | Episodes and pages of a day, the next episode per watched series, the books being read |
+| `PUT /api/learning/books/:id/cover`                    | Replace the cover with an uploaded JPEG, PNG or WebP image of 2 MB at most             |
+| `GET /api/learning/covers/:id`                         | A stored poster or cover                                                               |
+
+A series stores the larger TVmaze poster, and the 210 × 295 one only when the larger cannot be fetched; refreshing a series replaces its poster. A book whose edition has no cover takes the cover of another edition of the same work. "Change cover" in the book panel uploads an image, shrunk in the browser to 1200 pixels on its longest side.
+
+### Vocabulary
+
+Words and expressions met in an episode or a book are kept with the meaning that fitted the scene (ADR-0022). Typing a word looks it up: senses, examples and phonetics come from FreeDictionaryAPI.com (Wiktionary), the French of a sense from Wiktionary when it has one and otherwise from a machine translation of its definition, and the pronunciation from Wikimedia Commons. Only the API calls these services. A word is stored with its chosen sense, its phonetics and its pronunciation file, so the vocabulary works without network access, and every meaning can be written by hand. The findings on the services are in [docs/learning/dictionary-services.md](docs/learning/dictionary-services.md).
+
+| Variable           | Purpose                                                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEEPL_API_KEY`    | Optional DeepL API key. When set, DeepL translates the definitions instead of MyMemory, in one request per lookup. Empty by default.           |
+| `MYMEMORY_CONTACT` | Optional email address sent to MyMemory, which raises its allowance from 5000 to 50,000 characters a day. Empty by default; unused with DeepL. |
+
+| Route                                                  | Purpose                                                                                      |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `GET /api/learning/vocabulary/lookup?term=`            | Senses with their French, phonetics and pronunciation address; 503 `dictionary_unavailable`  |
+| `GET /api/learning/vocabulary/words/match?term=`       | The stored word with that term, whatever its case, spaces and apostrophes, or none           |
+| `GET`, `POST /api/learning/vocabulary/words`           | Words, filtered by `q`, `seriesId`, `season`, `episodeId` or `bookId` and sorted; add a word |
+| `GET`, `DELETE /api/learning/vocabulary/words/:id`     | A word with its senses and sightings; removal with everything                                |
+| `POST /api/learning/vocabulary/words/:id/senses`       | Another meaning of a stored word, with where it was met                                      |
+| `PUT`, `DELETE /api/learning/vocabulary/senses/:id`    | Edit a sense; remove it with its sightings, and the word with its last sense                 |
+| `POST /api/learning/vocabulary/senses/:id/sightings`   | The same meaning met again                                                                   |
+| `PUT`, `DELETE /api/learning/vocabulary/sightings/:id` | Edit the day, line, context note and page of a sighting; delete a sighting                   |
+| `GET /api/learning/pronunciations/:id`                 | A stored pronunciation file                                                                  |
+| `GET /api/learning/series/:id/vocabulary`              | The words of a series by season and episode: each sighting with its word and sense           |
+| `GET /api/learning/books/:id/vocabulary`               | The words of a book by page, those without a page last                                       |
+
+Each series and each book has its own vocabulary page, at `/areas/learning/series/:id/vocabulary` and `/areas/learning/books/:id/vocabulary`. `?episode=` opens the series page on an episode.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Decisions](docs/decisions/)
+- [Specifications](docs/specs/)
+- [Reports](docs/reports/)
+- [Ideas backlog](docs/ideas.md)
+- [Visual reference](docs/design/visual-reference.md)
+
+## Credits
+
+Icons: Solar icon set by 480 Design, licensed under CC BY 4.0.
