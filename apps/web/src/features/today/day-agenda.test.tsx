@@ -153,7 +153,7 @@ describe("the events line of Today", () => {
     });
 
     expect(day.querySelector("p[title]")).toBeNull();
-    expect(within(day).getAllByRole("article")).toHaveLength(8);
+    expect(within(day).getAllByRole("article")).toHaveLength(9);
   });
 
   it("follows the selected day", async () => {

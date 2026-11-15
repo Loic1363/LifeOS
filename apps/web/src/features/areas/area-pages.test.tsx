@@ -28,7 +28,7 @@ const FULL_HD_WIDTH = 1920;
 let fake: FakeApi;
 
 function renderArea(
-  area: Exclude<AreaName, "learning">,
+  area: Exclude<AreaName, "learning" | "gym">,
   now?: () => Date,
 ): RenderResult {
   return render(

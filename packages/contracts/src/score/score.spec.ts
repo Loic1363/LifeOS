@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  SCORE_ALCOHOL_FEWER_WEEKS_POINTS,
+  SCORE_ALCOHOL_FREE_DAYS_POINTS,
+  SCORE_ALCOHOL_LIMIT_WEEKS_POINTS,
   SCORE_CRITERIA,
   SCORE_CRITERION_MAXIMUM,
   SCORE_MAXIMUM,
@@ -7,6 +10,7 @@ import {
   SCORE_PILLAR_CRITERIA,
   SCORE_PILLAR_MAXIMUM,
   SCORE_PILLAR_STATES,
+  SCORE_WEIGHT_HEADLINE_POINTS,
   SCORE_WINDOW_DAYS,
   scoreHistoryQuerySchema,
   scoreHistoryResponseSchema,
@@ -22,14 +26,14 @@ const HEALTH = {
   criteria: [
     {
       key: "sleep",
-      points: 78,
-      maximum: 100,
+      points: 63,
+      maximum: 80,
       inputs: { nights: 30, averageScore: 78.266667 },
     },
     {
       key: "alcohol",
-      points: 68,
-      maximum: 100,
+      points: 54,
+      maximum: 80,
       inputs: {
         weeks: 5,
         daysElapsed: 33,
@@ -44,8 +48,8 @@ const HEALTH = {
     },
     {
       key: "running",
-      points: 40,
-      maximum: 100,
+      points: 32,
+      maximum: 80,
       inputs: {
         distanceKm: 34.3,
         runs: 6,
@@ -55,12 +59,23 @@ const HEALTH = {
     },
     {
       key: "weight",
-      points: 50,
-      maximum: 100,
+      points: 40,
+      maximum: 80,
       inputs: {
         headline: "slowing_down",
         weightKg: 101,
         weightDate: "2026-11-13",
+      },
+    },
+    {
+      key: "gym",
+      points: 47,
+      maximum: 80,
+      inputs: {
+        count: 8,
+        weeklyTarget: 3,
+        cappedCount: 7.571429,
+        windowTarget: 12.857143,
       },
     },
   ],
@@ -197,13 +212,13 @@ describe("scoreResponseSchema", () => {
             {
               key: "sleep",
               points: 0,
-              maximum: 100,
+              maximum: 80,
               inputs: { nights: 0, averageScore: null },
             },
             {
               key: "alcohol",
               points: 0,
-              maximum: 100,
+              maximum: 80,
               inputs: {
                 weeks: 0,
                 daysElapsed: 0,
@@ -219,7 +234,7 @@ describe("scoreResponseSchema", () => {
             {
               key: "running",
               points: 0,
-              maximum: 100,
+              maximum: 80,
               inputs: {
                 distanceKm: 0,
                 runs: 0,
@@ -230,7 +245,7 @@ describe("scoreResponseSchema", () => {
             {
               key: "weight",
               points: 0,
-              maximum: 100,
+              maximum: 80,
               inputs: { headline: null, weightKg: null, weightDate: null },
             },
           ],
@@ -309,7 +324,7 @@ describe("scoreResponseSchema", () => {
         withPillar({
           ...HEALTH,
           criteria: [
-            { key: "steps", points: 1, maximum: 100, inputs: { steps: 9000 } },
+            { key: "steps", points: 1, maximum: 80, inputs: { steps: 9000 } },
           ],
         }),
       ).success,
@@ -322,7 +337,7 @@ describe("scoreResponseSchema", () => {
             {
               key: "sleep",
               points: 78,
-              maximum: 100,
+              maximum: 80,
               inputs: { nights: 30, averageScore: 78, bestScore: 91 },
             },
           ],
@@ -385,6 +400,38 @@ describe("the constants of the score", () => {
     expect(SCORE_CRITERION_MAXIMUM.outings).toBe(SCORE_PILLAR_MAXIMUM.social);
   });
 
+  it("give Health five criteria of 80 points", () => {
+    expect(SCORE_PILLAR_CRITERIA.health).toEqual([
+      "sleep",
+      "alcohol",
+      "running",
+      "weight",
+      "gym",
+    ]);
+    for (const criterion of SCORE_PILLAR_CRITERIA.health) {
+      expect(SCORE_CRITERION_MAXIMUM[criterion]).toBe(80);
+    }
+  });
+
+  it("scale the alcohol parts and the weight plan points to 80", () => {
+    expect(SCORE_ALCOHOL_FREE_DAYS_POINTS).toBe(40);
+    expect(SCORE_ALCOHOL_LIMIT_WEEKS_POINTS).toBe(24);
+    expect(SCORE_ALCOHOL_FEWER_WEEKS_POINTS).toBe(16);
+    expect(
+      SCORE_ALCOHOL_FREE_DAYS_POINTS +
+        SCORE_ALCOHOL_LIMIT_WEEKS_POINTS +
+        SCORE_ALCOHOL_FEWER_WEEKS_POINTS,
+    ).toBe(SCORE_CRITERION_MAXIMUM.alcohol);
+    expect(SCORE_WEIGHT_HEADLINE_POINTS).toEqual({
+      on_track: 80,
+      faster_than_planned: 64,
+      catching_up: 56,
+      slowing_down: 40,
+      behind_plan: 24,
+      not_enough_data: 0,
+    });
+  });
+
   it("know the pillars, their states and the criteria", () => {
     expect(SCORE_PILLARS).toEqual(["health", "learning", "social"]);
     expect(SCORE_PILLAR_STATES).toEqual(["tracked", "not_tracked"]);
@@ -393,6 +440,7 @@ describe("the constants of the score", () => {
       "alcohol",
       "running",
       "weight",
+      "gym",
       "englishEpisodes",
       "reading",
       "vocabulary",

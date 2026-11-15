@@ -6,7 +6,13 @@ import {
 } from "../calendar/calendar-date.js";
 import type { AutomaticSourceKey } from "./automatic-sources.js";
 
-export const OCCURRENCE_KINDS = ["event", "holiday", "run", "outing"] as const;
+export const OCCURRENCE_KINDS = [
+  "event",
+  "holiday",
+  "run",
+  "outing",
+  "workout",
+] as const;
 
 export type OccurrenceKind = (typeof OCCURRENCE_KINDS)[number];
 

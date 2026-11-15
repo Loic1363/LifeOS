@@ -99,6 +99,9 @@ describe("weekly habits", () => {
     expect(formatWeeklyHabit("vocabulary", 1, 30, 30)).toBe(
       "1 meaning in 30 days · 30 a week",
     );
+    expect(formatWeeklyHabit("gym", 7, 3, 30)).toBe(
+      "7 sessions in 30 days · 3 a week",
+    );
     expect(formatWeeklyHabit("outings", 7, 2, 30)).toBe(
       "7 outings in 30 days · 2 a week",
     );

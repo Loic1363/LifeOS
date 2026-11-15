@@ -95,6 +95,11 @@ const ENTRY_SAMPLES: Readonly<Record<AreaName, EntryCardProps>> = {
     title: "Learning",
     secondary: "2 episodes in English · 30 pages",
   },
+  gym: {
+    area: "gym",
+    title: "Gym",
+    secondary: "3 exercises · 9 sets",
+  },
 };
 
 const KPI_SAMPLES: readonly KpiCardProps[] = [
@@ -184,7 +189,7 @@ const HERO_PILLARS: readonly ProgressBarProps[] = [
     label: "Health",
     value: "236 / 400",
     fraction: 236 / 400,
-    detail: "Sleep, alcohol, running, weight",
+    detail: "Sleep, alcohol, running, weight, gym",
     breakdown: {
       title: `Health · ${SCORE_PERIOD}`,
       rows: [
@@ -244,7 +249,7 @@ const EMPTY_PILLARS: readonly ProgressBarProps[] = [
     label: "Health",
     value: "0 / 400",
     fraction: 0,
-    detail: "Sleep, alcohol, running, weight",
+    detail: "Sleep, alcohol, running, weight, gym",
   },
   {
     label: "Learning",

@@ -3,6 +3,7 @@ import {
   SCORE_MAX,
   SCORE_MIN,
   type CalendarDateText,
+  type GymWorkout,
 } from "@lifeos/contracts";
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
@@ -30,6 +31,8 @@ import {
   type AlcoholDay,
   type AlcoholWeek,
 } from "./entry-summaries";
+import { GymEntrySection } from "../gym/GymEntrySection";
+import { WorkoutPanel } from "../gym/WorkoutPanel";
 import type { WordPlace } from "../learning/add-word";
 import { AddWordPanel } from "../learning/AddWordPanel";
 import { LearningEntrySection } from "../learning/LearningEntrySection";
@@ -39,7 +42,7 @@ import styles from "./entry-panel.module.css";
 import type { DayEntry } from "./use-day-entry";
 
 export type EntrySection =
-  "body" | "drinks" | "outings" | "learning" | "scores" | "memo";
+  "body" | "drinks" | "outings" | "learning" | "gym" | "scores" | "memo";
 
 export interface EntryContext {
   readonly today: CalendarDateText | undefined;
@@ -56,10 +59,17 @@ export interface EntryPanelProps {
   canGoToNextDay: boolean;
   now?: () => Date;
   learningDelayMilliseconds?: number;
+  onStartRoutine?: (routineId: number) => void;
   onPreviousDay: () => void;
   onNextDay: () => void;
   onClose: () => void;
 }
+
+interface LoggedWorkout {
+  readonly workout: GymWorkout | null;
+}
+
+const ignoreRoutine = (): void => undefined;
 
 const MEMO_COUNTER_FROM_LENGTH = MEMO_MAX_LENGTH - 200;
 const FIRST_CONTROL = ":is(input, textarea, button):not(:disabled)";
@@ -110,6 +120,8 @@ interface SectionsProps {
   learningDelayMilliseconds: number | undefined;
   knownPeople: readonly string[];
   onAddWord: (place: WordPlace) => void;
+  onLogWorkout: (workout: GymWorkout | null) => void;
+  onStartRoutine: (routineId: number) => void;
 }
 
 function BodySection({
@@ -248,6 +260,12 @@ function Sections(props: SectionsProps): ReactElement {
           ? {}
           : { delayMilliseconds: learningDelayMilliseconds })}
       />
+      <GymEntrySection
+        key={`gym-${date}`}
+        date={date}
+        onLogWorkout={props.onLogWorkout}
+        onStartRoutine={props.onStartRoutine}
+      />
       <FeelingSection {...props} />
       <MemoSection {...props} />
     </>
@@ -261,6 +279,8 @@ interface PanelContentProps {
   now: (() => Date) | undefined;
   learningDelayMilliseconds: number | undefined;
   onAddWord: (place: WordPlace) => void;
+  onLogWorkout: (workout: GymWorkout | null) => void;
+  onStartRoutine: (routineId: number) => void;
 }
 
 function PanelContent({
@@ -270,6 +290,8 @@ function PanelContent({
   now,
   learningDelayMilliseconds,
   onAddWord,
+  onLogWorkout,
+  onStartRoutine,
 }: PanelContentProps): ReactElement {
   const content = useRef<HTMLDivElement>(null);
   const people = usePeople();
@@ -299,6 +321,8 @@ function PanelContent({
           learningDelayMilliseconds={learningDelayMilliseconds}
           knownPeople={knownPeople}
           onAddWord={onAddWord}
+          onLogWorkout={onLogWorkout}
+          onStartRoutine={onStartRoutine}
         />
       )}
     </div>
@@ -332,11 +356,15 @@ export function EntryPanel({
   canGoToNextDay,
   now,
   learningDelayMilliseconds,
+  onStartRoutine = ignoreRoutine,
   onPreviousDay,
   onNextDay,
   onClose,
 }: EntryPanelProps): ReactElement {
   const [wordPlace, setWordPlace] = useState<WordPlace | null>(null);
+  const [loggedWorkout, setLoggedWorkout] = useState<LoggedWorkout | null>(
+    null,
+  );
   const done = (): void => {
     entry.flush();
     onClose();
@@ -349,6 +377,22 @@ export function EntryPanel({
         {...(entry.date === undefined ? {} : { day: entry.date })}
         onClose={() => {
           setWordPlace(null);
+        }}
+      />
+    );
+  }
+
+  if (open && loggedWorkout !== null && entry.date !== undefined) {
+    return (
+      <WorkoutPanel
+        open
+        day={entry.date}
+        workout={loggedWorkout.workout}
+        {...(learningDelayMilliseconds === undefined
+          ? {}
+          : { delayMilliseconds: learningDelayMilliseconds })}
+        onClose={() => {
+          setLoggedWorkout(null);
         }}
       />
     );
@@ -397,6 +441,14 @@ export function EntryPanel({
         onAddWord={(place) => {
           entry.flush();
           setWordPlace(place);
+        }}
+        onLogWorkout={(workout) => {
+          entry.flush();
+          setLoggedWorkout({ workout });
+        }}
+        onStartRoutine={(routineId) => {
+          entry.flush();
+          onStartRoutine(routineId);
         }}
       />
     </SidePanel>

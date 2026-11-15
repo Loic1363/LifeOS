@@ -40,6 +40,12 @@
   --tone-tint: var(--color-area-social-tint);
 }
 
+.toned[data-tone="gym"] {
+  --tone-accent: var(--color-area-gym-accent);
+  --tone-edge: var(--color-area-gym-edge);
+  --tone-tint: var(--color-area-gym-tint);
+}
+
 .timeGrid {
   --day-count: 7;
   --bar-lanes: 1;

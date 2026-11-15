@@ -28,8 +28,18 @@ import { CalendarSidebarSection } from "./CalendarSidebarSection";
 
 const TODAY = "2026-11-14";
 
-const EVERY_SOURCE = { belgianHolidays: true, runs: true, outings: true };
-const NO_SOURCE = { belgianHolidays: false, runs: false, outings: false };
+const EVERY_SOURCE = {
+  belgianHolidays: true,
+  runs: true,
+  outings: true,
+  workouts: true,
+};
+const NO_SOURCE = {
+  belgianHolidays: false,
+  runs: false,
+  outings: false,
+  workouts: false,
+};
 
 const WORK: Calendar = {
   id: 2,
@@ -101,7 +111,7 @@ describe("the calendar form", () => {
     expect(sourcesSummary(EVERY_SOURCE, known)).toBe("Everything");
     expect(sourcesSummary(NO_SOURCE, known)).toBe("Nothing automatic");
     expect(sourcesSummary({ ...EVERY_SOURCE, runs: false }, known)).toBe(
-      "Belgian holidays, Outings",
+      "Belgian holidays, Outings, Workouts",
     );
   });
 
@@ -202,7 +212,7 @@ describe("the calendars of the sidebar", () => {
     renderSection();
     const region = await section();
 
-    for (const name of ["Belgian holidays", "Runs", "Outings"]) {
+    for (const name of ["Belgian holidays", "Runs", "Outings", "Workouts"]) {
       expect(within(region).queryByText(name)).not.toBeInTheDocument();
     }
   });
@@ -259,6 +269,7 @@ describe("the calendars of the sidebar", () => {
       ["Belgian holidays", "true"],
       ["Runs", "true"],
       ["Outings", "true"],
+      ["Workouts", "true"],
     ]);
 
     fireEvent.change(within(panel).getByLabelText("Calendar name"), {
@@ -290,7 +301,7 @@ describe("the calendars of the sidebar", () => {
 
     expect(within(shows).getByText("Everything")).toBeInTheDocument();
 
-    for (const name of ["Belgian holidays", "Runs", "Outings"]) {
+    for (const name of ["Belgian holidays", "Runs", "Outings", "Workouts"]) {
       fireEvent.click(within(shows).getByRole("switch", { name }));
       expect(within(shows).getByRole("switch", { name })).not.toBeChecked();
     }
@@ -306,6 +317,7 @@ describe("the calendars of the sidebar", () => {
         belgianHolidays: false,
         runs: true,
         outings: false,
+        workouts: false,
       });
     });
     expect(api.calendar.calendars[0]?.sources).toEqual(EVERY_SOURCE);

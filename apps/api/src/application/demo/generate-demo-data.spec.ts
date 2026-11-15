@@ -164,6 +164,7 @@ describe("generateDemoData", () => {
       weeklyPagesRead: 100,
       weeklyNewSenses: 30,
       weeklyOutings: 2,
+      weeklyGymSessions: 3,
       planStartDate: "2026-11-13",
       planStartWeightKg: 101,
       targetWeightKg: 80,

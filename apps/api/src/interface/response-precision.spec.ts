@@ -8,6 +8,7 @@ import { FakeDayLogRepository } from "../../test/fake-day-log-repository.js";
 import { FakeGarminRecordRepository } from "../../test/fake-garmin-records.js";
 import { FakeGarminSyncLog } from "../../test/fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "../../test/fake-goals-repository.js";
+import { FakeGymRepository } from "../../test/fake-gym-repository.js";
 import { createFakeLearningStore } from "../../test/fake-learning-repositories.js";
 import { FixedClock } from "../../test/fixed-clock.js";
 import { type TestApi, startTestApi } from "../../test/start-test-api.js";
@@ -105,6 +106,7 @@ beforeAll(async () => {
   const calendarEvents = new FakeCalendarEventRepository();
   const calendars = new FakeCalendarRepository(calendarEvents);
   const learning = createFakeLearningStore();
+  const gym = new FakeGymRepository();
   await new DemoDataSeeding(
     dayLogs,
     goals,
@@ -116,6 +118,7 @@ beforeAll(async () => {
     learning.series,
     learning.books,
     learning.vocabulary,
+    gym,
   ).replaceEverythingWith(generateDemoData(TODAY));
   api = await startTestApi({
     dayLogs,
@@ -125,6 +128,7 @@ beforeAll(async () => {
     garminSyncLog,
     calendars,
     calendarEvents,
+    gym,
   });
   for (const route of ROUTES) {
     const response = await request(api.server).get(route).expect(200);

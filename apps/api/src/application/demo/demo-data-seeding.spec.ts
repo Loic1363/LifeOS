@@ -7,6 +7,7 @@ import { FakeDayLogRepository } from "../../../test/fake-day-log-repository.js";
 import { FakeGarminRecordRepository } from "../../../test/fake-garmin-records.js";
 import { FakeGarminSyncLog } from "../../../test/fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
+import { FakeGymRepository } from "../../../test/fake-gym-repository.js";
 import { createFakeLearningStore } from "../../../test/fake-learning-repositories.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import {
@@ -32,8 +33,10 @@ function seedingWith(
   const calendarEvents = new FakeCalendarEventRepository();
   const calendars = new FakeCalendarRepository(calendarEvents);
   const learning = createFakeLearningStore();
+  const gym = new FakeGymRepository();
   return {
     learning,
+    gym,
     dayLogs,
     goals,
     garminRecords,
@@ -51,6 +54,7 @@ function seedingWith(
       learning.series,
       learning.books,
       learning.vocabulary,
+      gym,
     ),
   };
 }
@@ -145,6 +149,7 @@ describe("DemoDataSeeding.replaceEverythingWith", () => {
       weeklyPagesRead: 100,
       weeklyNewSenses: 30,
       weeklyOutings: 2,
+      weeklyGymSessions: 3,
       planStartDate: TODAY,
       planStartWeightKg: 101,
       targetWeightKg: 80,

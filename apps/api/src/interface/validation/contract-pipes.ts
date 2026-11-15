@@ -11,6 +11,12 @@ import {
   type GarminActivitiesQuery,
   type GarminDayRangeQuery,
   type GoalsResponse,
+  type GymDayPath,
+  type GymExerciseInput,
+  type GymOverviewQuery,
+  type GymRoutineFields,
+  type GymRoutineOrderInput,
+  type GymWorkoutFields,
   type LearningDayPath,
   type NewSenseInput,
   type NewWordInput,
@@ -49,6 +55,12 @@ import {
   garminActivitiesQuerySchema,
   garminDayRangeQuerySchema,
   goalsSchema,
+  gymDayPathSchema,
+  gymExerciseInputSchema,
+  gymOverviewQuerySchema,
+  gymRoutineInputSchema,
+  gymRoutineOrderInputSchema,
+  gymWorkoutInputSchema,
   learningDayPathSchema,
   newSenseInputSchema,
   newWordInputSchema,
@@ -213,4 +225,27 @@ export const sightingUpdateInputPipe =
 
 export const senseUpdateInputPipe = new ZodValidationPipe<SenseUpdateInput>(
   senseUpdateInputSchema,
+);
+
+export const gymExerciseInputPipe = new ZodValidationPipe<GymExerciseInput>(
+  gymExerciseInputSchema,
+);
+
+export const gymRoutineInputPipe = new ZodValidationPipe<GymRoutineFields>(
+  gymRoutineInputSchema,
+);
+
+export const gymRoutineOrderInputPipe =
+  new ZodValidationPipe<GymRoutineOrderInput>(gymRoutineOrderInputSchema);
+
+export const gymWorkoutInputPipe = new ZodValidationPipe<GymWorkoutFields>(
+  gymWorkoutInputSchema,
+);
+
+export const gymDayPathPipe = new ZodValidationPipe<GymDayPath>(
+  gymDayPathSchema,
+);
+
+export const gymOverviewQueryPipe = new ZodValidationPipe<GymOverviewQuery>(
+  gymOverviewQuerySchema,
 );

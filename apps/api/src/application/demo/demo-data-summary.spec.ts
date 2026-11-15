@@ -37,6 +37,7 @@ describe("summarizeDemoData", () => {
       calendar: { details: DEFAULT_CALENDAR, events: [] },
       learning: generateDemoLearning(TODAY),
       vocabulary: [],
+      gym: { routines: [], workouts: [] },
     });
     expect(summary).toEqual({
       daysWritten: 4,
@@ -54,6 +55,7 @@ describe("summarizeDemoData", () => {
         books: 4,
       },
       vocabulary: { words: 0, senses: 0, sightings: 0 },
+      gym: { routines: 0, workouts: 0, sets: 0 },
     });
   });
 
@@ -93,6 +95,7 @@ describe("summarizeDemoData", () => {
         calendar: { details: DEFAULT_CALENDAR, events: [] },
         learning: generateDemoLearning(TODAY),
         vocabulary: [],
+        gym: { routines: [], workouts: [] },
       }),
     ).toThrow("The demo data has no day");
     expect(() =>
@@ -104,6 +107,7 @@ describe("summarizeDemoData", () => {
         calendar: { details: DEFAULT_CALENDAR, events: [] },
         learning: generateDemoLearning(TODAY),
         vocabulary: [],
+        gym: { routines: [], workouts: [] },
       }),
     ).toThrow("The demo data has no weight");
   });

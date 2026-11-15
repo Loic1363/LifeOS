@@ -13,6 +13,7 @@ export interface GoalsDraft {
   readonly weeklyPagesRead: string;
   readonly weeklyNewSenses: string;
   readonly weeklyOutings: string;
+  readonly weeklyGymSessions: string;
   readonly planStartDate: string;
   readonly planStartWeightKg: string;
   readonly targetWeightKg: string;
@@ -41,6 +42,7 @@ const FIELD_PATTERNS: Readonly<Record<GoalField, RegExp>> = {
   weeklyPagesRead: WHOLE_UP_TO_9999,
   weeklyNewSenses: WHOLE_UP_TO_999,
   weeklyOutings: WHOLE_UP_TO_99,
+  weeklyGymSessions: ONE_DIGIT,
   planStartDate: ANY_TEXT,
   planStartWeightKg: TWO_DECIMALS,
   targetWeightKg: TWO_DECIMALS,
@@ -79,6 +81,7 @@ export function draftOfGoals(goals: GoalsResponse): GoalsDraft {
     weeklyPagesRead: numberText(goals.weeklyPagesRead),
     weeklyNewSenses: numberText(goals.weeklyNewSenses),
     weeklyOutings: numberText(goals.weeklyOutings),
+    weeklyGymSessions: numberText(goals.weeklyGymSessions),
     planStartDate: goals.planStartDate ?? "",
     planStartWeightKg: numberText(goals.planStartWeightKg),
     targetWeightKg: numberText(goals.targetWeightKg),
@@ -96,6 +99,7 @@ export function toGoalsInput(draft: GoalsDraft): GoalsInput {
     weeklyPagesRead: parseNumber(draft.weeklyPagesRead),
     weeklyNewSenses: parseNumber(draft.weeklyNewSenses),
     weeklyOutings: parseNumber(draft.weeklyOutings),
+    weeklyGymSessions: parseNumber(draft.weeklyGymSessions),
     planStartDate: parseDate(draft.planStartDate),
     planStartWeightKg: parseNumber(draft.planStartWeightKg),
     targetWeightKg: parseNumber(draft.targetWeightKg),

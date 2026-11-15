@@ -184,3 +184,8 @@
   border-color: var(--color-area-learning-tint-line);
   background: var(--color-area-learning-tint);
 }
+
+.row[data-highlight="gym"] {
+  border-color: var(--color-area-gym-tint-line);
+  background: var(--color-area-gym-tint);
+}

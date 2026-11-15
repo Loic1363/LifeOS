@@ -914,6 +914,7 @@ describe("the panel", () => {
       "Drinks",
       "Outings",
       "Learning",
+      "Gym",
       "How do you feel?",
       "Memo",
     ]);
@@ -921,7 +922,15 @@ describe("the panel", () => {
       [...panel.querySelectorAll("h3 [data-area]")].map((marker) =>
         marker.getAttribute("data-area"),
       ),
-    ).toEqual(["body", "drinks", "social", "learning", "neutral", "neutral"]);
+    ).toEqual([
+      "body",
+      "drinks",
+      "social",
+      "learning",
+      "gym",
+      "neutral",
+      "neutral",
+    ]);
     expect(panel.querySelectorAll("h3 svg")).toHaveLength(0);
   });
 

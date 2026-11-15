@@ -5,6 +5,7 @@ import { DayModule } from "./day/day.module.js";
 import { DrinksModule } from "./drinks/drinks.module.js";
 import { GarminModule } from "./garmin/garmin.module.js";
 import { GoalsModule } from "./goals/goals.module.js";
+import { GymModule } from "./gym/gym.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { LearningModule } from "./learning/learning.module.js";
 import { PeopleModule } from "./people/people.module.js";
@@ -26,6 +27,7 @@ import { WeightModule } from "./weight/weight.module.js";
     RecordsModule,
     ScoreModule,
     LearningModule,
+    GymModule,
   ],
 })
 export class AppModule {}

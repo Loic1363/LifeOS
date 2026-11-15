@@ -13,6 +13,7 @@ import {
 } from "../src/application/garmin/garmin-source.js";
 import { GARMIN_SYNC_LOG } from "../src/application/garmin/garmin-sync-log.js";
 import { GOALS_REPOSITORY } from "../src/application/goals/goals-repository.js";
+import { GYM_REPOSITORY } from "../src/application/gym/gym-repository.js";
 import { BOOK_REPOSITORY } from "../src/application/learning/book-repository.js";
 import {
   BOOK_CATALOG,
@@ -49,6 +50,7 @@ import { FakeDayLogRepository } from "./fake-day-log-repository.js";
 import { FakeGarminRecordRepository } from "./fake-garmin-records.js";
 import { FakeGarminSyncLog } from "./fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "./fake-goals-repository.js";
+import { FakeGymRepository } from "./fake-gym-repository.js";
 import {
   type FakeLearningStore,
   createFakeLearningStore,
@@ -84,6 +86,7 @@ export async function startTestApi(parts: {
   readonly calendarEvents?: FakeCalendarEventRepository;
   readonly learning?: FakeLearningStore;
   readonly catalogServer?: FakeCatalogServer;
+  readonly gym?: FakeGymRepository;
 }): Promise<TestApi> {
   const calendarEvents =
     parts.calendarEvents ?? new FakeCalendarEventRepository();
@@ -104,6 +107,8 @@ export async function startTestApi(parts: {
     .useValue(parts.dayLogs)
     .overrideProvider(GOALS_REPOSITORY)
     .useValue(parts.goals)
+    .overrideProvider(GYM_REPOSITORY)
+    .useValue(parts.gym ?? new FakeGymRepository())
     .overrideProvider(CLOCK)
     .useValue(parts.clock)
     .overrideProvider(GARMIN_CONFIGURATION)

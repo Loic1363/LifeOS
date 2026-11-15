@@ -47,7 +47,12 @@ describe("generateDemoCalendar", () => {
       name: "My calendar",
       color: "sleep",
       visible: true,
-      sources: { belgianHolidays: true, runs: true, outings: true },
+      sources: {
+        belgianHolidays: true,
+        runs: true,
+        outings: true,
+        workouts: true,
+      },
     });
     expect(calendar.events).toHaveLength(16);
   });

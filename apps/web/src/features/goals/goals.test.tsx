@@ -32,6 +32,7 @@ const PLAN = {
   weeklyPagesRead: 120,
   weeklyNewSenses: 25,
   weeklyOutings: 3,
+  weeklyGymSessions: 4,
   planStartDate: "2026-09-07",
   planStartWeightKg: 101,
   targetWeightKg: 80,
@@ -49,6 +50,7 @@ describe("goals draft", () => {
       weeklyPagesRead: "120",
       weeklyNewSenses: "25",
       weeklyOutings: "3",
+      weeklyGymSessions: "4",
       planStartDate: "2026-09-07",
       planStartWeightKg: "101",
       targetWeightKg: "80",
@@ -254,6 +256,7 @@ describe("goals panel", () => {
     ).toEqual([
       "Alcohol",
       "Running",
+      "Gym",
       "Learning",
       "Social",
       "Weight plan",
@@ -321,6 +324,29 @@ describe("goals panel", () => {
       weeklyOutings: 3,
     });
     expect(api.goals.weeklyOutings).toBe(3);
+  });
+
+  it("edits the gym target: three sessions suggested, saved in whole numbers, one at least", async () => {
+    renderPanel();
+    const panel = await openPanel();
+    const field = (): HTMLElement =>
+      within(panel).getByLabelText("Gym sessions a week");
+
+    expect(field()).toHaveAccessibleDescription("Suggested: 3");
+    type(panel, "Gym sessions a week", "12");
+    expect(field()).toHaveValue("");
+    type(panel, "Gym sessions a week", "4");
+
+    expect(await within(panel).findByText("Saved")).toBeInTheDocument();
+    expect(api.lastSavedBody()).toMatchObject({ weeklyGymSessions: 4 });
+    expect(field()).toHaveAccessibleDescription("");
+
+    type(panel, "Gym sessions a week", "0");
+
+    expect(await within(panel).findByRole("alert")).toHaveTextContent(
+      "Too small: expected number to be >=1",
+    );
+    expect(api.goals.weeklyGymSessions).toBe(4);
   });
 
   it("shows under its field a weekly target the API refuses", async () => {
@@ -467,7 +493,15 @@ describe("goals panel", () => {
       [...panel.querySelectorAll("h3 [data-area]")].map((marker) =>
         marker.getAttribute("data-area"),
       ),
-    ).toEqual(["drinks", "activity", "learning", "social", "body", "body"]);
+    ).toEqual([
+      "drinks",
+      "activity",
+      "gym",
+      "learning",
+      "social",
+      "body",
+      "body",
+    ]);
 
     type(panel, "Weekly drink max", "10");
     expect(summaryOf("Alcohol")).toBe(
@@ -499,6 +533,7 @@ describe("goal summaries", () => {
     expect(goalSummaries(empty)).toEqual({
       alcohol: "No max set",
       running: "Not set",
+      gym: "Not set",
       learning: "Not set",
       social: "Not set",
       plan: "Not set",
@@ -518,6 +553,15 @@ describe("goal summaries", () => {
       learning: "5 episodes a week · 30 meanings a week",
       social: "1 outing a week",
     });
+  });
+
+  it("gives the gym sessions a week", () => {
+    expect(goalSummaries({ ...empty, weeklyGymSessions: "3" }).gym).toBe(
+      "3 sessions a week",
+    );
+    expect(goalSummaries({ ...empty, weeklyGymSessions: "1" }).gym).toBe(
+      "1 session a week",
+    );
   });
 
   it("joins the drink max and the alcohol-free days, in the singular for one", () => {

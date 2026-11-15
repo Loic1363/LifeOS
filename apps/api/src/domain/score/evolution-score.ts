@@ -2,6 +2,7 @@ import type { CalendarDate } from "../calendar/calendar-date.js";
 import type { DayLog } from "../day/day-log.js";
 import type { GarminActivity, GarminSleep } from "../garmin/garmin-records.js";
 import type { Goals } from "../goals/goals.js";
+import type { DaySets } from "../gym/gym-session.js";
 import type { LoggedWeight } from "../weight/logged-weight.js";
 import { weightPlanOf } from "../weight/weight-plan.js";
 import {
@@ -14,6 +15,7 @@ import {
   type EpisodeViewing,
   englishEpisodesCriterion,
 } from "./english-episodes-criterion.js";
+import { type GymCriterion, gymCriterion } from "./gym-criterion.js";
 import {
   type OutingsCriterion,
   outingsCriterion,
@@ -50,6 +52,7 @@ export type ScoreCriterion =
   | AlcoholCriterion
   | RunningCriterion
   | WeightCriterion
+  | GymCriterion
   | EnglishEpisodesCriterion
   | ReadingCriterion
   | VocabularyCriterion
@@ -88,6 +91,7 @@ export interface ScoreSources {
   readonly weights: readonly LoggedWeight[];
   readonly sleeps: readonly GarminSleep[];
   readonly activities: readonly GarminActivity[];
+  readonly gymDays: readonly DaySets[];
   readonly learning: LearningSources;
   readonly goals: Goals;
 }
@@ -101,6 +105,7 @@ export interface ScoreSourceSpans {
   readonly days: DateSpan;
   readonly weights: DateSpan;
   readonly garmin: DateSpan;
+  readonly gym: DateSpan;
   readonly viewings: DateSpan;
 }
 
@@ -113,6 +118,7 @@ export function scoreSourceSpans(
     days: { from: alcoholDaysFrom(earliestWindow), to: latestDate },
     weights: { from: weightsFrom(earliestWindow), to: latestDate },
     garmin: { from: earliestWindow.from, to: latestDate },
+    gym: { from: earliestWindow.from, to: latestDate },
     viewings: { from: earliestWindow.from, to: latestDate },
   };
 }
@@ -146,6 +152,7 @@ export function evolutionScore(
       alcoholCriterion(days, window, goals),
       runningCriterion(sources.activities, window, goals.weeklyRunningKm),
       weightCriterion(sources.weights, window, weightPlanOf(goals)),
+      gymCriterion(sources.gymDays, window, goals.weeklyGymSessions),
     ]),
     trackedPillar("learning", [
       englishEpisodesCriterion(

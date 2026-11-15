@@ -5,12 +5,14 @@ import {
   type DrinkType,
   type GarminActivity,
   type GarminDay,
+  type GymDayResponse,
   type LearningDayResponse,
 } from "@lifeos/contracts";
 import {
   formatCups,
   formatDistance,
   formatDuration,
+  formatGymDay,
   formatHeartRate,
   formatOutingLine,
   formatPace,
@@ -160,6 +162,23 @@ function learningCard(learning: LearningDayResponse | undefined): DayCard {
     : { ...card, lines: [summary] };
 }
 
+function gymCard(gym: GymDayResponse | undefined): DayCard {
+  return {
+    id: "gym",
+    area: "gym",
+    title: areaLabels.gym,
+    section: "gym",
+    openLabel: "Log workout",
+    lines: [
+      formatGymDay({
+        exercises: gym?.summary.exercises ?? 0,
+        sets: gym?.summary.sets ?? 0,
+        workouts: gym?.summary.workouts ?? 0,
+      }),
+    ],
+  };
+}
+
 function scoresCard(day: DayResponse): DayCard {
   const card = {
     id: "scores",
@@ -246,6 +265,7 @@ export function dayCards(
   day: DayResponse,
   garmin: GarminDayRecords = NO_GARMIN_RECORDS,
   learning?: LearningDayResponse,
+  gym?: GymDayResponse,
 ): readonly DayCard[] {
   return [
     bodyCard(day),
@@ -255,6 +275,7 @@ export function dayCards(
     drinksCard(day),
     socialCard(day),
     learningCard(learning),
+    gymCard(gym),
     scoresCard(day),
   ];
 }

@@ -36,6 +36,7 @@ const NOTHING: ScoreSources = {
   weights: [],
   sleeps: [],
   activities: [],
+  gymDays: [],
   learning: NO_LEARNING,
   goals: EMPTY_GOALS,
 };
@@ -60,6 +61,10 @@ const BEST_HABITS: ScoreSources = {
     testSleep(addDays(FRIDAY, offset), { score: 100 }),
   ),
   activities: [testActivity(1, FRIDAY, { distanceM: 120000 })],
+  gymDays: everyDayOfTheWindow((offset) => ({
+    date: addDays(FRIDAY, offset),
+    sets: 9,
+  })),
   learning: {
     viewings: everyDayOfTheWindow((offset) => ({
       day: addDays(FRIDAY, offset),
@@ -77,6 +82,10 @@ const BEST_HABITS: ScoreSources = {
   },
   goals: GOALS,
 };
+
+function fail(): never {
+  throw new Error("The criterion is missing");
+}
 
 function weeklyTargetOf(criterion: ScoreCriterion): number | null {
   return "weeklyTarget" in criterion.inputs
@@ -113,7 +122,7 @@ describe("evolutionScore", () => {
         pillar.criteria.map((criterion) => criterion.key),
       ),
     ).toEqual([
-      ["sleep", "alcohol", "running", "weight"],
+      ["sleep", "alcohol", "running", "weight", "gym"],
       ["englishEpisodes", "reading", "vocabulary"],
       ["outings"],
     ]);
@@ -190,6 +199,7 @@ describe("evolutionScore", () => {
         weights: [{ date: FRIDAY, weightKg: 85 }],
         sleeps: [testSleep(FRIDAY, { score: 77 })],
         activities: [testActivity(1, FRIDAY, { distanceM: 12345 })],
+        gymDays: [{ date: FRIDAY, sets: 4 }],
         learning: {
           viewings: [{ day: FRIDAY, audioLanguage: "english" }],
           books: [[{ day: FRIDAY, page: 12 }]],
@@ -223,6 +233,7 @@ describe("evolutionScore", () => {
         ...BEST_HABITS.activities,
         testActivity(2, tomorrow, { distanceM: 5000 }),
       ],
+      gymDays: [...BEST_HABITS.gymDays, { date: tomorrow, sets: 30 }],
       learning: {
         viewings: [
           ...BEST_HABITS.learning.viewings,
@@ -247,8 +258,15 @@ describe("evolutionScore", () => {
     const health = withoutGoals.pillars[0];
 
     expect(health?.criteria.map((criterion) => criterion.points)).toEqual([
-      100, 100, 100, 0,
+      80, 80, 80, 0, 80,
     ]);
+  });
+
+  it("uses the default weekly target of 3 gym sessions without goals", () => {
+    const gym = evolutionScore(NOTHING, FRIDAY).pillars[0]?.criteria.at(-1);
+
+    expect(gym?.key).toBe("gym");
+    expect(gym === undefined ? null : weeklyTargetOf(gym)).toBe(3);
   });
 
   it("uses the default weekly targets of 5, 100, 30 and 2 without goals", () => {
@@ -295,7 +313,158 @@ describe("evolutionScore", () => {
   });
 });
 
+describe("gym in the health pillar", () => {
+  const WEEK_45 = [2, 4, 6].map((dayOfMonth) =>
+    unsafeCalendarDate(2026, 11, dayOfMonth),
+  );
+  const WINDOW_TARGET = (3 * 30) / 7;
+
+  function gymOf(sources: ScoreSources): ScoreCriterion | undefined {
+    return evolutionScore(sources, FRIDAY).pillars[0]?.criteria.find(
+      (criterion) => criterion.key === "gym",
+    );
+  }
+
+  it("is worth 80 points, like each of the four earlier criteria", () => {
+    const health = evolutionScore(BEST_HABITS, FRIDAY).pillars[0];
+
+    expect(health?.criteria.map((criterion) => criterion.maximum)).toEqual([
+      80, 80, 80, 80, 80,
+    ]);
+    expect(health?.criteria.map((criterion) => criterion.points)).toEqual([
+      80, 80, 80, 80, 80,
+    ]);
+    expect(health?.points).toBe(400);
+  });
+
+  it("scores nothing for days with fewer than three sets", () => {
+    const gym = gymOf({
+      ...NOTHING,
+      gymDays: WEEK_45.map((date) => ({ date, sets: 2 })),
+    });
+
+    expect(gym?.points).toBe(0);
+    expect(countOf(gym ?? fail())).toBe(0);
+  });
+
+  it("counts a day with three sets as one session, against three a week", () => {
+    const gym = gymOf({
+      ...NOTHING,
+      gymDays: WEEK_45.map((date) => ({ date, sets: 3 })),
+    });
+
+    expect(countOf(gym ?? fail())).toBe(3);
+    expect(gym?.points).toBeCloseTo((80 * 3) / WINDOW_TARGET, 10);
+  });
+
+  it("caps a week at its target, so seven sessions in one week count as three", () => {
+    const everyDayOfWeek45 = Array.from({ length: 7 }, (_, index) => ({
+      date: addDays(unsafeCalendarDate(2026, 11, 2), index),
+      sets: 9,
+    }));
+    const gym = gymOf({ ...NOTHING, gymDays: everyDayOfWeek45 });
+
+    expect(countOf(gym ?? fail())).toBe(7);
+    expect(gym?.points).toBeCloseTo((80 * 3) / WINDOW_TARGET, 10);
+  });
+
+  it("follows the weekly target edited in the goals", () => {
+    const gymDays = WEEK_45.map((date) => ({ date, sets: 5 }));
+    const once = gymOf({
+      ...NOTHING,
+      gymDays,
+      goals: { ...EMPTY_GOALS, weeklyGymSessions: 1 },
+    });
+    const sixTimes = gymOf({
+      ...NOTHING,
+      gymDays,
+      goals: { ...EMPTY_GOALS, weeklyGymSessions: 6 },
+    });
+
+    expect(weeklyTargetOf(once ?? fail())).toBe(1);
+    expect(once?.points).toBeCloseTo((80 * 1) / (30 / 7), 10);
+    expect(sixTimes?.points).toBeCloseTo((80 * 3) / (180 / 7), 10);
+  });
+
+  it("leaves the four earlier criteria at eight tenths of their former points", () => {
+    const score = evolutionScore(
+      {
+        ...NOTHING,
+        sleeps: [testSleep(FRIDAY, { score: 50 })],
+        activities: [testActivity(1, FRIDAY, { distanceM: 20000 })],
+        days: [soberDay(FRIDAY)],
+      },
+      FRIDAY,
+    );
+    const points = Object.fromEntries(
+      (score.pillars[0]?.criteria ?? []).map((criterion) => [
+        criterion.key,
+        criterion.points,
+      ]),
+    );
+
+    expect(points["sleep"]).toBeCloseTo(0.8 * 50, 10);
+    expect(points["running"]).toBeCloseTo(0.8 * 50, 10);
+    expect(points["alcohol"]).toBeCloseTo(0.8 * ((50 * (7 / 5)) / 5 + 30), 10);
+    expect(points["weight"]).toBe(0);
+    expect(points["gym"]).toBe(0);
+  });
+});
+
 describe("the weekly history of the score", () => {
+  const gymWeek: ScoreSources = {
+    ...NOTHING,
+    gymDays: [2, 4, 6].map((dayOfMonth) => ({
+      date: unsafeCalendarDate(2026, 11, dayOfMonth),
+      sets: 9,
+    })),
+  };
+
+  function healthHistory(sources: ScoreSources) {
+    return scoreWeekDates(unsafeCalendarDate(2026, 10, 26), FRIDAY).map(
+      ({ date }) => [
+        formatCalendarDate(date),
+        Math.round(evolutionScore(sources, date).pillars[0]?.points ?? 0),
+      ],
+    );
+  }
+
+  it("counts the gym sessions of each ISO week in the health pillar", () => {
+    expect(healthHistory(gymWeek)).toEqual([
+      ["2026-11-01", 0],
+      ["2026-11-08", 19],
+      ["2026-11-13", 19],
+    ]);
+  });
+
+  it("is recomputed when the gym target changes", () => {
+    expect(
+      healthHistory({
+        ...gymWeek,
+        goals: { ...EMPTY_GOALS, weeklyGymSessions: 6 },
+      }),
+    ).toEqual([
+      ["2026-11-01", 0],
+      ["2026-11-08", 9],
+      ["2026-11-13", 9],
+    ]);
+  });
+
+  it("scales the earlier health criteria in every week of the history", () => {
+    const sleeping: ScoreSources = {
+      ...NOTHING,
+      sleeps: everyDayOfTheWindow((offset) =>
+        testSleep(addDays(FRIDAY, offset), { score: 100 }),
+      ),
+    };
+
+    expect(healthHistory(sleeping)).toEqual([
+      ["2026-11-01", 80],
+      ["2026-11-08", 80],
+      ["2026-11-13", 80],
+    ]);
+  });
+
   const oneBusyWeek: ScoreSources = {
     ...NOTHING,
     days: [outingDay(unsafeCalendarDate(2026, 11, 4), 2)],
@@ -361,6 +530,8 @@ describe("scoreSourceSpans", () => {
 
     expect(formatCalendarDate(spans.garmin.from)).toBe("2026-10-08");
     expect(formatCalendarDate(spans.viewings.from)).toBe("2026-10-08");
+    expect(formatCalendarDate(spans.gym.from)).toBe("2026-10-08");
+    expect(formatCalendarDate(spans.gym.to)).toBe("2026-11-13");
     expect(formatCalendarDate(spans.days.from)).toBe("2026-09-28");
     expect(formatCalendarDate(spans.weights.from)).toBe("2026-09-11");
     expect(

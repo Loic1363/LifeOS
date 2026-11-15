@@ -46,7 +46,12 @@ const DEFAULT_CALENDAR_KEPT: Answer = {
 
 const NO_CONTENT: Answer = { status: 204, body: undefined };
 
-const EVERY_SOURCE = { belgianHolidays: true, runs: true, outings: true };
+const EVERY_SOURCE = {
+  belgianHolidays: true,
+  runs: true,
+  outings: true,
+  workouts: true,
+};
 
 export function defaultCalendars(): Calendar[] {
   return [
@@ -76,6 +81,7 @@ export function automaticSources(): AutomaticSource[] {
     { key: "belgianHolidays", name: "Belgian holidays", color: "neutral" },
     { key: "runs", name: "Runs", color: "activity" },
     { key: "outings", name: "Outings", color: "social" },
+    { key: "workouts", name: "Workouts", color: "gym" },
   ];
 }
 
@@ -89,6 +95,7 @@ export function automaticOccurrence(
     belgianHolidays: "holiday",
     runs: "run",
     outings: "outing",
+    workouts: "workout",
   } as const;
   return {
     key: `${source}-${startDate}-${title}`,

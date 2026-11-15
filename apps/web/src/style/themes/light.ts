@@ -48,6 +48,9 @@ export const lightTheme: Theme = {
     },
     illustration: {
       tone: "#dcdcdc",
+      shade: "#b8b8b8",
+      dark: "#3a3a3a",
+      ground: "#d0d0d0",
       detail: nearBlack,
     },
     marker: {
@@ -122,6 +125,12 @@ export const lightTheme: Theme = {
         edge: "#8a6200",
         tint: "#fdf8e6",
         tintLine: "#f0dfa6",
+      },
+      gym: {
+        accent: "#6e9d0e",
+        edge: "#4d6f06",
+        tint: "#f6fbe9",
+        tintLine: "#d9e8b4",
       },
     },
   },

@@ -13,6 +13,7 @@ import { toGoalsInput, type GoalsDraft } from "./goals-draft";
 export interface GoalSummaries {
   readonly alcohol: string;
   readonly running: string;
+  readonly gym: string;
   readonly learning: string;
   readonly social: string;
   readonly plan: string;
@@ -76,6 +77,7 @@ export function goalSummaries(draft: GoalsDraft): GoalSummaries {
   const runningKm = goals.weeklyRunningKm ?? null;
   const weeklyChangeKg = goals.weeklyWeightChangeKg ?? null;
   const weeklyOutings = goals.weeklyOutings ?? null;
+  const weeklyGymSessions = goals.weeklyGymSessions ?? null;
   return {
     alcohol: alcoholSummary(
       goals.weeklyDrinkLimit ?? null,
@@ -83,6 +85,10 @@ export function goalSummaries(draft: GoalsDraft): GoalSummaries {
     ),
     running:
       runningKm === null ? NOT_SET : `${formatKilometres(runningKm)} a week`,
+    gym:
+      weeklyGymSessions === null
+        ? NOT_SET
+        : formatWeeklyTarget("gym", weeklyGymSessions),
     learning: learningSummary(
       goals.weeklyEnglishEpisodes ?? null,
       goals.weeklyPagesRead ?? null,

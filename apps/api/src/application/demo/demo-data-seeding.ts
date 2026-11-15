@@ -12,6 +12,9 @@ import type { GarminSyncLog } from "../garmin/garmin-sync-log.js";
 import { StoreGarminRecords } from "../garmin/store-garmin-records.js";
 import type { GoalsRepository } from "../goals/goals-repository.js";
 import { ReplaceGoals } from "../goals/replace-goals.js";
+import type { GymRepository } from "../gym/gym-repository.js";
+import { ManageRoutines } from "../gym/manage-routines.js";
+import { ManageWorkouts } from "../gym/manage-workouts.js";
 import type { BookRepository } from "../learning/book-repository.js";
 import type {
   SeriesRecord,
@@ -23,7 +26,9 @@ import type {
   VocabularyRepository,
 } from "../learning/vocabulary-repository.js";
 import { normalizeTerm } from "../../domain/learning/vocabulary-term.js";
+import { formatMinuteOfDay } from "../../domain/calendar/time-of-day.js";
 import type { DemoCalendar } from "./demo-calendar.js";
+import type { DemoGym, DemoGymSet } from "./demo-gym.js";
 import type { DemoBook, DemoSeries } from "./demo-learning.js";
 import type {
   DemoSighting,
@@ -81,6 +86,7 @@ export class DemoDataSeeding {
     private readonly series: SeriesRepository,
     private readonly books: BookRepository,
     private readonly vocabulary: VocabularyRepository,
+    private readonly gym: GymRepository,
   ) {
     this.clock = clock;
     this.replaceDay = new ReplaceDay(dayLogs, clock);
@@ -103,7 +109,8 @@ export class DemoDataSeeding {
       (await this.calendarEvents.count()) > 0 ||
       (await this.series.list()).length > 0 ||
       (await this.books.list()).length > 0 ||
-      (await this.vocabulary.list()).length > 0
+      (await this.vocabulary.list()).length > 0 ||
+      (await this.gym.holdsRecords())
     );
   }
 
@@ -133,6 +140,56 @@ export class DemoDataSeeding {
     }
     for (const word of demo.vocabulary) {
       await this.addWord(word, series, bookIds);
+    }
+    await this.replaceGymWith(demo.gym);
+  }
+
+  private async replaceGymWith(demo: DemoGym): Promise<void> {
+    await this.gym.removeAll();
+    const exerciseIds = new Map(
+      (await this.gym.listExercises()).map((exercise) => [
+        exercise.builtInKey,
+        exercise.id,
+      ]),
+    );
+    const idOf = ({ exercise }: DemoGymSet): number => {
+      const id = exerciseIds.get(exercise);
+      if (id === undefined) {
+        throw new Error(`The demo gym names an unknown exercise: ${exercise}`);
+      }
+      return id;
+    };
+    const routines = new ManageRoutines(this.gym);
+    const workouts = new ManageWorkouts(this.gym, this.clock);
+    const routineIds = new Map<string, number>();
+    for (const routine of demo.routines) {
+      const added = await routines.add({
+        name: routine.name,
+        restSeconds: routine.restSeconds,
+        exercises: routine.exercises.map((planned) => ({
+          exerciseId: idOf(planned),
+          sets: planned.sets,
+          reps: planned.reps,
+          seconds: planned.seconds,
+          weightKg: planned.weightKg,
+        })),
+      });
+      routineIds.set(routine.name, added.routine.id);
+    }
+    for (const workout of demo.workouts) {
+      await workouts.add({
+        day: formatCalendarDate(workout.day),
+        routineId: routineIds.get(workout.routine) ?? null,
+        start: formatMinuteOfDay(workout.startMinute),
+        durationSeconds: workout.durationSeconds,
+        notes: null,
+        sets: workout.sets.map((set) => ({
+          exerciseId: idOf(set),
+          reps: set.reps,
+          seconds: set.seconds,
+          weightKg: set.weightKg,
+        })),
+      });
     }
   }
 

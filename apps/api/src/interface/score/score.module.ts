@@ -13,6 +13,10 @@ import {
   type GoalsRepository,
 } from "../../application/goals/goals-repository.js";
 import {
+  GYM_REPOSITORY,
+  type GymRepository,
+} from "../../application/gym/gym-repository.js";
+import {
   BOOK_REPOSITORY,
   type BookRepository,
 } from "../../application/learning/book-repository.js";
@@ -43,6 +47,7 @@ const SCORE_REPOSITORIES = Symbol("ScoreRepositories");
         dayLogs: DayLogRepository,
         garminRecords: GarminRecordRepository,
         goals: GoalsRepository,
+        gym: GymRepository,
         series: SeriesRepository,
         books: BookRepository,
         vocabulary: VocabularyRepository,
@@ -50,6 +55,7 @@ const SCORE_REPOSITORIES = Symbol("ScoreRepositories");
         dayLogs,
         garminRecords,
         goals,
+        gym,
         series,
         books,
         vocabulary,
@@ -58,6 +64,7 @@ const SCORE_REPOSITORIES = Symbol("ScoreRepositories");
         DAY_LOG_REPOSITORY,
         GARMIN_RECORD_REPOSITORY,
         GOALS_REPOSITORY,
+        GYM_REPOSITORY,
         SERIES_REPOSITORY,
         BOOK_REPOSITORY,
         VOCABULARY_REPOSITORY,

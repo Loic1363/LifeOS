@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  AUTOMATIC_SOURCES,
+  CALENDAR_COLORS,
+  OCCURRENCE_KINDS,
+  SOURCE_COLORS,
+  automaticSourceSchema,
+  calendarColorSchema,
   calendarEventInputSchema,
   calendarEventSchema,
   calendarInputSchema,
@@ -61,7 +67,12 @@ describe("calendarInputSchema", () => {
       name: "Family",
       color: "heart",
       visible: true,
-      sources: { belgianHolidays: true, runs: true, outings: true },
+      sources: {
+        belgianHolidays: true,
+        runs: true,
+        outings: true,
+        workouts: true,
+      },
     });
     expect(
       calendarInputSchema.parse({
@@ -92,7 +103,12 @@ describe("calendarInputSchema", () => {
   });
 
   it("takes one switch per automatic source and refuses a missing or unknown one", () => {
-    const sources = { belgianHolidays: true, runs: false, outings: true };
+    const sources = {
+      belgianHolidays: true,
+      runs: false,
+      outings: true,
+      workouts: false,
+    };
 
     expect(
       calendarInputSchema.parse({ name: "Work", color: "drinks", sources })
@@ -104,7 +120,7 @@ describe("calendarInputSchema", () => {
         color: "drinks",
         sources: { belgianHolidays: true, runs: false },
       }),
-    ).toEqual(["sources.outings"]);
+    ).toEqual(["sources.outings", "sources.workouts"]);
     expect(
       issuePaths(calendarInputSchema, {
         name: "Work",
@@ -122,7 +138,12 @@ describe("calendarsResponseSchema", () => {
     color: "sleep",
     visible: true,
     isDefault: true,
-    sources: { belgianHolidays: true, runs: true, outings: false },
+    sources: {
+      belgianHolidays: true,
+      runs: true,
+      outings: false,
+      workouts: true,
+    },
     eventCount: 3,
   };
 
@@ -131,6 +152,7 @@ describe("calendarsResponseSchema", () => {
       calendars: [calendar],
       sources: [
         { key: "belgianHolidays", name: "Belgian holidays", color: "neutral" },
+        { key: "workouts", name: "Workouts", color: "gym" },
       ],
     };
 
@@ -152,6 +174,26 @@ describe("calendarsResponseSchema", () => {
         builtIn: [],
       }),
     ).toEqual([""]);
+  });
+});
+
+describe("workouts in the calendar", () => {
+  it("are an automatic source in the gym colour and an occurrence kind", () => {
+    expect(AUTOMATIC_SOURCES).toContain("workouts");
+    expect(OCCURRENCE_KINDS).toContain("workout");
+    expect(SOURCE_COLORS).toContain("gym");
+    expect(
+      automaticSourceSchema.parse({
+        key: "workouts",
+        name: "Workouts",
+        color: "gym",
+      }).color,
+    ).toBe("gym");
+  });
+
+  it("keep the gym colour out of the colours of a user calendar", () => {
+    expect(CALENDAR_COLORS).not.toContain("gym");
+    expect(calendarColorSchema.safeParse("gym").success).toBe(false);
   });
 });
 

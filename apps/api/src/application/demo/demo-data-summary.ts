@@ -33,6 +33,11 @@ export interface DemoDataSummary {
     readonly senses: number;
     readonly sightings: number;
   };
+  readonly gym: {
+    readonly routines: number;
+    readonly workouts: number;
+    readonly sets: number;
+  };
 }
 
 function weightsOf(demo: DemoData): readonly DatedWeight[] {
@@ -77,6 +82,14 @@ export function summarizeDemoData(demo: DemoData): DemoDataSummary {
       words: demo.vocabulary.length,
       senses: senses.length,
       sightings: senses.reduce((sum, sense) => sum + sense.sightings.length, 0),
+    },
+    gym: {
+      routines: demo.gym.routines.length,
+      workouts: demo.gym.workouts.length,
+      sets: demo.gym.workouts.reduce(
+        (sum, workout) => sum + workout.sets.length,
+        0,
+      ),
     },
   };
 }

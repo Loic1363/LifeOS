@@ -50,6 +50,9 @@ export interface ThemeColors {
   };
   readonly illustration: {
     readonly tone: string;
+    readonly shade: string;
+    readonly dark: string;
+    readonly ground: string;
     readonly detail: string;
   };
   readonly marker: {

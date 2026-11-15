@@ -31,6 +31,9 @@ export const WEEKLY_NEW_SENSES_DEFAULT = 30;
 export const WEEKLY_OUTINGS_MIN = 1;
 export const WEEKLY_OUTINGS_MAX = 14;
 export const WEEKLY_OUTINGS_DEFAULT = 2;
+export const WEEKLY_GYM_SESSIONS_MIN = 1;
+export const WEEKLY_GYM_SESSIONS_MAX = 7;
+export const WEEKLY_GYM_SESSIONS_DEFAULT = 3;
 export const TARGET_WEIGHT_KG_MIN = 20;
 export const TARGET_WEIGHT_KG_MAX = 300;
 export const WEEKLY_WEIGHT_CHANGE_KG_MIN = -5;
@@ -85,6 +88,13 @@ export const WEEKLY_OUTINGS_BOUNDS: NumberBounds = {
   decimals: 0,
 };
 
+export const WEEKLY_GYM_SESSIONS_BOUNDS: NumberBounds = {
+  name: "weeklyGymSessions",
+  minimum: WEEKLY_GYM_SESSIONS_MIN,
+  maximum: WEEKLY_GYM_SESSIONS_MAX,
+  decimals: 0,
+};
+
 export const PLAN_START_WEIGHT_KG_BOUNDS: NumberBounds = {
   name: "planStartWeightKg",
   minimum: TARGET_WEIGHT_KG_MIN,
@@ -114,6 +124,7 @@ export interface Goals {
   readonly weeklyPagesRead: number | null;
   readonly weeklyNewSenses: number | null;
   readonly weeklyOutings: number | null;
+  readonly weeklyGymSessions: number | null;
   readonly planStartDate: CalendarDate | null;
   readonly planStartWeightKg: number | null;
   readonly targetWeightKg: number | null;
@@ -129,6 +140,7 @@ export interface GoalsDraft {
   readonly weeklyPagesRead: number | null;
   readonly weeklyNewSenses: number | null;
   readonly weeklyOutings: number | null;
+  readonly weeklyGymSessions: number | null;
   readonly planStartDate: string | null;
   readonly planStartWeightKg: number | null;
   readonly targetWeightKg: number | null;
@@ -144,6 +156,7 @@ export const EMPTY_GOALS: Goals = {
   weeklyPagesRead: null,
   weeklyNewSenses: null,
   weeklyOutings: null,
+  weeklyGymSessions: null,
   planStartDate: null,
   planStartWeightKg: null,
   targetWeightKg: null,
@@ -209,6 +222,11 @@ export function createGoals(draft: GoalsDraft): Validated<Goals> {
     draft.weeklyOutings,
     WEEKLY_OUTINGS_BOUNDS,
   );
+  const weeklyGymSessions = optionalNumber(
+    collector,
+    draft.weeklyGymSessions,
+    WEEKLY_GYM_SESSIONS_BOUNDS,
+  );
   const planStartDate = optionalDate(collector, draft.planStartDate, [
     "planStartDate",
   ]);
@@ -245,6 +263,7 @@ export function createGoals(draft: GoalsDraft): Validated<Goals> {
     weeklyPagesRead,
     weeklyNewSenses,
     weeklyOutings,
+    weeklyGymSessions,
     planStartDate,
     planStartWeightKg,
     targetWeightKg,

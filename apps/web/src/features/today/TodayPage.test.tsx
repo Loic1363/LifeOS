@@ -352,7 +352,7 @@ describe("the hero row", () => {
       within(row).getByRole("progressbar", { name: "Social" }),
     ).toHaveAttribute("aria-valuetext", "200 / 300");
     expect(
-      within(row).getByText("Sleep, alcohol, running, weight"),
+      within(row).getByText("Sleep, alcohol, running, weight, gym"),
     ).toBeInTheDocument();
     expect(
       within(row).getByRole("progressbar", { name: "Learning" }),
@@ -405,12 +405,19 @@ describe("the hero row", () => {
       within(criteria)
         .getAllByRole("term")
         .map((term) => term.textContent),
-    ).toEqual(["Sleep", "Alcohol", "Running", "Weight plan"]);
+    ).toEqual(["Sleep", "Alcohol", "Running", "Weight plan", "Gym"]);
     expect(
       within(criteria)
         .getAllByRole("definition")
         .map((definition) => definition.textContent),
-    ).toEqual(["78 / 100", "68 / 100", "40 / 100", "50 / 100"]);
+    ).toEqual([
+      "63 / 80",
+      "54 / 80",
+      "32 / 80",
+      "40 / 80",
+      "47 / 80",
+      "8 sessions in 30 days · 3 a week",
+    ]);
 
     fireEvent.blur(health);
     fireEvent.mouseEnter(within(row).getByRole("group", { name: "Social" }));
@@ -714,6 +721,7 @@ describe("the day cards", () => {
       "empty",
       "filled",
       "empty",
+      "filled",
       "empty",
     ]);
     expect(cards.map((card) => card.textContent)).toEqual([
@@ -724,6 +732,7 @@ describe("the day cards", () => {
       "DrinksNot logged",
       "SocialNo outing",
       "LearningNot logged",
+      "GymNo workout",
       "Mood and energyNot logged",
     ]);
   });

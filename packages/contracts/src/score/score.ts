@@ -16,6 +16,7 @@ export const SCORE_CRITERIA = [
   "alcohol",
   "running",
   "weight",
+  "gym",
   "englishEpisodes",
   "reading",
   "vocabulary",
@@ -29,16 +30,17 @@ export const SCORE_PILLAR_MAXIMUM = {
 } as const;
 
 export const SCORE_PILLAR_CRITERIA = {
-  health: ["sleep", "alcohol", "running", "weight"],
+  health: ["sleep", "alcohol", "running", "weight", "gym"],
   learning: ["englishEpisodes", "reading", "vocabulary"],
   social: ["outings"],
 } as const;
 
 export const SCORE_CRITERION_MAXIMUM = {
-  sleep: 100,
-  alcohol: 100,
-  running: 100,
-  weight: 100,
+  sleep: 80,
+  alcohol: 80,
+  running: 80,
+  weight: 80,
+  gym: 80,
   englishEpisodes: 120,
   reading: 120,
   vocabulary: 60,
@@ -46,17 +48,17 @@ export const SCORE_CRITERION_MAXIMUM = {
 } as const;
 
 export const SCORE_SLEEP_SCORE_FULL = 100;
-export const SCORE_ALCOHOL_FREE_DAYS_POINTS = 50;
-export const SCORE_ALCOHOL_LIMIT_WEEKS_POINTS = 30;
-export const SCORE_ALCOHOL_FEWER_WEEKS_POINTS = 20;
+export const SCORE_ALCOHOL_FREE_DAYS_POINTS = 40;
+export const SCORE_ALCOHOL_LIMIT_WEEKS_POINTS = 24;
+export const SCORE_ALCOHOL_FEWER_WEEKS_POINTS = 16;
 export const SCORE_RUNNING_KM_WITHOUT_GOAL = 40;
 
 export const SCORE_WEIGHT_HEADLINE_POINTS = {
-  on_track: 100,
-  faster_than_planned: 80,
-  catching_up: 70,
-  slowing_down: 50,
-  behind_plan: 30,
+  on_track: 80,
+  faster_than_planned: 64,
+  catching_up: 56,
+  slowing_down: 40,
+  behind_plan: 24,
   not_enough_data: 0,
 } as const;
 
@@ -143,6 +145,7 @@ function weeklyCappedCriterionSchema<Key extends string>(key: Key) {
   });
 }
 
+export const gymCriterionSchema = weeklyCappedCriterionSchema("gym");
 export const englishEpisodesCriterionSchema =
   weeklyCappedCriterionSchema("englishEpisodes");
 export const readingCriterionSchema = weeklyCappedCriterionSchema("reading");
@@ -155,6 +158,7 @@ export const scoreCriterionSchema = z.discriminatedUnion("key", [
   alcoholCriterionSchema,
   runningCriterionSchema,
   weightCriterionSchema,
+  gymCriterionSchema,
   englishEpisodesCriterionSchema,
   readingCriterionSchema,
   vocabularyCriterionSchema,
@@ -199,6 +203,7 @@ export type AlcoholCriterion = z.infer<typeof alcoholCriterionSchema>;
 export type RunningCriterion = z.infer<typeof runningCriterionSchema>;
 export type WeightCriterion = z.infer<typeof weightCriterionSchema>;
 export type WeeklyCappedInputs = z.infer<typeof weeklyCappedInputsSchema>;
+export type GymCriterion = z.infer<typeof gymCriterionSchema>;
 export type EnglishEpisodesCriterion = z.infer<
   typeof englishEpisodesCriterionSchema
 >;
@@ -206,6 +211,7 @@ export type ReadingCriterion = z.infer<typeof readingCriterionSchema>;
 export type VocabularyCriterion = z.infer<typeof vocabularyCriterionSchema>;
 export type OutingsCriterion = z.infer<typeof outingsCriterionSchema>;
 export type WeeklyCappedCriterion =
+  | GymCriterion
   | EnglishEpisodesCriterion
   | ReadingCriterion
   | VocabularyCriterion

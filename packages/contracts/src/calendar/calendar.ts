@@ -10,10 +10,12 @@ export const CALENDAR_COLORS = [
   "social",
   "neutral",
 ] as const;
+export const SOURCE_COLORS = [...CALENDAR_COLORS, "gym"] as const;
 export const AUTOMATIC_SOURCES = [
   "belgianHolidays",
   "runs",
   "outings",
+  "workouts",
 ] as const;
 export const CALENDAR_NAME_MIN_LENGTH = 1;
 export const CALENDAR_NAME_MAX_LENGTH = 40;
@@ -30,13 +32,20 @@ export const RECURRENCE_FREQUENCIES = [
 export const RECURRENCE_INTERVAL_MIN = 1;
 export const RECURRENCE_INTERVAL_MAX = 99;
 export const OCCURRENCE_RANGE_MAX_DAYS = 400;
-export const OCCURRENCE_KINDS = ["event", "holiday", "run", "outing"] as const;
+export const OCCURRENCE_KINDS = [
+  "event",
+  "holiday",
+  "run",
+  "outing",
+  "workout",
+] as const;
 export const RECORD_ID_PATTERN = /^[1-9]\d{0,8}$/;
 
 const recordIdSchema = z.int().min(1);
 const nullableNonNegative = z.number().min(0).nullable();
 
 export const calendarColorSchema = z.enum(CALENDAR_COLORS);
+export const sourceColorSchema = z.enum(SOURCE_COLORS);
 export const automaticSourceKeySchema = z.enum(AUTOMATIC_SOURCES);
 export const recurrenceFrequencySchema = z.enum(RECURRENCE_FREQUENCIES);
 export const occurrenceKindSchema = z.enum(OCCURRENCE_KINDS);
@@ -50,12 +59,14 @@ export const calendarSourcesSchema = z.strictObject({
   belgianHolidays: z.boolean(),
   runs: z.boolean(),
   outings: z.boolean(),
+  workouts: z.boolean(),
 });
 
 export const EVERY_SOURCE_INCLUDED: z.infer<typeof calendarSourcesSchema> = {
   belgianHolidays: true,
   runs: true,
   outings: true,
+  workouts: true,
 };
 
 export const calendarInputSchema = z.strictObject({
@@ -78,7 +89,7 @@ export const calendarSchema = z.strictObject({
 export const automaticSourceSchema = z.strictObject({
   key: automaticSourceKeySchema,
   name: z.string().min(1),
-  color: calendarColorSchema,
+  color: sourceColorSchema,
 });
 
 export const calendarsResponseSchema = z.strictObject({
@@ -153,6 +164,7 @@ export const occurrencesResponseSchema = z.strictObject({
 });
 
 export type CalendarColor = z.infer<typeof calendarColorSchema>;
+export type SourceColor = z.infer<typeof sourceColorSchema>;
 export type AutomaticSourceKey = z.infer<typeof automaticSourceKeySchema>;
 export type RecurrenceFrequency = z.infer<typeof recurrenceFrequencySchema>;
 export type OccurrenceKind = z.infer<typeof occurrenceKindSchema>;

@@ -90,7 +90,7 @@ const SHEET_PILLARS: readonly ProgressBarProps[] = [
     value: "367",
     valueRest: "/ 400",
     fraction: 367 / 400,
-    detail: "Sleep, alcohol, running, weight",
+    detail: "Sleep, alcohol, running, weight, gym",
     breakdown: {
       title: "Health · last 30 days of habits",
       rows: [

@@ -5,6 +5,7 @@ import { ChartSection } from "./ChartSection";
 import { ColorSection } from "./ColorSection";
 import { ComponentSection } from "./ComponentSection";
 import { EntrySection } from "./EntrySection";
+import { GymFigureSection } from "./GymFigureSection";
 import { LearningSection } from "./LearningSection";
 import { SpacingSection, TypographySection } from "./ScaleSections";
 import { SheetSection } from "./SheetSection";
@@ -36,6 +37,7 @@ export function StyleGuidePage(): ReactElement {
       <ChartSection />
       <CalendarSection />
       <LearningSection />
+      <GymFigureSection />
       <SurfaceSection />
       <StateSection />
       <FormatSection />

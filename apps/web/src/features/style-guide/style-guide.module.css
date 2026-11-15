@@ -456,3 +456,46 @@
 .monthSample {
   height: var(--chart-height-md);
 }
+
+.figureGrid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--size-library-row-min), 100%), 1fr)
+  );
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.figureCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.figurePair {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.figureName {
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+}
+
+.figureRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+  cursor: pointer;
+}

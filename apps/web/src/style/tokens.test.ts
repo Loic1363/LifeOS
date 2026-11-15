@@ -3,6 +3,7 @@ import {
   applyTheme,
   areaNames,
   calendarHours,
+  colorDistance,
   contrastRatio,
   fontFamilies,
   lightTheme,
@@ -18,6 +19,7 @@ import { hatchColors } from "./themes/light";
 
 const AA_TEXT_CONTRAST = 4.5;
 const NON_TEXT_CONTRAST = 3;
+const GYM_COLOR_DISTANCE = 45;
 const MONOSPACE = /mono|plex|courier|consolas|menlo/i;
 
 const { color } = lightTheme;
@@ -89,7 +91,7 @@ describe("light theme", () => {
     },
   );
 
-  it("defines exactly the seven areas", () => {
+  it("defines exactly the eight areas", () => {
     expect(Object.keys(color.area)).toEqual([
       "body",
       "sleep",
@@ -98,6 +100,7 @@ describe("light theme", () => {
       "drinks",
       "social",
       "learning",
+      "gym",
     ]);
   });
 
@@ -113,6 +116,47 @@ describe("light theme", () => {
       }
     },
   );
+});
+
+describe("gym colour", () => {
+  const gym = color.area.gym.accent;
+  const others = [
+    ...areaNames
+      .filter((area) => area !== "gym")
+      .map((area) => ({ name: area, hex: color.area[area].accent })),
+    { name: "positive green", hex: color.delta.positive.text },
+  ];
+
+  it.each(others)("stays at a distance of 45 or more from $name", ({ hex }) => {
+    expect(colorDistance(gym, hex)).toBeGreaterThanOrEqual(GYM_COLOR_DISTANCE);
+  });
+
+  it("is visible at 3:1 on the raised surface", () => {
+    expect(contrastRatio(gym, color.surface.raised)).toBeGreaterThanOrEqual(
+      NON_TEXT_CONTRAST,
+    );
+  });
+
+  it("keeps its edge readable on white", () => {
+    expect(
+      contrastRatio(color.area.gym.edge, color.surface.raised),
+    ).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
+  });
+});
+
+describe("colour distance", () => {
+  it("is zero between a colour and itself and symmetric", () => {
+    expect(colorDistance("#6e9d0e", "#6e9d0e")).toBe(0);
+    expect(colorDistance("#ffffff", "#000000")).toBeCloseTo(100, 1);
+    expect(colorDistance("#b98600", "#ef6818")).toBeCloseTo(
+      colorDistance("#ef6818", "#b98600"),
+      10,
+    );
+  });
+
+  it("refuses anything but a six-digit hex colour", () => {
+    expect(() => colorDistance("#fff", "#000000")).toThrow(/six-digit/);
+  });
 });
 
 describe("area markers", () => {

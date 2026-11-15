@@ -419,7 +419,7 @@ export function ChartSection(): ReactElement {
             label="Health"
             value="236 / 400"
             fraction={236 / 400}
-            detail="Sleep, alcohol, running, weight"
+            detail="Sleep, alcohol, running, weight, gym"
             layout="inline"
             breakdown={{
               title: "Health · last 30 days of habits",

@@ -54,7 +54,7 @@ export function planDemoSeed(
 }
 
 export function replacementQuestion(databaseName: string): string {
-  return `The database "${databaseName}" already holds logged days, goals, Garmin data, calendar events, learning data or vocabulary. The demo data replaces all of them.\nType the database name to confirm: `;
+  return `The database "${databaseName}" already holds logged days, goals, Garmin data, calendar events, learning data, vocabulary or workouts. The demo data replaces all of them.\nType the database name to confirm: `;
 }
 
 function signed(value: number): string {
@@ -85,5 +85,6 @@ export function formatDemoSummary(
     `  Calendar: "${summary.calendar.name}" alone, with ${String(summary.calendar.events)} events`,
     `  Learning: ${summary.learning.series} with ${String(summary.learning.episodes)} episodes and ${String(summary.learning.viewings)} viewings, ${String(summary.learning.books)} books`,
     `  Vocabulary: ${String(summary.vocabulary.words)} words with ${String(summary.vocabulary.senses)} senses and ${String(summary.vocabulary.sightings)} sightings`,
+    `  Gym: ${String(summary.gym.routines)} routines, ${String(summary.gym.workouts)} workouts with ${String(summary.gym.sets)} sets`,
   ].join("\n");
 }

@@ -8,7 +8,7 @@ import { SleepPage } from "./SleepPage";
 import { SocialPage } from "./SocialPage";
 
 export interface AreaPageProps {
-  area: Exclude<AreaName, "learning">;
+  area: Exclude<AreaName, "learning" | "gym">;
   now?: () => Date;
 }
 

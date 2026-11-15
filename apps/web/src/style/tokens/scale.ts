@@ -114,6 +114,8 @@ export const sizesPx = {
   vocabularyMeaning: 360,
   vocabularyPage: 64,
   vocabularyContextMin: 240,
+  figureSm: 64,
+  figureLg: 240,
 } as const;
 
 export const chartMetricsPx = {

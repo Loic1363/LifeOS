@@ -17,6 +17,7 @@ const AREA_LABELS = [
   "Drinks",
   "Social",
   "Learning",
+  "Gym",
 ];
 
 function renderAt(path: string): void {
@@ -57,7 +58,7 @@ describe('route "/"', () => {
     ).toBeInTheDocument();
   });
 
-  it('lists the seven areas as links and "Add area" under "Areas"', () => {
+  it('lists the eight areas as links and "Add area" under "Areas"', () => {
     renderAt("/");
     const areas = screen.getByRole("region", { name: "Areas" });
     expect(
@@ -628,11 +629,83 @@ describe('route "/style-guide"', () => {
       "Charts",
       "Calendar",
       "Learning",
+      "Gym figures",
       "Hatched surface and chart tokens",
       "States",
       "Date and time formats",
       "Quantity formats",
     ]);
+  });
+});
+
+describe('route "/areas/gym/guided/:routineId"', () => {
+  it("fills the screen with the guided view, without the sidebar or the top bar", async () => {
+    const api = new FakeApi("2026-11-11");
+    api.install();
+    const routine = api.gym.addRoutine({
+      name: "Home routine",
+      exercises: [{ exerciseId: 1, sets: 3, reps: 8 }],
+    });
+    renderAt(`/areas/gym/guided/${String(routine.id)}`);
+
+    expect(
+      await screen.findByRole("region", { name: "Current exercise" }),
+    ).toHaveTextContent("Push-up");
+    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Today" })).toBeNull();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("goes back to the Gym page when the guided view is left", async () => {
+    const api = new FakeApi("2026-11-11");
+    api.install();
+    const routine = api.gym.addRoutine({
+      name: "Home routine",
+      exercises: [{ exerciseId: 1, sets: 3, reps: 8 }],
+    });
+    renderAt(`/areas/gym/guided/${String(routine.id)}`);
+    await screen.findByRole("region", { name: "Current exercise" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Leave" }));
+
+    expect(
+      await within(screen.getByRole("main")).findByRole("heading", {
+        level: 1,
+        name: "Gym",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Gym" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("starts a routine from its card on the Gym page", async () => {
+    const api = new FakeApi("2026-11-11");
+    api.install();
+    api.gym.addRoutine({
+      name: "Home routine",
+      exercises: [{ exerciseId: 1, sets: 3, reps: 8 }],
+    });
+    renderAt("/areas/gym");
+
+    fireEvent.click(
+      within(
+        await screen.findByRole("listitem", { name: "Home routine" }),
+      ).getByRole("button", { name: "Start" }),
+    );
+
+    expect(
+      await screen.findByRole("region", { name: "Current exercise" }),
+    ).toHaveTextContent("Set 1 of 3");
+  });
+
+  it("shows the not-found page for a routine identifier that is not a number", async () => {
+    renderAt("/areas/gym/guided/abc");
+
+    expect(
+      await screen.findByRole("heading", { name: "Page not found" }),
+    ).toBeInTheDocument();
   });
 });
 

@@ -62,7 +62,10 @@ const PILLAR_ORDER: readonly ScorePillarKey[] = [
 ];
 
 const PILLAR_TEXT: Readonly<Record<ScorePillarKey, PillarText>> = {
-  health: { label: "Health", description: "Sleep, alcohol, running, weight" },
+  health: {
+    label: "Health",
+    description: "Sleep, alcohol, running, weight, gym",
+  },
   learning: {
     label: "Learning",
     description: "English, reading, vocabulary",
@@ -75,6 +78,7 @@ const CRITERION_LABELS: Readonly<Record<ScoreCriterionKey, string>> = {
   alcohol: "Alcohol",
   running: "Running",
   weight: "Weight plan",
+  gym: "Gym",
   englishEpisodes: "English episodes",
   reading: "Reading",
   vocabulary: "Vocabulary",
@@ -87,6 +91,7 @@ function criterionRow(criterion: ScoreCriterion): ProgressBreakdownRow {
     value: formatPointsOutOf(criterion.points, criterion.maximum),
   };
   switch (criterion.key) {
+    case "gym":
     case "englishEpisodes":
     case "reading":
     case "vocabulary":

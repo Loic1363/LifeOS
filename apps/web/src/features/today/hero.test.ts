@@ -70,7 +70,7 @@ describe("the hero pillars", () => {
         bar.valueRest,
       ]),
     ).toEqual([
-      ["Health", "Sleep, alcohol, running, weight", "236", "/ 400"],
+      ["Health", "Sleep, alcohol, running, weight, gym", "236", "/ 400"],
       ["Learning", "English, reading, vocabulary", "84", "/ 300"],
       ["Social", "Outings", "200", "/ 300"],
     ]);
@@ -129,10 +129,15 @@ describe("the hero pillars", () => {
     expect(health?.breakdown).toEqual({
       title: "Health · last 30 days of habits",
       rows: [
-        { label: "Sleep", value: "78 / 100" },
-        { label: "Alcohol", value: "68 / 100" },
-        { label: "Running", value: "40 / 100" },
-        { label: "Weight plan", value: "50 / 100" },
+        { label: "Sleep", value: "63 / 80" },
+        { label: "Alcohol", value: "54 / 80" },
+        { label: "Running", value: "32 / 80" },
+        { label: "Weight plan", value: "40 / 80" },
+        {
+          label: "Gym",
+          value: "47 / 80",
+          detail: "8 sessions in 30 days · 3 a week",
+        },
       ],
     });
     expect(learning?.breakdown).toEqual({

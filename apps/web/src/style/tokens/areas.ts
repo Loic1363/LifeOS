@@ -6,6 +6,7 @@ export const areaNames = [
   "drinks",
   "social",
   "learning",
+  "gym",
 ] as const;
 
 export type AreaName = (typeof areaNames)[number];

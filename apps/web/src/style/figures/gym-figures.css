@@ -1,0 +1,1167 @@
+.gf { --gf-ink: var(--color-illustration-detail); --gf-paper: var(--color-surface-raised); --gf-tone: var(--color-illustration-tone); --gf-shade: var(--color-illustration-shade); --gf-dark: var(--color-illustration-dark); --gf-ground: var(--color-illustration-ground); --gf-accent: var(--color-area-gym-accent); --gf-outline: 1.7px; --gf-hatch: 1.15px; }
+.gf-simplified { --gf-outline: 3.6px; }
+.gf svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gf [class*="gfj-"] { transform-origin: 0 0; }
+.gf .gfj-breath { transform-origin: -16px 0; }
+.gf .gf-o, .gf .gf-band { stroke: var(--gf-ink); stroke-width: var(--gf-outline); stroke-linejoin: round; stroke-linecap: round; }
+.gf .gf-skin { fill: var(--gf-paper); }
+.gf .gf-shirt, .gf .gf-tone { fill: var(--gf-tone); }
+.gf .gf-shade { fill: var(--gf-shade); }
+.gf .gf-dark, .gf .gf-prop { fill: var(--gf-dark); }
+.gf .gf-band { fill: var(--gf-accent); }
+.gf .gf-eye { fill: none; stroke: var(--gf-ink); stroke-width: calc(var(--gf-outline) * 1.3); stroke-linecap: round; }
+.gf .gf-hatch-ground { fill: var(--gf-paper); }
+.gf .gf-hatch-line { stroke: var(--gf-ink); stroke-width: var(--gf-hatch); }
+.gf .gf-ground { fill: none; stroke: var(--gf-ground); stroke-width: var(--gf-outline); stroke-linecap: round; }
+.gf-simplified .gf-far { display: none; }
+.gf-simplified .gf-hatched { fill: var(--gf-shade); }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-hip { animation: gf-push-up-hip 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-pelvis { animation: gf-push-up-pelvis 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-head { animation: gf-push-up-head 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-eye { animation: gf-push-up-eye 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-thigh { animation: gf-push-up-thigh 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-foot { animation: gf-push-up-foot 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-shoulder { animation: gf-push-up-shoulder 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-upper-arm { animation: gf-push-up-upper-arm 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-forearm { animation: gf-push-up-forearm 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-hip { animation: gf-elevated-push-up-hip 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-pelvis { animation: gf-elevated-push-up-pelvis 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-head { animation: gf-elevated-push-up-head 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-eye { animation: gf-elevated-push-up-eye 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-thigh { animation: gf-elevated-push-up-thigh 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-foot { animation: gf-elevated-push-up-foot 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-shoulder { animation: gf-elevated-push-up-shoulder 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-upper-arm { animation: gf-elevated-push-up-upper-arm 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-forearm { animation: gf-elevated-push-up-forearm 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-hip { animation: gf-squat-hip 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-pelvis { animation: gf-squat-pelvis 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-chest { animation: gf-squat-chest 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-head { animation: gf-squat-head 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-eye { animation: gf-squat-eye 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-thigh { animation: gf-squat-thigh 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-knee { animation: gf-squat-knee 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-foot { animation: gf-squat-foot 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-shoulder { animation: gf-squat-shoulder 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-upper-arm { animation: gf-squat-upper-arm 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-forearm { animation: gf-squat-forearm 2.2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-pelvis { animation: gf-curl-pelvis 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-chest { animation: gf-curl-chest 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-head { animation: gf-curl-head 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-eye { animation: gf-curl-eye 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-shoulder { animation: gf-curl-shoulder 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-upper-arm { animation: gf-curl-upper-arm 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-forearm { animation: gf-curl-forearm 2s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-hip { animation: gf-plank-hip 2.4s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-pelvis { animation: gf-plank-pelvis 2.4s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-breath { animation: gf-plank-breath 2.4s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-head { animation: gf-plank-head 2.4s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-thigh { animation: gf-plank-thigh 2.4s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-foot { animation: gf-plank-foot 2.4s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-pelvis { animation: gf-crunch-pelvis 1.8s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-chest { animation: gf-crunch-chest 1.8s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-head { animation: gf-crunch-head 1.8s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-eye { animation: gf-crunch-eye 1.8s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-shoulder { animation: gf-crunch-shoulder 1.8s linear infinite; }
+  :is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-upper-arm { animation: gf-crunch-upper-arm 1.8s linear infinite; }
+}
+@keyframes gf-push-up-hip {
+  0% { transform: translate(109.83px, 127.99px); }
+  5% { transform: translate(110.13px, 128.78px); }
+  10% { transform: translate(110.95px, 131.06px); }
+  15% { transform: translate(112.1px, 134.6px); }
+  20% { transform: translate(113.31px, 139.04px); }
+  25% { transform: translate(114.37px, 143.86px); }
+  30% { transform: translate(115.13px, 148.51px); }
+  35% { transform: translate(115.59px, 152.42px); }
+  40% { transform: translate(115.81px, 155.13px); }
+  45% { transform: translate(115.87px, 156.29px); }
+  50% { transform: translate(115.88px, 156.33px); }
+  55% { transform: translate(115.85px, 155.93px); }
+  60% { transform: translate(115.69px, 153.56px); }
+  65% { transform: translate(115.25px, 149.41px); }
+  70% { transform: translate(114.42px, 144.15px); }
+  75% { transform: translate(113.21px, 138.61px); }
+  80% { transform: translate(111.81px, 133.65px); }
+  85% { transform: translate(110.58px, 130px); }
+  90% { transform: translate(109.9px, 128.16px); }
+  95% { transform: translate(109.83px, 127.99px); }
+  100% { transform: translate(109.83px, 127.99px); }
+}
+@keyframes gf-push-up-pelvis {
+  0% { transform: rotate(68.9deg); }
+  5% { transform: rotate(69.42deg); }
+  10% { transform: rotate(70.93deg); }
+  15% { transform: rotate(73.25deg); }
+  20% { transform: rotate(76.12deg); }
+  25% { transform: rotate(79.19deg); }
+  30% { transform: rotate(82.13deg); }
+  35% { transform: rotate(84.58deg); }
+  40% { transform: rotate(86.27deg); }
+  45% { transform: rotate(87deg); }
+  50% { transform: rotate(87.02deg); }
+  55% { transform: rotate(86.77deg); }
+  60% { transform: rotate(85.29deg); }
+  65% { transform: rotate(82.69deg); }
+  70% { transform: rotate(79.38deg); }
+  75% { transform: rotate(75.84deg); }
+  80% { transform: rotate(72.63deg); }
+  85% { transform: rotate(70.24deg); }
+  90% { transform: rotate(69.01deg); }
+  95% { transform: rotate(68.9deg); }
+  100% { transform: rotate(68.9deg); }
+}
+@keyframes gf-push-up-head {
+  0% { transform: rotate(-26deg); }
+  5% { transform: rotate(-26.35deg); }
+  10% { transform: rotate(-27.35deg); }
+  15% { transform: rotate(-28.88deg); }
+  20% { transform: rotate(-30.78deg); }
+  25% { transform: rotate(-32.82deg); }
+  30% { transform: rotate(-34.76deg); }
+  35% { transform: rotate(-36.39deg); }
+  40% { transform: rotate(-37.5deg); }
+  45% { transform: rotate(-37.99deg); }
+  50% { transform: rotate(-38deg); }
+  55% { transform: rotate(-37.83deg); }
+  60% { transform: rotate(-36.85deg); }
+  65% { transform: rotate(-35.13deg); }
+  70% { transform: rotate(-32.94deg); }
+  75% { transform: rotate(-30.6deg); }
+  80% { transform: rotate(-28.47deg); }
+  85% { transform: rotate(-26.88deg); }
+  90% { transform: rotate(-26.07deg); }
+  95% { transform: rotate(-26deg); }
+  100% { transform: rotate(-26deg); }
+}
+@keyframes gf-push-up-eye {
+  0% { transform: rotate(0deg); }
+  5% { transform: rotate(0.4deg); }
+  10% { transform: rotate(1.57deg); }
+  15% { transform: rotate(3.36deg); }
+  20% { transform: rotate(5.58deg); }
+  25% { transform: rotate(7.95deg); }
+  30% { transform: rotate(10.22deg); }
+  35% { transform: rotate(12.12deg); }
+  40% { transform: rotate(13.42deg); }
+  45% { transform: rotate(13.98deg); }
+  50% { transform: rotate(14deg); }
+  55% { transform: rotate(13.81deg); }
+  60% { transform: rotate(12.66deg); }
+  65% { transform: rotate(10.66deg); }
+  70% { transform: rotate(8.1deg); }
+  75% { transform: rotate(5.37deg); }
+  80% { transform: rotate(2.89deg); }
+  85% { transform: rotate(1.03deg); }
+  90% { transform: rotate(0.09deg); }
+  95% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes gf-push-up-thigh {
+  0% { transform: rotate(68.9deg); }
+  5% { transform: rotate(69.42deg); }
+  10% { transform: rotate(70.93deg); }
+  15% { transform: rotate(73.25deg); }
+  20% { transform: rotate(76.12deg); }
+  25% { transform: rotate(79.19deg); }
+  30% { transform: rotate(82.13deg); }
+  35% { transform: rotate(84.58deg); }
+  40% { transform: rotate(86.27deg); }
+  45% { transform: rotate(87deg); }
+  50% { transform: rotate(87.02deg); }
+  55% { transform: rotate(86.77deg); }
+  60% { transform: rotate(85.29deg); }
+  65% { transform: rotate(82.69deg); }
+  70% { transform: rotate(79.38deg); }
+  75% { transform: rotate(75.84deg); }
+  80% { transform: rotate(72.63deg); }
+  85% { transform: rotate(70.24deg); }
+  90% { transform: rotate(69.01deg); }
+  95% { transform: rotate(68.9deg); }
+  100% { transform: rotate(68.9deg); }
+}
+@keyframes gf-push-up-foot {
+  0% { transform: rotate(9.1deg); }
+  5% { transform: rotate(8.58deg); }
+  10% { transform: rotate(7.07deg); }
+  15% { transform: rotate(4.75deg); }
+  20% { transform: rotate(1.88deg); }
+  25% { transform: rotate(-1.19deg); }
+  30% { transform: rotate(-4.13deg); }
+  35% { transform: rotate(-6.58deg); }
+  40% { transform: rotate(-8.27deg); }
+  45% { transform: rotate(-9deg); }
+  50% { transform: rotate(-9.02deg); }
+  55% { transform: rotate(-8.77deg); }
+  60% { transform: rotate(-7.29deg); }
+  65% { transform: rotate(-4.69deg); }
+  70% { transform: rotate(-1.38deg); }
+  75% { transform: rotate(2.16deg); }
+  80% { transform: rotate(5.37deg); }
+  85% { transform: rotate(7.76deg); }
+  90% { transform: rotate(8.99deg); }
+  95% { transform: rotate(9.1deg); }
+  100% { transform: rotate(9.1deg); }
+}
+@keyframes gf-push-up-shoulder {
+  0% { transform: translate(169.54px, 104.95px); }
+  5% { transform: translate(170.05px, 106.28px); }
+  10% { transform: translate(171.44px, 110.15px); }
+  15% { transform: translate(173.38px, 116.16px); }
+  20% { transform: translate(175.44px, 123.68px); }
+  25% { transform: translate(177.23px, 131.86px); }
+  30% { transform: translate(178.53px, 139.74px); }
+  35% { transform: translate(179.3px, 146.38px); }
+  40% { transform: translate(179.67px, 150.96px); }
+  45% { transform: translate(179.79px, 152.94px); }
+  50% { transform: translate(179.79px, 153px); }
+  55% { transform: translate(179.75px, 152.32px); }
+  60% { transform: translate(179.47px, 148.3px); }
+  65% { transform: translate(178.73px, 141.27px); }
+  70% { transform: translate(177.33px, 132.35px); }
+  75% { transform: translate(175.26px, 122.96px); }
+  80% { transform: translate(172.89px, 114.55px); }
+  85% { transform: translate(170.81px, 108.36px); }
+  90% { transform: translate(169.65px, 105.23px); }
+  95% { transform: translate(169.54px, 104.95px); }
+  100% { transform: translate(169.54px, 104.95px); }
+}
+@keyframes gf-push-up-upper-arm {
+  0% { transform: rotate(-3.04deg); }
+  5% { transform: rotate(2.55deg); }
+  10% { transform: rotate(12.7deg); }
+  15% { transform: rotate(23.49deg); }
+  20% { transform: rotate(33.88deg); }
+  25% { transform: rotate(43.2deg); }
+  30% { transform: rotate(50.83deg); }
+  35% { transform: rotate(56.27deg); }
+  40% { transform: rotate(59.39deg); }
+  45% { transform: rotate(60.52deg); }
+  50% { transform: rotate(60.55deg); }
+  55% { transform: rotate(60.18deg); }
+  60% { transform: rotate(57.65deg); }
+  65% { transform: rotate(52.16deg); }
+  70% { transform: rotate(43.71deg); }
+  75% { transform: rotate(32.98deg); }
+  80% { transform: rotate(20.91deg); }
+  85% { transform: rotate(8.57deg); }
+  90% { transform: rotate(-1.62deg); }
+  95% { transform: rotate(-3.04deg); }
+  100% { transform: rotate(-3.04deg); }
+}
+@keyframes gf-push-up-forearm {
+  0% { transform: rotate(-17.85deg); }
+  5% { transform: rotate(-28.55deg); }
+  10% { transform: rotate(-47.62deg); }
+  15% { transform: rotate(-67.55deg); }
+  20% { transform: rotate(-86.63deg); }
+  25% { transform: rotate(-103.95deg); }
+  30% { transform: rotate(-118.75deg); }
+  35% { transform: rotate(-130.27deg); }
+  40% { transform: rotate(-137.85deg); }
+  45% { transform: rotate(-141.05deg); }
+  50% { transform: rotate(-141.15deg); }
+  55% { transform: rotate(-140.05deg); }
+  60% { transform: rotate(-133.48deg); }
+  65% { transform: rotate(-121.46deg); }
+  70% { transform: rotate(-104.92deg); }
+  75% { transform: rotate(-84.97deg); }
+  80% { transform: rotate(-62.8deg); }
+  85% { transform: rotate(-39.91deg); }
+  90% { transform: rotate(-20.6deg); }
+  95% { transform: rotate(-17.85deg); }
+  100% { transform: rotate(-17.85deg); }
+}
+@keyframes gf-elevated-push-up-hip {
+  0% { transform: translate(101.2px, 125.88px); }
+  5% { transform: translate(101.66px, 126.54px); }
+  10% { transform: translate(102.95px, 128.45px); }
+  15% { transform: translate(104.84px, 131.47px); }
+  20% { transform: translate(107.01px, 135.28px); }
+  25% { transform: translate(109.14px, 139.49px); }
+  30% { transform: translate(110.97px, 143.61px); }
+  35% { transform: translate(112.34px, 147.11px); }
+  40% { transform: translate(113.2px, 149.55px); }
+  45% { transform: translate(113.55px, 150.61px); }
+  50% { transform: translate(113.56px, 150.64px); }
+  55% { transform: translate(113.44px, 150.28px); }
+  60% { transform: translate(112.71px, 148.13px); }
+  65% { transform: translate(111.3px, 144.41px); }
+  70% { transform: translate(109.26px, 139.75px); }
+  75% { transform: translate(106.81px, 134.92px); }
+  80% { transform: translate(104.35px, 130.66px); }
+  85% { transform: translate(102.36px, 127.56px); }
+  90% { transform: translate(101.29px, 126.02px); }
+  95% { transform: translate(101.2px, 125.88px); }
+  100% { transform: translate(101.2px, 125.88px); }
+}
+@keyframes gf-elevated-push-up-pelvis {
+  0% { transform: rotate(54.82deg); }
+  5% { transform: rotate(55.32deg); }
+  10% { transform: rotate(56.76deg); }
+  15% { transform: rotate(58.98deg); }
+  20% { transform: rotate(61.71deg); }
+  25% { transform: rotate(64.65deg); }
+  30% { transform: rotate(67.45deg); }
+  35% { transform: rotate(69.8deg); }
+  40% { transform: rotate(71.41deg); }
+  45% { transform: rotate(72.1deg); }
+  50% { transform: rotate(72.12deg); }
+  55% { transform: rotate(71.89deg); }
+  60% { transform: rotate(70.47deg); }
+  65% { transform: rotate(67.99deg); }
+  70% { transform: rotate(64.83deg); }
+  75% { transform: rotate(61.45deg); }
+  80% { transform: rotate(58.39deg); }
+  85% { transform: rotate(56.1deg); }
+  90% { transform: rotate(54.93deg); }
+  95% { transform: rotate(54.82deg); }
+  100% { transform: rotate(54.82deg); }
+}
+@keyframes gf-elevated-push-up-head {
+  0% { transform: rotate(-26deg); }
+  5% { transform: rotate(-26.35deg); }
+  10% { transform: rotate(-27.35deg); }
+  15% { transform: rotate(-28.88deg); }
+  20% { transform: rotate(-30.78deg); }
+  25% { transform: rotate(-32.82deg); }
+  30% { transform: rotate(-34.76deg); }
+  35% { transform: rotate(-36.39deg); }
+  40% { transform: rotate(-37.5deg); }
+  45% { transform: rotate(-37.99deg); }
+  50% { transform: rotate(-38deg); }
+  55% { transform: rotate(-37.83deg); }
+  60% { transform: rotate(-36.85deg); }
+  65% { transform: rotate(-35.13deg); }
+  70% { transform: rotate(-32.94deg); }
+  75% { transform: rotate(-30.6deg); }
+  80% { transform: rotate(-28.47deg); }
+  85% { transform: rotate(-26.88deg); }
+  90% { transform: rotate(-26.07deg); }
+  95% { transform: rotate(-26deg); }
+  100% { transform: rotate(-26deg); }
+}
+@keyframes gf-elevated-push-up-eye {
+  0% { transform: rotate(0deg); }
+  5% { transform: rotate(0.4deg); }
+  10% { transform: rotate(1.57deg); }
+  15% { transform: rotate(3.36deg); }
+  20% { transform: rotate(5.58deg); }
+  25% { transform: rotate(7.95deg); }
+  30% { transform: rotate(10.22deg); }
+  35% { transform: rotate(12.12deg); }
+  40% { transform: rotate(13.42deg); }
+  45% { transform: rotate(13.98deg); }
+  50% { transform: rotate(14deg); }
+  55% { transform: rotate(13.81deg); }
+  60% { transform: rotate(12.66deg); }
+  65% { transform: rotate(10.66deg); }
+  70% { transform: rotate(8.1deg); }
+  75% { transform: rotate(5.37deg); }
+  80% { transform: rotate(2.89deg); }
+  85% { transform: rotate(1.03deg); }
+  90% { transform: rotate(0.09deg); }
+  95% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes gf-elevated-push-up-thigh {
+  0% { transform: rotate(54.82deg); }
+  5% { transform: rotate(55.32deg); }
+  10% { transform: rotate(56.76deg); }
+  15% { transform: rotate(58.98deg); }
+  20% { transform: rotate(61.71deg); }
+  25% { transform: rotate(64.65deg); }
+  30% { transform: rotate(67.45deg); }
+  35% { transform: rotate(69.8deg); }
+  40% { transform: rotate(71.41deg); }
+  45% { transform: rotate(72.1deg); }
+  50% { transform: rotate(72.12deg); }
+  55% { transform: rotate(71.89deg); }
+  60% { transform: rotate(70.47deg); }
+  65% { transform: rotate(67.99deg); }
+  70% { transform: rotate(64.83deg); }
+  75% { transform: rotate(61.45deg); }
+  80% { transform: rotate(58.39deg); }
+  85% { transform: rotate(56.1deg); }
+  90% { transform: rotate(54.93deg); }
+  95% { transform: rotate(54.82deg); }
+  100% { transform: rotate(54.82deg); }
+}
+@keyframes gf-elevated-push-up-foot {
+  0% { transform: rotate(13.18deg); }
+  5% { transform: rotate(12.68deg); }
+  10% { transform: rotate(11.24deg); }
+  15% { transform: rotate(9.02deg); }
+  20% { transform: rotate(6.29deg); }
+  25% { transform: rotate(3.35deg); }
+  30% { transform: rotate(0.55deg); }
+  35% { transform: rotate(-1.8deg); }
+  40% { transform: rotate(-3.41deg); }
+  45% { transform: rotate(-4.1deg); }
+  50% { transform: rotate(-4.12deg); }
+  55% { transform: rotate(-3.89deg); }
+  60% { transform: rotate(-2.47deg); }
+  65% { transform: rotate(0.01deg); }
+  70% { transform: rotate(3.17deg); }
+  75% { transform: rotate(6.55deg); }
+  80% { transform: rotate(9.61deg); }
+  85% { transform: rotate(11.9deg); }
+  90% { transform: rotate(13.07deg); }
+  95% { transform: rotate(13.18deg); }
+  100% { transform: rotate(13.18deg); }
+}
+@keyframes gf-elevated-push-up-shoulder {
+  0% { transform: translate(153.51px, 89px); }
+  5% { transform: translate(154.28px, 90.12px); }
+  10% { transform: translate(156.48px, 93.37px); }
+  15% { transform: translate(159.69px, 98.48px); }
+  20% { transform: translate(163.37px, 104.95px); }
+  25% { transform: translate(166.98px, 112.09px); }
+  30% { transform: translate(170.08px, 119.07px); }
+  35% { transform: translate(172.4px, 125.01px); }
+  40% { transform: translate(173.86px, 129.15px); }
+  45% { transform: translate(174.45px, 130.95px); }
+  50% { transform: translate(174.47px, 131px); }
+  55% { transform: translate(174.27px, 130.38px); }
+  60% { transform: translate(173.03px, 126.74px); }
+  65% { transform: translate(170.63px, 120.43px); }
+  70% { transform: translate(167.18px, 112.53px); }
+  75% { transform: translate(163.03px, 104.33px); }
+  80% { transform: translate(158.85px, 97.11px); }
+  85% { transform: translate(155.47px, 91.86px); }
+  90% { transform: translate(153.67px, 89.24px); }
+  95% { transform: translate(153.51px, 89px); }
+  100% { transform: translate(153.51px, 89px); }
+}
+@keyframes gf-elevated-push-up-upper-arm {
+  0% { transform: rotate(-17.16deg); }
+  5% { transform: rotate(-11.81deg); }
+  10% { transform: rotate(-1.99deg); }
+  15% { transform: rotate(8.48deg); }
+  20% { transform: rotate(18.57deg); }
+  25% { transform: rotate(27.62deg); }
+  30% { transform: rotate(35.06deg); }
+  35% { transform: rotate(40.43deg); }
+  40% { transform: rotate(43.6deg); }
+  45% { transform: rotate(44.8deg); }
+  50% { transform: rotate(44.83deg); }
+  55% { transform: rotate(44.44deg); }
+  60% { transform: rotate(41.82deg); }
+  65% { transform: rotate(36.37deg); }
+  70% { transform: rotate(28.12deg); }
+  75% { transform: rotate(17.7deg); }
+  80% { transform: rotate(5.97deg); }
+  85% { transform: rotate(-5.99deg); }
+  90% { transform: rotate(-15.8deg); }
+  95% { transform: rotate(-17.16deg); }
+  100% { transform: rotate(-17.16deg); }
+}
+@keyframes gf-elevated-push-up-forearm {
+  0% { transform: rotate(-18.07deg); }
+  5% { transform: rotate(-28.3deg); }
+  10% { transform: rotate(-46.77deg); }
+  15% { transform: rotate(-66.15deg); }
+  20% { transform: rotate(-84.71deg); }
+  25% { transform: rotate(-101.55deg); }
+  30% { transform: rotate(-115.9deg); }
+  35% { transform: rotate(-127.07deg); }
+  40% { transform: rotate(-134.42deg); }
+  45% { transform: rotate(-137.52deg); }
+  50% { transform: rotate(-137.61deg); }
+  55% { transform: rotate(-136.55deg); }
+  60% { transform: rotate(-130.18deg); }
+  65% { transform: rotate(-118.54deg); }
+  70% { transform: rotate(-102.48deg); }
+  75% { transform: rotate(-83.1deg); }
+  80% { transform: rotate(-61.53deg); }
+  85% { transform: rotate(-39.29deg); }
+  90% { transform: rotate(-20.67deg); }
+  95% { transform: rotate(-18.07deg); }
+  100% { transform: rotate(-18.07deg); }
+}
+@keyframes gf-squat-hip {
+  0% { transform: translate(99px, 125.5px); }
+  5% { transform: translate(98.16px, 126.78px); }
+  10% { transform: translate(95.75px, 130.49px); }
+  15% { transform: translate(92.03px, 136.19px); }
+  20% { transform: translate(87.45px, 143.22px); }
+  25% { transform: translate(82.53px, 150.78px); }
+  30% { transform: translate(77.83px, 157.99px); }
+  35% { transform: translate(73.9px, 164.01px); }
+  40% { transform: translate(71.2px, 168.16px); }
+  45% { transform: translate(70.03px, 169.95px); }
+  50% { transform: translate(70px, 170px); }
+  55% { transform: translate(70.38px, 169.41px); }
+  60% { transform: translate(72.64px, 165.95px); }
+  65% { transform: translate(76.62px, 159.84px); }
+  70% { transform: translate(81.74px, 151.99px); }
+  75% { transform: translate(87.26px, 143.51px); }
+  80% { transform: translate(92.38px, 135.66px); }
+  85% { transform: translate(96.36px, 129.55px); }
+  90% { transform: translate(98.62px, 126.09px); }
+  95% { transform: translate(99px, 125.5px); }
+  100% { transform: translate(99px, 125.5px); }
+}
+@keyframes gf-squat-pelvis {
+  0% { transform: rotate(2deg); }
+  5% { transform: rotate(2.75deg); }
+  10% { transform: rotate(4.92deg); }
+  15% { transform: rotate(8.25deg); }
+  20% { transform: rotate(12.36deg); }
+  25% { transform: rotate(16.77deg); }
+  30% { transform: rotate(20.98deg); }
+  35% { transform: rotate(24.5deg); }
+  40% { transform: rotate(26.92deg); }
+  45% { transform: rotate(27.97deg); }
+  50% { transform: rotate(28deg); }
+  55% { transform: rotate(27.66deg); }
+  60% { transform: rotate(25.63deg); }
+  65% { transform: rotate(22.07deg); }
+  70% { transform: rotate(17.48deg); }
+  75% { transform: rotate(12.52deg); }
+  80% { transform: rotate(7.93deg); }
+  85% { transform: rotate(4.37deg); }
+  90% { transform: rotate(2.34deg); }
+  95% { transform: rotate(2deg); }
+  100% { transform: rotate(2deg); }
+}
+@keyframes gf-squat-chest {
+  0% { transform: rotate(2deg); }
+  5% { transform: rotate(2.29deg); }
+  10% { transform: rotate(3.12deg); }
+  15% { transform: rotate(4.4deg); }
+  20% { transform: rotate(5.98deg); }
+  25% { transform: rotate(7.68deg); }
+  30% { transform: rotate(9.3deg); }
+  35% { transform: rotate(10.65deg); }
+  40% { transform: rotate(11.59deg); }
+  45% { transform: rotate(11.99deg); }
+  50% { transform: rotate(12deg); }
+  55% { transform: rotate(11.87deg); }
+  60% { transform: rotate(11.09deg); }
+  65% { transform: rotate(9.72deg); }
+  70% { transform: rotate(7.95deg); }
+  75% { transform: rotate(6.05deg); }
+  80% { transform: rotate(4.28deg); }
+  85% { transform: rotate(2.91deg); }
+  90% { transform: rotate(2.13deg); }
+  95% { transform: rotate(2deg); }
+  100% { transform: rotate(2deg); }
+}
+@keyframes gf-squat-head {
+  0% { transform: rotate(-4deg); }
+  5% { transform: rotate(-4.78deg); }
+  10% { transform: rotate(-7.03deg); }
+  15% { transform: rotate(-10.49deg); }
+  20% { transform: rotate(-14.75deg); }
+  25% { transform: rotate(-19.34deg); }
+  30% { transform: rotate(-23.71deg); }
+  35% { transform: rotate(-27.37deg); }
+  40% { transform: rotate(-29.88deg); }
+  45% { transform: rotate(-30.97deg); }
+  50% { transform: rotate(-31deg); }
+  55% { transform: rotate(-30.64deg); }
+  60% { transform: rotate(-28.54deg); }
+  65% { transform: rotate(-24.84deg); }
+  70% { transform: rotate(-20.07deg); }
+  75% { transform: rotate(-14.93deg); }
+  80% { transform: rotate(-10.16deg); }
+  85% { transform: rotate(-6.46deg); }
+  90% { transform: rotate(-4.36deg); }
+  95% { transform: rotate(-4deg); }
+  100% { transform: rotate(-4deg); }
+}
+@keyframes gf-squat-eye {
+  0% { transform: rotate(0deg); }
+  5% { transform: rotate(0.4deg); }
+  10% { transform: rotate(1.57deg); }
+  15% { transform: rotate(3.36deg); }
+  20% { transform: rotate(5.58deg); }
+  25% { transform: rotate(7.95deg); }
+  30% { transform: rotate(10.22deg); }
+  35% { transform: rotate(12.12deg); }
+  40% { transform: rotate(13.42deg); }
+  45% { transform: rotate(13.98deg); }
+  50% { transform: rotate(14deg); }
+  55% { transform: rotate(13.82deg); }
+  60% { transform: rotate(12.73deg); }
+  65% { transform: rotate(10.8deg); }
+  70% { transform: rotate(8.33deg); }
+  75% { transform: rotate(5.67deg); }
+  80% { transform: rotate(3.2deg); }
+  85% { transform: rotate(1.27deg); }
+  90% { transform: rotate(0.18deg); }
+  95% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes gf-squat-thigh {
+  0% { transform: rotate(-6.57deg); }
+  5% { transform: rotate(-12.41deg); }
+  10% { transform: rotate(-22.52deg); }
+  15% { transform: rotate(-33.67deg); }
+  20% { transform: rotate(-45.22deg); }
+  25% { transform: rotate(-56.67deg); }
+  30% { transform: rotate(-67.34deg); }
+  35% { transform: rotate(-76.28deg); }
+  40% { transform: rotate(-82.48deg); }
+  45% { transform: rotate(-85.17deg); }
+  50% { transform: rotate(-85.24deg); }
+  55% { transform: rotate(-84.36deg); }
+  60% { transform: rotate(-79.17deg); }
+  65% { transform: rotate(-70.09deg); }
+  70% { transform: rotate(-58.46deg); }
+  75% { transform: rotate(-45.67deg); }
+  80% { transform: rotate(-32.72deg); }
+  85% { transform: rotate(-20.33deg); }
+  90% { transform: rotate(-9.64deg); }
+  95% { transform: rotate(-6.57deg); }
+  100% { transform: rotate(-6.57deg); }
+}
+@keyframes gf-squat-knee {
+  0% { transform: rotate(11.89deg); }
+  5% { transform: rotate(22.49deg); }
+  10% { transform: rotate(39.4deg); }
+  15% { transform: rotate(56.08deg); }
+  20% { transform: rotate(71.13deg); }
+  25% { transform: rotate(83.78deg); }
+  30% { transform: rotate(93.49deg); }
+  35% { transform: rotate(100.11deg); }
+  40% { transform: rotate(103.91deg); }
+  45% { transform: rotate(105.35deg); }
+  50% { transform: rotate(105.39deg); }
+  55% { transform: rotate(104.93deg); }
+  60% { transform: rotate(101.96deg); }
+  65% { transform: rotate(95.68deg); }
+  70% { transform: rotate(85.55deg); }
+  75% { transform: rotate(71.68deg); }
+  80% { transform: rotate(54.74deg); }
+  85% { transform: rotate(35.89deg); }
+  90% { transform: rotate(17.53deg); }
+  95% { transform: rotate(11.89deg); }
+  100% { transform: rotate(11.89deg); }
+}
+@keyframes gf-squat-foot {
+  0% { transform: rotate(-5.32deg); }
+  5% { transform: rotate(-10.08deg); }
+  10% { transform: rotate(-16.89deg); }
+  15% { transform: rotate(-22.41deg); }
+  20% { transform: rotate(-25.91deg); }
+  25% { transform: rotate(-27.11deg); }
+  30% { transform: rotate(-26.16deg); }
+  35% { transform: rotate(-23.84deg); }
+  40% { transform: rotate(-21.43deg); }
+  45% { transform: rotate(-20.18deg); }
+  50% { transform: rotate(-20.14deg); }
+  55% { transform: rotate(-20.57deg); }
+  60% { transform: rotate(-22.79deg); }
+  65% { transform: rotate(-25.59deg); }
+  70% { transform: rotate(-27.09deg); }
+  75% { transform: rotate(-26deg); }
+  80% { transform: rotate(-22.02deg); }
+  85% { transform: rotate(-15.56deg); }
+  90% { transform: rotate(-7.9deg); }
+  95% { transform: rotate(-5.32deg); }
+  100% { transform: rotate(-5.32deg); }
+}
+@keyframes gf-squat-shoulder {
+  0% { transform: translate(102.77px, 61.62px); }
+  5% { transform: translate(102.99px, 62.98px); }
+  10% { transform: translate(103.61px, 67px); }
+  15% { transform: translate(104.54px, 73.46px); }
+  20% { transform: translate(105.57px, 81.92px); }
+  25% { transform: translate(106.51px, 91.58px); }
+  30% { transform: translate(107.18px, 101.32px); }
+  35% { transform: translate(107.53px, 109.84px); }
+  40% { transform: translate(107.65px, 115.9px); }
+  45% { transform: translate(107.67px, 118.56px); }
+  50% { transform: translate(107.67px, 118.64px); }
+  55% { transform: translate(107.67px, 117.76px); }
+  60% { transform: translate(107.6px, 112.65px); }
+  65% { transform: translate(107.31px, 103.91px); }
+  70% { transform: translate(106.64px, 93.17px); }
+  75% { transform: translate(105.61px, 82.28px); }
+  80% { transform: translate(104.45px, 72.84px); }
+  85% { transform: translate(103.46px, 65.96px); }
+  90% { transform: translate(102.87px, 62.24px); }
+  95% { transform: translate(102.77px, 61.62px); }
+  100% { transform: translate(102.77px, 61.62px); }
+}
+@keyframes gf-squat-upper-arm {
+  0% { transform: rotate(-4deg); }
+  5% { transform: rotate(-6.31deg); }
+  10% { transform: rotate(-12.97deg); }
+  15% { transform: rotate(-23.22deg); }
+  20% { transform: rotate(-35.86deg); }
+  25% { transform: rotate(-49.45deg); }
+  30% { transform: rotate(-62.4deg); }
+  35% { transform: rotate(-73.23deg); }
+  40% { transform: rotate(-80.69deg); }
+  45% { transform: rotate(-83.91deg); }
+  50% { transform: rotate(-84deg); }
+  55% { transform: rotate(-82.95deg); }
+  60% { transform: rotate(-76.72deg); }
+  65% { transform: rotate(-65.74deg); }
+  70% { transform: rotate(-51.62deg); }
+  75% { transform: rotate(-36.38deg); }
+  80% { transform: rotate(-22.26deg); }
+  85% { transform: rotate(-11.28deg); }
+  90% { transform: rotate(-5.05deg); }
+  95% { transform: rotate(-4deg); }
+  100% { transform: rotate(-4deg); }
+}
+@keyframes gf-squat-forearm {
+  0% { transform: rotate(-6deg); }
+  5% { transform: rotate(-6.09deg); }
+  10% { transform: rotate(-6.34deg); }
+  15% { transform: rotate(-6.72deg); }
+  20% { transform: rotate(-7.19deg); }
+  25% { transform: rotate(-7.7deg); }
+  30% { transform: rotate(-8.19deg); }
+  35% { transform: rotate(-8.6deg); }
+  40% { transform: rotate(-8.88deg); }
+  45% { transform: rotate(-9deg); }
+  50% { transform: rotate(-9deg); }
+  55% { transform: rotate(-8.96deg); }
+  60% { transform: rotate(-8.73deg); }
+  65% { transform: rotate(-8.32deg); }
+  70% { transform: rotate(-7.79deg); }
+  75% { transform: rotate(-7.21deg); }
+  80% { transform: rotate(-6.68deg); }
+  85% { transform: rotate(-6.27deg); }
+  90% { transform: rotate(-6.04deg); }
+  95% { transform: rotate(-6deg); }
+  100% { transform: rotate(-6deg); }
+}
+@keyframes gf-curl-pelvis {
+  0% { transform: rotate(0deg); }
+  5% { transform: rotate(-0.04deg); }
+  10% { transform: rotate(-0.15deg); }
+  15% { transform: rotate(-0.31deg); }
+  20% { transform: rotate(-0.5deg); }
+  25% { transform: rotate(-0.69deg); }
+  30% { transform: rotate(-0.85deg); }
+  35% { transform: rotate(-0.96deg); }
+  40% { transform: rotate(-1deg); }
+  45% { transform: rotate(-1deg); }
+  50% { transform: rotate(-0.99deg); }
+  55% { transform: rotate(-0.94deg); }
+  60% { transform: rotate(-0.83deg); }
+  65% { transform: rotate(-0.67deg); }
+  70% { transform: rotate(-0.5deg); }
+  75% { transform: rotate(-0.33deg); }
+  80% { transform: rotate(-0.17deg); }
+  85% { transform: rotate(-0.06deg); }
+  90% { transform: rotate(-0.01deg); }
+  95% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes gf-curl-chest {
+  0% { transform: rotate(2deg); }
+  5% { transform: rotate(1.87deg); }
+  10% { transform: rotate(1.49deg); }
+  15% { transform: rotate(0.92deg); }
+  20% { transform: rotate(0.25deg); }
+  25% { transform: rotate(-0.42deg); }
+  30% { transform: rotate(-0.99deg); }
+  35% { transform: rotate(-1.37deg); }
+  40% { transform: rotate(-1.5deg); }
+  45% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(-1.48deg); }
+  55% { transform: rotate(-1.29deg); }
+  60% { transform: rotate(-0.9deg); }
+  65% { transform: rotate(-0.36deg); }
+  70% { transform: rotate(0.25deg); }
+  75% { transform: rotate(0.86deg); }
+  80% { transform: rotate(1.4deg); }
+  85% { transform: rotate(1.79deg); }
+  90% { transform: rotate(1.98deg); }
+  95% { transform: rotate(2deg); }
+  100% { transform: rotate(2deg); }
+}
+@keyframes gf-curl-head {
+  0% { transform: rotate(-1deg); }
+  5% { transform: rotate(-0.9deg); }
+  10% { transform: rotate(-0.63deg); }
+  15% { transform: rotate(-0.23deg); }
+  20% { transform: rotate(0.25deg); }
+  25% { transform: rotate(0.73deg); }
+  30% { transform: rotate(1.13deg); }
+  35% { transform: rotate(1.4deg); }
+  40% { transform: rotate(1.5deg); }
+  45% { transform: rotate(1.5deg); }
+  50% { transform: rotate(1.49deg); }
+  55% { transform: rotate(1.35deg); }
+  60% { transform: rotate(1.07deg); }
+  65% { transform: rotate(0.69deg); }
+  70% { transform: rotate(0.25deg); }
+  75% { transform: rotate(-0.19deg); }
+  80% { transform: rotate(-0.57deg); }
+  85% { transform: rotate(-0.85deg); }
+  90% { transform: rotate(-0.99deg); }
+  95% { transform: rotate(-1deg); }
+  100% { transform: rotate(-1deg); }
+}
+@keyframes gf-curl-eye {
+  0% { transform: rotate(0deg); }
+  5% { transform: rotate(0.53deg); }
+  10% { transform: rotate(2.05deg); }
+  15% { transform: rotate(4.32deg); }
+  20% { transform: rotate(7deg); }
+  25% { transform: rotate(9.68deg); }
+  30% { transform: rotate(11.95deg); }
+  35% { transform: rotate(13.47deg); }
+  40% { transform: rotate(14deg); }
+  45% { transform: rotate(14deg); }
+  50% { transform: rotate(13.93deg); }
+  55% { transform: rotate(13.14deg); }
+  60% { transform: rotate(11.58deg); }
+  65% { transform: rotate(9.45deg); }
+  70% { transform: rotate(7deg); }
+  75% { transform: rotate(4.55deg); }
+  80% { transform: rotate(2.42deg); }
+  85% { transform: rotate(0.86deg); }
+  90% { transform: rotate(0.07deg); }
+  95% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes gf-curl-shoulder {
+  0% { transform: translate(112.04px, 61.53px); }
+  5% { transform: translate(111.89px, 61.52px); }
+  10% { transform: translate(111.48px, 61.51px); }
+  15% { transform: translate(110.86px, 61.5px); }
+  20% { transform: translate(110.13px, 61.5px); }
+  25% { transform: translate(109.41px, 61.51px); }
+  30% { transform: translate(108.79px, 61.52px); }
+  35% { transform: translate(108.38px, 61.54px); }
+  40% { transform: translate(108.23px, 61.54px); }
+  45% { transform: translate(108.23px, 61.54px); }
+  50% { transform: translate(108.25px, 61.54px); }
+  55% { transform: translate(108.46px, 61.54px); }
+  60% { transform: translate(108.89px, 61.52px); }
+  65% { transform: translate(109.47px, 61.51px); }
+  70% { transform: translate(110.13px, 61.5px); }
+  75% { transform: translate(110.8px, 61.5px); }
+  80% { transform: translate(111.38px, 61.51px); }
+  85% { transform: translate(111.8px, 61.52px); }
+  90% { transform: translate(112.02px, 61.53px); }
+  95% { transform: translate(112.04px, 61.53px); }
+  100% { transform: translate(112.04px, 61.53px); }
+}
+@keyframes gf-curl-upper-arm {
+  0% { transform: rotate(5deg); }
+  5% { transform: rotate(4.54deg); }
+  10% { transform: rotate(3.24deg); }
+  15% { transform: rotate(1.3deg); }
+  20% { transform: rotate(-1deg); }
+  25% { transform: rotate(-3.3deg); }
+  30% { transform: rotate(-5.24deg); }
+  35% { transform: rotate(-6.54deg); }
+  40% { transform: rotate(-7deg); }
+  45% { transform: rotate(-7deg); }
+  50% { transform: rotate(-6.94deg); }
+  55% { transform: rotate(-6.27deg); }
+  60% { transform: rotate(-4.93deg); }
+  65% { transform: rotate(-3.1deg); }
+  70% { transform: rotate(-1deg); }
+  75% { transform: rotate(1.1deg); }
+  80% { transform: rotate(2.93deg); }
+  85% { transform: rotate(4.27deg); }
+  90% { transform: rotate(4.94deg); }
+  95% { transform: rotate(5deg); }
+  100% { transform: rotate(5deg); }
+}
+@keyframes gf-curl-forearm {
+  0% { transform: rotate(-12deg); }
+  5% { transform: rotate(-16.83deg); }
+  10% { transform: rotate(-30.6deg); }
+  15% { transform: rotate(-51.2deg); }
+  20% { transform: rotate(-75.5deg); }
+  25% { transform: rotate(-99.8deg); }
+  30% { transform: rotate(-120.4deg); }
+  35% { transform: rotate(-134.17deg); }
+  40% { transform: rotate(-139deg); }
+  45% { transform: rotate(-139deg); }
+  50% { transform: rotate(-138.35deg); }
+  55% { transform: rotate(-131.23deg); }
+  60% { transform: rotate(-117.08deg); }
+  65% { transform: rotate(-97.69deg); }
+  70% { transform: rotate(-75.5deg); }
+  75% { transform: rotate(-53.31deg); }
+  80% { transform: rotate(-33.92deg); }
+  85% { transform: rotate(-19.77deg); }
+  90% { transform: rotate(-12.65deg); }
+  95% { transform: rotate(-12deg); }
+  100% { transform: rotate(-12deg); }
+}
+@keyframes gf-plank-hip {
+  0% { transform: translate(115.17px, 124.78px); }
+  5% { transform: translate(115.16px, 124.74px); }
+  10% { transform: translate(115.15px, 124.61px); }
+  15% { transform: translate(115.12px, 124.41px); }
+  20% { transform: translate(115.09px, 124.16px); }
+  25% { transform: translate(115.05px, 123.89px); }
+  30% { transform: translate(115.01px, 123.61px); }
+  35% { transform: translate(114.98px, 123.36px); }
+  40% { transform: translate(114.95px, 123.17px); }
+  45% { transform: translate(114.93px, 123.04px); }
+  50% { transform: translate(114.93px, 123px); }
+  55% { transform: translate(114.93px, 123.04px); }
+  60% { transform: translate(114.95px, 123.17px); }
+  65% { transform: translate(114.98px, 123.36px); }
+  70% { transform: translate(115.01px, 123.61px); }
+  75% { transform: translate(115.05px, 123.89px); }
+  80% { transform: translate(115.09px, 124.16px); }
+  85% { transform: translate(115.12px, 124.41px); }
+  90% { transform: translate(115.15px, 124.61px); }
+  95% { transform: translate(115.16px, 124.74px); }
+  100% { transform: translate(115.17px, 124.78px); }
+}
+@keyframes gf-plank-pelvis {
+  0% { transform: rotate(82.3deg); }
+  5% { transform: rotate(82.34deg); }
+  10% { transform: rotate(82.45deg); }
+  15% { transform: rotate(82.63deg); }
+  20% { transform: rotate(82.85deg); }
+  25% { transform: rotate(83.1deg); }
+  30% { transform: rotate(83.35deg); }
+  35% { transform: rotate(83.58deg); }
+  40% { transform: rotate(83.75deg); }
+  45% { transform: rotate(83.87deg); }
+  50% { transform: rotate(83.91deg); }
+  55% { transform: rotate(83.87deg); }
+  60% { transform: rotate(83.75deg); }
+  65% { transform: rotate(83.58deg); }
+  70% { transform: rotate(83.35deg); }
+  75% { transform: rotate(83.1deg); }
+  80% { transform: rotate(82.85deg); }
+  85% { transform: rotate(82.63deg); }
+  90% { transform: rotate(82.45deg); }
+  95% { transform: rotate(82.34deg); }
+  100% { transform: rotate(82.3deg); }
+}
+@keyframes gf-plank-breath {
+  0% { transform: scale(1, 1); }
+  10% { transform: scale(1, 1); }
+  15% { transform: scale(1.01, 1); }
+  20% { transform: scale(1.02, 1); }
+  25% { transform: scale(1.02, 1); }
+  30% { transform: scale(1.03, 1); }
+  35% { transform: scale(1.04, 1); }
+  45% { transform: scale(1.04, 1); }
+  50% { transform: scale(1.05, 1); }
+  55% { transform: scale(1.04, 1); }
+  65% { transform: scale(1.04, 1); }
+  70% { transform: scale(1.03, 1); }
+  75% { transform: scale(1.02, 1); }
+  80% { transform: scale(1.02, 1); }
+  85% { transform: scale(1.01, 1); }
+  90% { transform: scale(1, 1); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes gf-plank-head {
+  0% { transform: rotate(-16deg); }
+  5% { transform: rotate(-15.95deg); }
+  10% { transform: rotate(-15.81deg); }
+  15% { transform: rotate(-15.59deg); }
+  20% { transform: rotate(-15.31deg); }
+  25% { transform: rotate(-15deg); }
+  30% { transform: rotate(-14.69deg); }
+  35% { transform: rotate(-14.41deg); }
+  40% { transform: rotate(-14.19deg); }
+  45% { transform: rotate(-14.05deg); }
+  50% { transform: rotate(-14deg); }
+  55% { transform: rotate(-14.05deg); }
+  60% { transform: rotate(-14.19deg); }
+  65% { transform: rotate(-14.41deg); }
+  70% { transform: rotate(-14.69deg); }
+  75% { transform: rotate(-15deg); }
+  80% { transform: rotate(-15.31deg); }
+  85% { transform: rotate(-15.59deg); }
+  90% { transform: rotate(-15.81deg); }
+  95% { transform: rotate(-15.95deg); }
+  100% { transform: rotate(-16deg); }
+}
+@keyframes gf-plank-thigh {
+  0% { transform: rotate(82.3deg); }
+  5% { transform: rotate(82.27deg); }
+  10% { transform: rotate(82.19deg); }
+  15% { transform: rotate(82.07deg); }
+  20% { transform: rotate(81.91deg); }
+  25% { transform: rotate(81.74deg); }
+  30% { transform: rotate(81.56deg); }
+  35% { transform: rotate(81.41deg); }
+  40% { transform: rotate(81.28deg); }
+  45% { transform: rotate(81.2deg); }
+  50% { transform: rotate(81.18deg); }
+  55% { transform: rotate(81.2deg); }
+  60% { transform: rotate(81.28deg); }
+  65% { transform: rotate(81.41deg); }
+  70% { transform: rotate(81.56deg); }
+  75% { transform: rotate(81.74deg); }
+  80% { transform: rotate(81.91deg); }
+  85% { transform: rotate(82.07deg); }
+  90% { transform: rotate(82.19deg); }
+  95% { transform: rotate(82.27deg); }
+  100% { transform: rotate(82.3deg); }
+}
+@keyframes gf-plank-foot {
+  0% { transform: rotate(-4.3deg); }
+  5% { transform: rotate(-4.27deg); }
+  10% { transform: rotate(-4.19deg); }
+  15% { transform: rotate(-4.07deg); }
+  20% { transform: rotate(-3.91deg); }
+  25% { transform: rotate(-3.74deg); }
+  30% { transform: rotate(-3.56deg); }
+  35% { transform: rotate(-3.41deg); }
+  40% { transform: rotate(-3.28deg); }
+  45% { transform: rotate(-3.2deg); }
+  50% { transform: rotate(-3.18deg); }
+  55% { transform: rotate(-3.2deg); }
+  60% { transform: rotate(-3.28deg); }
+  65% { transform: rotate(-3.41deg); }
+  70% { transform: rotate(-3.56deg); }
+  75% { transform: rotate(-3.74deg); }
+  80% { transform: rotate(-3.91deg); }
+  85% { transform: rotate(-4.07deg); }
+  90% { transform: rotate(-4.19deg); }
+  95% { transform: rotate(-4.27deg); }
+  100% { transform: rotate(-4.3deg); }
+}
+@keyframes gf-crunch-pelvis {
+  0% { transform: rotate(-90deg); }
+  5% { transform: rotate(-89.86deg); }
+  10% { transform: rotate(-89.47deg); }
+  15% { transform: rotate(-88.87deg); }
+  20% { transform: rotate(-88.15deg); }
+  25% { transform: rotate(-87.41deg); }
+  30% { transform: rotate(-86.75deg); }
+  35% { transform: rotate(-86.27deg); }
+  40% { transform: rotate(-86.02deg); }
+  45% { transform: rotate(-86deg); }
+  50% { transform: rotate(-86deg); }
+  55% { transform: rotate(-86.14deg); }
+  60% { transform: rotate(-86.53deg); }
+  65% { transform: rotate(-87.13deg); }
+  70% { transform: rotate(-87.85deg); }
+  75% { transform: rotate(-88.59deg); }
+  80% { transform: rotate(-89.25deg); }
+  85% { transform: rotate(-89.73deg); }
+  90% { transform: rotate(-89.98deg); }
+  95% { transform: rotate(-90deg); }
+  100% { transform: rotate(-90deg); }
+}
+@keyframes gf-crunch-chest {
+  0% { transform: rotate(2deg); }
+  5% { transform: rotate(3.11deg); }
+  10% { transform: rotate(6.27deg); }
+  15% { transform: rotate(11.06deg); }
+  20% { transform: rotate(16.8deg); }
+  25% { transform: rotate(22.72deg); }
+  30% { transform: rotate(27.98deg); }
+  35% { transform: rotate(31.86deg); }
+  40% { transform: rotate(33.82deg); }
+  45% { transform: rotate(34deg); }
+  50% { transform: rotate(34deg); }
+  55% { transform: rotate(32.89deg); }
+  60% { transform: rotate(29.73deg); }
+  65% { transform: rotate(24.94deg); }
+  70% { transform: rotate(19.2deg); }
+  75% { transform: rotate(13.28deg); }
+  80% { transform: rotate(8.02deg); }
+  85% { transform: rotate(4.14deg); }
+  90% { transform: rotate(2.18deg); }
+  95% { transform: rotate(2deg); }
+  100% { transform: rotate(2deg); }
+}
+@keyframes gf-crunch-head {
+  0% { transform: rotate(2deg); }
+  5% { transform: rotate(2.45deg); }
+  10% { transform: rotate(3.74deg); }
+  15% { transform: rotate(5.68deg); }
+  20% { transform: rotate(8.01deg); }
+  25% { transform: rotate(10.42deg); }
+  30% { transform: rotate(12.55deg); }
+  35% { transform: rotate(14.13deg); }
+  40% { transform: rotate(14.93deg); }
+  45% { transform: rotate(15deg); }
+  50% { transform: rotate(15deg); }
+  55% { transform: rotate(14.55deg); }
+  60% { transform: rotate(13.26deg); }
+  65% { transform: rotate(11.32deg); }
+  70% { transform: rotate(8.99deg); }
+  75% { transform: rotate(6.58deg); }
+  80% { transform: rotate(4.45deg); }
+  85% { transform: rotate(2.87deg); }
+  90% { transform: rotate(2.07deg); }
+  95% { transform: rotate(2deg); }
+  100% { transform: rotate(2deg); }
+}
+@keyframes gf-crunch-eye {
+  0% { transform: rotate(0deg); }
+  5% { transform: rotate(0.48deg); }
+  10% { transform: rotate(1.87deg); }
+  15% { transform: rotate(3.96deg); }
+  20% { transform: rotate(6.48deg); }
+  25% { transform: rotate(9.06deg); }
+  30% { transform: rotate(11.36deg); }
+  35% { transform: rotate(13.06deg); }
+  40% { transform: rotate(13.92deg); }
+  45% { transform: rotate(14deg); }
+  50% { transform: rotate(14deg); }
+  55% { transform: rotate(13.52deg); }
+  60% { transform: rotate(12.13deg); }
+  65% { transform: rotate(10.04deg); }
+  70% { transform: rotate(7.52deg); }
+  75% { transform: rotate(4.94deg); }
+  80% { transform: rotate(2.64deg); }
+  85% { transform: rotate(0.94deg); }
+  90% { transform: rotate(0.08deg); }
+  95% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes gf-crunch-shoulder {
+  0% { transform: translate(72.03px, 149.46px); }
+  5% { transform: translate(72.07px, 148.46px); }
+  10% { transform: translate(72.31px, 145.6px); }
+  15% { transform: translate(73px, 141.31px); }
+  20% { transform: translate(74.32px, 136.28px); }
+  25% { transform: translate(76.24px, 131.29px); }
+  30% { transform: translate(78.41px, 127.06px); }
+  35% { transform: translate(80.26px, 124.09px); }
+  40% { transform: translate(81.28px, 122.65px); }
+  45% { transform: translate(81.38px, 122.52px); }
+  50% { transform: translate(81.38px, 122.52px); }
+  55% { transform: translate(80.79px, 123.32px); }
+  60% { transform: translate(79.22px, 125.7px); }
+  65% { transform: translate(77.11px, 129.47px); }
+  70% { transform: translate(75.03px, 134.23px); }
+  75% { transform: translate(73.45px, 139.35px); }
+  80% { transform: translate(72.52px, 144.02px); }
+  85% { transform: translate(72.13px, 147.52px); }
+  90% { transform: translate(72.03px, 149.3px); }
+  95% { transform: translate(72.03px, 149.46px); }
+  100% { transform: translate(72.03px, 149.46px); }
+}
+@keyframes gf-crunch-upper-arm {
+  0% { transform: rotate(-108deg); }
+  5% { transform: rotate(-106.76deg); }
+  10% { transform: rotate(-103.19deg); }
+  15% { transform: rotate(-97.81deg); }
+  20% { transform: rotate(-91.35deg); }
+  25% { transform: rotate(-84.69deg); }
+  30% { transform: rotate(-78.78deg); }
+  35% { transform: rotate(-74.41deg); }
+  40% { transform: rotate(-72.2deg); }
+  45% { transform: rotate(-72deg); }
+  50% { transform: rotate(-72deg); }
+  55% { transform: rotate(-73.24deg); }
+  60% { transform: rotate(-76.81deg); }
+  65% { transform: rotate(-82.19deg); }
+  70% { transform: rotate(-88.65deg); }
+  75% { transform: rotate(-95.31deg); }
+  80% { transform: rotate(-101.22deg); }
+  85% { transform: rotate(-105.59deg); }
+  90% { transform: rotate(-107.8deg); }
+  95% { transform: rotate(-108deg); }
+  100% { transform: rotate(-108deg); }
+}

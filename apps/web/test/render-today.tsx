@@ -7,9 +7,13 @@ export const TEST_AUTOSAVE_DELAY_MILLISECONDS = 20;
 
 export interface RenderTodayOptions {
   readonly now?: () => Date;
+  readonly onStartRoutine?: (routineId: number) => void;
 }
 
-export function renderToday({ now }: RenderTodayOptions = {}): void {
+export function renderToday({
+  now,
+  onStartRoutine,
+}: RenderTodayOptions = {}): void {
   render(
     <DataProvider client={createDataClient({ retries: 0 })}>
       <GoalsPanelProvider
@@ -18,6 +22,7 @@ export function renderToday({ now }: RenderTodayOptions = {}): void {
         <TodayPage
           autosaveDelayMilliseconds={TEST_AUTOSAVE_DELAY_MILLISECONDS}
           {...(now === undefined ? {} : { now })}
+          {...(onStartRoutine === undefined ? {} : { onStartRoutine })}
         />
       </GoalsPanelProvider>
     </DataProvider>,

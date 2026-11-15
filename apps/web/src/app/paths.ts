@@ -6,6 +6,7 @@ export const AREA_PATH = "/areas/:area";
 export const CALENDAR_PATH = "/calendar";
 export const SERIES_VOCABULARY_PATH = "/areas/learning/series/:id/vocabulary";
 export const BOOK_VOCABULARY_PATH = "/areas/learning/books/:id/vocabulary";
+export const GUIDED_ROUTINE_PATH = "/areas/gym/guided/:routineId";
 export const VOCABULARY_EPISODE_PARAMETER = "episode";
 export const VOCABULARY_WORD_PARAMETER = "word";
 
@@ -25,6 +26,10 @@ export function seriesVocabularyPath(
 
 export function bookVocabularyPath(bookId: number): string {
   return `${areaPath("learning")}/books/${String(bookId)}/vocabulary`;
+}
+
+export function guidedRoutinePath(routineId: number): string {
+  return `${areaPath("gym")}/guided/${String(routineId)}`;
 }
 
 export function areaNamed(name: string | undefined): AreaName | null {

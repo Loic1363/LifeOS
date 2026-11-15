@@ -46,3 +46,7 @@
 .marker[data-area="learning"] {
   --marker-color: var(--color-area-learning-accent);
 }
+
+.marker[data-area="gym"] {
+  --marker-color: var(--color-area-gym-accent);
+}

@@ -67,6 +67,16 @@ The Today page follows direction A, "One sheet", of design exploration 01. `expl
 - **Figures.** Numbers in text use proportional figures. Tabular figures remain only where digits change in place: the alcohol-free timer, whose units each keep a fixed-width slot.
 - **Motion.** Nothing moves while the page is idle except the timer. The other pages keep the delta badge and tabular figures until they are redesigned.
 
+## Gym
+Gym is the eighth area (ADR-0025). Its accent is the moss green `#6e9d0e`, its card edge `#4d6f06` and its tint `#f6fbe9`. Every area accent, and the positive green, stays at a distance ΔE (CIE76) of at least 45 from the Gym accent, which reads at 3 : 1 or more on white.
+
+The exercise figures follow style B, "Print", of design exploration 02 (`explorations/02-gym-figures/style-b.png`): one character in black outline on white, grey tones and hatching, and the Gym accent on the headband only. They show an exercise, so they are not decoration.
+
+- **Sizes.** 240 px in the guided mode and 64 px in lists and panels. Under 100 px the drawing is simplified: a thicker outline, no far limbs and a flat tone in place of the hatching.
+- **Motion.** A 240 px figure loops one repetition. A 64 px figure stays still and moves on hover and on keyboard focus; in the style guide every figure moves. With reduced motion a figure rests on its hardest position.
+- **Corrections.** In the push-ups the elbows stay below the line of the trunk and point toward the feet. In the curl the dumbbell is never hidden behind the leg.
+- **Neutral figure.** A custom exercise shows the character standing still.
+
 ## Target layouts
 - `explorations/01-today/direction-a.png`: the Today page, as described above. It replaces `target/today-layout.png` for the layout of Today.
 - `target/today-layout.png`: the earlier Today target approved by the project lead, which set the visual language of LifeOS: colour squares as area markers, one typeface and no monospace.

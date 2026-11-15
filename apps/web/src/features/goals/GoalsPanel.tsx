@@ -2,6 +2,7 @@ import {
   WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
   WEEKLY_DRINK_LIMIT_DEFAULT,
   WEEKLY_ENGLISH_EPISODES_DEFAULT,
+  WEEKLY_GYM_SESSIONS_DEFAULT,
   WEEKLY_NEW_SENSES_DEFAULT,
   WEEKLY_OUTINGS_DEFAULT,
   WEEKLY_PAGES_READ_DEFAULT,
@@ -142,6 +143,21 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
             label="Weekly running distance"
             suffix="km"
             hint="Used once Garmin data exists"
+          />
+        </div>
+      </PanelSection>
+      <PanelSection marker="gym" title="Gym" summary={summaries.gym}>
+        <div className={styles["single"]}>
+          <GoalInput
+            {...shared}
+            field="weeklyGymSessions"
+            label="Gym sessions a week"
+            suffix="sessions"
+            {...suggestedWhileEmpty(
+              draft.weeklyGymSessions,
+              WEEKLY_GYM_SESSIONS_DEFAULT,
+            )}
+            whole
           />
         </div>
       </PanelSection>

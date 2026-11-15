@@ -1,22 +1,29 @@
 import type { RouteObject } from "react-router";
 import { StyleGuidePage } from "../features/style-guide/StyleGuidePage";
-import { TodayPage } from "../features/today/TodayPage";
 import { AppLayout } from "./AppLayout";
 import { AreaRoute } from "./AreaRoute";
 import { CalendarRoute } from "./CalendarRoute";
+import { GuidedRoute } from "./GymRoutes";
 import { NotFoundRoute } from "./NotFoundRoute";
 import {
   AREA_PATH,
   BOOK_VOCABULARY_PATH,
   CALENDAR_PATH,
+  GUIDED_ROUTINE_PATH,
   SERIES_VOCABULARY_PATH,
   STYLE_GUIDE_PATH,
   TODAY_PATH,
 } from "./paths";
 import { RouteError } from "./RouteError";
+import { TodayRoute } from "./TodayRoute";
 import { BookVocabularyRoute, SeriesVocabularyRoute } from "./VocabularyRoutes";
 
 export const appRoutes: RouteObject[] = [
+  {
+    path: GUIDED_ROUTINE_PATH,
+    element: <GuidedRoute />,
+    errorElement: <RouteError />,
+  },
   {
     path: TODAY_PATH,
     element: <AppLayout />,
@@ -25,7 +32,7 @@ export const appRoutes: RouteObject[] = [
       {
         errorElement: <RouteError />,
         children: [
-          { index: true, element: <TodayPage /> },
+          { index: true, element: <TodayRoute /> },
           { path: STYLE_GUIDE_PATH, element: <StyleGuidePage /> },
           { path: SERIES_VOCABULARY_PATH, element: <SeriesVocabularyRoute /> },
           { path: BOOK_VOCABULARY_PATH, element: <BookVocabularyRoute /> },

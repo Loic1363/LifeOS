@@ -12,7 +12,7 @@ export interface OutingTexts {
 }
 
 export type WeeklyHabit =
-  "englishEpisodes" | "reading" | "vocabulary" | "outings";
+  "gym" | "englishEpisodes" | "reading" | "vocabulary" | "outings";
 
 interface Noun {
   readonly one: string;
@@ -20,6 +20,7 @@ interface Noun {
 }
 
 const HABIT_NOUNS: Readonly<Record<WeeklyHabit, Noun>> = {
+  gym: { one: "session", several: "sessions" },
   englishEpisodes: { one: "episode", several: "episodes" },
   reading: { one: "page", several: "pages" },
   vocabulary: { one: "meaning", several: "meanings" },

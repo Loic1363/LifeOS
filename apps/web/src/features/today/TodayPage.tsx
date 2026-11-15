@@ -17,6 +17,7 @@ import {
   useGarminActivities,
   useGarminDays,
   useGoals,
+  useGymDay,
   useLearningDay,
   useOccurrences,
   useRecords,
@@ -93,6 +94,7 @@ function DayCardView({
 export interface TodayPageProps {
   autosaveDelayMilliseconds?: number;
   now?: () => Date;
+  onStartRoutine?: (routineId: number) => void;
 }
 
 const currentTime = (): Date => new Date();
@@ -100,6 +102,7 @@ const currentTime = (): Date => new Date();
 export function TodayPage({
   autosaveDelayMilliseconds,
   now = currentTime,
+  onStartRoutine,
 }: TodayPageProps = {}): ReactElement {
   const [chosenDay, setChosenDay] = useState<CalendarDateText | null>(null);
   const [panel, setPanel] = useState<OpenPanel | null>(null);
@@ -113,6 +116,7 @@ export function TodayPage({
 
   const day = useDay(selectedDay);
   const learningDay = useLearningDay(selectedDay);
+  const gymDay = useGymDay(selectedDay);
   const summaries = useDaySummaries(
     selectedDay === undefined || latestDay === undefined
       ? undefined
@@ -383,6 +387,7 @@ export function TodayPage({
                 learningDay.data?.date === selectedDay
                   ? learningDay.data
                   : undefined,
+                gymDay.data?.date === selectedDay ? gymDay.data : undefined,
               ).map((card) => (
                 <DayCardView
                   key={card.id}
@@ -418,6 +423,7 @@ export function TodayPage({
         {...(autosaveDelayMilliseconds === undefined
           ? {}
           : { learningDelayMilliseconds: autosaveDelayMilliseconds })}
+        {...(onStartRoutine === undefined ? {} : { onStartRoutine })}
         onPreviousDay={() => {
           goBy(-1);
         }}

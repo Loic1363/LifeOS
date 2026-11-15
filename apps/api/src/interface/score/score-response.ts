@@ -68,6 +68,7 @@ function inputFields(criterion: ScoreCriterion): unknown {
             ? null
             : formatCalendarDate(criterion.inputs.weightDate),
       };
+    case "gym":
     case "englishEpisodes":
     case "reading":
     case "vocabulary":

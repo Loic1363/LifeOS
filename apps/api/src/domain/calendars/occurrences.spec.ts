@@ -7,6 +7,7 @@ import {
 import { emptyDayLog } from "../day/day-log.js";
 import { localDateTimeOf } from "../garmin/local-date-time.js";
 import { testActivity } from "../../../test/garmin-records.js";
+import { testWorkout } from "../../../test/gym-records.js";
 import {
   AUTOMATIC_SOURCES,
   EVERY_SOURCE_INCLUDED,
@@ -25,6 +26,7 @@ import {
   occurrencesWithin,
 } from "./occurrence.js";
 import { runOccurrence } from "./run-occurrences.js";
+import { WORKOUT_TITLE, workoutOccurrence } from "./workout-occurrences.js";
 import {
   CALENDAR_NAME_MAX_LENGTH,
   DEFAULT_CALENDAR,
@@ -381,12 +383,82 @@ describe("outingOccurrences", () => {
   });
 });
 
+describe("workoutOccurrence", () => {
+  const sunday = day("2026-11-15");
+
+  it("is an all-day item named after its routine when it has no start time", () => {
+    const workout = testWorkout(sunday);
+
+    expect(workoutOccurrence(workout, "Home routine")).toEqual({
+      key: `workout-${String(workout.id)}`,
+      kind: "workout",
+      calendarId: null,
+      source: "workouts",
+      eventId: null,
+      title: "Home routine",
+      allDay: true,
+      startDate: sunday,
+      startMinute: null,
+      endDate: sunday,
+      endMinute: null,
+      recurring: false,
+      run: null,
+    });
+  });
+
+  it('is named "Workout" without a routine', () => {
+    expect(workoutOccurrence(testWorkout(sunday), null).title).toBe(
+      WORKOUT_TITLE,
+    );
+    expect(WORKOUT_TITLE).toBe("Workout");
+  });
+
+  it("starts at its start time and stays open-ended without a duration", () => {
+    expect(
+      workoutOccurrence(
+        testWorkout(sunday, undefined, { startMinute: 18 * 60 + 30 }),
+        null,
+      ),
+    ).toMatchObject({
+      allDay: false,
+      startMinute: 1110,
+      endDate: sunday,
+      endMinute: null,
+    });
+  });
+
+  it("ends after its duration, rounded to the minute", () => {
+    expect(
+      workoutOccurrence(
+        testWorkout(sunday, undefined, {
+          startMinute: 18 * 60 + 30,
+          durationSeconds: 21 * 60 + 40,
+        }),
+        null,
+      ),
+    ).toMatchObject({ startMinute: 1110, endDate: sunday, endMinute: 1132 });
+  });
+
+  it("ends on the next day when it runs past midnight", () => {
+    expect(
+      workoutOccurrence(
+        testWorkout(sunday, undefined, {
+          startMinute: 23 * 60 + 50,
+          durationSeconds: 30 * 60,
+        }),
+        null,
+      ),
+    ).toMatchObject({ endDate: day("2026-11-16"), endMinute: 20 });
+  });
+});
+
 describe("automatic sources", () => {
-  it("lists the three sources with their fixed names and colours", () => {
+  it("lists the four sources with their fixed names and colours", () => {
     expect(AUTOMATIC_SOURCES).toEqual([
       { key: "belgianHolidays", name: "Belgian holidays", color: "neutral" },
       { key: "runs", name: "Runs", color: "activity" },
       { key: "outings", name: "Outings", color: "social" },
+      { key: "workouts", name: "Workouts", color: "gym" },
     ]);
   });
 
@@ -417,7 +489,12 @@ describe("sourcesShownBy", () => {
           sources: { ...NO_SOURCE_INCLUDED, belgianHolidays: true },
         },
       ]),
-    ).toEqual({ belgianHolidays: true, runs: true, outings: false });
+    ).toEqual({
+      belgianHolidays: true,
+      runs: true,
+      outings: false,
+      workouts: false,
+    });
   });
 
   it("leaves out a source that every visible calendar has switched off", () => {
@@ -426,7 +503,12 @@ describe("sourcesShownBy", () => {
         { visible: true, sources: { ...EVERY_SOURCE_INCLUDED, runs: false } },
         { visible: true, sources: { ...EVERY_SOURCE_INCLUDED, runs: false } },
       ]),
-    ).toEqual({ belgianHolidays: true, runs: false, outings: true });
+    ).toEqual({
+      belgianHolidays: true,
+      runs: false,
+      outings: true,
+      workouts: true,
+    });
   });
 
   it("ignores the switches of a hidden calendar", () => {
@@ -438,7 +520,12 @@ describe("sourcesShownBy", () => {
           sources: { ...NO_SOURCE_INCLUDED, outings: true },
         },
       ]),
-    ).toEqual({ belgianHolidays: false, runs: false, outings: true });
+    ).toEqual({
+      belgianHolidays: false,
+      runs: false,
+      outings: true,
+      workouts: false,
+    });
   });
 
   it("shows nothing without a visible calendar", () => {
@@ -451,7 +538,12 @@ describe("sourcesShownBy", () => {
 
 describe("createCalendarDetails", () => {
   it("trims the name and keeps the colour, the visibility and the switches", () => {
-    const sources = { belgianHolidays: true, runs: false, outings: true };
+    const sources = {
+      belgianHolidays: true,
+      runs: false,
+      outings: true,
+      workouts: false,
+    };
 
     expect(
       createCalendarDetails({
@@ -495,7 +587,12 @@ describe("the default calendar", () => {
       name: "My calendar",
       color: "sleep",
       visible: true,
-      sources: { belgianHolidays: true, runs: true, outings: true },
+      sources: {
+        belgianHolidays: true,
+        runs: true,
+        outings: true,
+        workouts: true,
+      },
     });
   });
 

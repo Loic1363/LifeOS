@@ -23,14 +23,14 @@ export const SCORE: ScoreResponse = {
       criteria: [
         {
           key: "sleep",
-          points: 78,
-          maximum: 100,
+          points: 63,
+          maximum: 80,
           inputs: { nights: 30, averageScore: 78.3 },
         },
         {
           key: "alcohol",
-          points: 68,
-          maximum: 100,
+          points: 54,
+          maximum: 80,
           inputs: {
             weeks: 5,
             daysElapsed: 33,
@@ -45,8 +45,8 @@ export const SCORE: ScoreResponse = {
         },
         {
           key: "running",
-          points: 40,
-          maximum: 100,
+          points: 32,
+          maximum: 80,
           inputs: {
             distanceKm: 34.3,
             runs: 6,
@@ -56,12 +56,23 @@ export const SCORE: ScoreResponse = {
         },
         {
           key: "weight",
-          points: 50,
-          maximum: 100,
+          points: 40,
+          maximum: 80,
           inputs: {
             headline: "slowing_down",
             weightKg: 101,
             weightDate: "2026-11-13",
+          },
+        },
+        {
+          key: "gym",
+          points: 47,
+          maximum: 80,
+          inputs: {
+            count: 8,
+            weeklyTarget: 3,
+            cappedCount: 7.571429,
+            windowTarget: 12.857143,
           },
         },
       ],

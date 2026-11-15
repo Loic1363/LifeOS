@@ -40,6 +40,7 @@ import { toDaySummary } from "../src/data/queries/saved-day";
 import { foldName, namesOf } from "../src/ui/NamesField/names-entry";
 import { FakeCalendarApi } from "./fake-calendar-api";
 import { FakeGarminApi } from "./fake-garmin-api";
+import { FakeGymApi } from "./fake-gym-api";
 import { FakeLearningApi } from "./fake-learning-api";
 import { EMPTY_SCORE } from "./score-fixtures";
 
@@ -255,6 +256,7 @@ export class FakeApi {
   readonly garmin = new FakeGarminApi();
   readonly calendar = new FakeCalendarApi();
   readonly learning = new FakeLearningApi(() => this.defaultDay);
+  readonly gym = new FakeGymApi(() => this.defaultDay);
   private readonly days = new Map<CalendarDateText, DayResponse>();
   private held: (() => void)[] | null = null;
 
@@ -349,6 +351,12 @@ export class FakeApi {
       return calendarAnswer.status === NO_CONTENT_STATUS
         ? new Response(null, { status: NO_CONTENT_STATUS })
         : json(calendarAnswer.status, calendarAnswer.body);
+    }
+    const gymAnswer = this.gym.route(method, path, query, body);
+    if (gymAnswer !== null) {
+      return gymAnswer.status === NO_CONTENT_STATUS
+        ? new Response(null, { status: NO_CONTENT_STATUS })
+        : json(gymAnswer.status, gymAnswer.body);
     }
     const learningAnswer = this.learning.route(method, path, query, body);
     if (learningAnswer !== null) {

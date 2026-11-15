@@ -12,9 +12,9 @@ function ruleOf(css: string, selector: string): string {
 }
 
 describe("the day cards of Today", () => {
-  it("sit in a regular grid of four columns, so eight cards fill two rows", () => {
+  it("sit in a regular grid of three columns, so nine cards fill three rows", () => {
     expect(ruleOf(todayStyles, ".cards")).toContain(
-      "grid-template-columns: repeat(4, minmax(0, 1fr))",
+      "grid-template-columns: repeat(3, minmax(0, 1fr))",
     );
     expect(todayStyles).not.toContain("repeat(7,");
     expect(todayStyles).not.toMatch(/\.cards \{[^}]*auto-fit/);

@@ -53,6 +53,15 @@ export {
   type LearningActions,
 } from "./queries/learning-queries";
 export {
+  useGymActions,
+  useGymDay,
+  useGymExercises,
+  useGymOverview,
+  useGymRoutineSession,
+  useGymRoutines,
+  type GymActions,
+} from "./queries/gym-queries";
+export {
   isDictionaryUnavailable,
   isWordAlreadyAdded,
   useVocabulary,

@@ -14,6 +14,7 @@ import {
 import { FakeDayLogRepository } from "../../../test/fake-day-log-repository.js";
 import { FakeGarminRecordRepository } from "../../../test/fake-garmin-records.js";
 import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
+import { FakeGymRepository } from "../../../test/fake-gym-repository.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import { testActivity } from "../../../test/garmin-records.js";
 import { parseBody } from "../../../test/response-body.js";
@@ -38,13 +39,24 @@ const MEETING = {
   endTime: "11:00",
 };
 
-const EVERY_SOURCE = { belgianHolidays: true, runs: true, outings: true };
-const NO_SOURCE = { belgianHolidays: false, runs: false, outings: false };
+const EVERY_SOURCE = {
+  belgianHolidays: true,
+  runs: true,
+  outings: true,
+  workouts: true,
+};
+const NO_SOURCE = {
+  belgianHolidays: false,
+  runs: false,
+  outings: false,
+  workouts: false,
+};
 
 const SOURCES = [
   { key: "belgianHolidays", name: "Belgian holidays", color: "neutral" },
   { key: "runs", name: "Runs", color: "activity" },
   { key: "outings", name: "Outings", color: "social" },
+  { key: "workouts", name: "Workouts", color: "gym" },
 ];
 
 const WORK: CalendarDetails = {
@@ -58,6 +70,7 @@ let calendarEvents: FakeCalendarEventRepository;
 let calendars: FakeCalendarRepository;
 let dayLogs: FakeDayLogRepository;
 let garminRecords: FakeGarminRecordRepository;
+let gym: FakeGymRepository;
 let api: TestApi;
 
 beforeEach(async () => {
@@ -84,6 +97,7 @@ beforeEach(async () => {
       }),
     ],
   });
+  gym = new FakeGymRepository();
   api = await startTestApi({
     dayLogs,
     goals: new FakeGoalsRepository(),
@@ -91,6 +105,7 @@ beforeEach(async () => {
     garminRecords,
     calendars,
     calendarEvents,
+    gym,
   });
 });
 
@@ -186,7 +201,12 @@ describe("POST /api/calendar/calendars", () => {
   });
 
   it("adds a calendar with some sources switched off", async () => {
-    const sources = { belgianHolidays: true, runs: false, outings: false };
+    const sources = {
+      belgianHolidays: true,
+      runs: false,
+      outings: false,
+      workouts: true,
+    };
 
     const response = await request(api.server)
       .post("/api/calendar/calendars")
@@ -234,7 +254,7 @@ describe("POST /api/calendar/calendars", () => {
       .send({ name: "Family", color: "heart", isDefault: true })
       .expect(400);
 
-    expect(pathsOf(missing)).toEqual(["sources.outings"]);
+    expect(pathsOf(missing)).toEqual(["sources.outings", "sources.workouts"]);
     expect(pathsOf(unknown)).toEqual(["sources"]);
     expect(pathsOf(asDefault)).toEqual([""]);
   });
@@ -686,6 +706,92 @@ describe("GET /api/calendar/occurrences", () => {
       "holiday",
       "run",
       "outing",
+    ]);
+  });
+
+  it("shows each workout at its start time, or all day without one, named after its routine", async () => {
+    const pushUp = gym.builtIn("pushUp").id;
+    const sets = [1, 2, 3].map(() => ({
+      exerciseId: pushUp,
+      reps: 8,
+      seconds: null,
+      weightKg: null,
+    }));
+    const routine = await gym.addRoutine({
+      name: "Home routine",
+      restSeconds: 60,
+      exercises: [
+        { exerciseId: pushUp, sets: 3, reps: 8, seconds: null, weightKg: null },
+      ],
+    });
+    const details = {
+      day: unsafeCalendarDate(2026, 11, 10),
+      routineId: null,
+      startMinute: null,
+      durationSeconds: null,
+      notes: null,
+      sets,
+    };
+    await gym.addWorkout(details);
+    await gym.addWorkout({
+      ...details,
+      routineId: routine.id,
+      startMinute: 18 * 60 + 30,
+      durationSeconds: 20 * 60,
+    });
+
+    const workouts = (await occurrences("2026-11-10", "2026-11-10")).filter(
+      (occurrence) => occurrence.kind === "workout",
+    );
+
+    expect(
+      workouts.map((occurrence) => [
+        occurrence.title,
+        occurrence.source,
+        occurrence.allDay,
+        occurrence.startTime,
+        occurrence.endTime,
+      ]),
+    ).toEqual([
+      ["Workout", "workouts", true, null, null],
+      ["Home routine", "workouts", false, "18:30", "18:50"],
+    ]);
+  });
+
+  it("hides the workouts once the Workouts source is switched off on every visible calendar", async () => {
+    await gym.addWorkout({
+      day: unsafeCalendarDate(2026, 11, 10),
+      routineId: null,
+      startMinute: 450,
+      durationSeconds: null,
+      notes: null,
+      sets: [
+        {
+          exerciseId: gym.builtIn("plank").id,
+          reps: null,
+          seconds: 40,
+          weightKg: null,
+        },
+      ],
+    });
+    const withoutWorkouts = { ...EVERY_SOURCE, workouts: false };
+
+    const shown = await occurrences("2026-11-10", "2026-11-10");
+    await putCalendar(WORK_ID, { ...WORK, sources: withoutWorkouts });
+    await putCalendar(PERSONAL_ID, {
+      name: "My calendar",
+      color: "sleep",
+      visible: true,
+      sources: withoutWorkouts,
+    });
+    const hidden = await occurrences("2026-11-10", "2026-11-10");
+    await putCalendar(WORK_ID, { ...WORK, sources: EVERY_SOURCE });
+    const shownAgain = await occurrences("2026-11-10", "2026-11-10");
+
+    expect(shown.map((occurrence) => occurrence.kind)).toEqual(["workout"]);
+    expect(hidden).toEqual([]);
+    expect(shownAgain.map((occurrence) => occurrence.kind)).toEqual([
+      "workout",
     ]);
   });
 

@@ -25,6 +25,7 @@ describe("goalsSchema", () => {
       weeklyPagesRead: null,
       weeklyNewSenses: null,
       weeklyOutings: null,
+      weeklyGymSessions: null,
       planStartDate: null,
       planStartWeightKg: null,
       targetWeightKg: null,
@@ -42,6 +43,7 @@ describe("goalsSchema", () => {
       weeklyPagesRead: 100,
       weeklyNewSenses: 30,
       weeklyOutings: 2,
+      weeklyGymSessions: 3,
       planStartDate: "2026-09-01",
       planStartWeightKg: 101,
       targetWeightKg: 78.5,
@@ -63,6 +65,7 @@ describe("goalsSchema", () => {
     ["weeklyPagesRead", 2000],
     ["weeklyNewSenses", 500],
     ["weeklyOutings", 14],
+    ["weeklyGymSessions", 7],
   ])("accepts %s from 1 to %d, in whole numbers", (field, maximum) => {
     expect(goalsSchema.safeParse({ [field]: 1 }).success).toBe(true);
     expect(goalsSchema.safeParse({ [field]: maximum }).success).toBe(true);

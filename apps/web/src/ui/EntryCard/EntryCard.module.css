@@ -46,6 +46,11 @@
   --entry-tint: var(--color-area-learning-tint);
 }
 
+.card[data-area="gym"] {
+  --entry-edge: var(--color-area-gym-edge);
+  --entry-tint: var(--color-area-gym-tint);
+}
+
 .card[data-area="neutral"] {
   --entry-edge: var(--color-card-neutral-edge);
   --entry-tint: var(--color-card-neutral-tint);

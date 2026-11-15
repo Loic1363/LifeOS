@@ -13,6 +13,7 @@ import { SCORE_CRITERION_MAXIMUM, cappedShare } from "./score-rules.js";
 import type { ScoreWindow } from "./score-window.js";
 
 export const WEEKLY_CAPPED_CRITERIA = [
+  "gym",
   "englishEpisodes",
   "reading",
   "vocabulary",

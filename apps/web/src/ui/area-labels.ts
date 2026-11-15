@@ -8,4 +8,5 @@ export const areaLabels: Readonly<Record<AreaName, string>> = {
   drinks: "Drinks",
   social: "Social",
   learning: "Learning",
+  gym: "Gym",
 };

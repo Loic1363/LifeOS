@@ -61,6 +61,7 @@ export function createCalendarDetails(
       belgianHolidays: draft.sources.belgianHolidays,
       runs: draft.sources.runs,
       outings: draft.sources.outings,
+      workouts: draft.sources.workouts,
     },
   }));
 }

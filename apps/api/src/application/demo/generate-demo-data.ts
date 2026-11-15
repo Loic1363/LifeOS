@@ -17,6 +17,7 @@ import {
   WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
   WEEKLY_DRINK_LIMIT_DEFAULT,
   WEEKLY_ENGLISH_EPISODES_DEFAULT,
+  WEEKLY_GYM_SESSIONS_DEFAULT,
   WEEKLY_NEW_SENSES_DEFAULT,
   WEEKLY_OUTINGS_DEFAULT,
   WEEKLY_PAGES_READ_DEFAULT,
@@ -25,6 +26,7 @@ import type { ReplaceDayInput } from "../day-log/replace-day.js";
 import { type DemoCalendar, generateDemoCalendar } from "./demo-calendar.js";
 import { demoDrinks } from "./demo-drinks.js";
 import { generateDemoGarmin } from "./demo-garmin.js";
+import { type DemoGym, generateDemoGym } from "./demo-gym.js";
 import { type DemoLearning, generateDemoLearning } from "./demo-learning.js";
 import {
   demoDaytimeOuting,
@@ -57,6 +59,7 @@ export interface DemoData {
   readonly calendar: DemoCalendar;
   readonly learning: DemoLearning;
   readonly vocabulary: readonly DemoWord[];
+  readonly gym: DemoGym;
 }
 
 function unitsOf(drinks: readonly DrinkServingDraft[]): number {
@@ -99,6 +102,7 @@ export function demoGoals(today: CalendarDate): GoalsDraft {
     weeklyPagesRead: WEEKLY_PAGES_READ_DEFAULT,
     weeklyNewSenses: WEEKLY_NEW_SENSES_DEFAULT,
     weeklyOutings: WEEKLY_OUTINGS_DEFAULT,
+    weeklyGymSessions: WEEKLY_GYM_SESSIONS_DEFAULT,
     planStartDate: formatCalendarDate(today),
     planStartWeightKg: DEMO_TODAY_WEIGHT_KG,
     targetWeightKg: DEMO_TARGET_WEIGHT_KG,
@@ -156,5 +160,6 @@ export function generateDemoData(today: CalendarDate): DemoData {
     calendar: generateDemoCalendar(today),
     learning,
     vocabulary: generateDemoVocabulary(learning, today),
+    gym: generateDemoGym(today),
   };
 }

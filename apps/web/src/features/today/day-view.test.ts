@@ -474,7 +474,7 @@ describe("dayKpis", () => {
 });
 
 describe("dayCards", () => {
-  it("come in the order Weight, Sleep, Activity, Heart, Drinks, Social, Learning, Mood and energy", () => {
+  it("come in the order Weight, Sleep, Activity, Heart, Drinks, Social, Learning, Gym, Mood and energy", () => {
     expect(
       dayCards(dayResponse(DAY)).map((card) => [
         card.id,
@@ -490,12 +490,13 @@ describe("dayCards", () => {
       ["drinks", "Drinks", NOT_LOGGED, "drinks"],
       ["social", "Social", undefined, "outings"],
       ["learning", "Learning", NOT_LOGGED, "learning"],
+      ["gym", "Gym", undefined, "gym"],
       ["scores", "Mood and energy", NOT_LOGGED, "scores"],
     ]);
   });
 
   it("shows the values of a filled day", () => {
-    const [body, , , , drinks, social, , scores] = dayCards(
+    const [body, , , , drinks, social, , , scores] = dayCards(
       dayResponse(DAY, {
         weightKg: 82.45,
         drinks: [

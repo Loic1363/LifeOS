@@ -265,3 +265,18 @@ export {
   type SelectOption,
   type SelectOptionGroup,
 } from "./SelectField/SelectField";
+export {
+  GYM_FIGURE_NAMES,
+  GymFigure,
+  SIMPLIFIED_BELOW_PX,
+  figureHost,
+  isGymFigureName,
+  type GymFigureMotion,
+  type GymFigureName,
+  type GymFigureProps,
+  type GymFigureSize,
+} from "./GymFigure/GymFigure";
+export {
+  InlineConfirm,
+  type InlineConfirmProps,
+} from "./InlineConfirm/InlineConfirm";

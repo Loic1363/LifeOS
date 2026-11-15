@@ -1,4 +1,5 @@
 export { contrastRatio } from "./color/contrast";
+export { colorDistance } from "./color/distance";
 export {
   applyTheme,
   toCustomProperties,
@@ -105,6 +106,28 @@ export {
   formatTimesMet,
   formatWordCount,
 } from "./format/learning";
+export {
+  NO_WORKOUT,
+  formatExerciseCount,
+  formatGymDay,
+  formatGymVolume,
+  formatHold,
+  formatLoad,
+  formatPlannedSets,
+  formatReps,
+  formatRepsPerSide,
+  formatRestSeconds,
+  formatSessions,
+  formatSet,
+  formatSetAmount,
+  formatSetCount,
+  formatWorkoutCount,
+  formatWorkoutDuration,
+  formatWorkoutSize,
+  type GymCounts,
+  type GymVolumeUnitName,
+  type SetTexts,
+} from "./format/gym";
 export {
   formatCompany,
   formatOutingCount,

@@ -43,9 +43,10 @@ LifeOS is a personal dashboard that tracks daily habits and Garmin data on the l
 - Garmin data for every day: sleep with its score and stages, steps, heart rate, stress and Body Battery, and three to four runs a week over the last five weeks, the long run reaching 10 km. It is written through the same use case as the Garmin sync and replaces any Garmin record and sync log;
 - "My calendar" alone, with every automatic source switched on and 16 events around the current week: meetings, a yearly birthday, overlapping events and a weekend trip. Every other calendar and event is removed;
 - learning data, written without any network access: The Office with its first four seasons and five weeks of viewings up to season 3 episode 12, a few rewatches, and one finished and one current book in French and in English. Covers are placeholders. Every other series and book is removed;
-- vocabulary: 26 words met in the watched episodes and in the English book being read, one of them with two meanings, without pronunciation. Every other word is removed.
+- vocabulary: 26 words met in the watched episodes and in the English book being read, one of them with two meanings, without pronunciation. Every other word is removed;
+- gym: the routines "Home routine" and "Core and legs" and twelve weeks of workouts, about three a week, the curls going from 8 kg to 10 kg. Every other routine, workout and custom exercise is removed.
 
-The data is the same for the same day. The script never writes to the development database: it refuses any database whose name does not end with `_test`, so plain `npm run db:seed` refuses `lifeos` and names the command to use. It also refuses to run when `NODE_ENV` is `production`. If the database already holds a logged day, a goal, Garmin data, a calendar event, a series, a book or a word, it asks you to type the database name before replacing everything; any other answer changes nothing. `npm run test:integration` empties the same test database when it runs. To look at the demo data, start the API and the web app with `DATABASE_URL` pointing to the test database. `npm run db:migrate` only applies pending migrations.
+The data is the same for the same day. The script never writes to the development database: it refuses any database whose name does not end with `_test`, so plain `npm run db:seed` refuses `lifeos` and names the command to use. It also refuses to run when `NODE_ENV` is `production`. If the database already holds a logged day, a goal, Garmin data, a calendar event, a series, a book, a word, a routine, a workout or a custom exercise, it asks you to type the database name before replacing everything; any other answer changes nothing. `npm run test:integration` empties the same test database when it runs. To look at the demo data, start the API and the web app with `DATABASE_URL` pointing to the test database. `npm run db:migrate` only applies pending migrations.
 
 Adminer login: system PostgreSQL, server `postgres`, and the user, password and database from `.env`.
 
@@ -73,7 +74,7 @@ A sync reads daily summaries, sleep and activities from 2026-04-16 the first tim
 
 The calendar at `/calendar` (ADR-0018, ADR-0020) stores calendars and events with Europe/Brussels wall times. A recurrence (daily, weekly, monthly or yearly, every N, until a date) applies to the whole series; a day missing from a month falls on its last day. Belgian public holidays are computed, never fetched.
 
-Only user calendars exist. Each has one switch per automatic source (`belgianHolidays`, `runs`, `outings`), on for a new calendar, and one calendar is the default: it receives new events and cannot be deleted. An automatic item appears once, as soon as one visible calendar includes its source.
+Only user calendars exist. Each has one switch per automatic source (`belgianHolidays`, `runs`, `outings`, `workouts`), on for a new calendar, and one calendar is the default: it receives new events and cannot be deleted. An automatic item appears once, as soon as one visible calendar includes its source.
 
 | Route                                           | Purpose                                                                                        |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -96,7 +97,25 @@ A log day holds any number of outings (ADR-0024). They travel with the day: `PUT
 | `GET /api/score?date=`       | The evolution score out of 1000 with its pillars and criteria (ADR-0016, ADR-0023)            |
 | `GET /api/score/history`     | One total per ISO week between `from` and `to`, recomputed with the current rules and targets |
 
-Learning and Social use weekly targets, which are goals: `weeklyEnglishEpisodes`, `weeklyPagesRead`, `weeklyNewSenses` and `weeklyOutings` on `GET` and `PUT /api/goals`. Left empty, they default to 5, 100, 30 and 2.
+Health has five criteria of 80 points: sleep, alcohol, running, weight plan and gym (ADR-0025). Gym, Learning and Social use weekly targets, which are goals: `weeklyGymSessions`, `weeklyEnglishEpisodes`, `weeklyPagesRead`, `weeklyNewSenses` and `weeklyOutings` on `GET` and `PUT /api/goals`. Left empty, they default to 3, 5, 100, 30 and 2.
+
+## Gym
+
+The Gym page at `/areas/gym` (ADR-0025) holds routines and workouts. An exercise is built in (push-up, elevated push-up, bodyweight squat, dumbbell biceps curl, plank, crunch) or custom, is measured in repetitions, repetitions per side or seconds, and is bodyweight or weighted. A workout belongs to a log day and is logged afterwards in a panel that saves by itself, or set by set in the guided mode at `/areas/gym/guided/:routineId`, which has a rest timer and keeps the screen awake where the browser allows it. A day with at least three sets is a gym session. Workouts appear in the calendar under the automatic source "Workouts".
+
+| Route                                                           | Purpose                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `GET`, `POST /api/gym/exercises`                                | The exercises, built in first; add a custom exercise                                  |
+| `PUT`, `DELETE /api/gym/exercises/:id`                          | Rename or delete a custom exercise; its kind and its deletion only while it is unused |
+| `GET`, `POST /api/gym/routines`                                 | The routines in order; add a routine                                                  |
+| `PUT /api/gym/routines/order`                                   | Reorder the routines                                                                  |
+| `GET /api/gym/routines/:id/session`                             | The sets to offer for a routine: those of its last workout, otherwise its plan        |
+| `PUT`, `DELETE /api/gym/routines/:id`                           | Replace or remove a routine; its workouts stay                                        |
+| `GET /api/gym/days/:date`                                       | The workouts of a log day with their totals                                           |
+| `GET /api/gym/overview?date=`                                   | Sessions of the week and target, recent workouts, best set and weekly volume          |
+| `POST /api/gym/workouts`, `PUT`, `DELETE /api/gym/workouts/:id` | Log, replace or remove a workout                                                      |
+
+The exercise figures are generated: `npm run figures -w @lifeos/web` rewrites the drawings in `apps/web/src/ui/GymFigure/figures` and the stylesheet `apps/web/src/style/figures/gym-figures.css` from `apps/web/scripts/gym-figures`. A test fails when the files differ from what the generator writes.
 
 ## Learning
 

@@ -1,0 +1,11 @@
+.figure {
+  display: inline-block;
+  flex: none;
+  width: var(--size-figure-sm);
+  height: var(--size-figure-sm);
+}
+
+.figure[data-size="lg"] {
+  width: var(--size-figure-lg);
+  height: var(--size-figure-lg);
+}

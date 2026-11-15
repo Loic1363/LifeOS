@@ -5,6 +5,7 @@ import { DAY_LOG_REPOSITORY } from "../../application/day-log/day-log-repository
 import { GARMIN_RECORD_REPOSITORY } from "../../application/garmin/garmin-record-repository.js";
 import { GARMIN_SYNC_LOG } from "../../application/garmin/garmin-sync-log.js";
 import { GOALS_REPOSITORY } from "../../application/goals/goals-repository.js";
+import { GYM_REPOSITORY } from "../../application/gym/gym-repository.js";
 import { BOOK_REPOSITORY } from "../../application/learning/book-repository.js";
 import { COVER_REPOSITORY } from "../../application/learning/cover-image.js";
 import { SERIES_REPOSITORY } from "../../application/learning/series-repository.js";
@@ -19,6 +20,7 @@ import { PrismaDayLogRepository } from "../../infrastructure/database/prisma-day
 import { PrismaGarminRecordRepository } from "../../infrastructure/database/prisma-garmin-record-repository.js";
 import { PrismaGarminSyncLog } from "../../infrastructure/database/prisma-garmin-sync-log.js";
 import { PrismaGoalsRepository } from "../../infrastructure/database/prisma-goals-repository.js";
+import { PrismaGymRepository } from "../../infrastructure/database/prisma-gym-repository.js";
 import { PrismaPeopleRepository } from "../../infrastructure/database/prisma-people-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
@@ -82,6 +84,11 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
       inject: [PRISMA_CLIENT],
     },
     {
+      provide: GYM_REPOSITORY,
+      useFactory: (prisma: PrismaClient) => new PrismaGymRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
+    {
       provide: COVER_REPOSITORY,
       useFactory: (prisma: PrismaClient) => new PrismaCoverRepository(prisma),
       inject: [PRISMA_CLIENT],
@@ -99,6 +106,7 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
     BOOK_REPOSITORY,
     COVER_REPOSITORY,
     VOCABULARY_REPOSITORY,
+    GYM_REPOSITORY,
   ],
 })
 export class RepositoryModule {}

@@ -18,6 +18,10 @@ import {
   GARMIN_RECORD_REPOSITORY,
   type GarminRecordRepository,
 } from "../../application/garmin/garmin-record-repository.js";
+import {
+  GYM_REPOSITORY,
+  type GymRepository,
+} from "../../application/gym/gym-repository.js";
 import { RepositoryModule } from "../repository/repository.module.js";
 import { CalendarController } from "./calendar.controller.js";
 
@@ -46,12 +50,14 @@ import { CalendarController } from "./calendar.controller.js";
         events: CalendarEventRepository,
         dayLogs: DayLogRepository,
         garminRecords: GarminRecordRepository,
-      ) => new ListOccurrences(calendars, events, dayLogs, garminRecords),
+        gym: GymRepository,
+      ) => new ListOccurrences(calendars, events, dayLogs, garminRecords, gym),
       inject: [
         CALENDAR_REPOSITORY,
         CALENDAR_EVENT_REPOSITORY,
         DAY_LOG_REPOSITORY,
         GARMIN_RECORD_REPOSITORY,
+        GYM_REPOSITORY,
       ],
     },
   ],

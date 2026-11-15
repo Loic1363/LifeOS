@@ -6,6 +6,7 @@ import {
   WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
   WEEKLY_DRINK_LIMIT_DEFAULT,
   WEEKLY_ENGLISH_EPISODES_DEFAULT,
+  WEEKLY_GYM_SESSIONS_DEFAULT,
   WEEKLY_NEW_SENSES_DEFAULT,
   WEEKLY_OUTINGS_DEFAULT,
   WEEKLY_PAGES_READ_DEFAULT,
@@ -21,6 +22,7 @@ function draft(overrides: Partial<GoalsDraft> = {}): GoalsDraft {
     weeklyPagesRead: null,
     weeklyNewSenses: null,
     weeklyOutings: null,
+    weeklyGymSessions: null,
     planStartDate: null,
     planStartWeightKg: null,
     targetWeightKg: null,
@@ -33,6 +35,22 @@ function draft(overrides: Partial<GoalsDraft> = {}): GoalsDraft {
 function paths(result: ReturnType<typeof createGoals>) {
   return result.ok ? [] : result.issues.map((issue) => [...issue.path]);
 }
+
+describe("the weekly target of gym sessions", () => {
+  it("defaults to 3 sessions", () => {
+    expect(WEEKLY_GYM_SESSIONS_DEFAULT).toBe(3);
+  });
+
+  it("goes from 1 to 7 sessions, in whole numbers", () => {
+    expect(createGoals(draft({ weeklyGymSessions: 1 })).ok).toBe(true);
+    expect(createGoals(draft({ weeklyGymSessions: 7 })).ok).toBe(true);
+    for (const sessions of [0, 8, 2.5]) {
+      expect(
+        paths(createGoals(draft({ weeklyGymSessions: sessions }))),
+      ).toEqual([["weeklyGymSessions"]]);
+    }
+  });
+});
 
 describe("createGoals", () => {
   it("accepts goals that are entirely empty", () => {
@@ -50,6 +68,7 @@ describe("createGoals", () => {
           weeklyPagesRead: 150,
           weeklyNewSenses: 20,
           weeklyOutings: 3,
+          weeklyGymSessions: 4,
           planStartDate: "2026-09-01",
           planStartWeightKg: 101,
           targetWeightKg: 78.5,
@@ -67,6 +86,7 @@ describe("createGoals", () => {
         weeklyPagesRead: 150,
         weeklyNewSenses: 20,
         weeklyOutings: 3,
+        weeklyGymSessions: 4,
         planStartDate: unsafeCalendarDate(2026, 9, 1),
         planStartWeightKg: 101,
         targetWeightKg: 78.5,
@@ -249,6 +269,7 @@ describe("reporting broken goals", () => {
             weeklyPagesRead: 2001,
             weeklyNewSenses: 0.5,
             weeklyOutings: 15,
+            weeklyGymSessions: 8,
             planStartDate: "yesterday",
             planStartWeightKg: 5,
             targetWeightKg: 10,
@@ -265,6 +286,7 @@ describe("reporting broken goals", () => {
       ["weeklyPagesRead"],
       ["weeklyNewSenses"],
       ["weeklyOutings"],
+      ["weeklyGymSessions"],
       ["planStartDate"],
       ["planStartWeightKg"],
       ["targetWeightKg"],

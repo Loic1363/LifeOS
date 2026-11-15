@@ -145,6 +145,7 @@ describe("PrismaCalendarRepository", () => {
       belgianHolidays: true,
       runs: false,
       outings: true,
+      workouts: true,
     });
 
     await calendars.update(work.id, {
@@ -156,6 +157,7 @@ describe("PrismaCalendarRepository", () => {
       belgianHolidays: false,
       runs: true,
       outings: false,
+      workouts: false,
     });
     expect((await calendars.find(DEFAULT_ID))?.sources).toEqual(
       EVERY_SOURCE_INCLUDED,

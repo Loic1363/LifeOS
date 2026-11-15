@@ -121,6 +121,7 @@ describe("formatDemoSummary", () => {
       '  Calendar: "My calendar" alone, with 16 events',
       "  Learning: The Office with 72 episodes and 43 viewings, 4 books",
       `  Vocabulary: ${String(summary.vocabulary.words)} words with ${String(summary.vocabulary.senses)} senses and ${String(summary.vocabulary.sightings)} sightings`,
+      `  Gym: 2 routines, ${String(summary.gym.workouts)} workouts with ${String(summary.gym.sets)} sets`,
     ]);
   });
 
@@ -137,6 +138,7 @@ describe("formatDemoSummary", () => {
         weeklyPagesRead: null,
         weeklyNewSenses: null,
         weeklyOutings: null,
+        weeklyGymSessions: null,
         planStartDate: null,
         planStartWeightKg: null,
         targetWeightKg: null,

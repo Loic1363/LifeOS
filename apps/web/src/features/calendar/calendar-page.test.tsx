@@ -255,6 +255,34 @@ describe("the week view", () => {
     expect(screen.queryByRole("dialog", { name: "Edit event" })).toBeNull();
   });
 
+  it("shows a workout at its start time and a workout without one as an all-day item, both under Workouts", async () => {
+    api.calendar.automaticOccurrences = [
+      automaticOccurrence("workouts", "Home routine", "2026-11-13", {
+        allDay: false,
+        startTime: "18:30",
+        endTime: "18:51",
+      }),
+      automaticOccurrence("workouts", "Workout", "2026-11-12"),
+    ];
+    renderPage();
+
+    expect(
+      await findEvent("Home routine, 18:30–18:51, Workouts"),
+    ).toHaveAttribute("data-tone", "gym");
+    expect(
+      within(screen.getByRole("group", { name: "All day" })).getByRole(
+        "button",
+        { name: "Workout, all day, Workouts" },
+      ),
+    ).toHaveAttribute("data-tone", "gym");
+
+    fireEvent.click(await findEvent(/^Home routine/));
+    const card = screen.getByRole("dialog", { name: "Home routine" });
+    expect(card).toHaveTextContent("Workouts");
+    expect(card).toHaveTextContent("Fri 13 Nov · 18:30–18:51");
+    expect(screen.queryByRole("dialog", { name: "Edit event" })).toBeNull();
+  });
+
   it("shades the column of a Belgian holiday, with its event still in it", async () => {
     api.calendar.addEvent({
       ...MEETING,

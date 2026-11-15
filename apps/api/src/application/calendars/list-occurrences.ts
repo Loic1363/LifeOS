@@ -16,9 +16,12 @@ import {
 } from "../../domain/calendars/occurrence.js";
 import { outingOccurrences } from "../../domain/calendars/outing-occurrences.js";
 import { runOccurrence } from "../../domain/calendars/run-occurrences.js";
+import { workoutOccurrence } from "../../domain/calendars/workout-occurrences.js";
 import { requireCalendarDate } from "../day-log/day-date.js";
 import type { DayLogRepository } from "../day-log/day-log-repository.js";
 import type { GarminRecordRepository } from "../garmin/garmin-record-repository.js";
+import type { GymRepository } from "../gym/gym-repository.js";
+import { routineNamesOf, workoutViews } from "../gym/gym-views.js";
 import { invalidInput } from "../invalid-input-error.js";
 import type { CalendarEventRepository } from "./calendar-event-repository.js";
 import type { CalendarRepository } from "./calendar-repository.js";
@@ -59,6 +62,7 @@ export class ListOccurrences {
     private readonly events: CalendarEventRepository,
     private readonly dayLogs: DayLogRepository,
     private readonly garminRecords: GarminRecordRepository,
+    private readonly gym: GymRepository,
   ) {}
 
   async execute(fromText: string, toText: string): Promise<OccurrenceList> {
@@ -69,10 +73,12 @@ export class ListOccurrences {
       .filter((calendar) => calendar.visible)
       .map((calendar) => calendar.id);
     const dayBefore = previousDay(from);
-    const [events, days, activities] = await Promise.all([
+    const [events, days, activities, workouts, routines] = await Promise.all([
       this.events.findPossiblyBetween(from, to, visibleCalendarIds),
       shown.outings ? this.dayLogs.findRange(dayBefore, to) : [],
       shown.runs ? this.garminRecords.findActivities(dayBefore, to) : [],
+      shown.workouts ? this.gym.findWorkoutsBetween(dayBefore, to) : [],
+      shown.workouts ? this.gym.listRoutines() : [],
     ]);
     const holidays = shown.belgianHolidays
       ? belgianHolidaysBetween(from, to)
@@ -86,6 +92,10 @@ export class ListOccurrences {
           ...holidays.map(holidayOccurrence),
           ...days.flatMap(outingOccurrences),
           ...present(activities.map(runOccurrence)),
+          ...workoutViews(workouts, routineNamesOf(routines)).map(
+            ({ workout, routineName }) =>
+              workoutOccurrence(workout, routineName),
+          ),
         ],
         from,
         to,

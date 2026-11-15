@@ -17,6 +17,7 @@ interface CalendarRow {
   readonly includesBelgianHolidays: boolean;
   readonly includesRuns: boolean;
   readonly includesOutings: boolean;
+  readonly includesWorkouts: boolean;
   readonly isDefault: boolean | null;
 }
 
@@ -33,6 +34,7 @@ function toUserCalendar(row: CalendarRow): UserCalendar {
       belgianHolidays: row.includesBelgianHolidays,
       runs: row.includesRuns,
       outings: row.includesOutings,
+      workouts: row.includesWorkouts,
     },
     isDefault: row.isDefault === true,
   };
@@ -46,6 +48,7 @@ function calendarColumns(details: CalendarDetails) {
     includesBelgianHolidays: details.sources.belgianHolidays,
     includesRuns: details.sources.runs,
     includesOutings: details.sources.outings,
+    includesWorkouts: details.sources.workouts,
   };
 }
 

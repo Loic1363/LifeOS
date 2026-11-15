@@ -26,6 +26,9 @@ export const WEEKLY_NEW_SENSES_DEFAULT = 30;
 export const WEEKLY_OUTINGS_MIN = 1;
 export const WEEKLY_OUTINGS_MAX = 14;
 export const WEEKLY_OUTINGS_DEFAULT = 2;
+export const WEEKLY_GYM_SESSIONS_MIN = 1;
+export const WEEKLY_GYM_SESSIONS_MAX = 7;
+export const WEEKLY_GYM_SESSIONS_DEFAULT = 3;
 
 export const WEEKLY_RUNNING_KM_MIN = 0;
 export const WEEKLY_RUNNING_KM_MAX = 300;
@@ -79,6 +82,11 @@ export const weeklyOutingsSchema = z
   .min(WEEKLY_OUTINGS_MIN)
   .max(WEEKLY_OUTINGS_MAX);
 
+export const weeklyGymSessionsSchema = z
+  .int()
+  .min(WEEKLY_GYM_SESSIONS_MIN)
+  .max(WEEKLY_GYM_SESSIONS_MAX);
+
 export const goalsSchema = z.strictObject({
   weeklyDrinkLimit: weeklyDrinkLimitSchema.nullable().default(null),
   weeklyAlcoholFreeDays: weeklyAlcoholFreeDaysSchema.nullable().default(null),
@@ -87,6 +95,7 @@ export const goalsSchema = z.strictObject({
   weeklyPagesRead: weeklyPagesReadSchema.nullable().default(null),
   weeklyNewSenses: weeklyNewSensesSchema.nullable().default(null),
   weeklyOutings: weeklyOutingsSchema.nullable().default(null),
+  weeklyGymSessions: weeklyGymSessionsSchema.nullable().default(null),
   planStartDate: calendarDateSchema.nullable().default(null),
   planStartWeightKg: targetWeightKgSchema.nullable().default(null),
   targetWeightKg: targetWeightKgSchema.nullable().default(null),

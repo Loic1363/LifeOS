@@ -13,6 +13,7 @@ import { FakeDayLogRepository } from "../../../test/fake-day-log-repository.js";
 import { FakeGarminRecordRepository } from "../../../test/fake-garmin-records.js";
 import { FakeGarminSyncLog } from "../../../test/fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
+import { FakeGymRepository } from "../../../test/fake-gym-repository.js";
 import {
   type FakeLearningStore,
   createFakeLearningStore,
@@ -48,6 +49,7 @@ interface Stores {
   readonly garminRecords?: FakeGarminRecordRepository;
   readonly clock?: FixedClock;
   readonly learning?: FakeLearningStore;
+  readonly gym?: FakeGymRepository;
 }
 
 let api: TestApi | undefined;
@@ -64,6 +66,7 @@ async function start(stores: Stores = {}): Promise<TestApi> {
     clock: stores.clock ?? new FixedClock(NOON_ON_THE_THIRTEENTH),
     garminRecords: stores.garminRecords ?? new FakeGarminRecordRepository(),
     ...(stores.learning === undefined ? {} : { learning: stores.learning }),
+    ...(stores.gym === undefined ? {} : { gym: stores.gym }),
   });
   return api;
 }
@@ -188,12 +191,38 @@ async function learningOfTheLastWeeks(): Promise<FakeLearningStore> {
   return learning;
 }
 
+async function gymOfTheLastWeeks(): Promise<FakeGymRepository> {
+  const gym = new FakeGymRepository();
+  const pushUps = (count: number) =>
+    Array.from({ length: count }, () => ({
+      exerciseId: gym.builtIn("pushUp").id,
+      reps: 8,
+      seconds: null,
+      weightKg: null,
+    }));
+  const workoutOn = (day: CalendarDate, sets: number) =>
+    gym.addWorkout({
+      day,
+      routineId: null,
+      startMinute: null,
+      durationSeconds: null,
+      notes: null,
+      sets: pushUps(sets),
+    });
+  await workoutOn(addDays(TODAY, -1), 9);
+  await workoutOn(addDays(TODAY, -8), 1);
+  await workoutOn(addDays(TODAY, -8), 2);
+  await workoutOn(addDays(TODAY, -15), 2);
+  return gym;
+}
+
 async function startWithDemoData(): Promise<TestApi> {
   const dayLogs = new FakeDayLogRepository();
   const goals = new FakeGoalsRepository();
   const clock = new FixedClock(NOON_ON_THE_THIRTEENTH);
   const garminRecords = new FakeGarminRecordRepository();
   const learning = createFakeLearningStore();
+  const gym = new FakeGymRepository();
   await new DemoDataSeeding(
     dayLogs,
     goals,
@@ -205,8 +234,9 @@ async function startWithDemoData(): Promise<TestApi> {
     learning.series,
     learning.books,
     learning.vocabulary,
+    gym,
   ).replaceEverythingWith(generateDemoData(TODAY));
-  return start({ dayLogs, goals, clock, garminRecords, learning });
+  return start({ dayLogs, goals, clock, garminRecords, learning, gym });
 }
 
 async function score(testApi: TestApi, query = "") {
@@ -299,6 +329,7 @@ describe("GET /api/score", () => {
         outingDay(addDays(TODAY, -9)),
       ]),
       learning: await learningOfTheLastWeeks(),
+      gym: await gymOfTheLastWeeks(),
       garminRecords: new FakeGarminRecordRepository({
         sleeps: [
           testSleep(TODAY, { score: 80 }),
@@ -313,14 +344,14 @@ describe("GET /api/score", () => {
     expect(body.pillars[0]?.criteria).toEqual([
       {
         key: "sleep",
-        points: 76,
-        maximum: 100,
+        points: 60,
+        maximum: 80,
         inputs: { nights: 2, averageScore: 75.5 },
       },
       {
         key: "alcohol",
-        points: 48,
-        maximum: 100,
+        points: 38,
+        maximum: 80,
         inputs: {
           weeks: 2,
           daysElapsed: 12,
@@ -335,15 +366,26 @@ describe("GET /api/score", () => {
       },
       {
         key: "running",
-        points: 33,
-        maximum: 100,
+        points: 27,
+        maximum: 80,
         inputs: { distanceKm: 30, runs: 1, weeklyGoalKm: 21, targetKm: 90 },
       },
       {
         key: "weight",
         points: 0,
-        maximum: 100,
+        maximum: 80,
         inputs: { headline: null, weightKg: null, weightDate: null },
+      },
+      {
+        key: "gym",
+        points: 12,
+        maximum: 80,
+        inputs: {
+          count: 2,
+          weeklyTarget: 3,
+          cappedCount: 2,
+          windowTarget: 12.857143,
+        },
       },
     ]);
     expect(body.pillars[1]?.criteria).toEqual([
@@ -394,8 +436,8 @@ describe("GET /api/score", () => {
         },
       },
     ]);
-    expect(body.pillars.map((pillar) => pillar.points)).toEqual([157, 46, 70]);
-    expect(body.total).toBe(273);
+    expect(body.pillars.map((pillar) => pillar.points)).toEqual([137, 46, 70]);
+    expect(body.total).toBe(253);
   });
 
   it("follows the weekly targets set in the goals", async () => {
@@ -469,17 +511,18 @@ describe("GET /api/score", () => {
     const body = await score(testApi);
 
     expect(pointsByCriterion(body)).toEqual({
-      sleep: 71,
-      alcohol: 58,
-      running: 34,
+      sleep: 56,
+      alcohol: 46,
+      running: 27,
       weight: 0,
+      gym: 0,
       englishEpisodes: 0,
       reading: 0,
       vocabulary: 0,
       outings: 0,
     });
-    expect(body.pillars[0]?.points).toBe(163);
-    expect(body.total).toBe(163);
+    expect(body.pillars[0]?.points).toBe(129);
+    expect(body.total).toBe(129);
   });
 
   it("gives the change against the score 30 days earlier", async () => {
@@ -496,16 +539,16 @@ describe("GET /api/score", () => {
     const before = await score(testApi, "?date=2026-10-14");
 
     expect(pointsByCriterion(before)).toMatchObject({
-      alcohol: 60,
+      alcohol: 48,
       outings: 70,
     });
     expect(pointsByCriterion(now)).toMatchObject({
-      alcohol: 44,
+      alcohol: 35,
       outings: 35,
     });
-    expect(before.total).toBe(130);
-    expect(now.total).toBe(79);
-    expect(now.change).toBe(-51);
+    expect(before.total).toBe(118);
+    expect(now.total).toBe(70);
+    expect(now.change).toBe(-48);
     expect(now.changeSince).toBe(before.date);
   });
 
@@ -587,6 +630,63 @@ describe("GET /api/score", () => {
   });
 });
 
+describe("gym in GET /api/score", () => {
+  it("lists five health criteria of 80 points, gym last, with three sessions a week by default", async () => {
+    const body = await score(await start());
+
+    expect(
+      body.pillars[0]?.criteria.map(({ key, maximum }) => [key, maximum]),
+    ).toEqual([
+      ["sleep", 80],
+      ["alcohol", 80],
+      ["running", 80],
+      ["weight", 80],
+      ["gym", 80],
+    ]);
+    expect(body.pillars[0]?.criteria.at(-1)?.inputs).toMatchObject({
+      count: 0,
+      weeklyTarget: 3,
+    });
+  });
+
+  it("counts a day as a session from three sets, over all its workouts", async () => {
+    const body = await score(await start({ gym: await gymOfTheLastWeeks() }));
+
+    expect(pointsByCriterion(body)["gym"]).toBe(12);
+    expect(body.total).toBe(12);
+  });
+
+  it("follows the gym target set in the goals", async () => {
+    const body = await score(
+      await start({
+        gym: await gymOfTheLastWeeks(),
+        goals: new FakeGoalsRepository({
+          ...EMPTY_GOALS,
+          weeklyGymSessions: 1,
+        }),
+      }),
+    );
+
+    expect(body.pillars[0]?.criteria.at(-1)).toMatchObject({
+      key: "gym",
+      points: 32,
+      inputs: { count: 2, weeklyTarget: 1, cappedCount: 1.714286 },
+    });
+  });
+
+  it("puts the sessions of each week in the history", async () => {
+    const testApi = await start({ gym: await gymOfTheLastWeeks() });
+
+    expect(await history(testApi, "2026-10-26", "2026-11-13")).toEqual({
+      weeks: [
+        { week: "2026-W44", date: "2026-11-01", total: 0 },
+        { week: "2026-W45", date: "2026-11-08", total: 6 },
+        { week: "2026-W46", date: "2026-11-13", total: 12 },
+      ],
+    });
+  });
+});
+
 describe("GET /api/score/history", () => {
   it("gives one total per ISO week, at its Sunday, and at the end date for the last week: 35 points per outing within the weekly target plus the alcohol criterion", async () => {
     const testApi = await start({
@@ -600,9 +700,9 @@ describe("GET /api/score/history", () => {
 
     expect(await history(testApi, "2026-10-26", "2026-11-12")).toEqual({
       weeks: [
-        { week: "2026-W44", date: "2026-11-01", total: 75 },
-        { week: "2026-W45", date: "2026-11-08", total: 130 },
-        { week: "2026-W46", date: "2026-11-12", total: 167 },
+        { week: "2026-W44", date: "2026-11-01", total: 67 },
+        { week: "2026-W45", date: "2026-11-08", total: 118 },
+        { week: "2026-W46", date: "2026-11-12", total: 154 },
       ],
     });
   });

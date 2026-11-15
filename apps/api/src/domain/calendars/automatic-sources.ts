@@ -4,14 +4,17 @@ export const AUTOMATIC_SOURCE_KEYS = [
   "belgianHolidays",
   "runs",
   "outings",
+  "workouts",
 ] as const;
+
+export type SourceColor = CalendarColor | "gym";
 
 export type AutomaticSourceKey = (typeof AUTOMATIC_SOURCE_KEYS)[number];
 
 export interface AutomaticSource {
   readonly key: AutomaticSourceKey;
   readonly name: string;
-  readonly color: CalendarColor;
+  readonly color: SourceColor;
 }
 
 export type SourceSwitches = Readonly<Record<AutomaticSourceKey, boolean>>;
@@ -25,18 +28,21 @@ export const EVERY_SOURCE_INCLUDED: SourceSwitches = {
   belgianHolidays: true,
   runs: true,
   outings: true,
+  workouts: true,
 };
 
 export const NO_SOURCE_INCLUDED: SourceSwitches = {
   belgianHolidays: false,
   runs: false,
   outings: false,
+  workouts: false,
 };
 
 export const AUTOMATIC_SOURCES: readonly AutomaticSource[] = [
   { key: "belgianHolidays", name: "Belgian holidays", color: "neutral" },
   { key: "runs", name: "Runs", color: "activity" },
   { key: "outings", name: "Outings", color: "social" },
+  { key: "workouts", name: "Workouts", color: "gym" },
 ];
 
 export function isAutomaticSourceKey(
@@ -52,5 +58,6 @@ export function sourcesShownBy(views: readonly SourceView[]): SourceSwitches {
     belgianHolidays: shown("belgianHolidays"),
     runs: shown("runs"),
     outings: shown("outings"),
+    workouts: shown("workouts"),
   };
 }

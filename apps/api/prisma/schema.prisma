@@ -109,6 +109,7 @@ model Goals {
   weeklyPagesRead       Int?      @map("weekly_pages_read") @db.SmallInt
   weeklyNewSenses       Int?      @map("weekly_new_senses") @db.SmallInt
   weeklyOutings         Int?      @map("weekly_outings") @db.SmallInt
+  weeklyGymSessions     Int?      @map("weekly_gym_sessions") @db.SmallInt
   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -248,6 +249,7 @@ model Calendar {
   includesBelgianHolidays Boolean         @default(true) @map("includes_belgian_holidays")
   includesRuns            Boolean         @default(true) @map("includes_runs")
   includesOutings         Boolean         @default(true) @map("includes_outings")
+  includesWorkouts        Boolean         @default(true) @map("includes_workouts")
   isDefault               Boolean?        @unique @map("is_default")
   createdAt               DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt               DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -479,4 +481,97 @@ model LearningSighting {
   @@index([episodeId])
   @@index([bookId])
   @@map("learning_sighting")
+}
+
+enum GymMeasure {
+  reps
+  reps_per_side
+  seconds
+
+  @@map("gym_measure")
+}
+
+enum GymLoad {
+  bodyweight
+  weighted
+
+  @@map("gym_load")
+}
+
+model GymExercise {
+  id               Int                  @id @default(autoincrement())
+  name             String               @db.VarChar(60)
+  normalizedName   String               @unique @map("normalized_name") @db.VarChar(60)
+  measure          GymMeasure
+  load             GymLoad
+  builtInKey       String?              @unique @map("built_in_key") @db.VarChar(40)
+  figure           String?              @db.VarChar(40)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  routineExercises GymRoutineExercise[]
+  sets             GymSet[]
+
+  @@map("gym_exercise")
+}
+
+model GymRoutine {
+  id          Int                  @id @default(autoincrement())
+  name        String               @db.VarChar(60)
+  position    Int                  @db.SmallInt
+  restSeconds Int                  @default(60) @map("rest_seconds") @db.SmallInt
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  exercises   GymRoutineExercise[]
+  workouts    GymWorkout[]
+
+  @@map("gym_routine")
+}
+
+model GymRoutineExercise {
+  routineId  Int         @map("routine_id")
+  position   Int         @db.SmallInt
+  exerciseId Int         @map("exercise_id")
+  sets       Int         @db.SmallInt
+  reps       Int?        @db.SmallInt
+  seconds    Int?        @db.SmallInt
+  weightKg   Decimal?    @map("weight_kg") @db.Decimal(5, 2)
+  routine    GymRoutine  @relation(fields: [routineId], references: [id], onDelete: Cascade)
+  exercise   GymExercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@id([routineId, position])
+  @@unique([routineId, exerciseId])
+  @@index([exerciseId])
+  @@map("gym_routine_exercise")
+}
+
+model GymWorkout {
+  id              Int         @id @default(autoincrement())
+  logDay          DateTime    @map("log_day") @db.Date
+  routineId       Int?        @map("routine_id")
+  startMinute     Int?        @map("start_minute") @db.SmallInt
+  durationSeconds Int?        @map("duration_seconds")
+  notes           String?     @db.VarChar(500)
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  routine         GymRoutine? @relation(fields: [routineId], references: [id], onDelete: SetNull)
+  sets            GymSet[]
+
+  @@index([logDay])
+  @@index([routineId])
+  @@map("gym_workout")
+}
+
+model GymSet {
+  workoutId  Int         @map("workout_id")
+  position   Int         @db.SmallInt
+  exerciseId Int         @map("exercise_id")
+  reps       Int?        @db.SmallInt
+  seconds    Int?        @db.SmallInt
+  weightKg   Decimal?    @map("weight_kg") @db.Decimal(5, 2)
+  workout    GymWorkout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise   GymExercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@id([workoutId, position])
+  @@index([exerciseId])
+  @@map("gym_set")
 }

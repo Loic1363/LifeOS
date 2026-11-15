@@ -179,6 +179,7 @@ export default defineConfig(
       "**/node_modules/",
       "**/dist/",
       "**/coverage/",
+      "docs/",
       "apps/api/src/infrastructure/database/generated/",
     ],
   },

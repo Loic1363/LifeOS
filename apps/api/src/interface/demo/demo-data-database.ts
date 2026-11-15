@@ -9,6 +9,7 @@ import { PrismaDayLogRepository } from "../../infrastructure/database/prisma-day
 import { PrismaGarminRecordRepository } from "../../infrastructure/database/prisma-garmin-record-repository.js";
 import { PrismaGarminSyncLog } from "../../infrastructure/database/prisma-garmin-sync-log.js";
 import { PrismaGoalsRepository } from "../../infrastructure/database/prisma-goals-repository.js";
+import { PrismaGymRepository } from "../../infrastructure/database/prisma-gym-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
 
@@ -38,6 +39,7 @@ export function openDemoDataDatabase(databaseUrl: string): DemoDataDatabase {
       new PrismaSeriesRepository(prisma),
       new PrismaBookRepository(prisma),
       new PrismaVocabularyRepository(prisma),
+      new PrismaGymRepository(prisma),
     ),
     close: () => prisma.$disconnect(),
   };
