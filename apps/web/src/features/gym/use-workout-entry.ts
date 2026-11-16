@@ -24,11 +24,14 @@ export interface WorkoutEntry {
   readonly status: AutosaveStatus;
   readonly canRetry: boolean;
   readonly heldBack: string | null;
+  readonly awaitsFirstSave: boolean;
   readonly invalidSets: ReadonlySet<string>;
+  readonly load: (draft: WorkoutDraft) => void;
   readonly edit: (change: (draft: WorkoutDraft) => WorkoutDraft) => void;
   readonly moveTo: (day: CalendarDateText) => void;
   readonly retry: () => void;
   readonly flush: () => void;
+  readonly save: () => void;
   readonly remove: () => Promise<void>;
 }
 
@@ -52,6 +55,7 @@ export function useWorkoutEntry({
     workout === null ? EMPTY_WORKOUT_DRAFT : draftOfWorkout(workout),
   );
   const [edited, setEdited] = useState(false);
+  const [awaitsFirstSave, setAwaitsFirstSave] = useState(false);
   const [workoutId, setWorkoutId] = useState<number | null>(
     workout?.id ?? null,
   );
@@ -81,11 +85,17 @@ export function useWorkoutEntry({
     [autosave],
   );
 
+  const load = useCallback((loaded: WorkoutDraft): void => {
+    setDraft(loaded);
+    setAwaitsFirstSave(storedId.current === null);
+  }, []);
+
   const edit = useCallback(
     (change: (current: WorkoutDraft) => WorkoutDraft): void => {
       const next = change(draft);
       setDraft(next);
       setEdited(true);
+      setAwaitsFirstSave(false);
       schedule(next, day);
     },
     [day, draft, schedule],
@@ -95,6 +105,7 @@ export function useWorkoutEntry({
     (target: CalendarDateText): void => {
       setDay(target);
       setEdited(true);
+      setAwaitsFirstSave(false);
       schedule(draft, target);
     },
     [draft, schedule],
@@ -107,6 +118,14 @@ export function useWorkoutEntry({
   const flush = useCallback((): void => {
     void autosave.flush();
   }, [autosave]);
+
+  const save = useCallback((): void => {
+    if (awaitsFirstSave) {
+      setAwaitsFirstSave(false);
+      schedule(draft, day);
+    }
+    void autosave.flush();
+  }, [autosave, awaitsFirstSave, day, draft, schedule]);
 
   const remove = useCallback(async (): Promise<void> => {
     await autosave.flush();
@@ -127,11 +146,14 @@ export function useWorkoutEntry({
     status: saveState.status,
     canRetry: failures.some((failure) => !isValidationError(failure.error)),
     heldBack: edited && !sent.ok ? sent.reason : null,
+    awaitsFirstSave,
     invalidSets: edited && !sent.ok ? sent.invalidSets : NO_INVALID_SETS,
+    load,
     edit,
     moveTo,
     retry,
     flush,
+    save,
     remove,
   };
 }

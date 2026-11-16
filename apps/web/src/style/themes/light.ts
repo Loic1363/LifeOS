@@ -1,4 +1,6 @@
-import type { Theme } from "../tokens/theme";
+import { mixColors } from "../color/mix";
+import { areaNames, type AreaName } from "../tokens/areas";
+import type { AreaColors, Theme } from "../tokens/theme";
 
 const canvas = "#fcfbfc";
 const hatchLine = "#f5f4f5";
@@ -9,6 +11,69 @@ const hoverGray = "#f0f0f0";
 const dangerRed = "#b42318";
 const positiveGreen = "#177245";
 const neutralMarker = "#8a8a8a";
+const raisedSurface = "#ffffff";
+const neutralCardTint = "#f5f5f5";
+
+export const TILE_TINT_SHARE = 0.62;
+
+const tileTintOf = (tint: string): string =>
+  mixColors(tint, raisedSurface, TILE_TINT_SHARE);
+
+const areaColors: Readonly<Record<AreaName, AreaColors>> = {
+  body: {
+    accent: "#ef6818",
+    edge: "#bd5015",
+    tint: "#fdf6ed",
+    tintLine: "#fbd9c5",
+  },
+  sleep: {
+    accent: "#664af8",
+    edge: "#5541ba",
+    tint: "#f3f1ff",
+    tintLine: "#d9d2fd",
+  },
+  activity: {
+    accent: "#139c7e",
+    edge: "#158273",
+    tint: "#f1fdf9",
+    tintLine: "#c4e6df",
+  },
+  heart: {
+    accent: "#bf59c6",
+    edge: "#9d37a4",
+    tint: "#faf2fc",
+    tintLine: "#efd6f1",
+  },
+  drinks: {
+    accent: "#136cb2",
+    edge: "#076dc3",
+    tint: "#eef8fe",
+    tintLine: "#c4daec",
+  },
+  social: {
+    accent: "#f20575",
+    edge: "#bf196a",
+    tint: "#fdf0f7",
+    tintLine: "#fcc1dd",
+  },
+  learning: {
+    accent: "#b98600",
+    edge: "#8a6200",
+    tint: "#fdf8e6",
+    tintLine: "#f0dfa6",
+  },
+  gym: {
+    accent: "#6e9d0e",
+    edge: "#4d6f06",
+    tint: "#f6fbe9",
+    tintLine: "#d9e8b4",
+  },
+};
+
+const tileTints = Object.fromEntries([
+  ...areaNames.map((area) => [area, tileTintOf(areaColors[area].tint)]),
+  ["neutral", tileTintOf(neutralCardTint)],
+]) as Record<AreaName | "neutral", string>;
 
 export const hatchColors = {
   ground: canvas,
@@ -26,7 +91,7 @@ export const lightTheme: Theme = {
       sidebar: "#f7f7f7",
       topbar: "#fafafa",
       canvas,
-      raised: "#ffffff",
+      raised: raisedSurface,
       hover: hoverGray,
     },
     hairline: "#eeeeee",
@@ -74,65 +139,17 @@ export const lightTheme: Theme = {
     card: {
       neutral: {
         edge: "#6b6b6b",
-        tint: "#f5f5f5",
+        tint: neutralCardTint,
       },
     },
+    tile: tileTints,
     scrim: "rgba(20, 20, 20, 0.32)",
     delta: {
       positive: { text: positiveGreen, surface: "#e8f6ee" },
       negative: { text: dangerRed, surface: "#fdecec" },
       neutral: { text: secondaryGray, surface: hoverGray },
     },
-    area: {
-      body: {
-        accent: "#ef6818",
-        edge: "#bd5015",
-        tint: "#fdf6ed",
-        tintLine: "#fbd9c5",
-      },
-      sleep: {
-        accent: "#664af8",
-        edge: "#5541ba",
-        tint: "#f3f1ff",
-        tintLine: "#d9d2fd",
-      },
-      activity: {
-        accent: "#139c7e",
-        edge: "#158273",
-        tint: "#f1fdf9",
-        tintLine: "#c4e6df",
-      },
-      heart: {
-        accent: "#bf59c6",
-        edge: "#9d37a4",
-        tint: "#faf2fc",
-        tintLine: "#efd6f1",
-      },
-      drinks: {
-        accent: "#136cb2",
-        edge: "#076dc3",
-        tint: "#eef8fe",
-        tintLine: "#c4daec",
-      },
-      social: {
-        accent: "#f20575",
-        edge: "#bf196a",
-        tint: "#fdf0f7",
-        tintLine: "#fcc1dd",
-      },
-      learning: {
-        accent: "#b98600",
-        edge: "#8a6200",
-        tint: "#fdf8e6",
-        tintLine: "#f0dfa6",
-      },
-      gym: {
-        accent: "#6e9d0e",
-        edge: "#4d6f06",
-        tint: "#f6fbe9",
-        tintLine: "#d9e8b4",
-      },
-    },
+    area: areaColors,
   },
   surface: {
     hatched: hatchOf(hatchLine),

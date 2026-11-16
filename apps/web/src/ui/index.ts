@@ -1,5 +1,6 @@
 export { AlertBanner, type AlertBannerProps } from "./AlertBanner/AlertBanner";
 export { AppShell, type AppShellProps } from "./AppShell/AppShell";
+export { useMediaQuery } from "./AppShell/use-media-query";
 export { useNarrowViewport } from "./AppShell/use-narrow-viewport";
 export { useWidthClass, type WidthClass } from "./AppShell/use-width-class";
 export { areaLabels } from "./area-labels";
@@ -17,6 +18,11 @@ export type {
   ChartSegment,
   StackTone,
 } from "./charts/bar-chart-model";
+export type {
+  ChartInsight,
+  ChartInsightPart,
+  ChartInsightTone,
+} from "./charts/ChartFrame";
 export {
   ChartLegend,
   type ChartLegendItem,
@@ -100,6 +106,11 @@ export {
   type EmptySurfaceProps,
   type EmptySurfaceSize,
 } from "./EmptySurface/EmptySurface";
+export {
+  DayTile,
+  type DayTileLines,
+  type DayTileProps,
+} from "./DayTile/DayTile";
 export {
   EntryCard,
   type EntryCardLink,

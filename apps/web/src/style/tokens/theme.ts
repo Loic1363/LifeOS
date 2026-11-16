@@ -67,6 +67,7 @@ export interface ThemeColors {
   readonly card: {
     readonly neutral: CardColors;
   };
+  readonly tile: Readonly<Record<AreaName | "neutral", string>>;
   readonly scrim: string;
   readonly delta: {
     readonly positive: DeltaColors;

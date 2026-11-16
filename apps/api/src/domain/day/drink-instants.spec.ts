@@ -7,6 +7,7 @@ import { type DayLog, emptyDayLog } from "./day-log.js";
 import {
   alcoholicDrinkInstants,
   fallbackDrinkInstant,
+  lastDrinkDay,
 } from "./drink-instants.js";
 import type { DrinkServing } from "./drink-serving.js";
 import { NO_DRINK_TIMES } from "./drink-times.js";
@@ -78,6 +79,15 @@ describe("fallbackDrinkInstant", () => {
 
     expect(fallbackDrinkInstant(day({ outings: [night, late] }))).toEqual(
       new Date("2026-11-13T23:30:00Z"),
+    );
+  });
+
+  it("is the end of an outing that starts before five, on the next calendar date", () => {
+    const dinner = outing(19 * 60, 23 * 60 + 45);
+    const club = outing(60, 3 * 60 + 30);
+
+    expect(fallbackDrinkInstant(day({ outings: [club, dinner] }))).toEqual(
+      new Date("2026-11-14T02:30:00Z"),
     );
   });
 
@@ -176,5 +186,64 @@ describe("alcoholicDrinkInstants", () => {
         }),
       ),
     ).toEqual([lastBeer, END_OF_FRIDAY]);
+  });
+});
+
+describe("lastDrinkDay", () => {
+  const THURSDAY = unsafeCalendarDate(2026, 11, 12);
+  const SATURDAY_NOON = new Date("2026-11-14T11:00:00Z");
+
+  function drinkingDay(date: CalendarDate, beerTimes: readonly string[]) {
+    return day(
+      {
+        drinks: [BEERS],
+        drinkTimes: {
+          ...NO_DRINK_TIMES,
+          beer: beerTimes.map((time) => new Date(time)),
+        },
+      },
+      date,
+    );
+  }
+
+  it("is nothing without an alcoholic drink", () => {
+    expect(lastDrinkDay([], SATURDAY_NOON)).toBeNull();
+    expect(lastDrinkDay([day({ drinks: [WATER] })], SATURDAY_NOON)).toBeNull();
+  });
+
+  it("is the log day that holds the latest drink, whatever the order of the days", () => {
+    const thursday = drinkingDay(THURSDAY, ["2026-11-12T19:00:00Z"]);
+    const friday = drinkingDay(FRIDAY, ["2026-11-13T18:00:00Z"]);
+
+    expect(lastDrinkDay([thursday, friday], SATURDAY_NOON)).toEqual(FRIDAY);
+    expect(lastDrinkDay([friday, thursday], SATURDAY_NOON)).toEqual(FRIDAY);
+  });
+
+  it("is the log day, not the calendar date, of a drink after midnight", () => {
+    const thursdayNight = drinkingDay(THURSDAY, ["2026-11-13T01:30:00Z"]);
+
+    expect(lastDrinkDay([thursdayNight], SATURDAY_NOON)).toEqual(THURSDAY);
+  });
+
+  it("counts a drink without a time at its fallback instant", () => {
+    const thursday = drinkingDay(THURSDAY, ["2026-11-12T22:30:00Z"]);
+    const fridayUntimed = day({ drinks: [WINE] });
+
+    expect(lastDrinkDay([thursday, fridayUntimed], SATURDAY_NOON)).toEqual(
+      FRIDAY,
+    );
+  });
+
+  it("is the later log day when two fallback instants are still ahead", () => {
+    const duringFriday = new Date("2026-11-13T12:00:00Z");
+    const thursdayLateOuting = day(
+      { drinks: [WINE], outings: [outing(23 * 60, 24 * 60 + 20 * 60)] },
+      THURSDAY,
+    );
+    const fridayUntimed = day({ drinks: [WINE] });
+
+    expect(
+      lastDrinkDay([fridayUntimed, thursdayLateOuting], duringFriday),
+    ).toEqual(FRIDAY);
   });
 });

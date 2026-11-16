@@ -1,5 +1,10 @@
 import type { ReactElement } from "react";
-import { daysEndingOn, useDefaultDay, useGarminDays } from "../../data";
+import {
+  daysEndingOn,
+  useAreaInsights,
+  useDefaultDay,
+  useGarminDays,
+} from "../../data";
 import { formatHeartRate } from "../../style";
 import {
   AreaMarker,
@@ -11,6 +16,7 @@ import {
 import styles from "./areas.module.css";
 import { GarminEmptyState } from "./GarminEmptyState";
 import { heartView, RESTING_DAYS, STRESS_DAYS } from "./heart-view";
+import { chartInsightOf } from "./insight-view";
 import { LoadFailure } from "./LoadFailure";
 
 export function HeartPage(): ReactElement {
@@ -20,6 +26,10 @@ export function HeartPage(): ReactElement {
     today === undefined ? undefined : daysEndingOn(today, RESTING_DAYS),
   );
   const view = days.data === undefined ? null : heartView(days.data.days);
+  const insights = useAreaInsights("heart", today).data;
+  const restingInsight = chartInsightOf(insights, "restingHeartRate");
+  const stressInsight = chartInsightOf(insights, "stress");
+  const bodyBatteryInsight = chartInsightOf(insights, "bodyBattery");
 
   return (
     <div className={styles["page"]}>
@@ -50,6 +60,8 @@ export function HeartPage(): ReactElement {
                 : { domain: view.restingDomain })}
               cursor="days"
               size="lg"
+              insight={restingInsight?.insight}
+              markedDate={restingInsight?.markedDate}
               missingValueText="No resting heart rate"
               formatValue={formatHeartRate}
             />
@@ -66,11 +78,15 @@ export function HeartPage(): ReactElement {
                 title="Average stress per day"
                 summary={view.stressSummary}
                 bars={view.stress}
+                insight={stressInsight?.insight}
+                markedKey={stressInsight?.markedKey}
               />
               <BarChart
                 title="Body Battery range per day"
                 summary={view.bodyBatterySummary}
                 bars={view.bodyBattery}
+                insight={bodyBatteryInsight?.insight}
+                markedKey={bodyBatteryInsight?.markedKey}
               />
             </div>
           </section>

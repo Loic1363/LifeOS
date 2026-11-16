@@ -17,6 +17,7 @@ import {
   type Workout,
   type WorkoutDetails,
   lastWorkout,
+  oldestFirst,
 } from "../../domain/gym/workout.js";
 import {
   fromDateColumn,
@@ -83,11 +84,7 @@ const WORKOUT_PARTS = {
   sets: { orderBy: { position: "asc" } },
 } as const;
 
-const WORKOUT_ORDER = [
-  { logDay: "asc" },
-  { startMinute: { sort: "asc", nulls: "last" } },
-  { id: "asc" },
-] as const;
+const WORKOUT_ORDER = [{ logDay: "asc" }, { id: "asc" }] as const;
 
 function amountsOf(row: AmountColumns): SetAmounts {
   return {
@@ -329,7 +326,7 @@ export class PrismaGymRepository implements GymRepository {
       include: WORKOUT_PARTS,
       orderBy: [...WORKOUT_ORDER],
     });
-    return rows.map(toWorkout);
+    return oldestFirst(rows.map(toWorkout));
   }
 
   async findWorkoutsUntil(date: CalendarDate): Promise<readonly Workout[]> {
@@ -338,7 +335,7 @@ export class PrismaGymRepository implements GymRepository {
       include: WORKOUT_PARTS,
       orderBy: [...WORKOUT_ORDER],
     });
-    return rows.map(toWorkout);
+    return oldestFirst(rows.map(toWorkout));
   }
 
   async findLastWorkoutOfRoutine(routineId: number): Promise<Workout | null> {

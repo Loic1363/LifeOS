@@ -2,10 +2,11 @@ import {
   type AlcoholFreeStretchResponse,
   alcoholFreeStretchResponseSchema,
 } from "@lifeos/contracts";
-import type { AlcoholFreeStretch } from "../../domain/day/alcohol-free-stretch.js";
+import type { AlcoholFreeStretchView } from "../../application/drinks/get-alcohol-free-stretch.js";
+import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
 
 export function toAlcoholFreeStretchResponse(
-  stretch: AlcoholFreeStretch,
+  stretch: AlcoholFreeStretchView,
 ): AlcoholFreeStretchResponse {
   if (stretch.state === "no_data") {
     return alcoholFreeStretchResponseSchema.parse({ state: stretch.state });
@@ -14,6 +15,7 @@ export function toAlcoholFreeStretchResponse(
   return alcoholFreeStretchResponseSchema.parse({
     state: stretch.state,
     currentStretchStart: stretch.currentStretchStart.toISOString(),
+    lastDrinkDay: formatCalendarDate(stretch.lastDrinkDay),
     longestStretch: {
       start: start.toISOString(),
       end: end === null ? null : end.toISOString(),

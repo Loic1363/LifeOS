@@ -55,5 +55,6 @@ export async function applySavedDay(
     client.invalidateQueries({ queryKey: queryKeys.allDrinkStatistics }),
     client.invalidateQueries({ queryKey: queryKeys.allOccurrences }),
     client.invalidateQueries({ queryKey: queryKeys.allPeople }),
+    client.invalidateQueries({ queryKey: queryKeys.allInsights }),
   ]);
 }

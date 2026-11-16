@@ -62,6 +62,7 @@ export const borderWidthsPx = {
   hairline: 1,
   edge: 3,
   focus: 2,
+  tileLine: 2,
 } as const;
 
 export const sizesPx = {
@@ -116,6 +117,9 @@ export const sizesPx = {
   vocabularyContextMin: 240,
   figureSm: 64,
   figureLg: 240,
+  dayTile: 94,
+  dayTileInset: 14,
+  dayTileTextMax: 280,
 } as const;
 
 export const chartMetricsPx = {
@@ -140,6 +144,9 @@ export const chartMetricsPx = {
   hatchedProgressHeight: 8,
   trendHeightTall: 200,
   trendTickSpacing: 56,
+  insightTick: 6,
+  insightTickGap: 3,
+  insightRing: 7,
 } as const;
 
 export const calendarMetricsPx = {
@@ -216,10 +223,12 @@ export const breakpointsPx = {
   narrow: 768,
   split: 1280,
   wide: 1600,
+  dayRow: 1800,
 } as const;
 
 export const mediaQueries = {
   narrow: `(width < ${String(breakpointsPx.narrow)}px)`,
   belowSplit: `(width < ${String(breakpointsPx.split)}px)`,
   belowWide: `(width < ${String(breakpointsPx.wide)}px)`,
+  belowDayRow: `(width < ${String(breakpointsPx.dayRow)}px)`,
 } as const;

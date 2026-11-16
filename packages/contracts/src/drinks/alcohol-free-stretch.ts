@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { instantSchema } from "../common/calendar.js";
+import { calendarDateSchema, instantSchema } from "../common/calendar.js";
 
 export const ALCOHOL_FREE_STRETCH_STATES = ["no_data", "counting"] as const;
 
@@ -13,6 +13,7 @@ export const alcoholFreeStretchResponseSchema = z.discriminatedUnion("state", [
   z.strictObject({
     state: z.literal("counting"),
     currentStretchStart: instantSchema,
+    lastDrinkDay: calendarDateSchema,
     longestStretch: longestStretchSchema,
   }),
 ]);

@@ -211,7 +211,7 @@
     minmax(var(--size-vocabulary-context-min), 1fr);
   gap: var(--space-1) var(--space-8);
   align-items: baseline;
-  padding: var(--space-2) 0;
+  padding: var(--space-3) 0;
   border-top: var(--border-hairline) solid var(--color-hairline-soft);
 }
 

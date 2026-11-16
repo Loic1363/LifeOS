@@ -7,6 +7,7 @@ import {
 const COUNTING = {
   state: "counting",
   currentStretchStart: "2026-11-13T15:28:00.000Z",
+  lastDrinkDay: "2026-11-13",
   longestStretch: {
     start: "2026-10-06T16:00:00.000Z",
     end: "2026-10-24T20:00:00.000Z",
@@ -47,6 +48,24 @@ describe("alcoholFreeStretchResponseSchema", () => {
       alcoholFreeStretchResponseSchema.safeParse({
         ...COUNTING,
         currentStretchStart: "2026-11-13 16:28",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("refuses a counting stretch without the log day of its last drink", () => {
+    const withoutDay = {
+      state: COUNTING.state,
+      currentStretchStart: COUNTING.currentStretchStart,
+      longestStretch: COUNTING.longestStretch,
+    };
+
+    expect(alcoholFreeStretchResponseSchema.safeParse(withoutDay).success).toBe(
+      false,
+    );
+    expect(
+      alcoholFreeStretchResponseSchema.safeParse({
+        ...COUNTING,
+        lastDrinkDay: "13-11-2026",
       }).success,
     ).toBe(false);
   });

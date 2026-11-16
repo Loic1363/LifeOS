@@ -5,12 +5,14 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import type { ChartInsight } from "@lifeos/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
 import { CRUNCH, CURL, PLANK, PUSH_UP } from "../../../test/gym-fixtures";
 import { createDataClient, DataProvider } from "../../data";
 import { GymPage, NO_ROUTINE_YET, NO_WORKOUT_YET } from "./GymPage";
 import { INCOMPLETE_SETS } from "./workout-draft";
+import { NOT_SAVED_YET, SAVES_AUTOMATICALLY } from "./WorkoutPanel";
 
 const TODAY = "2026-11-15";
 
@@ -43,6 +45,14 @@ function renderGym(): void {
       />
     </DataProvider>,
   );
+}
+
+const LONGER_THAN_THE_AUTOSAVE_MILLISECONDS = 120;
+
+function idleLongerThanTheAutosave(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, LONGER_THAN_THE_AUTOSAVE_MILLISECONDS);
+  });
 }
 
 function type(field: HTMLElement, text: string): void {
@@ -216,8 +226,87 @@ describe("the Gym page", () => {
   });
 });
 
+describe("the insight of the weekly volume", () => {
+  function volumeSentence(
+    exerciseId: number,
+    figure: string,
+    rest: string,
+  ): ChartInsight {
+    return {
+      chart: "gymVolume",
+      exerciseId,
+      insight: {
+        text: `${figure}${rest}`,
+        parts: [
+          { text: figure, figure: true },
+          { text: rest, figure: false },
+        ],
+        tone: "good",
+        rule: "record",
+        period: { kind: "week", key: "2026-W46" },
+      },
+    };
+  }
+
+  it("follows the exercise chosen, with a tick on its week", async () => {
+    api.gym.addWorkout({ day: "2026-11-04", sets: TYPICAL_SETS });
+    api.gym.addWorkout({
+      day: "2026-11-13",
+      sets: [
+        { exerciseId: CURL.id, reps: 8, weightKg: 12 },
+        { exerciseId: PLANK.id, seconds: 55 },
+      ],
+    });
+    api.insights.gym = [
+      volumeSentence(CURL.id, "192 kg", " this week, your best in 4 weeks"),
+      volumeSentence(PLANK.id, "55 s", " this week, your best in 5 weeks"),
+    ];
+    renderGym();
+
+    const curl = await screen.findByRole("figure", {
+      name: "Weekly volume of Dumbbell biceps curl",
+    });
+    await waitFor(() => {
+      expect(curl.querySelector('[data-part="insight"]')).toHaveTextContent(
+        "192 kg this week, your best in 4 weeks",
+      );
+    });
+    expect(curl.querySelectorAll('[data-part="insight-marker"]')).toHaveLength(
+      1,
+    );
+    expect(api.requestsTo("GET", "/api/insights/gym")[0]?.query).toBe(
+      `date=${TODAY}`,
+    );
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Exercise" }), {
+      target: { value: String(PLANK.id) },
+    });
+
+    const plank = screen.getByRole("figure", {
+      name: "Weekly volume of Plank",
+    });
+    expect(plank.querySelector('[data-part="insight"]')).toHaveTextContent(
+      "55 s this week, your best in 5 weeks",
+    );
+  });
+
+  it("shows no sentence for an exercise without one", async () => {
+    api.gym.addWorkout({ day: "2026-11-04", sets: TYPICAL_SETS });
+    api.gym.addWorkout({ day: "2026-11-13", sets: TYPICAL_SETS });
+    renderGym();
+
+    const chart = await screen.findByRole("figure", {
+      name: /^Weekly volume of /,
+    });
+    await waitFor(() => {
+      expect(api.requestsTo("GET", "/api/insights/gym")).toHaveLength(1);
+    });
+    expect(chart.querySelector('[data-part="insight"]')).toBeNull();
+  });
+});
+
 describe("logging a workout after the fact", () => {
-  it("logs the typical session from a saved routine in two clicks, saved by itself", async () => {
+  it("logs the typical session from a saved routine in two clicks: Log fills the panel, Done saves it", async () => {
     const routine = api.gym.addRoutine(HOME);
     renderGym();
 
@@ -228,11 +317,14 @@ describe("logging a workout after the fact", () => {
     );
     const panel = await screen.findByRole("dialog", { name: "Log workout" });
     await within(panel).findByText("3 exercises · 9 sets");
+    expect(within(panel).getByRole("status")).toHaveTextContent(NOT_SAVED_YET);
+    await idleLongerThanTheAutosave();
+    expect(api.requestsTo("POST", "/api/gym/workouts")).toHaveLength(0);
+    fireEvent.click(within(panel).getByRole("button", { name: "Done" }));
+
     await waitFor(() => {
       expect(api.requestsTo("POST", "/api/gym/workouts")).toHaveLength(1);
     });
-    fireEvent.click(within(panel).getByRole("button", { name: "Done" }));
-
     expect(lastWorkoutBody()).toEqual({
       day: TODAY,
       routineId: routine.id,
@@ -256,6 +348,93 @@ describe("logging a workout after the fact", () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
     expect(await screen.findByText("1 of 3 sessions")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["the close button", "Close the workout panel"],
+    ["Escape", null],
+    ["the backdrop", "backdrop"],
+  ])(
+    "stores nothing when a routine is chosen and the panel is closed with %s",
+    async (_way, control) => {
+      api.gym.addRoutine(HOME);
+      renderGym();
+      const panel = await openWorkoutPanel();
+      fireEvent.click(
+        await within(panel).findByRole("button", { name: "Home routine" }),
+      );
+      await within(panel).findByText("3 exercises · 9 sets");
+      expect(within(panel).getByRole("status")).toHaveTextContent(
+        NOT_SAVED_YET,
+      );
+      expect(
+        within(panel).queryByRole("button", { name: "Remove workout" }),
+      ).toBeNull();
+
+      if (control === null) {
+        fireEvent.keyDown(document, { key: "Escape" });
+      } else if (control === "backdrop") {
+        fireEvent.click(screen.getByTestId("panel-backdrop"));
+      } else {
+        fireEvent.click(within(panel).getByRole("button", { name: control }));
+      }
+
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBeNull();
+      });
+      await idleLongerThanTheAutosave();
+      expect(api.requestsTo("POST", "/api/gym/workouts")).toHaveLength(0);
+      expect(api.gym.storedWorkouts()).toHaveLength(0);
+    },
+  );
+
+  it("saves a chosen routine at the first edit, and then says that changes save automatically", async () => {
+    api.gym.addRoutine(HOME);
+    renderGym();
+    const panel = await openWorkoutPanel();
+    fireEvent.click(
+      await within(panel).findByRole("button", { name: "Home routine" }),
+    );
+    await within(panel).findByText("3 exercises · 9 sets");
+    await idleLongerThanTheAutosave();
+    expect(api.gym.storedWorkouts()).toHaveLength(0);
+
+    type(
+      within(panel).getByRole("textbox", { name: "Reps, set 1 of Push-up" }),
+      "12",
+    );
+
+    await waitFor(() => {
+      expect(api.gym.storedWorkouts()).toHaveLength(1);
+    });
+    expect(api.gym.storedWorkouts()[0]?.sets[0]?.reps).toBe(12);
+    expect(api.gym.storedWorkouts()[0]?.sets).toHaveLength(9);
+    expect(within(panel).getByText(SAVES_AUTOMATICALLY)).toBeInTheDocument();
+    expect(within(panel).queryByText(NOT_SAVED_YET)).toBeNull();
+    fireEvent.click(
+      within(panel).getByRole("button", { name: "Close the workout panel" }),
+    );
+    await idleLongerThanTheAutosave();
+    expect(api.requestsTo("POST", "/api/gym/workouts")).toHaveLength(1);
+  });
+
+  it("saves a chosen routine once at Done, and not again", async () => {
+    api.gym.addRoutine(HOME);
+    renderGym();
+    const panel = await openWorkoutPanel();
+    fireEvent.click(
+      await within(panel).findByRole("button", { name: "Home routine" }),
+    );
+    await within(panel).findByText("3 exercises · 9 sets");
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Done" }));
+
+    await waitFor(() => {
+      expect(api.gym.storedWorkouts()).toHaveLength(1);
+    });
+    await idleLongerThanTheAutosave();
+    expect(api.requestsTo("POST", "/api/gym/workouts")).toHaveLength(1);
+    expect(api.requestsTo("PUT")).toHaveLength(0);
   });
 
   it("shows each exercise with its 64 px figure and its sets as rows", async () => {

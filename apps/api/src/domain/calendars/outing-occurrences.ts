@@ -1,36 +1,53 @@
 import {
   type CalendarDate,
   formatCalendarDate,
-  nextDay,
 } from "../calendar/calendar-date.js";
-import { MINUTES_PER_DAY, fallsOnNextDay } from "../calendar/time-of-day.js";
+import {
+  calendarMomentOf,
+  logDayShiftMinutes,
+} from "../calendar/log-day-time.js";
 import type { DayLog } from "../day/day-log.js";
 import type { Outing } from "../day/outing.js";
 import type { Occurrence } from "./occurrence.js";
 
 interface OutingTiming {
   readonly allDay: boolean;
+  readonly startDate: CalendarDate;
   readonly startMinute: number | null;
   readonly endDate: CalendarDate;
   readonly endMinute: number | null;
 }
 
-function outingTiming(date: CalendarDate, outing: Outing): OutingTiming {
+function outingTiming(logDay: CalendarDate, outing: Outing): OutingTiming {
   const { startMinute, endMinute } = outing;
   if (startMinute === null) {
-    return { allDay: true, startMinute: null, endDate: date, endMinute: null };
+    return {
+      allDay: true,
+      startDate: logDay,
+      startMinute: null,
+      endDate: logDay,
+      endMinute: null,
+    };
   }
+  const shift = logDayShiftMinutes(startMinute);
+  const start = calendarMomentOf(logDay, startMinute + shift);
   if (endMinute === null) {
-    return { allDay: false, startMinute, endDate: date, endMinute: null };
+    return {
+      allDay: false,
+      startDate: start.date,
+      startMinute: start.minute,
+      endDate: start.date,
+      endMinute: null,
+    };
   }
-  return fallsOnNextDay(endMinute)
-    ? {
-        allDay: false,
-        startMinute,
-        endDate: nextDay(date),
-        endMinute: endMinute - MINUTES_PER_DAY,
-      }
-    : { allDay: false, startMinute, endDate: date, endMinute };
+  const end = calendarMomentOf(logDay, endMinute + shift);
+  return {
+    allDay: false,
+    startDate: start.date,
+    startMinute: start.minute,
+    endDate: end.date,
+    endMinute: end.minute,
+  };
 }
 
 export function outingOccurrences(day: DayLog): readonly Occurrence[] {
@@ -41,7 +58,6 @@ export function outingOccurrences(day: DayLog): readonly Occurrence[] {
     source: "outings",
     eventId: null,
     title: outing.description,
-    startDate: day.date,
     ...outingTiming(day.date, outing),
     recurring: false,
     run: null,

@@ -48,6 +48,8 @@ Areas are marked by small solid rounded squares in the area accent colour. Navig
 ## Charts and numbers
 KPI cards show a large number, a label, and a delta badge against the previous period. Charts follow `life-goals.mp4`: thin lines, neutral bars, emphasis only on the current or most recent value, area colors when a series belongs to an area.
 
+A chart of an area page carries one insight sentence in its header, on the title line and aligned right, in the muted colour; only its number is in ink, or in the positive or negative colour when the fact is good or bad. The period it is about has a small ink marker: a short tick above the bar, or a ring on the point. The sentence never adds height; on a phone it sits under the title (ADR-0027).
+
 ## Themes
 Light theme first. A dark theme is planned: every color must be a token so that it can be redefined.
 
@@ -60,12 +62,22 @@ Font families, icon family and design tokens are decided in ADR-0007. The dark p
 ## Today
 The Today page follows direction A, "One sheet", of design exploration 01. `explorations/01-today/direction-a.png` is the target, with `direction-a-mobile.png` at 390 px and `direction-a-detail.png` for the details.
 
-- **One sheet.** The evolution score, its three pillars, its history line, the six KPIs and a right column holding the alcohol-free timer, the next milestone and the records sit on one white sheet with a 14 px radius, divided by hairlines. The vertical hairlines between the KPIs stop short of the edges. The week section, the running chart and the day cards sit directly on the page, without outer cards; the day cards keep their tint and their accent edge.
-- **Size scale.** Onest only, weights 400, 500 and 600. Score 132 px, timer 48 px, KPI figures 30 px, section titles 16 px, text 14 px, notes 13 px. Sheet padding 40 to 48 px on an 8 px spacing base; 8 px radius on controls and day cards.
+- **One sheet.** The evolution score, its three pillars, its history line, the six KPIs and a right column holding the alcohol-free timer, the next milestone and the records sit on one white sheet with a 14 px radius, divided by hairlines. The vertical hairlines between the KPIs stop short of the edges. The week section, the running chart and the day row sit directly on the page, without outer cards. The day row is described under "Day row".
+- **Size scale.** Onest only, weights 400, 500 and 600. Score 132 px, timer 48 px, KPI figures 30 px, section titles 16 px, text 14 px, notes 13 px. Sheet padding 40 to 48 px on an 8 px spacing base; 8 px radius on controls.
 - **No badges.** A change is plain text. Only its number takes a colour, green or red, and only when it means something.
 - **Missing data is hatched.** "Learning, not tracked yet" and "Mood and energy, not logged" use the hatching of the calendar.
 - **Figures.** Numbers in text use proportional figures. Tabular figures remain only where digits change in place: the alcohol-free timer, whose units each keep a fixed-width slot.
 - **Motion.** Nothing moves while the page is idle except the timer. The other pages keep the delta badge and tabular figures until they are redesigned.
+
+## Day row
+The "Day" section of Today follows direction B, "Tiles", of design exploration 03, for that section only. `explorations/03-today-simplified/direction-b-detail.png` is the target, with `direction-b.png` for the row in the page and `direction-b-mobile.png` at 390 px. Everything above "Day" stays as direction A of exploration 01 describes it.
+
+- **Tile.** A 2 px line in the area accent across the top, the area tint mixed at 62 % with white, no left edge and no colour square. Square top corners, 8 px radius at the bottom. 12 px of padding above and below, 14 px at the sides (12 px on a phone), 94 px high at least, 8 px between tiles.
+- **Text.** A title at 13 px in the muted colour, a value at 14 px in weight 500, and at most one detail line at 12 px in the muted colour. Text is never cut: it wraps. The Social tile is the exception: its outing text keeps to two lines, the description and the times with the people, each cut with an ellipsis and whole in the tooltip, so that the row keeps its height.
+- **Content.** Weight; Sleep with the bed and wake times; Run with its start and end, or Activity with the steps; Heart with the lowest and highest rate; Drinks with the alcohol, then water, coffee and soda; Social with the outing, its times and its people; Learning with the episodes, then the pages; Gym with the routine, then the start, the sets and the duration; Mood and energy, which is neutral.
+- **Empty.** A tile with nothing logged keeps its title, takes the hatching, loses its coloured line and says "Not logged" or "No Garmin data". "No outing", "No workout" and "No alcohol" are answers: they stay plain.
+- **Widths.** One row of nine from 1800 px, where each tile takes the width of its text and an equal share of what is left. A regular grid of three columns and three rows from 768 to 1799 px. Two columns below 768 px, with Social across both after Drinks and Learning, so that no tile is alone on a row.
+- **Opening.** The whole tile is the control, with the focus ring around it. A manual tile opens its section of the entry panel; Sleep, Run or Activity and Heart open their area page.
 
 ## Gym
 Gym is the eighth area (ADR-0025). Its accent is the moss green `#6e9d0e`, its card edge `#4d6f06` and its tint `#f6fbe9`. Every area accent, and the positive green, stays at a distance ΔE (CIE76) of at least 45 from the Gym accent, which reads at 3 : 1 or more on white.
@@ -79,5 +91,6 @@ The exercise figures follow style B, "Print", of design exploration 02 (`explora
 
 ## Target layouts
 - `explorations/01-today/direction-a.png`: the Today page, as described above. It replaces `target/today-layout.png` for the layout of Today.
+- `explorations/03-today-simplified/direction-b-detail.png`: the day row of Today as tiles, as described under "Day row".
 - `target/today-layout.png`: the earlier Today target approved by the project lead, which set the visual language of LifeOS: colour squares as area markers, one typeface and no monospace.
 - `target/entry-panel.png`: the daily entry panel approved by the project lead, built from cards with a colour square, a title and a one-line summary, with drink tiles, an alcohol line, large mood and energy buttons and a footer with a single "Done" button.

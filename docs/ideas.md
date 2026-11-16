@@ -61,3 +61,18 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 
 ### Panels
 - Review the density of the daily entry panel and the goals panel.
+
+## Later
+
+- Achievements and milestones page (badges in the gym figure style, experience bar, levels, history and recap, not on Today).
+- Customisable Today (edit mode, show, hide and reorder blocks by drag and drop).
+- Files on the home network (requires authentication first).
+- Home renovation section (rooms, progress, budget, photos, isometric view of the house).
+- Ambient display mode for a screen running all day.
+- Dark theme and switchable themes, including a pixel-art theme.
+- Timeline of the day (exploration 03, direction C).
+- Weekday marks in the week row (exploration 03).
+- Hold countdown for timed exercises in guided mode.
+- Chart insight sentences on area pages (next task).
+- Outings per week chart on Social, with its insight sentence.
+- Episodes and pages per week chart on Learning, with its insight sentence.

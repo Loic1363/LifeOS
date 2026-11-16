@@ -119,7 +119,7 @@ describe("the Gym card of the entry panel", () => {
     });
   });
 
-  it("opens the workout panel on the day, saves by itself, and comes back to the day", async () => {
+  it("opens the workout panel on the day, saves the chosen routine at Done, and comes back to the day", async () => {
     api.gym.addRoutine(HOME);
     const panel = await openPanel();
     fireEvent.click(
@@ -133,10 +133,11 @@ describe("the Gym card of the entry panel", () => {
       await within(workout).findByRole("button", { name: "Home routine" }),
     );
     await within(workout).findByText("3 exercises · 9 sets");
+    expect(api.gym.storedWorkouts()).toHaveLength(0);
+    fireEvent.click(within(workout).getByRole("button", { name: "Done" }));
     await waitFor(() => {
       expect(api.gym.storedWorkouts()).toHaveLength(1);
     });
-    fireEvent.click(within(workout).getByRole("button", { name: "Done" }));
 
     const back = await gymCard(
       await screen.findByRole("dialog", { name: "Log day" }),
@@ -210,13 +211,13 @@ describe("the Gym day card of Today", () => {
     expect(dayCard("Gym")).toHaveAttribute("data-area", "gym");
   });
 
-  it("reads the exercises and the sets of the day, and opens the Gym card of the panel", async () => {
+  it("reads the workout of the day and its sets, and opens the Gym card of the panel", async () => {
     api.gym.addWorkout({ sets: TYPICAL_SETS });
     renderToday();
     await findDayCards();
 
     await waitFor(() => {
-      expect(dayCard("Gym")).toHaveTextContent("3 exercises · 9 sets");
+      expect(dayCard("Gym")).toHaveTextContent("GymWorkout9 sets");
     });
     fireEvent.click(
       within(dayCard("Gym")).getByRole("button", { name: "Log workout" }),
@@ -228,7 +229,7 @@ describe("the Gym day card of Today", () => {
     });
   });
 
-  it("is the eighth of nine day cards", async () => {
+  it("is the eighth of nine day tiles", async () => {
     renderToday();
     const section = await findDayCards();
 
@@ -237,7 +238,7 @@ describe("the Gym day card of Today", () => {
         .getAllByRole("article")
         .map((card) => within(card).getByRole("heading").textContent),
     ).toEqual([
-      "Body",
+      "Weight",
       "Sleep",
       "Activity",
       "Heart",

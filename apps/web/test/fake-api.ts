@@ -1,11 +1,13 @@
 import {
   COFFEE_KCAL_PER_CUP,
   DEFAULT_KCAL_PER_100_ML,
+  INSIGHT_AREAS,
   KCAL_PER_KG_BODY_WEIGHT,
   dayInputSchema,
   goalsSchema,
   type AlcoholFreeStretchResponse,
   type ApiErrorResponse,
+  type ChartInsight,
   type CalendarDateText,
   type DayFields,
   type DayInput,
@@ -14,6 +16,7 @@ import {
   type DrinkStatisticsResponse,
   type GoalsInput,
   type GoalsResponse,
+  type InsightArea,
   type IsoWeekText,
   type LoggedWeight,
   type Outing,
@@ -233,6 +236,14 @@ const NOT_FOUND: ApiErrorResponse = {
   },
 };
 
+const INTERNAL_ERROR: ApiErrorResponse = {
+  error: {
+    code: "internal_error",
+    message: "Something went wrong",
+    issues: [],
+  },
+};
+
 const NO_CONTENT_STATUS = 204;
 
 const NO_CORRIDOR: PlannedCorridor = { plan: null, points: [], status: null };
@@ -253,6 +264,8 @@ export class FakeApi {
   drinkStatistics: DrinkStatisticsResponse | null = null;
   alcoholFreeStretch: AlcoholFreeStretchResponse | null = null;
   offline = false;
+  insights: Partial<Record<InsightArea, readonly ChartInsight[]>> = {};
+  insightsUnavailable = false;
   readonly garmin = new FakeGarminApi();
   readonly calendar = new FakeCalendarApi();
   readonly learning = new FakeLearningApi(() => this.defaultDay);
@@ -391,6 +404,18 @@ export class FakeApi {
     if (method === "GET" && path === "/people/seen") {
       return json(200, this.peopleSeen(query.get("date") ?? this.defaultDay));
     }
+    const insightArea = INSIGHT_AREAS.find(
+      (area) => path === `/insights/${area}`,
+    );
+    if (method === "GET" && insightArea !== undefined) {
+      return this.insightsUnavailable
+        ? json(500, INTERNAL_ERROR)
+        : json(200, {
+            area: insightArea,
+            date: query.get("date") ?? this.defaultDay,
+            charts: this.insights[insightArea] ?? [],
+          });
+    }
     if (method === "GET" && path === "/goals") {
       return json(200, this.goals);
     }
@@ -449,19 +474,20 @@ export class FakeApi {
 
   private recordedStretch(): AlcoholFreeStretchResponse {
     const latest = [...this.days.values()]
-      .flatMap(({ drinkTimes }) => [
-        ...drinkTimes.beer,
-        ...drinkTimes.wine,
-        ...drinkTimes.spirits,
-      ])
-      .sort()
+      .flatMap(({ date, drinkTimes }) =>
+        [...drinkTimes.beer, ...drinkTimes.wine, ...drinkTimes.spirits].map(
+          (instant) => ({ date, instant }),
+        ),
+      )
+      .sort((left, right) => left.instant.localeCompare(right.instant))
       .at(-1);
     return latest === undefined
       ? { state: "no_data" }
       : {
           state: "counting",
-          currentStretchStart: latest,
-          longestStretch: { start: latest, end: null },
+          currentStretchStart: latest.instant,
+          lastDrinkDay: latest.date,
+          longestStretch: { start: latest.instant, end: null },
         };
   }
 

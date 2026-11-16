@@ -51,6 +51,8 @@ export interface WorkoutPanelProps {
 }
 
 export const ROUTINE_FAILED = "The routine couldn't be loaded.";
+export const NOT_SAVED_YET = "Not saved yet";
+export const SAVES_AUTOMATICALLY = "Changes save automatically";
 export const REMOVAL_FAILED = "The workout couldn't be removed.";
 
 interface BlockProps {
@@ -191,14 +193,14 @@ function OpenWorkoutPanel({
     ...(delayMilliseconds === undefined ? {} : { delayMilliseconds }),
   });
   const [failure, setFailure] = useState<string | undefined>(undefined);
-  const { edit } = entry;
+  const { edit, load } = entry;
   const startedFrom = useRef<number | null>(null);
 
   const startFrom = async (id: number): Promise<void> => {
     setFailure(undefined);
     try {
       const session = await actions.loadRoutineSession(id);
-      edit(() => draftOfSession(session));
+      load(draftOfSession(session));
     } catch {
       setFailure(ROUTINE_FAILED);
     }
@@ -212,6 +214,11 @@ function OpenWorkoutPanel({
   });
 
   const done = (): void => {
+    entry.save();
+    onClose();
+  };
+
+  const close = (): void => {
     entry.flush();
     onClose();
   };
@@ -233,7 +240,7 @@ function OpenWorkoutPanel({
       open
       label="Log workout"
       closeLabel="Close the workout panel"
-      onClose={done}
+      onClose={close}
       header={
         <>
           <div className={styles["panelHeading"]}>
@@ -251,7 +258,8 @@ function OpenWorkoutPanel({
       footer={
         <>
           <span className={styles["footnote"]} role="status">
-            {entry.heldBack ?? "Changes save automatically"}
+            {entry.heldBack ??
+              (entry.awaitsFirstSave ? NOT_SAVED_YET : SAVES_AUTOMATICALLY)}
           </span>
           {entry.workoutId !== null && (
             <InlineConfirm

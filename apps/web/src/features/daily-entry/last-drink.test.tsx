@@ -34,20 +34,21 @@ function minus(drink: string): void {
   fireEvent.click(screen.getByRole("button", { name: `Remove one ${drink}` }));
 }
 
-function lastDrink(drink: string): HTMLElement {
-  return screen.getByRole("button", {
-    name: new RegExp(`^${drink}, last drink at: `),
-  });
+function lastDrink(): HTMLElement {
+  return screen.getByRole("button", { name: /^Last drink at: / });
 }
 
-function editLastDrink(drink: string, text: string): HTMLElement {
-  fireEvent.click(lastDrink(drink));
-  const field = screen.getByRole("textbox", {
-    name: `${drink}, last drink at`,
-  });
+function editLastDrink(text: string): HTMLElement {
+  fireEvent.click(lastDrink());
+  const field = screen.getByRole("textbox", { name: "Last drink at" });
   fireEvent.change(field, { target: { value: text } });
   fireEvent.keyDown(field, { key: "Enter" });
   return field;
+}
+
+function alcoholHeading(): HTMLElement {
+  const heading = screen.getByRole("heading", { name: "Alcohol" });
+  return heading.parentElement ?? heading;
 }
 
 async function savedTimes(): Promise<unknown> {
@@ -61,17 +62,34 @@ describe("the time of an alcoholic drink", () => {
 
     plus("Beer");
 
-    expect(lastDrink("Beer")).toHaveTextContent("16:28");
-    expect(lastDrink("Beer").parentElement).toHaveTextContent(
-      "Last drink at 16:28",
-    );
+    expect(lastDrink()).toHaveTextContent("16:28");
+    expect(alcoholHeading()).toHaveTextContent("Alcohol·Last drink at 16:28");
+    expect(alcoholHeading()).toContainElement(lastDrink());
     expect(await savedTimes()).toEqual({
       ...NO_TIMES,
       beer: ["2026-11-11T15:28:07.000Z"],
     });
   });
 
-  it("is not shown while the tile holds no drink, nor for a drink without alcohol", async () => {
+  it("sits on the Alcohol heading and no longer in a drink tile, so the alcoholic tiles hold the same rows", async () => {
+    await openPanel();
+    plus("Beer");
+
+    const tileOf = (drink: string): HTMLElement | null =>
+      screen
+        .getByRole("button", { name: `Add one ${drink}` })
+        .closest('div[class*="tile"]');
+    for (const drink of ["Beer", "Wine", "Spirits"]) {
+      expect(tileOf(drink)).not.toBeNull();
+      expect(tileOf(drink)).not.toHaveTextContent("Last drink at");
+    }
+    expect(screen.getAllByText(/Last drink at/)).toHaveLength(1);
+    expect(
+      screen.getByRole("heading", { name: "Every day" }).parentElement,
+    ).not.toHaveTextContent("Last drink at");
+  });
+
+  it("is not shown while the day holds no alcoholic drink, nor for a drink without alcohol", async () => {
     await openPanel();
 
     expect(screen.queryByText(/Last drink at/)).not.toBeInTheDocument();
@@ -89,18 +107,18 @@ describe("the time of an alcoholic drink", () => {
     plus("Beer");
     clock = new Date("2026-11-11T17:05:00.000Z");
     plus("Beer");
-    expect(lastDrink("Beer")).toHaveTextContent("18:05");
+    expect(lastDrink()).toHaveTextContent("18:05");
 
     minus("Beer");
 
-    expect(lastDrink("Beer")).toHaveTextContent("16:28");
+    expect(lastDrink()).toHaveTextContent("16:28");
     expect(await savedTimes()).toEqual({
       ...NO_TIMES,
       beer: ["2026-11-11T15:28:07.000Z"],
     });
   });
 
-  it("disappears with the last drink of the type", async () => {
+  it("disappears with the last alcoholic drink of the day", async () => {
     await openPanel();
 
     plus("Wine");
@@ -115,15 +133,15 @@ describe("the time of an alcoholic drink", () => {
     );
   });
 
-  it("accepts an edit in 24-hour format, which moves the latest drink of that type", async () => {
+  it("accepts an edit in 24-hour format, which moves the latest drink of the day", async () => {
     await openPanel();
     plus("Beer");
     clock = new Date("2026-11-11T17:05:00.000Z");
     plus("Beer");
 
-    editLastDrink("Beer", "17:40");
+    editLastDrink("17:40");
 
-    expect(lastDrink("Beer")).toHaveTextContent("17:40");
+    expect(lastDrink()).toHaveTextContent("17:40");
     expect(await savedTimes()).toEqual({
       ...NO_TIMES,
       beer: ["2026-11-11T15:28:07.000Z", "2026-11-11T16:40:00.000Z"],
@@ -134,7 +152,7 @@ describe("the time of an alcoholic drink", () => {
     await openPanel();
     plus("Beer");
 
-    const field = editLastDrink("Beer", "25:10");
+    const field = editLastDrink("25:10");
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Use HH:MM, from 00:00 to 23:59",
     );
@@ -145,18 +163,20 @@ describe("the time of an alcoholic drink", () => {
     );
     fireEvent.keyDown(field, { key: "Escape" });
 
-    expect(lastDrink("Beer")).toHaveTextContent("16:28");
+    expect(lastDrink()).toHaveTextContent("16:28");
   });
 
-  it("keeps a time per type", async () => {
+  it("is one time per day: the latest of all types, while each type keeps its own stored times", async () => {
     await openPanel();
 
     plus("Beer");
     clock = new Date("2026-11-11T19:00:00.000Z");
     plus("Spirits");
 
-    expect(lastDrink("Beer")).toHaveTextContent("16:28");
-    expect(lastDrink("Spirits")).toHaveTextContent("20:00");
+    expect(
+      screen.getAllByRole("button", { name: /^Last drink at: / }),
+    ).toHaveLength(1);
+    expect(lastDrink()).toHaveTextContent("20:00");
     expect(await savedTimes()).toEqual({
       beer: ["2026-11-11T15:28:07.000Z"],
       wine: [],
@@ -164,13 +184,43 @@ describe("the time of an alcoholic drink", () => {
     });
   });
 
+  it("moves the latest drink of the day when it is edited, whatever its type", async () => {
+    await openPanel();
+    plus("Beer");
+    clock = new Date("2026-11-11T19:00:00.000Z");
+    plus("Spirits");
+    clock = new Date("2026-11-11T20:30:00.000Z");
+
+    editLastDrink("19:20");
+
+    expect(lastDrink()).toHaveTextContent("19:20");
+    await waitFor(() => {
+      expect(api.day(TODAY).drinkTimes).toEqual({
+        beer: ["2026-11-11T15:28:07.000Z"],
+        wine: [],
+        spirits: ["2026-11-11T18:20:00.000Z"],
+      });
+    });
+  });
+
+  it("goes back to the latest drink that is left when the latest one is removed", async () => {
+    await openPanel();
+    plus("Beer");
+    clock = new Date("2026-11-11T19:00:00.000Z");
+    plus("Spirits");
+
+    minus("Spirits");
+
+    expect(lastDrink()).toHaveTextContent("16:28");
+  });
+
   it("lands a time before five on the next calendar day, on the log of the day before", async () => {
     clock = new Date("2026-11-12T01:00:00.000Z");
     await openPanel();
 
     plus("Beer");
-    expect(lastDrink("Beer")).toHaveTextContent("02:00");
-    editLastDrink("Beer", "01:30");
+    expect(lastDrink()).toHaveTextContent("02:00");
+    editLastDrink("01:30");
 
     expect(await savedTimes()).toEqual({
       ...NO_TIMES,
@@ -191,7 +241,7 @@ describe("a drink without a recorded time", () => {
     );
 
     const field = await screen.findByRole("button", {
-      name: "Beer, last drink at: not set",
+      name: "Last drink at: not set",
     });
 
     expect(field).toHaveTextContent("--:--");
@@ -206,13 +256,13 @@ describe("a drink without a recorded time", () => {
         { name: "Previous day" },
       ),
     );
-    await screen.findByRole("button", { name: "Beer, last drink at: not set" });
+    await screen.findByRole("button", { name: "Last drink at: not set" });
 
     plus("Beer");
-    expect(lastDrink("Beer")).toHaveTextContent("--:--");
-    editLastDrink("Beer", "2215");
+    expect(lastDrink()).toHaveTextContent("--:--");
+    editLastDrink("2215");
 
-    expect(lastDrink("Beer")).toHaveTextContent("22:15");
+    expect(lastDrink()).toHaveTextContent("22:15");
     await waitFor(() => {
       expect(api.day(YESTERDAY).drinkTimes).toEqual({
         ...NO_TIMES,
@@ -228,7 +278,33 @@ describe("a drink without a recorded time", () => {
 
     plus("Beer");
 
-    expect(lastDrink("Beer")).toHaveTextContent("--:--");
+    expect(lastDrink()).toHaveTextContent("--:--");
     expect(await savedTimes()).toEqual(NO_TIMES);
+  });
+
+  it("gives a typed time to the first alcoholic type that holds a drink", async () => {
+    api.setDay(YESTERDAY, {
+      drinks: [
+        { type: "wine", quantity: 2 },
+        { type: "spirits", quantity: 1 },
+      ],
+    });
+    await openPanel();
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Log day" })).getByRole(
+        "button",
+        { name: "Previous day" },
+      ),
+    );
+    await screen.findByRole("button", { name: "Last drink at: not set" });
+
+    editLastDrink("21:45");
+
+    await waitFor(() => {
+      expect(api.day(YESTERDAY).drinkTimes).toEqual({
+        ...NO_TIMES,
+        wine: ["2026-11-10T20:45:00.000Z"],
+      });
+    });
   });
 });

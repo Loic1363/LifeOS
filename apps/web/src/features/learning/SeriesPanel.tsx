@@ -69,6 +69,7 @@ export interface SeriesPanelProps {
 
 export const MARK_NEXT_EPISODE = "Mark next episode watched";
 export const MARK_WATCHED = "Mark watched";
+export const MARK_WATCHED_AGAIN = "Mark watched again";
 export const HISTORY_PREVIEW_LENGTH = 10;
 
 const STATUS_OPTIONS = statusOptions(SERIES_STATUS_LABELS);
@@ -160,7 +161,7 @@ function EpisodeRow({
       </span>
       <IconButton
         icon={<Icon glyph={CheckCircleIcon} />}
-        label={MARK_WATCHED}
+        label={watched ? MARK_WATCHED_AGAIN : MARK_WATCHED}
         describedBy={titleId}
         disabled={action.pending}
         onClick={() => {

@@ -31,12 +31,12 @@ import {
   weeksEndingOn,
   weightHistoryRange,
 } from "../../data";
-import { formatDate } from "../../style";
+import { formatDate, type AreaName } from "../../style";
 import {
   AlertBanner,
   Button,
   DateField,
-  EntryCard,
+  DayTile,
   HeroCard,
   Icon,
   KpiCard,
@@ -45,49 +45,78 @@ import {
   PillGroup,
   TrendChart,
 } from "../../ui";
-import { EntryPanel, type EntrySection } from "../daily-entry/EntryPanel";
+import {
+  EntryPanel,
+  type EntryFocus,
+  type EntrySection,
+} from "../daily-entry/EntryPanel";
 import { SaveStatusNote } from "../autosave/SaveStatusNote";
 import { useDayEntry } from "../daily-entry/use-day-entry";
 import { useOpenGoals } from "../goals/GoalsPanelProvider";
 import { AlcoholFreeTimer } from "./AlcoholFreeTimer";
 import { dayAgenda } from "./day-agenda";
-import { dayCards, type DayCard } from "./day-cards";
 import { dayKpis } from "./day-kpis";
+import { arrangedTiles, dayTiles, type DayTileView } from "./day-tiles";
 import { useEntrance } from "./entrance";
 import { garminHistoryRange, garminKpis, withGarminKpis } from "./garmin-kpis";
 import { hero, SCORE_HISTORY_WEEKS } from "./hero";
 import { milestoneCard } from "./milestone";
 import styles from "./today.module.css";
+import { useDayRowArrangement } from "./use-day-row-arrangement";
 import { RUNNING_CHART_WEEKS, weekRecap } from "./week-recap";
 import { WeekRecap } from "./WeekRecap";
 
 interface OpenPanel {
   readonly section: EntrySection;
+  readonly focus?: EntryFocus;
 }
 
-function DayCardView({
-  card,
-  onOpen,
-}: {
-  card: DayCard;
-  onOpen: (section: EntrySection) => void;
-}): ReactElement {
-  const { section } = card;
+const LAST_DRINK_PANEL: OpenPanel = { section: "drinks", focus: "lastDrink" };
+
+interface DayTileItemProps {
+  tile: DayTileView;
+  onOpenSection: (section: EntrySection) => void;
+  onOpenArea: ((area: AreaName) => void) | undefined;
+}
+
+function opening({
+  tile,
+  onOpenSection,
+  onOpenArea,
+}: DayTileItemProps): (() => void) | undefined {
+  const { opens } = tile;
+  if (opens.kind === "section") {
+    return () => {
+      onOpenSection(opens.section);
+    };
+  }
+  return onOpenArea === undefined
+    ? undefined
+    : () => {
+        onOpenArea(opens.area);
+      };
+}
+
+function DayTileItem(props: DayTileItemProps): ReactElement {
+  const { tile } = props;
+  const onOpen = opening(props);
   return (
-    <EntryCard
-      title={card.title}
-      lines={card.lines}
-      {...(card.area === undefined ? {} : { area: card.area })}
-      {...(card.empty === undefined ? {} : { empty: card.empty })}
-      {...(section === undefined || card.openLabel === undefined
-        ? {}
-        : {
-            openLabel: card.openLabel,
-            onOpen: () => {
-              onOpen(section);
-            },
-          })}
-    />
+    <li
+      className={styles["tileSlot"]}
+      data-span={tile.acrossColumns === true ? "full" : "one"}
+      data-lines={tile.singleLines === true ? "single" : "wrap"}
+    >
+      <DayTile
+        title={tile.title}
+        {...(tile.area === undefined ? {} : { area: tile.area })}
+        {...(tile.value === undefined ? {} : { value: tile.value })}
+        {...(tile.detail === undefined ? {} : { detail: tile.detail })}
+        {...(tile.empty === undefined ? {} : { empty: tile.empty })}
+        {...(tile.singleLines === true ? { lines: "single" as const } : {})}
+        {...(tile.fullText === undefined ? {} : { tooltip: tile.fullText })}
+        {...(onOpen === undefined ? {} : { openLabel: tile.openLabel, onOpen })}
+      />
+    </li>
   );
 }
 
@@ -95,6 +124,8 @@ export interface TodayPageProps {
   autosaveDelayMilliseconds?: number;
   now?: () => Date;
   onStartRoutine?: (routineId: number) => void;
+  onOpenArea?: (area: AreaName) => void;
+  editLastDrinkOn?: CalendarDateText | null;
 }
 
 const currentTime = (): Date => new Date();
@@ -103,9 +134,16 @@ export function TodayPage({
   autosaveDelayMilliseconds,
   now = currentTime,
   onStartRoutine,
+  onOpenArea,
+  editLastDrinkOn = null,
 }: TodayPageProps = {}): ReactElement {
-  const [chosenDay, setChosenDay] = useState<CalendarDateText | null>(null);
-  const [panel, setPanel] = useState<OpenPanel | null>(null);
+  const [chosenDay, setChosenDay] = useState<CalendarDateText | null>(
+    editLastDrinkOn,
+  );
+  const [panel, setPanel] = useState<OpenPanel | null>(
+    editLastDrinkOn === null ? null : LAST_DRINK_PANEL,
+  );
+  const arrangement = useDayRowArrangement();
 
   const defaultDay = useDefaultDay();
   const latestDay = defaultDay.data?.date;
@@ -190,6 +228,13 @@ export function TodayPage({
   const goTo = (target: CalendarDateText): void => {
     entry.flush();
     setChosenDay(target);
+    setPanel((open) => (open === null ? null : { section: open.section }));
+  };
+
+  const editLastDrink = (lastDrinkDay: CalendarDateText): void => {
+    entry.flush();
+    setChosenDay(lastDrinkDay);
+    setPanel(LAST_DRINK_PANEL);
   };
 
   const goBy = (days: number): void => {
@@ -331,7 +376,11 @@ export function TodayPage({
             className={styles["timer"]}
             aria-label="Alcohol-free stretch"
           >
-            <AlcoholFreeTimer stretch={stretch.data} now={now} />
+            <AlcoholFreeTimer
+              stretch={stretch.data}
+              now={now}
+              onEditLastDrink={editLastDrink}
+            />
           </section>
 
           <section className={styles["kpis"]} aria-label="Key figures">
@@ -377,27 +426,35 @@ export function TodayPage({
             )}
           </div>
           {day.data !== undefined && (
-            <div className={styles["cards"]}>
-              {dayCards(
-                day.data,
-                {
-                  day: garminDay,
-                  runs: dayRuns.data?.activities,
-                },
-                learningDay.data?.date === selectedDay
-                  ? learningDay.data
-                  : undefined,
-                gymDay.data?.date === selectedDay ? gymDay.data : undefined,
-              ).map((card) => (
-                <DayCardView
-                  key={card.id}
-                  card={card}
-                  onOpen={(section) => {
+            <ul
+              className={styles["tiles"]}
+              data-arrangement={arrangement}
+              aria-label="Day tiles"
+            >
+              {arrangedTiles(
+                dayTiles(
+                  day.data,
+                  {
+                    day: garminDay,
+                    runs: dayRuns.data?.activities,
+                  },
+                  learningDay.data?.date === selectedDay
+                    ? learningDay.data
+                    : undefined,
+                  gymDay.data?.date === selectedDay ? gymDay.data : undefined,
+                ),
+                arrangement,
+              ).map((tile) => (
+                <DayTileItem
+                  key={tile.id}
+                  tile={tile}
+                  onOpenSection={(section) => {
                     setPanel({ section });
                   }}
+                  onOpenArea={onOpenArea}
                 />
               ))}
-            </div>
+            </ul>
           )}
         </section>
       </div>
@@ -418,6 +475,7 @@ export function TodayPage({
                 },
         }}
         startSection={panel?.section ?? "body"}
+        {...(panel?.focus === undefined ? {} : { startFocus: panel.focus })}
         canGoToNextDay={!onLatestDay}
         now={now}
         {...(autosaveDelayMilliseconds === undefined

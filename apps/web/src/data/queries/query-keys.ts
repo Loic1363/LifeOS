@@ -1,4 +1,8 @@
-import type { CalendarDateText, IsoWeekText } from "@lifeos/contracts";
+import type {
+  CalendarDateText,
+  InsightArea,
+  IsoWeekText,
+} from "@lifeos/contracts";
 import type { DayRange, WeekRange } from "../endpoints/endpoints";
 import type { VocabularyQuery } from "../endpoints/vocabulary-endpoints";
 
@@ -65,6 +69,12 @@ export const queryKeys = {
   ],
   gymDay: (date: CalendarDateText) => ["gym", "day", date],
   gymOverview: ["gym", "overview"],
+  allInsights: ["insights"],
+  insights: (area: InsightArea, date: CalendarDateText) => [
+    "insights",
+    area,
+    date,
+  ],
   allLearning: ["learning"],
   learningSeriesList: ["learning", "series"],
   learningSeries: (id: number) => ["learning", "series", id],

@@ -24,6 +24,61 @@
   font: var(--text-body);
 }
 
+.caption[data-insight="true"] {
+  flex-wrap: nowrap;
+}
+
+.caption[data-insight="true"] .title {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insight {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 0 0 auto;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font: var(--text-body);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insightFigure {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.insight[data-tone="good"] .insightFigure {
+  color: var(--color-delta-positive-text);
+}
+
+.insight[data-tone="bad"] .insightFigure {
+  color: var(--color-delta-negative-text);
+}
+
+[data-layout="narrow"] .caption[data-insight="true"] {
+  flex-wrap: wrap;
+}
+
+[data-layout="narrow"] .caption[data-insight="true"] .title {
+  flex: 1 1 auto;
+  max-width: none;
+  overflow: visible;
+  white-space: normal;
+}
+
+[data-layout="narrow"] .insight {
+  flex: 1 1 100%;
+  margin-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+
 .summary {
   position: absolute;
   width: var(--border-hairline);
@@ -159,6 +214,18 @@
   fill: var(--chart-marker-color);
   stroke: var(--color-surface-raised);
   stroke-width: var(--border-focus);
+}
+
+.insightTick {
+  stroke: var(--chart-marker-color);
+  stroke-width: var(--chart-line-width);
+  stroke-linecap: round;
+}
+
+.insightRing {
+  fill: none;
+  stroke: var(--chart-marker-color);
+  stroke-width: var(--chart-line-width);
 }
 
 .annotation {

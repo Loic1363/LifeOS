@@ -72,6 +72,12 @@ function addOuting(description?: string): void {
   }
 }
 
+function enterPeople(text: string): void {
+  const field = screen.getByRole("combobox", { name: "People" });
+  type(field, text);
+  fireEvent.blur(field);
+}
+
 function enterTime(label: string, text: string): void {
   const field = screen.getByLabelText(label);
   type(field, text);
@@ -638,10 +644,10 @@ describe("the outings", () => {
     addOuting("Shopping at Rive Gauche");
     enterTime("Start", "1300");
     enterTime("End", "16:00");
-    type(screen.getByRole("combobox", { name: "People" }), "Romain, Sarah");
+    enterPeople("Romain, Sarah");
     addOuting("Bar with friends");
     enterTime("Start", "22:00");
-    type(screen.getByRole("combobox", { name: "People" }), "romain");
+    enterPeople("romain");
 
     await waitFor(() => {
       expect(api.day(TODAY).outings).toEqual([
@@ -809,6 +815,92 @@ describe("the outings", () => {
     await waitFor(() => {
       expect(api.day(TODAY).outings[0]?.people).toEqual(["Romain", "Zoé"]);
     });
+  });
+
+  it("never stores a name while it is being typed: only at a comma, at Enter or Tab, or when the field is left", async () => {
+    api.setDay(TODAY, {
+      outings: [{ description: "Dinner", people: ["Clara"] }],
+    });
+    await openPanel();
+    fireEvent.click(outingRow(/^Dinner/));
+    const people = screen.getByRole("combobox", { name: "People" });
+    const storedPeople = (): readonly string[] | undefined =>
+      api.day(TODAY).outings[0]?.people;
+    const sentPeople = (): unknown[] =>
+      api
+        .requestsTo("PUT")
+        .map(
+          (request) =>
+            (request.body as { outings: { people: string[] }[] }).outings[0]
+              ?.people,
+        );
+
+    for (const typed of ["Clara, É", "Clara, Él", "Clara, Élo"]) {
+      type(people, typed);
+    }
+    await new Promise((resolve) => {
+      setTimeout(resolve, 80);
+    });
+    expect(storedPeople()).toEqual(["Clara"]);
+    expect(sentPeople().flat()).not.toContain("Élo");
+
+    type(people, "Clara, Élodie");
+    type(people, "Clara, Élodie,");
+    await waitFor(() => {
+      expect(storedPeople()).toEqual(["Clara", "Élodie"]);
+    });
+
+    type(people, "Clara, Élodie, Ro");
+    type(people, "Clara, Élodie, Romain");
+    fireEvent.keyDown(people, { key: "Enter" });
+    await waitFor(() => {
+      expect(storedPeople()).toEqual(["Clara", "Élodie", "Romain"]);
+    });
+
+    type(people, "Clara, Élodie, Romain, Sar");
+    type(people, "Clara, Élodie, Romain, Sarah");
+    fireEvent.keyDown(people, { key: "Tab" });
+    await waitFor(() => {
+      expect(storedPeople()).toEqual(["Clara", "Élodie", "Romain", "Sarah"]);
+    });
+
+    type(people, "Clara, Élodie, Romain, Sarah, Zo");
+    type(people, "Clara, Élodie, Romain, Sarah, Zoé");
+    fireEvent.blur(people);
+    await waitFor(() => {
+      expect(storedPeople()).toEqual([
+        "Clara",
+        "Élodie",
+        "Romain",
+        "Sarah",
+        "Zoé",
+      ]);
+    });
+    for (const partial of ["É", "Él", "Élo", "Ro", "Sar", "Zo"]) {
+      expect(sentPeople().flat()).not.toContain(partial);
+    }
+  });
+
+  it("leaves a stored name alone while it is being retyped", async () => {
+    api.setDay(TODAY, {
+      outings: [{ description: "Dinner", people: ["Clara", "Sarah"] }],
+    });
+    await openPanel();
+    fireEvent.click(outingRow(/^Dinner/));
+    const people = screen.getByRole("combobox", { name: "People" });
+    enterTime("Start", "19:30");
+    await waitFor(() => {
+      expect(api.day(TODAY).outings[0]?.start).toBe("19:30");
+    });
+
+    type(people, "Clara, Sara");
+    type(people, "Clara, Sar");
+    enterTime("End", "23:00");
+    await waitFor(() => {
+      expect(api.day(TODAY).outings[0]?.end).toBe("23:00");
+    });
+
+    expect(api.day(TODAY).outings[0]?.people).toEqual(["Clara", "Sarah"]);
   });
 
   it("removes an outing after a confirmation in the page", async () => {

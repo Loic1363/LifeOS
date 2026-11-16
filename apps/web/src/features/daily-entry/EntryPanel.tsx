@@ -44,6 +44,8 @@ import type { DayEntry } from "./use-day-entry";
 export type EntrySection =
   "body" | "drinks" | "outings" | "learning" | "gym" | "scores" | "memo";
 
+export type EntryFocus = "lastDrink";
+
 export interface EntryContext {
   readonly today: CalendarDateText | undefined;
   readonly earlierWeight: EarlierWeight | null;
@@ -56,6 +58,7 @@ export interface EntryPanelProps {
   entry: DayEntry;
   context: EntryContext;
   startSection?: EntrySection;
+  startFocus?: EntryFocus;
   canGoToNextDay: boolean;
   now?: () => Date;
   learningDelayMilliseconds?: number;
@@ -116,6 +119,7 @@ interface SectionsProps {
   errors: FieldErrors;
   edit: DayEntry["edit"];
   context: EntryContext;
+  editsLastDrink: boolean;
   now: (() => Date) | undefined;
   learningDelayMilliseconds: number | undefined;
   knownPeople: readonly string[];
@@ -238,6 +242,7 @@ function Sections(props: SectionsProps): ReactElement {
         alcoholDay={context.alcoholDay}
         alcoholWeek={context.alcoholWeek}
         alcoholPeriod={alcoholPeriod(date, context.today)}
+        editsLastDrink={props.editsLastDrink}
         {...(now === undefined ? {} : { now })}
         onChange={(drinks, drinkTimes) => {
           edit((current) => ({ ...current, drinks, drinkTimes }));
@@ -276,6 +281,7 @@ interface PanelContentProps {
   entry: DayEntry;
   context: EntryContext;
   startSection: EntrySection;
+  startFocus: EntryFocus | undefined;
   now: (() => Date) | undefined;
   learningDelayMilliseconds: number | undefined;
   onAddWord: (place: WordPlace) => void;
@@ -287,6 +293,7 @@ function PanelContent({
   entry,
   context,
   startSection,
+  startFocus,
   now,
   learningDelayMilliseconds,
   onAddWord,
@@ -301,12 +308,14 @@ function PanelContent({
   );
 
   useEffect(() => {
-    content.current
-      ?.querySelector<HTMLElement>(
-        `[data-section="${startSection}"] ${FIRST_CONTROL}`,
-      )
-      ?.focus();
-  }, [startSection]);
+    if (startFocus === undefined) {
+      content.current
+        ?.querySelector<HTMLElement>(
+          `[data-section="${startSection}"] ${FIRST_CONTROL}`,
+        )
+        ?.focus();
+    }
+  }, [startSection, startFocus]);
 
   return (
     <div ref={content} className={styles["cards"]}>
@@ -317,6 +326,7 @@ function PanelContent({
           errors={entry.fieldErrors}
           edit={entry.edit}
           context={context}
+          editsLastDrink={startFocus === "lastDrink"}
           now={now}
           learningDelayMilliseconds={learningDelayMilliseconds}
           knownPeople={knownPeople}
@@ -353,6 +363,7 @@ export function EntryPanel({
   entry,
   context,
   startSection = "body",
+  startFocus,
   canGoToNextDay,
   now,
   learningDelayMilliseconds,
@@ -436,6 +447,7 @@ export function EntryPanel({
         entry={entry}
         context={context}
         startSection={startSection}
+        startFocus={startFocus}
         now={now}
         learningDelayMilliseconds={learningDelayMilliseconds}
         onAddWord={(place) => {

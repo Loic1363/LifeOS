@@ -146,12 +146,19 @@ function episodesText(
   return `${count}, ${String(episodesByAudio.english)} in ${LANGUAGE_LABELS.english}`;
 }
 
+export function learningDayParts(
+  totals: LearningDayTotals,
+  withLanguage = false,
+): readonly string[] {
+  return [
+    ...(totals.episodes === 0 ? [] : [episodesText(totals, withLanguage)]),
+    ...(totals.pagesRead === 0 ? [] : [formatPageCount(totals.pagesRead)]),
+  ];
+}
+
 export function learningDaySummary(
   totals: LearningDayTotals,
   withLanguage = false,
 ): string {
-  return [
-    ...(totals.episodes === 0 ? [] : [episodesText(totals, withLanguage)]),
-    ...(totals.pagesRead === 0 ? [] : [formatPageCount(totals.pagesRead)]),
-  ].join(SEPARATOR);
+  return learningDayParts(totals, withLanguage).join(SEPARATOR);
 }

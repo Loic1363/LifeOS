@@ -1,8 +1,10 @@
 import type { ReactElement } from "react";
 import type { AreaName } from "../../style";
 import {
+  DayTile,
   EntryCard,
   HeroCard,
+  type DayTileProps,
   HighlightList,
   KpiCard,
   MilestoneCard,
@@ -101,6 +103,43 @@ const ENTRY_SAMPLES: Readonly<Record<AreaName, EntryCardProps>> = {
     secondary: "3 exercises · 9 sets",
   },
 };
+
+const DAY_TILE_SAMPLES: readonly DayTileProps[] = [
+  { area: "body", title: "Weight", value: "101 kg" },
+  {
+    area: "sleep",
+    title: "Sleep",
+    value: "6 h 11 min",
+    detail: "01:30 to 07:51",
+  },
+  {
+    area: "activity",
+    title: "Run",
+    value: "10 km · 5:26 /km",
+    detail: "09:00 to 09:54",
+  },
+  {
+    area: "heart",
+    title: "Heart",
+    value: "52 to 176 bpm",
+    detail: "lowest and highest",
+  },
+  {
+    area: "drinks",
+    title: "Drinks",
+    value: "1 beer · 33 cl",
+    detail: "Water 2.25 L · coffee 2 cups",
+  },
+  { area: "social", title: "Social", value: "No outing" },
+  { area: "learning", title: "Learning", empty: "Not logged" },
+  {
+    area: "gym",
+    title: "Gym",
+    value: "Core and legs",
+    detail: "19:15 · 9 sets · 20 min",
+  },
+  { title: "Mood and energy", value: "Mood 4/5 · Energy 2/5" },
+];
 
 const KPI_SAMPLES: readonly KpiCardProps[] = [
   {
@@ -230,7 +269,7 @@ const HERO_PILLARS: readonly ProgressBarProps[] = [
     label: "Social",
     value: "200 / 300",
     fraction: 200 / 300,
-    detail: "Outings",
+    detail: "People seen",
     breakdown: {
       title: `Social · ${SCORE_PERIOD}`,
       rows: [
@@ -261,7 +300,7 @@ const EMPTY_PILLARS: readonly ProgressBarProps[] = [
     label: "Social",
     value: "0 / 300",
     fraction: 0,
-    detail: "Outings",
+    detail: "People seen",
   },
 ];
 
@@ -341,6 +380,21 @@ export function CardSection(): ReactElement {
           />
           <EntryCard area="social" title="Social" empty="Not logged" />
           <EntryCard area="heart" title="Heart" empty="No Garmin data" />
+        </div>
+      </GuideGroup>
+      <GuideGroup label="DayTile · top line and pale tint per area, value and one detail, plain answer, hatched when not logged, neutral, opening">
+        <div className={styles["cardGrid"]}>
+          {DAY_TILE_SAMPLES.map((sample) => (
+            <DayTile key={sample.title} {...sample} />
+          ))}
+          <DayTile
+            area="drinks"
+            title="Drinks"
+            value="No alcohol"
+            detail="Water 50 cl"
+            openLabel="Sample: log drinks"
+            onOpen={ignoreOpen}
+          />
         </div>
       </GuideGroup>
       <GuideGroup label="KpiCard · area square, positive, negative, neutral delta">

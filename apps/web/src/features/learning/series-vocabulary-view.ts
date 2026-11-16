@@ -248,7 +248,7 @@ export function allExpanded(
 export function allCollapsed(
   state: SeriesVocabularyState,
 ): SeriesVocabularyState {
-  return withExpansion(state, COLLAPSED);
+  return withExpansion(state, { ...state.expansion, episodes: [] });
 }
 
 export function emptyEpisodesShown(

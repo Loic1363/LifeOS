@@ -343,6 +343,48 @@ describe("outingOccurrences", () => {
     });
   });
 
+  it("falls on the next calendar date when it starts before five on its log day", () => {
+    const saturday = day("2026-11-14");
+
+    expect(outingOf(60, 210)).toMatchObject({
+      allDay: false,
+      startDate: saturday,
+      startMinute: 60,
+      endDate: saturday,
+      endMinute: 210,
+    });
+    expect(outingOf(4 * 60 + 59, null)).toMatchObject({
+      startDate: saturday,
+      startMinute: 4 * 60 + 59,
+      endDate: saturday,
+      endMinute: null,
+    });
+    expect(outingOf(0, 30)).toMatchObject({
+      startDate: saturday,
+      startMinute: 0,
+      endDate: saturday,
+      endMinute: 30,
+    });
+  });
+
+  it("stays on its log day from five onwards", () => {
+    expect(outingOf(5 * 60, 6 * 60)).toMatchObject({
+      startDate: friday,
+      startMinute: 300,
+      endDate: friday,
+      endMinute: 360,
+    });
+  });
+
+  it("ends two dates after its log day when it starts before five and ends past the next midnight", () => {
+    expect(outingOf(4 * 60, 24 * 60 + 30)).toMatchObject({
+      startDate: day("2026-11-14"),
+      startMinute: 240,
+      endDate: day("2026-11-15"),
+      endMinute: 30,
+    });
+  });
+
   it("is an all-day item of its day without times, and open-ended without an end", () => {
     expect(outingOf(null, null)).toMatchObject({
       allDay: true,
@@ -449,6 +491,41 @@ describe("workoutOccurrence", () => {
         null,
       ),
     ).toMatchObject({ endDate: day("2026-11-16"), endMinute: 20 });
+  });
+
+  it("falls on the next calendar date when it starts before five on its log day", () => {
+    const monday = day("2026-11-16");
+
+    expect(
+      workoutOccurrence(
+        testWorkout(sunday, undefined, {
+          startMinute: 60,
+          durationSeconds: 20 * 60,
+        }),
+        null,
+      ),
+    ).toMatchObject({
+      allDay: false,
+      startDate: monday,
+      startMinute: 60,
+      endDate: monday,
+      endMinute: 80,
+    });
+    expect(
+      workoutOccurrence(
+        testWorkout(sunday, undefined, { startMinute: 4 * 60 + 59 }),
+        null,
+      ),
+    ).toMatchObject({ startDate: monday, endDate: monday, endMinute: null });
+  });
+
+  it("stays on its log day from five onwards", () => {
+    expect(
+      workoutOccurrence(
+        testWorkout(sunday, undefined, { startMinute: 5 * 60 }),
+        null,
+      ),
+    ).toMatchObject({ startDate: sunday, startMinute: 300 });
   });
 });
 

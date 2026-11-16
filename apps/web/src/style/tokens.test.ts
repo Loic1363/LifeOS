@@ -3,16 +3,19 @@ import {
   applyTheme,
   areaNames,
   calendarHours,
+  chartMetricsPx,
   colorDistance,
   contrastRatio,
   fontFamilies,
   lightTheme,
+  mixColors,
   motion,
   motionMilliseconds,
   radiiPx,
   sizesPx,
   spacingSteps,
   textStyles,
+  TILE_TINT_SHARE,
   toCustomProperties,
 } from ".";
 import { hatchColors } from "./themes/light";
@@ -281,6 +284,18 @@ describe("toCustomProperties", () => {
     expect(properties["--chart-point-radius"]).toBe("3px");
   });
 
+  it("exposes the sizes of the insight tick and ring, which fit in the top inset", () => {
+    expect(properties["--chart-insight-tick"]).toBe("6px");
+    expect(properties["--chart-insight-tick-gap"]).toBe("3px");
+    expect(properties["--chart-insight-ring"]).toBe("7px");
+    expect(
+      chartMetricsPx.insightTick + chartMetricsPx.insightTickGap,
+    ).toBeLessThanOrEqual(chartMetricsPx.inset);
+    expect(chartMetricsPx.insightRing).toBeGreaterThan(
+      chartMetricsPx.markerRadius,
+    );
+  });
+
   it("exposes the muted progress fill and the inset of the compact chart", () => {
     expect(properties["--chart-progress-muted"]).toBe("#8f8f8f");
     expect(properties["--chart-trend-inset"]).toBe("24px");
@@ -540,5 +555,83 @@ describe("the neutral day card", () => {
         contrastRatio(text, color.card.neutral.tint),
       ).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe("mixColors", () => {
+  it("gives one of the two colours at the ends of the share", () => {
+    expect(mixColors("#fdf6ed", "#ffffff", 1)).toBe("#fdf6ed");
+    expect(mixColors("#fdf6ed", "#ffffff", 0)).toBe("#ffffff");
+  });
+
+  it("mixes each channel by the share of the first colour", () => {
+    expect(mixColors("#000000", "#ffffff", 0.5)).toBe("#808080");
+    expect(mixColors("#fdf6ed", "#ffffff", 0.62)).toBe("#fef9f4");
+  });
+
+  it("refuses anything but six-digit hex colours and a share from 0 to 1", () => {
+    expect(() => mixColors("#fff", "#ffffff", 0.5)).toThrow(/six-digit/);
+    expect(() => mixColors("#ffffff", "#ffffff", 1.2)).toThrow(/share/);
+  });
+});
+
+describe("the day tile tokens", () => {
+  const properties = toCustomProperties(lightTheme);
+  const tintedAreas = [...areaNames, "neutral"] as const;
+
+  it("mixes the tint of each area at 62 % with white", () => {
+    expect(TILE_TINT_SHARE).toBe(0.62);
+    for (const area of areaNames) {
+      expect(color.tile[area]).toBe(
+        mixColors(color.area[area].tint, color.surface.raised, 0.62),
+      );
+      expect(properties[`--color-tile-${area}`]).toBe(color.tile[area]);
+    }
+    expect(color.tile.neutral).toBe(
+      mixColors(color.card.neutral.tint, color.surface.raised, 0.62),
+    );
+    expect(properties["--color-tile-body"]).toBe("#fef9f4");
+  });
+
+  it("keeps a tile tint paler than the tint it comes from, and apart from white", () => {
+    for (const area of areaNames) {
+      expect(color.tile[area]).not.toBe(color.area[area].tint);
+      expect(color.tile[area]).not.toBe(color.surface.raised);
+      expect(
+        contrastRatio(color.tile[area], color.surface.raised),
+      ).toBeLessThan(
+        contrastRatio(color.area[area].tint, color.surface.raised),
+      );
+    }
+  });
+
+  it("keeps the title, the value and the detail readable on every tile tint", () => {
+    for (const area of tintedAreas) {
+      for (const text of [color.text.primary, color.text.muted]) {
+        expect(
+          contrastRatio(text, color.tile[area]),
+          `${text} on the ${area} tile`,
+        ).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
+      }
+    }
+  });
+
+  it("keeps the top line of each area visible at 3:1 on its tile tint, the neutral one included", () => {
+    for (const area of areaNames) {
+      expect(
+        contrastRatio(color.area[area].accent, color.tile[area]),
+        area,
+      ).toBeGreaterThanOrEqual(NON_TEXT_CONTRAST - 0.2);
+    }
+    expect(
+      contrastRatio(color.marker.neutral, color.tile.neutral),
+    ).toBeGreaterThanOrEqual(NON_TEXT_CONTRAST);
+  });
+
+  it("draws the top line at 2 px and sizes the tile as drawn", () => {
+    expect(properties["--border-tile-line"]).toBe("2px");
+    expect(properties["--size-day-tile"]).toBe("94px");
+    expect(properties["--size-day-tile-inset"]).toBe("14px");
+    expect(properties["--size-day-tile-text-max"]).toBe("280px");
   });
 });

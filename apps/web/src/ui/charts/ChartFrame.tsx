@@ -1,17 +1,64 @@
 import { useId, type ReactElement, type ReactNode } from "react";
 import styles from "./charts.module.css";
 
+export type ChartInsightTone = "good" | "bad" | "neutral";
+
+export interface ChartInsightPart {
+  readonly text: string;
+  readonly figure: boolean;
+}
+
+export interface ChartInsight {
+  readonly parts: readonly ChartInsightPart[];
+  readonly tone: ChartInsightTone;
+}
+
 export interface ChartFrameProps {
   title: string;
   summary: string;
+  insight?: ChartInsight | undefined;
   aside?: ReactNode;
   note?: string | undefined;
   children: (summaryId: string) => ReactNode;
 }
 
+function insightText(insight: ChartInsight): string {
+  return insight.parts.map((part) => part.text).join("");
+}
+
+function ChartInsightLine({
+  insight,
+}: {
+  insight: ChartInsight;
+}): ReactElement {
+  return (
+    <p
+      className={styles["insight"]}
+      data-part="insight"
+      data-tone={insight.tone}
+      title={insightText(insight)}
+    >
+      {insight.parts.map((part, index) =>
+        part.figure ? (
+          <span
+            key={index}
+            className={styles["insightFigure"]}
+            data-part="insight-figure"
+          >
+            {part.text}
+          </span>
+        ) : (
+          part.text
+        ),
+      )}
+    </p>
+  );
+}
+
 export function ChartFrame({
   title,
   summary,
+  insight,
   aside,
   note,
   children,
@@ -20,10 +67,14 @@ export function ChartFrame({
   const summaryId = useId();
   return (
     <figure className={styles["frame"]} aria-labelledby={titleId}>
-      <figcaption className={styles["caption"]}>
+      <figcaption
+        className={styles["caption"]}
+        data-insight={insight !== undefined}
+      >
         <h3 id={titleId} className={styles["title"]}>
           {title}
         </h3>
+        {insight !== undefined && <ChartInsightLine insight={insight} />}
         {aside}
       </figcaption>
       <p id={summaryId} className={styles["summary"]}>

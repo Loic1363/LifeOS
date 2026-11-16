@@ -16,7 +16,7 @@ import {
   stretch,
   weekRecap,
 } from "../../../test/render-today";
-import { motionMilliseconds } from "../../style";
+import { motionMilliseconds, spacingUnitPx, textStyles } from "../../style";
 import {
   ALCOHOL_FREE_LABEL,
   LONGEST_STRETCH_LABEL,
@@ -29,15 +29,23 @@ import {
   isFirstVisitOfDay,
   useEntrance,
 } from "./entrance";
+import { EDIT_LAST_DRINK } from "./AlcoholFreeTimer";
+import todayStyles from "./today.module.css?raw";
 import { TICK_MILLISECONDS, useTickingClock } from "./use-ticking-clock";
 
 const TODAY = "2026-11-13";
 const LAST_DRINK = "2026-11-13T15:28:00.000Z";
 const NOW = new Date("2026-11-13T20:40:08.000Z");
 
+const LONGEST = {
+  start: "2026-10-06T16:00:00.000Z",
+  end: "2026-10-24T20:00:00.000Z",
+};
+
 const COUNTING: AlcoholFreeStretchResponse = {
   state: "counting",
   currentStretchStart: LAST_DRINK,
+  lastDrinkDay: TODAY,
   longestStretch: {
     start: "2026-10-06T16:00:00.000Z",
     end: "2026-10-24T20:00:00.000Z",
@@ -51,6 +59,7 @@ function countingFrom(
   return {
     state: "counting",
     currentStretchStart: start,
+    lastDrinkDay: TODAY,
     longestStretch: longest,
   };
 }
@@ -83,11 +92,11 @@ describe("alcoholFreeView", () => {
 
   it("drops the seconds from one day and the minutes from one month", () => {
     const days = alcoholFreeView(
-      countingFrom("2026-11-10T15:28:00.000Z", COUNTING.longestStretch),
+      countingFrom("2026-11-10T15:28:00.000Z", LONGEST),
       NOW,
     );
     const months = alcoholFreeView(
-      countingFrom("2026-09-10T14:40:00.000Z", COUNTING.longestStretch),
+      countingFrom("2026-09-10T14:40:00.000Z", LONGEST),
       NOW,
     );
 
@@ -141,11 +150,11 @@ describe("alcoholFreeView", () => {
 
   it("reads 24 h 30 min before one day over the change of October, and one day after 23 hours in March", () => {
     const october = alcoholFreeView(
-      countingFrom("2026-10-24T10:00:00.000Z", COUNTING.longestStretch),
+      countingFrom("2026-10-24T10:00:00.000Z", LONGEST),
       new Date("2026-10-25T10:30:00.000Z"),
     );
     const march = alcoholFreeView(
-      countingFrom("2026-03-28T11:00:00.000Z", COUNTING.longestStretch),
+      countingFrom("2026-03-28T11:00:00.000Z", LONGEST),
       new Date("2026-03-29T10:00:00.000Z"),
     );
 
@@ -360,13 +369,13 @@ describe("the alcohol-free timer on Today", () => {
       expect(timer()).toHaveAccessibleName("0 h 00 min 00 s");
     });
     expect(
-      screen.getByRole("button", { name: "Beer, last drink at: 21:40" }),
+      screen.getByRole("button", { name: "Last drink at: 21:40" }),
     ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Beer, last drink at: 21:40" }),
+      screen.getByRole("button", { name: "Last drink at: 21:40" }),
     );
-    const field = screen.getByRole("textbox", { name: "Beer, last drink at" });
+    const field = screen.getByRole("textbox", { name: "Last drink at" });
     fireEvent.change(field, { target: { value: "16:28" } });
     fireEvent.keyDown(field, { key: "Enter" });
 
@@ -383,6 +392,158 @@ describe("the alcohol-free timer on Today", () => {
       api.requestsTo("GET", "/api/alcohol-free-stretch").length,
     ).toBeGreaterThanOrEqual(4);
     expect(api.requestsTo("GET", "/api/days/default")).toHaveLength(1);
+  });
+
+  it("has no link to the last drink while no drink is logged", async () => {
+    await open();
+    await within(stretch()).findByText("No drink logged yet");
+
+    expect(
+      within(stretch()).queryByRole("button", { name: EDIT_LAST_DRINK }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens the panel on the day of the last drink, with its time field in edit mode", async () => {
+    const dayBefore = "2026-11-12";
+    api.setDay(dayBefore, {
+      drinks: [{ type: "wine", quantity: 2 }],
+      drinkTimes: { wine: ["2026-11-12T19:39:00.000Z"] },
+    });
+    api.alcoholFreeStretch = {
+      state: "counting",
+      currentStretchStart: "2026-11-12T19:39:00.000Z",
+      lastDrinkDay: dayBefore,
+      longestStretch: { start: "2026-11-12T19:39:00.000Z", end: null },
+    };
+    await open();
+
+    fireEvent.click(
+      await within(stretch()).findByRole("button", { name: EDIT_LAST_DRINK }),
+    );
+
+    const panel = screen.getByRole("dialog", { name: "Log day" });
+    expect(
+      await within(panel).findByRole("heading", { name: "Thu 12 Nov" }),
+    ).toBeInTheDocument();
+    const field = await within(panel).findByRole("textbox", {
+      name: "Last drink at",
+    });
+    expect(field).toHaveValue("20:39");
+    expect(field).toHaveFocus();
+    expect(
+      within(panel).getByRole("heading", { name: "Alcohol" }).parentElement,
+    ).toContainElement(field);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Thu 12 Nov" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the field in edit mode and focused when React mounts everything twice, as the development server does", async () => {
+    api.setDay(TODAY, {
+      drinks: [{ type: "beer", quantity: 1 }],
+      drinkTimes: { beer: ["2026-11-13T07:30:00.000Z"] },
+    });
+    renderToday({ now: () => clock, strict: true });
+    await findDayCards();
+
+    fireEvent.click(
+      await within(stretch()).findByRole("button", { name: EDIT_LAST_DRINK }),
+    );
+
+    const field = await screen.findByRole("textbox", { name: "Last drink at" });
+    expect(field).toHaveValue("08:30");
+    await waitFor(() => {
+      expect(field).toHaveFocus();
+    });
+    expect(
+      screen.queryByRole("button", { name: /^Last drink at: / }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("saves the time typed after the link on that day, and leaves the field at rest on another day", async () => {
+    const dayBefore = "2026-11-12";
+    api.setDay(dayBefore, {
+      drinks: [{ type: "wine", quantity: 2 }],
+      drinkTimes: { wine: ["2026-11-12T19:39:00.000Z"] },
+    });
+    api.setDay("2026-11-11", { drinks: [{ type: "beer", quantity: 1 }] });
+    api.alcoholFreeStretch = {
+      state: "counting",
+      currentStretchStart: "2026-11-12T19:39:00.000Z",
+      lastDrinkDay: dayBefore,
+      longestStretch: { start: "2026-11-12T19:39:00.000Z", end: null },
+    };
+    await open();
+    fireEvent.click(
+      await within(stretch()).findByRole("button", { name: EDIT_LAST_DRINK }),
+    );
+    const panel = screen.getByRole("dialog", { name: "Log day" });
+    const field = await within(panel).findByRole("textbox", {
+      name: "Last drink at",
+    });
+
+    fireEvent.change(field, { target: { value: "21:05" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+
+    await waitFor(() => {
+      expect(api.day(dayBefore).drinkTimes.wine).toEqual([
+        "2026-11-12T20:05:00.000Z",
+      ]);
+    });
+    fireEvent.click(
+      within(panel).getByRole("button", { name: "Previous day" }),
+    );
+    expect(
+      await within(panel).findByRole("button", {
+        name: "Last drink at: not set",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).queryByRole("textbox", { name: "Last drink at" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens straight on the day and the field it is asked for, as when coming from the Drinks page", async () => {
+    api.setDay("2026-11-12", {
+      drinks: [{ type: "wine", quantity: 1 }],
+      drinkTimes: { wine: ["2026-11-12T19:39:00.000Z"] },
+    });
+    renderToday({ now: () => clock, editLastDrinkOn: "2026-11-12" });
+
+    const panel = await screen.findByRole("dialog", { name: "Log day" });
+    const field = await within(panel).findByRole("textbox", {
+      name: "Last drink at",
+    });
+    expect(field).toHaveValue("20:39");
+    expect(field).toHaveFocus();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Thu 12 Nov" }),
+    ).toBeInTheDocument();
+  });
+
+  it("sets the link under the timer without moving anything else of the sheet", () => {
+    const action = todayStyles.slice(
+      todayStyles.indexOf(".timerAction {"),
+      todayStyles.indexOf("}", todayStyles.indexOf(".timerAction {")),
+    );
+
+    expect(action).toContain(
+      "margin: calc(var(--space-1) * -1) 0 calc(var(--space-5) * -1)",
+    );
+    const gapOfTheBlock = 2 * spacingUnitPx;
+    const pulledUp = spacingUnitPx;
+    const pulledIn = 5 * spacingUnitPx;
+    expect(
+      gapOfTheBlock +
+        textStyles.captionStrong.lineHeightPx -
+        pulledUp -
+        pulledIn,
+    ).toBe(0);
+    const block = todayStyles.slice(
+      todayStyles.indexOf(".timerBlock {"),
+      todayStyles.indexOf("}", todayStyles.indexOf(".timerBlock {")),
+    );
+    expect(block).toContain("gap: var(--space-2)");
   });
 
   it("keeps counting from now, whatever day is shown", async () => {

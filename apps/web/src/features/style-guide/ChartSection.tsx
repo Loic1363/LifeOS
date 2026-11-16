@@ -20,6 +20,7 @@ import {
   SegmentedControl,
   TrendChart,
   type ChartBar,
+  type ChartInsight,
   type ChartLegendItem,
   type KpiDelta,
   type SegmentedOption,
@@ -149,6 +150,22 @@ const SAMPLE_ENERGY: readonly ChartBar[] = SAMPLE_WEEKS.map((week) => ({
   valueText: formatKilocalories(week.value * 215),
 }));
 
+const SAMPLE_BAR_INSIGHT: ChartInsight = {
+  parts: [
+    { text: "9", figure: true },
+    { text: " drinks this week, your most in 8 weeks", figure: false },
+  ],
+  tone: "bad",
+};
+
+const SAMPLE_LINE_INSIGHT: ChartInsight = {
+  parts: [
+    { text: "5", figure: true },
+    { text: " weigh-ins on plan in a row", figure: false },
+  ],
+  tone: "good",
+};
+
 type Period = "30D" | "90D" | "1Y" | "All";
 
 const PERIODS: readonly SegmentedOption<Period>[] = (
@@ -264,6 +281,37 @@ export function ChartSection(): ReactElement {
           size="lg"
           limit={{ value: 7, label: "Max 7" }}
         />
+      </GuideGroup>
+      <GuideGroup label="Insight · one sentence in the caption, only its number coloured · tick above the bar, ring on the point">
+        <div className={styles["chartPair"]}>
+          <BarChart
+            title="Sample alcoholic drinks per week"
+            summary="Eight sample weeks of alcoholic drinks, with the sentence about the last one."
+            bars={SAMPLE_WEEKS}
+            size="sm"
+            insight={SAMPLE_BAR_INSIGHT}
+            markedKey={SAMPLE_WEEKS.at(-1)?.key}
+          />
+          <LineChart
+            title="Sample weigh-ins"
+            summary="Thirty sample days with a weight on two days out of three, with the sentence about the latest one."
+            series={[
+              {
+                id: "weight",
+                label: "Weight",
+                points: DAILY_WEIGHTS,
+                tone: "strong",
+              },
+            ]}
+            domain={{ from: sampleDay(30), to: sampleDay(59) }}
+            cursor="days"
+            missingValueText="No weigh-in"
+            size="md"
+            insight={SAMPLE_LINE_INSIGHT}
+            markedDate={DAILY_WEIGHTS.at(-1)?.date}
+            formatValue={formatWeight}
+          />
+        </div>
       </GuideGroup>
       <GuideGroup label="BarChart · small, without a limit · empty">
         <div className={styles["chartPair"]}>

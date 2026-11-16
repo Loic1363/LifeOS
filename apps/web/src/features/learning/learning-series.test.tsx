@@ -19,7 +19,11 @@ import {
 } from "../../../test/viewport";
 import { ENTER_BY_HAND } from "./BookSearch";
 import { NO_SERIES } from "./SeriesLibrary";
-import { MARK_NEXT_EPISODE, MARK_WATCHED } from "./SeriesPanel";
+import {
+  MARK_NEXT_EPISODE,
+  MARK_WATCHED,
+  MARK_WATCHED_AGAIN,
+} from "./SeriesPanel";
 import { SERIES_SEARCH_FAILED } from "./SeriesSearch";
 
 const TODAY = "2026-11-14";
@@ -272,14 +276,16 @@ describe("the series panel", () => {
     const pilot = episodeRow(panel, 0);
     expect(pilot).toHaveTextContent("E1Episode 1.1Watched");
 
-    fireEvent.click(within(pilot).getByRole("button", { name: MARK_WATCHED }));
+    fireEvent.click(
+      within(pilot).getByRole("button", { name: MARK_WATCHED_AGAIN }),
+    );
 
     expect(
       await within(panel).findByText("Watched 2 times"),
     ).toBeInTheDocument();
     expect(
       within(episodeRow(panel, 0)).getByRole("button", {
-        name: MARK_WATCHED,
+        name: MARK_WATCHED_AGAIN,
       }),
     ).toBeInTheDocument();
     expect(panel).toHaveTextContent("Viewing history3 viewings");
@@ -306,6 +312,17 @@ describe("the series panel", () => {
     await waitFor(() => {
       expect(episodeRows(panel)[2]).toHaveTextContent("E3Episode 1.3Watched");
     });
+    const again = within(episodeRow(panel, 2)).getByRole("button", {
+      name: MARK_WATCHED_AGAIN,
+    });
+    expect(again).toHaveAttribute("title", MARK_WATCHED_AGAIN);
+    expect(again).toHaveAccessibleDescription("Episode 1.3");
+    expect(
+      within(episodeRow(panel, 2)).queryByRole("button", {
+        name: MARK_WATCHED,
+      }),
+    ).not.toBeInTheDocument();
+    expect(MARK_WATCHED_AGAIN).toBe("Mark watched again");
     expect(
       api
         .requestsTo("POST", `/api/learning/series/${String(id)}/viewings`)

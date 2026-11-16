@@ -9,7 +9,28 @@ import {
   type WallTime,
 } from "./brussels-time";
 
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+
 const twoDigits = (value: number): string => String(value).padStart(2, "0");
+
+export function minuteOfDay(time: TimeOfDayText): number {
+  const [hour = 0, minute = 0] = time.split(":").map(Number);
+  return hour * MINUTES_PER_HOUR + minute;
+}
+
+export function minuteOfLogDay(time: TimeOfDayText): number {
+  const minute = minuteOfDay(time);
+  return minute < LOG_DAY_START_HOUR * MINUTES_PER_HOUR
+    ? minute + MINUTES_PER_DAY
+    : minute;
+}
+
+export function timeOfMinute(minute: number): TimeOfDayText {
+  const withinDay =
+    ((minute % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  return `${twoDigits(Math.floor(withinDay / MINUTES_PER_HOUR))}:${twoDigits(withinDay % MINUTES_PER_HOUR)}`;
+}
 
 function logDayStart(date: CalendarDateText, daysLater: number): WallTime {
   const [year = 0, month = 1, day = 1] = date.split("-").map(Number);

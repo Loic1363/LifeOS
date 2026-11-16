@@ -12,6 +12,9 @@ export {
   instantOfLogTime,
   isWithinLogDay,
   logTimeOf,
+  minuteOfDay,
+  minuteOfLogDay,
+  timeOfMinute,
 } from "./calendar/log-day";
 export { stretchParts, type StretchParts } from "./calendar/stretch-parts";
 export {
@@ -52,6 +55,7 @@ export {
   useSeriesVocabulary,
   type LearningActions,
 } from "./queries/learning-queries";
+export { useAreaInsights } from "./queries/insights-queries";
 export {
   useGymActions,
   useGymDay,

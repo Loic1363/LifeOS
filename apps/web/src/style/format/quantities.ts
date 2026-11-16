@@ -224,6 +224,14 @@ export function formatTimeRange(start: string, end: string): string {
   return `${start}–${end}`;
 }
 
+export function formatTimeSpan(start: string, end: string): string {
+  return `${start} to ${end}`;
+}
+
+export function formatHeartRateRange(lowest: number, highest: number): string {
+  return `${String(lowest)} to ${formatHeartRate(highest)}`;
+}
+
 export function formatWeightRange(lowKg: number, highKg: number): string {
   return `${withoutTrailingZeros(lowKg, 1)}–${withoutTrailingZeros(highKg, 1)} kg`;
 }

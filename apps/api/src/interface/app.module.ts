@@ -7,6 +7,7 @@ import { GarminModule } from "./garmin/garmin.module.js";
 import { GoalsModule } from "./goals/goals.module.js";
 import { GymModule } from "./gym/gym.module.js";
 import { HealthModule } from "./health/health.module.js";
+import { InsightsModule } from "./insights/insights.module.js";
 import { LearningModule } from "./learning/learning.module.js";
 import { PeopleModule } from "./people/people.module.js";
 import { RecordsModule } from "./records/records.module.js";
@@ -28,6 +29,7 @@ import { WeightModule } from "./weight/weight.module.js";
     ScoreModule,
     LearningModule,
     GymModule,
+    InsightsModule,
   ],
 })
 export class AppModule {}

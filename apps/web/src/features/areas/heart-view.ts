@@ -1,4 +1,4 @@
-import type { GarminDay } from "@lifeos/contracts";
+import { CHART_WINDOWS, type GarminDay } from "@lifeos/contracts";
 import { toLocalDate } from "../../data";
 import { formatHeartRate } from "../../style";
 import type { ChartBar, LineSeries, TimeDomain } from "../../ui";
@@ -10,8 +10,8 @@ import {
   presentValues,
 } from "./garmin-view";
 
-export const RESTING_DAYS = 90;
-export const STRESS_DAYS = 30;
+export const RESTING_DAYS = CHART_WINDOWS.restingHeartRateDays;
+export const STRESS_DAYS = CHART_WINDOWS.stressDays;
 
 export interface HeartView {
   readonly hasData: boolean;

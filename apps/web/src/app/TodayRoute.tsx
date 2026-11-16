@@ -1,14 +1,29 @@
-import type { ReactElement } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useState, type ReactElement } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { TodayPage } from "../features/today/TodayPage";
-import { guidedRoutinePath } from "./paths";
+import { lastDrinkEditDay } from "./last-drink-edit";
+import { TODAY_PATH, areaPath, guidedRoutinePath } from "./paths";
 
 export function TodayRoute(): ReactElement {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [editLastDrinkOn] = useState(() => lastDrinkEditDay(location.state));
+  const carriesRequest = lastDrinkEditDay(location.state) !== null;
+
+  useEffect(() => {
+    if (carriesRequest) {
+      void navigate(TODAY_PATH, { replace: true, state: null });
+    }
+  }, [carriesRequest, navigate]);
+
   return (
     <TodayPage
+      editLastDrinkOn={editLastDrinkOn}
       onStartRoutine={(routineId) => {
         void navigate(guidedRoutinePath(routineId));
+      }}
+      onOpenArea={(area) => {
+        void navigate(areaPath(area));
       }}
     />
   );

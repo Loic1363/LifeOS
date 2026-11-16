@@ -19,6 +19,7 @@ export interface OutingDraft {
   readonly start: string;
   readonly end: string;
   readonly people: string;
+  readonly completedPeople: string;
 }
 
 export interface SentOutings {
@@ -42,6 +43,7 @@ export function outingDraftsOf(outings: readonly Outing[]): OutingDraft[] {
     start: outing.start ?? "",
     end: outing.end ?? "",
     people: formatPeopleList(outing.people),
+    completedPeople: formatPeopleList(outing.people),
   }));
 }
 
@@ -61,6 +63,19 @@ export function newOuting(outings: readonly OutingDraft[]): OutingDraft {
     start: "",
     end: "",
     people: "",
+    completedPeople: "",
+  };
+}
+
+export function withPeopleTyped(
+  outing: OutingDraft,
+  people: string,
+  completedNames?: string,
+): OutingDraft {
+  return {
+    ...outing,
+    people,
+    completedPeople: completedNames ?? outing.completedPeople,
   };
 }
 
@@ -116,7 +131,7 @@ export function peopleIssue(outing: OutingDraft): string | undefined {
 }
 
 function sentPeople(outing: OutingDraft): string[] {
-  return namesOf(outing.people)
+  return namesOf(outing.completedPeople)
     .filter((name) => name.length <= PERSON_NAME_MAX_LENGTH)
     .slice(0, OUTING_PEOPLE_MAX);
 }
@@ -180,6 +195,6 @@ export function outingDetail(outing: OutingDraft): string | null {
     start: outing.start === "" ? null : outing.start,
     end: outing.end === "" || isEndHeldBack(outing) ? null : outing.end,
     endsNextDay: outingEndsNextDay(outing),
-    people: namesOf(outing.people),
+    people: namesOf(outing.completedPeople),
   });
 }

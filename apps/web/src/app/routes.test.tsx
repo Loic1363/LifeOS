@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../test/fake-api";
@@ -20,17 +26,21 @@ const AREA_LABELS = [
   "Gym",
 ];
 
-function renderAt(path: string): void {
+let api: FakeApi;
+
+function renderAt(path: string): ReturnType<typeof createMemoryRouter> {
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(
     <DataProvider client={createDataClient({ retries: 0 })}>
       <RouterProvider router={router} />
     </DataProvider>,
   );
+  return router;
 }
 
 beforeEach(() => {
-  new FakeApi("2026-11-11").install();
+  api = new FakeApi("2026-11-11");
+  api.install();
 });
 
 afterEach(() => {
@@ -91,6 +101,52 @@ describe('route "/"', () => {
         within(navigation).getByRole("heading", { name: "Areas" }),
       ) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("goes from a Garmin day tile to its area page", async () => {
+    const router = renderAt("/");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Open Sleep" }));
+    expect(router.state.location.pathname).toBe("/areas/sleep");
+
+    await router.navigate("/");
+    fireEvent.click(await screen.findByRole("button", { name: "Open Heart" }));
+    expect(router.state.location.pathname).toBe("/areas/heart");
+
+    await router.navigate("/");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Open Activity" }),
+    );
+    expect(router.state.location.pathname).toBe("/areas/activity");
+  });
+
+  it("goes from Edit last drink on the Drinks page to Today, on the day of that drink, with the panel open on its time", async () => {
+    api.setDay("2026-11-09", {
+      drinks: [{ type: "beer", quantity: 2 }],
+      drinkTimes: { beer: ["2026-11-09T19:39:00.000Z"] },
+    });
+    const router = renderAt("/areas/drinks");
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Edit last drink" }),
+    );
+
+    expect(router.state.location.pathname).toBe("/");
+    const panel = await screen.findByRole("dialog", { name: "Log day" });
+    expect(
+      await within(panel).findByRole("heading", { name: "Mon 9 Nov" }),
+    ).toBeInTheDocument();
+    const field = await within(panel).findByRole("textbox", {
+      name: "Last drink at",
+    });
+    expect(field).toHaveValue("20:39");
+    expect(field).toHaveFocus();
+    await waitFor(() => {
+      expect(router.state.location.state).toBeNull();
+    });
+    expect(
+      within(panel).getByRole("textbox", { name: "Last drink at" }),
+    ).toBeInTheDocument();
   });
 
   it("links the brand to Today", () => {
@@ -173,11 +229,39 @@ describe('route "/style-guide"', () => {
       ).toBeGreaterThanOrEqual(1);
     }
     expect(main.querySelectorAll('article[data-state="empty"]')).toHaveLength(
-      2,
+      3,
     );
     expect(main.querySelectorAll('article[data-area="neutral"]')).toHaveLength(
-      1,
+      2,
     );
+  });
+
+  it("shows a day tile for every area, a neutral one, a hatched one and one that opens", () => {
+    renderAt("/style-guide");
+    const group = within(
+      within(screen.getByRole("main")).getByRole("region", { name: "Cards" }),
+    )
+      .getByRole("heading", { name: /^DayTile/ })
+      .closest("div");
+    const tiles = [...(group?.querySelectorAll("article") ?? [])];
+
+    expect(tiles.map((tile) => tile.getAttribute("data-area"))).toEqual([
+      ...areaNames,
+      "neutral",
+      "drinks",
+    ]);
+    expect(
+      tiles
+        .filter((tile) => tile.getAttribute("data-state") === "empty")
+        .map((tile) => tile.textContent),
+    ).toEqual(["LearningNot logged"]);
+    expect(
+      tiles.flatMap((tile) =>
+        within(tile)
+          .queryAllByRole("button")
+          .map((button) => button.getAttribute("aria-label")),
+      ),
+    ).toEqual(["Sample: log drinks"]);
   });
 
   it("shows KPI cards with every badge color and every arrow", () => {
@@ -251,8 +335,19 @@ describe('route "/style-guide"', () => {
   it("shows every chart component and its empty state", () => {
     renderAt("/style-guide");
     const charts = screen.getByRole("region", { name: "Charts" });
-    expect(within(charts).getAllByRole("figure")).toHaveLength(9);
-    expect(within(charts).getAllByRole("slider")).toHaveLength(7);
+    expect(within(charts).getAllByRole("figure")).toHaveLength(11);
+    expect(within(charts).getAllByRole("slider")).toHaveLength(9);
+    expect(
+      [...charts.querySelectorAll('[data-part="insight"]')].map(
+        (sentence) => sentence.textContent,
+      ),
+    ).toEqual([
+      "9 drinks this week, your most in 8 weeks",
+      "5 weigh-ins on plan in a row",
+    ]);
+    expect(
+      charts.querySelectorAll('[data-part="insight-marker"]'),
+    ).toHaveLength(2);
     const stages = within(charts).getByRole("figure", {
       name: "Sample nights by stage",
     });

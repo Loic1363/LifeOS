@@ -1,5 +1,10 @@
 import type { ReactElement } from "react";
-import { daysEndingOn, useDefaultDay, useGarminDays } from "../../data";
+import {
+  daysEndingOn,
+  useAreaInsights,
+  useDefaultDay,
+  useGarminDays,
+} from "../../data";
 import { formatDuration } from "../../style";
 import {
   AreaMarker,
@@ -11,6 +16,7 @@ import {
 } from "../../ui";
 import styles from "./areas.module.css";
 import { GarminEmptyState } from "./GarminEmptyState";
+import { chartInsightOf } from "./insight-view";
 import { LoadFailure } from "./LoadFailure";
 import {
   SECONDS_PER_HOUR,
@@ -29,6 +35,9 @@ export function SleepPage(): ReactElement {
     today === undefined ? undefined : daysEndingOn(today, SLEEP_NIGHTS),
   );
   const view = days.data === undefined ? null : sleepView(days.data.days);
+  const insights = useAreaInsights("sleep", today).data;
+  const scoreInsight = chartInsightOf(insights, "sleepScore");
+  const stagesInsight = chartInsightOf(insights, "sleepStages");
 
   return (
     <div className={styles["page"]}>
@@ -68,11 +77,15 @@ export function SleepPage(): ReactElement {
               summary={view.scoreSummary}
               bars={view.scores}
               size="lg"
+              insight={scoreInsight?.insight}
+              markedKey={scoreInsight?.markedKey}
             />
             <BarChart
               title="Sleep duration by stage"
               summary={view.stageSummary}
               bars={view.stages}
+              insight={stagesInsight?.insight}
+              markedKey={stagesInsight?.markedKey}
               formatTick={hoursTick}
               aside={<ChartLegend label="Sleep stages" items={STAGE_LEGEND} />}
             />

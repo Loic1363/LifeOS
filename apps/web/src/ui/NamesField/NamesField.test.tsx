@@ -3,6 +3,8 @@ import { useState, type ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { NamesField, type NamesFieldProps } from "./NamesField";
 import {
+  completedPart,
+  completesAName,
   foldName,
   nameBeingTyped,
   namesOf,
@@ -93,9 +95,9 @@ function Field(
       known={KNOWN}
       {...rest}
       value={value}
-      onChange={(text) => {
+      onChange={(text, completedNames) => {
         setValue(text);
-        onChange?.(text);
+        onChange?.(text, completedNames);
       }}
     />
   );
@@ -159,7 +161,10 @@ describe("NamesField", () => {
     fireEvent.click(screen.getByRole("option", { name: "Rosalie" }));
 
     expect(input()).toHaveValue("Sarah, Rosalie");
-    expect(onChange).toHaveBeenLastCalledWith("Sarah, Rosalie");
+    expect(onChange).toHaveBeenLastCalledWith(
+      "Sarah, Rosalie",
+      "Sarah, Rosalie",
+    );
     expect(options()).toEqual([]);
   });
 
@@ -262,5 +267,85 @@ describe("NamesField", () => {
     expect(
       within(screen.getByRole("listbox")).getAllByRole("option"),
     ).toHaveLength(6);
+  });
+});
+
+describe("the names a NamesField gives as complete", () => {
+  function completions(onChange: ReturnType<typeof vi.fn>): unknown[] {
+    return onChange.mock.calls
+      .map(([, completedNames]) => completedNames as unknown)
+      .filter((completedNames) => completedNames !== undefined);
+  }
+
+  it("says nothing is complete while a name is being typed", () => {
+    const onChange = vi.fn();
+    render(<Field onChange={onChange} />);
+
+    typeText("É");
+    typeText("Él");
+    typeText("Élo");
+
+    expect(onChange).toHaveBeenCalledTimes(3);
+    expect(completions(onChange)).toEqual([]);
+  });
+
+  it("completes the names before a comma when the comma is typed", () => {
+    const onChange = vi.fn();
+    render(<Field start="Clara" onChange={onChange} />);
+
+    typeText("Clara,");
+    typeText("Clara, Sa");
+
+    expect(completions(onChange)).toEqual(["Clara,"]);
+  });
+
+  it("leaves a name that was complete alone while it is retyped", () => {
+    const onChange = vi.fn();
+    render(<Field start="Clara, Sarah" onChange={onChange} />);
+
+    typeText("Clara, Sara");
+    typeText("Clara, Sar");
+
+    expect(completions(onChange)).toEqual([]);
+  });
+
+  it("completes every name at Enter, at Tab and when the field loses focus", () => {
+    const onChange = vi.fn();
+    render(<Field onChange={onChange} />);
+    typeText("Clara, Élodie");
+    fireEvent.keyDown(input(), { key: "Escape" });
+    onChange.mockClear();
+
+    fireEvent.keyDown(input(), { key: "Enter" });
+    expect(completions(onChange)).toEqual(["Clara, Élodie"]);
+
+    fireEvent.keyDown(input(), { key: "Tab" });
+    expect(completions(onChange)).toEqual(["Clara, Élodie", "Clara, Élodie"]);
+
+    fireEvent.blur(input());
+    expect(completions(onChange)).toHaveLength(3);
+    expect(input()).toHaveValue("Clara, Élodie");
+  });
+
+  it("completes the names with an accepted suggestion", () => {
+    const onChange = vi.fn();
+    render(<Field onChange={onChange} />);
+    typeText("Romain, sa");
+    onChange.mockClear();
+
+    fireEvent.click(screen.getByRole("option", { name: "Sarah" }));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(
+      "Romain, Sarah",
+      "Romain, Sarah",
+    );
+  });
+
+  it("tells a completed name from a typed one", () => {
+    expect(completesAName("Clara", "Clara,")).toBe(true);
+    expect(completesAName("Clara, Sa", "Clara, Sar")).toBe(false);
+    expect(completesAName("Clara, Sarah", "Clara")).toBe(false);
+    expect(completedPart("Clara, Sarah, Él")).toBe("Clara, Sarah,");
+    expect(completedPart("Él")).toBe("");
   });
 });

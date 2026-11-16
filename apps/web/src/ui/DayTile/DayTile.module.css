@@ -1,0 +1,128 @@
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: var(--size-day-tile);
+  padding: var(--space-3) var(--size-day-tile-inset);
+  border-top: var(--border-tile-line) solid var(--tile-line);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--tile-tint);
+  overflow-wrap: anywhere;
+}
+
+[data-layout="narrow"] .tile {
+  padding: var(--space-3);
+}
+
+.tile[data-area="body"] {
+  --tile-line: var(--color-area-body-accent);
+  --tile-tint: var(--color-tile-body);
+}
+
+.tile[data-area="sleep"] {
+  --tile-line: var(--color-area-sleep-accent);
+  --tile-tint: var(--color-tile-sleep);
+}
+
+.tile[data-area="activity"] {
+  --tile-line: var(--color-area-activity-accent);
+  --tile-tint: var(--color-tile-activity);
+}
+
+.tile[data-area="heart"] {
+  --tile-line: var(--color-area-heart-accent);
+  --tile-tint: var(--color-tile-heart);
+}
+
+.tile[data-area="drinks"] {
+  --tile-line: var(--color-area-drinks-accent);
+  --tile-tint: var(--color-tile-drinks);
+}
+
+.tile[data-area="social"] {
+  --tile-line: var(--color-area-social-accent);
+  --tile-tint: var(--color-tile-social);
+}
+
+.tile[data-area="learning"] {
+  --tile-line: var(--color-area-learning-accent);
+  --tile-tint: var(--color-tile-learning);
+}
+
+.tile[data-area="gym"] {
+  --tile-line: var(--color-area-gym-accent);
+  --tile-tint: var(--color-tile-gym);
+}
+
+.tile[data-area="neutral"] {
+  --tile-line: var(--color-marker-neutral);
+  --tile-tint: var(--color-tile-neutral);
+}
+
+.tile[data-state="empty"] {
+  border-top-color: transparent;
+  background: var(--surface-hatched);
+}
+
+.tile:has(.open:focus-visible) {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}
+
+.tile:has(.open):hover {
+  filter: brightness(0.98);
+}
+
+.title {
+  max-width: 100%;
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.value {
+  margin-top: var(--space-1);
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+}
+
+.detail {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.tile[data-lines="single"] .value,
+.tile[data-lines="single"] .detail {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.open {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.open::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.open:focus-visible {
+  outline: none;
+}

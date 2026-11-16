@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from "react";
 import {
+  useAreaInsights,
   useDefaultDay,
   useWeightPlan,
   useWeights,
@@ -27,6 +28,7 @@ import {
   DEFAULT_BODY_PERIOD,
   type BodyPeriod,
 } from "./body-view";
+import { chartInsightOf } from "./insight-view";
 import { LoadFailure } from "./LoadFailure";
 import { PlanStatusStrip } from "./PlanStatusStrip";
 
@@ -44,6 +46,10 @@ export function BodyPage(): ReactElement {
   const plan = useWeightPlan();
   const openGoals = useOpenGoals();
   const chartSize = useWidthClass() === "wide" ? "xl" : "lg";
+  const weightInsight = chartInsightOf(
+    useAreaInsights("body", today).data,
+    "weight",
+  );
 
   const logged = weights.data?.weights ?? [];
   const header = bodyHeader(logged, plan.data);
@@ -93,6 +99,8 @@ export function BodyPage(): ReactElement {
             cursor={chart.cursor}
             markOutsideBand
             size={chartSize}
+            insight={weightInsight?.insight}
+            markedDate={weightInsight?.markedDate}
             missingValueText="No weigh-in"
             emptyMessage="Log two weights in this period to see the curve"
             aside={

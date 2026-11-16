@@ -1,6 +1,14 @@
-import type { AlcoholFreeStretchResponse } from "@lifeos/contracts";
+import type {
+  AlcoholFreeStretchResponse,
+  CalendarDateText,
+} from "@lifeos/contracts";
 import type { ReactElement } from "react";
-import { AreaMarker, StretchTimer, type StretchTimerSize } from "../../ui";
+import {
+  AreaMarker,
+  LinkButton,
+  StretchTimer,
+  type StretchTimerSize,
+} from "../../ui";
 import {
   ALCOHOL_FREE_LABEL,
   LONGEST_STRETCH_LABEL,
@@ -14,14 +22,20 @@ export interface AlcoholFreeTimerProps {
   stretch: AlcoholFreeStretchResponse | undefined;
   now: () => Date;
   size?: StretchTimerSize;
+  onEditLastDrink?: (day: CalendarDateText) => void;
 }
+
+export const EDIT_LAST_DRINK = "Edit last drink";
 
 export function AlcoholFreeTimer({
   stretch,
   now,
   size = "regular",
+  onEditLastDrink,
 }: AlcoholFreeTimerProps): ReactElement {
   const view = alcoholFreeView(stretch, useTickingClock(now));
+  const lastDrinkDay =
+    stretch?.state === "counting" ? stretch.lastDrinkDay : undefined;
   return (
     <div className={styles["timerBlock"]} data-size={size}>
       <h3 className={styles["timerLabel"]}>
@@ -40,6 +54,17 @@ export function AlcoholFreeTimer({
             </span>
             <span>{view.longest.dates}</span>
           </p>
+          {onEditLastDrink !== undefined && lastDrinkDay !== undefined && (
+            <p className={styles["timerAction"]}>
+              <LinkButton
+                onClick={() => {
+                  onEditLastDrink(lastDrinkDay);
+                }}
+              >
+                {EDIT_LAST_DRINK}
+              </LinkButton>
+            </p>
+          )}
         </>
       ) : (
         <p className={styles["timerEmpty"]}>

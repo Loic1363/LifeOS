@@ -58,6 +58,7 @@ describe("GET /api/alcohol-free-stretch", () => {
     expect(await stretch()).toEqual({
       state: "counting",
       currentStretchStart: "2026-11-13T15:28:00.000Z",
+      lastDrinkDay: FRIDAY,
       longestStretch: { start: "2026-11-13T15:28:00.000Z", end: null },
     });
   });
@@ -77,6 +78,7 @@ describe("GET /api/alcohol-free-stretch", () => {
     expect(await stretch()).toEqual({
       state: "counting",
       currentStretchStart: "2026-11-13T14:10:00.000Z",
+      lastDrinkDay: FRIDAY,
       longestStretch: { start: "2026-11-13T14:10:00.000Z", end: null },
     });
   });
@@ -116,6 +118,7 @@ describe("GET /api/alcohol-free-stretch", () => {
     expect(await stretch()).toEqual({
       state: "counting",
       currentStretchStart: "2026-11-08T00:30:00.000Z",
+      lastDrinkDay: "2026-11-07",
       longestStretch: { start: "2026-11-08T00:30:00.000Z", end: null },
     });
     clock.moveTo(new Date("2026-11-08T12:00:00.000Z"));
@@ -138,10 +141,42 @@ describe("GET /api/alcohol-free-stretch", () => {
     expect(await stretch()).toEqual({
       state: "counting",
       currentStretchStart: "2026-11-07T23:00:00.000Z",
+      lastDrinkDay: "2026-11-07",
       longestStretch: {
         start: "2026-10-06T22:00:00.000Z",
         end: "2026-10-24T18:00:00.000Z",
       },
+    });
+  });
+
+  it("names the log day of the latest drink, the day before for a drink after midnight", async () => {
+    await logDay("2026-11-11", {
+      drinks: [{ type: "wine", quantity: 1 }],
+      drinkTimes: { wine: ["2026-11-11T19:00:00.000Z"] },
+    });
+    await logDay("2026-11-12", {
+      drinks: [{ type: "beer", quantity: 1 }],
+      drinkTimes: { beer: ["2026-11-13T01:30:00.000Z"] },
+    });
+
+    expect(await stretch()).toMatchObject({
+      currentStretchStart: "2026-11-13T01:30:00.000Z",
+      lastDrinkDay: "2026-11-12",
+    });
+  });
+
+  it("places a drink without a time at the end of an outing that starts after midnight, on the next calendar date", async () => {
+    await logDay("2026-11-07", {
+      drinks: [{ type: "beer", quantity: 2 }],
+      outings: [
+        { description: "Dinner", start: "19:30", end: "23:45" },
+        { description: "Club", start: "01:00", end: "03:30" },
+      ],
+    });
+
+    expect(await stretch()).toMatchObject({
+      currentStretchStart: "2026-11-08T02:30:00.000Z",
+      lastDrinkDay: "2026-11-07",
     });
   });
 

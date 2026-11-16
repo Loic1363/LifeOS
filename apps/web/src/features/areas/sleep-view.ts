@@ -1,4 +1,8 @@
-import type { GarminDay, GarminNight } from "@lifeos/contracts";
+import {
+  CHART_WINDOWS,
+  type GarminDay,
+  type GarminNight,
+} from "@lifeos/contracts";
 import { formatDuration } from "../../style";
 import type {
   ChartBar,
@@ -15,7 +19,7 @@ import {
   presentValues,
 } from "./garmin-view";
 
-export const SLEEP_NIGHTS = 30;
+export const SLEEP_NIGHTS = CHART_WINDOWS.sleepNights;
 export const SECONDS_PER_HOUR = 3600;
 export const SHORT_AVERAGE_NIGHTS = 7;
 

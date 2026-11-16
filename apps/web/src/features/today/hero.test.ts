@@ -72,7 +72,7 @@ describe("the hero pillars", () => {
     ).toEqual([
       ["Health", "Sleep, alcohol, running, weight, gym", "236", "/ 400"],
       ["Learning", "English, reading, vocabulary", "84", "/ 300"],
-      ["Social", "Outings", "200", "/ 300"],
+      ["Social", "People seen", "200", "/ 300"],
     ]);
   });
 

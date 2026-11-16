@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
+import { StrictMode } from "react";
 import { createDataClient, DataProvider } from "../src/data";
 import { GoalsPanelProvider } from "../src/features/goals/GoalsPanelProvider";
+import type { AreaName } from "../src/style";
 import { TodayPage } from "../src/features/today/TodayPage";
 
 export const TEST_AUTOSAVE_DELAY_MILLISECONDS = 20;
@@ -8,13 +10,19 @@ export const TEST_AUTOSAVE_DELAY_MILLISECONDS = 20;
 export interface RenderTodayOptions {
   readonly now?: () => Date;
   readonly onStartRoutine?: (routineId: number) => void;
+  readonly onOpenArea?: (area: AreaName) => void;
+  readonly editLastDrinkOn?: string;
+  readonly strict?: boolean;
 }
 
 export function renderToday({
   now,
   onStartRoutine,
+  onOpenArea,
+  editLastDrinkOn,
+  strict = false,
 }: RenderTodayOptions = {}): void {
-  render(
+  const page = (
     <DataProvider client={createDataClient({ retries: 0 })}>
       <GoalsPanelProvider
         autosaveDelayMilliseconds={TEST_AUTOSAVE_DELAY_MILLISECONDS}
@@ -23,10 +31,13 @@ export function renderToday({
           autosaveDelayMilliseconds={TEST_AUTOSAVE_DELAY_MILLISECONDS}
           {...(now === undefined ? {} : { now })}
           {...(onStartRoutine === undefined ? {} : { onStartRoutine })}
+          {...(onOpenArea === undefined ? {} : { onOpenArea })}
+          {...(editLastDrinkOn === undefined ? {} : { editLastDrinkOn })}
         />
       </GoalsPanelProvider>
-    </DataProvider>,
+    </DataProvider>
   );
+  render(strict ? <StrictMode>{page}</StrictMode> : page);
 }
 
 export async function findDayCards(): Promise<HTMLElement> {

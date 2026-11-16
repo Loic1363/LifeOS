@@ -684,6 +684,56 @@ describe("GET /api/calendar/occurrences", () => {
     ]);
   });
 
+  it("shows an outing and a workout started at 01:00 on a log day on the next calendar date, and not on the log day", async () => {
+    await dayLogs.save({
+      ...emptyDayLog(unsafeCalendarDate(2026, 11, 17)),
+      outings: [
+        {
+          description: "Night walk",
+          startMinute: 60,
+          endMinute: 150,
+          people: [],
+        },
+      ],
+    });
+    await gym.addWorkout({
+      day: unsafeCalendarDate(2026, 11, 17),
+      routineId: null,
+      startMinute: 60,
+      durationSeconds: 20 * 60,
+      notes: null,
+      sets: [1, 2, 3].map(() => ({
+        exerciseId: gym.builtIn("pushUp").id,
+        reps: 8,
+        seconds: null,
+        weightKg: null,
+      })),
+    });
+
+    const onLogDay = await occurrences("2026-11-17", "2026-11-17");
+    const onNextDate = await occurrences("2026-11-18", "2026-11-18");
+
+    expect(
+      onLogDay.filter((occurrence) =>
+        ["outing", "workout"].includes(occurrence.kind),
+      ),
+    ).toEqual([]);
+    expect(
+      onNextDate
+        .filter((occurrence) => ["outing", "workout"].includes(occurrence.kind))
+        .map((occurrence) => [
+          occurrence.title,
+          occurrence.startDate,
+          occurrence.startTime,
+          occurrence.endDate,
+          occurrence.endTime,
+        ]),
+    ).toEqual([
+      ["Night walk", "2026-11-18", "01:00", "2026-11-18", "02:30"],
+      ["Workout", "2026-11-18", "01:00", "2026-11-18", "01:20"],
+    ]);
+  });
+
   it("hides the outings once the Outings source is switched off on every visible calendar", async () => {
     const withoutOutings = { ...EVERY_SOURCE, outings: false };
     await putCalendar(WORK_ID, { ...WORK, sources: withoutOutings });

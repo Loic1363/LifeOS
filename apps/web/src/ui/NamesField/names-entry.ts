@@ -32,8 +32,16 @@ export function namesOf(text: string): readonly string[] {
   return distinctNames(text.split(SEPARATOR).map(tidyName));
 }
 
-function completedPart(text: string): string {
+export function completedPart(text: string): string {
   return text.slice(0, text.lastIndexOf(SEPARATOR) + 1);
+}
+
+function separatorsIn(text: string): number {
+  return text.split(SEPARATOR).length - 1;
+}
+
+export function completesAName(previous: string, next: string): boolean {
+  return separatorsIn(next) > separatorsIn(previous);
 }
 
 export function nameBeingTyped(text: string): string {

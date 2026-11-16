@@ -1,0 +1,17 @@
+export const MINIMUM_VALUES = 7;
+export const RECORD_MINIMUM_PERIODS = 7;
+export const RECORD_MINIMUM_WEEKS = 4;
+export const STREAK_MINIMUM_PERIODS = 3;
+export const AVERAGE_PERIODS = 30;
+export const WEEK_MINIMUM_VALUES = 4;
+export const WEEK_RECORD_MINIMUM_WEEKS = 4;
+export const IN_LINE_SHARE = 0.05;
+export const SENTENCE_MAX_LENGTH = 60;
+export const HISTORY_DAYS = 365;
+export const HISTORY_WEEKS = 52;
+
+const SECONDS_PER_HOUR = 3600;
+
+export const SLEEP_MINIMUM_SECONDS = 3 * SECONDS_PER_HOUR;
+export const SLEEP_MAXIMUM_SECONDS = 12 * SECONDS_PER_HOUR;
+export const SLEEP_CAP_SECONDS = 9 * SECONDS_PER_HOUR;

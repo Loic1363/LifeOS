@@ -87,6 +87,46 @@ describe("TimeField", () => {
     expect(input).toHaveFocus();
   });
 
+  it("can start in edit mode, with its entry focused and its time selected", () => {
+    const onCommit = vi.fn();
+    render(
+      <TimeField
+        label="Last beer"
+        value="16:28"
+        startsEditing
+        onCommit={onCommit}
+      />,
+    );
+
+    const input = screen.getByRole<HTMLInputElement>("textbox", {
+      name: "Last beer",
+    });
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("16:28");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: "17:10" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+
+    expect(onCommit).toHaveBeenCalledExactlyOnceWith("17:10");
+    expect(
+      screen.getByRole("button", { name: "Last beer: 16:28" }),
+    ).toBeInTheDocument();
+  });
+
+  it("starts in edit mode on an empty entry when no time is set", () => {
+    render(
+      <TimeField
+        label="Last beer"
+        value={null}
+        startsEditing
+        onCommit={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Last beer" })).toHaveValue("");
+  });
+
   it("commits a typed time with Enter, with or without the colon", () => {
     const onCommit = vi.fn();
     render(<TimeField label="Last beer" value="16:28" onCommit={onCommit} />);

@@ -1,5 +1,7 @@
 import {
+  useEffect,
   useId,
+  useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactElement,
@@ -16,6 +18,7 @@ export interface TimeFieldProps {
   placeholder?: string;
   error?: string;
   validate?: (time: string) => string | undefined;
+  startsEditing?: boolean;
   onCommit: (time: string) => void;
   onClear?: () => void;
 }
@@ -29,6 +32,7 @@ const ENTRY_MAX_LENGTH = 5;
 interface TimeEntryOptions {
   readonly value: string | null;
   readonly keepsRefusedEntry: boolean;
+  readonly startsEditing?: boolean;
   readonly validate: ((time: string) => string | undefined) | undefined;
   readonly onCommit: (time: string) => void;
   readonly onClear: (() => void) | undefined;
@@ -46,12 +50,24 @@ interface TimeEntry {
 function useTimeEntry({
   value,
   keepsRefusedEntry,
+  startsEditing = false,
   validate,
   onCommit,
   onClear,
 }: TimeEntryOptions): TimeEntry {
   const [draft, setDraft] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | undefined>(undefined);
+  const shownValue = useRef(value);
+
+  useEffect(() => {
+    shownValue.current = value;
+  }, [value]);
+
+  useEffect(() => {
+    if (startsEditing) {
+      setDraft((current) => current ?? shownValue.current ?? "");
+    }
+  }, [startsEditing]);
 
   const cancel = (): void => {
     setDraft(null);
@@ -170,6 +186,7 @@ function InlineTimeField({
   value,
   placeholder = TIME_FIELD_PLACEHOLDER,
   validate,
+  startsEditing = false,
   onCommit,
   onClear,
 }: TimeFieldProps): ReactElement {
@@ -177,6 +194,7 @@ function InlineTimeField({
   const entry = useTimeEntry({
     value,
     keepsRefusedEntry: true,
+    startsEditing,
     validate,
     onCommit,
     onClear,

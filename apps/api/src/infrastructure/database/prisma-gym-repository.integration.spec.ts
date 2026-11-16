@@ -356,6 +356,39 @@ describe("PrismaGymRepository workouts", () => {
     expect(await gym.findWorkoutsUntil(addDays(SUNDAY, 1))).toHaveLength(5);
   });
 
+  it("puts a workout started before five after the evening of its log day", async () => {
+    const afterMidnight = await gym.addWorkout(
+      await workoutOn(SUNDAY, { startMinute: 60 }),
+    );
+    const evening = await gym.addWorkout(
+      await workoutOn(SUNDAY, { startMinute: 1380 }),
+    );
+    const untimed = await gym.addWorkout(await workoutOn(SUNDAY));
+
+    expect(
+      (await gym.findWorkoutsBetween(SUNDAY, SUNDAY)).map(
+        (workout) => workout.id,
+      ),
+    ).toEqual([evening.id, afterMidnight.id, untimed.id]);
+    expect(
+      (await gym.findWorkoutsUntil(SUNDAY)).map((workout) => workout.id),
+    ).toEqual([evening.id, afterMidnight.id, untimed.id]);
+  });
+
+  it("takes the workout started after midnight as the last one of a routine", async () => {
+    const routine = await gym.addRoutine(await homeRoutine());
+    const afterMidnight = await gym.addWorkout(
+      await workoutOn(SUNDAY, { routineId: routine.id, startMinute: 60 }),
+    );
+    await gym.addWorkout(
+      await workoutOn(SUNDAY, { routineId: routine.id, startMinute: 1380 }),
+    );
+
+    expect((await gym.findLastWorkoutOfRoutine(routine.id))?.id).toBe(
+      afterMidnight.id,
+    );
+  });
+
   it("counts the sets of each day over all its workouts", async () => {
     const pushUp = await idOf("pushUp");
     const one: WorkoutSet = {

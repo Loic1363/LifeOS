@@ -161,6 +161,7 @@ describe("draftOf", () => {
           start: "",
           end: "",
           people: "Romain, Sarah",
+          completedPeople: "Romain, Sarah",
         },
         {
           key: 1,
@@ -169,6 +170,7 @@ describe("draftOf", () => {
           start: "22:00",
           end: "02:30",
           people: "",
+          completedPeople: "",
         },
       ],
       mood: 4,
@@ -252,6 +254,7 @@ describe("toSentDay", () => {
         start: "",
         end: "",
         people: "",
+        completedPeople: "",
       },
       {
         key: 1,
@@ -260,6 +263,7 @@ describe("toSentDay", () => {
         start: "22:00",
         end: "",
         people: "Romain",
+        completedPeople: "Romain",
       },
       {
         key: 2,
@@ -268,6 +272,7 @@ describe("toSentDay", () => {
         start: "22:00",
         end: "02:30",
         people: "Romain,  sarah , romain",
+        completedPeople: "Romain,  sarah , romain",
       },
     ];
 

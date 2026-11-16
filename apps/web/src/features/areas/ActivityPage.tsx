@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import {
   daysEndingOn,
   isoWeekStart,
+  useAreaInsights,
   useDefaultDay,
   useGarminActivities,
   useGarminDays,
@@ -20,6 +21,7 @@ import {
 import { activityView, RUNNING_WEEKS, STEPS_DAYS } from "./activity-view";
 import styles from "./areas.module.css";
 import { GarminEmptyState } from "./GarminEmptyState";
+import { chartInsightOf } from "./insight-view";
 import { LoadFailure } from "./LoadFailure";
 
 const METRES_PER_KILOMETRE = 1000;
@@ -45,6 +47,9 @@ export function ActivityPage(): ReactElement {
     true,
   );
   const goals = useGoals();
+  const insights = useAreaInsights("activity", today).data;
+  const runningInsight = chartInsightOf(insights, "runningDistance");
+  const stepsInsight = chartInsightOf(insights, "steps");
   const view =
     days.data === undefined ||
     weeks.data === undefined ||
@@ -83,6 +88,8 @@ export function ActivityPage(): ReactElement {
                 summary={view.runningSummary}
                 bars={view.running}
                 size="lg"
+                insight={runningInsight?.insight}
+                markedKey={runningInsight?.markedKey}
                 {...(view.runningLimit === undefined
                   ? {}
                   : { limit: view.runningLimit })}
@@ -100,6 +107,8 @@ export function ActivityPage(): ReactElement {
                 title="Steps per day"
                 summary={view.stepsSummary}
                 bars={view.steps}
+                insight={stepsInsight?.insight}
+                markedKey={stepsInsight?.markedKey}
                 formatTick={stepsTick}
               />
             </section>

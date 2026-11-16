@@ -27,6 +27,7 @@ import {
   START_NEEDED,
   withOuting,
   withoutOuting,
+  withPeopleTyped,
   type OutingDraft,
 } from "./outing-draft";
 import styles from "./entry-panel.module.css";
@@ -134,8 +135,8 @@ function OutingForm({
         value={outing.people}
         known={knownPeople}
         {...optional(peopleError)}
-        onChange={(people) => {
-          onChange({ ...outing, people });
+        onChange={(people, completedNames) => {
+          onChange(withPeopleTyped(outing, people, completedNames));
         }}
       />
       {confirming ? (

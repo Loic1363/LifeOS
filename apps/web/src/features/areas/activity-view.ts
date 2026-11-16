@@ -1,8 +1,9 @@
-import type {
-  GarminActivity,
-  GarminDay,
-  GoalsResponse,
-  RunningWeek,
+import {
+  CHART_WINDOWS,
+  type GarminActivity,
+  type GarminDay,
+  type GoalsResponse,
+  type RunningWeek,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../data";
 import {
@@ -26,8 +27,8 @@ import {
   presentValues,
 } from "./garmin-view";
 
-export const STEPS_DAYS = 30;
-export const RUNNING_WEEKS = 12;
+export const STEPS_DAYS = CHART_WINDOWS.stepsDays;
+export const RUNNING_WEEKS = CHART_WINDOWS.runningWeeks;
 export const RECENT_RUNS = 10;
 
 const METRES_PER_KILOMETRE = 1000;

@@ -28,10 +28,10 @@ import {
 } from "./drink-lines";
 import {
   forgetLatestDrink,
-  isAlcoholicType,
-  lastDrinkTime,
+  holdsAlcohol,
+  lastDrinkOfDay,
   laterThanNow,
-  moveLatestDrink,
+  moveLastDrinkOfDay,
   recordDrink,
 } from "./drink-times";
 import {
@@ -59,6 +59,7 @@ export interface DrinksSectionProps {
   alcoholDay: AlcoholDay | undefined;
   alcoholWeek: AlcoholWeek | undefined;
   alcoholPeriod?: AlcoholPeriod;
+  editsLastDrink?: boolean;
   now?: () => Date;
   onChange: DrinksChange;
 }
@@ -106,27 +107,32 @@ function removeDrink(
   onChange(removeServing(lines, line), forgetLatestDrink(times, line.type));
 }
 
+interface LastDrinkProps extends Omit<DrinkTileProps, "kind" | "errors"> {
+  startsEditing: boolean;
+}
+
 function LastDrink({
-  kind,
   date,
   lines,
   times,
   now,
+  startsEditing,
   onChange,
-}: Omit<DrinkTileProps, "errors">): ReactElement | null {
-  const { type } = kind;
-  if (!isAlcoholicType(type) || linesOfType(lines, type).length === 0) {
+}: LastDrinkProps): ReactElement | null {
+  if (!holdsAlcohol(lines)) {
     return null;
   }
   return (
     <p className={styles["lastDrink"]}>
+      <span aria-hidden="true">·</span>
       {LAST_DRINK_AT}{" "}
       <TimeField
-        label={`${kind.label}, ${LAST_DRINK_AT.toLowerCase()}`}
-        value={lastDrinkTime(times, type)}
+        label={LAST_DRINK_AT}
+        value={lastDrinkOfDay(times)}
+        startsEditing={startsEditing}
         validate={(time) => laterThanNow(date, time, now())}
         onCommit={(time) => {
-          onChange(lines, moveLatestDrink(times, type, date, time));
+          onChange(lines, moveLastDrinkOfDay(times, lines, date, time));
         }}
       />
     </p>
@@ -288,7 +294,6 @@ function DrinkTile(tile: DrinkTileProps): ReactElement {
           </>
         ) : undefined}
       </CounterRow>
-      <LastDrink {...tile} />
       {lineErrors.map((error) => (
         <p key={error} className={styles["lineError"]} role="alert">
           {error}
@@ -300,15 +305,22 @@ function DrinkTile(tile: DrinkTileProps): ReactElement {
 
 interface DrinkGroupTilesProps extends Omit<DrinkTileProps, "kind"> {
   group: DrinkGroup;
+  editsLastDrink: boolean;
 }
 
 function DrinkGroupTiles({
   group,
+  editsLastDrink,
   ...props
 }: DrinkGroupTilesProps): ReactElement {
   return (
     <div className={styles["drinkGroup"]}>
-      <h4 className={styles["groupLabel"]}>{group.label}</h4>
+      <div className={styles["groupHead"]}>
+        <h4 className={styles["groupLabel"]}>{group.label}</h4>
+        {group.name === "alcohol" && (
+          <LastDrink {...props} startsEditing={editsLastDrink} />
+        )}
+      </div>
       <div className={styles["tiles"]}>
         {group.kinds.map((kind) => (
           <DrinkTile key={kind.type} {...props} kind={kind} />
@@ -347,6 +359,7 @@ export function DrinksSection({
   alcoholDay,
   alcoholWeek,
   alcoholPeriod,
+  editsLastDrink = false,
   now = currentTime,
   onChange,
 }: DrinksSectionProps): ReactElement {
@@ -361,7 +374,12 @@ export function DrinksSection({
       {...(sectionError === undefined ? {} : { error: sectionError })}
     >
       {drinkGroups.map((group) => (
-        <DrinkGroupTiles key={group.name} group={group} {...tileProps} />
+        <DrinkGroupTiles
+          key={group.name}
+          group={group}
+          editsLastDrink={editsLastDrink}
+          {...tileProps}
+        />
       ))}
       <AlcoholSummaryLine
         alcoholDay={alcoholDay}

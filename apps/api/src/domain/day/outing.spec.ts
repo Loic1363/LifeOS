@@ -7,6 +7,7 @@ import {
   createOuting,
   createOutings,
   latestOutingEndMinute,
+  outingEndMinuteOfLogDay,
   outingEndText,
   outingEndsNextDay,
   outingStartText,
@@ -271,5 +272,38 @@ describe("latestOutingEndMinute", () => {
         stored({ startMinute: 1140, endMinute: 1380 }),
       ]),
     ).toBe(1380);
+  });
+
+  it("counts an outing that starts before five on the next calendar date", () => {
+    expect(
+      latestOutingEndMinute([
+        stored({ startMinute: 1140, endMinute: 1425 }),
+        stored({ startMinute: 60, endMinute: 210 }),
+      ]),
+    ).toBe(24 * 60 + 210);
+    expect(
+      latestOutingEndMinute([stored({ startMinute: 300, endMinute: 360 })]),
+    ).toBe(360);
+  });
+});
+
+describe("outingEndMinuteOfLogDay", () => {
+  it("is nothing without an end", () => {
+    expect(outingEndMinuteOfLogDay(stored())).toBeNull();
+    expect(outingEndMinuteOfLogDay(stored({ startMinute: 60 }))).toBeNull();
+  });
+
+  it("is the end as stored for a start from five onwards", () => {
+    expect(
+      outingEndMinuteOfLogDay(stored({ startMinute: 1320, endMinute: 1530 })),
+    ).toBe(1530);
+  });
+
+  it("is a day later for a start before five", () => {
+    expect(
+      outingEndMinuteOfLogDay(
+        stored({ startMinute: 4 * 60 + 59, endMinute: 6 * 60 }),
+      ),
+    ).toBe(24 * 60 + 6 * 60);
   });
 });

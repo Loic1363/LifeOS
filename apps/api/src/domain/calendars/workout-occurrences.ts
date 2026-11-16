@@ -1,5 +1,4 @@
-import { addDays } from "../calendar/calendar-date.js";
-import { MINUTES_PER_DAY } from "../calendar/time-of-day.js";
+import { calendarMomentOf, minuteOfLogDay } from "../calendar/log-day-time.js";
 import type { Workout } from "../gym/workout.js";
 import type { Occurrence } from "./occurrence.js";
 
@@ -19,7 +18,6 @@ export function workoutOccurrence(
     source: "workouts",
     eventId: null,
     title: routineName ?? WORKOUT_TITLE,
-    startDate: workout.day,
     recurring: false,
     run: null,
   } as const;
@@ -27,27 +25,34 @@ export function workoutOccurrence(
     return {
       ...shared,
       allDay: true,
+      startDate: workout.day,
       startMinute: null,
       endDate: workout.day,
       endMinute: null,
     };
   }
+  const firstMinute = minuteOfLogDay(startMinute);
+  const start = calendarMomentOf(workout.day, firstMinute);
   if (durationSeconds === null) {
     return {
       ...shared,
       allDay: false,
-      startMinute,
-      endDate: workout.day,
+      startDate: start.date,
+      startMinute: start.minute,
+      endDate: start.date,
       endMinute: null,
     };
   }
-  const lastMinute =
-    startMinute + Math.max(1, Math.round(durationSeconds / SECONDS_PER_MINUTE));
+  const end = calendarMomentOf(
+    workout.day,
+    firstMinute + Math.max(1, Math.round(durationSeconds / SECONDS_PER_MINUTE)),
+  );
   return {
     ...shared,
     allDay: false,
-    startMinute,
-    endDate: addDays(workout.day, Math.floor(lastMinute / MINUTES_PER_DAY)),
-    endMinute: lastMinute % MINUTES_PER_DAY,
+    startDate: start.date,
+    startMinute: start.minute,
+    endDate: end.date,
+    endMinute: end.minute,
   };
 }

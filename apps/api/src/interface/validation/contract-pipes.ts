@@ -17,6 +17,8 @@ import {
   type GymRoutineFields,
   type GymRoutineOrderInput,
   type GymWorkoutFields,
+  type InsightsPath,
+  type InsightsQuery,
   type LearningDayPath,
   type NewSenseInput,
   type NewWordInput,
@@ -61,6 +63,8 @@ import {
   gymRoutineInputSchema,
   gymRoutineOrderInputSchema,
   gymWorkoutInputSchema,
+  insightsPathSchema,
+  insightsQuerySchema,
   learningDayPathSchema,
   newSenseInputSchema,
   newWordInputSchema,
@@ -248,4 +252,12 @@ export const gymDayPathPipe = new ZodValidationPipe<GymDayPath>(
 
 export const gymOverviewQueryPipe = new ZodValidationPipe<GymOverviewQuery>(
   gymOverviewQuerySchema,
+);
+
+export const insightsPathPipe = new ZodValidationPipe<InsightsPath>(
+  insightsPathSchema,
+);
+
+export const insightsQueryPipe = new ZodValidationPipe<InsightsQuery>(
+  insightsQuerySchema,
 );

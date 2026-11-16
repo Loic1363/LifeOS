@@ -1,4 +1,5 @@
 import type {
+  AreaInsightsResponse,
   CalendarDateText,
   GymExerciseProgress,
   GymRoutine,
@@ -9,6 +10,7 @@ import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { useState, type ReactElement } from "react";
 import {
+  useAreaInsights,
   useDefaultDay,
   useGymActions,
   useGymOverview,
@@ -26,6 +28,7 @@ import {
   areaLabels,
   figureHost,
 } from "../../ui";
+import { chartInsightOf } from "../areas/insight-view";
 import { LoadFailure } from "../areas/LoadFailure";
 import { ExerciseFigure } from "./ExerciseFigure";
 import styles from "./gym.module.css";
@@ -133,14 +136,23 @@ function RoutineCard({
 
 interface ProgressProps {
   exercises: readonly GymExerciseProgress[];
+  insights: AreaInsightsResponse | undefined;
 }
 
-function ExerciseProgress({ exercises }: ProgressProps): ReactElement | null {
+function ExerciseProgress({
+  exercises,
+  insights,
+}: ProgressProps): ReactElement | null {
   const [chosenId, setChosenId] = useState<number | null>(null);
   const progress = chosenProgress(exercises, chosenId);
   if (progress === null) {
     return null;
   }
+  const volumeInsight = chartInsightOf(
+    insights,
+    "gymVolume",
+    progress.exercise.id,
+  );
   return (
     <section className={styles["section"]} aria-labelledby="gym-progress-label">
       <div className={styles["sectionHead"]}>
@@ -168,6 +180,8 @@ function ExerciseProgress({ exercises }: ProgressProps): ReactElement | null {
           title={`Weekly volume of ${progress.exercise.name}`}
           summary={volumeSummary(progress)}
           bars={volumeBars(progress)}
+          insight={volumeInsight?.insight}
+          markedKey={volumeInsight?.markedKey}
           formatTick={volumeTick(progress)}
         />
       </div>
@@ -205,6 +219,7 @@ export function GymPage({
   const [panelCount, setPanelCount] = useState(0);
   const [failure, setFailure] = useState<string | undefined>(undefined);
   const today: CalendarDateText | undefined = defaultDay.data?.date;
+  const insights = useAreaInsights("gym", today);
   const week =
     overview.data === undefined ? null : weekHeadline(overview.data.week);
   const cards = (routines.data?.routines ?? []).map(routineCard);
@@ -308,7 +323,10 @@ export function GymPage({
               ))}
             </ul>
           </section>
-          <ExerciseProgress exercises={overview.data?.exercises ?? []} />
+          <ExerciseProgress
+            exercises={overview.data?.exercises ?? []}
+            insights={insights.data}
+          />
         </div>
         <section
           className={styles["section"]}

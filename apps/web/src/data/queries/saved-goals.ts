@@ -11,5 +11,6 @@ export async function applySavedGoals(
     client.invalidateQueries({ queryKey: queryKeys.allWeeks }),
     client.invalidateQueries({ queryKey: queryKeys.weightPlan }),
     client.invalidateQueries({ queryKey: queryKeys.allScores }),
+    client.invalidateQueries({ queryKey: queryKeys.allInsights }),
   ]);
 }

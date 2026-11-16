@@ -1,12 +1,18 @@
-import { goalsSchema, type WeekProgressResponse } from "@lifeos/contracts";
+import {
+  goalsSchema,
+  type GymDayResponse,
+  type GymWorkout,
+  type LearningDayResponse,
+  type WeekProgressResponse,
+} from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
 import { dayResponse } from "../../../test/fake-api";
+import { typicalWorkout } from "../../../test/gym-fixtures";
 import {
   weekComparison,
   weekFigures,
   weekProgress,
 } from "../../../test/week-fixtures";
-import { dayCards, NO_GARMIN_DATA, NOT_LOGGED } from "./day-cards";
 import {
   alcoholFreeDaysText,
   dayKpis,
@@ -15,6 +21,15 @@ import {
   weekWeightDelta,
   weightDelta,
 } from "./day-kpis";
+import {
+  arrangedTiles,
+  dayTiles,
+  NO_ALCOHOL,
+  NO_GARMIN_DATA,
+  NO_OUTING,
+  NOT_LOGGED,
+  type DayTileView,
+} from "./day-tiles";
 
 const DAY = "2026-11-11";
 const EARLIER = { date: "2026-11-09", weightKg: 82.45 };
@@ -473,109 +488,164 @@ describe("dayKpis", () => {
   });
 });
 
-describe("dayCards", () => {
+function tileOf(
+  id: string,
+  tiles: readonly DayTileView[],
+): DayTileView | undefined {
+  return tiles.find((tile) => tile.id === id);
+}
+
+function shown(tile: DayTileView | undefined): unknown {
+  return [tile?.title, tile?.value, tile?.detail, tile?.empty];
+}
+
+function gymDay(workouts: readonly GymWorkout[]): GymDayResponse {
+  return {
+    date: DAY,
+    workouts: [...workouts],
+    summary: {
+      workouts: workouts.length,
+      exercises: 3,
+      sets: workouts.reduce((sum, workout) => sum + workout.sets.length, 0),
+      session: workouts.length > 0,
+    },
+  };
+}
+
+function learningDay(
+  english: number,
+  french: number,
+  pagesRead: number,
+): LearningDayResponse {
+  return {
+    date: DAY,
+    viewings: [],
+    reading: [],
+    totals: {
+      episodes: english + french,
+      episodesByAudio: { english, french },
+      pagesRead,
+    },
+    watching: [],
+    books: [],
+  };
+}
+
+describe("dayTiles", () => {
   it("come in the order Weight, Sleep, Activity, Heart, Drinks, Social, Learning, Gym, Mood and energy", () => {
     expect(
-      dayCards(dayResponse(DAY)).map((card) => [
-        card.id,
-        card.title,
-        card.empty,
-        card.section,
+      dayTiles(dayResponse(DAY)).map((tile) => [
+        tile.id,
+        tile.title,
+        tile.value,
+        tile.empty,
       ]),
     ).toEqual([
-      ["body", "Body", NOT_LOGGED, "body"],
-      ["sleep", "Sleep", NO_GARMIN_DATA, undefined],
-      ["activity", "Activity", NO_GARMIN_DATA, undefined],
-      ["heart", "Heart", NO_GARMIN_DATA, undefined],
-      ["drinks", "Drinks", NOT_LOGGED, "drinks"],
-      ["social", "Social", undefined, "outings"],
-      ["learning", "Learning", NOT_LOGGED, "learning"],
-      ["gym", "Gym", undefined, "gym"],
-      ["scores", "Mood and energy", NOT_LOGGED, "scores"],
+      ["body", "Weight", undefined, NOT_LOGGED],
+      ["sleep", "Sleep", undefined, NO_GARMIN_DATA],
+      ["activity", "Activity", undefined, NO_GARMIN_DATA],
+      ["heart", "Heart", undefined, NO_GARMIN_DATA],
+      ["drinks", "Drinks", undefined, NOT_LOGGED],
+      ["social", "Social", NO_OUTING, undefined],
+      ["learning", "Learning", undefined, NOT_LOGGED],
+      ["gym", "Gym", "No workout", undefined],
+      ["scores", "Mood and energy", undefined, NOT_LOGGED],
     ]);
   });
 
-  it("shows the values of a filled day", () => {
-    const [body, , , , drinks, social, , , scores] = dayCards(
-      dayResponse(DAY, {
-        weightKg: 82.45,
-        drinks: [
-          { type: "water", quantity: 6 },
-          { type: "coffee", quantity: 1 },
-          { type: "beer", quantity: 3 },
-          { type: "beer", sizeMl: 330, quantity: 1 },
-          { type: "wine", quantity: 1 },
-        ],
-        outings: [
-          {
-            description: "Shopping at Rive Gauche",
-            start: "13:00",
-            end: "16:00",
-            people: ["Romain"],
-          },
-          {
-            description: "Birthday at Chez Franz",
-            start: "22:00",
-            end: "02:30",
-            people: ["Romain", "Sarah"],
-          },
-        ],
-        mood: 4,
-        energy: 2,
-      }),
+  it("open their section of the entry panel, or their area page for the three Garmin tiles", () => {
+    expect(
+      dayTiles(dayResponse(DAY)).map((tile) => [
+        tile.id,
+        tile.opens,
+        tile.openLabel,
+      ]),
+    ).toEqual([
+      ["body", { kind: "section", section: "body" }, "Log body"],
+      ["sleep", { kind: "area", area: "sleep" }, "Open Sleep"],
+      ["activity", { kind: "area", area: "activity" }, "Open Activity"],
+      ["heart", { kind: "area", area: "heart" }, "Open Heart"],
+      ["drinks", { kind: "section", section: "drinks" }, "Log drinks"],
+      ["social", { kind: "section", section: "outings" }, "Log outings"],
+      ["learning", { kind: "section", section: "learning" }, "Log learning"],
+      ["gym", { kind: "section", section: "gym" }, "Log workout"],
+      ["scores", { kind: "section", section: "scores" }, "Log mood and energy"],
+    ]);
+  });
+
+  it("keeps the area colour of each tile and leaves Mood and energy neutral", () => {
+    expect(dayTiles(dayResponse(DAY)).map((tile) => tile.area)).toEqual([
+      "body",
+      "sleep",
+      "activity",
+      "heart",
+      "drinks",
+      "social",
+      "learning",
+      "gym",
+      undefined,
+    ]);
+  });
+
+  it("shows the weight and the two scores as a value without a detail", () => {
+    const tiles = dayTiles(
+      dayResponse(DAY, { weightKg: 82.45, mood: 4, energy: 2 }),
     );
 
-    expect(body).toMatchObject({
-      area: "body",
-      title: "Weight",
-      lines: ["82.45 kg"],
-    });
-    expect(drinks).toMatchObject({
-      area: "drinks",
-      title: "Drinks",
-      lines: [
-        "4 beers · 1.83 L",
-        "1 wine · 12.5 cl",
-        "Water 1.5 L",
-        "Coffee 1 cup",
-      ],
-    });
-    expect(social).toMatchObject({
-      area: "social",
-      title: "Social",
-      section: "outings",
-      openLabel: "Log outings",
-      lines: [
-        "Shopping at Rive Gauche, 13:00–16:00 · with Romain",
-        "Birthday at Chez Franz, 22:00–02:30, ends next day · with Romain, Sarah",
-      ],
-    });
-    expect(scores).toMatchObject({
-      title: "Mood and energy",
-      lines: ["Mood 4/5 · Energy 2/5"],
-    });
-    expect(scores?.area).toBeUndefined();
-    expect([body, drinks, social, scores].map((card) => card?.empty)).toEqual([
+    expect(shown(tileOf("body", tiles))).toEqual([
+      "Weight",
+      "82.45 kg",
       undefined,
       undefined,
+    ]);
+    expect(shown(tileOf("scores", tiles))).toEqual([
+      "Mood and energy",
+      "Mood 4/5 · Energy 2/5",
       undefined,
+      undefined,
+    ]);
+    expect(
+      tileOf("scores", dayTiles(dayResponse(DAY, { energy: 3 })))?.value,
+    ).toBe("Energy 3/5");
+  });
+});
+
+describe("the Drinks tile", () => {
+  const drinksOf = (drinks: Parameters<typeof dayResponse>[1]) =>
+    tileOf("drinks", dayTiles(dayResponse(DAY, drinks)));
+
+  it("shows the alcohol as its value, then water, coffee and soda as its detail", () => {
+    expect(
+      shown(
+        drinksOf({
+          drinks: [
+            { type: "water", quantity: 9 },
+            { type: "coffee", quantity: 2 },
+            { type: "beer", sizeMl: 330, quantity: 1 },
+          ],
+        }),
+      ),
+    ).toEqual([
+      "Drinks",
+      "1 beer · 33 cl",
+      "Water 2.25 L · coffee 2 cups",
       undefined,
     ]);
   });
 
-  it("shows the alcoholic drinks of the day first, one drink per serving, then water, coffee and soda", () => {
-    const drinksOf = (drinks: Parameters<typeof dayResponse>[1]) =>
-      dayCards(dayResponse(DAY, drinks)).find((card) => card.id === "drinks");
-
+  it("counts each alcohol type, then gives their volume together", () => {
     expect(
       drinksOf({
         drinks: [
-          { type: "soda", quantity: 1 },
           { type: "beer", sizeMl: 330, quantity: 2 },
-          { type: "spirits", quantity: 1 },
+          { type: "wine", quantity: 1 },
+          { type: "soda", quantity: 1 },
         ],
-      })?.lines,
-    ).toEqual(["2 beers · 66 cl", "1 spirit · 4 cl", "Soda 33 cl"]);
+      }),
+    ).toMatchObject({
+      value: "2 beers · 1 wine · 78.5 cl",
+      detail: "Soda 33 cl",
+    });
     expect(
       drinksOf({
         drinks: [
@@ -583,38 +653,289 @@ describe("dayCards", () => {
           { type: "wine", quantity: 2 },
           { type: "spirits", quantity: 2 },
         ],
-      })?.lines,
-    ).toEqual(["1 beer · 50 cl", "2 wines · 25 cl", "2 spirits · 8 cl"]);
+      })?.value,
+    ).toBe("1 beer · 2 wines · 2 spirits · 83 cl");
+  });
+
+  it("has no detail without water, coffee or soda", () => {
+    const tile = drinksOf({ drinks: [{ type: "spirits", quantity: 1 }] });
+
+    expect(tile?.value).toBe("1 spirit · 4 cl");
+    expect(tile?.detail).toBeUndefined();
+  });
+
+  it("says when a day with water or coffee holds no alcohol", () => {
     expect(
-      drinksOf({ drinks: [{ type: "water", quantity: 2 }] })?.lines,
-    ).toEqual(["Water 50 cl"]);
+      shown(
+        drinksOf({
+          drinks: [
+            { type: "water", quantity: 2 },
+            { type: "coffee", quantity: 1 },
+            { type: "soda", quantity: 1 },
+          ],
+        }),
+      ),
+    ).toEqual([
+      "Drinks",
+      NO_ALCOHOL,
+      "Water 50 cl · coffee 1 cup · soda 33 cl",
+      undefined,
+    ]);
+  });
+});
+
+describe("the Social tile", () => {
+  const socialOf = (
+    outings: NonNullable<Parameters<typeof dayResponse>[1]>["outings"],
+  ) => tileOf("social", dayTiles(dayResponse(DAY, { outings })));
+
+  it("shows one outing with its times and its people", () => {
+    expect(
+      shown(
+        socialOf([
+          {
+            description: "Housewarming at Julie and Sacha’s",
+            start: "21:15",
+            end: "00:45",
+            people: ["Julie", "Sacha"],
+          },
+        ]),
+      ),
+    ).toEqual([
+      "Social",
+      "Housewarming at Julie and Sacha’s",
+      "21:15 to 00:45 · with Julie, Sacha",
+      undefined,
+    ]);
   });
 
   it.each([
-    [{ start: "19:30", end: "23:45" }, ["Dinner, 19:30–23:45"]],
-    [{ start: "19:30" }, ["Dinner, from 19:30"]],
-    [{}, ["Dinner"]],
-    [{ people: ["Anne"] }, ["Dinner · with Anne"]],
+    [{ start: "19:30", end: "23:45" }, "19:30 to 23:45"],
+    [{ start: "19:30" }, "from 19:30"],
+    [{ people: ["Anne"] }, "with Anne"],
+    [{}, undefined],
   ])(
     "shows the times and the people of an outing that are known",
-    (details, lines) => {
-      const social = dayCards(
-        dayResponse(DAY, {
-          outings: [{ description: "Dinner", ...details }],
-        }),
-      ).find((card) => card.id === "social");
+    (details, detail) => {
+      const tile = socialOf([{ description: "Dinner", ...details }]);
 
-      expect(social?.lines).toEqual(lines);
+      expect(tile?.value).toBe("Dinner");
+      expect(tile?.detail).toBe(detail);
     },
   );
 
-  it("says when a day has no outing, as a plain line, and shows a single score", () => {
-    const cards = dayCards(dayResponse(DAY, { energy: 3 }));
-    const social = cards.find((card) => card.id === "social");
-    const scores = cards.find((card) => card.id === "scores");
+  it("counts several outings, from the first start to the last end, with everyone once", () => {
+    expect(
+      shown(
+        socialOf([
+          {
+            description: "Birthday at Chez Franz",
+            start: "22:00",
+            end: "02:30",
+            people: ["Romain", "Sarah"],
+          },
+          {
+            description: "Shopping at Rive Gauche",
+            start: "13:00",
+            end: "16:00",
+            people: ["Romain"],
+          },
+        ]),
+      ),
+    ).toEqual([
+      "Social",
+      "2 outings",
+      "13:00 to 02:30 · with Romain, Sarah",
+      undefined,
+    ]);
+  });
 
-    expect(social).toMatchObject({ title: "Social", lines: ["No outing"] });
-    expect(social?.empty).toBeUndefined();
-    expect(scores?.lines).toEqual(["Energy 3/5"]);
+  it("counts an outing that starts before five after the evening of its log day", () => {
+    expect(
+      socialOf([
+        { description: "Club", start: "01:00", end: "03:30" },
+        { description: "Dinner", start: "19:30", end: "23:45" },
+      ])?.detail,
+    ).toBe("19:30 to 03:30");
+  });
+
+  it("says when a day has no outing, as a plain value and not as an empty tile", () => {
+    const tile = socialOf([]);
+
+    expect(tile?.value).toBe(NO_OUTING);
+    expect(tile?.empty).toBeUndefined();
+    expect(tile?.detail).toBeUndefined();
+    expect(tile?.singleLines).toBeUndefined();
+    expect(tile?.fullText).toBeUndefined();
+    expect(tile?.openLabel).toBe("Log outings");
+  });
+
+  it("keeps its outing text on two single lines, whole in the tooltip and in the name of its control", () => {
+    const description =
+      "Housewarming at Julie and Sacha’s new flat on the other side of town";
+    const tile = socialOf([
+      {
+        description,
+        start: "21:15",
+        end: "00:45",
+        people: ["Julie", "Sacha"],
+      },
+    ]);
+
+    expect(tile?.value).toBe(description);
+    expect(tile?.detail).toBe("21:15 to 00:45 · with Julie, Sacha");
+    expect(tile?.singleLines).toBe(true);
+    expect(tile?.fullText).toBe(
+      `${description} · 21:15 to 00:45 · with Julie, Sacha`,
+    );
+    expect(tile?.openLabel).toBe(
+      `Log outings: ${description} · 21:15 to 00:45 · with Julie, Sacha`,
+    );
+  });
+
+  it("names an outing without times or people by its description alone", () => {
+    const tile = socialOf([{ description: "Dinner" }]);
+
+    expect(tile?.fullText).toBe("Dinner");
+    expect(tile?.openLabel).toBe("Log outings: Dinner");
+  });
+
+  it("is the only tile kept on single lines", () => {
+    const tiles = dayTiles(
+      dayResponse(DAY, {
+        weightKg: 82.1,
+        outings: [{ description: "Dinner" }],
+        mood: 4,
+      }),
+    );
+
+    expect(
+      tiles.filter((tile) => tile.singleLines === true).map((tile) => tile.id),
+    ).toEqual(["social"]);
+  });
+});
+
+describe("the Learning tile", () => {
+  const learningOf = (learning: LearningDayResponse | undefined) =>
+    tileOf("learning", dayTiles(dayResponse(DAY), undefined, learning));
+
+  it("shows the episodes as its value and the pages as its detail", () => {
+    expect(shown(learningOf(learningDay(2, 0, 30)))).toEqual([
+      "Learning",
+      "2 episodes in English",
+      "30 pages",
+      undefined,
+    ]);
+  });
+
+  it("shows the pages as its value when no episode was watched", () => {
+    expect(shown(learningOf(learningDay(0, 0, 12)))).toEqual([
+      "Learning",
+      "12 pages",
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("is not logged without an episode or a page, and while the day is loading", () => {
+    expect(learningOf(learningDay(0, 0, 0))?.empty).toBe(NOT_LOGGED);
+    expect(learningOf(undefined)?.empty).toBe(NOT_LOGGED);
+  });
+});
+
+describe("the Gym tile", () => {
+  const gymOf = (workouts: readonly GymWorkout[]) =>
+    tileOf(
+      "gym",
+      dayTiles(dayResponse(DAY), undefined, undefined, gymDay(workouts)),
+    );
+
+  it("shows the routine, then the start, the sets and the duration", () => {
+    expect(
+      shown(
+        gymOf([
+          typicalWorkout({
+            routineName: "Core and legs",
+            start: "19:15",
+            durationSeconds: 1200,
+          }),
+        ]),
+      ),
+    ).toEqual(["Gym", "Core and legs", "19:15 · 9 sets · 20 min", undefined]);
+  });
+
+  it("is named Workout without a routine and leaves out what is not known", () => {
+    expect(shown(gymOf([typicalWorkout()]))).toEqual([
+      "Gym",
+      "Workout",
+      "9 sets",
+      undefined,
+    ]);
+  });
+
+  it("counts several workouts, with the first start, every set and the whole duration", () => {
+    expect(
+      shown(
+        gymOf([
+          typicalWorkout({ id: 1, start: "19:15", durationSeconds: 1200 }),
+          typicalWorkout({ id: 2 }),
+          typicalWorkout({ id: 3, start: "07:30", durationSeconds: 600 }),
+        ]),
+      ),
+    ).toEqual(["Gym", "3 workouts", "07:30 · 27 sets · 30 min", undefined]);
+  });
+
+  it("takes a start before five as later than the evening of its log day", () => {
+    expect(
+      gymOf([
+        typicalWorkout({ id: 1, start: "01:00" }),
+        typicalWorkout({ id: 2, start: "23:00" }),
+      ])?.detail,
+    ).toBe("23:00 · 18 sets");
+  });
+
+  it("says when a day has no workout, as a plain value", () => {
+    const tile = gymOf([]);
+
+    expect(tile?.value).toBe("No workout");
+    expect(tile?.empty).toBeUndefined();
+  });
+});
+
+describe("arrangedTiles", () => {
+  const tiles = dayTiles(dayResponse(DAY));
+  const ids = (arranged: readonly DayTileView[]) =>
+    arranged.map((tile) => tile.id);
+
+  it("keeps the order of the row and of the grid", () => {
+    expect(arrangedTiles(tiles, "row")).toEqual(tiles);
+    expect(arrangedTiles(tiles, "grid")).toEqual(tiles);
+  });
+
+  it("puts Social after Learning in the two columns of a phone, where it spans both", () => {
+    expect(ids(arrangedTiles(tiles, "pairs"))).toEqual([
+      "body",
+      "sleep",
+      "activity",
+      "heart",
+      "drinks",
+      "learning",
+      "social",
+      "gym",
+      "scores",
+    ]);
+    expect(
+      arrangedTiles(tiles, "pairs")
+        .filter((tile) => tile.acrossColumns === true)
+        .map((tile) => tile.id),
+    ).toEqual(["social"]);
+  });
+
+  it("leaves no tile alone on a row of two columns", () => {
+    const arranged = arrangedTiles(tiles, "pairs");
+    const across = arranged.findIndex((tile) => tile.acrossColumns === true);
+
+    expect(across % 2).toBe(0);
+    expect((arranged.length - across - 1) % 2).toBe(0);
   });
 });

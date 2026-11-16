@@ -7,6 +7,7 @@ import {
   type TimeOfDayText,
 } from "@lifeos/contracts";
 import { instantOfLogTime, isWithinLogDay, logTimeOf } from "../../data";
+import type { DrinkLine } from "./drink-lines";
 
 export const LATER_THAN_NOW = "Can't be later than now";
 
@@ -48,25 +49,59 @@ export function forgetLatestDrink(
     : times;
 }
 
-export function moveLatestDrink(
+interface RecordedDrink {
+  readonly type: AlcoholicDrinkType;
+  readonly instant: string;
+}
+
+function isLater(candidate: string, other: string): boolean {
+  return new Date(candidate).getTime() > new Date(other).getTime();
+}
+
+function latestRecordedDrink(times: DrinkTimes): RecordedDrink | null {
+  return ALCOHOLIC_DRINK_TYPES.reduce<RecordedDrink | null>((latest, type) => {
+    const instant = inTimeOrder(times[type]).at(-1);
+    return instant !== undefined &&
+      (latest === null || isLater(instant, latest.instant))
+      ? { type, instant }
+      : latest;
+  }, null);
+}
+
+export function holdsAlcohol(lines: readonly DrinkLine[]): boolean {
+  return lines.some((line) => isAlcoholicType(line.type) && line.quantity > 0);
+}
+
+function firstTypeWithADrink(
+  lines: readonly DrinkLine[],
+): AlcoholicDrinkType | undefined {
+  return ALCOHOLIC_DRINK_TYPES.find((type) =>
+    lines.some((line) => line.type === type && line.quantity > 0),
+  );
+}
+
+export function lastDrinkOfDay(times: DrinkTimes): TimeOfDayText | null {
+  const latest = latestRecordedDrink(times);
+  return latest === null ? null : logTimeOf(new Date(latest.instant));
+}
+
+export function moveLastDrinkOfDay(
   times: DrinkTimes,
-  type: AlcoholicDrinkType,
+  lines: readonly DrinkLine[],
   date: CalendarDateText,
   time: TimeOfDayText,
 ): DrinkTimes {
-  const earlier = inTimeOrder(times[type]).slice(0, -1);
+  const latest = latestRecordedDrink(times);
+  const type = latest === null ? firstTypeWithADrink(lines) : latest.type;
+  if (type === undefined) {
+    return times;
+  }
+  const earlier =
+    latest === null ? times[type] : inTimeOrder(times[type]).slice(0, -1);
   return withTimes(times, type, [
     ...earlier,
     instantOfLogTime(date, time).toISOString(),
   ]);
-}
-
-export function lastDrinkTime(
-  times: DrinkTimes,
-  type: AlcoholicDrinkType,
-): TimeOfDayText | null {
-  const latest = inTimeOrder(times[type]).at(-1);
-  return latest === undefined ? null : logTimeOf(new Date(latest));
 }
 
 export function laterThanNow(

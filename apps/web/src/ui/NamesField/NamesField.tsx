@@ -1,6 +1,11 @@
 import { useId, useState, type KeyboardEvent, type ReactElement } from "react";
 import styles from "./NamesField.module.css";
-import { suggestedNames, withSuggestedName } from "./names-entry";
+import {
+  completedPart,
+  completesAName,
+  suggestedNames,
+  withSuggestedName,
+} from "./names-entry";
 
 export interface NamesFieldProps {
   label: string;
@@ -10,7 +15,7 @@ export interface NamesFieldProps {
   maxLength?: number;
   hint?: string;
   error?: string;
-  onChange: (value: string) => void;
+  onChange: (value: string, completedNames?: string) => void;
 }
 
 const NO_ACTIVE_NAME = -1;
@@ -41,8 +46,13 @@ export function NamesField({
   };
 
   const accept = (name: string): void => {
-    onChange(withSuggestedName(value, name));
+    const completed = withSuggestedName(value, name);
+    onChange(completed, completed);
     stopOffering();
+  };
+
+  const completeEveryName = (): void => {
+    onChange(value, value);
   };
 
   const handleKey = (event: KeyboardEvent<HTMLInputElement>): void => {
@@ -58,21 +68,19 @@ export function NamesField({
       setActive((from + step + offered.length) % offered.length);
       return;
     }
-    if (!open) {
+    if (event.key === "Enter" || event.key === "Tab") {
+      if (open && activeName !== undefined) {
+        event.preventDefault();
+        accept(activeName);
+      } else {
+        completeEveryName();
+      }
       return;
     }
-    if (event.key === "Escape") {
+    if (open && event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
       stopOffering();
-      return;
-    }
-    if (
-      (event.key === "Enter" || event.key === "Tab") &&
-      activeName !== undefined
-    ) {
-      event.preventDefault();
-      accept(activeName);
     }
   };
 
@@ -102,11 +110,19 @@ export function NamesField({
           onFocus={() => {
             setOffering(true);
           }}
-          onBlur={stopOffering}
+          onBlur={() => {
+            stopOffering();
+            completeEveryName();
+          }}
           onChange={(event) => {
+            const text = event.target.value;
             setOffering(true);
             setActive(NO_ACTIVE_NAME);
-            onChange(event.target.value);
+            if (completesAName(value, text)) {
+              onChange(text, completedPart(text));
+            } else {
+              onChange(text);
+            }
           }}
           onKeyDown={handleKey}
         />

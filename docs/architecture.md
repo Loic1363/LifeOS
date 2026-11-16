@@ -38,15 +38,26 @@ Bottom to top. A layer may only depend on layers below it.
 | App | apps/web/src/app | Entry point, routing, providers. |
 
 ## Drink instants and the alcohol-free stretch
-ADR-0019. Each layer keeps its usual role:
+ADR-0019 and ADR-0026. Each layer keeps its usual role:
 
 | Layer | Content |
 |---|---|
 | Database | Table `drink_time` holds the recorded instants of alcoholic drinks, beside the servings of ADR-0009, whose quantities are unchanged. A log day covers 05:00 to 05:00 in Europe/Brussels. |
 | Domain | `apps/api/src/domain/day` validates recorded instants, computes the fallback instant of a drink without one, and derives the current and the longest alcohol-free stretch. Fallbacks and stretches are computed, never stored. |
-| Application and interface | `GET /api/alcohol-free-stretch` returns the start of the current stretch and the longest stretch, or a no-data state. The day endpoints carry the recorded instants as `drinkTimes`. |
+| Application and interface | `GET /api/alcohol-free-stretch` returns the start of the current stretch, the log day of the last drink (`lastDrinkDay`) and the longest stretch, or a no-data state. The day endpoints carry the recorded instants as `drinkTimes`. |
 | Contracts | `packages/contracts` describes both. |
-| Web | The browser counts the elapsed time from the start it received; the server never streams. |
+| Web | The browser counts the elapsed time from the start it received; the server never streams. The entry panel shows and edits one last drink time per log day beside the "Alcohol" heading: the latest instant among all types, moved in the type that holds it (`features/daily-entry/drink-times`). "Edit last drink", under the timer on Today and on Drinks, opens the panel on `lastDrinkDay` with that field in edit mode; from Drinks the request travels as navigation state (`app/last-drink-edit`). |
+
+## Starts before 05:00
+ADR-0026. An outing or a workout whose start is before 05:00 on a log day falls on the next calendar date. The rule is one domain module, `apps/api/src/domain/calendar/log-day-time`, and nothing is stored differently: the log day, the score, the people seen and the sessions of a week do not change.
+
+| Use | Where |
+|---|---|
+| Calendar items of outings and workouts | `domain/calendars/outing-occurrences`, `domain/calendars/workout-occurrences` |
+| Latest outing end of a day, the fallback instant of a drink without a time | `domain/day/outing` (`latestOutingEndMinute`) |
+| Order of the workouts of a day and the last workout of a routine | `domain/gym/workout`; the repository orders with it |
+
+The web application applies the same rule where it compares times of a day, with `minuteOfLogDay` in `data/calendar/log-day`.
 
 ## Outings and people
 ADR-0024. An outing replaces the evening of ADR-0009.
@@ -57,7 +68,7 @@ ADR-0024. An outing replaces the evening of ADR-0009.
 | Domain | `apps/api/src/domain/day/outing` validates an outing and the outings of a day, places an end earlier than the start on the next day, and gives the latest end of a day, which is the fallback instant of a drink without a time (ADR-0019). `apps/api/src/domain/people` normalises names (case, accents, spaces), orders people and counts the outings of each person over thirty days. `apps/api/src/domain/calendars/outing-occurrences` turns each outing into a calendar item on its time range, or an all-day item without times. |
 | Application and interface | The day routes carry `outings`. `GET /api/people` lists the known names; `GET /api/people/seen` counts outings per person over the thirty days ending on a day. A person named on no outing any more is deleted when a day is saved or cleared. The calendar source is `outings`, named "Outings". |
 | Contracts | `packages/contracts/src/day/outing.ts` and `people/people.ts`. |
-| Web | `features/daily-entry/OutingsSection` is the "Outings" card of the entry panel, saved with the day; `ui/NamesField` is the comma-separated people field with suggestions. Today lists the outings of the day and the Social page lists the people seen and the outings. |
+| Web | `features/daily-entry/OutingsSection` is the "Outings" card of the entry panel, saved with the day; `ui/NamesField` is the comma-separated people field with suggestions. It reports a name as complete at a comma, at Enter or Tab, when it loses focus or when a suggestion is accepted, and only complete names are sent (`outing-draft`). Today shows the outings of the day in its Social tile and the Social page lists the people seen and the outings. |
 
 ## Gym
 ADR-0025. Gym is the eighth area.
@@ -70,7 +81,7 @@ ADR-0025. Gym is the eighth area.
 | Infrastructure | `apps/api/src/infrastructure/database/prisma-gym-repository`. |
 | Interface | `apps/api/src/interface/gym`: the library controller (exercises and routines) and the workouts controller (days, overview, workouts). |
 | Contracts | `packages/contracts/src/gym/gym.ts`. |
-| Web | `ui/GymFigure` draws the six exercise figures and the neutral one. Their markup and the stylesheet `style/figures/gym-figures.css` are generated by `apps/web/scripts/gym-figures` (`npm run figures -w @lifeos/web`) and a test fails when they drift from the generator; the keyframes sit under `prefers-reduced-motion: no-preference`, so a figure otherwise rests on its hardest position. `features/gym` holds the Gym page, the workout panel, which saves by itself, the routine panel and the "Gym" card of the entry panel. `features/gym/guided` is the guided mode: a state machine without React (`guided-session`), a rest timer computed from its end instant, and the screen wake lock. Its route, `/areas/gym/guided/:routineId`, lives in `app/GymRoutes` outside the application layout. |
+| Web | `ui/GymFigure` draws the six exercise figures and the neutral one. Their markup and the stylesheet `style/figures/gym-figures.css` are generated by `apps/web/scripts/gym-figures` (`npm run figures -w @lifeos/web`) and a test fails when they drift from the generator; the keyframes sit under `prefers-reduced-motion: no-preference`, so a figure otherwise rests on its hardest position. `features/gym` holds the Gym page, the workout panel, the routine panel and the "Gym" card of the entry panel. The workout panel saves by itself from the first edit; a routine that is only chosen is saved at "Done" and not at all when the panel is closed. `features/gym/guided` is the guided mode: a state machine without React (`guided-session`), a rest timer computed from its end instant, and the screen wake lock. Its route, `/areas/gym/guided/:routineId`, lives in `app/GymRoutes` outside the application layout. |
 
 | Route | Purpose |
 |---|---|
@@ -84,6 +95,18 @@ ADR-0025. Gym is the eighth area.
 | `GET /api/gym/overview?date=` | The sessions of the week against the target, the recent workouts, and per exercise the best set and twelve weeks of volume |
 | `POST /api/gym/workouts`, `PUT`, `DELETE /api/gym/workouts/:id` | Log, replace or remove a workout |
 
+## Today: the day row
+The "Day" section of Today is one list of nine tiles (`docs/design/visual-reference.md`, "Day row").
+
+| Layer | Content |
+|---|---|
+| Style | `color.tile`, one tint per area and a neutral one, each the area tint mixed at 62 % with white by `style/color/mix`; the tile line width, the tile sizes and the 1800 px breakpoint of the row in `tokens/scale`. |
+| UI | `ui/DayTile`: a title, a value, one detail line, the hatched empty state and one control that covers the tile. Its text wraps, unless single lines are asked: the value and the detail are then cut at one line each with an ellipsis, and the whole text is the tooltip of the tile. `useMediaQuery` reads a media query of the tokens. |
+| Features | `features/today/day-tiles` turns the day, the Garmin day and runs, the learning day and the gym day into nine tiles, each with what it opens (a section of the entry panel or an area page), and orders them for a phone. The Social tile is on single lines, with its whole text in its tooltip and in the name of its control, and its width is capped in the row. `use-day-row-arrangement` chooses the row, the grid or the two columns. |
+| App | `app/TodayRoute` navigates to the area page of a Garmin tile. |
+
+Every value comes from routes that already existed. The end of a run is its start plus its duration.
+
 ## Evolution score
 ADR-0016, ADR-0017, ADR-0023 and ADR-0025. The rules live in `apps/api/src/domain/score` and nothing is stored.
 
@@ -94,6 +117,18 @@ ADR-0016, ADR-0017, ADR-0023 and ADR-0025. The rules live in `apps/api/src/domai
 | Social, 300 | Outings |
 
 Gym, Learning and Social are weekly-capped (`weekly-capped`): over the thirty days ending on a date, each ISO week counts at most its weekly target, an edge week having its target prorated by its days in the window, and a criterion earns its maximum times the capped total over the total target. Gym counts sessions. The five weekly targets are goals with the defaults 3 sessions, 5 episodes, 100 pages, 30 senses and 2 outings. `GET /api/score` rounds each criterion, then adds; `GET /api/score/history` computes one total per ISO week with the current rules and targets.
+
+## Chart insights
+ADR-0027. Each chart of an area page shows one sentence in its header and one marker on the period the sentence is about.
+
+| Layer | Content |
+|---|---|
+| Domain | `apps/api/src/domain/insights`. The thresholds are one module (`insight-thresholds`). A series holds the periods that have a value, so a missing period is skipped (`series`, `metric-series`). The four rules are `record-rule`, `streak-rule`, `week-rule` and `average-rule`; `most-notable-fact` ranks their facts by priority, then by the larger number, the more recent period and the good fact. `chart-metrics` gives each chart its period, its polarity, how its value grows during a period and its words; `weight-series` turns the weight toward the target and judges its streak against the corridor of ADR-0011. `insight-wording` writes the sentence, at most 60 characters, with `insight-values` and `insight-when`; `area-charts` builds the sentences of a page. The series builders reuse the functions behind the charts (`runningWeeks`, `weeklyVolumes`, the day totals, `corridorAt`). |
+| Application and interface | `GetAreaInsights` reads one year back (365 days, 52 weeks) whatever the chart shows. `GET /api/insights/:area?date=` answers for `body`, `sleep`, `activity`, `heart`, `drinks` and `gym` with one entry per chart: the sentence, its parts (the figure apart), its tone, its rule and its period (a day or an ISO week). Gym has one entry per exercise done. |
+| Contracts | `packages/contracts/src/insights/insights.ts`: the areas, the fourteen charts, the answer, and `CHART_WINDOWS`, the number of periods each chart shows. |
+| Web | `ui/charts/ChartFrame` shows the sentence in the caption, on the title line, with only its figure in ink or in the positive or negative colour; under the narrow layout it goes under the title. `BarChart` draws a short tick above the bar whose key is the period, `LineChart` a ring on the point of that day; nothing is drawn when the period is not on the chart. `data` has `useAreaInsights`, reloaded with the day, the goals, the Garmin data and the workouts; `features/areas/insight-view` hands a sentence to its chart. The browser computes no rule. |
+
+A period still in progress (today for steps, water, coffee and the highest Body Battery, the current week for every weekly total) only gives a fact that more data cannot undo; otherwise the sentence is about the last finished period. Today's average stress is left out. Sleep durations under 3 h or over 12 h are skipped and the rest count up to 9 h.
 
 ## Alcohol and body weight
 ADR-0011 gives the factor of 7700 kcal per kilogram. `apps/api/src/domain/day/alcohol-weight-impact` derives, for `GET /api/drink-statistics/:date`, the alcohol of the month so far in kilograms, the weight change of the month with and without it, and a projection for next month from the logged days among the last 28. The figures are rounded to one decimal in the domain, the difference being taken on the rounded values. Nothing is stored.

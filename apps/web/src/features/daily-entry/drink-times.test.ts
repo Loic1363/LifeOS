@@ -3,18 +3,45 @@ import { describe, expect, it } from "vitest";
 import {
   LATER_THAN_NOW,
   forgetLatestDrink,
+  holdsAlcohol,
   isAlcoholicType,
-  lastDrinkTime,
+  lastDrinkOfDay,
   laterThanNow,
-  moveLatestDrink,
+  moveLastDrinkOfDay,
   recordDrink,
 } from "./drink-times";
+import type { DrinkLine } from "./drink-lines";
 import { toFieldErrors, fieldKeys } from "./field-errors";
 
 const FRIDAY = "2026-11-13";
 const NONE: DrinkTimes = { beer: [], wine: [], spirits: [] };
 const AFTERNOON = "2026-11-13T15:28:07.000Z";
 const EVENING = "2026-11-13T19:05:00.000Z";
+const NIGHT = "2026-11-13T22:40:00.000Z";
+const BEERS: DrinkLine = {
+  type: "beer",
+  sizeMl: 500,
+  abvPercent: 5,
+  quantity: 2,
+};
+const WINE: DrinkLine = {
+  type: "wine",
+  sizeMl: 125,
+  abvPercent: 12,
+  quantity: 1,
+};
+const SPIRIT: DrinkLine = {
+  type: "spirits",
+  sizeMl: 40,
+  abvPercent: 40,
+  quantity: 1,
+};
+const WATER: DrinkLine = {
+  type: "water",
+  sizeMl: 250,
+  abvPercent: null,
+  quantity: 4,
+};
 
 function at(text: string): Date {
   return new Date(text);
@@ -75,7 +102,10 @@ describe("forgetLatestDrink", () => {
       beer: [AFTERNOON],
       wine: [EVENING],
     });
-    expect(lastDrinkTime(afterRemoval, "beer")).toBe("16:28");
+    expect(lastDrinkOfDay(afterRemoval)).toBe("20:05");
+    expect(lastDrinkOfDay(forgetLatestDrink(afterRemoval, "wine"))).toBe(
+      "16:28",
+    );
   });
 
   it("leaves the times alone when the type has none, or has no time at all", () => {
@@ -84,51 +114,93 @@ describe("forgetLatestDrink", () => {
   });
 });
 
-describe("moveLatestDrink", () => {
-  it("changes the instant of the latest drink of the type on that day", () => {
-    const times = { ...NONE, beer: [AFTERNOON, EVENING] };
+describe("lastDrinkOfDay", () => {
+  it("is the Brussels time of the latest recorded drink of the day, on 24 hours", () => {
+    expect(lastDrinkOfDay({ ...NONE, beer: [AFTERNOON, EVENING] })).toBe(
+      "20:05",
+    );
+    expect(
+      lastDrinkOfDay({ ...NONE, beer: ["2026-07-01T22:05:00.000Z"] }),
+    ).toBe("00:05");
+  });
 
-    expect(moveLatestDrink(times, "beer", FRIDAY, "21:15")).toEqual({
-      ...NONE,
+  it("is the latest among all types, whatever the type that holds it", () => {
+    expect(
+      lastDrinkOfDay({ beer: [EVENING], wine: [AFTERNOON], spirits: [] }),
+    ).toBe("20:05");
+    expect(
+      lastDrinkOfDay({ beer: [AFTERNOON], wine: [], spirits: [NIGHT] }),
+    ).toBe("23:40");
+  });
+
+  it("is nothing while no time is recorded", () => {
+    expect(lastDrinkOfDay(NONE)).toBeNull();
+  });
+});
+
+describe("moveLastDrinkOfDay", () => {
+  it("changes the latest instant of the day in the type that holds it", () => {
+    const times = {
+      beer: [AFTERNOON, EVENING],
+      wine: [AFTERNOON],
+      spirits: [],
+    };
+
+    expect(moveLastDrinkOfDay(times, [BEERS, WINE], FRIDAY, "21:15")).toEqual({
       beer: [AFTERNOON, "2026-11-13T20:15:00.000Z"],
+      wine: [AFTERNOON],
+      spirits: [],
     });
   });
 
-  it("records a first time for drinks that had none", () => {
-    expect(moveLatestDrink(NONE, "wine", "2026-11-07", "22:30")).toEqual({
-      ...NONE,
-      wine: ["2026-11-07T21:30:00.000Z"],
-    });
+  it("moves a spirit when the latest drink of the day is a spirit, and leaves the beers alone", () => {
+    const times = { beer: [AFTERNOON, EVENING], wine: [], spirits: [NIGHT] };
+
+    expect(moveLastDrinkOfDay(times, [BEERS, SPIRIT], FRIDAY, "23:00")).toEqual(
+      {
+        beer: [AFTERNOON, EVENING],
+        wine: [],
+        spirits: ["2026-11-13T22:00:00.000Z"],
+      },
+    );
+  });
+
+  it("gives a first time to the first alcoholic type that holds a drink", () => {
+    expect(
+      moveLastDrinkOfDay(NONE, [WATER, WINE, SPIRIT], "2026-11-07", "22:30"),
+    ).toEqual({ ...NONE, wine: ["2026-11-07T21:30:00.000Z"] });
+    expect(
+      moveLastDrinkOfDay(NONE, [BEERS, WINE], FRIDAY, "19:00").beer,
+    ).toEqual(["2026-11-13T18:00:00.000Z"]);
+  });
+
+  it("records nothing on a day without an alcoholic drink", () => {
+    expect(moveLastDrinkOfDay(NONE, [WATER], FRIDAY, "19:00")).toBe(NONE);
+    expect(moveLastDrinkOfDay(NONE, [], FRIDAY, "19:00")).toBe(NONE);
   });
 
   it("lands a time before five on the next calendar day", () => {
-    expect(moveLatestDrink(NONE, "beer", FRIDAY, "01:30").beer).toEqual([
+    expect(moveLastDrinkOfDay(NONE, [BEERS], FRIDAY, "01:30").beer).toEqual([
       "2026-11-14T00:30:00.000Z",
     ]);
   });
 
-  it("keeps the times in order when the latest moves before another", () => {
+  it("keeps the times in order when the latest moves before another, which becomes the latest", () => {
     const times = { ...NONE, beer: [AFTERNOON, EVENING] };
 
-    const moved = moveLatestDrink(times, "beer", FRIDAY, "12:00");
+    const moved = moveLastDrinkOfDay(times, [BEERS], FRIDAY, "12:00");
 
     expect(moved.beer).toEqual(["2026-11-13T11:00:00.000Z", AFTERNOON]);
-    expect(lastDrinkTime(moved, "beer")).toBe("16:28");
+    expect(lastDrinkOfDay(moved)).toBe("16:28");
   });
 });
 
-describe("lastDrinkTime", () => {
-  it("is the Brussels time of the latest recorded drink, on 24 hours", () => {
-    expect(lastDrinkTime({ ...NONE, beer: [AFTERNOON, EVENING] }, "beer")).toBe(
-      "20:05",
-    );
-    expect(
-      lastDrinkTime({ ...NONE, beer: ["2026-07-01T22:05:00.000Z"] }, "beer"),
-    ).toBe("00:05");
-  });
-
-  it("is nothing while no time is recorded", () => {
-    expect(lastDrinkTime(NONE, "spirits")).toBeNull();
+describe("holdsAlcohol", () => {
+  it("is true as soon as one alcoholic drink is counted", () => {
+    expect(holdsAlcohol([WATER, WINE])).toBe(true);
+    expect(holdsAlcohol([WATER])).toBe(false);
+    expect(holdsAlcohol([{ ...BEERS, quantity: 0 }])).toBe(false);
+    expect(holdsAlcohol([])).toBe(false);
   });
 });
 

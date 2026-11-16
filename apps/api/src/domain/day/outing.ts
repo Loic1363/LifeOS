@@ -1,3 +1,4 @@
+import { logDayShiftMinutes } from "../calendar/log-day-time.js";
 import {
   MINUTES_PER_DAY,
   fallsOnNextDay,
@@ -165,14 +166,18 @@ export function outingEndsNextDay(outing: Outing): boolean {
   return outing.endMinute !== null && fallsOnNextDay(outing.endMinute);
 }
 
+export function outingEndMinuteOfLogDay(outing: Outing): number | null {
+  const { startMinute, endMinute } = outing;
+  return startMinute === null || endMinute === null
+    ? null
+    : endMinute + logDayShiftMinutes(startMinute);
+}
+
 export function latestOutingEndMinute(
   outings: readonly Outing[],
 ): number | null {
-  return outings.reduce<number | null>(
-    (latest, { endMinute }) =>
-      endMinute !== null && (latest === null || endMinute > latest)
-        ? endMinute
-        : latest,
-    null,
-  );
+  return outings.reduce<number | null>((latest, outing) => {
+    const end = outingEndMinuteOfLogDay(outing);
+    return end !== null && (latest === null || end > latest) ? end : latest;
+  }, null);
 }

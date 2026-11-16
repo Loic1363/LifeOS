@@ -20,9 +20,11 @@ import {
   setViewportWidth,
 } from "../../../test/viewport";
 import { createDataClient, DataProvider } from "../../data";
+import { lightTheme, toCustomProperties } from "../../style";
 import { ADD_WORD_TITLE, TERM_FIELD, WRITE_OWN } from "./AddWordPanel";
 import { NO_PAGE, NO_WORD_NOTED_IN_BOOK } from "./book-vocabulary-view";
 import {
+  ADD_WORD,
   BookVocabularyPage,
   WORDS_BY_PAGE,
   WORDS_WITHOUT_PAGE,
@@ -33,6 +35,7 @@ import {
   NO_WORD_IN_SERIES,
   SHOW_EMPTY_EPISODES,
 } from "./series-vocabulary-view";
+import placeVocabularyStyles from "./place-vocabulary.module.css?raw";
 import { SeriesVocabularyPage } from "./SeriesVocabularyPage";
 import {
   NO_ENTRY_MATCHES,
@@ -387,7 +390,7 @@ describe("the series vocabulary page", () => {
     expect(wordsMetIn("S1 E2")).not.toBeNull();
   });
 
-  it("expands everything and collapses everything", async () => {
+  it("expands everything, then collapses the episodes and leaves the seasons open", async () => {
     await openOffice();
 
     fireEvent.click(screen.getByRole("button", { name: EXPAND_ALL }));
@@ -397,12 +400,41 @@ describe("the series vocabulary page", () => {
     expect(wordsMetIn("S2 E3")).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: COLLAPSE_ALL }));
-    expect(seasonToggle(1)).toHaveAttribute("aria-expanded", "false");
+    expect(seasonToggle(1)).toHaveAttribute("aria-expanded", "true");
+    expect(seasonToggle(2)).toHaveAttribute("aria-expanded", "true");
+    expect(wordsMetIn("S1 E1")).toBeNull();
+    expect(wordsMetIn("S1 E2")).toBeNull();
+    expect(wordsMetIn("S2 E3")).toBeNull();
+    expect(season(1)).toHaveTextContent("Episode 1.1");
+    expect(season(1)).toHaveTextContent("Episode 1.2");
+    expect(season(2)).toHaveTextContent("Episode 2.3");
+  });
+
+  it("leaves a closed season closed when the episodes are collapsed", async () => {
+    await openOffice();
+    expect(seasonToggle(1)).toHaveAttribute("aria-expanded", "true");
     expect(seasonToggle(2)).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryAllByRole("list")).toEqual([]);
-    expect(
-      screen.getAllByRole("region").map((region) => region.textContent),
-    ).toEqual(["Season 13 words · 2 episodes", "Season 22 words · 1 episode"]);
+
+    fireEvent.click(screen.getByRole("button", { name: COLLAPSE_ALL }));
+
+    expect(seasonToggle(1)).toHaveAttribute("aria-expanded", "true");
+    expect(seasonToggle(2)).toHaveAttribute("aria-expanded", "false");
+    expect(wordsMetIn("S1 E1")).toBeNull();
+    expect(wordsMetIn("S1 E2")).toBeNull();
+    expect(season(1)).toHaveTextContent("Episode 1.1");
+  });
+
+  it("gives every word row 12 px of padding above and below", () => {
+    const entry = placeVocabularyStyles.slice(
+      placeVocabularyStyles.indexOf(".entry {"),
+      placeVocabularyStyles.indexOf(
+        "}",
+        placeVocabularyStyles.indexOf(".entry {"),
+      ),
+    );
+
+    expect(entry).toContain("padding: var(--space-3) 0");
+    expect(toCustomProperties(lightTheme)["--space-3"]).toBe("12px");
   });
 
   it("searches terms, French meanings, lines and notes, and expands the matching episodes", async () => {
@@ -707,6 +739,55 @@ describe("the book vocabulary page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Learning" }));
 
     expect(visit.backs).toBe(1);
+  });
+
+  it("adds a word from the page with + Word and its page field, and lists it at that page", async () => {
+    await openBook();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Add a word met in Project Hail Mary",
+      }),
+    );
+    const panel = await findPanel(ADD_WORD_TITLE);
+    expect(panel).toHaveTextContent("Project Hail Mary");
+    type(within(panel).getByRole("textbox", { name: TERM_FIELD }), "bulkhead");
+    fireEvent.click(
+      await within(panel).findByRole("radio", { name: WRITE_OWN }, SEARCH_WAIT),
+    );
+    type(
+      within(panel).getByRole("textbox", { name: "Own note (optional)" }),
+      "cloison étanche",
+    );
+    type(within(panel).getByRole("textbox", { name: "Page" }), "60");
+    fireEvent.click(within(panel).getByRole("button", { name: "Save word" }));
+    await within(panel).findByText(/Saved “bulkhead”/);
+    fireEvent.click(within(panel).getByRole("button", { name: "Done" }));
+
+    await waitFor(() => {
+      expect(
+        within(screen.getByRole("list", { name: WORDS_BY_PAGE }))
+          .getAllByRole("listitem")
+          .map((row) => row.querySelector("button")?.textContent),
+      ).toEqual(["squint", "numb", "bulkhead", "squint"]);
+    });
+    expect(
+      api.learning.vocabulary.wordByTerm("bulkhead")?.senses[0]?.sightings[0]
+        ?.place,
+    ).toMatchObject({ kind: "book", page: 60 });
+    expect(screen.getByText("4 words · 5 sightings")).toBeInTheDocument();
+  });
+
+  it("shows + Word in the header of the book page, beside the search", async () => {
+    await openBook();
+
+    const button = screen.getByRole("button", {
+      name: "Add a word met in Project Hail Mary",
+    });
+    expect(button).toHaveTextContent(ADD_WORD);
+    expect(button.closest("header")).toContainElement(
+      screen.getByRole("searchbox", { name: PAGE_SEARCH }),
+    );
   });
 
   it("says when the book has no word", async () => {

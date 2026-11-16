@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { chartMetricsPx } from "../../style";
 import { BarChart } from "./BarChart";
 import type { ChartBar } from "./bar-chart-model";
 import { LineChart, type LineChartProps } from "./LineChart";
@@ -380,6 +381,151 @@ describe("BarChart", () => {
       within(figure).getByText("14.2 km a week on average"),
     ).toBeInTheDocument();
     expect(renderWeeks().querySelector("p + div + p")).toBeNull();
+  });
+});
+
+describe("a chart with an insight", () => {
+  const record = {
+    parts: [
+      { text: "4", figure: true },
+      { text: " units this week, your lowest in 3 weeks", figure: false },
+    ],
+    tone: "good",
+  } as const;
+
+  function renderBars(
+    props: Partial<Parameters<typeof BarChart>[0]> = {},
+  ): HTMLElement {
+    render(
+      <BarChart
+        title="Alcohol per week"
+        summary="Three weeks, 4 units this week."
+        bars={WEEKS}
+        {...props}
+      />,
+    );
+    return screen.getByRole("figure", { name: "Alcohol per week" });
+  }
+
+  it("shows the sentence in its caption, beside the title", () => {
+    const figure = renderBars({ insight: record });
+    const sentence = figure.querySelector('[data-part="insight"]');
+
+    expect(sentence).toHaveTextContent(
+      "4 units this week, your lowest in 3 weeks",
+    );
+    expect(sentence?.parentElement).toBe(figure.querySelector("figcaption"));
+    expect(sentence?.previousElementSibling).toBe(
+      within(figure).getByRole("heading", { name: "Alcohol per week" }),
+    );
+    expect(sentence).toHaveAttribute(
+      "title",
+      "4 units this week, your lowest in 3 weeks",
+    );
+  });
+
+  it("marks only the number as the figure, with the tone of the fact", () => {
+    const figure = renderBars({ insight: record });
+    const figures = figure.querySelectorAll('[data-part="insight-figure"]');
+
+    expect(figures).toHaveLength(1);
+    expect(figures[0]).toHaveTextContent(/^4$/);
+    expect(figure.querySelector('[data-part="insight"]')).toHaveAttribute(
+      "data-tone",
+      "good",
+    );
+  });
+
+  it("keeps the sentence before what stands beside the title", () => {
+    const figure = renderBars({
+      insight: { ...record, tone: "bad" },
+      aside: <span>Legend</span>,
+    });
+    const caption = figure.querySelector("figcaption");
+
+    expect(
+      [...(caption?.children ?? [])].map((child) => child.tagName),
+    ).toEqual(["H3", "P", "SPAN"]);
+    expect(caption).toHaveAttribute("data-insight", "true");
+    expect(figure.querySelector('[data-part="insight"]')).toHaveAttribute(
+      "data-tone",
+      "bad",
+    );
+  });
+
+  it("has no sentence and no marker without an insight", () => {
+    const figure = renderBars();
+
+    expect(figure.querySelector('[data-part="insight"]')).toBeNull();
+    expect(figure.querySelector('[data-part="insight-marker"]')).toBeNull();
+    expect(figure.querySelector("figcaption")).toHaveAttribute(
+      "data-insight",
+      "false",
+    );
+  });
+
+  it("draws a short tick above the marked bar", () => {
+    const figure = renderBars({ insight: record, markedKey: "2026-W45" });
+    const tick = figure.querySelector('line[data-part="insight-marker"]');
+    const bar = figure.querySelectorAll('rect[data-part="bar"]')[1];
+    const barTop = Number(bar?.getAttribute("y"));
+    const barCenter =
+      Number(bar?.getAttribute("x")) + Number(bar?.getAttribute("width")) / 2;
+
+    expect(
+      figure.querySelectorAll('[data-part="insight-marker"]'),
+    ).toHaveLength(1);
+    expect(Number(tick?.getAttribute("x1"))).toBeCloseTo(barCenter);
+    expect(Number(tick?.getAttribute("x2"))).toBeCloseTo(barCenter);
+    expect(Number(tick?.getAttribute("y1"))).toBeCloseTo(
+      barTop - chartMetricsPx.insightTickGap,
+    );
+    expect(Number(tick?.getAttribute("y2"))).toBeCloseTo(
+      barTop - chartMetricsPx.insightTickGap - chartMetricsPx.insightTick,
+    );
+    expect(Number(tick?.getAttribute("y2"))).toBeGreaterThanOrEqual(0);
+  });
+
+  it("draws no tick for a period that is not on the chart", () => {
+    const figure = renderBars({ insight: record, markedKey: "2026-W12" });
+
+    expect(figure.querySelector('[data-part="insight"]')).not.toBeNull();
+    expect(figure.querySelector('[data-part="insight-marker"]')).toBeNull();
+  });
+
+  it("draws a ring on the marked point of a line", () => {
+    const figure = renderWeightChart({
+      insight: record,
+      markedDate: day(11),
+    });
+    const ring = figure.querySelector('circle[data-part="insight-marker"]');
+    const latest = figure.querySelector('[data-part="latest"] circle');
+
+    expect(figure.querySelector('[data-part="insight"]')).toHaveTextContent(
+      "4 units this week, your lowest in 3 weeks",
+    );
+    expect(ring).toHaveAttribute("r", String(chartMetricsPx.insightRing));
+    expect(Number(ring?.getAttribute("cx"))).toBeLessThan(
+      Number(latest?.getAttribute("cx")),
+    );
+  });
+
+  it("rings the latest point when the sentence is about it", () => {
+    const figure = renderWeightChart({ markedDate: day(12) });
+    const ring = figure.querySelector('circle[data-part="insight-marker"]');
+    const latest = figure.querySelector('[data-part="latest"] circle');
+
+    expect(ring?.getAttribute("cx")).toBe(latest?.getAttribute("cx"));
+    expect(ring?.getAttribute("cy")).toBe(latest?.getAttribute("cy"));
+  });
+
+  it("draws no ring for a day outside the chart", () => {
+    const figure = renderWeightChart({
+      markedDate: day(5),
+      domain: { from: day(9), to: day(12) },
+    });
+
+    expect(figure.querySelector('[data-part="insight-marker"]')).toBeNull();
   });
 });
 

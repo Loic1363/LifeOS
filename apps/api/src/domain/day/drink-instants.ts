@@ -1,3 +1,7 @@
+import {
+  type CalendarDate,
+  compareCalendarDates,
+} from "../calendar/calendar-date.js";
 import { instantOfLocalTime } from "../calendar/local-day.js";
 import { MINUTES_PER_DAY } from "../calendar/time-of-day.js";
 import type { DayLog } from "./day-log.js";
@@ -26,4 +30,39 @@ export function alcoholicDrinkInstants(day: DayLog): readonly Date[] {
   return hasDrinksWithoutTime(day)
     ? [...recorded, fallbackDrinkInstant(day)]
     : recorded;
+}
+
+interface LatestDrink {
+  readonly day: CalendarDate;
+  readonly time: number;
+}
+
+function latestDrinkOf(day: DayLog, now: Date): LatestDrink | null {
+  const times = alcoholicDrinkInstants(day).map((instant) =>
+    Math.min(instant.getTime(), now.getTime()),
+  );
+  return times.length === 0
+    ? null
+    : { day: day.date, time: Math.max(...times) };
+}
+
+function isLaterDrink(candidate: LatestDrink, other: LatestDrink): boolean {
+  return (
+    candidate.time > other.time ||
+    (candidate.time === other.time &&
+      compareCalendarDates(candidate.day, other.day) > 0)
+  );
+}
+
+export function lastDrinkDay(
+  days: readonly DayLog[],
+  now: Date,
+): CalendarDate | null {
+  const latest = days.reduce<LatestDrink | null>((last, day) => {
+    const drink = latestDrinkOf(day, now);
+    return drink !== null && (last === null || isLaterDrink(drink, last))
+      ? drink
+      : last;
+  }, null);
+  return latest === null ? null : latest.day;
 }

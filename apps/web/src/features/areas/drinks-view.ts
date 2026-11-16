@@ -1,4 +1,5 @@
 import {
+  CHART_WINDOWS,
   KCAL_PER_KG_BODY_WEIGHT,
   type AlcoholWeightImpact,
   type DaySummary,
@@ -29,8 +30,8 @@ import {
 } from "../../style";
 import type { ChartBar, ChartLimit, KpiCardProps, KpiDelta } from "../../ui";
 
-export const DRINKS_WEEKS = 12;
-export const DRINKS_DAYS = 30;
+export const DRINKS_WEEKS = CHART_WINDOWS.drinksWeeks;
+export const DRINKS_DAYS = CHART_WINDOWS.drinksDays;
 
 export interface DrinksCharts {
   readonly drinks: readonly ChartBar[];

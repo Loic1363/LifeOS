@@ -30,11 +30,16 @@ let fake: FakeApi;
 function renderArea(
   area: Exclude<AreaName, "learning" | "gym">,
   now?: () => Date,
+  onEditLastDrink?: (day: string) => void,
 ): RenderResult {
   return render(
     <DataProvider client={createDataClient({ retries: 0 })}>
       <GoalsPanelProvider>
-        <AreaPage area={area} {...(now === undefined ? {} : { now })} />
+        <AreaPage
+          area={area}
+          {...(now === undefined ? {} : { now })}
+          {...(onEditLastDrink === undefined ? {} : { onEditLastDrink })}
+        />
       </GoalsPanelProvider>
     </DataProvider>,
   );
@@ -422,6 +427,7 @@ describe("the Drinks page", () => {
     fake.alcoholFreeStretch = {
       state: "counting",
       currentStretchStart: "2026-11-09T19:00:00.000Z",
+      lastDrinkDay: "2026-11-09",
       longestStretch: {
         start: "2026-10-01T20:00:00.000Z",
         end: "2026-10-16T21:00:00.000Z",
@@ -454,6 +460,44 @@ describe("the Drinks page", () => {
       "Alcohol energy this month860kcal0.11 kg of body weight",
       "Sugary drinks this month280kcal0.04 kg of body weight · soda",
     ]);
+  });
+
+  it("offers to edit the last drink under the timer, on the log day of that drink", async () => {
+    const onEditLastDrink = vi.fn();
+    fake.drinkStatistics = monthStatistics();
+    fake.alcoholFreeStretch = {
+      state: "counting",
+      currentStretchStart: "2026-11-10T00:30:00.000Z",
+      lastDrinkDay: "2026-11-09",
+      longestStretch: { start: "2026-11-10T00:30:00.000Z", end: null },
+    };
+    renderArea(
+      "drinks",
+      () => new Date("2026-11-11T12:00:00.000Z"),
+      onEditLastDrink,
+    );
+    const timerCard = screen.getByRole("article", {
+      name: "Alcohol-free stretch",
+    });
+
+    fireEvent.click(
+      await within(timerCard).findByRole("button", { name: "Edit last drink" }),
+    );
+
+    expect(onEditLastDrink).toHaveBeenCalledExactlyOnceWith("2026-11-09");
+  });
+
+  it("has no link to the last drink while none is logged", async () => {
+    fake.drinkStatistics = monthStatistics();
+    renderArea("drinks", undefined, vi.fn());
+    const timerCard = screen.getByRole("article", {
+      name: "Alcohol-free stretch",
+    });
+    await within(timerCard).findByText("No drink logged yet");
+
+    expect(
+      within(timerCard).queryByRole("button", { name: "Edit last drink" }),
+    ).not.toBeInTheDocument();
   });
 
   it("follows each chart with its two cards, under one heading per column", async () => {

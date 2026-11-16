@@ -59,6 +59,14 @@
   gap: var(--space-3);
 }
 
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+  min-height: var(--size-control-sm);
+}
+
 .groupLabel {
   color: var(--color-text-muted);
   font: var(--text-label);

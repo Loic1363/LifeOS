@@ -88,7 +88,7 @@ Only user calendars exist. Each has one switch per automatic source (`belgianHol
 
 ## Outings, people and the score
 
-A log day holds any number of outings (ADR-0024). They travel with the day: `PUT /api/days/:date` takes `outings`, each with a description, optional `start` and `end` times and optional `people`; an end earlier than the start is on the next day. Names are matched without case or accents, and a person named on no outing any more is forgotten.
+A log day holds any number of outings (ADR-0024). They travel with the day: `PUT /api/days/:date` takes `outings`, each with a description, optional `start` and `end` times and optional `people`; an end earlier than the start is on the next day. An outing or a workout that starts before 05:00 on a log day falls on the next calendar date in the calendar and in every time computation (ADR-0026). Names are matched without case or accents, and a person named on no outing any more is forgotten.
 
 | Route                        | Purpose                                                                                       |
 | ---------------------------- | --------------------------------------------------------------------------------------------- |
@@ -101,7 +101,7 @@ Health has five criteria of 80 points: sleep, alcohol, running, weight plan and 
 
 ## Gym
 
-The Gym page at `/areas/gym` (ADR-0025) holds routines and workouts. An exercise is built in (push-up, elevated push-up, bodyweight squat, dumbbell biceps curl, plank, crunch) or custom, is measured in repetitions, repetitions per side or seconds, and is bodyweight or weighted. A workout belongs to a log day and is logged afterwards in a panel that saves by itself, or set by set in the guided mode at `/areas/gym/guided/:routineId`, which has a rest timer and keeps the screen awake where the browser allows it. A day with at least three sets is a gym session. Workouts appear in the calendar under the automatic source "Workouts".
+The Gym page at `/areas/gym` (ADR-0025) holds routines and workouts. An exercise is built in (push-up, elevated push-up, bodyweight squat, dumbbell biceps curl, plank, crunch) or custom, is measured in repetitions, repetitions per side or seconds, and is bodyweight or weighted. A workout belongs to a log day and is logged afterwards in a panel that saves by itself from the first edit (a routine that is only chosen is saved at "Done"), or set by set in the guided mode at `/areas/gym/guided/:routineId`, which has a rest timer and keeps the screen awake where the browser allows it. A day with at least three sets is a gym session. Workouts appear in the calendar under the automatic source "Workouts".
 
 | Route                                                           | Purpose                                                                               |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -116,6 +116,14 @@ The Gym page at `/areas/gym` (ADR-0025) holds routines and workouts. An exercise
 | `POST /api/gym/workouts`, `PUT`, `DELETE /api/gym/workouts/:id` | Log, replace or remove a workout                                                      |
 
 The exercise figures are generated: `npm run figures -w @lifeos/web` rewrites the drawings in `apps/web/src/ui/GymFigure/figures` and the stylesheet `apps/web/src/style/figures/gym-figures.css` from `apps/web/scripts/gym-figures`. A test fails when the files differ from what the generator writes.
+
+## Chart insights
+
+Each chart of the Body, Sleep, Activity, Heart, Drinks and Gym pages shows one sentence in its header and one marker on the period it is about (ADR-0027): a record, then a streak on one side of the average, then a record week, otherwise the comparison with the average. The API writes the sentence from one year of history.
+
+| Route                           | Purpose                                                                            |
+| ------------------------------- | ---------------------------------------------------------------------------------- |
+| `GET /api/insights/:area?date=` | The sentence of each chart of an area page, with its tone, its rule and its period |
 
 ## Learning
 

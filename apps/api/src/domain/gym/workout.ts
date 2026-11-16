@@ -2,6 +2,7 @@ import {
   type CalendarDate,
   compareCalendarDates,
 } from "../calendar/calendar-date.js";
+import { minuteOfLogDay } from "../calendar/log-day-time.js";
 import { parseMinuteOfDay } from "../calendar/time-of-day.js";
 import { IssueCollector, type Validated } from "../validation/issue.js";
 import type { Exercise } from "./exercise.js";
@@ -118,12 +119,22 @@ export function createWorkoutDetails(
   }));
 }
 
+function startOfLogDay(workout: Workout): number | null {
+  return workout.startMinute === null
+    ? null
+    : minuteOfLogDay(workout.startMinute);
+}
+
 export function compareWorkouts(left: Workout, right: Workout): number {
   return (
     compareCalendarDates(left.day, right.day) ||
-    (left.startMinute ?? LAST) - (right.startMinute ?? LAST) ||
+    (startOfLogDay(left) ?? LAST) - (startOfLogDay(right) ?? LAST) ||
     left.id - right.id
   );
+}
+
+export function oldestFirst(workouts: readonly Workout[]): readonly Workout[] {
+  return [...workouts].sort(compareWorkouts);
 }
 
 export function latestFirst(workouts: readonly Workout[]): readonly Workout[] {
@@ -135,12 +146,14 @@ function isDoneAfter(candidate: Workout, other: Workout): boolean {
   if (days !== 0) {
     return days > 0;
   }
+  const candidateStart = startOfLogDay(candidate);
+  const otherStart = startOfLogDay(other);
   if (
-    candidate.startMinute !== null &&
-    other.startMinute !== null &&
-    candidate.startMinute !== other.startMinute
+    candidateStart !== null &&
+    otherStart !== null &&
+    candidateStart !== otherStart
   ) {
-    return candidate.startMinute > other.startMinute;
+    return candidateStart > otherStart;
   }
   return candidate.id > other.id;
 }

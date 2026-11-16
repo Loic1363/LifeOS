@@ -19,18 +19,21 @@ import {
   toSentOutings,
   withOuting,
   withoutOuting,
+  withPeopleTyped,
   type OutingDraft,
 } from "./outing-draft";
 
 function outing(fields: Partial<OutingDraft> = {}): OutingDraft {
   const description = fields.description ?? "Dinner";
+  const people = fields.people ?? "";
   return {
     key: 0,
     description,
     savedDescription: description,
     start: "",
     end: "",
-    people: "",
+    people,
+    completedPeople: people,
     ...fields,
   };
 }
@@ -76,6 +79,7 @@ describe("outing drafts", () => {
       start: "",
       end: "",
       people: "",
+      completedPeople: "",
     });
     expect(newOuting([]).key).toBe(0);
     expect(isBlankOuting(newOuting([]))).toBe(true);
@@ -105,7 +109,11 @@ describe("outing drafts", () => {
 
 describe("what is held back", () => {
   it("is a new outing without a description", () => {
-    const added = { ...newOuting([]), start: "22:00", people: "Romain" };
+    const added = withPeopleTyped(
+      { ...newOuting([]), start: "22:00" },
+      "Romain",
+      "Romain",
+    );
 
     expect(isOutingHeldBack(added)).toBe(true);
     expect(isBlankOuting(added)).toBe(false);
@@ -197,12 +205,78 @@ describe("the summary of the card", () => {
     const outings = [
       outing({ key: 0, description: "Shopping", people: "Romain, Sarah" }),
       outing({ key: 1, description: "Bar", people: "sarah, Zoé, romain" }),
-      { ...newOuting([outing({ key: 1 })]), people: "Paul" },
+      withPeopleTyped(newOuting([outing({ key: 1 })]), "Paul", "Paul"),
     ];
 
     expect(peopleOf(outings)).toEqual(["Romain", "Sarah", "Zoé"]);
     expect(outingsSummary(outings)).toBe("2 outings · Romain, Sarah, Zoé");
     expect(outingsSummary([outing()])).toBe("1 outing");
     expect(outingsSummary([])).toBe("No outing");
+  });
+});
+
+describe("the people of an outing while they are typed", () => {
+  const saved = outing({ people: "Clara, Sarah" });
+
+  it("are sent as they were saved while a name is being typed", () => {
+    const typing = withPeopleTyped(saved, "Clara, Sarah, Élo");
+
+    expect(typing.people).toBe("Clara, Sarah, Élo");
+    expect(toSentOutings([typing]).outings[0]?.people).toEqual([
+      "Clara",
+      "Sarah",
+    ]);
+  });
+
+  it("gain a name once it is complete", () => {
+    const typing = withPeopleTyped(saved, "Clara, Sarah, Élo");
+    const completed = withPeopleTyped(
+      typing,
+      "Clara, Sarah, Élodie",
+      "Clara, Sarah, Élodie",
+    );
+
+    expect(toSentOutings([completed]).outings[0]?.people).toEqual([
+      "Clara",
+      "Sarah",
+      "Élodie",
+    ]);
+  });
+
+  it("keep a saved name untouched while it is being retyped, until it is complete", () => {
+    const retyping = withPeopleTyped(saved, "Clara, Sara");
+
+    expect(toSentOutings([retyping]).outings[0]?.people).toEqual([
+      "Clara",
+      "Sarah",
+    ]);
+    expect(
+      toSentOutings([withPeopleTyped(retyping, "Clara, Sara", "Clara, Sara")])
+        .outings[0]?.people,
+    ).toEqual(["Clara", "Sara"]);
+  });
+
+  it("never send the first letters of a first name", () => {
+    const first = withPeopleTyped(outing(), "Él");
+
+    expect(toSentOutings([first]).outings[0]?.people).toEqual([]);
+    expect(peopleOf([first])).toEqual([]);
+    expect(outingsSummary([first])).toBe("1 outing");
+    expect(outingDetail(first)).toBeNull();
+  });
+
+  it("start from the saved people for a saved outing, and from nobody for a new one", () => {
+    expect(
+      outingDraftsOf([
+        {
+          description: "Bar",
+          start: null,
+          end: null,
+          endsNextDay: false,
+          people: ["Romain", "Zoé"],
+        },
+      ])[0],
+    ).toMatchObject({ people: "Romain, Zoé", completedPeople: "Romain, Zoé" });
+    expect(newOuting([])).toMatchObject({ people: "", completedPeople: "" });
   });
 });

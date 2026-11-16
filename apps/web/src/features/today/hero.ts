@@ -70,7 +70,7 @@ const PILLAR_TEXT: Readonly<Record<ScorePillarKey, PillarText>> = {
     label: "Learning",
     description: "English, reading, vocabulary",
   },
-  social: { label: "Social", description: "Outings" },
+  social: { label: "Social", description: "People seen" },
 };
 
 const CRITERION_LABELS: Readonly<Record<ScoreCriterionKey, string>> = {

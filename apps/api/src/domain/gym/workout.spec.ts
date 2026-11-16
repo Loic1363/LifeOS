@@ -30,6 +30,7 @@ import {
   exerciseIdsOf,
   lastWorkout,
   latestFirst,
+  oldestFirst,
 } from "./workout.js";
 import { workoutTotals } from "./workout-totals.js";
 
@@ -160,6 +161,27 @@ describe("the order of workouts", () => {
       earlier,
     ]);
   });
+
+  it("puts a start before five after the evening of its log day, and before the untimed ones", () => {
+    const afterMidnight = testWorkout(SUNDAY, TYPICAL_SETS, {
+      startMinute: 60,
+    });
+    const evening = testWorkout(SUNDAY, TYPICAL_SETS, { startMinute: 1380 });
+    const atFive = testWorkout(SUNDAY, TYPICAL_SETS, { startMinute: 300 });
+    const untimed = testWorkout(SUNDAY);
+
+    expect(oldestFirst([untimed, afterMidnight, evening, atFive])).toEqual([
+      atFive,
+      evening,
+      afterMidnight,
+      untimed,
+    ]);
+    expect(latestFirst([atFive, afterMidnight, evening])).toEqual([
+      afterMidnight,
+      evening,
+      atFive,
+    ]);
+  });
 });
 
 describe("the last workout", () => {
@@ -179,6 +201,16 @@ describe("the last workout", () => {
     const morning = testWorkout(SUNDAY, TYPICAL_SETS, { startMinute: 450 });
 
     expect(lastWorkout([evening, morning])).toBe(evening);
+  });
+
+  it("is the one started after midnight rather than the one of the evening before it", () => {
+    const evening = testWorkout(SUNDAY, TYPICAL_SETS, { startMinute: 1380 });
+    const afterMidnight = testWorkout(SUNDAY, TYPICAL_SETS, {
+      startMinute: 60,
+    });
+
+    expect(lastWorkout([afterMidnight, evening])).toBe(afterMidnight);
+    expect(lastWorkout([evening, afterMidnight])).toBe(afterMidnight);
   });
 
   it("is the one recorded last when one of a day has no start time", () => {

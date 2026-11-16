@@ -2,8 +2,12 @@ import { useId, type ReactElement, type ReactNode } from "react";
 import { chartMetricsPx, formatLongDate } from "../../style";
 import { EmptySurface } from "../EmptySurface/EmptySurface";
 import { ChartAxes, ReferenceLine } from "./ChartAxes";
-import { ChartFrame, ChartTooltip } from "./ChartFrame";
-import type { ChartSize, TimeDomain } from "./chart-geometry";
+import { ChartFrame, ChartTooltip, type ChartInsight } from "./ChartFrame";
+import {
+  sameCalendarDay,
+  type ChartSize,
+  type TimeDomain,
+} from "./chart-geometry";
 import styles from "./charts.module.css";
 import type { CorridorSide } from "./corridor-segments";
 import {
@@ -33,6 +37,8 @@ export interface LineChartProps {
   size?: Exclude<ChartSize, "sm">;
   emptyMessage?: string;
   aside?: ReactNode;
+  insight?: ChartInsight | undefined;
+  markedDate?: Date | undefined;
   formatValue: (value: number) => string;
   formatDate?: (date: Date) => string;
   formatTick?: (value: number) => string;
@@ -44,6 +50,7 @@ interface PlotProps {
   summaryId: string;
   reference: ChartReference | undefined;
   bandLabel: string | undefined;
+  markedDate: Date | undefined;
   missingValueText: string;
   formatValue: (value: number) => string;
   formatDate: (date: Date) => string;
@@ -78,6 +85,7 @@ function LinePlot({
   summaryId,
   reference,
   bandLabel,
+  markedDate,
   missingValueText,
   formatValue,
   formatDate,
@@ -88,6 +96,10 @@ function LinePlot({
   const { box, points, stops } = model;
   const { index, reader } = useActivePoint(stops.map((stop) => stop.x));
   const latest = points.at(-1);
+  const marked =
+    markedDate === undefined
+      ? undefined
+      : points.find((point) => sameCalendarDay(point.date, markedDate));
   const active = index === null ? undefined : stops[index];
   const read = active ?? stops.at(-1);
   const activeIsLatest =
@@ -200,6 +212,15 @@ function LinePlot({
             </text>
           </g>
         ))}
+        {marked !== undefined && (
+          <circle
+            className={styles["insightRing"]}
+            data-part="insight-marker"
+            cx={marked.x}
+            cy={marked.y}
+            r={chartMetricsPx.insightRing}
+          />
+        )}
         {latest !== undefined && (
           <g data-part="latest">
             <line
@@ -276,6 +297,8 @@ export function LineChart({
   size = "lg",
   emptyMessage = "Not enough data yet",
   aside,
+  insight,
+  markedDate,
   formatValue,
   formatDate = formatLongDate,
   formatTick = String,
@@ -293,7 +316,7 @@ export function LineChart({
     size,
   });
   return (
-    <ChartFrame title={title} summary={summary} aside={aside}>
+    <ChartFrame title={title} summary={summary} insight={insight} aside={aside}>
       {(summaryId) => (
         <div ref={plot} className={styles["plot"]} data-size={size}>
           {model === null ? (
@@ -305,6 +328,7 @@ export function LineChart({
               summaryId={summaryId}
               reference={reference}
               bandLabel={band?.label}
+              markedDate={markedDate}
               missingValueText={missingValueText}
               formatValue={formatValue}
               formatDate={formatDate}

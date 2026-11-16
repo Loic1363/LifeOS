@@ -1,7 +1,9 @@
+import type { CalendarDateText } from "@lifeos/contracts";
 import type { ReactElement } from "react";
 import {
   daysEndingOn,
   useAlcoholFreeStretch,
+  useAreaInsights,
   useDaySummaries,
   useDefaultDay,
   useDrinkStatistics,
@@ -27,10 +29,12 @@ import {
   weightImpactLines,
 } from "./drinks-view";
 import { ImpactOnWeightCard } from "./ImpactOnWeightCard";
+import { chartInsightOf } from "./insight-view";
 import { LoadFailure } from "./LoadFailure";
 
 export interface DrinksPageProps {
   now?: () => Date;
+  onEditLastDrink?: (day: CalendarDateText) => void;
 }
 
 const NOT_ENOUGH_WEEKS = "Not enough weeks yet";
@@ -48,6 +52,7 @@ const currentTime = (): Date => new Date();
 
 export function DrinksPage({
   now = currentTime,
+  onEditLastDrink,
 }: DrinksPageProps = {}): ReactElement {
   const defaultDay = useDefaultDay();
   const today = defaultDay.data?.date;
@@ -66,6 +71,12 @@ export function DrinksPage({
     goals: goals.data,
   });
   const cards = drinksCards(statistics.data);
+  const insights = useAreaInsights("drinks", today).data;
+  const drinksInsight = chartInsightOf(insights, "alcoholicDrinks");
+  const alcoholFreeInsight = chartInsightOf(insights, "alcoholFreeDays");
+  const energyInsight = chartInsightOf(insights, "alcoholEnergy");
+  const waterInsight = chartInsightOf(insights, "water");
+  const coffeeInsight = chartInsightOf(insights, "coffee");
 
   return (
     <div className={styles["page"]}>
@@ -86,6 +97,8 @@ export function DrinksPage({
             title={`Alcoholic drinks per week · ${WEEKS_RANGE}`}
             summary={charts.drinksSummary}
             bars={charts.drinks}
+            insight={drinksInsight?.insight}
+            markedKey={drinksInsight?.markedKey}
             {...(charts.drinksLimit === undefined
               ? {}
               : { limit: charts.drinksLimit })}
@@ -104,7 +117,12 @@ export function DrinksPage({
             className={styles["factCard"]}
             aria-label="Alcohol-free stretch"
           >
-            <AlcoholFreeTimer stretch={stretch.data} now={now} size="compact" />
+            <AlcoholFreeTimer
+              stretch={stretch.data}
+              now={now}
+              size="compact"
+              {...(onEditLastDrink === undefined ? {} : { onEditLastDrink })}
+            />
           </article>
           <KpiCard marker="drinks" {...cards.monthDrinks} />
         </div>
@@ -113,6 +131,8 @@ export function DrinksPage({
             title={`Alcohol-free days per week · ${WEEKS_RANGE}`}
             summary={charts.alcoholFreeSummary}
             bars={charts.alcoholFreeDays}
+            insight={alcoholFreeInsight?.insight}
+            markedKey={alcoholFreeInsight?.markedKey}
             {...(charts.alcoholFreeTarget === undefined
               ? {}
               : { limit: charts.alcoholFreeTarget })}
@@ -132,6 +152,8 @@ export function DrinksPage({
             title={`Alcohol energy per week · ${WEEKS_RANGE}`}
             summary={charts.energySummary}
             bars={charts.energy}
+            insight={energyInsight?.insight}
+            markedKey={energyInsight?.markedKey}
             emptyMessage={NOT_ENOUGH_WEEKS}
             formatTick={kilocalorieTick}
           />
@@ -154,6 +176,8 @@ export function DrinksPage({
             title={`Water per day · ${DAYS_RANGE}`}
             summary={charts.waterSummary}
             bars={charts.water}
+            insight={waterInsight?.insight}
+            markedKey={waterInsight?.markedKey}
             size="sm"
             emptyMessage={NOT_ENOUGH_DAYS}
             formatTick={volumeTick}
@@ -162,6 +186,8 @@ export function DrinksPage({
             title={`Coffee per day · ${DAYS_RANGE}`}
             summary={charts.coffeeSummary}
             bars={charts.coffee}
+            insight={coffeeInsight?.insight}
+            markedKey={coffeeInsight?.markedKey}
             size="sm"
             emptyMessage={NOT_ENOUGH_DAYS}
           />

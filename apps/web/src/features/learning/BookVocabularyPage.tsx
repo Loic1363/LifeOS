@@ -7,6 +7,8 @@ import { useState, type ReactElement } from "react";
 import { useBookVocabulary } from "../../data";
 import { areaLabels, SearchField } from "../../ui";
 import { LoadFailure } from "../areas/LoadFailure";
+import type { WordPlace } from "./add-word";
+import { AddWordPanel } from "./AddWordPanel";
 import {
   NO_PAGE,
   NO_WORD_NOTED_IN_BOOK,
@@ -24,6 +26,7 @@ import {
   matchLine,
 } from "./vocabulary-entry-view";
 import { VocabularyPageHeader } from "./VocabularyPageHeader";
+import vocabularyStyles from "./vocabulary.module.css";
 import { WordPanel } from "./WordPanel";
 
 export interface BookVocabularyPageProps {
@@ -34,6 +37,7 @@ export interface BookVocabularyPageProps {
   onOpenPlace: (place: SightingPlace) => void;
 }
 
+export const ADD_WORD = "+ Word";
 export const WORDS_BY_PAGE = "Words by page";
 export const WORDS_WITHOUT_PAGE = "Words without a page";
 
@@ -71,13 +75,17 @@ function Entries({
 
 interface ContentProps {
   vocabulary: BookVocabulary;
+  bookId: number;
   onBack: () => void;
+  onAddWord: (place: WordPlace) => void;
   onOpenWord: (wordId: number) => void;
 }
 
 function BookVocabularyContent({
   vocabulary,
+  bookId,
   onBack,
+  onAddWord,
   onOpenWord,
 }: ContentProps): ReactElement {
   const layout = useEntryLayout();
@@ -101,6 +109,16 @@ function BookVocabularyContent({
           value={text}
           onChange={setText}
         />
+        <button
+          type="button"
+          className={vocabularyStyles["textAction"]}
+          aria-label={`Add a word met in ${vocabulary.title}`}
+          onClick={() => {
+            onAddWord({ kind: "book", bookId, title: vocabulary.title });
+          }}
+        >
+          {ADD_WORD}
+        </button>
       </VocabularyPageHeader>
       {searching && (
         <p className={styles["note"]} role="status">
@@ -147,6 +165,7 @@ export function BookVocabularyPage({
   onOpenPlace,
 }: BookVocabularyPageProps): ReactElement {
   const vocabulary = useBookVocabulary(bookId);
+  const [wordPlace, setWordPlace] = useState<WordPlace | null>(null);
 
   return (
     <div className={styles["page"]}>
@@ -162,7 +181,9 @@ export function BookVocabularyPage({
         <BookVocabularyContent
           key={bookId}
           vocabulary={vocabulary.data}
+          bookId={bookId}
           onBack={onBack}
+          onAddWord={setWordPlace}
           onOpenWord={onOpenWord}
         />
       )}
@@ -170,7 +191,15 @@ export function BookVocabularyPage({
         queries={[vocabulary]}
         message="Couldn't load the vocabulary of the book"
       />
-      {wordId !== null && (
+      {wordPlace !== null && (
+        <AddWordPanel
+          place={wordPlace}
+          onClose={() => {
+            setWordPlace(null);
+          }}
+        />
+      )}
+      {wordPlace === null && wordId !== null && (
         <WordPanel
           key={wordId}
           wordId={wordId}

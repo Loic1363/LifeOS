@@ -1,8 +1,18 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
 import { garminNight, garminRun } from "../../../test/fake-garmin-api";
 import { SCORE, scoreHistory } from "../../../test/score-fixtures";
+import {
+  NARROW_VIEWPORT_WIDTH,
+  setViewportWidth,
+} from "../../../test/viewport";
 import { addDays } from "../../data";
 import {
   dayCard,
@@ -159,7 +169,14 @@ function fillGarmin(): void {
     date: TODAY,
     steps: 9842,
     restingHeartRate: 52,
-    sleep: garminNight({ score: 78, totalSeconds: 7 * 3600 + 12 * 60 }),
+    minHeartRate: 47,
+    maxHeartRate: 171,
+    sleep: garminNight({
+      score: 78,
+      totalSeconds: 7 * 3600 + 12 * 60,
+      startLocal: `${TODAY}T01:30:00`,
+      endLocal: `${TODAY}T07:51:00`,
+    }),
   });
   api.garmin.addActivity(garminRun(1, "2026-11-09", 10_200));
   api.garmin.addActivity(
@@ -233,10 +250,14 @@ describe("the Garmin values of Today", () => {
     await findDayCards();
 
     await waitFor(() => {
-      expect(dayCard("Run")).toHaveTextContent("8.2 km · 5:22 /km");
+      expect(dayCard("Run")).toHaveTextContent(
+        "Run8.2 km · 5:22 /km18:30 to 19:14",
+      );
     });
-    expect(dayCard("Sleep")).toHaveTextContent("Score 78 · 7 h 12 min");
-    expect(dayCard("Heart")).toHaveTextContent("Resting 52 bpm");
+    expect(dayCard("Sleep")).toHaveTextContent("Sleep7 h 12 min01:30 to 07:51");
+    expect(dayCard("Heart")).toHaveTextContent(
+      "Heart47 to 171 bpmlowest and highest",
+    );
   });
 
   it("shows the running of the week against the weekly goal", async () => {
@@ -362,7 +383,7 @@ describe("the hero row", () => {
     ).toBeInTheDocument();
     expect(
       within(row).getByRole("group", { name: "Social" }),
-    ).toHaveTextContent("SocialOutings200/ 300");
+    ).toHaveTextContent("SocialPeople seen200/ 300");
   });
 
   it("shows the Learning points over a measured track, never as not tracked", async () => {
@@ -707,8 +728,8 @@ describe("the KPI row", () => {
   });
 });
 
-describe("the day cards", () => {
-  it("shows hatched cards for an empty day", async () => {
+describe("the day tiles", () => {
+  it("shows hatched tiles for an empty day, and plain ones for no outing and no workout", async () => {
     renderToday();
     const section = await findDayCards();
 
@@ -725,7 +746,7 @@ describe("the day cards", () => {
       "empty",
     ]);
     expect(cards.map((card) => card.textContent)).toEqual([
-      "BodyNot logged",
+      "WeightNot logged",
       "SleepNo Garmin data",
       "ActivityNo Garmin data",
       "HeartNo Garmin data",
@@ -737,19 +758,24 @@ describe("the day cards", () => {
     ]);
   });
 
-  it("shows the values of a filled day on tinted cards", async () => {
+  it("shows the values of a filled day as a title, a value and one detail line", async () => {
     fillToday();
     renderToday();
     await findDayCards();
 
-    expect(dayCard("Weight")).toHaveTextContent("82.1 kg");
+    expect(dayCard("Weight")).toHaveTextContent("Weight82.1 kg");
     expect(dayCard("Weight")).toHaveAttribute("data-area", "body");
     expect(dayCard("Drinks")).toHaveTextContent(
-      "Drinks3 beers · 1.5 LWater 1.5 LCoffee 2 cups",
+      "Drinks3 beers · 1.5 LWater 1.5 L · coffee 2 cups",
     );
     expect(dayCard("Social")).toHaveTextContent(
-      "SocialShopping at Rive Gauche, 13:00–16:00 · with RomainBirthday at Chez Franz, 22:00–02:30, ends next day",
+      "Social2 outings13:00 to 02:30 · with Romain",
     );
+    expect(
+      within(screen.getByRole("region", { name: "Day" }))
+        .getAllByRole("article")
+        .every((tile) => tile.querySelectorAll("p").length <= 2),
+    ).toBe(true);
     expect(dayCard("Mood and energy")).toHaveTextContent(
       "Mood 4/5 · Energy 2/5",
     );
@@ -757,11 +783,119 @@ describe("the day cards", () => {
     expect(dayCard("Sleep")).toHaveAttribute("data-state", "empty");
   });
 
-  it("opens the panel from a manual card but not from a Garmin card", async () => {
+  it("keeps the Social tile on single lines, its whole text in the tooltip and in the name of its control", async () => {
+    fillToday();
+    renderToday();
+    await findDayCards();
+    const social = dayCard("Social");
+
+    expect(social).toHaveAttribute("data-lines", "single");
+    expect(social).toHaveAttribute(
+      "title",
+      "2 outings · 13:00 to 02:30 · with Romain",
+    );
+    expect(
+      within(social).getByRole("button", {
+        name: "Log outings: 2 outings · 13:00 to 02:30 · with Romain",
+      }),
+    ).toBeInTheDocument();
+    expect(social.closest("li")).toHaveAttribute("data-lines", "single");
+    expect(dayCard("Drinks")).toHaveAttribute("data-lines", "wrap");
+    expect(dayCard("Drinks").closest("li")).toHaveAttribute(
+      "data-lines",
+      "wrap",
+    );
+    expect(dayCard("Drinks")).not.toHaveAttribute("title");
+  });
+
+  it("lists the nine tiles in one list, each with a control that covers it", async () => {
+    renderToday({ onOpenArea: vi.fn() });
+    const section = await findDayCards();
+
+    const list = within(section).getByRole("list", { name: "Day tiles" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(9);
+    expect(
+      within(list)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual([
+      "Log body",
+      "Open Sleep",
+      "Open Activity",
+      "Open Heart",
+      "Log drinks",
+      "Log outings",
+      "Log learning",
+      "Log workout",
+      "Log mood and energy",
+    ]);
+  });
+
+  it("opens the area page of Sleep, Activity and Heart from their tile", async () => {
+    const onOpenArea = vi.fn();
+    renderToday({ onOpenArea });
+    await findDayCards();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Sleep" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Activity" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Heart" }));
+
+    expect(onOpenArea.mock.calls).toEqual([["sleep"], ["activity"], ["heart"]]);
+    expect(screen.queryByRole("dialog", { name: "Log day" })).toBeNull();
+  });
+
+  it("follows the width: three columns by default, one row from 1800 px, two columns with Social across both on a phone", async () => {
+    renderToday();
+    const section = await findDayCards();
+    const list = within(section).getByRole("list", { name: "Day tiles" });
+    const titles = (): (string | null)[] =>
+      within(list)
+        .getAllByRole("heading")
+        .map((heading) => heading.textContent);
+
+    expect(list).toHaveAttribute("data-arrangement", "grid");
+    expect(titles().slice(4, 7)).toEqual(["Drinks", "Social", "Learning"]);
+    cleanup();
+
+    setViewportWidth(1920);
+    renderToday();
+    expect(
+      within(await findDayCards()).getByRole("list", { name: "Day tiles" }),
+    ).toHaveAttribute("data-arrangement", "row");
+    cleanup();
+
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    renderToday();
+    const phone = within(await findDayCards()).getByRole("list", {
+      name: "Day tiles",
+    });
+    expect(phone).toHaveAttribute("data-arrangement", "pairs");
+    expect(
+      within(phone)
+        .getAllByRole("heading")
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      "Weight",
+      "Sleep",
+      "Activity",
+      "Heart",
+      "Drinks",
+      "Learning",
+      "Social",
+      "Gym",
+      "Mood and energy",
+    ]);
+    expect(
+      within(phone)
+        .getAllByRole("listitem")
+        .map((item) => item.getAttribute("data-span")),
+    ).toEqual(["one", "one", "one", "one", "one", "one", "full", "one", "one"]);
+  });
+
+  it("opens the panel on the section of a manual tile", async () => {
     renderToday();
     await findDayCards();
 
-    expect(within(dayCard("Sleep")).queryByRole("button")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Log drinks" }));
 
     const panel = screen.getByRole("dialog", { name: "Log day" });

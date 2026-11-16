@@ -1,5 +1,6 @@
 export { contrastRatio } from "./color/contrast";
 export { colorDistance } from "./color/distance";
+export { mixColors } from "./color/mix";
 export {
   applyTheme,
   toCustomProperties,
@@ -46,6 +47,7 @@ export {
   formatDrinksOfMax,
   formatDuration,
   formatHeartRate,
+  formatHeartRateRange,
   formatKilocalories,
   formatKilocaloriesChange,
   formatKilometres,
@@ -58,6 +60,7 @@ export {
   formatStandardUnits,
   formatSteps,
   formatTimeRange,
+  formatTimeSpan,
   formatVolume,
   formatWeeklyWeightChange,
   formatWeight,
@@ -142,7 +145,7 @@ export {
   type OutingTexts,
   type WeeklyHabit,
 } from "./format/outings";
-export { lightTheme } from "./themes/light";
+export { lightTheme, TILE_TINT_SHARE } from "./themes/light";
 export { areaNames, type AreaName } from "./tokens/areas";
 export {
   borderWidthsPx,

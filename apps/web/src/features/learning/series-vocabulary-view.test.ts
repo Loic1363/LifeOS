@@ -276,7 +276,7 @@ describe("the state of the series vocabulary page", () => {
     expect(episodeToggled(expanded, 22).expansion.episodes).toEqual([11]);
   });
 
-  it("expands every season and every episode with words, or collapses everything", () => {
+  it("expands every season and every episode with words, or collapses the episodes and leaves the seasons as they are", () => {
     expect(allExpanded(start, OFFICE).expansion).toEqual({
       seasons: [1, 2, 3],
       episodes: [11, 13, 22],
@@ -284,7 +284,15 @@ describe("the state of the series vocabulary page", () => {
     expect(fullExpansion(OFFICE.seasons)).toEqual(
       allExpanded(start, OFFICE).expansion,
     );
-    expect(allCollapsed(allExpanded(start, OFFICE)).expansion).toEqual(
+    expect(allCollapsed(allExpanded(start, OFFICE)).expansion).toEqual({
+      seasons: [1, 2, 3],
+      episodes: [],
+    });
+    expect(allCollapsed(start).expansion).toEqual({
+      seasons: start.expansion.seasons,
+      episodes: [],
+    });
+    expect(allCollapsed({ ...start, expansion: COLLAPSED }).expansion).toEqual(
       COLLAPSED,
     );
   });

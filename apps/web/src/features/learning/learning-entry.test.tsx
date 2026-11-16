@@ -279,7 +279,7 @@ describe("the Learning day card of Today", () => {
 
     await waitFor(() => {
       expect(dayCard("Learning")).toHaveTextContent(
-        "2 episodes in English · 30 pages",
+        "Learning2 episodes in English30 pages",
       );
     });
     expect(dayCard("Learning")).toHaveAttribute("data-area", "learning");

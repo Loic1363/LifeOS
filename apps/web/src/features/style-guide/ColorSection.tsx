@@ -35,6 +35,10 @@ const NEUTRAL_GROUPS: readonly ColorGroup[] = [
   { label: "Neutral area marker", prefixes: ["--color-marker-"] },
   { label: "Neutral day card", prefixes: ["--color-card-"] },
   {
+    label: "Day tiles · area tint mixed at 62 % with white",
+    prefixes: ["--color-tile-"],
+  },
+  {
     label: "Calendar · neutral colour set and current time",
     prefixes: ["--color-calendar-"],
   },

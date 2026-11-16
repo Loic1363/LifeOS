@@ -8,7 +8,7 @@ import {
   type ChartLimit,
 } from "./bar-chart-model";
 import { ChartAxes, ReferenceLine } from "./ChartAxes";
-import { ChartFrame, ChartTooltip } from "./ChartFrame";
+import { ChartFrame, ChartTooltip, type ChartInsight } from "./ChartFrame";
 import type { ChartSize } from "./chart-geometry";
 import styles from "./charts.module.css";
 import { useActivePoint } from "./use-active-point";
@@ -23,6 +23,8 @@ export interface BarChartProps {
   emptyMessage?: string;
   aside?: ReactNode;
   note?: string;
+  insight?: ChartInsight | undefined;
+  markedKey?: string | undefined;
   formatTick?: (value: number) => string;
 }
 
@@ -31,6 +33,7 @@ interface PlotProps {
   title: string;
   summaryId: string;
   limit: ChartLimit | undefined;
+  markedKey: string | undefined;
   formatTick: (value: number) => string;
 }
 
@@ -39,12 +42,15 @@ function BarPlot({
   title,
   summaryId,
   limit,
+  markedKey,
   formatTick,
 }: PlotProps): ReactElement {
   const { box, bars } = model;
   const { index, reader } = useActivePoint(bars.map((bar) => bar.center));
   const active = index === null ? undefined : bars[index];
   const read = active ?? bars.at(-1);
+  const marked = bars.find((bar) => bar.key === markedKey);
+  const tickBottom = (marked?.y ?? 0) - chartMetricsPx.insightTickGap;
 
   return (
     <>
@@ -95,6 +101,16 @@ function BarPlot({
         {model.limitY !== null && limit !== undefined && (
           <ReferenceLine box={box} y={model.limitY} label={limit.label} />
         )}
+        {marked !== undefined && (
+          <line
+            className={styles["insightTick"]}
+            data-part="insight-marker"
+            x1={marked.center}
+            x2={marked.center}
+            y1={tickBottom}
+            y2={tickBottom - chartMetricsPx.insightTick}
+          />
+        )}
       </svg>
       <div
         className={styles["reader"]}
@@ -127,12 +143,20 @@ export function BarChart({
   emptyMessage = "Not enough data yet",
   aside,
   note,
+  insight,
+  markedKey,
   formatTick = String,
 }: BarChartProps): ReactElement {
   const [plot, width] = useChartWidth();
   const model = barChartModel({ bars, limit, width, size });
   return (
-    <ChartFrame title={title} summary={summary} aside={aside} note={note}>
+    <ChartFrame
+      title={title}
+      summary={summary}
+      insight={insight}
+      aside={aside}
+      note={note}
+    >
       {(summaryId) => (
         <div ref={plot} className={styles["plot"]} data-size={size}>
           {model === null ? (
@@ -143,6 +167,7 @@ export function BarChart({
               title={title}
               summaryId={summaryId}
               limit={limit}
+              markedKey={markedKey}
               formatTick={formatTick}
             />
           )}
