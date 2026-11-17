@@ -192,6 +192,7 @@ async function reloadLearning(client: QueryClient): Promise<void> {
   await Promise.all([
     client.invalidateQueries({ queryKey: queryKeys.allLearning }),
     client.invalidateQueries({ queryKey: queryKeys.allScores }),
+    client.invalidateQueries({ queryKey: queryKeys.allMilestones }),
   ]);
 }
 

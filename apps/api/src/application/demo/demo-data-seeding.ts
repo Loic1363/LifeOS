@@ -4,6 +4,7 @@ import type { CalendarEventRepository } from "../calendars/calendar-event-reposi
 import type { CalendarRepository } from "../calendars/calendar-repository.js";
 import { ManageCalendarEvents } from "../calendars/manage-calendar-events.js";
 import type { Clock } from "../clock.js";
+import type { MilestonesRepository } from "../milestones/milestones-repository.js";
 import { ClearDay } from "../day-log/clear-day.js";
 import type { DayLogRepository } from "../day-log/day-log-repository.js";
 import { ReplaceDay } from "../day-log/replace-day.js";
@@ -87,6 +88,7 @@ export class DemoDataSeeding {
     private readonly books: BookRepository,
     private readonly vocabulary: VocabularyRepository,
     private readonly gym: GymRepository,
+    private readonly milestones: Pick<MilestonesRepository, "removeAll">,
   ) {
     this.clock = clock;
     this.replaceDay = new ReplaceDay(dayLogs, clock);
@@ -142,6 +144,7 @@ export class DemoDataSeeding {
       await this.addWord(word, series, bookIds);
     }
     await this.replaceGymWith(demo.gym);
+    await this.milestones.removeAll();
   }
 
   private async replaceGymWith(demo: DemoGym): Promise<void> {

@@ -5,6 +5,8 @@ import { setViewportWidth, WIDE_VIEWPORT_WIDTH } from "./viewport";
 
 beforeEach(() => {
   setViewportWidth(WIDE_VIEWPORT_WIDTH);
+  HTMLCanvasElement.prototype.getContext = (() =>
+    null) as HTMLCanvasElement["getContext"];
 });
 
 afterEach(() => {

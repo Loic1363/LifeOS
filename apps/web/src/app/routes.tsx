@@ -1,4 +1,5 @@
 import type { RouteObject } from "react-router";
+import { CharacterPage } from "../features/milestones/CharacterPage";
 import { StyleGuidePage } from "../features/style-guide/StyleGuidePage";
 import { AppLayout } from "./AppLayout";
 import { AreaRoute } from "./AreaRoute";
@@ -9,6 +10,7 @@ import {
   AREA_PATH,
   BOOK_VOCABULARY_PATH,
   CALENDAR_PATH,
+  CHARACTER_PATH,
   GUIDED_ROUTINE_PATH,
   SERIES_VOCABULARY_PATH,
   STYLE_GUIDE_PATH,
@@ -38,6 +40,7 @@ export const appRoutes: RouteObject[] = [
           { path: BOOK_VOCABULARY_PATH, element: <BookVocabularyRoute /> },
           { path: AREA_PATH, element: <AreaRoute /> },
           { path: CALENDAR_PATH, element: <CalendarRoute /> },
+          { path: CHARACTER_PATH, element: <CharacterPage /> },
           { path: "*", element: <NotFoundRoute /> },
         ],
       },

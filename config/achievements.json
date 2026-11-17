@@ -1,0 +1,1062 @@
+[
+  {
+    "id": "running-distance",
+    "family": "running-distance",
+    "category": "running",
+    "name": "Distance run",
+    "description": "Kilometres run in total.",
+    "tiers": [25, 100, 300, 1000, 2500]
+  },
+  {
+    "id": "runs-total",
+    "family": "runs",
+    "category": "running",
+    "name": "Runs",
+    "description": "Runs recorded by the watch.",
+    "tiers": [10, 50, 150, 400, 1000]
+  },
+  {
+    "id": "long-runs",
+    "family": "runs",
+    "category": "running",
+    "name": "Runs of 10 km or more",
+    "description": "Runs of at least 10 km.",
+    "tiers": [1, 5, 20, 50, 100],
+    "parameters": {
+      "minKm": 10
+    }
+  },
+  {
+    "id": "early-runs",
+    "family": "runs",
+    "category": "running",
+    "name": "Early runs",
+    "description": "Runs started before 8 in the morning.",
+    "tiers": [1, 5, 20, 50, 100],
+    "parameters": {
+      "beforeHour": 8
+    }
+  },
+  {
+    "id": "best-running-week",
+    "family": "running-best-period",
+    "category": "running",
+    "name": "Kilometres in one week",
+    "description": "The most kilometres run in one week.",
+    "tiers": [10, 20, 30, 45, 60],
+    "parameters": {
+      "period": "week",
+      "measure": "km"
+    }
+  },
+  {
+    "id": "best-running-month",
+    "family": "running-best-period",
+    "category": "running",
+    "name": "Kilometres in one month",
+    "description": "The most kilometres run in one calendar month.",
+    "tiers": [40, 80, 120, 180, 250],
+    "parameters": {
+      "period": "month",
+      "measure": "km"
+    }
+  },
+  {
+    "id": "runs-in-a-week",
+    "family": "running-best-period",
+    "category": "running",
+    "name": "Runs in one week",
+    "description": "The most runs in one week.",
+    "tiers": [2, 3, 4, 5, 6],
+    "parameters": {
+      "period": "week",
+      "measure": "runs"
+    }
+  },
+  {
+    "id": "running-climb",
+    "family": "running-climb",
+    "category": "running",
+    "name": "Metres climbed",
+    "description": "Elevation gained while running, in total.",
+    "tiers": [500, 2000, 5000, 15000, 40000]
+  },
+  {
+    "id": "running-goal-weeks",
+    "family": "weeks-at-target",
+    "category": "running",
+    "name": "Weeks at the running goal",
+    "description": "Weeks whose distance reached the weekly running goal.",
+    "tiers": [1, 4, 12, 26, 52],
+    "parameters": {
+      "target": "running"
+    }
+  },
+  {
+    "id": "running-goal-weeks-in-a-row",
+    "family": "weeks-at-target-in-a-row",
+    "category": "running",
+    "name": "Running goal streak",
+    "description": "Weeks in a row at the weekly running goal.",
+    "tiers": [2, 4, 8, 16, 26],
+    "parameters": {
+      "target": "running"
+    }
+  },
+  {
+    "id": "holiday-run",
+    "family": "runs",
+    "category": "running",
+    "name": "Running on a public holiday",
+    "description": "Runs on a Belgian public holiday.",
+    "tiers": [1, 3, 6, 10, 20],
+    "parameters": {
+      "holiday": "any"
+    }
+  },
+  {
+    "id": "first-5k",
+    "family": "longest-run",
+    "category": "running",
+    "name": "First 5 km",
+    "description": "A run of 5 km.",
+    "tiers": [5],
+    "tier": "bronze"
+  },
+  {
+    "id": "first-10k",
+    "family": "longest-run",
+    "category": "running",
+    "name": "First 10 km",
+    "description": "A run of 10 km.",
+    "tiers": [10],
+    "tier": "silver"
+  },
+  {
+    "id": "first-half-marathon",
+    "family": "longest-run",
+    "category": "running",
+    "name": "First half marathon",
+    "description": "A run of 21.1 km.",
+    "tiers": [21.1],
+    "tier": "platinum"
+  },
+  {
+    "id": "first-marathon",
+    "family": "longest-run",
+    "category": "running",
+    "name": "First marathon",
+    "description": "A run of 42.2 km.",
+    "tiers": [42.2],
+    "tier": "diamond"
+  },
+  {
+    "id": "run-on-new-years-day",
+    "family": "runs",
+    "category": "running",
+    "name": "New Year's Day run",
+    "description": "A run on New Year's Day.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "new-years-day"
+    }
+  },
+  {
+    "id": "run-on-easter-monday",
+    "family": "runs",
+    "category": "running",
+    "name": "Easter Monday run",
+    "description": "A run on Easter Monday.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "easter-monday"
+    }
+  },
+  {
+    "id": "run-on-labour-day",
+    "family": "runs",
+    "category": "running",
+    "name": "Labour Day run",
+    "description": "A run on Labour Day.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "labour-day"
+    }
+  },
+  {
+    "id": "run-on-ascension-day",
+    "family": "runs",
+    "category": "running",
+    "name": "Ascension Day run",
+    "description": "A run on Ascension Day.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "ascension-day"
+    }
+  },
+  {
+    "id": "run-on-whit-monday",
+    "family": "runs",
+    "category": "running",
+    "name": "Whit Monday run",
+    "description": "A run on Whit Monday.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "whit-monday"
+    }
+  },
+  {
+    "id": "run-on-national-day",
+    "family": "runs",
+    "category": "running",
+    "name": "National Day run",
+    "description": "A run on National Day.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "national-day"
+    }
+  },
+  {
+    "id": "run-on-assumption",
+    "family": "runs",
+    "category": "running",
+    "name": "Assumption run",
+    "description": "A run on Assumption.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "assumption"
+    }
+  },
+  {
+    "id": "run-on-all-saints-day",
+    "family": "runs",
+    "category": "running",
+    "name": "All Saints' Day run",
+    "description": "A run on All Saints' Day.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "all-saints-day"
+    }
+  },
+  {
+    "id": "run-on-armistice-day",
+    "family": "runs",
+    "category": "running",
+    "name": "Armistice Day run",
+    "description": "A run on Armistice Day.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "armistice-day"
+    }
+  },
+  {
+    "id": "run-on-christmas-day",
+    "family": "runs",
+    "category": "running",
+    "name": "Christmas Day run",
+    "description": "A run on Christmas Day.",
+    "tiers": [1],
+    "parameters": {
+      "holiday": "christmas-day"
+    }
+  },
+  {
+    "id": "nights-7h",
+    "family": "nights",
+    "category": "sleep",
+    "name": "Nights of 7 h or more",
+    "description": "Nights with at least 7 hours of sleep.",
+    "tiers": [7, 30, 100, 250, 500],
+    "parameters": {
+      "minHours": 7
+    }
+  },
+  {
+    "id": "nights-8h",
+    "family": "nights",
+    "category": "sleep",
+    "name": "Nights of 8 h or more",
+    "description": "Nights with at least 8 hours of sleep.",
+    "tiers": [5, 20, 60, 150, 300],
+    "parameters": {
+      "minHours": 8
+    }
+  },
+  {
+    "id": "nights-score-80",
+    "family": "nights",
+    "category": "sleep",
+    "name": "Nights with a score of 80 or more",
+    "description": "Nights whose sleep score reached 80.",
+    "tiers": [5, 25, 75, 200, 400],
+    "parameters": {
+      "minScore": 80
+    }
+  },
+  {
+    "id": "nights-7h-in-a-row",
+    "family": "nights-in-a-row",
+    "category": "sleep",
+    "name": "Streak of 7 h nights",
+    "description": "Nights in a row with at least 7 hours of sleep.",
+    "tiers": [3, 5, 7, 14, 30],
+    "parameters": {
+      "minHours": 7
+    }
+  },
+  {
+    "id": "deep-sleep-nights",
+    "family": "deep-sleep",
+    "category": "sleep",
+    "name": "Nights of deep sleep",
+    "description": "Nights with at least 90 minutes of deep sleep.",
+    "tiers": [5, 25, 75, 200, 400],
+    "parameters": {
+      "minMinutes": 90
+    }
+  },
+  {
+    "id": "sleep-score-85",
+    "family": "best-sleep-score",
+    "category": "sleep",
+    "name": "Sleep score of 85",
+    "description": "A night with a sleep score of 85 or more.",
+    "tiers": [85],
+    "tier": "silver"
+  },
+  {
+    "id": "sleep-score-90",
+    "family": "best-sleep-score",
+    "category": "sleep",
+    "name": "Sleep score of 90",
+    "description": "A night with a sleep score of 90 or more.",
+    "tiers": [90]
+  },
+  {
+    "id": "sleep-score-95",
+    "family": "best-sleep-score",
+    "category": "sleep",
+    "name": "Sleep score of 95",
+    "description": "A night with a sleep score of 95 or more.",
+    "tiers": [95],
+    "tier": "platinum"
+  },
+  {
+    "id": "night-9h",
+    "family": "nights",
+    "category": "sleep",
+    "name": "A night of 9 h",
+    "description": "A night with at least 9 hours of sleep.",
+    "tiers": [1],
+    "tier": "bronze",
+    "parameters": {
+      "minHours": 9
+    }
+  },
+  {
+    "id": "kilograms-lost",
+    "family": "kilograms-lost",
+    "category": "weight",
+    "name": "Kilograms lost",
+    "description": "Kilograms lost since the first weigh-in.",
+    "tiers": [2, 5, 10, 20, 30]
+  },
+  {
+    "id": "weigh-ins-total",
+    "family": "weigh-ins",
+    "category": "weight",
+    "name": "Weigh-ins",
+    "description": "Days with a weight entered.",
+    "tiers": [10, 50, 150, 365, 1000]
+  },
+  {
+    "id": "weigh-ins-on-plan-in-a-row",
+    "family": "weigh-ins-in-a-row",
+    "category": "weight",
+    "name": "On-plan streak",
+    "description": "Weigh-ins in a row inside the corridor of the weight plan, or ahead of it.",
+    "tiers": [7, 14, 30, 60, 120],
+    "parameters": {
+      "onPlan": true
+    }
+  },
+  {
+    "id": "weigh-in-days-in-a-row",
+    "family": "weigh-ins-in-a-row",
+    "category": "weight",
+    "name": "Weigh-in streak",
+    "description": "Days in a row with a weight entered.",
+    "tiers": [7, 14, 30, 60, 120]
+  },
+  {
+    "id": "under-100",
+    "family": "weigh-ins",
+    "category": "weight",
+    "name": "Under 100 kg",
+    "description": "A weigh-in under 100 kg.",
+    "tiers": [1],
+    "parameters": {
+      "belowKg": 100
+    }
+  },
+  {
+    "id": "under-95",
+    "family": "weigh-ins",
+    "category": "weight",
+    "name": "Under 95 kg",
+    "description": "A weigh-in under 95 kg.",
+    "tiers": [1],
+    "parameters": {
+      "belowKg": 95
+    }
+  },
+  {
+    "id": "under-90",
+    "family": "weigh-ins",
+    "category": "weight",
+    "name": "Under 90 kg",
+    "description": "A weigh-in under 90 kg.",
+    "tiers": [1],
+    "tier": "platinum",
+    "parameters": {
+      "belowKg": 90
+    }
+  },
+  {
+    "id": "under-85",
+    "family": "weigh-ins",
+    "category": "weight",
+    "name": "Under 85 kg",
+    "description": "A weigh-in under 85 kg.",
+    "tiers": [1],
+    "tier": "platinum",
+    "parameters": {
+      "belowKg": 85
+    }
+  },
+  {
+    "id": "target-weight-reached",
+    "family": "weigh-ins",
+    "category": "weight",
+    "name": "Target weight reached",
+    "description": "A weigh-in at the target weight of the plan.",
+    "tiers": [1],
+    "tier": "diamond",
+    "parameters": {
+      "atTarget": true
+    }
+  },
+  {
+    "id": "gym-sessions",
+    "family": "gym-sessions",
+    "category": "gym",
+    "name": "Gym sessions",
+    "description": "Days with a session of at least three sets.",
+    "tiers": [5, 25, 75, 150, 300]
+  },
+  {
+    "id": "load-lifted",
+    "family": "load-lifted",
+    "category": "gym",
+    "name": "Load lifted",
+    "description": "Kilograms lifted in total, repetitions times weight.",
+    "tiers": [1000, 5000, 20000, 60000, 150000]
+  },
+  {
+    "id": "load-in-one-session",
+    "family": "load-lifted",
+    "category": "gym",
+    "name": "Load in one session",
+    "description": "The most kilograms lifted in one day.",
+    "tiers": [250, 500, 1000, 2000, 3500],
+    "parameters": {
+      "inOneSession": true
+    }
+  },
+  {
+    "id": "repetitions-total",
+    "family": "repetitions",
+    "category": "gym",
+    "name": "Repetitions",
+    "description": "Repetitions done in total.",
+    "tiers": [500, 2500, 10000, 30000, 80000]
+  },
+  {
+    "id": "push-ups-total",
+    "family": "repetitions",
+    "category": "gym",
+    "name": "Push-ups",
+    "description": "Push-ups done in total.",
+    "tiers": [100, 500, 2000, 6000, 15000],
+    "parameters": {
+      "exercise": "pushUp"
+    }
+  },
+  {
+    "id": "squats-total",
+    "family": "repetitions",
+    "category": "gym",
+    "name": "Squats",
+    "description": "Bodyweight squats done in total.",
+    "tiers": [100, 500, 2000, 6000, 15000],
+    "parameters": {
+      "exercise": "bodyweightSquat"
+    }
+  },
+  {
+    "id": "longest-plank",
+    "family": "best-set",
+    "category": "gym",
+    "name": "Longest plank",
+    "description": "The longest plank held, in seconds.",
+    "tiers": [30, 60, 90, 120, 180],
+    "parameters": {
+      "exercise": "plank",
+      "measure": "seconds"
+    }
+  },
+  {
+    "id": "push-ups-in-one-set",
+    "family": "best-set",
+    "category": "gym",
+    "name": "Push-ups in one set",
+    "description": "The most push-ups in one set.",
+    "tiers": [10, 20, 30, 45, 60],
+    "parameters": {
+      "exercise": "pushUp",
+      "measure": "repetitions"
+    }
+  },
+  {
+    "id": "gym-target-weeks",
+    "family": "weeks-at-target",
+    "category": "gym",
+    "name": "Weeks at the gym target",
+    "description": "Weeks whose sessions reached the weekly gym target.",
+    "tiers": [1, 4, 12, 26, 52],
+    "parameters": {
+      "target": "gym"
+    }
+  },
+  {
+    "id": "gym-target-weeks-in-a-row",
+    "family": "weeks-at-target-in-a-row",
+    "category": "gym",
+    "name": "Gym target streak",
+    "description": "Weeks in a row at the weekly gym target.",
+    "tiers": [2, 4, 8, 16, 26],
+    "parameters": {
+      "target": "gym"
+    }
+  },
+  {
+    "id": "first-workout-of-the-year",
+    "family": "gym-sessions",
+    "category": "gym",
+    "name": "First workout of the year",
+    "description": "A gym session in the first week of January.",
+    "tiers": [1],
+    "tier": "silver",
+    "parameters": {
+      "monthDay": "01-01",
+      "untilMonthDay": "01-07"
+    }
+  },
+  {
+    "id": "holiday-workout",
+    "family": "gym-sessions",
+    "category": "gym",
+    "name": "Workout on a public holiday",
+    "description": "A gym session on a Belgian public holiday.",
+    "tiers": [1],
+    "tier": "silver",
+    "parameters": {
+      "holiday": "any"
+    }
+  },
+  {
+    "id": "english-episodes",
+    "family": "episodes",
+    "category": "learning",
+    "name": "Episodes in English",
+    "description": "Episodes watched with English audio.",
+    "tiers": [10, 50, 150, 400, 1000]
+  },
+  {
+    "id": "episodes-without-french-subtitles",
+    "family": "episodes",
+    "category": "learning",
+    "name": "Episodes without French subtitles",
+    "description": "Episodes in English with English subtitles or none.",
+    "tiers": [5, 25, 100, 250, 600],
+    "parameters": {
+      "subtitles": "not-french"
+    }
+  },
+  {
+    "id": "pages-read",
+    "family": "pages-read",
+    "category": "learning",
+    "name": "Pages read",
+    "description": "Pages read in total.",
+    "tiers": [100, 500, 2000, 5000, 15000]
+  },
+  {
+    "id": "pages-read-in-english",
+    "family": "pages-read",
+    "category": "learning",
+    "name": "Pages read in English",
+    "description": "Pages read in books in English.",
+    "tiers": [50, 250, 1000, 3000, 8000],
+    "parameters": {
+      "language": "english"
+    }
+  },
+  {
+    "id": "pages-in-one-day",
+    "family": "pages-read",
+    "category": "learning",
+    "name": "Pages in one day",
+    "description": "The most pages read in one day.",
+    "tiers": [20, 40, 60, 100, 150],
+    "parameters": {
+      "inOneDay": true
+    }
+  },
+  {
+    "id": "words-learned",
+    "family": "words-learned",
+    "category": "learning",
+    "name": "Words learned",
+    "description": "Words added to the vocabulary.",
+    "tiers": [25, 100, 300, 750, 2000]
+  },
+  {
+    "id": "books-finished",
+    "family": "books-finished",
+    "category": "learning",
+    "name": "Books finished",
+    "description": "Books marked as finished.",
+    "tiers": [1, 3, 8, 15, 30]
+  },
+  {
+    "id": "seasons-watched",
+    "family": "seasons-watched",
+    "category": "learning",
+    "name": "Seasons watched",
+    "description": "Seasons of which every episode was watched.",
+    "tiers": [1, 3, 6, 12, 25]
+  },
+  {
+    "id": "learning-days-in-a-row",
+    "family": "learning-days-in-a-row",
+    "category": "learning",
+    "name": "Learning streak",
+    "description": "Days in a row with an English episode, ten pages read or a new meaning.",
+    "tiers": [3, 7, 14, 30, 60]
+  },
+  {
+    "id": "episodes-target-weeks",
+    "family": "weeks-at-target",
+    "category": "learning",
+    "name": "Weeks at the episodes target",
+    "description": "Weeks whose English episodes reached the weekly target.",
+    "tiers": [1, 4, 12, 26, 52],
+    "parameters": {
+      "target": "episodes"
+    }
+  },
+  {
+    "id": "pages-target-weeks",
+    "family": "weeks-at-target",
+    "category": "learning",
+    "name": "Weeks at the pages target",
+    "description": "Weeks whose pages read reached the weekly target.",
+    "tiers": [1, 4, 12, 26, 52],
+    "parameters": {
+      "target": "pages"
+    }
+  },
+  {
+    "id": "words-target-weeks",
+    "family": "weeks-at-target",
+    "category": "learning",
+    "name": "Weeks at the vocabulary target",
+    "description": "Weeks whose new meanings reached the weekly target.",
+    "tiers": [1, 4, 12, 26, 52],
+    "parameters": {
+      "target": "words"
+    }
+  },
+  {
+    "id": "english-book-finished",
+    "family": "books-finished",
+    "category": "learning",
+    "name": "A book in English",
+    "description": "A book in English finished.",
+    "tiers": [1],
+    "parameters": {
+      "language": "english"
+    }
+  },
+  {
+    "id": "long-book-finished",
+    "family": "books-finished",
+    "category": "learning",
+    "name": "A long book",
+    "description": "A book of 400 pages or more finished.",
+    "tiers": [1],
+    "tier": "silver",
+    "parameters": {
+      "minPages": 400
+    }
+  },
+  {
+    "id": "hundred-words-one-series",
+    "family": "words-from-one-source",
+    "category": "learning",
+    "name": "100 words from one series",
+    "description": "One hundred words met in the same series.",
+    "tiers": [100],
+    "parameters": {
+      "source": "series"
+    }
+  },
+  {
+    "id": "fifty-words-one-book",
+    "family": "words-from-one-source",
+    "category": "learning",
+    "name": "50 words from one book",
+    "description": "Fifty words met in the same book.",
+    "tiers": [50],
+    "tier": "silver",
+    "parameters": {
+      "source": "book"
+    }
+  },
+  {
+    "id": "whole-series-watched",
+    "family": "seasons-watched",
+    "category": "learning",
+    "name": "A whole series",
+    "description": "Every episode of a series watched.",
+    "tiers": [1],
+    "tier": "platinum",
+    "parameters": {
+      "wholeSeries": true
+    }
+  },
+  {
+    "id": "outings",
+    "family": "outings",
+    "category": "social",
+    "name": "Outings",
+    "description": "Outings logged.",
+    "tiers": [5, 20, 50, 100, 250]
+  },
+  {
+    "id": "group-outings",
+    "family": "outings",
+    "category": "social",
+    "name": "Group outings",
+    "description": "Outings with three people or more.",
+    "tiers": [1, 5, 15, 40, 100],
+    "parameters": {
+      "minPeople": 3
+    }
+  },
+  {
+    "id": "people-seen",
+    "family": "people-seen",
+    "category": "social",
+    "name": "People seen",
+    "description": "Different people named on outings.",
+    "tiers": [3, 8, 15, 25, 40]
+  },
+  {
+    "id": "outings-in-one-week",
+    "family": "outings-in-a-period",
+    "category": "social",
+    "name": "Outings in one week",
+    "description": "The most outings in one week.",
+    "tiers": [2, 3, 4, 5, 7],
+    "parameters": {
+      "period": "week"
+    }
+  },
+  {
+    "id": "outings-with-one-person",
+    "family": "outings-with-one-person",
+    "category": "social",
+    "name": "Outings with the same person",
+    "description": "The most outings shared with one person.",
+    "tiers": [3, 10, 25, 50, 100]
+  },
+  {
+    "id": "outings-target-weeks",
+    "family": "weeks-at-target",
+    "category": "social",
+    "name": "Weeks at the outings target",
+    "description": "Weeks whose outings reached the weekly target.",
+    "tiers": [1, 4, 12, 26, 52],
+    "parameters": {
+      "target": "outings"
+    }
+  },
+  {
+    "id": "outings-target-weeks-in-a-row",
+    "family": "weeks-at-target-in-a-row",
+    "category": "social",
+    "name": "Outings target streak",
+    "description": "Weeks in a row at the weekly outings target.",
+    "tiers": [2, 4, 8, 16, 26],
+    "parameters": {
+      "target": "outings"
+    }
+  },
+  {
+    "id": "ten-outings-in-a-month",
+    "family": "outings-in-a-period",
+    "category": "social",
+    "name": "10 outings in a month",
+    "description": "Ten outings in one calendar month.",
+    "tiers": [10],
+    "parameters": {
+      "period": "month"
+    }
+  },
+  {
+    "id": "big-outing",
+    "family": "outings",
+    "category": "social",
+    "name": "A big outing",
+    "description": "An outing with five people or more.",
+    "tiers": [1],
+    "tier": "silver",
+    "parameters": {
+      "minPeople": 5
+    }
+  },
+  {
+    "id": "new-years-eve-outing",
+    "family": "outings",
+    "category": "social",
+    "name": "New Year's Eve out",
+    "description": "An outing on 31 December.",
+    "tiers": [1],
+    "tier": "bronze",
+    "parameters": {
+      "monthDay": "12-31"
+    }
+  },
+  {
+    "id": "alcohol-free-days",
+    "family": "alcohol-free-days",
+    "category": "drinks",
+    "name": "Alcohol-free days",
+    "description": "Logged days without alcohol.",
+    "tiers": [10, 50, 150, 365, 1000]
+  },
+  {
+    "id": "alcohol-free-streak",
+    "family": "alcohol-free-days-in-a-row",
+    "category": "drinks",
+    "name": "Days without alcohol",
+    "description": "Logged days in a row without alcohol.",
+    "tiers": [7, 14, 30, 100, 365]
+  },
+  {
+    "id": "alcohol-free-weekend",
+    "family": "alcohol-free-periods",
+    "category": "drinks",
+    "name": "Dry weekend",
+    "description": "Weekends whose Friday, Saturday and Sunday were all logged without alcohol.",
+    "tiers": [1, 5, 10, 25, 50],
+    "parameters": {
+      "period": "weekend"
+    }
+  },
+  {
+    "id": "alcohol-free-weeks",
+    "family": "alcohol-free-periods",
+    "category": "drinks",
+    "name": "Dry weeks",
+    "description": "Weeks whose seven days were all logged without alcohol.",
+    "tiers": [1, 3, 8, 20, 40],
+    "parameters": {
+      "period": "week"
+    }
+  },
+  {
+    "id": "water-days",
+    "family": "water-days",
+    "category": "drinks",
+    "name": "Days with 2 litres of water",
+    "description": "Days with at least 2 litres of water.",
+    "tiers": [5, 25, 75, 200, 400],
+    "parameters": {
+      "minLitres": 2
+    }
+  },
+  {
+    "id": "drink-limit-weeks",
+    "family": "weeks-at-target",
+    "category": "drinks",
+    "name": "Weeks within the drink limit",
+    "description": "Logged weeks at or under the weekly drink limit.",
+    "tiers": [2, 8, 20, 40, 80],
+    "parameters": {
+      "target": "drink-limit"
+    }
+  },
+  {
+    "id": "drink-limit-weeks-in-a-row",
+    "family": "weeks-at-target-in-a-row",
+    "category": "drinks",
+    "name": "Drink limit streak",
+    "description": "Weeks in a row at or under the weekly drink limit.",
+    "tiers": [2, 4, 8, 16, 26],
+    "parameters": {
+      "target": "drink-limit"
+    }
+  },
+  {
+    "id": "alcohol-free-days-target-weeks",
+    "family": "weeks-at-target",
+    "category": "drinks",
+    "name": "Weeks at the alcohol-free days target",
+    "description": "Weeks with at least the targeted number of alcohol-free days.",
+    "tiers": [1, 4, 12, 26, 52],
+    "parameters": {
+      "target": "alcohol-free-days"
+    }
+  },
+  {
+    "id": "dry-friday-13",
+    "family": "alcohol-free-days",
+    "category": "drinks",
+    "name": "Dry Friday the 13th",
+    "description": "A logged Friday the 13th without alcohol.",
+    "tiers": [1],
+    "parameters": {
+      "weekday": "friday",
+      "dayOfMonth": 13
+    }
+  },
+  {
+    "id": "dry-new-years-eve",
+    "family": "alcohol-free-days",
+    "category": "drinks",
+    "name": "Dry New Year's Eve",
+    "description": "A logged 31 December without alcohol.",
+    "tiers": [1],
+    "parameters": {
+      "monthDay": "12-31"
+    }
+  },
+  {
+    "id": "dry-january",
+    "family": "alcohol-free-periods",
+    "category": "drinks",
+    "name": "Dry January",
+    "description": "A January whose days were all logged without alcohol.",
+    "tiers": [1],
+    "tier": "platinum",
+    "parameters": {
+      "period": "month",
+      "month": 1
+    }
+  },
+  {
+    "id": "dry-february",
+    "family": "alcohol-free-periods",
+    "category": "drinks",
+    "name": "Dry February",
+    "description": "A February whose days were all logged without alcohol.",
+    "tiers": [1],
+    "tier": "platinum",
+    "parameters": {
+      "period": "month",
+      "month": 2
+    }
+  },
+  {
+    "id": "dry-birthday-week",
+    "family": "alcohol-free-periods",
+    "category": "drinks",
+    "name": "Dry birthday week",
+    "description": "The week of your birthday, all logged without alcohol. Give the date as \"around\": \"MM-DD\".",
+    "tiers": [1],
+    "parameters": {
+      "period": "week",
+      "around": null
+    }
+  },
+  {
+    "id": "dry-national-day",
+    "family": "alcohol-free-days",
+    "category": "drinks",
+    "name": "Dry National Day",
+    "description": "A logged 21 July without alcohol.",
+    "tiers": [1],
+    "tier": "silver",
+    "parameters": {
+      "holiday": "national-day"
+    }
+  },
+  {
+    "id": "days-logged",
+    "family": "days-logged",
+    "category": "logging",
+    "name": "Days logged",
+    "description": "Days with something logged.",
+    "tiers": [30, 100, 250, 500, 1000]
+  },
+  {
+    "id": "days-logged-in-a-row",
+    "family": "days-logged-in-a-row",
+    "category": "logging",
+    "name": "Logging streak",
+    "description": "Days in a row with something logged.",
+    "tiers": [7, 30, 100, 200, 365]
+  },
+  {
+    "id": "memo-days",
+    "family": "days-logged",
+    "category": "logging",
+    "name": "Days with a memo",
+    "description": "Days with a memo written.",
+    "tiers": [5, 25, 75, 200, 500],
+    "parameters": {
+      "with": "memo"
+    }
+  },
+  {
+    "id": "mood-days",
+    "family": "days-logged",
+    "category": "logging",
+    "name": "Days with mood and energy",
+    "description": "Days with both mood and energy entered.",
+    "tiers": [10, 50, 150, 365, 1000],
+    "parameters": {
+      "with": "mood"
+    }
+  },
+  {
+    "id": "best-evolution-score",
+    "family": "best-evolution-score",
+    "category": "logging",
+    "name": "Best evolution score",
+    "description": "The highest evolution score of a complete day.",
+    "tiers": [400, 500, 600, 700, 800]
+  },
+  {
+    "id": "score-900",
+    "family": "best-evolution-score",
+    "category": "logging",
+    "name": "Evolution score of 900",
+    "description": "A complete day with an evolution score of 900 or more.",
+    "tiers": [900],
+    "tier": "platinum"
+  }
+]

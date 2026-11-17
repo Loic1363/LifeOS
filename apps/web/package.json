@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "figures": "node scripts/gym-figures/build.ts"
+    "figures": "node scripts/gym-figures/build.ts",
+    "pixel-reference": "node scripts/pixel-reference/build.ts"
   },
   "dependencies": {
     "@fontsource/onest": "5.3.1",

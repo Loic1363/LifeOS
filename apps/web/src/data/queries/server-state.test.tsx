@@ -2,6 +2,7 @@ import type { DayRangeResponse } from "@lifeos/contracts";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CHARACTER } from "../../../test/character-fixtures";
 import { FakeApi, dayResponse } from "../../../test/fake-api";
 import { SCORE, scoreHistory } from "../../../test/score-fixtures";
 import {
@@ -34,6 +35,11 @@ import {
   wholeWeightHistory,
 } from "./history-ranges";
 import { useLearningActions } from "./learning-queries";
+import {
+  artworkFilesOf,
+  useArtworkFiles,
+  useCharacter,
+} from "./milestones-queries";
 import { queryKeys } from "./query-keys";
 import { toDaySummary } from "./saved-day";
 import { useVocabularyActions } from "./vocabulary-queries";
@@ -248,6 +254,62 @@ describe("saving a day", () => {
       expect(result.current.records.data?.longestStreak).toEqual({ days: 5 });
     });
     expect(api.requestsTo("GET", "/api/records")).toHaveLength(2);
+  });
+
+  it("reads the character and refetches it once a day is saved", async () => {
+    api.character = CHARACTER;
+    const { result } = renderHook(
+      () => ({ character: useCharacter(), save: useSaveDay() }),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.character.data).toEqual(CHARACTER);
+    });
+    api.character = { ...CHARACTER, totalXp: 19000 };
+
+    await result.current.save(TODAY, { mood: 4 });
+
+    await waitFor(() => {
+      expect(result.current.character.data?.totalXp).toBe(19000);
+    });
+    expect(api.requestsTo("GET", "/api/milestones/character")).toHaveLength(2);
+  });
+
+  it("refetches the character once the goals are saved", async () => {
+    const { result } = renderHook(
+      () => ({ character: useCharacter(), save: useSaveGoals() }),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.character.data).toBeDefined();
+    });
+
+    await result.current.save({ weeklyOutings: 3 });
+
+    await waitFor(() => {
+      expect(api.requestsTo("GET", "/api/milestones/character")).toHaveLength(
+        2,
+      );
+    });
+  });
+
+  it("turns the artwork manifest into a map from path to address", async () => {
+    api.artwork = {
+      files: [
+        {
+          path: "character/stage-4.png",
+          url: "/api/artwork/files/character/stage-4.png?v=1",
+        },
+      ],
+    };
+    const { result } = renderHook(() => useArtworkFiles(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.get("character/stage-4.png")).toBe(
+        "/api/artwork/files/character/stage-4.png?v=1",
+      );
+    });
+    expect(artworkFilesOf(undefined).size).toBe(0);
   });
 
   it("reads the score and its history and refetches them once a day is saved", async () => {

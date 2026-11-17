@@ -73,6 +73,6 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Timeline of the day (exploration 03, direction C).
 - Weekday marks in the week row (exploration 03).
 - Hold countdown for timed exercises in guided mode.
-- Chart insight sentences on area pages (next task).
 - Outings per week chart on Social, with its insight sentence.
 - Episodes and pages per week chart on Learning, with its insight sentence.
+- Loading animation: the pixel evolution from exploration 04 as a progress indicator.

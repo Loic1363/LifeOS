@@ -52,3 +52,7 @@ export function dateOfLocalDateTime(value: LocalDateTime): CalendarDate {
   }
   return parsed.value;
 }
+
+export function hourOfLocalDateTime(value: LocalDateTime): number {
+  return Number(LOCAL_DATE_TIME_TEXT.exec(value)?.[2] ?? 0);
+}

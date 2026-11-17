@@ -23,12 +23,15 @@ import { ListGarminDays } from "../../application/garmin/list-garmin-days.js";
 import { ListRunningWeeks } from "../../application/garmin/list-running-weeks.js";
 import { syncScheduleFor } from "../../application/garmin/sync-schedule.js";
 import { SyncGarmin } from "../../application/garmin/sync-garmin.js";
+import { MilestonesRunner } from "../../application/milestones/milestones-runner.js";
 import { createGarminSource } from "../../infrastructure/garmin/create-garmin-source.js";
 import { ClockModule } from "../clock/clock.module.js";
 import {
   GARMIN_CONFIGURATION,
   type GarminConfiguration,
 } from "../configuration/garmin-configuration.js";
+import { MilestonesModule } from "../milestones/milestones.module.js";
+import { MilestonesAfterGarminSync } from "../milestones/milestones-triggers.js";
 import { RepositoryModule } from "../repository/repository.module.js";
 import { GarminController } from "./garmin.controller.js";
 import { GarminSyncScheduler } from "./garmin-sync-scheduler.js";
@@ -40,7 +43,7 @@ import {
 const RECORDS_AND_CLOCK = [GARMIN_RECORD_REPOSITORY, CLOCK];
 
 @Module({
-  imports: [RepositoryModule, ClockModule],
+  imports: [RepositoryModule, ClockModule, MilestonesModule],
   controllers: [GarminController],
   providers: [
     {
@@ -59,15 +62,25 @@ const RECORDS_AND_CLOCK = [GARMIN_RECORD_REPOSITORY, CLOCK];
         records: GarminRecordRepository,
         syncLog: GarminSyncLog,
         clock: Clock,
+        milestones: MilestonesRunner,
       ) =>
         new SyncGarmin(
           source,
           records,
           syncLog,
           clock,
-          new LoggingGarminSyncObserver(),
+          new MilestonesAfterGarminSync(
+            new LoggingGarminSyncObserver(),
+            milestones,
+          ),
         ),
-      inject: [GARMIN_SOURCE, GARMIN_RECORD_REPOSITORY, GARMIN_SYNC_LOG, CLOCK],
+      inject: [
+        GARMIN_SOURCE,
+        GARMIN_RECORD_REPOSITORY,
+        GARMIN_SYNC_LOG,
+        CLOCK,
+        MilestonesRunner,
+      ],
     },
     {
       provide: GetGarminStatus,

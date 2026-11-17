@@ -49,6 +49,7 @@ export async function applySavedDay(
     client.invalidateQueries({ queryKey: queryKeys.records }),
     client.invalidateQueries({ queryKey: queryKeys.alcoholFreeStretch }),
     client.invalidateQueries({ queryKey: queryKeys.allScores }),
+    client.invalidateQueries({ queryKey: queryKeys.allMilestones }),
     client.invalidateQueries({ queryKey: queryKeys.allWeeks }),
     client.invalidateQueries({ queryKey: queryKeys.allWeights }),
     client.invalidateQueries({ queryKey: queryKeys.weightPlan }),

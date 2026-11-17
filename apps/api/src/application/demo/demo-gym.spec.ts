@@ -8,6 +8,7 @@ import { FakeGarminRecordRepository } from "../../../test/fake-garmin-records.js
 import { FakeGarminSyncLog } from "../../../test/fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
 import { FakeGymRepository } from "../../../test/fake-gym-repository.js";
+import { FakeMilestonesRepository } from "../../../test/fake-milestones-repository.js";
 import { createFakeLearningStore } from "../../../test/fake-learning-repositories.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import {
@@ -48,6 +49,7 @@ function seedingWith(gym: FakeGymRepository): DemoDataSeeding {
     learning.books,
     learning.vocabulary,
     gym,
+    new FakeMilestonesRepository(),
   );
 }
 

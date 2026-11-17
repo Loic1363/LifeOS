@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CHARACTER } from "../../test/character-fixtures";
 import { FakeApi } from "../../test/fake-api";
 import { NARROW_VIEWPORT_WIDTH, setViewportWidth } from "../../test/viewport";
 import { createDataClient, DataProvider } from "../data";
@@ -725,6 +726,8 @@ describe('route "/style-guide"', () => {
       "Calendar",
       "Learning",
       "Gym figures",
+      "Pixel character",
+      "Pixel badges",
       "Hatched surface and chart tokens",
       "States",
       "Date and time formats",
@@ -1056,7 +1059,7 @@ describe('the "Calendars" section of the sidebar', () => {
       within(navigation)
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Areas", "Calendars", "Others"]);
+    ).toEqual(["Areas", "Calendars", "Milestones", "Others"]);
   });
 
   it("leads to the calendar page from a calendar row", async () => {
@@ -1087,5 +1090,44 @@ describe('the "Calendars" section of the sidebar', () => {
     expect(
       screen.getByRole("dialog", { name: "New calendar" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('the "Milestones" section of the sidebar', () => {
+  it('lists "Character" alone, between "Calendars" and "Others"', () => {
+    renderAt("/");
+    const milestones = screen.getByRole("region", { name: "Milestones" });
+
+    expect(
+      within(milestones)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Character"]);
+    expect(
+      within(milestones).getByRole("link", { name: "Character" }),
+    ).toHaveAttribute("href", "/milestones/character");
+    expect(screen.queryByRole("link", { name: "Achievements" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Records" })).toBeNull();
+  });
+
+  it("opens the Character page and marks it as the current page", async () => {
+    api.character = CHARACTER;
+    renderAt("/");
+
+    fireEvent.click(screen.getByRole("link", { name: "Character" }));
+
+    expect(
+      await within(screen.getByRole("main")).findByRole("heading", {
+        level: 1,
+        name: "Character",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Level 12" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Character" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 });

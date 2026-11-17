@@ -36,6 +36,7 @@ export const textStyles = {
   figure: { family: "sans", sizePx: 30, lineHeightPx: 36, weight: 600 },
   hero: { family: "sans", sizePx: 44, lineHeightPx: 48, weight: 600 },
   timer: { family: "sans", sizePx: 48, lineHeightPx: 56, weight: 600 },
+  level: { family: "sans", sizePx: 64, lineHeightPx: 72, weight: 600 },
   scoreNarrow: { family: "sans", sizePx: 96, lineHeightPx: 96, weight: 600 },
   score: { family: "sans", sizePx: 132, lineHeightPx: 132, weight: 600 },
 } as const satisfies Record<string, TextStyle>;
@@ -196,6 +197,11 @@ export const motionMilliseconds = {
 
 export type MotionName = keyof typeof motionMilliseconds;
 
+export const spriteMilliseconds = {
+  idleFrame: 400,
+  walkFrame: [170, 110, 75],
+} as const;
+
 const milliseconds = (duration: number): string => `${String(duration)}ms`;
 
 export const motion: Readonly<Record<MotionName, string>> = {
@@ -231,4 +237,5 @@ export const mediaQueries = {
   belowSplit: `(width < ${String(breakpointsPx.split)}px)`,
   belowWide: `(width < ${String(breakpointsPx.wide)}px)`,
   belowDayRow: `(width < ${String(breakpointsPx.dayRow)}px)`,
+  reducedMotion: "(prefers-reduced-motion: reduce)",
 } as const;

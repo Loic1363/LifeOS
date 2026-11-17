@@ -1,0 +1,24 @@
+.canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.picture {
+  display: inline-flex;
+  flex: none;
+}
+
+.control {
+  display: inline-flex;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.control:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--space-1);
+}

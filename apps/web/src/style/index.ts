@@ -94,6 +94,14 @@ export {
   type StretchUnit,
 } from "./format/stretch";
 export {
+  formatCapitalized,
+  formatCountOf,
+  formatWholeNumber,
+  formatXp,
+  formatXpGain,
+  formatXpOfLevel,
+} from "./format/milestones";
+export {
   formatBookProgress,
   formatEpisodeCode,
   formatEpisodeCount,
@@ -165,6 +173,7 @@ export {
   sizesPx,
   spacingSteps,
   spacingUnitPx,
+  spriteMilliseconds,
   textStyles,
   type FontFamilyName,
   type MotionName,

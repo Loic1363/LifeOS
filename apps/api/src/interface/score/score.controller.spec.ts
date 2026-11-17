@@ -14,6 +14,7 @@ import { FakeGarminRecordRepository } from "../../../test/fake-garmin-records.js
 import { FakeGarminSyncLog } from "../../../test/fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
 import { FakeGymRepository } from "../../../test/fake-gym-repository.js";
+import { FakeMilestonesRepository } from "../../../test/fake-milestones-repository.js";
 import {
   type FakeLearningStore,
   createFakeLearningStore,
@@ -235,6 +236,7 @@ async function startWithDemoData(): Promise<TestApi> {
     learning.books,
     learning.vocabulary,
     gym,
+    new FakeMilestonesRepository(),
   ).replaceEverythingWith(generateDemoData(TODAY));
   return start({ dayLogs, goals, clock, garminRecords, learning, gym });
 }

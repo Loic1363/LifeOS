@@ -16,6 +16,11 @@ import {
   loadGarminConfiguration,
 } from "./garmin-configuration.js";
 
+import {
+  MILESTONES_CONFIGURATION,
+  loadMilestonesConfiguration,
+} from "./milestones-configuration.js";
+
 @Global()
 @Module({
   providers: [
@@ -35,12 +40,17 @@ import {
       provide: DICTIONARY_CONFIGURATION,
       useFactory: () => loadDictionaryConfiguration(process.env),
     },
+    {
+      provide: MILESTONES_CONFIGURATION,
+      useFactory: () => loadMilestonesConfiguration(process.env),
+    },
   ],
   exports: [
     API_CONFIGURATION,
     GARMIN_CONFIGURATION,
     CATALOG_CONFIGURATION,
     DICTIONARY_CONFIGURATION,
+    MILESTONES_CONFIGURATION,
   ],
 })
 export class ConfigurationModule {}

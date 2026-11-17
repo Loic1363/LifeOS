@@ -49,6 +49,7 @@ export interface ThemeColors {
     readonly error: string;
   };
   readonly illustration: {
+    readonly mist: string;
     readonly tone: string;
     readonly shade: string;
     readonly dark: string;

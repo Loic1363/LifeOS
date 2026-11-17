@@ -9,10 +9,10 @@ import type { WeekScore } from "../../application/score/list-score-history.js";
 import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
 import { formatIsoWeek } from "../../domain/calendar/iso-week.js";
 import type {
-  EvolutionScore,
   ScoreCriterion,
   ScorePillar,
 } from "../../domain/score/evolution-score.js";
+import { wholePoints, wholeTotal } from "../../domain/score/whole-score.js";
 import {
   optionalQuantityValue,
   optionalWeightValue,
@@ -32,10 +32,6 @@ interface WholePillar {
   readonly maximum: number;
   readonly state: ScorePillar["state"];
   readonly criteria: readonly WholeCriterion[];
-}
-
-export function wholePoints(points: number): number {
-  return Math.round(quantityValue(points));
 }
 
 function inputFields(criterion: ScoreCriterion): unknown {
@@ -104,10 +100,6 @@ function wholePillar(pillar: ScorePillar): WholePillar {
 
 function totalOf(pillars: readonly WholePillar[]): number {
   return pillars.reduce((total, pillar) => total + pillar.points, 0);
-}
-
-export function wholeTotal(score: EvolutionScore): number {
-  return totalOf(score.pillars.map(wholePillar));
 }
 
 export function toScoreResponse({ score, earlier }: ScoreView): ScoreResponse {

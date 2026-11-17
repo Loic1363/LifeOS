@@ -19,10 +19,22 @@ import {
 } from "./streak-rule.js";
 
 describe("sideOfAverage", () => {
-  it("is above, below, or neither on the average itself", () => {
-    expect(sideOfAverage(61, 60)).toBe("above");
-    expect(sideOfAverage(59, 60)).toBe("below");
+  it("is above or below outside the 5 % band of the average", () => {
+    expect(sideOfAverage(63.1, 60)).toBe("above");
+    expect(sideOfAverage(56.9, 60)).toBe("below");
+  });
+
+  it("is on neither side within the 5 % band of the average", () => {
     expect(sideOfAverage(60, 60)).toBeNull();
+    expect(sideOfAverage(61, 60)).toBeNull();
+    expect(sideOfAverage(63, 60)).toBeNull();
+    expect(sideOfAverage(57, 60)).toBeNull();
+  });
+
+  it("measures the band on the size of a negative average", () => {
+    expect(sideOfAverage(-9.6, -10)).toBeNull();
+    expect(sideOfAverage(-9.4, -10)).toBe("above");
+    expect(sideOfAverage(-10.6, -10)).toBe("below");
   });
 });
 
@@ -37,11 +49,12 @@ describe("sidesOfAverage", () => {
     ]);
 
     expect(sidesOfAverage(series).slice(-4)).toEqual([
-      "below",
+      null,
       "above",
       "above",
       "above",
     ]);
+    expect(sidesOfAverage(series)[9]).toBe("above");
   });
 });
 
@@ -115,6 +128,36 @@ describe("streakFacts", () => {
     const series = dailySeries([...repeated(60, 7), 70, null, 70, null, 70]);
 
     expect(streakFacts(series, SLEEP_SCORE)[0]?.periods).toBe(3);
+  });
+});
+
+describe("streakFacts and the 5 % band", () => {
+  it("counts only the values outside the band of the average", () => {
+    const series = dailySeries([...repeated(60, 27), 70, 62, 70, 70]);
+
+    expect(streakFacts(series, SLEEP_SCORE)).toEqual([]);
+    expect(
+      streakFacts(
+        dailySeries([...repeated(60, 27), 62, 70, 70, 70]),
+        SLEEP_SCORE,
+      ),
+    ).toMatchObject([{ side: "above", periods: 3 }]);
+  });
+
+  it("is not a streak when the latest values stay within the band", () => {
+    const series = dailySeries([...repeated(60, 27), 62, 62, 62]);
+
+    expect(streakFacts(series, SLEEP_SCORE)).toEqual([]);
+  });
+
+  it("leaves the running day out while it is within the band above the average", () => {
+    const series = withLastInProgress(
+      dailySeries([...repeated(6000, 7), 9000, 9000, 9000, 7000]),
+    );
+
+    expect(streakFacts(series, STEPS)).toMatchObject([
+      { side: "above", periods: 3, point: series.at(-2) },
+    ]);
   });
 });
 

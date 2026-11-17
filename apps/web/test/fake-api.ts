@@ -6,6 +6,8 @@ import {
   dayInputSchema,
   goalsSchema,
   type AlcoholFreeStretchResponse,
+  type ArtworkManifestResponse,
+  type CharacterResponse,
   type ApiErrorResponse,
   type ChartInsight,
   type CalendarDateText,
@@ -45,6 +47,7 @@ import { FakeCalendarApi } from "./fake-calendar-api";
 import { FakeGarminApi } from "./fake-garmin-api";
 import { FakeGymApi } from "./fake-gym-api";
 import { FakeLearningApi } from "./fake-learning-api";
+import { NEW_CHARACTER, NO_ARTWORK_MANIFEST } from "./character-fixtures";
 import { EMPTY_SCORE } from "./score-fixtures";
 
 const ETHANOL_GRAMS_PER_MILLILITRE = 0.789;
@@ -266,6 +269,9 @@ export class FakeApi {
   offline = false;
   insights: Partial<Record<InsightArea, readonly ChartInsight[]>> = {};
   insightsUnavailable = false;
+  character: CharacterResponse = NEW_CHARACTER;
+  characterUnavailable = false;
+  artwork: ArtworkManifestResponse = NO_ARTWORK_MANIFEST;
   readonly garmin = new FakeGarminApi();
   readonly calendar = new FakeCalendarApi();
   readonly learning = new FakeLearningApi(() => this.defaultDay);
@@ -397,6 +403,14 @@ export class FakeApi {
     }
     if (method === "GET" && path === "/score/history") {
       return json(200, this.scoreHistory);
+    }
+    if (method === "GET" && path === "/milestones/character") {
+      return this.characterUnavailable
+        ? json(500, INTERNAL_ERROR)
+        : json(200, this.character);
+    }
+    if (method === "GET" && path === "/artwork") {
+      return json(200, this.artwork);
     }
     if (method === "GET" && path === "/people") {
       return json(200, this.people());

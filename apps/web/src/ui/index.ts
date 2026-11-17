@@ -291,3 +291,38 @@ export {
   InlineConfirm,
   type InlineConfirmProps,
 } from "./InlineConfirm/InlineConfirm";
+export {
+  PixelCharacter,
+  type PixelCharacterProps,
+} from "./PixelCharacter/PixelCharacter";
+export { PixelBadge, type PixelBadgeProps } from "./PixelBadge/PixelBadge";
+export {
+  ARTWORK_EXTENSIONS,
+  ARTWORK_FOLDERS,
+  NO_ARTWORK,
+  type PixelArtwork,
+} from "./pixel/artwork";
+export {
+  BADGE_CATEGORIES,
+  BADGE_CELL,
+  BADGE_TIERS,
+  FAMILY_CATEGORIES,
+  type BadgeCategory,
+  type BadgeTier,
+} from "./pixel/badges";
+export {
+  CHARACTER_CELL,
+  RESTING_TRAITS,
+  STAGE_NAMES,
+  STAGE_NUMBERS,
+  type CharacterTraits,
+  type LearningLevel,
+  type StageNumber,
+  type TraitLevel,
+} from "./pixel/character";
+export {
+  PICTOGRAM_FAMILIES,
+  hasPictogram,
+  type PictogramFamily,
+} from "./pixel/pictograms";
+export { SCENE_NAMES, SCENE_WIDTH } from "./pixel/scenes";

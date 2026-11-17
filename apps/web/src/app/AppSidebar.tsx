@@ -1,6 +1,7 @@
 import { HomeIcon } from "@solar-icons/react/linear/home";
 import { PaletteIcon } from "@solar-icons/react/linear/palette";
 import { SettingsIcon } from "@solar-icons/react/linear/settings";
+import { UserIcon } from "@solar-icons/react/linear/user";
 import type { ReactElement, ReactNode } from "react";
 import { useLinkClickHandler, useLocation } from "react-router";
 import { CalendarSidebarSection } from "../features/calendar/CalendarSidebarSection";
@@ -16,7 +17,13 @@ import {
   SidebarItem,
   SidebarSection,
 } from "../ui";
-import { areaPath, CALENDAR_PATH, STYLE_GUIDE_PATH, TODAY_PATH } from "./paths";
+import {
+  areaPath,
+  CALENDAR_PATH,
+  CHARACTER_PATH,
+  STYLE_GUIDE_PATH,
+  TODAY_PATH,
+} from "./paths";
 
 interface SidebarLinkProps {
   to: string;
@@ -74,6 +81,13 @@ export function AppSidebar(): ReactElement {
         <SidebarAddItem label="Add area" />
       </SidebarSection>
       <CalendarSidebarSection href={CALENDAR_PATH} onFollow={followCalendar} />
+      <SidebarSection label="Milestones">
+        <SidebarLink
+          to={CHARACTER_PATH}
+          icon={<Icon glyph={UserIcon} />}
+          label="Character"
+        />
+      </SidebarSection>
       <SidebarSection label="Others">
         <SidebarLink
           to={STYLE_GUIDE_PATH}

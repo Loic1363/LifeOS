@@ -1,0 +1,341 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.headerNote {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-6) var(--space-4) 0;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+[data-width="split"] .overview {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+[data-width="split"] .figure,
+[data-width="wide"] .figure {
+  padding: var(--space-10);
+  padding-right: 0;
+}
+
+[data-width="split"] .progress,
+[data-width="wide"] .progress {
+  padding: var(--space-10);
+}
+
+[data-width="split"] .aside {
+  grid-column: 1 / -1;
+  padding: var(--space-6) var(--space-10);
+}
+
+[data-width="wide"] .overview {
+  grid-template-columns: auto minmax(0, 1fr) var(--size-sheet-aside);
+}
+
+[data-width="wide"] .aside {
+  padding: var(--space-10);
+  border-top: none;
+  border-left: var(--border-hairline) solid var(--color-hairline);
+}
+
+.stage {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.level {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-timer);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-width="split"] .level,
+[data-width="wide"] .level {
+  font: var(--text-level);
+}
+
+.xp {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.xpOfLevel {
+  color: var(--color-text-primary);
+}
+
+.xpToNext,
+.pending {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.pending {
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.traits {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border-top: var(--border-hairline) solid var(--color-hairline);
+  list-style: none;
+}
+
+.trait {
+  display: grid;
+  grid-template-columns: var(--size-field-md) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-hairline) solid var(--color-hairline-soft);
+  font: var(--text-body);
+}
+
+.trait:last-child {
+  border-bottom: none;
+}
+
+[data-width="split"] .trait,
+[data-width="wide"] .trait {
+  grid-template-columns: var(--size-field-md) minmax(0, 1fr) auto;
+}
+
+.traitName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.traitText {
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.traitNext {
+  grid-column: 2;
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+[data-width="split"] .traitNext,
+[data-width="wide"] .traitNext {
+  grid-column: auto;
+  text-align: right;
+}
+
+.asideSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.asideLabel,
+.bandNote {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.nextStage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.nextStageText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.nextStageName {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.nextStageDetail,
+.empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.levelUps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.levelUp {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font: var(--text-body);
+}
+
+.levelUpTitle {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.levelUpDate {
+  flex: 0 0 auto;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+[data-width="split"] .band,
+[data-width="wide"] .band {
+  padding: var(--space-8) var(--space-10);
+}
+
+.bandHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.bandTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-card-min), 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.categories {
+  composes: badges;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-kpi-min), 1fr));
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.badgeText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.badgeTitle {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  overflow-wrap: anywhere;
+}
+
+.badgeDetail {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-width="wide"] .badges {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+}
+
+[data-width="wide"] .categories {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+[data-width="wide"] .badge {
+  padding: 0 var(--space-4);
+  border-left: var(--border-hairline) solid var(--color-hairline);
+}
+
+[data-width="wide"] .badge:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+[data-width="split"] .aside {
+  flex-direction: row;
+  gap: var(--space-10);
+}
+
+[data-width="split"] .asideSection {
+  flex: 1 1 0;
+}
+
+[data-width="wide"] .band {
+  padding: var(--space-6) var(--space-10);
+}

@@ -575,3 +575,77 @@ model GymSet {
   @@index([exerciseId])
   @@map("gym_set")
 }
+
+enum MilestoneTier {
+  bronze
+  silver
+  gold
+  platinum
+  diamond
+
+  @@map("milestone_tier")
+}
+
+enum MilestoneTrait {
+  sleep
+  weight
+  activity
+  social
+  gym
+  learning
+
+  @@map("milestone_trait")
+}
+
+enum MilestoneReading {
+  measured
+  no_data
+  no_target
+
+  @@map("milestone_reading")
+}
+
+model MilestoneDailyXp {
+  date      DateTime @id @db.Date
+  score     Int      @db.SmallInt
+  xp        Int      @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("milestone_daily_xp")
+}
+
+model MilestoneAchievementTier {
+  achievementId String        @map("achievement_id") @db.VarChar(80)
+  tier          MilestoneTier
+  unlockedOn    DateTime      @map("unlocked_on") @db.Date
+  xp            Int           @db.SmallInt
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([achievementId, tier])
+  @@index([unlockedOn])
+  @@map("milestone_achievement_tier")
+}
+
+model MilestoneLevelUp {
+  level     Int      @id @db.SmallInt
+  newStage  Int?     @map("new_stage") @db.SmallInt
+  reachedOn DateTime @map("reached_on") @db.Date
+  totalXp   Int      @map("total_xp")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("milestone_level_up")
+}
+
+model MilestoneTraitWeek {
+  weekStart      DateTime         @map("week_start") @db.Date
+  trait          MilestoneTrait
+  state          Int              @db.SmallInt
+  reading        MilestoneReading
+  value          Float?
+  lowerThreshold Float?           @map("lower_threshold")
+  upperThreshold Float?           @map("upper_threshold")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([weekStart, trait])
+  @@map("milestone_trait_week")
+}

@@ -4,6 +4,7 @@ export const TODAY_PATH = "/";
 export const STYLE_GUIDE_PATH = "/style-guide";
 export const AREA_PATH = "/areas/:area";
 export const CALENDAR_PATH = "/calendar";
+export const CHARACTER_PATH = "/milestones/character";
 export const SERIES_VOCABULARY_PATH = "/areas/learning/series/:id/vocabulary";
 export const BOOK_VOCABULARY_PATH = "/areas/learning/books/:id/vocabulary";
 export const GUIDED_ROUTINE_PATH = "/areas/gym/guided/:routineId";

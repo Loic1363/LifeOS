@@ -112,6 +112,7 @@ export const lightTheme: Theme = {
       error: dangerRed,
     },
     illustration: {
+      mist: "#eeeeee",
       tone: "#dcdcdc",
       shade: "#b8b8b8",
       dark: "#3a3a3a",

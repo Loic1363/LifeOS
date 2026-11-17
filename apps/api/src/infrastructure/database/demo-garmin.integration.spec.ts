@@ -15,6 +15,7 @@ import { PrismaGarminRecordRepository } from "./prisma-garmin-record-repository.
 import { PrismaGarminSyncLog } from "./prisma-garmin-sync-log.js";
 import { PrismaGoalsRepository } from "./prisma-goals-repository.js";
 import { PrismaGymRepository } from "./prisma-gym-repository.js";
+import { PrismaMilestonesRepository } from "./prisma-milestones-repository.js";
 import { PrismaSeriesRepository } from "./prisma-series-repository.js";
 import { PrismaVocabularyRepository } from "./prisma-vocabulary-repository.js";
 
@@ -46,6 +47,7 @@ describe("the demo Garmin data in the database", () => {
       new PrismaBookRepository(prisma),
       new PrismaVocabularyRepository(prisma),
       new PrismaGymRepository(prisma),
+      new PrismaMilestonesRepository(prisma),
     );
     await syncLog.start("manual", { from: TODAY, to: TODAY }, NOW);
     const demo = generateDemoData(TODAY);

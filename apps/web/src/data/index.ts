@@ -57,6 +57,13 @@ export {
 } from "./queries/learning-queries";
 export { useAreaInsights } from "./queries/insights-queries";
 export {
+  artworkFilesOf,
+  useAchievements,
+  useArtworkFiles,
+  useCharacter,
+  type ArtworkFiles,
+} from "./queries/milestones-queries";
+export {
   useGymActions,
   useGymDay,
   useGymExercises,

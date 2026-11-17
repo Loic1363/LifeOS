@@ -7,6 +7,8 @@ import { FakeGarminSyncLog } from "../../../test/fake-garmin-sync-log.js";
 import { TEST_GARMIN_CONFIGURATION } from "../../../test/start-test-api.js";
 import { GARMIN_SYNC_LOG } from "../../application/garmin/garmin-sync-log.js";
 import { DATABASE_PROBE } from "../../application/health/database-probe.js";
+import { RunMilestones } from "../../application/milestones/run-milestones.js";
+import { NO_MILESTONE_RECORDS } from "../../domain/milestones/milestone-records.js";
 import { AppModule } from "../app.module.js";
 import {
   API_CONFIGURATION,
@@ -35,6 +37,8 @@ describe("GET /api/health", () => {
       .useValue(TEST_GARMIN_CONFIGURATION)
       .overrideProvider(GARMIN_SYNC_LOG)
       .useValue(new FakeGarminSyncLog())
+      .overrideProvider(RunMilestones)
+      .useValue({ execute: () => Promise.resolve(NO_MILESTONE_RECORDS) })
       .compile();
     const startedApp =
       moduleRef.createNestApplication<NestExpressApplication>();

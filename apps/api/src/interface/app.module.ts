@@ -9,6 +9,7 @@ import { GymModule } from "./gym/gym.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { InsightsModule } from "./insights/insights.module.js";
 import { LearningModule } from "./learning/learning.module.js";
+import { MilestonesModule } from "./milestones/milestones.module.js";
 import { PeopleModule } from "./people/people.module.js";
 import { RecordsModule } from "./records/records.module.js";
 import { ScoreModule } from "./score/score.module.js";
@@ -30,6 +31,7 @@ import { WeightModule } from "./weight/weight.module.js";
     LearningModule,
     GymModule,
     InsightsModule,
+    MilestonesModule,
   ],
 })
 export class AppModule {}

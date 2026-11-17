@@ -1,6 +1,7 @@
 import type { StreakFact, StreakSide } from "./fact.js";
 import {
   AVERAGE_PERIODS,
+  IN_LINE_SHARE,
   STREAK_MINIMUM_PERIODS,
 } from "./insight-thresholds.js";
 import { type Metric, type Tone, toneOf } from "./metric.js";
@@ -23,7 +24,7 @@ export function sideOfAverage(
   value: number,
   average: number,
 ): StreakSide | null {
-  if (value === average) {
+  if (Math.abs(value - average) <= Math.abs(average) * IN_LINE_SHARE) {
     return null;
   }
   return value > average ? "above" : "below";
@@ -67,7 +68,9 @@ export function streakTone(metric: Metric, side: StreakSide): Tone {
 function growingSide(series: Series, settled: Series): StreakSide | null {
   const growing = pointInProgress(series);
   const average = averageOf(latestValues(settled, AVERAGE_PERIODS));
-  return growing !== null && average !== null && growing.value > average
+  return growing !== null &&
+    average !== null &&
+    sideOfAverage(growing.value, average) === "above"
     ? "above"
     : null;
 }

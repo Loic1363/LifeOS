@@ -128,9 +128,9 @@ describe("GET /api/insights/:area", () => {
 
     expect(answer.date).toBe("2026-11-15");
     expect(answer.charts[0]?.insight).toMatchObject({
-      text: "14 nights below your average in a row",
-      tone: "bad",
-      rule: "streak",
+      text: "In line with your 15-night average (62)",
+      tone: "neutral",
+      rule: "average",
       period: { kind: "day", key: "2026-11-15" },
     });
   });
