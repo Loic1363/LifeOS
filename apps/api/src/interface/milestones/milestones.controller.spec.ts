@@ -1,6 +1,8 @@
 import {
   achievementsResponseSchema,
   characterResponseSchema,
+  coinsResponseSchema,
+  gainsResponseSchema,
 } from "@lifeos/contracts";
 import request from "supertest";
 import { afterEach, describe, expect, it } from "vitest";
@@ -8,6 +10,7 @@ import { demoStores } from "../../../test/demo-stores.js";
 import { FakeDayLogRepository } from "../../../test/fake-day-log-repository.js";
 import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
 import { FakeMilestonesRepository } from "../../../test/fake-milestones-repository.js";
+import { FakeRewardsRepository } from "../../../test/fake-rewards-repository.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import { parseBody } from "../../../test/response-body.js";
 import { type TestApi, startTestApi } from "../../../test/start-test-api.js";
@@ -35,14 +38,30 @@ afterEach(async () => {
 
 async function startEmpty(
   milestones = new FakeMilestonesRepository(),
+  rewards = new FakeRewardsRepository(),
 ): Promise<TestApi> {
   api = await startTestApi({
     dayLogs: new FakeDayLogRepository(),
     goals: new FakeGoalsRepository(),
     clock: new FixedClock(NOON),
     milestones,
+    rewards,
   });
   return api;
+}
+
+async function coins(testApi: TestApi) {
+  return parseBody(
+    await request(testApi.server).get("/api/milestones/coins").expect(200),
+    coinsResponseSchema,
+  );
+}
+
+async function gains(testApi: TestApi) {
+  return parseBody(
+    await request(testApi.server).get("/api/milestones/gains").expect(200),
+    gainsResponseSchema,
+  );
 }
 
 async function startWithDemoData(
@@ -178,10 +197,24 @@ describe("the milestones engine", () => {
       body.achievements.find((entry) => entry.id === "dry-friday-13");
 
     expect(fridayThe13th(before)?.tiers).toEqual([
-      { tier: "gold", threshold: 1, xp: 200, unlockedOn: null },
+      {
+        tier: "gold",
+        title: "Dry Friday the 13th",
+        threshold: 1,
+        xp: 200,
+        coins: 50,
+        unlockedOn: null,
+      },
     ]);
     expect(fridayThe13th(after)?.tiers).toEqual([
-      { tier: "gold", threshold: 1, xp: 200, unlockedOn: "2026-11-13" },
+      {
+        tier: "gold",
+        title: "Dry Friday the 13th",
+        threshold: 1,
+        xp: 200,
+        coins: 50,
+        unlockedOn: "2026-11-13",
+      },
     ]);
     const body = await character(testApi);
     expect(body.latestBadges[0]).toMatchObject({
@@ -209,5 +242,199 @@ describe("GET /api/milestones/achievements", () => {
     ]);
     expect(distance?.tiers[0]?.unlockedOn).toMatch(/^2025-/);
     expect(distance?.progress.text).toMatch(/^[\d,.]+ of [\d,.]+ km$/);
+  });
+});
+
+describe("coins and missions", () => {
+  it("has no coin and no mission before the missions start", async () => {
+    const testApi = await startEmpty();
+    const body = await character(testApi);
+
+    expect(body.coins).toEqual({ balance: 0 });
+    expect(body.missions.day.missions).toEqual([]);
+    expect(body.missions.week.missions).toEqual([]);
+    expect(await coins(testApi)).toEqual({ balance: 0, entries: [] });
+    expect(await gains(testApi)).toEqual({
+      balance: 0,
+      history: null,
+      gains: [],
+    });
+  });
+
+  it("pays the tiers of the history at the first run and summarises them", async () => {
+    const testApi = await startWithDemoData();
+    const unlocked = (await achievements(testApi)).achievements.flatMap(
+      (achievement) =>
+        achievement.tiers.filter((tier) => tier.unlockedOn !== null),
+    );
+    const fromTiers = unlocked.reduce((total, tier) => total + tier.coins, 0);
+    const ledger = await coins(testApi);
+    const pending = await gains(testApi);
+    const tierEntries = ledger.entries.filter(
+      (entry) => entry.kind === "achievement-tier",
+    );
+
+    expect(tierEntries).toHaveLength(unlocked.length);
+    expect((await achievements(testApi)).coins).toEqual({
+      fromAchievements: fromTiers,
+    });
+    expect(pending.history).toEqual({
+      badges: unlocked.length,
+      coins: fromTiers,
+    });
+    expect(
+      pending.gains.every((gain) => gain.kind !== "achievement-tier"),
+    ).toBe(true);
+    expect(ledger.balance).toBe(
+      fromTiers + pending.gains.reduce((total, gain) => total + gain.coins, 0),
+    );
+    expect((await character(testApi)).coins.balance).toBe(ledger.balance);
+    expect(ledger.entries.map((entry) => entry.date)).toEqual(
+      ledger.entries
+        .map((entry) => entry.date)
+        .sort()
+        .reverse(),
+    );
+  });
+
+  it("draws three missions for today and three for this week from the catalogue", async () => {
+    const body = await character(await startWithDemoData());
+
+    expect(body.missions.day).toMatchObject({
+      period: "day",
+      periodStart: "2026-11-17",
+      bonus: { coins: 25 },
+    });
+    expect(body.missions.week).toMatchObject({
+      period: "week",
+      periodStart: "2026-11-16",
+      bonus: { coins: 100 },
+    });
+    expect(body.missions.day.missions).toHaveLength(3);
+    expect(body.missions.week.missions).toHaveLength(3);
+    expect(
+      new Set(body.missions.day.missions.map((mission) => mission.category))
+        .size,
+    ).toBe(3);
+  });
+
+  it("completes a mission right after the change that meets it, with the bonus", async () => {
+    const testApi = await startEmpty(
+      new FakeMilestonesRepository(),
+      FakeRewardsRepository.startingOn(TODAY),
+    );
+    const before = await character(testApi);
+
+    await request(testApi.server)
+      .put("/api/days/2026-11-17")
+      .send({
+        weightKg: 95,
+        mood: 4,
+        energy: 3,
+        drinks: [{ type: "water", quantity: 2 }],
+      })
+      .expect(200);
+    const after = await character(testApi);
+    const pending = await gains(testApi);
+
+    expect(before.missions.day.missions).toHaveLength(1);
+    expect(before.missions.day.missions[0]).toMatchObject({
+      category: "logging",
+      completed: false,
+      progress: "Not yet",
+    });
+    expect(after.missions.day.missions[0]).toMatchObject({
+      completed: true,
+      progress: "Done",
+    });
+    expect(after.missions.day.bonus).toEqual({ coins: 25, earned: true });
+    expect(pending.history).toBeNull();
+    expect(pending.gains.map((gain) => [gain.kind, gain.coins])).toEqual(
+      expect.arrayContaining([
+        ["mission", 10],
+        ["mission-bonus", 25],
+      ]),
+    );
+    expect(pending.gains.find((gain) => gain.kind === "mission")).toMatchObject(
+      { category: "logging", period: "day", badge: null },
+    );
+    expect(after.coins.balance).toBe(pending.balance);
+    expect(pending.balance).toBeGreaterThanOrEqual(35);
+  });
+
+  it("gives a tier unlocked by a change as a gain with its badge", async () => {
+    const testApi = await startEmpty();
+    await gains(testApi);
+
+    await request(testApi.server)
+      .put("/api/days/2026-11-13")
+      .send({ mood: 4 })
+      .expect(200);
+    const pending = await gains(testApi);
+
+    expect(
+      pending.gains.find((gain) => gain.label === "Dry Friday the 13th"),
+    ).toMatchObject({
+      kind: "achievement-tier",
+      date: "2026-11-13",
+      coins: 50,
+      badge: { category: "drinks", family: "alcohol-free-days", tier: "gold" },
+      category: "drinks",
+      period: null,
+    });
+  });
+});
+
+describe("POST /api/milestones/gains/shown", () => {
+  it("shows each gain once and the history once", async () => {
+    const clock = new FixedClock(NOON);
+    const stores = await demoStores(TODAY, clock);
+    api = await startTestApi({ ...stores, clock });
+    const first = await gains(api);
+    const [gain] = first.gains;
+
+    await request(api.server)
+      .post("/api/milestones/gains/shown")
+      .send({ ids: gain === undefined ? [] : [gain.id], history: false })
+      .expect(204);
+    const second = await gains(api);
+    await request(api.server)
+      .post("/api/milestones/gains/shown")
+      .send({ ids: second.gains.map((each) => each.id), history: true })
+      .expect(204);
+    const third = await gains(api);
+
+    expect(first.history).not.toBeNull();
+    expect(first.gains.length).toBeGreaterThan(0);
+    expect(second.history).toEqual(first.history);
+    expect(second.gains).toEqual(first.gains.slice(1));
+    expect(third).toEqual({ balance: first.balance, history: null, gains: [] });
+    expect((await coins(api)).balance).toBe(first.balance);
+    expect(stores.rewards.shownAt.get(gain?.id ?? 0)).toEqual(NOON);
+  });
+
+  it("ignores a number that is not a gain to show", async () => {
+    const testApi = await startWithDemoData();
+    const before = await gains(testApi);
+
+    await request(testApi.server)
+      .post("/api/milestones/gains/shown")
+      .send({ ids: [99999], history: false })
+      .expect(204);
+
+    expect(await gains(testApi)).toEqual(before);
+  });
+
+  it("refuses a malformed request", async () => {
+    const testApi = await startEmpty();
+
+    await request(testApi.server)
+      .post("/api/milestones/gains/shown")
+      .send({ ids: ["7"], history: false })
+      .expect(400);
+    await request(testApi.server)
+      .post("/api/milestones/gains/shown")
+      .send({ ids: [7] })
+      .expect(400);
   });
 });

@@ -8,13 +8,18 @@ import {
   type CharacterResponse,
   type CharacterTrait,
   type CharacterTraitState,
+  type Mission,
+  type MissionPeriod,
   type PendingDayXp,
+  type PeriodMissions,
   type UnlockedBadge,
 } from "@lifeos/contracts";
 import { addDays, toLocalDate } from "../../data";
 import {
   type AreaName,
   formatCapitalized,
+  formatCoins,
+  formatCoinsGain,
   formatCountOf,
   formatDate,
   formatWholeNumber,
@@ -24,6 +29,7 @@ import {
 } from "../../style";
 import {
   type CharacterTraits,
+  type MarkerArea,
   STAGE_NUMBERS,
   type StageNumber,
 } from "../../ui";
@@ -33,6 +39,7 @@ export const SPLIT_CHARACTER_SCALE = 6;
 export const NARROW_CHARACTER_SCALE = 5;
 export const NEXT_STAGE_SCALE = 3;
 export const BADGE_SCALE = 2;
+export const COIN_SCALE = 1;
 export const LOCKED_CATEGORY_TIER: AchievementTier = "bronze";
 
 export const TRAIT_AREAS: Readonly<Record<CharacterTrait, AreaName>> = {
@@ -215,4 +222,80 @@ export function categoryRow(category: CategoryBadges): CategoryRow {
 
 export function totalXpLine(character: CharacterResponse): string {
   return `${formatWholeNumber(character.totalXp)} XP in total`;
+}
+
+export const CATEGORY_AREAS: Readonly<Record<AchievementCategory, MarkerArea>> =
+  {
+    running: "activity",
+    sleep: "sleep",
+    weight: "body",
+    gym: "gym",
+    learning: "learning",
+    social: "social",
+    drinks: "drinks",
+    logging: "neutral",
+  };
+
+export const PERIOD_TITLES: Readonly<Record<MissionPeriod, string>> = {
+  day: "Today",
+  week: "This week",
+};
+
+const BONUS_WORDS: Readonly<Record<MissionPeriod, string>> = {
+  day: "All of today",
+  week: "All of this week",
+};
+
+export interface MissionRow {
+  readonly mission: Mission;
+  readonly area: MarkerArea;
+  readonly coins: string;
+  readonly fraction: number;
+}
+
+export interface MissionGroup {
+  readonly period: MissionPeriod;
+  readonly title: string;
+  readonly rows: readonly MissionRow[];
+  readonly bonus: string;
+  readonly bonusEarned: boolean;
+  readonly done: string;
+}
+
+export function balanceLine(character: CharacterResponse): string {
+  return formatCoins(character.coins.balance);
+}
+
+export function missionRow(mission: Mission): MissionRow {
+  return {
+    mission,
+    area: CATEGORY_AREAS[mission.category],
+    coins: formatCoinsGain(mission.coins),
+    fraction: mission.completed
+      ? 1
+      : Math.min(1, Math.max(0, mission.value / mission.amount)),
+  };
+}
+
+export function missionGroup(missions: PeriodMissions): MissionGroup {
+  const completed = missions.missions.filter(
+    (mission) => mission.completed,
+  ).length;
+  return {
+    period: missions.period,
+    title: PERIOD_TITLES[missions.period],
+    rows: missions.missions.map(missionRow),
+    bonus: `${BONUS_WORDS[missions.period]}: ${formatCoinsGain(missions.bonus.coins)}`,
+    bonusEarned: missions.bonus.earned,
+    done: `${formatCountOf(completed, missions.missions.length)} done`,
+  };
+}
+
+export function missionGroups(
+  character: CharacterResponse,
+): readonly MissionGroup[] {
+  return [
+    missionGroup(character.missions.day),
+    missionGroup(character.missions.week),
+  ];
 }

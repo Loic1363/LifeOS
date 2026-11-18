@@ -296,6 +296,15 @@ export {
   type PixelCharacterProps,
 } from "./PixelCharacter/PixelCharacter";
 export { PixelBadge, type PixelBadgeProps } from "./PixelBadge/PixelBadge";
+export { PixelChest, type PixelChestProps } from "./PixelChest/PixelChest";
+export { PixelCoin, type PixelCoinProps } from "./PixelCoin/PixelCoin";
+export {
+  CHEST_CELL,
+  CHEST_CLOSED_FRAME,
+  CHEST_FRAMES,
+  CHEST_OPEN_FRAME,
+  COIN_CELL,
+} from "./pixel/chest";
 export {
   ARTWORK_EXTENSIONS,
   ARTWORK_FOLDERS,

@@ -2,7 +2,8 @@ import type { CalendarDate } from "../../calendar/calendar-date.js";
 import { isoWeekday } from "../../calendar/iso-week.js";
 import { belgianHolidays } from "../../calendars/belgian-holidays.js";
 
-export type ParameterValue = number | string | boolean | null;
+export type ParameterValue =
+  number | string | boolean | null | readonly string[];
 
 export type Parameters = Readonly<Record<string, ParameterValue>>;
 
@@ -13,6 +14,7 @@ export type ParameterRule =
       readonly maximum?: number;
     }
   | { readonly kind: "choice"; readonly options: readonly string[] }
+  | { readonly kind: "choices"; readonly options: readonly string[] }
   | { readonly kind: "monthDay"; readonly mayBeMissing: boolean }
   | { readonly kind: "flag" };
 
@@ -61,6 +63,17 @@ export function parseMonthDay(text: string): MonthDay | null {
   return day <= (DAYS_IN_MONTH_AT_MOST[month - 1] ?? 0) ? { month, day } : null;
 }
 
+function isListOfChoices(options: readonly string[], value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    new Set(value).size === value.length &&
+    value.every(
+      (choice) => typeof choice === "string" && options.includes(choice),
+    )
+  );
+}
+
 export function parameterFault(
   rule: ParameterRule,
   value: unknown,
@@ -79,6 +92,10 @@ export function parameterFault(
       return typeof value === "string" && rule.options.includes(value)
         ? null
         : `must be one of ${rule.options.join(", ")}`;
+    case "choices":
+      return isListOfChoices(rule.options, value)
+        ? null
+        : `must be a list of one or more of ${rule.options.join(", ")}, each once`;
     case "monthDay":
       if (value === null && rule.mayBeMissing) {
         return null;
@@ -101,6 +118,14 @@ export function numberOf(parameters: Parameters, name: string): number | null {
 export function textOf(parameters: Parameters, name: string): string | null {
   const value = parameters[name];
   return typeof value === "string" ? value : null;
+}
+
+export function textsOf(
+  parameters: Parameters,
+  name: string,
+): readonly string[] | null {
+  const value = parameters[name];
+  return typeof value === "object" && value !== null ? value : null;
 }
 
 export function flagOf(parameters: Parameters, name: string): boolean {

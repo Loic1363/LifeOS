@@ -32,6 +32,10 @@ import {
   type WeekFigures,
   type WeekProgressResponse,
   type WeightPlanResponse,
+  gainsShownRequestSchema,
+  type AchievementsResponse,
+  type CoinsResponse,
+  type GainsResponse,
 } from "@lifeos/contracts";
 import { vi } from "vitest";
 import {
@@ -48,6 +52,7 @@ import { FakeGarminApi } from "./fake-garmin-api";
 import { FakeGymApi } from "./fake-gym-api";
 import { FakeLearningApi } from "./fake-learning-api";
 import { NEW_CHARACTER, NO_ARTWORK_MANIFEST } from "./character-fixtures";
+import { ACHIEVEMENTS, NO_COINS, NO_GAINS } from "./reward-fixtures";
 import { EMPTY_SCORE } from "./score-fixtures";
 
 const ETHANOL_GRAMS_PER_MILLILITRE = 0.789;
@@ -271,6 +276,11 @@ export class FakeApi {
   insightsUnavailable = false;
   character: CharacterResponse = NEW_CHARACTER;
   characterUnavailable = false;
+  achievements: AchievementsResponse = { ...ACHIEVEMENTS, achievements: [] };
+  achievementsUnavailable = false;
+  coins: CoinsResponse = NO_COINS;
+  coinsUnavailable = false;
+  gains: GainsResponse = NO_GAINS;
   artwork: ArtworkManifestResponse = NO_ARTWORK_MANIFEST;
   readonly garmin = new FakeGarminApi();
   readonly calendar = new FakeCalendarApi();
@@ -408,6 +418,28 @@ export class FakeApi {
       return this.characterUnavailable
         ? json(500, INTERNAL_ERROR)
         : json(200, this.character);
+    }
+    if (method === "GET" && path === "/milestones/achievements") {
+      return this.achievementsUnavailable
+        ? json(500, INTERNAL_ERROR)
+        : json(200, this.achievements);
+    }
+    if (method === "GET" && path === "/milestones/coins") {
+      return this.coinsUnavailable
+        ? json(500, INTERNAL_ERROR)
+        : json(200, this.coins);
+    }
+    if (method === "GET" && path === "/milestones/gains") {
+      return json(200, this.gains);
+    }
+    if (method === "POST" && path === "/milestones/gains/shown") {
+      const shown = gainsShownRequestSchema.parse(body);
+      this.gains = {
+        ...this.gains,
+        history: shown.history ? null : this.gains.history,
+        gains: this.gains.gains.filter((gain) => !shown.ids.includes(gain.id)),
+      };
+      return new Response(null, { status: NO_CONTENT_STATUS });
     }
     if (method === "GET" && path === "/artwork") {
       return json(200, this.artwork);

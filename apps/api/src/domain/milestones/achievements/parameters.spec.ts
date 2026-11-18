@@ -9,6 +9,7 @@ import {
   parameterFault,
   parseMonthDay,
   textOf,
+  textsOf,
 } from "./parameters.js";
 
 describe("parseMonthDay", () => {
@@ -55,6 +56,33 @@ describe("parameterFault", () => {
     expect(parameterFault({ kind: "flag" }, "yes")).toBe(
       "must be true or false",
     );
+  });
+});
+
+describe("a list of choices", () => {
+  const rule = { kind: "choices", options: ["pushUp", "plank"] } as const;
+  const fault = "must be a list of one or more of pushUp, plank, each once";
+
+  it("accepts one or more of the options, each once", () => {
+    expect(parameterFault(rule, ["pushUp"])).toBeNull();
+    expect(parameterFault(rule, ["plank", "pushUp"])).toBeNull();
+  });
+
+  it("refuses an empty list, a repeat, an unknown option and a single text", () => {
+    expect(parameterFault(rule, [])).toBe(fault);
+    expect(parameterFault(rule, ["pushUp", "pushUp"])).toBe(fault);
+    expect(parameterFault(rule, ["pushUp", "jump"])).toBe(fault);
+    expect(parameterFault(rule, "pushUp")).toBe(fault);
+  });
+
+  it("is read as a list, or as nothing", () => {
+    expect(textsOf({ exercises: ["pushUp", "plank"] }, "exercises")).toEqual([
+      "pushUp",
+      "plank",
+    ]);
+    expect(textsOf({ exercises: "pushUp" }, "exercises")).toBeNull();
+    expect(textsOf({ exercises: null }, "exercises")).toBeNull();
+    expect(textsOf({}, "exercises")).toBeNull();
   });
 });
 

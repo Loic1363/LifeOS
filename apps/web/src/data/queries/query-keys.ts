@@ -78,6 +78,8 @@ export const queryKeys = {
   allMilestones: ["milestones"],
   character: ["milestones", "character"],
   achievements: ["milestones", "achievements"],
+  coins: ["milestones", "coins"],
+  gains: ["milestones", "gains"],
   artwork: ["artwork"],
   allLearning: ["learning"],
   learningSeriesList: ["learning", "series"],

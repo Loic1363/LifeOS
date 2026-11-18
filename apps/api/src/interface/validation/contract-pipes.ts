@@ -9,6 +9,7 @@ import {
   type DayPath,
   type DayRangeQuery,
   type GarminActivitiesQuery,
+  type GainsShownRequest,
   type GarminDayRangeQuery,
   type GoalsResponse,
   type GymDayPath,
@@ -56,6 +57,7 @@ import {
   dayRangeQuerySchema,
   garminActivitiesQuerySchema,
   garminDayRangeQuerySchema,
+  gainsShownRequestSchema,
   goalsSchema,
   gymDayPathSchema,
   gymExerciseInputSchema,
@@ -103,6 +105,10 @@ export const dayRangeQueryPipe = new ZodValidationPipe<DayRangeQuery>(
 export const dayInputPipe = new ZodValidationPipe<DayFields>(dayInputSchema);
 
 export const goalsPipe = new ZodValidationPipe<GoalsResponse>(goalsSchema);
+
+export const gainsShownPipe = new ZodValidationPipe<GainsShownRequest>(
+  gainsShownRequestSchema,
+);
 
 export const weekPathPipe = new ZodValidationPipe<WeekPath>(weekPathSchema);
 

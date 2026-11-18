@@ -16,6 +16,7 @@ import {
   createFakeLearningStore,
 } from "./fake-learning-repositories.js";
 import { FakeMilestonesRepository } from "./fake-milestones-repository.js";
+import { FakeRewardsRepository } from "./fake-rewards-repository.js";
 import type { FixedClock } from "./fixed-clock.js";
 
 export interface DemoStores {
@@ -25,6 +26,7 @@ export interface DemoStores {
   readonly learning: FakeLearningStore;
   readonly gym: FakeGymRepository;
   readonly milestones: FakeMilestonesRepository;
+  readonly rewards: FakeRewardsRepository;
 }
 
 export async function demoStores(
@@ -38,6 +40,7 @@ export async function demoStores(
     learning: createFakeLearningStore(),
     gym: new FakeGymRepository(),
     milestones: new FakeMilestonesRepository(),
+    rewards: new FakeRewardsRepository(),
   };
   const calendarEvents = new FakeCalendarEventRepository();
   await new DemoDataSeeding(
@@ -53,6 +56,7 @@ export async function demoStores(
     stores.learning.vocabulary,
     stores.gym,
     stores.milestones,
+    stores.rewards,
   ).replaceEverythingWith(generateDemoData(today));
   return stores;
 }

@@ -1,0 +1,319 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.headerNote {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.figure {
+  color: var(--color-text-primary);
+  font: var(--text-hero);
+  font-variant-numeric: tabular-nums;
+}
+
+.figureNote {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.coins {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.toolbarEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-6) var(--space-4);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: var(--border-hairline) solid var(--color-hairline);
+  list-style: none;
+}
+
+.item {
+  border-bottom: var(--border-hairline) solid var(--color-hairline-soft);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  width: 100%;
+  padding: var(--space-4);
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.row:hover {
+  background: var(--color-surface-hover);
+}
+
+.row:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: calc(var(--border-focus) * -1);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.tiers {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--space-1) var(--space-4);
+  min-width: 0;
+}
+
+.tier {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tier[data-unlocked="true"] {
+  color: var(--color-text-primary);
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.progressText {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-width="split"] .summary,
+[data-width="wide"] .summary {
+  padding: var(--space-8) var(--space-10) var(--space-4);
+}
+
+[data-width="split"] .toolbar,
+[data-width="wide"] .toolbar {
+  padding: var(--space-2) var(--space-10) var(--space-6);
+}
+
+[data-width="split"] .empty,
+[data-width="wide"] .empty {
+  padding: var(--space-8) var(--space-10);
+}
+
+[data-width="split"] .row,
+[data-width="wide"] .row {
+  padding: var(--space-4) var(--space-10);
+}
+
+[data-width="split"] .row {
+  grid-template-columns: auto minmax(0, 1fr) var(--size-status-min);
+}
+
+[data-width="split"] .tiers {
+  grid-column: 2 / -1;
+  grid-row: 2;
+}
+
+[data-width="split"] .progress {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+[data-width="wide"] .row {
+  grid-template-columns:
+    auto minmax(0, 1fr) minmax(var(--size-achievement-tiers), 2fr)
+    var(--size-status-min);
+  gap: var(--space-3) var(--space-8);
+}
+
+[data-width="wide"] .tiers {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-column: auto;
+  gap: var(--space-1) var(--space-3);
+}
+
+[data-width="wide"] .tier {
+  white-space: normal;
+}
+
+[data-width="wide"] .progress {
+  grid-column: auto;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.panelTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+  overflow-wrap: anywhere;
+}
+
+.panelCategory {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--text-label);
+}
+
+.panelDescription {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body-large);
+}
+
+.panelProgress {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.panelTiers {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border-top: var(--border-hairline) solid var(--color-hairline);
+  list-style: none;
+}
+
+.panelTier {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4) 0;
+  border-bottom: var(--border-hairline) solid var(--color-hairline-soft);
+}
+
+.panelTier:last-child {
+  border-bottom: none;
+}
+
+.panelTierText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.panelTierName {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.panelTierTitle {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.panelTierDate {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.panelTierDate[data-unlocked="true"] {
+  color: var(--color-text-primary);
+}
+
+.panelTierCoins {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}

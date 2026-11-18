@@ -12,6 +12,14 @@ import {
 } from "./artwork";
 import { BADGE_CELL, drawBadgeFrame, drawPictogram } from "./badges";
 import {
+  CHEST_CELL,
+  CHEST_FRAMES,
+  COIN_CELL,
+  chestFrame,
+  drawChest,
+  drawCoin,
+} from "./chest";
+import {
   CHARACTER_CELL,
   type CharacterAnimation,
   type CharacterTraits,
@@ -308,6 +316,50 @@ export function planBadge(
             badge.locked,
           ),
         ),
+    ],
+  };
+}
+
+export function planChest(
+  frame: number,
+  url: string | null,
+  sizes: ArtworkSizes,
+): PixelPlan | null {
+  if (url !== null && !sizes.has(url)) {
+    return null;
+  }
+  const size = sizeOf(url, sizes);
+  const shown = chestFrame(Math.round(frame));
+  const cells = size === null ? 1 : sheetCells(size, CHEST_CELL, CHEST_CELL);
+  return {
+    width: CHEST_CELL,
+    height: CHEST_CELL,
+    layers: [
+      url === null || size === null
+        ? gridLayer(drawChest(shown))
+        : {
+            ...wholeImage(url, CHEST_CELL, CHEST_CELL),
+            cells,
+            cell: cells >= CHEST_FRAMES ? shown : 0,
+          },
+    ],
+  };
+}
+
+export function planCoin(
+  url: string | null,
+  sizes: ArtworkSizes,
+): PixelPlan | null {
+  if (url !== null && !sizes.has(url)) {
+    return null;
+  }
+  return {
+    width: COIN_CELL,
+    height: COIN_CELL,
+    layers: [
+      url === null || sizeOf(url, sizes) === null
+        ? gridLayer(drawCoin())
+        : wholeImage(url, COIN_CELL, COIN_CELL),
     ],
   };
 }

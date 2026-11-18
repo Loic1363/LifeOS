@@ -4,15 +4,18 @@ import { type ArtworkFiles, useArtworkFiles, useCharacter } from "../../data";
 import { mediaQueries } from "../../style";
 import {
   AreaMarker,
+  LinkButton,
   PageHeader,
   PixelBadge,
   PixelCharacter,
+  PixelCoin,
   ProgressTrack,
   useMediaQuery,
 } from "../../ui";
 import { LoadFailure } from "../areas/LoadFailure";
 import {
   BADGE_SCALE,
+  COIN_SCALE,
   LOCKED_CATEGORY_TIER,
   NARROW_CHARACTER_SCALE,
   NEXT_STAGE_SCALE,
@@ -20,12 +23,14 @@ import {
   WIDE_CHARACTER_SCALE,
   badgeRow,
   badgesLine,
+  balanceLine,
   categoryRow,
   characterLabel,
   characterTraits,
   levelFraction,
   levelTitle,
   levelUpRow,
+  missionGroups,
   nextLevelLine,
   nextStageDetail,
   nextStageTitle,
@@ -51,16 +56,18 @@ function useCharacterScale(): number {
   return belowWide ? SPLIT_CHARACTER_SCALE : WIDE_CHARACTER_SCALE;
 }
 
-function Progress({
-  character,
-}: {
-  character: CharacterResponse;
-}): ReactElement {
+function Progress({ character, artwork }: CharacterParts): ReactElement {
   const pending = pendingLine(character);
   return (
     <div className={styles["progress"]}>
       <p className={styles["stage"]}>{stageLine(character)}</p>
-      <h2 className={styles["level"]}>{levelTitle(character)}</h2>
+      <div className={styles["levelLine"]}>
+        <h2 className={styles["level"]}>{levelTitle(character)}</h2>
+        <p className={styles["balance"]} aria-label="Coin balance">
+          <PixelCoin scale={COIN_SCALE} artwork={artwork} />
+          {balanceLine(character)}
+        </p>
+      </div>
       <ProgressTrack
         fraction={levelFraction(character)}
         valueText={xpOfLevelLine(character)}
@@ -138,7 +145,85 @@ function Aside({ character, artwork }: CharacterParts): ReactElement {
   );
 }
 
-function LatestBadges({ character, artwork }: CharacterParts): ReactElement {
+function Missions({
+  character,
+}: {
+  character: CharacterResponse;
+}): ReactElement {
+  return (
+    <section className={styles["band"]} aria-labelledby="missions">
+      <div className={styles["bandHeading"]}>
+        <h2 id="missions" className={styles["bandTitle"]}>
+          Missions
+        </h2>
+        <p className={styles["bandNote"]}>
+          they complete themselves from what you log
+        </p>
+      </div>
+      <div className={styles["missionGroups"]}>
+        {missionGroups(character).map((group) => (
+          <section
+            key={group.period}
+            className={styles["missionGroup"]}
+            aria-label={`Missions, ${group.title.toLowerCase()}`}
+          >
+            <div className={styles["missionGroupHeading"]}>
+              <h3 className={styles["missionGroupTitle"]}>{group.title}</h3>
+              <span className={styles["missionGroupNote"]}>
+                {group.rows.length === 0 ? "" : group.done}
+              </span>
+            </div>
+            {group.rows.length === 0 ? (
+              <p className={styles["empty"]}>No mission yet</p>
+            ) : (
+              <ul className={styles["missions"]}>
+                {group.rows.map(({ mission, area, coins, fraction }) => (
+                  <li
+                    key={mission.id}
+                    className={styles["mission"]}
+                    data-completed={mission.completed}
+                  >
+                    <span className={styles["missionName"]}>
+                      <AreaMarker area={area} size="sm" />
+                      {mission.name}
+                    </span>
+                    <span className={styles["missionProgress"]}>
+                      {mission.progress}
+                    </span>
+                    <span className={styles["missionCoins"]}>{coins}</span>
+                    <span className={styles["missionTrack"]}>
+                      <ProgressTrack
+                        fraction={fraction}
+                        valueText={mission.progress}
+                        label={`Progress of ${mission.name}`}
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p
+              className={styles["missionBonus"]}
+              data-earned={group.bonusEarned}
+            >
+              {group.bonusEarned ? `${group.bonus}, earned` : group.bonus}
+            </p>
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+interface LatestBadgesProps extends CharacterParts {
+  onOpenAchievements: () => void;
+}
+
+function LatestBadges({
+  character,
+  artwork,
+  onOpenAchievements,
+}: LatestBadgesProps): ReactElement {
   return (
     <section className={styles["band"]} aria-labelledby="latest-badges">
       <div className={styles["bandHeading"]}>
@@ -146,6 +231,9 @@ function LatestBadges({ character, artwork }: CharacterParts): ReactElement {
           Latest badges
         </h2>
         <p className={styles["bandNote"]}>{badgesLine(character)}</p>
+        <span className={styles["bandLink"]}>
+          <LinkButton onClick={onOpenAchievements}>All achievements</LinkButton>
+        </span>
       </div>
       {character.latestBadges.length === 0 ? (
         <p className={styles["empty"]}>No badge yet</p>
@@ -208,7 +296,13 @@ function Categories({ character, artwork }: CharacterParts): ReactElement {
   );
 }
 
-export function CharacterPage(): ReactElement {
+export interface CharacterPageProps {
+  onOpenAchievements: () => void;
+}
+
+export function CharacterPage({
+  onOpenAchievements,
+}: CharacterPageProps): ReactElement {
   const query = useCharacter();
   const artwork = useArtworkFiles();
   const scale = useCharacterScale();
@@ -233,10 +327,15 @@ export function CharacterPage(): ReactElement {
                 artwork={artwork}
               />
             </div>
-            <Progress character={character} />
+            <Progress character={character} artwork={artwork} />
             <Aside character={character} artwork={artwork} />
           </div>
-          <LatestBadges character={character} artwork={artwork} />
+          <Missions character={character} />
+          <LatestBadges
+            character={character}
+            artwork={artwork}
+            onOpenAchievements={onOpenAchievements}
+          />
           <Categories character={character} artwork={artwork} />
         </div>
       )}

@@ -1,10 +1,12 @@
 import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
+import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
 import type { Goals } from "../../domain/goals/goals.js";
 import type { CalendarEventRepository } from "../calendars/calendar-event-repository.js";
 import type { CalendarRepository } from "../calendars/calendar-repository.js";
 import { ManageCalendarEvents } from "../calendars/manage-calendar-events.js";
 import type { Clock } from "../clock.js";
 import type { MilestonesRepository } from "../milestones/milestones-repository.js";
+import type { RewardsRepository } from "../milestones/rewards-repository.js";
 import { ClearDay } from "../day-log/clear-day.js";
 import type { DayLogRepository } from "../day-log/day-log-repository.js";
 import { ReplaceDay } from "../day-log/replace-day.js";
@@ -89,6 +91,7 @@ export class DemoDataSeeding {
     private readonly vocabulary: VocabularyRepository,
     private readonly gym: GymRepository,
     private readonly milestones: Pick<MilestonesRepository, "removeAll">,
+    private readonly rewards: Pick<RewardsRepository, "startOver">,
   ) {
     this.clock = clock;
     this.replaceDay = new ReplaceDay(dayLogs, clock);
@@ -145,6 +148,7 @@ export class DemoDataSeeding {
     }
     await this.replaceGymWith(demo.gym);
     await this.milestones.removeAll();
+    await this.rewards.startOver(defaultEntryDate(this.clock.now()));
   }
 
   private async replaceGymWith(demo: DemoGym): Promise<void> {

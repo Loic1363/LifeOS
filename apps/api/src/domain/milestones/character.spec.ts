@@ -283,17 +283,28 @@ describe("achievementStatesOf", () => {
       tiers: [
         {
           tier: "bronze",
+          title: "Distance run, 5 km",
           threshold: 5,
           xp: 50,
+          coins: 10,
           unlockedOn: addDays(TODAY, -3),
         },
         {
           tier: "silver",
+          title: "Distance run, 10 km",
           threshold: 10,
           xp: 100,
+          coins: 25,
           unlockedOn: addDays(TODAY, -3),
         },
-        { tier: "gold", threshold: 100, xp: 200, unlockedOn: null },
+        {
+          tier: "gold",
+          title: "Distance run, 100 km",
+          threshold: 100,
+          xp: 200,
+          coins: 50,
+          unlockedOn: null,
+        },
       ],
       progress: { value: 12, target: 100, text: "12 of 100 km" },
     });

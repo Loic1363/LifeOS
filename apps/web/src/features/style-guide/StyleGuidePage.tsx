@@ -9,6 +9,7 @@ import { GymFigureSection } from "./GymFigureSection";
 import { LearningSection } from "./LearningSection";
 import { PixelBadgeSection } from "./PixelBadgeSection";
 import { PixelCharacterSection } from "./PixelCharacterSection";
+import { PixelChestSection } from "./PixelChestSection";
 import { SpacingSection, TypographySection } from "./ScaleSections";
 import { SheetSection } from "./SheetSection";
 import { StateSection } from "./StateSection";
@@ -42,6 +43,7 @@ export function StyleGuidePage(): ReactElement {
       <GymFigureSection />
       <PixelCharacterSection />
       <PixelBadgeSection />
+      <PixelChestSection />
       <SurfaceSection />
       <StateSection />
       <FormatSection />

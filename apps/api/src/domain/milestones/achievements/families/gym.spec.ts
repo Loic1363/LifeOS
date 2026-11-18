@@ -7,6 +7,7 @@ import {
 } from "../../../../../test/achievement-history.js";
 import {
   CURL,
+  ELEVATED_PUSH_UP,
   PLANK,
   PUSH_UP,
   SQUAT,
@@ -93,6 +94,32 @@ describe("repetitions", () => {
 });
 
 describe("best-set", () => {
+  it("adds the repetitions of several exercises given as a list", () => {
+    const history = historyWith({
+      workouts: [
+        historyWorkout(1, daysAgo(3), [
+          repsSet(PUSH_UP, 12),
+          repsSet(ELEVATED_PUSH_UP, 8),
+          repsSet(SQUAT, 20),
+        ]),
+        historyWorkout(2, daysAgo(1), [repsSet(ELEVATED_PUSH_UP, 15)]),
+      ],
+    });
+    const both = { exercises: ["pushUp", "elevatedPushUp"] };
+
+    expect(pointsOf("repetitions", history, both)).toEqual([
+      ["2026-11-14", 12],
+      ["2026-11-14", 20],
+      ["2026-11-16", 35],
+    ]);
+    expect(
+      pointsOf("best-set", history, { ...both, measure: "repetitions" }),
+    ).toEqual([
+      ["2026-11-14", 12],
+      ["2026-11-16", 15],
+    ]);
+  });
+
   it("is the best set of an exercise in repetitions", () => {
     expect(
       pointsOf("best-set", HISTORY, {

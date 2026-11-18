@@ -649,3 +649,67 @@ model MilestoneTraitWeek {
   @@id([weekStart, trait])
   @@map("milestone_trait_week")
 }
+
+enum MilestoneCoinSource {
+  achievement_tier
+  mission
+  mission_bonus
+
+  @@map("milestone_coin_source")
+}
+
+enum MilestoneMissionPeriod {
+  day
+  week
+
+  @@map("milestone_mission_period")
+}
+
+model MilestoneCoinEntry {
+  id          Int                 @id @default(autoincrement())
+  earnedOn    DateTime            @map("earned_on") @db.Date
+  amount      Int
+  sourceKind  MilestoneCoinSource @map("source_kind")
+  sourceId    String              @map("source_id") @db.VarChar(200)
+  label       String              @db.VarChar(200)
+  fromHistory Boolean             @default(false) @map("from_history")
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  shown       MilestoneCoinShown?
+
+  @@unique([sourceKind, sourceId])
+  @@index([earnedOn])
+  @@map("milestone_coin_entry")
+}
+
+model MilestoneCoinShown {
+  entryId Int                @id @map("entry_id")
+  shownAt DateTime           @map("shown_at") @db.Timestamptz(3)
+  entry   MilestoneCoinEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@map("milestone_coin_shown")
+}
+
+model MilestoneMission {
+  period      MilestoneMissionPeriod
+  periodStart DateTime               @map("period_start") @db.Date
+  missionId   String                 @map("mission_id") @db.VarChar(80)
+  position    Int                    @db.SmallInt
+  category    String                 @db.VarChar(20)
+  family      String                 @db.VarChar(40)
+  parameters  Json
+  name        String                 @db.VarChar(120)
+  amount      Float
+  coins       Int
+  createdAt   DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([period, periodStart, missionId])
+  @@map("milestone_mission")
+}
+
+model MilestoneRewardState {
+  id               Int       @id @db.SmallInt
+  missionsStart    DateTime  @map("missions_start") @db.Date
+  historyGrantedAt DateTime? @map("history_granted_at") @db.Timestamptz(3)
+
+  @@map("milestone_reward_state")
+}

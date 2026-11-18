@@ -2,16 +2,24 @@ import {
   type AchievementsResponse,
   type ArtworkManifestResponse,
   type CharacterResponse,
+  type CoinsResponse,
+  type GainsResponse,
+  type PeriodMissions as PeriodMissionsResponse,
   achievementsResponseSchema,
   artworkManifestResponseSchema,
   characterResponseSchema,
+  coinsResponseSchema,
+  gainsResponseSchema,
 } from "@lifeos/contracts";
 import type { ArtworkEntry } from "../../application/milestones/artwork-store.js";
 import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
 import type {
-  AchievementStates,
-  Character,
-} from "../../domain/milestones/character.js";
+  AchievementStatesWithCoins,
+  CharacterWithRewards,
+} from "../../application/milestones/get-milestones.js";
+import type { CoinHistory } from "../../application/milestones/get-rewards.js";
+import type { PendingGains } from "../../domain/milestones/coins/gains.js";
+import type { PeriodMissions } from "../../domain/milestones/reward-records.js";
 import { API_PREFIX } from "../api-prefix.js";
 import { quantityValue } from "../precision/response-precision.js";
 
@@ -21,7 +29,27 @@ export function artworkFileUrl(entry: ArtworkEntry): string {
   return `/${API_PREFIX}/${ARTWORK_FILES_ROUTE}/${entry.path}?v=${encodeURIComponent(entry.version)}`;
 }
 
-export function toCharacterResponse(character: Character): CharacterResponse {
+function toPeriodMissions(period: PeriodMissions): PeriodMissionsResponse {
+  return {
+    period: period.period,
+    periodStart: formatCalendarDate(period.periodStart),
+    missions: period.missions.map(({ mission, value, completed, text }) => ({
+      id: mission.missionId,
+      category: mission.category,
+      name: mission.name,
+      amount: mission.amount,
+      value: quantityValue(value),
+      coins: mission.coins,
+      completed,
+      progress: text,
+    })),
+    bonus: period.bonus,
+  };
+}
+
+export function toCharacterResponse(
+  character: CharacterWithRewards,
+): CharacterResponse {
   const { progress, nextStage } = character;
   return characterResponseSchema.parse({
     date: formatCalendarDate(character.date),
@@ -67,11 +95,16 @@ export function toCharacterResponse(character: Character): CharacterResponse {
     })),
     badges: character.badges,
     categories: character.categories,
+    coins: { balance: character.balance },
+    missions: {
+      day: toPeriodMissions(character.missions.day),
+      week: toPeriodMissions(character.missions.week),
+    },
   });
 }
 
 export function toAchievementsResponse(
-  states: AchievementStates,
+  states: AchievementStatesWithCoins,
 ): AchievementsResponse {
   return achievementsResponseSchema.parse({
     achievements: states.achievements.map(
@@ -83,8 +116,10 @@ export function toAchievementsResponse(
         description: definition.description,
         tiers: tiers.map((tier) => ({
           tier: tier.tier,
+          title: tier.title,
           threshold: tier.threshold,
           xp: tier.xp,
+          coins: tier.coins,
           unlockedOn:
             tier.unlockedOn === null
               ? null
@@ -98,6 +133,31 @@ export function toAchievementsResponse(
       }),
     ),
     badges: states.badges,
+    coins: { fromAchievements: states.coinsFromAchievements },
+  });
+}
+
+export function toCoinsResponse(history: CoinHistory): CoinsResponse {
+  return coinsResponseSchema.parse({
+    balance: history.balance,
+    entries: history.entries.map((entry) => ({
+      id: entry.id,
+      date: formatCalendarDate(entry.date),
+      amount: entry.amount,
+      kind: entry.sourceKind,
+      label: entry.label,
+    })),
+  });
+}
+
+export function toGainsResponse(pending: PendingGains): GainsResponse {
+  return gainsResponseSchema.parse({
+    balance: pending.balance,
+    history: pending.history,
+    gains: pending.gains.map((gain) => ({
+      ...gain,
+      date: formatCalendarDate(gain.date),
+    })),
   });
 }
 

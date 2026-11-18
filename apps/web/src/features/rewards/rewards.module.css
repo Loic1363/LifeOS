@@ -1,0 +1,100 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: var(--color-scrim);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: var(--size-reward-card);
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--space-8) var(--space-6) var(--space-5);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-sheet);
+  background: var(--color-surface-raised);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.chest {
+  display: flex;
+  justify-content: center;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--motion-drawer) ease-out;
+}
+
+.card[data-revealed="true"] {
+  opacity: 1;
+}
+
+.overline {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-heading);
+  overflow-wrap: anywhere;
+}
+
+.coins {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-primary);
+  font: var(--text-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.balance {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--size-control);
+  margin-top: var(--space-2);
+}
+
+.place {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}

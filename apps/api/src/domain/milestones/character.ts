@@ -15,6 +15,7 @@ import {
   progressOf,
   standingOf,
 } from "./achievements/standing.js";
+import { TIER_COINS } from "./coins/tier-coins.js";
 import {
   type AchievementTier,
   type DailyXp,
@@ -99,8 +100,10 @@ export interface Character {
 
 export interface TierState {
   readonly tier: AchievementTier;
+  readonly title: string;
   readonly threshold: number;
   readonly xp: number;
+  readonly coins: number;
   readonly unlockedOn: CalendarDate | null;
 }
 
@@ -258,8 +261,10 @@ export function achievementStatesOf(
       definition,
       tiers: definition.tiers.map(({ tier, threshold }) => ({
         tier,
+        title: badgeTitle(definition, tier),
         threshold,
         xp: TIER_XP[tier],
+        coins: TIER_COINS[tier],
         unlockedOn:
           unlocked.find((candidate) => candidate.tier === tier)?.unlockedOn ??
           null,

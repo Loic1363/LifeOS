@@ -76,3 +76,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Outings per week chart on Social, with its insight sentence.
 - Episodes and pages per week chart on Learning, with its insight sentence.
 - Loading animation: the pixel evolution from exploration 04 as a progress indicator.
+- Shop: spend coins on items for the character.
+- Item families: worn (cap, beanie, headphones, watch, scarf, sunglasses), held (coffee mug, dumbbell, book, racket), companion (a cat or a dog that follows him), decor (plant, poster, lamp, rug, shelf).
+- Reward chests with a choice of one item among three, rarer chests for diamond tiers.
+- Records page under Milestones.

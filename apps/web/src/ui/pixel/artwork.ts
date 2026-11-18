@@ -18,6 +18,7 @@ export const ARTWORK_FOLDERS = {
   character: "character",
   badgeFrames: "badges/frames",
   badgePictograms: "badges/pictograms",
+  chest: "chest",
 } as const;
 
 export const LOCKED_SUFFIX = "-locked";
@@ -54,6 +55,9 @@ export function artworkUrl(artwork: PixelArtwork, name: string): string | null {
   }
   return null;
 }
+
+export const CHEST_ARTWORK_NAME = `${ARTWORK_FOLDERS.chest}/chest`;
+export const COIN_ARTWORK_NAME = `${ARTWORK_FOLDERS.chest}/coin`;
 
 export function sceneArtworkName(stage: StageNumber): string {
   return `${ARTWORK_FOLDERS.scenes}/stage-${String(stage)}`;

@@ -21,6 +21,8 @@ put("character", "stage 5.png", PNG_BYTES);
 put("scenes", "stage-1.svg", SVG_TEXT);
 put("badges/frames", "running-gold.png", PNG_BYTES);
 put("badges/pictograms", "longest-run.svg", SVG_TEXT);
+put("chest", "chest.png", PNG_BYTES);
+put("chest", "coin.svg", SVG_TEXT);
 put("badges", "loose.png", PNG_BYTES);
 put("elsewhere", "stage-1.png", PNG_BYTES);
 writeFileSync(join(root, "secret.png"), PNG_BYTES);
@@ -32,7 +34,7 @@ afterAll(() => {
 describe("FolderArtworkStore", () => {
   const store = new FolderArtworkStore(root);
 
-  it("lists the PNG and SVG files of the four folders of the contract", async () => {
+  it("lists the PNG and SVG files of the five folders of the contract", async () => {
     const entries = await store.list();
 
     expect(entries.map((entry) => entry.path)).toEqual([
@@ -41,6 +43,8 @@ describe("FolderArtworkStore", () => {
       "character/stage-4.png",
       "badges/frames/running-gold.png",
       "badges/pictograms/longest-run.svg",
+      "chest/chest.png",
+      "chest/coin.svg",
     ]);
     expect(entries.every((entry) => /^\d+-\d+$/.test(entry.version))).toBe(
       true,

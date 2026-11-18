@@ -23,6 +23,7 @@ import { COVER_REPOSITORY } from "../src/application/learning/cover-image.js";
 import { SERIES_REPOSITORY } from "../src/application/learning/series-repository.js";
 import { VOCABULARY_REPOSITORY } from "../src/application/learning/vocabulary-repository.js";
 import { MILESTONES_REPOSITORY } from "../src/application/milestones/milestones-repository.js";
+import { REWARDS_REPOSITORY } from "../src/application/milestones/rewards-repository.js";
 import { PEOPLE_REPOSITORY } from "../src/application/people/people-repository.js";
 import { createDictionaryServices } from "../src/infrastructure/dictionary/create-dictionary-services.js";
 import { DICTIONARY_SERVICES } from "../src/interface/learning/learning.module.js";
@@ -58,6 +59,7 @@ import { FakeGarminSyncLog } from "./fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "./fake-goals-repository.js";
 import { FakeGymRepository } from "./fake-gym-repository.js";
 import { FakeMilestonesRepository } from "./fake-milestones-repository.js";
+import { FakeRewardsRepository } from "./fake-rewards-repository.js";
 import {
   type FakeLearningStore,
   createFakeLearningStore,
@@ -95,6 +97,7 @@ export async function startTestApi(parts: {
   readonly catalogServer?: FakeCatalogServer;
   readonly gym?: FakeGymRepository;
   readonly milestones?: FakeMilestonesRepository;
+  readonly rewards?: FakeRewardsRepository;
   readonly milestonesConfiguration?: MilestonesConfiguration;
 }): Promise<TestApi> {
   const calendarEvents =
@@ -122,6 +125,8 @@ export async function startTestApi(parts: {
     .useValue(parts.milestonesConfiguration ?? loadMilestonesConfiguration({}))
     .overrideProvider(MILESTONES_REPOSITORY)
     .useValue(parts.milestones ?? new FakeMilestonesRepository())
+    .overrideProvider(REWARDS_REPOSITORY)
+    .useValue(parts.rewards ?? new FakeRewardsRepository())
     .overrideProvider(CLOCK)
     .useValue(parts.clock)
     .overrideProvider(GARMIN_CONFIGURATION)

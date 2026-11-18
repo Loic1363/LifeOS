@@ -3,6 +3,7 @@ import {
   type ArtworkManifestResponse,
   type CharacterResponse,
 } from "@lifeos/contracts";
+import { MISSIONS, NO_MISSIONS } from "./reward-fixtures";
 
 export const NEW_CHARACTER: CharacterResponse = {
   date: "2026-11-11",
@@ -67,6 +68,8 @@ export const NEW_CHARACTER: CharacterResponse = {
   levelUps: [],
   latestBadges: [],
   badges: { unlocked: 0, total: 350 },
+  coins: { balance: 0 },
+  missions: NO_MISSIONS,
   categories: ACHIEVEMENT_CATEGORIES.map((category) => ({
     category,
     family: null,
@@ -167,6 +170,8 @@ export const CHARACTER: CharacterResponse = {
     },
   ],
   badges: { unlocked: 23, total: 350 },
+  coins: { balance: 1285 },
+  missions: MISSIONS,
   categories: ACHIEVEMENT_CATEGORIES.map((category, index) => ({
     category,
     family: index === 0 ? ("longest-run" as const) : null,

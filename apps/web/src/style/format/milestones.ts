@@ -26,3 +26,11 @@ export function formatCountOf(count: number, total: number): string {
 export function formatCapitalized(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
+
+export function formatCoins(coins: number): string {
+  return `${formatWholeNumber(coins)} ${Math.round(coins) === 1 ? "coin" : "coins"}`;
+}
+
+export function formatCoinsGain(coins: number): string {
+  return `+${formatWholeNumber(coins)}`;
+}

@@ -1,13 +1,14 @@
 import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
-import {
-  type MilestoneRecords,
-  milestoneAdditions,
-} from "../../domain/milestones/milestone-records.js";
+import { milestoneAdditions } from "../../domain/milestones/milestone-records.js";
+import { rewardAdditions } from "../../domain/milestones/reward-records.js";
 import type { Clock } from "../clock.js";
 import type { ScoreRepositories } from "../score/score-sources.js";
 import type { AchievementCatalogue } from "./achievement-catalogue.js";
 import { loadLifeHistory } from "./life-history-reader.js";
 import type { MilestonesRepository } from "./milestones-repository.js";
+import type { RunAdditions } from "./milestones-runner.js";
+import type { MissionCatalogue } from "./mission-catalogue.js";
+import type { RewardsRepository } from "./rewards-repository.js";
 
 export class RunMilestones {
   constructor(
@@ -15,13 +16,17 @@ export class RunMilestones {
     private readonly milestones: MilestonesRepository,
     private readonly catalogue: AchievementCatalogue,
     private readonly clock: Clock,
+    private readonly rewards: RewardsRepository,
+    private readonly missions: MissionCatalogue,
   ) {}
 
-  async execute(): Promise<MilestoneRecords> {
-    const today = defaultEntryDate(this.clock.now());
-    const [history, records] = await Promise.all([
+  async execute(): Promise<RunAdditions> {
+    const now = this.clock.now();
+    const today = defaultEntryDate(now);
+    const [history, records, rewardRecords] = await Promise.all([
       loadLifeHistory(this.repositories, today),
       this.milestones.load(),
+      this.rewards.load(),
     ]);
     const additions = milestoneAdditions(
       records,
@@ -29,10 +34,23 @@ export class RunMilestones {
       this.catalogue,
       today,
     );
+    const rewards = rewardAdditions(
+      rewardRecords,
+      [...records.unlockedTiers, ...additions.unlockedTiers],
+      history,
+      this.catalogue,
+      this.missions,
+      today,
+    );
     await this.milestones.addDailyXp(additions.dailyXp);
     await this.milestones.addTraitWeeks(additions.traitWeeks);
     await this.milestones.addUnlockedTiers(additions.unlockedTiers);
     await this.milestones.addLevelUps(additions.levelUps);
-    return additions;
+    await this.rewards.addMissions(rewards.missions);
+    await this.rewards.addCoinEntries(rewards.coinEntries);
+    if (!rewardRecords.historyGranted) {
+      await this.rewards.markHistoryGranted(now);
+    }
+    return { ...additions, rewards };
   }
 }

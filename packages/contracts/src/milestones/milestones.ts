@@ -17,6 +17,24 @@ export const ACHIEVEMENT_TIER_XP = {
   diamond: 800,
 } as const;
 
+export const ACHIEVEMENT_TIER_COINS = {
+  bronze: 10,
+  silver: 25,
+  gold: 50,
+  platinum: 100,
+  diamond: 250,
+} as const;
+
+export const COIN_SOURCE_KINDS = [
+  "achievement-tier",
+  "mission",
+  "mission-bonus",
+] as const;
+
+export const MISSION_PERIODS = ["day", "week"] as const;
+export const MISSIONS_PER_PERIOD = 3;
+export const GAINS_SHOWN_AT_ONCE_MAX = 500;
+
 export const ACHIEVEMENT_CATEGORIES = [
   "running",
   "sleep",
@@ -94,11 +112,14 @@ export const CHARACTER_BADGES_SHOWN = 6;
 
 const TRAIT_STATE_MAX = 2;
 const ACHIEVEMENT_ID_MAX_LENGTH = 80;
+const MISSION_ID_MAX_LENGTH = 80;
 
 export const achievementTierSchema = z.enum(ACHIEVEMENT_TIERS);
 export const achievementCategorySchema = z.enum(ACHIEVEMENT_CATEGORIES);
 export const achievementFamilySchema = z.enum(ACHIEVEMENT_FAMILIES);
 export const characterTraitSchema = z.enum(CHARACTER_TRAITS);
+export const coinSourceKindSchema = z.enum(COIN_SOURCE_KINDS);
+export const missionPeriodSchema = z.enum(MISSION_PERIODS);
 
 const stageNumberSchema = z.int().min(1).max(CHARACTER_STAGE_COUNT);
 const xpSchema = z.int().min(0);
@@ -153,6 +174,38 @@ export const categoryBadgesSchema = z.strictObject({
   total: z.int().min(0),
 });
 
+export const coinBalanceSchema = z.strictObject({
+  balance: z.int(),
+});
+
+export const missionSchema = z.strictObject({
+  id: z.string().min(1).max(MISSION_ID_MAX_LENGTH),
+  category: achievementCategorySchema,
+  name: z.string().min(1),
+  amount: z.number().positive(),
+  value: z.number().min(0),
+  coins: z.int().positive(),
+  completed: z.boolean(),
+  progress: z.string().min(1),
+});
+
+export const missionBonusSchema = z.strictObject({
+  coins: z.int().min(0),
+  earned: z.boolean(),
+});
+
+export const periodMissionsSchema = z.strictObject({
+  period: missionPeriodSchema,
+  periodStart: calendarDateSchema,
+  missions: z.array(missionSchema).max(MISSIONS_PER_PERIOD),
+  bonus: missionBonusSchema,
+});
+
+export const characterMissionsSchema = z.strictObject({
+  day: periodMissionsSchema,
+  week: periodMissionsSchema,
+});
+
 export const characterResponseSchema = z.strictObject({
   date: calendarDateSchema,
   stage: characterStageSchema,
@@ -173,12 +226,16 @@ export const characterResponseSchema = z.strictObject({
   categories: z
     .array(categoryBadgesSchema)
     .length(ACHIEVEMENT_CATEGORIES.length),
+  coins: coinBalanceSchema,
+  missions: characterMissionsSchema,
 });
 
 export const achievementTierStateSchema = z.strictObject({
   tier: achievementTierSchema,
+  title: z.string().min(1),
   threshold: z.number().positive(),
   xp: z.int().positive(),
+  coins: z.int().positive(),
   unlockedOn: calendarDateSchema.nullable(),
 });
 
@@ -207,6 +264,55 @@ export const achievementsResponseSchema = z.strictObject({
     unlocked: z.int().min(0),
     total: z.int().min(0),
   }),
+  coins: z.strictObject({
+    fromAchievements: z.int().min(0),
+  }),
+});
+
+export const coinEntrySchema = z.strictObject({
+  id: z.int().positive(),
+  date: calendarDateSchema,
+  amount: z.int(),
+  kind: coinSourceKindSchema,
+  label: z.string().min(1),
+});
+
+export const coinsResponseSchema = z.strictObject({
+  balance: z.int(),
+  entries: z.array(coinEntrySchema),
+});
+
+export const gainBadgeSchema = z.strictObject({
+  category: achievementCategorySchema,
+  family: achievementFamilySchema,
+  tier: achievementTierSchema,
+});
+
+export const gainSchema = z.strictObject({
+  id: z.int().positive(),
+  kind: coinSourceKindSchema,
+  date: calendarDateSchema,
+  coins: z.int().positive(),
+  label: z.string().min(1),
+  badge: gainBadgeSchema.nullable(),
+  category: achievementCategorySchema.nullable(),
+  period: missionPeriodSchema.nullable(),
+});
+
+export const historyGainsSchema = z.strictObject({
+  badges: z.int().min(0),
+  coins: z.int().min(0),
+});
+
+export const gainsResponseSchema = z.strictObject({
+  balance: z.int(),
+  history: historyGainsSchema.nullable(),
+  gains: z.array(gainSchema),
+});
+
+export const gainsShownRequestSchema = z.strictObject({
+  ids: z.array(z.int().positive()).max(GAINS_SHOWN_AT_ONCE_MAX),
+  history: z.boolean(),
 });
 
 export const ARTWORK_FILE_EXTENSIONS = ["png", "svg"] as const;
@@ -215,6 +321,7 @@ export const ARTWORK_FOLDERS = [
   "character",
   "badges/frames",
   "badges/pictograms",
+  "chest",
 ] as const;
 
 export const artworkFileSchema = z.strictObject({
@@ -242,6 +349,20 @@ export type AchievementTierState = z.infer<typeof achievementTierStateSchema>;
 export type AchievementProgress = z.infer<typeof achievementProgressSchema>;
 export type Achievement = z.infer<typeof achievementSchema>;
 export type AchievementsResponse = z.infer<typeof achievementsResponseSchema>;
+export type CoinSourceKind = z.infer<typeof coinSourceKindSchema>;
+export type MissionPeriod = z.infer<typeof missionPeriodSchema>;
+export type CoinBalance = z.infer<typeof coinBalanceSchema>;
+export type Mission = z.infer<typeof missionSchema>;
+export type MissionBonus = z.infer<typeof missionBonusSchema>;
+export type PeriodMissions = z.infer<typeof periodMissionsSchema>;
+export type CharacterMissions = z.infer<typeof characterMissionsSchema>;
+export type CoinEntry = z.infer<typeof coinEntrySchema>;
+export type CoinsResponse = z.infer<typeof coinsResponseSchema>;
+export type GainBadge = z.infer<typeof gainBadgeSchema>;
+export type Gain = z.infer<typeof gainSchema>;
+export type HistoryGains = z.infer<typeof historyGainsSchema>;
+export type GainsResponse = z.infer<typeof gainsResponseSchema>;
+export type GainsShownRequest = z.infer<typeof gainsShownRequestSchema>;
 export type ArtworkFile = z.infer<typeof artworkFileSchema>;
 export type ArtworkManifestResponse = z.infer<
   typeof artworkManifestResponseSchema

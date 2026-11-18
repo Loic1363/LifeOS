@@ -95,6 +95,8 @@ export {
 } from "./format/stretch";
 export {
   formatCapitalized,
+  formatCoins,
+  formatCoinsGain,
   formatCountOf,
   formatWholeNumber,
   formatXp,
@@ -162,6 +164,7 @@ export {
   calendarMetricsPx,
   chartMetricsPx,
   chartProportions,
+  chestMilliseconds,
   fontFamilies,
   gutterPx,
   mediaQueries,

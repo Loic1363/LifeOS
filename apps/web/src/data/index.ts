@@ -61,6 +61,13 @@ export {
   useAchievements,
   useArtworkFiles,
   useCharacter,
+  useCoins,
+  useGains,
+  useMarkGainsShown,
+  useReloadGains,
+  withoutShown,
+  type MarkGainsShown,
+  type ReloadGains,
   type ArtworkFiles,
 } from "./queries/milestones-queries";
 export {

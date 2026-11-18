@@ -4,7 +4,11 @@ import {
   ACHIEVEMENT_TIERS as CONTRACT_TIERS,
   ACHIEVEMENT_TIER_XP,
   ARTWORK_FILE_EXTENSIONS,
+  ACHIEVEMENT_TIER_COINS,
   ARTWORK_FOLDERS as CONTRACT_ARTWORK_FOLDERS,
+  COIN_SOURCE_KINDS as CONTRACT_COIN_SOURCE_KINDS,
+  MISSIONS_PER_PERIOD as CONTRACT_MISSIONS_PER_PERIOD,
+  MISSION_PERIODS as CONTRACT_MISSION_PERIODS,
   CHARACTER_BADGES_SHOWN,
   CHARACTER_LEVEL_UPS_SHOWN,
   CHARACTER_STAGE_COUNT,
@@ -35,6 +39,12 @@ import {
   STAGE_FIRST_LEVELS,
   STAGE_NAMES,
 } from "../domain/milestones/levels.js";
+import { COIN_SOURCE_KINDS } from "../domain/milestones/coins/coin-ledger.js";
+import { TIER_COINS } from "../domain/milestones/coins/tier-coins.js";
+import {
+  MISSIONS_PER_PERIOD,
+  MISSION_PERIODS,
+} from "../domain/milestones/missions/mission.js";
 import { TRAITS, TRAIT_BEST_STATE } from "../domain/milestones/traits/trait.js";
 import {
   ARTWORK_FOLDERS,
@@ -59,6 +69,13 @@ describe("milestone contracts and domain", () => {
     expect(CHARACTER_STAGE_FIRST_LEVELS).toEqual(STAGE_FIRST_LEVELS);
     expect(STAGE_NAMES).toHaveLength(CHARACTER_STAGE_COUNT);
     expect(CONTRACT_DAILY_XP_MAXIMUM).toBe(DAILY_XP_MAXIMUM);
+  });
+
+  it("give each tier the same coins and name the same sources and periods", () => {
+    expect(ACHIEVEMENT_TIER_COINS).toEqual(TIER_COINS);
+    expect(CONTRACT_COIN_SOURCE_KINDS).toEqual(COIN_SOURCE_KINDS);
+    expect(CONTRACT_MISSION_PERIODS).toEqual(MISSION_PERIODS);
+    expect(CONTRACT_MISSIONS_PER_PERIOD).toBe(MISSIONS_PER_PERIOD);
   });
 
   it("name the same traits with the same best state", () => {

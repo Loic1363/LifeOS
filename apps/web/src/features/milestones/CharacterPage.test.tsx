@@ -13,11 +13,12 @@ const FULL_HD_WIDTH = 1920;
 const TABLET_WIDTH = 1100;
 
 let api: FakeApi;
+const openAchievements = vi.fn();
 
 function renderPage(): void {
   render(
     <DataProvider client={createDataClient({ retries: 0 })}>
-      <CharacterPage />
+      <CharacterPage onOpenAchievements={openAchievements} />
     </DataProvider>,
   );
 }
@@ -34,6 +35,7 @@ beforeEach(() => {
   api = new FakeApi("2026-11-11");
   api.character = CHARACTER;
   api.install();
+  openAchievements.mockClear();
   setViewportWidth(FULL_HD_WIDTH);
 });
 
@@ -152,7 +154,91 @@ describe("CharacterPage", () => {
       "First 10 kmSilver, Sun 8 Nov",
       "Kilograms lost, 10 kgGold, Thu 5 Nov",
     ]);
-    expect(screen.queryByText("All achievements")).toBeNull();
+  });
+
+  it('leads to every achievement from "All achievements"', async () => {
+    renderPage();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "All achievements" }),
+    );
+
+    expect(openAchievements).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the coin balance beside the level", async () => {
+    renderPage();
+
+    expect(await screen.findByLabelText("Coin balance")).toHaveTextContent(
+      "1,285 coins",
+    );
+  });
+
+  it("shows the missions of today with their progress and their coins", async () => {
+    renderPage();
+    const today = await screen.findByRole("region", {
+      name: "Missions, today",
+    });
+
+    expect(
+      within(today)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "30 push-ups18 of 30 push-ups+10",
+      "Weight loggedDone+10",
+      "An outingNot yet+10",
+    ]);
+    expect(within(today).getByText("1 of 3 done")).toBeInTheDocument();
+    expect(within(today).getByText("All of today: +25")).toBeInTheDocument();
+    expect(
+      within(today).getByRole("progressbar", {
+        name: "Progress of 30 push-ups",
+      }),
+    ).toHaveAttribute("aria-valuenow", "60");
+  });
+
+  it("shows the missions of this week and says when the bonus is earned", async () => {
+    api.character = {
+      ...CHARACTER,
+      missions: {
+        ...CHARACTER.missions,
+        week: {
+          ...CHARACTER.missions.week,
+          bonus: { coins: 100, earned: true },
+        },
+      },
+    };
+    renderPage();
+    const week = await screen.findByRole("region", {
+      name: "Missions, this week",
+    });
+
+    expect(
+      within(week)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "20 km run12.4 of 20 km run+40",
+      "100 pages readDone+40",
+      "5 nights of 7 hours2 of 5 nights of 7 hours+40",
+    ]);
+    expect(
+      within(week).getByText("All of this week: +100, earned"),
+    ).toBeInTheDocument();
+  });
+
+  it("says so when the missions have not started", async () => {
+    api.character = NEW_CHARACTER;
+    renderPage();
+    const today = await screen.findByRole("region", {
+      name: "Missions, today",
+    });
+
+    expect(within(today).getByText("No mission yet")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Coin balance")).toHaveTextContent(
+      "0 coins",
+    );
   });
 
   it("shows the eight categories with the highest tier reached and their counts", async () => {

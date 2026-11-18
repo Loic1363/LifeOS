@@ -1,0 +1,446 @@
+{
+  "bonus": {
+    "day": 25,
+    "week": 100
+  },
+  "missions": [
+    {
+      "id": "push-ups-30",
+      "period": "day",
+      "category": "gym",
+      "name": "{n} push-ups",
+      "family": "repetitions",
+      "parameters": {
+        "exercises": ["pushUp", "elevatedPushUp"]
+      },
+      "amount": 30,
+      "coins": 10
+    },
+    {
+      "id": "push-ups-50",
+      "period": "day",
+      "category": "gym",
+      "name": "{n} push-ups",
+      "family": "repetitions",
+      "parameters": {
+        "exercises": ["pushUp", "elevatedPushUp"]
+      },
+      "amount": 50,
+      "coins": 15
+    },
+    {
+      "id": "crunches-40",
+      "period": "day",
+      "category": "gym",
+      "name": "{n} crunches",
+      "family": "repetitions",
+      "parameters": {
+        "exercise": "crunch"
+      },
+      "amount": 40,
+      "coins": 10
+    },
+    {
+      "id": "squats-40",
+      "period": "day",
+      "category": "gym",
+      "name": "{n} squats",
+      "family": "repetitions",
+      "parameters": {
+        "exercise": "bodyweightSquat"
+      },
+      "amount": 40,
+      "coins": 10
+    },
+    {
+      "id": "curls-40",
+      "period": "day",
+      "category": "gym",
+      "name": "{n} dumbbell curls",
+      "family": "repetitions",
+      "parameters": {
+        "exercise": "dumbbellBicepsCurl"
+      },
+      "amount": 40,
+      "coins": 10
+    },
+    {
+      "id": "plank-90",
+      "period": "day",
+      "category": "gym",
+      "name": "{n} seconds of plank",
+      "family": "hold-seconds",
+      "parameters": {
+        "exercise": "plank"
+      },
+      "amount": 90,
+      "coins": 10
+    },
+    {
+      "id": "gym-session",
+      "period": "day",
+      "category": "gym",
+      "name": "A gym session",
+      "family": "gym-sessions",
+      "amount": 1,
+      "coins": 10
+    },
+    {
+      "id": "steps-8000",
+      "period": "day",
+      "category": "running",
+      "name": "{n} steps",
+      "family": "steps",
+      "amount": 8000,
+      "coins": 10
+    },
+    {
+      "id": "steps-10000",
+      "period": "day",
+      "category": "running",
+      "name": "{n} steps",
+      "family": "steps",
+      "amount": 10000,
+      "coins": 15
+    },
+    {
+      "id": "run",
+      "period": "day",
+      "category": "running",
+      "name": "A run",
+      "family": "runs",
+      "amount": 1,
+      "coins": 15
+    },
+    {
+      "id": "run-5-km",
+      "period": "day",
+      "category": "running",
+      "name": "{n} km run",
+      "family": "running-distance",
+      "amount": 5,
+      "coins": 15
+    },
+    {
+      "id": "episode-in-english",
+      "period": "day",
+      "category": "learning",
+      "name": "An episode in English",
+      "family": "episodes",
+      "amount": 1,
+      "coins": 10
+    },
+    {
+      "id": "episodes-in-english-2",
+      "period": "day",
+      "category": "learning",
+      "name": "{n} episodes in English",
+      "family": "episodes",
+      "amount": 2,
+      "coins": 15
+    },
+    {
+      "id": "pages-20",
+      "period": "day",
+      "category": "learning",
+      "name": "{n} pages read",
+      "family": "pages-read",
+      "amount": 20,
+      "coins": 10
+    },
+    {
+      "id": "pages-40",
+      "period": "day",
+      "category": "learning",
+      "name": "{n} pages read",
+      "family": "pages-read",
+      "amount": 40,
+      "coins": 15
+    },
+    {
+      "id": "new-words-5",
+      "period": "day",
+      "category": "learning",
+      "name": "{n} new words",
+      "family": "new-words",
+      "amount": 5,
+      "coins": 10
+    },
+    {
+      "id": "outing",
+      "period": "day",
+      "category": "social",
+      "name": "An outing",
+      "family": "outings",
+      "amount": 1,
+      "coins": 10
+    },
+    {
+      "id": "day-without-alcohol",
+      "period": "day",
+      "category": "drinks",
+      "name": "A day without alcohol",
+      "family": "alcohol-free-days",
+      "amount": 1,
+      "coins": 10
+    },
+    {
+      "id": "water-2-litres",
+      "period": "day",
+      "category": "drinks",
+      "name": "{n} litres of water",
+      "family": "water-litres",
+      "amount": 2,
+      "coins": 10
+    },
+    {
+      "id": "weight-logged",
+      "period": "day",
+      "category": "weight",
+      "name": "Weight logged",
+      "family": "days-logged",
+      "parameters": {
+        "with": "weight"
+      },
+      "amount": 1,
+      "coins": 10
+    },
+    {
+      "id": "mood-and-energy-logged",
+      "period": "day",
+      "category": "logging",
+      "name": "Mood and energy logged",
+      "family": "days-logged",
+      "parameters": {
+        "with": "mood"
+      },
+      "amount": 1,
+      "coins": 10
+    },
+    {
+      "id": "full-day-logged",
+      "period": "day",
+      "category": "logging",
+      "name": "A full day logged",
+      "family": "days-logged",
+      "parameters": {
+        "with": "full"
+      },
+      "amount": 1,
+      "coins": 10
+    },
+    {
+      "id": "gym-sessions-at-target",
+      "period": "week",
+      "category": "gym",
+      "name": "{n} gym session{s}",
+      "family": "gym-sessions",
+      "amount": {
+        "goal": "weeklyGymSessions"
+      },
+      "coins": 40
+    },
+    {
+      "id": "push-ups-150",
+      "period": "week",
+      "category": "gym",
+      "name": "{n} push-ups",
+      "family": "repetitions",
+      "parameters": {
+        "exercises": ["pushUp", "elevatedPushUp"]
+      },
+      "amount": 150,
+      "coins": 40
+    },
+    {
+      "id": "squats-150",
+      "period": "week",
+      "category": "gym",
+      "name": "{n} squats",
+      "family": "repetitions",
+      "parameters": {
+        "exercise": "bodyweightSquat"
+      },
+      "amount": 150,
+      "coins": 40
+    },
+    {
+      "id": "crunches-200",
+      "period": "week",
+      "category": "gym",
+      "name": "{n} crunches",
+      "family": "repetitions",
+      "parameters": {
+        "exercise": "crunch"
+      },
+      "amount": 200,
+      "coins": 40
+    },
+    {
+      "id": "plank-300",
+      "period": "week",
+      "category": "gym",
+      "name": "{n} seconds of plank",
+      "family": "hold-seconds",
+      "parameters": {
+        "exercise": "plank"
+      },
+      "amount": 300,
+      "coins": 40
+    },
+    {
+      "id": "kilometres-at-goal",
+      "period": "week",
+      "category": "running",
+      "name": "{n} km run",
+      "family": "running-distance",
+      "amount": {
+        "goal": "weeklyRunningKm"
+      },
+      "coins": 40
+    },
+    {
+      "id": "runs-3",
+      "period": "week",
+      "category": "running",
+      "name": "{n} runs",
+      "family": "runs",
+      "amount": 3,
+      "coins": 50
+    },
+    {
+      "id": "steps-60000",
+      "period": "week",
+      "category": "running",
+      "name": "{n} steps",
+      "family": "steps",
+      "amount": 60000,
+      "coins": 40
+    },
+    {
+      "id": "episodes-at-target",
+      "period": "week",
+      "category": "learning",
+      "name": "{n} episode{s} in English",
+      "family": "episodes",
+      "amount": {
+        "goal": "weeklyEnglishEpisodes"
+      },
+      "coins": 40
+    },
+    {
+      "id": "pages-at-target",
+      "period": "week",
+      "category": "learning",
+      "name": "{n} page{s} read",
+      "family": "pages-read",
+      "amount": {
+        "goal": "weeklyPagesRead"
+      },
+      "coins": 40
+    },
+    {
+      "id": "new-words-20",
+      "period": "week",
+      "category": "learning",
+      "name": "{n} new words",
+      "family": "new-words",
+      "amount": 20,
+      "coins": 40
+    },
+    {
+      "id": "outings-at-target",
+      "period": "week",
+      "category": "social",
+      "name": "{n} outing{s}",
+      "family": "outings",
+      "amount": {
+        "goal": "weeklyOutings"
+      },
+      "coins": 40
+    },
+    {
+      "id": "alcohol-free-days-at-target",
+      "period": "week",
+      "category": "drinks",
+      "name": "{n} day{s} without alcohol",
+      "family": "alcohol-free-days",
+      "amount": {
+        "goal": "weeklyAlcoholFreeDays"
+      },
+      "coins": 40
+    },
+    {
+      "id": "water-days-5",
+      "period": "week",
+      "category": "drinks",
+      "name": "{n} days with 2 litres of water",
+      "family": "water-days",
+      "parameters": {
+        "minLitres": 2
+      },
+      "amount": 5,
+      "coins": 40
+    },
+    {
+      "id": "weight-logged-5-days",
+      "period": "week",
+      "category": "weight",
+      "name": "Weight logged on {n} days",
+      "family": "days-logged",
+      "parameters": {
+        "with": "weight"
+      },
+      "amount": 5,
+      "coins": 40
+    },
+    {
+      "id": "mood-and-energy-6-days",
+      "period": "week",
+      "category": "logging",
+      "name": "Mood and energy logged on {n} days",
+      "family": "days-logged",
+      "parameters": {
+        "with": "mood"
+      },
+      "amount": 6,
+      "coins": 40
+    },
+    {
+      "id": "full-days-5",
+      "period": "week",
+      "category": "logging",
+      "name": "{n} full days logged",
+      "family": "days-logged",
+      "parameters": {
+        "with": "full"
+      },
+      "amount": 5,
+      "coins": 40
+    },
+    {
+      "id": "nights-7-hours-5",
+      "period": "week",
+      "category": "sleep",
+      "name": "{n} nights of 7 hours",
+      "family": "nights",
+      "parameters": {
+        "minHours": 7
+      },
+      "amount": 5,
+      "coins": 40
+    },
+    {
+      "id": "nights-score-80-3",
+      "period": "week",
+      "category": "sleep",
+      "name": "{n} nights with a sleep score of 80",
+      "family": "nights",
+      "parameters": {
+        "minScore": 80
+      },
+      "amount": 3,
+      "coins": 50
+    }
+  ]
+}

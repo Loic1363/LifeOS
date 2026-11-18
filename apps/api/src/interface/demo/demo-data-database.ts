@@ -11,6 +11,7 @@ import { PrismaGarminSyncLog } from "../../infrastructure/database/prisma-garmin
 import { PrismaGoalsRepository } from "../../infrastructure/database/prisma-goals-repository.js";
 import { PrismaGymRepository } from "../../infrastructure/database/prisma-gym-repository.js";
 import { PrismaMilestonesRepository } from "../../infrastructure/database/prisma-milestones-repository.js";
+import { PrismaRewardsRepository } from "../../infrastructure/database/prisma-rewards-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
 
@@ -42,6 +43,7 @@ export function openDemoDataDatabase(databaseUrl: string): DemoDataDatabase {
       new PrismaVocabularyRepository(prisma),
       new PrismaGymRepository(prisma),
       new PrismaMilestonesRepository(prisma),
+      new PrismaRewardsRepository(prisma),
     ),
     close: () => prisma.$disconnect(),
   };

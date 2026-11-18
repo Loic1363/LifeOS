@@ -1,6 +1,6 @@
 # Character and badge artwork
 
-The pixel character, its scenes and the badges of the Milestones pages are drawn by a generator (`apps/web/src/ui/pixel`). It is a provisional drawing. Any stage, trait layer, scene, badge frame or pictogram can be replaced by a drawn file placed in one folder, without a code change and without a rebuild: when a file exists it is used, otherwise the generator draws.
+The pixel character, its scenes, the badges, the chest and the coin of the Milestones pages are drawn by a generator (`apps/web/src/ui/pixel`). It is a provisional drawing. Any stage, trait layer, scene, badge frame or pictogram, and the chest and the coin, can be replaced by a drawn file placed in one folder, without a code change and without a rebuild: when a file exists it is used, otherwise the generator draws.
 
 ## The folder
 
@@ -8,7 +8,7 @@ The pixel character, its scenes and the badges of the Milestones pages are drawn
 |---|---|
 | Folder | `artwork/` at the repository root, or the folder named by `ARTWORK_PATH` in `.env`: a path relative to the repository root, or an absolute path |
 | Formats | PNG with transparency, or SVG |
-| File names | Lower-case letters, digits and hyphens, then `.png` or `.svg`. Only the four folders below are read; any other file is ignored. |
+| File names | Lower-case letters, digits and hyphens, then `.png` or `.svg`. Only the five folders below are read; any other file is ignored. |
 | Listing | `GET /api/artwork` answers `{ files: [{ path, url }] }`, one entry per file, `path` relative to the folder with forward slashes |
 | A file | `GET /api/artwork/files/<path>` |
 | When a new file is seen | At the next load of the page. Nothing is built again and the API is not restarted. A file that was replaced gets a new address, so the browser does not show the old one. |
@@ -28,6 +28,9 @@ artwork/
       running-gold-locked.png
     pictograms/
       longest-run.png
+  chest/
+    chest.png
+    coin.png
 ```
 
 When a PNG and an SVG have the same name, the PNG is used.
@@ -43,6 +46,8 @@ Every file is drawn on a pixel grid and shown at whole-number scales (2×, 3×, 
 | Trait layer | 48 × 48 per cell | Transparent except for what the layer adds. |
 | Badge frame | 32 × 32 | The body of the badge with everything around it: ribbon, laurels, gem. |
 | Pictogram | 32 × 32 | Transparent except for the pictogram, placed where it must appear on the badge. The generated ones are about 11 × 8 pixels around the centre. |
+| Chest | 32 × 32 per cell | The chest stands on row 28; row 29 is its ground line. |
+| Coin | 16 × 16 | A round coin, 12 pixels across, centred. |
 
 - A PNG has exactly the size of its grid, or a whole multiple of it (96 × 96 for a character cell drawn at 2×).
 - An SVG uses the grid as its view box (`viewBox="0 0 48 48"`) and states the same numbers as `width` and `height`, so that its proportions are known. A sheet of 8 cells is `viewBox="0 0 384 48"`.
@@ -60,6 +65,8 @@ Every file is drawn on a pixel grid and shown at whole-number scales (2×, 3×, 
 | `badges/frames/<category>-<tier>-locked.png` | The same frame when the badge is locked (optional) |
 | `badges/pictograms/<family>.png` | The pictogram of an achievement family |
 | `badges/pictograms/<family>-locked.png` | The same pictogram on a locked badge (optional) |
+| `chest/chest.png` | The chest that reveals coins |
+| `chest/coin.png` | The coin shown beside a balance and a gain |
 
 | Name part | Values |
 |---|---|
@@ -146,6 +153,17 @@ The generated tiers add one thing each: bronze a plain outline, silver an inner 
 - if a `-locked` file exists, it is shown as it is;
 - otherwise the part is faded to grey automatically: each pixel becomes a grey chosen by its lightness, from the illustration shade grey for black to white for white, and transparency is kept.
 
+## The chest and the coin
+
+The chest is one cell or a horizontal sheet of five cells of 32 × 32: closed, three opening cells, open. The number of cells is read from the proportions of the picture.
+
+| Cells | Size | Behaviour |
+|---|---|---|
+| 1 | 32 × 32 | A still picture, shown for every frame. Draw it open: the card with the coins appears under it. |
+| 5 | 160 × 32 | Closed for 250 ms, then one cell every 110 ms until it is open. |
+
+The generated chest and coin use ink and the illustration greys only, as the badge frames do. With reduced motion asked by the system, the open chest is shown at once. The coin is a single cell.
+
 ## Colours
 
 The generator only uses theme tokens: the illustration greys (`--color-illustration-detail`, `-dark`, `-shade`, `-tone`, `-mist`, `-ground`), white (`--color-surface-raised`) and the accent of each area. A drawn file brings its own colours. To stay in the system, use the same values; the style guide lists them under "Colors".
@@ -160,7 +178,7 @@ To replace stage 4 and the gold running frame:
 4. Reload the Character page. Stage 4 shows the drawn body with the generated bands, shadows and glasses over it; every gold running badge shows the drawn frame around its generated pictogram, and a locked one shows it faded to grey.
 5. Remove a file to return to the generated drawing.
 
-The style guide ("Pixel character" and "Pixel badges") shows every stage, trait state, scene, shape, tier and pictogram as the generator draws them.
+The style guide ("Pixel character", "Pixel badges" and "Pixel chest") shows every stage, trait state, scene, shape, tier, pictogram and chest frame, and the coin, as the generator draws them.
 
 ## Where the code is
 
@@ -168,6 +186,7 @@ The style guide ("Pixel character" and "Pixel badges") shows every stage, trait 
 |---|---|
 | Generator: grid, character, scenes, badges, pictograms | `apps/web/src/ui/pixel` |
 | Names and sheets (`artwork.ts`), the order of layers (`plan.ts`), the canvas (`canvas.ts`) | `apps/web/src/ui/pixel` |
-| Components | `ui/PixelCharacter`, `ui/PixelBadge` |
+| Components | `ui/PixelCharacter`, `ui/PixelBadge`, `ui/PixelChest`, `ui/PixelCoin` |
+| The chest and the coin | `apps/web/src/ui/pixel/chest.ts`; the timings are `chestMilliseconds` in `apps/web/src/style/tokens/scale.ts` |
 | The folder and its two routes | `apps/api/src/infrastructure/milestones/folder-artwork-store.ts`, `apps/api/src/interface/milestones/artwork.controller.ts`; the web reads the listing with `useArtworkFiles` |
 | Fidelity to design exploration 04 | `apps/web/scripts/pixel-reference`: `reference-digests.json` holds one digest per drawing of the exploration scripts (every stage and trait combination at rest, every idle and walk cell, props, scenes, badge frames). A test fails when the exploration scripts no longer produce them or when the generator draws anything differently. `npm run pixel-reference -w @lifeos/web` writes the file again. |

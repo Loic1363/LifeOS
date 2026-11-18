@@ -7,15 +7,26 @@ import {
 } from "../../application/milestones/achievement-catalogue.js";
 import { ARTWORK_STORE } from "../../application/milestones/artwork-store.js";
 import { GetMilestones } from "../../application/milestones/get-milestones.js";
+import { GetRewards } from "../../application/milestones/get-rewards.js";
+import { MarkGainsShown } from "../../application/milestones/mark-gains-shown.js";
 import {
   MILESTONES_REPOSITORY,
   type MilestonesRepository,
 } from "../../application/milestones/milestones-repository.js";
 import { MilestonesRunner } from "../../application/milestones/milestones-runner.js";
+import {
+  MISSION_CATALOGUE,
+  type MissionCatalogue,
+} from "../../application/milestones/mission-catalogue.js";
+import {
+  REWARDS_REPOSITORY,
+  type RewardsRepository,
+} from "../../application/milestones/rewards-repository.js";
 import { RunMilestones } from "../../application/milestones/run-milestones.js";
 import type { ScoreRepositories } from "../../application/score/score-sources.js";
 import { loadCatalogueFile } from "../../infrastructure/milestones/catalogue-file.js";
 import { FolderArtworkStore } from "../../infrastructure/milestones/folder-artwork-store.js";
+import { loadMissionCatalogueFile } from "../../infrastructure/milestones/mission-catalogue-file.js";
 import { ClockModule } from "../clock/clock.module.js";
 import {
   MILESTONES_CONFIGURATION,
@@ -45,6 +56,12 @@ import {
       inject: [MILESTONES_CONFIGURATION],
     },
     {
+      provide: MISSION_CATALOGUE,
+      useFactory: (configuration: MilestonesConfiguration) =>
+        loadMissionCatalogueFile(configuration.missionsCatalogPath),
+      inject: [MILESTONES_CONFIGURATION],
+    },
+    {
       provide: ARTWORK_STORE,
       useFactory: (configuration: MilestonesConfiguration) =>
         new FolderArtworkStore(configuration.artworkPath),
@@ -57,12 +74,24 @@ import {
         milestones: MilestonesRepository,
         catalogue: AchievementCatalogue,
         clock: Clock,
-      ) => new RunMilestones(repositories, milestones, catalogue, clock),
+        rewards: RewardsRepository,
+        missions: MissionCatalogue,
+      ) =>
+        new RunMilestones(
+          repositories,
+          milestones,
+          catalogue,
+          clock,
+          rewards,
+          missions,
+        ),
       inject: [
         SCORE_REPOSITORIES,
         MILESTONES_REPOSITORY,
         ACHIEVEMENT_CATALOGUE,
         CLOCK,
+        REWARDS_REPOSITORY,
+        MISSION_CATALOGUE,
       ],
     },
     {
@@ -79,15 +108,42 @@ import {
         catalogue: AchievementCatalogue,
         runner: MilestonesRunner,
         clock: Clock,
+        rewards: RewardsRepository,
+        missions: MissionCatalogue,
       ) =>
-        new GetMilestones(repositories, milestones, catalogue, runner, clock),
+        new GetMilestones(
+          repositories,
+          milestones,
+          catalogue,
+          runner,
+          clock,
+          rewards,
+          missions,
+        ),
       inject: [
         SCORE_REPOSITORIES,
         MILESTONES_REPOSITORY,
         ACHIEVEMENT_CATALOGUE,
         MilestonesRunner,
         CLOCK,
+        REWARDS_REPOSITORY,
+        MISSION_CATALOGUE,
       ],
+    },
+    {
+      provide: GetRewards,
+      useFactory: (
+        rewards: RewardsRepository,
+        catalogue: AchievementCatalogue,
+        runner: MilestonesRunner,
+      ) => new GetRewards(rewards, catalogue, runner),
+      inject: [REWARDS_REPOSITORY, ACHIEVEMENT_CATALOGUE, MilestonesRunner],
+    },
+    {
+      provide: MarkGainsShown,
+      useFactory: (rewards: RewardsRepository, clock: Clock) =>
+        new MarkGainsShown(rewards, clock),
+      inject: [REWARDS_REPOSITORY, CLOCK],
     },
     { provide: APP_INTERCEPTOR, useClass: MilestonesAfterChangeInterceptor },
   ],

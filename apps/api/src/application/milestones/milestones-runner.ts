@@ -1,11 +1,27 @@
-import type { MilestoneRecords } from "../../domain/milestones/milestone-records.js";
+import {
+  type MilestoneRecords,
+  NO_MILESTONE_RECORDS,
+} from "../../domain/milestones/milestone-records.js";
+import {
+  NO_REWARD_ADDITIONS,
+  type RewardAdditions,
+} from "../../domain/milestones/reward-records.js";
+
+export interface RunAdditions extends MilestoneRecords {
+  readonly rewards: RewardAdditions;
+}
+
+export const NO_RUN_ADDITIONS: RunAdditions = {
+  ...NO_MILESTONE_RECORDS,
+  rewards: NO_REWARD_ADDITIONS,
+};
 
 export interface MilestonesRun {
-  execute(): Promise<MilestoneRecords>;
+  execute(): Promise<RunAdditions>;
 }
 
 export interface MilestonesRunObserver {
-  runFinished(additions: MilestoneRecords): void;
+  runFinished(additions: RunAdditions): void;
   runFailed(error: unknown): void;
 }
 

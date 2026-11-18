@@ -11,6 +11,7 @@ export const ARTWORK_FOLDERS = [
   "character",
   "badges/frames",
   "badges/pictograms",
+  "chest",
 ] as const;
 
 export const ARTWORK_MEDIA_TYPES: Readonly<Record<string, string>> = {

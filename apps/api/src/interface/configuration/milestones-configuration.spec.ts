@@ -9,14 +9,19 @@ import {
 const ROOT = resolve("/srv/lifeos");
 
 describe("loadMilestonesConfiguration", () => {
-  it("defaults to config/achievements.json and artwork at the repository root", () => {
+  it("defaults to the two catalogues under config and to artwork at the repository root", () => {
     expect(loadMilestonesConfiguration({}, ROOT)).toEqual({
       catalogPath: join(ROOT, "config", "achievements.json"),
+      missionsCatalogPath: join(ROOT, "config", "missions.json"),
       artworkPath: join(ROOT, "artwork"),
     });
     expect(
       loadMilestonesConfiguration(
-        { ACHIEVEMENTS_CATALOG_PATH: "  ", ARTWORK_PATH: "" },
+        {
+          ACHIEVEMENTS_CATALOG_PATH: "  ",
+          MISSIONS_CATALOG_PATH: " ",
+          ARTWORK_PATH: "",
+        },
         ROOT,
       ),
     ).toEqual(loadMilestonesConfiguration({}, ROOT));
@@ -27,12 +32,14 @@ describe("loadMilestonesConfiguration", () => {
       loadMilestonesConfiguration(
         {
           ACHIEVEMENTS_CATALOG_PATH: "private/my-achievements.json",
+          MISSIONS_CATALOG_PATH: "private/my-missions.json",
           ARTWORK_PATH: " drawings ",
         },
         ROOT,
       ),
     ).toEqual({
       catalogPath: join(ROOT, "private", "my-achievements.json"),
+      missionsCatalogPath: join(ROOT, "private", "my-missions.json"),
       artworkPath: join(ROOT, "drawings"),
     });
   });
@@ -49,5 +56,8 @@ describe("loadMilestonesConfiguration", () => {
   it("finds the repository root, where the catalogue of the repository lives", () => {
     expect(existsSync(join(REPOSITORY_ROOT, "package.json"))).toBe(true);
     expect(existsSync(loadMilestonesConfiguration({}).catalogPath)).toBe(true);
+    expect(
+      existsSync(loadMilestonesConfiguration({}).missionsCatalogPath),
+    ).toBe(true);
   });
 });

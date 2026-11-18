@@ -16,10 +16,12 @@ import type { AchievementHistory } from "../history.js";
 import {
   DAY_FILTER_RULES,
   type ParameterRule,
+  type ParameterRules,
   type Parameters,
   dayFilterOf,
   flagOf,
   textOf,
+  textsOf,
 } from "../parameters.js";
 import {
   bestGroupTotal,
@@ -31,10 +33,31 @@ import { formatCalendarDate } from "../../../calendar/calendar-date.js";
 
 const SET_MEASURES = ["repetitions", "seconds"] as const;
 
+const EXERCISE_KEYS = BUILT_IN_EXERCISES.map((exercise) => exercise.key);
+
 const EXERCISE_PARAMETER: ParameterRule = {
   kind: "choice",
-  options: BUILT_IN_EXERCISES.map((exercise) => exercise.key),
+  options: EXERCISE_KEYS,
 };
+
+const EXERCISES_PARAMETER: ParameterRule = {
+  kind: "choices",
+  options: EXERCISE_KEYS,
+};
+
+export const EXERCISE_PARAMETERS: ParameterRules = {
+  exercise: EXERCISE_PARAMETER,
+  exercises: EXERCISES_PARAMETER,
+};
+
+export function exerciseKeysOf(
+  parameters: Parameters,
+): readonly string[] | null {
+  const one = textOf(parameters, "exercise");
+  const several = textsOf(parameters, "exercises") ?? [];
+  const keys = one === null ? several : [one, ...several];
+  return keys.length === 0 ? null : keys;
+}
 
 interface DatedSet {
   readonly date: CalendarDate;
@@ -47,12 +70,13 @@ function setsOf(
   parameters: Parameters,
 ): readonly DatedSet[] {
   const exercises = exercisesById(history.exercises);
-  const key = textOf(parameters, "exercise");
+  const keys = exerciseKeysOf(parameters);
   return history.workouts.flatMap((workout) =>
     workout.sets.flatMap((set) => {
       const exercise = exercises.get(set.exerciseId);
       return exercise === undefined ||
-        (key !== null && exercise.builtInKey !== key)
+        (keys !== null &&
+          (exercise.builtInKey === null || !keys.includes(exercise.builtInKey)))
         ? []
         : [{ date: workout.day, exercise, set }];
     }),
@@ -84,7 +108,7 @@ export const loadLifted: FamilyRule = {
 };
 
 export const repetitions: FamilyRule = {
-  parameters: { exercise: EXERCISE_PARAMETER },
+  parameters: EXERCISE_PARAMETERS,
   unit: () => counted("repetition"),
   series: (history, parameters) =>
     runningTotal(
@@ -97,7 +121,7 @@ export const repetitions: FamilyRule = {
 
 export const bestSet: FamilyRule = {
   parameters: {
-    exercise: EXERCISE_PARAMETER,
+    ...EXERCISE_PARAMETERS,
     measure: { kind: "choice", options: SET_MEASURES },
   },
   unit: (parameters) =>

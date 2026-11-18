@@ -486,10 +486,10 @@
     "family": "repetitions",
     "category": "gym",
     "name": "Push-ups",
-    "description": "Push-ups done in total.",
+    "description": "Push-ups and elevated push-ups done in total.",
     "tiers": [100, 500, 2000, 6000, 15000],
     "parameters": {
-      "exercise": "pushUp"
+      "exercises": ["pushUp", "elevatedPushUp"]
     }
   },
   {
@@ -520,10 +520,10 @@
     "family": "best-set",
     "category": "gym",
     "name": "Push-ups in one set",
-    "description": "The most push-ups in one set.",
+    "description": "The most push-ups or elevated push-ups in one set.",
     "tiers": [10, 20, 30, 45, 60],
     "parameters": {
-      "exercise": "pushUp",
+      "exercises": ["pushUp", "elevatedPushUp"],
       "measure": "repetitions"
     }
   },

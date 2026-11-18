@@ -3,6 +3,7 @@ import {
   ACHIEVEMENT_CATEGORIES,
   ACHIEVEMENT_FAMILIES,
   ACHIEVEMENT_TIERS,
+  ACHIEVEMENT_TIER_COINS,
   ACHIEVEMENT_TIER_XP,
   CHARACTER_STAGE_COUNT,
   CHARACTER_STAGE_FIRST_LEVELS,
@@ -10,6 +11,9 @@ import {
   achievementsResponseSchema,
   artworkManifestResponseSchema,
   characterResponseSchema,
+  coinsResponseSchema,
+  gainsResponseSchema,
+  gainsShownRequestSchema,
 } from "./milestones.js";
 
 const TRAIT_STATES = CHARACTER_TRAITS.map((trait) => ({
@@ -28,6 +32,31 @@ const CATEGORIES = ACHIEVEMENT_CATEGORIES.map((category) => ({
   unlocked: 0,
   total: 12,
 }));
+
+const DAY_MISSIONS = {
+  period: "day",
+  periodStart: "2026-11-17",
+  missions: [
+    {
+      id: "push-ups-30",
+      category: "gym",
+      name: "30 push-ups",
+      amount: 30,
+      value: 18,
+      coins: 10,
+      completed: false,
+      progress: "18 of 30 push-ups",
+    },
+  ],
+  bonus: { coins: 25, earned: false },
+};
+
+const WEEK_MISSIONS = {
+  period: "week",
+  periodStart: "2026-11-16",
+  missions: [],
+  bonus: { coins: 100, earned: false },
+};
 
 const CHARACTER = {
   date: "2026-11-17",
@@ -61,6 +90,8 @@ const CHARACTER = {
   ],
   badges: { unlocked: 23, total: 104 },
   categories: CATEGORIES,
+  coins: { balance: 3960 },
+  missions: { day: DAY_MISSIONS, week: WEEK_MISSIONS },
 };
 
 describe("milestone constants", () => {
@@ -69,6 +100,12 @@ describe("milestone constants", () => {
       50, 100, 200, 400, 800,
     ]);
     expect(CHARACTER_STAGE_FIRST_LEVELS).toHaveLength(CHARACTER_STAGE_COUNT);
+  });
+
+  it("gives each tier its coins", () => {
+    expect(
+      ACHIEVEMENT_TIERS.map((tier) => ACHIEVEMENT_TIER_COINS[tier]),
+    ).toEqual([10, 25, 50, 100, 250]);
   });
 
   it("names each family once", () => {
@@ -101,6 +138,31 @@ describe("characterResponseSchema", () => {
     expect(characterResponseSchema.parse(answer)).toEqual(answer);
   });
 
+  it("refuses a fourth mission in a period and a mission without coins", () => {
+    const mission = DAY_MISSIONS.missions[0];
+    expect(
+      characterResponseSchema.safeParse({
+        ...CHARACTER,
+        missions: {
+          day: {
+            ...DAY_MISSIONS,
+            missions: [mission, mission, mission, mission],
+          },
+          week: WEEK_MISSIONS,
+        },
+      }).success,
+    ).toBe(false);
+    expect(
+      characterResponseSchema.safeParse({
+        ...CHARACTER,
+        missions: {
+          day: { ...DAY_MISSIONS, missions: [{ ...mission, coins: 0 }] },
+          week: WEEK_MISSIONS,
+        },
+      }).success,
+    ).toBe(false);
+  });
+
   it("refuses a missing trait, a stage above seven and a daily amount above 100", () => {
     expect(
       characterResponseSchema.safeParse({
@@ -131,8 +193,22 @@ describe("achievementsResponseSchema", () => {
     name: "Distance run",
     description: "Kilometres run in total.",
     tiers: [
-      { tier: "bronze", threshold: 25, xp: 50, unlockedOn: "2026-05-02" },
-      { tier: "silver", threshold: 100, xp: 100, unlockedOn: null },
+      {
+        tier: "bronze",
+        title: "Distance run, 25 km",
+        threshold: 25,
+        xp: 50,
+        coins: 10,
+        unlockedOn: "2026-05-02",
+      },
+      {
+        tier: "silver",
+        title: "Distance run, 100 km",
+        threshold: 100,
+        xp: 100,
+        coins: 25,
+        unlockedOn: null,
+      },
     ],
     progress: { value: 38, target: 100, text: "38 of 100 km" },
   };
@@ -141,6 +217,7 @@ describe("achievementsResponseSchema", () => {
     const answer = {
       achievements: [achievement],
       badges: { unlocked: 1, total: 2 },
+      coins: { fromAchievements: 10 },
     };
 
     expect(achievementsResponseSchema.parse(answer)).toEqual(answer);
@@ -151,12 +228,14 @@ describe("achievementsResponseSchema", () => {
       achievementsResponseSchema.safeParse({
         achievements: [{ ...achievement, family: "steps" }],
         badges: { unlocked: 0, total: 2 },
+        coins: { fromAchievements: 0 },
       }).success,
     ).toBe(false);
     expect(
       achievementsResponseSchema.safeParse({
         achievements: [{ ...achievement, tiers: [] }],
         badges: { unlocked: 0, total: 0 },
+        coins: { fromAchievements: 0 },
       }).success,
     ).toBe(false);
   });
@@ -174,5 +253,104 @@ describe("artworkManifestResponseSchema", () => {
     };
 
     expect(artworkManifestResponseSchema.parse(manifest)).toEqual(manifest);
+  });
+});
+
+describe("coinsResponseSchema", () => {
+  it("accepts the balance with the entries of the ledger", () => {
+    const answer = {
+      balance: 45,
+      entries: [
+        {
+          id: 2,
+          date: "2026-11-17",
+          amount: 10,
+          kind: "mission",
+          label: "30 push-ups",
+        },
+        {
+          id: 1,
+          date: "2026-11-15",
+          amount: 25,
+          kind: "achievement-tier",
+          label: "Distance run, 100 km",
+        },
+      ],
+    };
+
+    expect(coinsResponseSchema.parse(answer)).toEqual(answer);
+  });
+
+  it("refuses an unknown source kind", () => {
+    expect(
+      coinsResponseSchema.safeParse({
+        balance: 5,
+        entries: [
+          { id: 1, date: "2026-11-17", amount: 5, kind: "gift", label: "x" },
+        ],
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("gainsResponseSchema", () => {
+  const badgeGain = {
+    id: 7,
+    kind: "achievement-tier",
+    date: "2026-11-17",
+    coins: 25,
+    label: "Distance run, 100 km",
+    badge: { category: "running", family: "running-distance", tier: "silver" },
+    category: "running",
+    period: null,
+  };
+
+  it("accepts the gains to reveal and the summary of the history", () => {
+    const answer = {
+      balance: 3995,
+      history: { badges: 139, coins: 3960 },
+      gains: [
+        badgeGain,
+        {
+          id: 8,
+          kind: "mission-bonus",
+          date: "2026-11-17",
+          coins: 25,
+          label: "All daily missions",
+          badge: null,
+          category: null,
+          period: "day",
+        },
+      ],
+    };
+
+    expect(gainsResponseSchema.parse(answer)).toEqual(answer);
+  });
+
+  it("accepts nothing to reveal and refuses a gain without coins", () => {
+    const nothing = { balance: 0, history: null, gains: [] };
+
+    expect(gainsResponseSchema.parse(nothing)).toEqual(nothing);
+    expect(
+      gainsResponseSchema.safeParse({
+        ...nothing,
+        gains: [{ ...badgeGain, coins: 0 }],
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("gainsShownRequestSchema", () => {
+  it("accepts gains by their number and the history as a whole", () => {
+    const request = { ids: [7, 8], history: true };
+
+    expect(gainsShownRequestSchema.parse(request)).toEqual(request);
+  });
+
+  it("refuses a number that is not a gain and a missing history flag", () => {
+    expect(
+      gainsShownRequestSchema.safeParse({ ids: [0], history: false }).success,
+    ).toBe(false);
+    expect(gainsShownRequestSchema.safeParse({ ids: [7] }).success).toBe(false);
   });
 });

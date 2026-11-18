@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   formatCapitalized,
+  formatCoins,
+  formatCoinsGain,
   formatCountOf,
   formatWholeNumber,
   formatXp,
@@ -19,6 +21,14 @@ describe("milestone formats", () => {
     expect(formatXp(3000)).toBe("3,000 XP");
     expect(formatXpOfLevel(2340, 3000)).toBe("2,340 / 3,000 XP");
     expect(formatXpGain(84)).toBe("+84 XP");
+  });
+
+  it("writes coins, one or many, and a gain of coins", () => {
+    expect(formatCoins(3960)).toBe("3,960 coins");
+    expect(formatCoins(1)).toBe("1 coin");
+    expect(formatCoins(0)).toBe("0 coins");
+    expect(formatCoinsGain(25)).toBe("+25");
+    expect(formatCoinsGain(1200)).toBe("+1,200");
   });
 
   it("writes a count out of a total", () => {

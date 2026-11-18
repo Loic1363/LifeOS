@@ -8,6 +8,7 @@ import {
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTER } from "../../test/character-fixtures";
+import { ACHIEVEMENTS, COINS } from "../../test/reward-fixtures";
 import { FakeApi } from "../../test/fake-api";
 import { NARROW_VIEWPORT_WIDTH, setViewportWidth } from "../../test/viewport";
 import { createDataClient, DataProvider } from "../data";
@@ -728,6 +729,7 @@ describe('route "/style-guide"', () => {
       "Gym figures",
       "Pixel character",
       "Pixel badges",
+      "Pixel chest",
       "Hatched surface and chart tokens",
       "States",
       "Date and time formats",
@@ -1094,20 +1096,111 @@ describe('the "Calendars" section of the sidebar', () => {
 });
 
 describe('the "Milestones" section of the sidebar', () => {
-  it('lists "Character" alone, between "Calendars" and "Others"', () => {
+  it('lists "Character", "Achievements" and "Shop", between "Calendars" and "Others"', () => {
     renderAt("/");
     const milestones = screen.getByRole("region", { name: "Milestones" });
 
     expect(
       within(milestones)
         .getAllByRole("link")
-        .map((link) => link.textContent),
-    ).toEqual(["Character"]);
-    expect(
-      within(milestones).getByRole("link", { name: "Character" }),
-    ).toHaveAttribute("href", "/milestones/character");
-    expect(screen.queryByRole("link", { name: "Achievements" })).toBeNull();
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([
+      ["Character", "/milestones/character"],
+      ["Achievements", "/milestones/achievements"],
+      ["Shop", "/milestones/shop"],
+    ]);
     expect(screen.queryByRole("link", { name: "Records" })).toBeNull();
+  });
+
+  it("opens the Achievements page and marks it as the current page", async () => {
+    api.achievements = ACHIEVEMENTS;
+    renderAt("/");
+
+    fireEvent.click(screen.getByRole("link", { name: "Achievements" }));
+
+    expect(
+      await within(screen.getByRole("main")).findByRole("heading", {
+        level: 1,
+        name: "Achievements",
+      }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("4 of 17")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Achievements" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("opens the Shop page with the balance", async () => {
+    api.coins = COINS;
+    renderAt("/");
+
+    fireEvent.click(screen.getByRole("link", { name: "Shop" }));
+
+    expect(
+      await within(screen.getByRole("main")).findByRole("heading", {
+        level: 1,
+        name: "Shop",
+      }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("130 coins")).toBeInTheDocument();
+  });
+
+  it('follows "All achievements" from the Character page', async () => {
+    api.character = CHARACTER;
+    api.achievements = ACHIEVEMENTS;
+    const router = renderAt("/milestones/character");
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "All achievements" }),
+    );
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/milestones/achievements");
+    });
+    expect(
+      await screen.findByRole("list", { name: "Achievements" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the filters, the sort and the open achievement in the address", async () => {
+    api.achievements = ACHIEVEMENTS;
+    const router = renderAt(
+      "/milestones/achievements?category=running&status=unlocked&sort=closest",
+    );
+    const list = await screen.findByRole("list", { name: "Achievements" });
+
+    expect(
+      within(list)
+        .getAllByRole("button")
+        .map((row) => row.getAttribute("aria-label")),
+    ).toEqual(["Distance run, details"]);
+
+    fireEvent.click(screen.getByRole("radio", { name: "All" }));
+    await waitFor(() => {
+      expect(router.state.location.search).toBe(
+        "?category=running&sort=closest",
+      );
+    });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "First marathon, details" }),
+    );
+    await waitFor(() => {
+      expect(router.state.location.search).toBe(
+        "?category=running&sort=closest&achievement=first-marathon",
+      );
+    });
+    expect(
+      await screen.findByRole("dialog", { name: "First marathon" }),
+    ).toBeInTheDocument();
+  });
+
+  it("ignores a filter it does not know in the address", async () => {
+    api.achievements = ACHIEVEMENTS;
+    renderAt("/milestones/achievements?category=cooking&status=maybe&sort=up");
+    const list = await screen.findByRole("list", { name: "Achievements" });
+
+    expect(within(list).getAllByRole("button")).toHaveLength(5);
   });
 
   it("opens the Character page and marks it as the current page", async () => {

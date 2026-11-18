@@ -4,7 +4,7 @@ import {
   type GarminSyncEntry,
   NO_SYNC_COUNTS,
 } from "../../domain/garmin/garmin-sync.js";
-import { NO_MILESTONE_RECORDS } from "../../domain/milestones/milestone-records.js";
+import { NO_RUN_ADDITIONS } from "../../application/milestones/milestones-runner.js";
 import { SILENT_GARMIN_SYNC_OBSERVER } from "../../application/garmin/sync-garmin.js";
 import {
   MilestonesAfterGarminSync,
@@ -91,13 +91,13 @@ describe("MilestonesAfterGarminSync", () => {
 
 describe("runSummaryText", () => {
   it("says nothing when a run added nothing", () => {
-    expect(runSummaryText(NO_MILESTONE_RECORDS)).toBeNull();
+    expect(runSummaryText(NO_RUN_ADDITIONS)).toBeNull();
   });
 
   it("counts what a run added", () => {
     expect(
       runSummaryText({
-        ...NO_MILESTONE_RECORDS,
+        ...NO_RUN_ADDITIONS,
         dailyXp: [{ date: DAY, score: 612, xp: 61 }],
         unlockedTiers: [
           {
@@ -115,5 +115,46 @@ describe("runSummaryText", () => {
         ],
       }),
     ).toBe("Milestones: 1 day(s) frozen, 2 tier(s) unlocked");
+  });
+
+  it("counts the missions drawn and the coins earned", () => {
+    const entry = {
+      date: DAY,
+      sourceKind: "mission",
+      sourceId: "2026-11-17:push-ups-30",
+      label: "30 push-ups",
+      fromHistory: false,
+    } as const;
+
+    expect(
+      runSummaryText({
+        ...NO_RUN_ADDITIONS,
+        rewards: {
+          missions: [
+            {
+              period: "day",
+              periodStart: DAY,
+              position: 1,
+              missionId: "push-ups-30",
+              category: "gym",
+              family: "repetitions",
+              parameters: {},
+              name: "30 push-ups",
+              amount: 30,
+              coins: 10,
+            },
+          ],
+          coinEntries: [
+            { ...entry, amount: 10 },
+            {
+              ...entry,
+              sourceKind: "mission-bonus",
+              sourceId: "2026-11-17",
+              amount: 25,
+            },
+          ],
+        },
+      }),
+    ).toBe("Milestones: 1 mission(s) drawn, 35 coin(s) earned");
   });
 });

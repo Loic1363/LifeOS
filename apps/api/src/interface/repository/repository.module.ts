@@ -11,6 +11,7 @@ import { COVER_REPOSITORY } from "../../application/learning/cover-image.js";
 import { SERIES_REPOSITORY } from "../../application/learning/series-repository.js";
 import { VOCABULARY_REPOSITORY } from "../../application/learning/vocabulary-repository.js";
 import { MILESTONES_REPOSITORY } from "../../application/milestones/milestones-repository.js";
+import { REWARDS_REPOSITORY } from "../../application/milestones/rewards-repository.js";
 import { PEOPLE_REPOSITORY } from "../../application/people/people-repository.js";
 import type { PrismaClient } from "../../infrastructure/database/generated/prisma/client.js";
 import { PrismaCalendarEventRepository } from "../../infrastructure/database/prisma-calendar-event-repository.js";
@@ -23,6 +24,7 @@ import { PrismaGarminSyncLog } from "../../infrastructure/database/prisma-garmin
 import { PrismaGoalsRepository } from "../../infrastructure/database/prisma-goals-repository.js";
 import { PrismaGymRepository } from "../../infrastructure/database/prisma-gym-repository.js";
 import { PrismaMilestonesRepository } from "../../infrastructure/database/prisma-milestones-repository.js";
+import { PrismaRewardsRepository } from "../../infrastructure/database/prisma-rewards-repository.js";
 import { PrismaPeopleRepository } from "../../infrastructure/database/prisma-people-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
@@ -45,6 +47,11 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
       provide: MILESTONES_REPOSITORY,
       useFactory: (prisma: PrismaClient) =>
         new PrismaMilestonesRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
+    {
+      provide: REWARDS_REPOSITORY,
+      useFactory: (prisma: PrismaClient) => new PrismaRewardsRepository(prisma),
       inject: [PRISMA_CLIENT],
     },
     {
@@ -116,6 +123,7 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
     VOCABULARY_REPOSITORY,
     GYM_REPOSITORY,
     MILESTONES_REPOSITORY,
+    REWARDS_REPOSITORY,
   ],
 })
 export class RepositoryModule {}

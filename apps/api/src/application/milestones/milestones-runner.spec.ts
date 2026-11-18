@@ -1,19 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
-  type MilestoneRecords,
-  NO_MILESTONE_RECORDS,
-} from "../../domain/milestones/milestone-records.js";
-import {
   type MilestonesRunObserver,
   MilestonesRunner,
+  NO_RUN_ADDITIONS,
+  type RunAdditions,
 } from "./milestones-runner.js";
 
 class ControlledRun {
   started = 0;
-  private finishCurrent: ((records: MilestoneRecords) => void) | null = null;
+  private finishCurrent: ((records: RunAdditions) => void) | null = null;
   private failCurrent: ((error: unknown) => void) | null = null;
 
-  execute(): Promise<MilestoneRecords> {
+  execute(): Promise<RunAdditions> {
     this.started += 1;
     return new Promise((resolve, reject) => {
       this.finishCurrent = resolve;
@@ -22,7 +20,7 @@ class ControlledRun {
   }
 
   finish(): void {
-    this.finishCurrent?.(NO_MILESTONE_RECORDS);
+    this.finishCurrent?.(NO_RUN_ADDITIONS);
   }
 
   fail(): void {

@@ -10,6 +10,7 @@ import {
   lightTheme,
   mixColors,
   motion,
+  chestMilliseconds,
   motionMilliseconds,
   radiiPx,
   sizesPx,
@@ -436,6 +437,13 @@ describe("the tokens of the Today sheet", () => {
     expect(properties["--motion-stagger"]).toBe("60ms");
     expect(properties["--motion-draw"]).toBe("600ms");
     expect(motion.timer).toBe(`${String(motionMilliseconds.timer)}ms`);
+  });
+
+  it("reveals a gain in under two and a half seconds", () => {
+    const { closed, frame, count, hold } = chestMilliseconds;
+
+    expect(closed + 4 * frame + count + hold).toBe(2190);
+    expect(properties["--size-reward-card"]).toBe("400px");
   });
 
   it("gives the hatched track of a missing figure its own height", () => {

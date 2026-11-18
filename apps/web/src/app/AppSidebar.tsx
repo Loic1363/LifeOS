@@ -1,6 +1,8 @@
 import { HomeIcon } from "@solar-icons/react/linear/home";
+import { MedalRibbonIcon } from "@solar-icons/react/linear/medal-ribbon";
 import { PaletteIcon } from "@solar-icons/react/linear/palette";
 import { SettingsIcon } from "@solar-icons/react/linear/settings";
+import { Shop2Icon } from "@solar-icons/react/linear/shop-2";
 import { UserIcon } from "@solar-icons/react/linear/user";
 import type { ReactElement, ReactNode } from "react";
 import { useLinkClickHandler, useLocation } from "react-router";
@@ -18,9 +20,11 @@ import {
   SidebarSection,
 } from "../ui";
 import {
+  ACHIEVEMENTS_PATH,
   areaPath,
   CALENDAR_PATH,
   CHARACTER_PATH,
+  SHOP_PATH,
   STYLE_GUIDE_PATH,
   TODAY_PATH,
 } from "./paths";
@@ -86,6 +90,16 @@ export function AppSidebar(): ReactElement {
           to={CHARACTER_PATH}
           icon={<Icon glyph={UserIcon} />}
           label="Character"
+        />
+        <SidebarLink
+          to={ACHIEVEMENTS_PATH}
+          icon={<Icon glyph={MedalRibbonIcon} />}
+          label="Achievements"
+        />
+        <SidebarLink
+          to={SHOP_PATH}
+          icon={<Icon glyph={Shop2Icon} />}
+          label="Shop"
         />
       </SidebarSection>
       <SidebarSection label="Others">

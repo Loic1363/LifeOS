@@ -99,6 +99,8 @@ export const sizesPx = {
   inlineField: 64,
   statusDot: 6,
   sheetAside: 392,
+  rewardCard: 400,
+  achievementTiers: 560,
   scoreSummary: 316,
   timeField: 72,
   switchTrack: 32,
@@ -200,6 +202,14 @@ export type MotionName = keyof typeof motionMilliseconds;
 export const spriteMilliseconds = {
   idleFrame: 400,
   walkFrame: [170, 110, 75],
+} as const;
+
+export const chestMilliseconds = {
+  closed: 250,
+  frame: 110,
+  count: 700,
+  hold: 800,
+  tick: 40,
 } as const;
 
 const milliseconds = (duration: number): string => `${String(duration)}ms`;

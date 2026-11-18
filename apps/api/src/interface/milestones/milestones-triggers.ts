@@ -11,9 +11,10 @@ import type { GarminSyncObserver } from "../../application/garmin/sync-garmin.js
 import {
   type MilestonesRunObserver,
   MilestonesRunner,
+  type RunAdditions,
 } from "../../application/milestones/milestones-runner.js";
 import type { GarminSyncEntry } from "../../domain/garmin/garmin-sync.js";
-import type { MilestoneRecords } from "../../domain/milestones/milestone-records.js";
+import { balanceOf } from "../../domain/milestones/coins/coin-ledger.js";
 
 export const READ_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"];
 
@@ -63,12 +64,14 @@ export class MilestonesAfterGarminSync implements GarminSyncObserver {
   }
 }
 
-export function runSummaryText(additions: MilestoneRecords): string | null {
+export function runSummaryText(additions: RunAdditions): string | null {
   const parts = [
     [additions.dailyXp.length, "day(s) frozen"],
     [additions.traitWeeks.length, "trait state(s) stored"],
     [additions.unlockedTiers.length, "tier(s) unlocked"],
     [additions.levelUps.length, "level-up(s)"],
+    [additions.rewards.missions.length, "mission(s) drawn"],
+    [balanceOf(additions.rewards.coinEntries), "coin(s) earned"],
   ] as const;
   const added = parts.filter(([count]) => count > 0);
   return added.length === 0
@@ -79,7 +82,7 @@ export function runSummaryText(additions: MilestoneRecords): string | null {
 export class LoggingMilestonesRunObserver implements MilestonesRunObserver {
   private readonly logger = new Logger("Milestones");
 
-  runFinished(additions: MilestoneRecords): void {
+  runFinished(additions: RunAdditions): void {
     const text = runSummaryText(additions);
     if (text !== null) {
       this.logger.log(text);
