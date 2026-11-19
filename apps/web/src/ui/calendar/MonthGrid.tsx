@@ -2,6 +2,7 @@ import type { CSSProperties, ReactElement } from "react";
 import { AreaMarker } from "../AreaMarker/AreaMarker";
 import styles from "./calendar.module.css";
 import type { MonthCell, MonthWeek } from "./calendar-types";
+import { useTheme } from "../theme/ThemeProvider";
 import { monthCapacity } from "./month-capacity";
 import {
   dayTones,
@@ -196,8 +197,10 @@ export function MonthGrid({
   compact = false,
 }: MonthGridProps): ReactElement {
   const [grid, height] = useElementHeight();
+  const { scale } = useTheme();
   const capacity = monthCapacity(
     weeks.length === 0 ? 0 : height / weeks.length,
+    scale,
   );
   return (
     <div className={styles["month"]} data-compact={compact}>

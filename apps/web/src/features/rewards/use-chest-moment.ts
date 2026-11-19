@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { chestMilliseconds } from "../../style";
+import { useTheme } from "../../ui";
 import {
   type ChestMoment,
-  FINISHED_AT,
   SETTLED_MOMENT,
   chestMomentAt,
+  finishedAt,
 } from "./chest-timeline";
 
 interface Played {
@@ -14,6 +14,7 @@ interface Played {
 
 export function useChestMoment(key: string, still: boolean): ChestMoment {
   const [played, setPlayed] = useState<Played>({ key, elapsed: 0 });
+  const { chestMilliseconds } = useTheme().scale;
 
   useEffect(() => {
     if (still) {
@@ -24,17 +25,20 @@ export function useChestMoment(key: string, still: boolean): ChestMoment {
     const timer = setInterval(() => {
       const elapsed = Date.now() - startedAt;
       setPlayed({ key, elapsed });
-      if (elapsed >= FINISHED_AT) {
+      if (elapsed >= finishedAt(chestMilliseconds)) {
         clearInterval(timer);
       }
     }, chestMilliseconds.tick);
     return () => {
       clearInterval(timer);
     };
-  }, [key, still]);
+  }, [key, still, chestMilliseconds]);
 
   if (still) {
     return SETTLED_MOMENT;
   }
-  return chestMomentAt(played.key === key ? played.elapsed : 0);
+  return chestMomentAt(
+    played.key === key ? played.elapsed : 0,
+    chestMilliseconds,
+  );
 }

@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { lightTheme, toCustomProperties } from "../src/style";
-import { findStyleLiterals, findUnknownTokens } from "./style-literal-guard";
+import { readFileSync } from "node:fs";
+import {
+  FIRST_PAINT_STORAGE_KEY,
+  themeRegistry,
+  toCustomProperties,
+} from "../src/style";
+import {
+  findColorLiterals,
+  findNamedColors,
+  findStyleLiterals,
+  findUnknownTokens,
+  inlineScriptsOf,
+} from "./style-literal-guard";
 
 const stylesheets = import.meta.glob<string>("../src/**/*.css", {
   query: "?raw",
@@ -8,7 +19,19 @@ const stylesheets = import.meta.glob<string>("../src/**/*.css", {
   eager: true,
 });
 
+const sources = import.meta.glob<string>("../src/**/*.{ts,tsx}", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
 const STYLE_LAYER = "../src/style/";
+
+const pageHtml = readFileSync("index.html", "utf8");
+
+const sourcesOutsideStyleLayer = Object.entries(sources).filter(
+  ([path]) => !path.startsWith(STYLE_LAYER),
+);
 
 const stylesheetsOutsideStyleLayer = Object.entries(stylesheets).filter(
   ([path]) => !path.startsWith(STYLE_LAYER),
@@ -31,12 +54,103 @@ describe("stylesheets outside the style layer", () => {
 });
 
 describe("every stylesheet", () => {
-  it("references only custom properties that the theme defines", () => {
-    const knownTokens = new Set(Object.keys(toCustomProperties(lightTheme)));
-    const unknown = Object.entries(stylesheets).flatMap(([path, css]) =>
-      findUnknownTokens(css, knownTokens).map((name) => `${path}: ${name}`),
+  it.each(themeRegistry.themes.map((theme) => ({ id: theme.id, theme })))(
+    "references only custom properties that the $id theme defines",
+    ({ theme }) => {
+      const knownTokens = new Set(Object.keys(toCustomProperties(theme)));
+      const unknown = Object.entries(stylesheets).flatMap(([path, css]) =>
+        findUnknownTokens(css, knownTokens).map((name) => `${path}: ${name}`),
+      );
+      expect(unknown).toEqual([]);
+    },
+  );
+});
+
+describe("every registered theme", () => {
+  it("defines the same custom property names", () => {
+    const [first, ...others] = themeRegistry.themes.map((theme) =>
+      Object.keys(toCustomProperties(theme)).sort(),
     );
-    expect(unknown).toEqual([]);
+    expect(others.length).toBeGreaterThan(0);
+    for (const names of others) {
+      expect(names).toEqual(first);
+    }
+  });
+});
+
+describe("components, features and the application outside the style layer", () => {
+  it("are found by the guard", () => {
+    expect(sourcesOutsideStyleLayer.length).toBeGreaterThan(300);
+    expect(
+      sourcesOutsideStyleLayer.some(([path]) =>
+        path.startsWith("../src/ui/theme/"),
+      ),
+    ).toBe(true);
+  });
+
+  it("hold no colour literal in their code", () => {
+    const violations = sourcesOutsideStyleLayer.flatMap(([path, source]) =>
+      findColorLiterals(source).map((violation) => `${path}: ${violation}`),
+    );
+    expect(violations).toEqual([]);
+  });
+});
+
+describe("the first-paint script of the page", () => {
+  const scripts = inlineScriptsOf(pageHtml);
+
+  it("is the only inline script and reads the local copy of the theme", () => {
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]).toContain(`"${FIRST_PAINT_STORAGE_KEY}"`);
+    expect(scripts[0]).toContain("paint.canvas");
+    expect(scripts[0]).toContain("paint.scheme");
+    expect(scripts[0]).toContain("paint.themeId");
+  });
+
+  it("holds no colour of its own", () => {
+    for (const script of scripts) {
+      expect(findColorLiterals(script)).toEqual([]);
+      expect(findNamedColors(script)).toEqual([]);
+      expect(script).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    }
+  });
+
+  it("runs before the application bundle", () => {
+    expect(pageHtml.indexOf("<script>")).toBeGreaterThan(-1);
+    expect(pageHtml.indexOf("<script>")).toBeLessThan(
+      pageHtml.indexOf('<script type="module"'),
+    );
+  });
+});
+
+describe("findColorLiterals", () => {
+  it.each([
+    ["a hex colour", 'const edge = "#ef6818";'],
+    ["a short hex colour", "const paper = '#fff';"],
+    ["a hex colour with alpha", "const scrim = `#14141452`;"],
+    ["a colour function", 'const scrim = "rgba(20, 20, 20, 0.32)";'],
+    ["a colour mix", 'const tint = "color-mix(in srgb, red, blue)";'],
+  ])("reports %s", (_, source) => {
+    expect(findColorLiterals(source)).not.toEqual([]);
+  });
+
+  it("accepts tokens, anchors and private fields", () => {
+    const source = `
+      const fill = "var(--color-surface-raised)";
+      const anchor = "#section";
+      class Store { #cache = 1; }
+      const selector = '[role="option"]';
+    `;
+    expect(findColorLiterals(source)).toEqual([]);
+  });
+});
+
+describe("findNamedColors", () => {
+  it("reports a colour written by its name and nothing else", () => {
+    expect(findNamedColors('root.style.background = "white";')).toEqual([
+      'named color "white"',
+    ]);
+    expect(findNamedColors('root.setAttribute("data-theme", id);')).toEqual([]);
   });
 });
 

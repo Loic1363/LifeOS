@@ -28,6 +28,17 @@ describe("the catalogue of the repository", () => {
     );
   });
 
+  it("puts the dry birthday week around the birthday of the profile", () => {
+    expect(
+      catalogue.find((entry) => entry.id === "dry-birthday-week"),
+    ).toMatchObject({
+      family: "alcohol-free-periods",
+      parameters: { period: "week", around: "birthday" },
+      description:
+        "The week of your birthday, all logged without alcohol. Set your birth date in your profile.",
+    });
+  });
+
   it("carries the entries of the draft catalogue that its rules allow", () => {
     const ids = catalogue.map((entry) => entry.id);
 

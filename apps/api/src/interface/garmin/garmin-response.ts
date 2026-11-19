@@ -61,6 +61,7 @@ export function toGarminStatusResponse(
     running: optionalSyncFields(view.running),
     lastSync: optionalSyncFields(view.lastSync),
     lastSuccessAt: view.lastSuccessAt?.toISOString() ?? null,
+    syncIntervalMinutes: view.syncIntervalMinutes,
   });
 }
 

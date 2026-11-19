@@ -16,7 +16,9 @@ import {
   createFakeLearningStore,
 } from "./fake-learning-repositories.js";
 import { FakeMilestonesRepository } from "./fake-milestones-repository.js";
+import { FakeProfileRepository } from "./fake-profile-repository.js";
 import { FakeRewardsRepository } from "./fake-rewards-repository.js";
+import { FakeSettingsRepository } from "./fake-settings-repository.js";
 import type { FixedClock } from "./fixed-clock.js";
 
 export interface DemoStores {
@@ -27,6 +29,8 @@ export interface DemoStores {
   readonly gym: FakeGymRepository;
   readonly milestones: FakeMilestonesRepository;
   readonly rewards: FakeRewardsRepository;
+  readonly settings: FakeSettingsRepository;
+  readonly profile: FakeProfileRepository;
 }
 
 export async function demoStores(
@@ -41,6 +45,8 @@ export async function demoStores(
     gym: new FakeGymRepository(),
     milestones: new FakeMilestonesRepository(),
     rewards: new FakeRewardsRepository(),
+    settings: new FakeSettingsRepository(),
+    profile: new FakeProfileRepository(),
   };
   const calendarEvents = new FakeCalendarEventRepository();
   await new DemoDataSeeding(
@@ -57,6 +63,8 @@ export async function demoStores(
     stores.gym,
     stores.milestones,
     stores.rewards,
+    stores.settings,
+    stores.profile,
   ).replaceEverythingWith(generateDemoData(today));
   return stores;
 }

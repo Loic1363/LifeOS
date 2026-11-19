@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { sizesPx } from "../../style";
+import { defaultScale } from "../../style";
 import {
   GYM_FIGURE_NAMES,
   GymFigure,
@@ -8,6 +8,8 @@ import {
   figureHost,
   isGymFigureName,
 } from "./GymFigure";
+
+const { sizesPx } = defaultScale;
 
 describe("GymFigure", () => {
   it.each(GYM_FIGURE_NAMES)(

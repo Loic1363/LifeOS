@@ -14,6 +14,7 @@ export interface GarminStatusView {
   readonly running: GarminSyncEntry | null;
   readonly lastSync: GarminSyncEntry | null;
   readonly lastSuccessAt: Date | null;
+  readonly syncIntervalMinutes: number;
 }
 
 export class GetGarminStatus {
@@ -23,6 +24,7 @@ export class GetGarminStatus {
     private readonly syncGarmin: SyncGarmin,
     private readonly keyExpiresOn: CalendarDate | null,
     private readonly clock: Clock,
+    private readonly syncIntervalMinutes: number,
   ) {}
 
   async execute(): Promise<GarminStatusView> {
@@ -37,6 +39,7 @@ export class GetGarminStatus {
       running: this.syncGarmin.running(),
       lastSync,
       lastSuccessAt: lastSucceeded?.finishedAt ?? null,
+      syncIntervalMinutes: this.syncIntervalMinutes,
     };
   }
 }

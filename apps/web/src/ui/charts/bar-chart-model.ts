@@ -1,10 +1,11 @@
-import { chartMetricsPx } from "../../style";
 import {
+  DEFAULT_CHART_STYLE,
   bandScaleOf,
   plotBoxOf,
   valueScaleOf,
   valueTicksOf,
   type ChartSize,
+  type ChartStyle,
   type PlotBox,
   type ValueTick,
 } from "./chart-geometry";
@@ -44,6 +45,7 @@ export interface BarChartInput {
   readonly limit?: ChartLimit | undefined;
   readonly width: number;
   readonly size: ChartSize;
+  readonly style?: ChartStyle;
 }
 
 export interface PlottedBar extends ChartBar {
@@ -66,8 +68,8 @@ export interface BarChartModel {
 
 export const MINIMUM_BARS = 2;
 
-function labelStep(count: number, box: PlotBox): number {
-  const room = Math.floor(box.width / (chartMetricsPx.tickSpacing / 2));
+function labelStep(count: number, box: PlotBox, style: ChartStyle): number {
+  const room = Math.floor(box.width / (style.metrics.tickSpacing / 2));
   return Math.max(1, Math.ceil(count / Math.max(1, room)));
 }
 
@@ -76,22 +78,25 @@ export function barChartModel(input: BarChartInput): BarChartModel | null {
   if (bars.length < MINIMUM_BARS) {
     return null;
   }
-  const box = plotBoxOf(input.width, input.size);
+  const style = input.style ?? DEFAULT_CHART_STYLE;
+  const box = plotBoxOf(input.width, input.size, style);
   const x = bandScaleOf(
     bars.map((bar) => bar.key),
     box,
+    style,
   );
   const y = valueScaleOf(
     [...bars.map((bar) => bar.value), ...(limit ? [limit.value] : [])],
     box,
     true,
+    style,
   );
-  const width = Math.min(x.bandwidth(), chartMetricsPx.barMax);
-  const step = labelStep(bars.length, box);
+  const width = Math.min(x.bandwidth(), style.metrics.barMax);
+  const step = labelStep(bars.length, box, style);
   const lastIndex = bars.length - 1;
   return {
     box,
-    valueTicks: valueTicksOf(y, box),
+    valueTicks: valueTicksOf(y, box, style),
     bars: bars.map((bar, index) => {
       const center = (x(bar.key) ?? box.left) + x.bandwidth() / 2;
       const top = y(Math.max(0, bar.value));

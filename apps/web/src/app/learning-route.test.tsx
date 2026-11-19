@@ -13,7 +13,8 @@ import {
   readingBook,
   watchedTheOffice,
 } from "../../test/render-learning";
-import { createDataClient, DataProvider } from "../data";
+import { AppProviders } from "../../test/app-providers";
+import { createDataClient } from "../data";
 import {
   learningLocationOf,
   learningParametersOf,
@@ -29,9 +30,9 @@ let api: FakeApi;
 function renderAt(path: string) {
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(
-    <DataProvider client={createDataClient({ retries: 0 })}>
+    <AppProviders client={createDataClient({ retries: 0 })}>
       <RouterProvider router={router} />
-    </DataProvider>,
+    </AppProviders>,
   );
   return router;
 }

@@ -5,6 +5,8 @@ import {
   KCAL_PER_KG_BODY_WEIGHT,
   dayInputSchema,
   goalsSchema,
+  profileInputSchema,
+  settingsSchema,
   type AlcoholFreeStretchResponse,
   type ArtworkManifestResponse,
   type CharacterResponse,
@@ -25,9 +27,11 @@ import {
   type OutingFields,
   type PeopleResponse,
   type PeopleSeenResponse,
+  type ProfileResponse,
   type RecordsResponse,
   type ScoreHistoryResponse,
   type ScoreResponse,
+  type SettingsResponse,
   type StreakResponse,
   type WeekFigures,
   type WeekProgressResponse,
@@ -282,6 +286,18 @@ export class FakeApi {
   coinsUnavailable = false;
   gains: GainsResponse = NO_GAINS;
   artwork: ArtworkManifestResponse = NO_ARTWORK_MANIFEST;
+  settings: SettingsResponse = { themeId: "default" };
+  settingsSaveFails = false;
+  settingsSaves = 0;
+  profile: ProfileResponse = {
+    displayName: "Loïc",
+    birthDate: null,
+    heightCm: null,
+    age: null,
+    photoUrl: null,
+  };
+  profileAgeOnSave: number | null = null;
+  photoUploads: Blob[] = [];
   readonly garmin = new FakeGarminApi();
   readonly calendar = new FakeCalendarApi();
   readonly learning = new FakeLearningApi(() => this.defaultDay);
@@ -462,6 +478,25 @@ export class FakeApi {
             charts: this.insights[insightArea] ?? [],
           });
     }
+    if (method === "GET" && path === "/settings") {
+      return json(200, this.settings);
+    }
+    if (method === "PUT" && path === "/settings") {
+      return this.replaceSettings(body);
+    }
+    if (method === "GET" && path === "/profile") {
+      return json(200, this.profile);
+    }
+    if (method === "PUT" && path === "/profile") {
+      return this.replaceProfile(body);
+    }
+    if (method === "PUT" && path === "/profile/photo") {
+      return this.changePhoto(body);
+    }
+    if (method === "DELETE" && path === "/profile/photo") {
+      this.profile = { ...this.profile, photoUrl: null };
+      return json(200, this.profile);
+    }
     if (method === "GET" && path === "/goals") {
       return json(200, this.goals);
     }
@@ -618,6 +653,61 @@ export class FakeApi {
           left.name.localeCompare(right.name, "en"),
       ),
     };
+  }
+
+  private replaceSettings(body: unknown): Response {
+    this.settingsSaves += 1;
+    const parsed = settingsSchema.safeParse(body);
+    if (this.settingsSaveFails || !parsed.success) {
+      return this.settingsSaveFails
+        ? json(500, INTERNAL_ERROR)
+        : json(
+            400,
+            validationFailure([
+              { path: "themeId", message: "must be a theme identifier" },
+            ]),
+          );
+    }
+    this.settings = parsed.data;
+    return json(200, this.settings);
+  }
+
+  private replaceProfile(body: unknown): Response {
+    const parsed = profileInputSchema.safeParse(body);
+    if (!parsed.success) {
+      return json(
+        400,
+        validationFailure(
+          parsed.error.issues.map((issue) => ({
+            path: issue.path.map(String).join("."),
+            message: issue.message,
+          })),
+        ),
+      );
+    }
+    this.profile = {
+      ...this.profile,
+      ...parsed.data,
+      age: parsed.data.birthDate === null ? null : this.profileAgeOnSave,
+    };
+    return json(200, this.profile);
+  }
+
+  private changePhoto(body: unknown): Response {
+    if (!(body instanceof Blob)) {
+      return json(
+        400,
+        validationFailure([
+          { path: "photo", message: "must be a JPEG, PNG or WebP image" },
+        ]),
+      );
+    }
+    this.photoUploads.push(body);
+    this.profile = {
+      ...this.profile,
+      photoUrl: `/api/profile/photos/${String(this.photoUploads.length)}`,
+    };
+    return json(200, this.profile);
   }
 
   private replaceGoals(body: unknown): Response {

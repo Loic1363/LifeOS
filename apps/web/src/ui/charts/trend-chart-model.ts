@@ -1,10 +1,11 @@
-import { chartMetricsPx } from "../../style";
 import {
+  DEFAULT_CHART_STYLE,
   linePathOf,
   timeDomainOf,
   timeScaleOf,
   timeTicksOf,
   valueScaleOf,
+  type ChartStyle,
   type PlotBox,
   type TimePoint,
   type TimeTick,
@@ -16,22 +17,19 @@ export interface TrendChartInput {
   readonly points: readonly TimePoint[];
   readonly width: number;
   readonly size?: TrendChartSize;
+  readonly style?: ChartStyle;
 }
-
-const TREND_HEIGHTS_PX: Readonly<Record<TrendChartSize, number>> = {
-  sm: chartMetricsPx.heightSm,
-  tall: chartMetricsPx.trendHeightTall,
-};
 
 const TALL_TREND_TICKS_MAX = 6;
 
-function tickSpacingOf(size: TrendChartSize, box: PlotBox): number {
+function tickSpacingOf(
+  size: TrendChartSize,
+  box: PlotBox,
+  { metrics }: ChartStyle,
+): number {
   return size === "sm"
-    ? chartMetricsPx.tickSpacing
-    : Math.max(
-        chartMetricsPx.trendTickSpacing,
-        box.width / TALL_TREND_TICKS_MAX,
-      );
+    ? metrics.tickSpacing
+    : Math.max(metrics.trendTickSpacing, box.width / TALL_TREND_TICKS_MAX);
 }
 
 export interface TrendPosition {
@@ -51,12 +49,14 @@ export const MINIMUM_TREND_POINTS = 2;
 export function trendBoxOf(
   outerWidth: number,
   size: TrendChartSize = "sm",
+  { metrics }: ChartStyle = DEFAULT_CHART_STYLE,
 ): PlotBox {
-  const outerHeight = TREND_HEIGHTS_PX[size];
-  const left = chartMetricsPx.trendInset;
-  const right = Math.max(left + 1, outerWidth - chartMetricsPx.trendInset);
-  const top = chartMetricsPx.inset;
-  const bottom = outerHeight - chartMetricsPx.axisHeight;
+  const outerHeight =
+    size === "sm" ? metrics.heightSm : metrics.trendHeightTall;
+  const left = metrics.trendInset;
+  const right = Math.max(left + 1, outerWidth - metrics.trendInset);
+  const top = metrics.inset;
+  const bottom = outerHeight - metrics.axisHeight;
   return {
     outerWidth,
     outerHeight,
@@ -89,16 +89,23 @@ export function trendChartModel(
   ) {
     return null;
   }
-  const box = trendBoxOf(input.width, input.size);
+  const style = input.style ?? DEFAULT_CHART_STYLE;
+  const box = trendBoxOf(input.width, input.size, style);
   const x = timeScaleOf(domain, box);
   const y = valueScaleOf(
     points.map((point) => point.value),
     box,
+    false,
+    style,
   );
   return {
     box,
-    path: linePathOf(points, x, y),
+    path: linePathOf(points, x, y, style),
     latest: { x: x(last.date), y: y(last.value) },
-    timeTicks: timeTicksOf(x, box, tickSpacingOf(input.size ?? "sm", box)),
+    timeTicks: timeTicksOf(
+      x,
+      box,
+      tickSpacingOf(input.size ?? "sm", box, style),
+    ),
   };
 }

@@ -12,8 +12,8 @@ import {
   useMarkGainsShown,
   useReloadGains,
 } from "../../data";
-import { mediaQueries } from "../../style";
-import { useMediaQuery } from "../../ui";
+import { REDUCED_MOTION_QUERY } from "../../style";
+import { useMediaQuery, useNarrowViewport } from "../../ui";
 import { RewardChest } from "./RewardChest";
 import {
   CHEST_SCALE,
@@ -42,8 +42,8 @@ export function RewardsProvider({
   const reloadGains = useReloadGains();
   const markShown = useMarkGainsShown();
   const artwork = useArtworkFiles();
-  const still = useMediaQuery(mediaQueries.reducedMotion);
-  const narrow = useMediaQuery(mediaQueries.narrow);
+  const still = useMediaQuery(REDUCED_MOTION_QUERY);
+  const narrow = useNarrowViewport();
   const [queue, setQueue] = useState(NO_CARDS);
   const [position, setPosition] = useState(0);
   const queued = useRef(new Set<string>());

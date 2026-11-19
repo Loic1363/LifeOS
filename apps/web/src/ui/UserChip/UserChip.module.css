@@ -31,6 +31,14 @@
   font: var(--text-caption-strong);
 }
 
+.photo {
+  flex: none;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
 .name {
   white-space: nowrap;
 }

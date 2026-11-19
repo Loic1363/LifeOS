@@ -14,11 +14,12 @@ import {
 } from "../../../calendar/iso-week.js";
 import { volumeMlByType } from "../../../day/day-totals.js";
 import { isAlcoholFree } from "../../../day/drink-statistics.js";
+import { type Birthday, isBirthday } from "../../../profile/birthday.js";
 import { type FamilyRule, NO_PARAMETERS, counted } from "../family-rule.js";
 import type { AchievementHistory } from "../history.js";
 import {
+  BIRTHDAY,
   DAY_FILTER_RULES,
-  type MonthDay,
   type Parameters,
   dayFilterOf,
   monthDayOf,
@@ -78,15 +79,29 @@ function monthsOf(
   return [...months.values()];
 }
 
-function holds(period: Period, { month, day }: MonthDay): boolean {
-  return calendarDateRange(period.from, period.to).some(
-    (date) => date.month === month && date.day === day,
-  );
+type DayOfTheYear = (date: CalendarDate) => boolean;
+
+function dayAroundOf(
+  parameters: Parameters,
+  birthday: Birthday | null,
+): DayOfTheYear | null {
+  if (textOf(parameters, "around") === BIRTHDAY) {
+    return birthday === null ? null : (date) => isBirthday(date, birthday);
+  }
+  const around = monthDayOf(parameters, "around");
+  return around === null
+    ? null
+    : (date) => date.month === around.month && date.day === around.day;
+}
+
+function holds(period: Period, isTheDay: DayOfTheYear): boolean {
+  return calendarDateRange(period.from, period.to).some(isTheDay);
 }
 
 function periodsOf(
   dates: readonly CalendarDate[],
   parameters: Parameters,
+  birthday: Birthday | null,
 ): readonly Period[] {
   switch (textOf(parameters, "period")) {
     case "month":
@@ -96,8 +111,10 @@ function periodsOf(
       if (!("around" in parameters)) {
         return weeks;
       }
-      const around = monthDayOf(parameters, "around");
-      return around === null ? [] : weeks.filter((week) => holds(week, around));
+      const isTheDay = dayAroundOf(parameters, birthday);
+      return isTheDay === null
+        ? []
+        : weeks.filter((week) => holds(week, isTheDay));
     }
     default:
       return weekPartsFrom(dates, WEEKEND_FIRST_WEEKDAY_OFFSET, WEEKEND_DAYS);
@@ -121,14 +138,14 @@ export const alcoholFreePeriods: FamilyRule = {
   parameters: {
     period: { kind: "choice", options: PERIODS },
     month: { kind: "number", minimum: FIRST_MONTH, maximum: LAST_MONTH },
-    around: { kind: "monthDay", mayBeMissing: true },
+    around: { kind: "monthDay", mayBeMissing: true, mayBeBirthday: true },
   },
   unit: (parameters) => counted(textOf(parameters, "period") ?? "weekend"),
   series: (history, parameters) => {
     const dates = alcoholFreeDates(history);
     const free = new Set(dates.map(formatCalendarDate));
     return countOf(
-      periodsOf(dates, parameters)
+      periodsOf(dates, parameters, history.birthday)
         .filter(
           (period) =>
             compareCalendarDates(period.to, history.today) <= 0 &&

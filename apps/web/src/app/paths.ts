@@ -2,11 +2,15 @@ import { areaNames, type AreaName } from "../style";
 
 export const TODAY_PATH = "/";
 export const STYLE_GUIDE_PATH = "/style-guide";
+export const STYLE_GUIDE_SECTION_PATH = "/style-guide/:section";
+export const STYLE_GUIDE_THEME_PARAMETER = "theme";
+export const STYLE_GUIDE_COMPARE_PARAMETER = "compare";
 export const AREA_PATH = "/areas/:area";
 export const CALENDAR_PATH = "/calendar";
 export const CHARACTER_PATH = "/milestones/character";
 export const ACHIEVEMENTS_PATH = "/milestones/achievements";
 export const SHOP_PATH = "/milestones/shop";
+export const SETTINGS_PATH = "/settings";
 export const ACHIEVEMENT_CATEGORY_PARAMETER = "category";
 export const ACHIEVEMENT_STATUS_PARAMETER = "status";
 export const ACHIEVEMENT_SORT_PARAMETER = "sort";
@@ -16,6 +20,10 @@ export const BOOK_VOCABULARY_PATH = "/areas/learning/books/:id/vocabulary";
 export const GUIDED_ROUTINE_PATH = "/areas/gym/guided/:routineId";
 export const VOCABULARY_EPISODE_PARAMETER = "episode";
 export const VOCABULARY_WORD_PARAMETER = "word";
+
+export function styleGuideSectionPath(section: string): string {
+  return `${STYLE_GUIDE_PATH}/${section}`;
+}
 
 export function areaPath(area: AreaName): string {
   return `/areas/${area}`;

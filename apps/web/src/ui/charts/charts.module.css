@@ -331,6 +331,7 @@
   border: var(--border-hairline) solid var(--color-hairline);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
   white-space: nowrap;
   pointer-events: none;
   transform: translate(-50%, calc(-100% - var(--space-3)));

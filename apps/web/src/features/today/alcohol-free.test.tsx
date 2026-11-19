@@ -16,7 +16,7 @@ import {
   stretch,
   weekRecap,
 } from "../../../test/render-today";
-import { motionMilliseconds, spacingUnitPx, textStyles } from "../../style";
+import { defaultScale } from "../../style";
 import {
   ALCOHOL_FREE_LABEL,
   LONGEST_STRETCH_LABEL,
@@ -32,6 +32,8 @@ import {
 import { EDIT_LAST_DRINK } from "./AlcoholFreeTimer";
 import todayStyles from "./today.module.css?raw";
 import { TICK_MILLISECONDS, useTickingClock } from "./use-ticking-clock";
+
+const { motionMilliseconds, spacingUnitPx, textStyles } = defaultScale;
 
 const TODAY = "2026-11-13";
 const LAST_DRINK = "2026-11-13T15:28:00.000Z";

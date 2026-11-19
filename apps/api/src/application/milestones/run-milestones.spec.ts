@@ -81,6 +81,7 @@ function engine(
     clock,
     stores.rewards,
     missions,
+    stores.profile,
   );
 }
 
@@ -235,6 +236,7 @@ describe("RunMilestones on the demo data", () => {
       clock,
       stores.rewards,
       edited,
+      stores.profile,
     );
     const shown = (await read.character()).missions.day.missions;
     clock.moveTo(NOON);
@@ -291,6 +293,7 @@ describe("GetMilestones", () => {
       clock,
       stores.rewards,
       MISSIONS,
+      stores.profile,
     );
 
     runner.request();
@@ -313,6 +316,7 @@ describe("GetMilestones", () => {
       clock,
       stores.rewards,
       MISSIONS,
+      stores.profile,
     );
     const stored = await stores.rewards.load();
 

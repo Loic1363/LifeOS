@@ -30,11 +30,13 @@ import {
   type RecordIdPath,
   type RunningWeeksQuery,
   type PeopleSeenQuery,
+  type ProfileInput,
   type ScoreHistoryQuery,
   type ScoreQuery,
   type SeriesSearchQuery,
   type SenseUpdateInput,
   type SeriesUpdateInput,
+  type SettingsInput,
   type SightingInput,
   type SightingUpdateInput,
   type VocabularyLookupQuery,
@@ -77,11 +79,13 @@ import {
   recordIdPathSchema,
   runningWeeksQuerySchema,
   peopleSeenQuerySchema,
+  profileInputSchema,
   scoreHistoryQuerySchema,
   scoreQuerySchema,
   seriesSearchQuerySchema,
   senseUpdateInputSchema,
   seriesUpdateInputSchema,
+  settingsSchema,
   sightingInputSchema,
   sightingUpdateInputSchema,
   vocabularyLookupQuerySchema,
@@ -105,6 +109,14 @@ export const dayRangeQueryPipe = new ZodValidationPipe<DayRangeQuery>(
 export const dayInputPipe = new ZodValidationPipe<DayFields>(dayInputSchema);
 
 export const goalsPipe = new ZodValidationPipe<GoalsResponse>(goalsSchema);
+
+export const settingsPipe = new ZodValidationPipe<SettingsInput>(
+  settingsSchema,
+);
+
+export const profileInputPipe = new ZodValidationPipe<ProfileInput>(
+  profileInputSchema,
+);
 
 export const gainsShownPipe = new ZodValidationPipe<GainsShownRequest>(
   gainsShownRequestSchema,

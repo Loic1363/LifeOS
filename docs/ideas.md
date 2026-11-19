@@ -3,7 +3,6 @@
 Ideas kept for later. Nothing here is a decision; decisions live in docs/decisions/.
 
 - Calendar view of daily entries, as a secondary screen.
-- Dark theme, after the light theme is complete.
 - Data entry from a phone.
 - A check that verifies the links in all documentation files.
 
@@ -69,7 +68,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Files on the home network (requires authentication first).
 - Home renovation section (rooms, progress, budget, photos, isometric view of the house).
 - Ambient display mode for a screen running all day.
-- Dark theme and switchable themes, including a pixel-art theme.
+- Pixel-art theme (the switchable themes exist since ADR-0030).
 - Timeline of the day (exploration 03, direction C).
 - Weekday marks in the week row (exploration 03).
 - Hold countdown for timed exercises in guided mode.

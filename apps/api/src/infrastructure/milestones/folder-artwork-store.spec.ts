@@ -84,3 +84,107 @@ describe("FolderArtworkStore", () => {
     expect(await missing.read("character/stage-4.png")).toBeNull();
   });
 });
+
+describe("FolderArtworkStore with theme folders", () => {
+  const themedRoot = mkdtempSync(join(tmpdir(), "lifeos-artwork-themes-"));
+  const store = new FolderArtworkStore(themedRoot);
+  const LONGEST_THEME = "a".repeat(40);
+  const DARK_PNG_BYTES = new Uint8Array([...PNG_BYTES, 7, 7, 7]);
+
+  function putThemed(
+    folder: string,
+    name: string,
+    content: Uint8Array | string = PNG_BYTES,
+  ): void {
+    mkdirSync(join(themedRoot, folder), { recursive: true });
+    writeFileSync(join(themedRoot, folder, name), content);
+  }
+
+  putThemed("character", "stage-4.png");
+  putThemed("chest", "chest.png");
+  putThemed("pixel-art/scenes", "stage-1.svg", SVG_TEXT);
+  putThemed("pixel-art/chest", "coin.png");
+  putThemed("default-dark/character", "stage-4.png", DARK_PNG_BYTES);
+  putThemed("default-dark/badges/frames", "running-gold.png");
+  putThemed("default-dark/badges/pictograms", "longest-run.svg", SVG_TEXT);
+  putThemed("default-dark/badges", "loose.png");
+  putThemed("default-dark", "stage-1.png");
+  putThemed("default-dark/elsewhere", "stage-1.png");
+  putThemed("default-dark/character", "Notes.txt", "not artwork");
+  putThemed("default-dark/pixel-art/character", "stage-4.png");
+  putThemed(`${LONGEST_THEME}/character`, "stage-1.png");
+  putThemed(`${LONGEST_THEME}a/character`, "stage-1.png");
+  putThemed("Neon-Glow/character", "stage-2.png");
+  putThemed("dark_theme/character", "stage-4.png");
+  putThemed("dark--theme/character", "stage-4.png");
+  putThemed("badges/character", "stage-4.png");
+  putThemed("scenes/chest", "chest.png");
+  putThemed("character/scenes", "stage-1.png");
+  putThemed("chest/character", "stage-4.png");
+
+  afterAll(() => {
+    rmSync(themedRoot, { recursive: true, force: true });
+  });
+
+  it("lists the shared files first, then each theme folder in name order with its prefix", async () => {
+    expect((await store.list()).map((entry) => entry.path)).toEqual([
+      "character/stage-4.png",
+      "chest/chest.png",
+      `${LONGEST_THEME}/character/stage-1.png`,
+      "default-dark/character/stage-4.png",
+      "default-dark/badges/frames/running-gold.png",
+      "default-dark/badges/pictograms/longest-run.svg",
+      "pixel-art/scenes/stage-1.svg",
+      "pixel-art/chest/coin.png",
+    ]);
+  });
+
+  it("does not take a folder of the contract, or a name that is not a theme slug, for a theme", async () => {
+    const paths = (await store.list()).map((entry) => entry.path);
+
+    expect(
+      paths.filter((path) =>
+        /^(badges|scenes|character|chest)\/(character|chest|scenes)\//.test(
+          path,
+        ),
+      ),
+    ).toEqual([]);
+    expect(paths.some((path) => path.startsWith("dark"))).toBe(false);
+    expect(paths.some((path) => path.startsWith("Neon-Glow"))).toBe(false);
+    expect(paths.some((path) => path.startsWith(`${LONGEST_THEME}a/`))).toBe(
+      false,
+    );
+  });
+
+  it("reads the file of a theme apart from the shared file of the same name", async () => {
+    const shared = await store.read("character/stage-4.png");
+    const themed = await store.read("default-dark/character/stage-4.png");
+
+    expect([...(shared?.bytes ?? [])]).toEqual([...PNG_BYTES]);
+    expect(themed?.mediaType).toBe("image/png");
+    expect([...(themed?.bytes ?? [])]).toEqual([...DARK_PNG_BYTES]);
+  });
+
+  it("reads nothing of a theme outside its listed files", async () => {
+    expect(await store.read("default-dark/stage-1.png")).toBeNull();
+    expect(await store.read("default-dark/elsewhere/stage-1.png")).toBeNull();
+    expect(await store.read("default-dark/badges/loose.png")).toBeNull();
+    expect(await store.read("default-dark/character/Notes.txt")).toBeNull();
+    expect(
+      await store.read("default-dark/pixel-art/character/stage-4.png"),
+    ).toBeNull();
+    expect(
+      await store.read("default-dark/../character/stage-4.png"),
+    ).toBeNull();
+    expect(await store.read("dark_theme/character/stage-4.png")).toBeNull();
+    expect(await store.read("badges/character/stage-4.png")).toBeNull();
+  });
+
+  it("picks up a theme folder added later without a restart", async () => {
+    putThemed("sepia/character", "stage-1.png");
+
+    expect((await store.list()).map((entry) => entry.path)).toContain(
+      "sepia/character/stage-1.png",
+    );
+  });
+});

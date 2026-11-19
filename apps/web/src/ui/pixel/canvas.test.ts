@@ -1,31 +1,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { applyTheme, lightTheme, toCustomProperties } from "../../style";
+import {
+  defaultTheme,
+  pixelColorNames,
+  themeRegistry,
+  toCustomProperties,
+} from "../../style";
 import {
   type FakeCanvases,
   installFakeCanvases,
 } from "../../../test/fake-canvas";
-import {
-  PALETTE_PROPERTIES,
-  type PixelPalette,
-  fadeToGrey,
-  paintPlan,
-  readPixelPalette,
-} from "./canvas";
+import { type PixelPalette, fadeToGrey, paintPlan } from "./canvas";
 import { PIXEL_COLORS, PixelGrid } from "./grid";
 import type { ImageLayer } from "./plan";
 
 let canvases: FakeCanvases;
 let canvas: HTMLCanvasElement;
-let palette: PixelPalette;
+const palette: PixelPalette = defaultTheme.color.pixel;
 
 beforeEach(() => {
   canvases = installFakeCanvases();
-  applyTheme(lightTheme, document.documentElement);
   canvas = document.createElement("canvas");
   canvas.width = 96;
   canvas.height = 96;
   document.body.append(canvas);
-  palette = readPixelPalette(canvas);
 });
 
 afterEach(() => {
@@ -57,20 +54,25 @@ const LAYER: ImageLayer = {
 };
 
 describe("the palette", () => {
-  it("names a theme token for every pixel color", () => {
-    const tokens = toCustomProperties(lightTheme);
-    expect(Object.keys(PALETTE_PROPERTIES)).toEqual([...PIXEL_COLORS]);
-    for (const property of Object.values(PALETTE_PROPERTIES)) {
-      expect(tokens[property], property).toBeDefined();
+  it("is one theme colour per pixel colour, in every registered theme", () => {
+    expect([...pixelColorNames]).toEqual([...PIXEL_COLORS]);
+    for (const theme of themeRegistry.themes) {
+      const tokens = toCustomProperties(theme);
+      expect(Object.keys(theme.color.pixel)).toEqual([...PIXEL_COLORS]);
+      for (const color of PIXEL_COLORS) {
+        expect(tokens[`--color-pixel-${color}`], color).toBe(
+          theme.color.pixel[color],
+        );
+      }
     }
   });
 
-  it("is read from the theme applied to the page", () => {
-    expect(palette.ink).toBe(lightTheme.color.illustration.detail);
-    expect(palette.mist).toBe(lightTheme.color.illustration.mist);
-    expect(palette.paper).toBe(lightTheme.color.surface.raised);
-    expect(palette.sleep).toBe(lightTheme.color.area.sleep.accent);
-    expect(palette.drinks).toBe(lightTheme.color.area.drinks.accent);
+  it("keeps the colours the drawings had before themes existed", () => {
+    expect(palette.ink).toBe(defaultTheme.color.illustration.detail);
+    expect(palette.mist).toBe(defaultTheme.color.illustration.mist);
+    expect(palette.paper).toBe(defaultTheme.color.surface.raised);
+    expect(palette.sleep).toBe(defaultTheme.color.area.sleep.accent);
+    expect(palette.drinks).toBe(defaultTheme.color.area.drinks.accent);
   });
 });
 

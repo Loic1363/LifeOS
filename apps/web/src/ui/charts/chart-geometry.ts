@@ -6,14 +6,16 @@ import {
   type ScaleLinear,
   type ScaleTime,
 } from "d3-scale";
-import { area, curveMonotoneX, line } from "d3-shape";
+import { area, curveLinear, curveMonotoneX, line } from "d3-shape";
 import { timeDay } from "d3-time";
 import {
-  chartMetricsPx,
-  chartProportions,
+  defaultScale,
   formatDayMonth,
   formatMonth,
   formatMonthYear,
+  type ChartCurveVariant,
+  type Theme,
+  type ThemeScale,
 } from "../../style";
 
 export type ChartSize = "sm" | "md" | "lg" | "xl";
@@ -60,23 +62,55 @@ export type TimeScale = ScaleTime<number, number>;
 export type ValueScale = ScaleLinear<number, number>;
 export type BandScale = ScaleBand<string>;
 
-const HEIGHTS: Readonly<Record<ChartSize, number>> = {
-  sm: chartMetricsPx.heightSm,
-  md: chartMetricsPx.heightMd,
-  lg: chartMetricsPx.heightLg,
-  xl: chartMetricsPx.heightXl,
+export interface ChartStyle {
+  readonly metrics: ThemeScale["chartMetricsPx"];
+  readonly proportions: ThemeScale["chartProportions"];
+  readonly curve: ChartCurveVariant;
+}
+
+export const DEFAULT_CHART_STYLE: ChartStyle = {
+  metrics: defaultScale.chartMetricsPx,
+  proportions: defaultScale.chartProportions,
+  curve: "smooth",
 };
+
+export function chartStyleOf(theme: Theme): ChartStyle {
+  return {
+    metrics: theme.scale.chartMetricsPx,
+    proportions: theme.scale.chartProportions,
+    curve: theme.variants.chartCurve,
+  };
+}
+
+const CURVES = {
+  smooth: curveMonotoneX,
+  straight: curveLinear,
+} as const;
+
+function heightOf(size: ChartSize, metrics: ChartStyle["metrics"]): number {
+  const heights: Readonly<Record<ChartSize, number>> = {
+    sm: metrics.heightSm,
+    md: metrics.heightMd,
+    lg: metrics.heightLg,
+    xl: metrics.heightXl,
+  };
+  return heights[size];
+}
 
 const MONTH_LABELS_FROM_DAYS = 150;
 const MINIMUM_TICKS = 2;
 const TICK_RETRY_FACTOR = 4;
 
-export function plotBoxOf(outerWidth: number, size: ChartSize): PlotBox {
-  const outerHeight = HEIGHTS[size];
-  const left = chartMetricsPx.axisWidth;
-  const right = Math.max(left + 1, outerWidth - chartMetricsPx.inset);
-  const top = chartMetricsPx.inset;
-  const bottom = outerHeight - chartMetricsPx.axisHeight;
+export function plotBoxOf(
+  outerWidth: number,
+  size: ChartSize,
+  { metrics }: ChartStyle = DEFAULT_CHART_STYLE,
+): PlotBox {
+  const outerHeight = heightOf(size, metrics);
+  const left = metrics.axisWidth;
+  const right = Math.max(left + 1, outerWidth - metrics.inset);
+  const top = metrics.inset;
+  const bottom = outerHeight - metrics.axisHeight;
   return {
     outerWidth,
     outerHeight,
@@ -110,10 +144,10 @@ export function timeScaleOf(domain: TimeDomain, box: PlotBox): TimeScale {
     .range([box.left, box.right]);
 }
 
-function valueTickCount(box: PlotBox): number {
+function valueTickCount(box: PlotBox, { metrics }: ChartStyle): number {
   return Math.max(
     MINIMUM_TICKS,
-    Math.floor(box.height / (chartMetricsPx.tickSpacing / 2)),
+    Math.floor(box.height / (metrics.tickSpacing / 2)),
   );
 }
 
@@ -121,20 +155,25 @@ export function valueScaleOf(
   values: readonly number[],
   box: PlotBox,
   fromZero = false,
+  style: ChartStyle = DEFAULT_CHART_STYLE,
 ): ValueScale {
   const highest = Math.max(...values, fromZero ? 0 : -Infinity);
   const lowest = fromZero ? 0 : Math.min(...values);
   const spread = highest - lowest || Math.abs(highest) || 1;
-  const padding = spread * chartProportions.valuePadding;
+  const padding = spread * style.proportions.valuePadding;
   return scaleLinear()
     .domain([fromZero ? 0 : lowest - padding, highest + padding])
-    .nice(valueTickCount(box))
+    .nice(valueTickCount(box, style))
     .range([box.bottom, box.top]);
 }
 
-export function valueTicksOf(scale: ValueScale, box: PlotBox): ValueTick[] {
+export function valueTicksOf(
+  scale: ValueScale,
+  box: PlotBox,
+  style: ChartStyle = DEFAULT_CHART_STYLE,
+): ValueTick[] {
   return scale
-    .ticks(valueTickCount(box))
+    .ticks(valueTickCount(box, style))
     .map((value) => ({ value, y: scale(value) }));
 }
 
@@ -150,7 +189,7 @@ function timeTickLabel(date: Date, index: number, monthly: boolean): string {
 export function timeTicksOf(
   scale: TimeScale,
   box: PlotBox,
-  tickSpacing: number = chartMetricsPx.tickSpacing,
+  tickSpacing: number = DEFAULT_CHART_STYLE.metrics.tickSpacing,
 ): TimeTick[] {
   const [from, to] = scale.domain();
   const monthly =
@@ -177,12 +216,13 @@ export function linePathOf(
   points: readonly TimePoint[],
   x: TimeScale,
   y: ValueScale,
+  { curve }: ChartStyle = DEFAULT_CHART_STYLE,
 ): string {
   return (
     line<TimePoint>()
       .x((point) => x(point.date))
       .y((point) => y(point.value))
-      .curve(curveMonotoneX)([...points]) ?? ""
+      .curve(CURVES[curve])([...points]) ?? ""
   );
 }
 
@@ -190,22 +230,27 @@ export function bandPathOf(
   points: readonly BandPoint[],
   x: TimeScale,
   y: ValueScale,
+  { curve }: ChartStyle = DEFAULT_CHART_STYLE,
 ): string {
   return (
     area<BandPoint>()
       .x((point) => x(point.date))
       .y0((point) => y(point.low))
       .y1((point) => y(point.high))
-      .curve(curveMonotoneX)([...points]) ?? ""
+      .curve(CURVES[curve])([...points]) ?? ""
   );
 }
 
-export function bandScaleOf(keys: readonly string[], box: PlotBox): BandScale {
+export function bandScaleOf(
+  keys: readonly string[],
+  box: PlotBox,
+  { proportions }: ChartStyle = DEFAULT_CHART_STYLE,
+): BandScale {
   return scaleBand()
     .domain(keys)
     .range([box.left, box.right])
-    .paddingInner(chartProportions.barGap)
-    .paddingOuter(chartProportions.barEdge);
+    .paddingInner(proportions.barGap)
+    .paddingOuter(proportions.barEdge);
 }
 
 export function nearestIndex(positions: readonly number[], x: number): number {

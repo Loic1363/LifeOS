@@ -10,7 +10,9 @@ import { FakeGarminSyncLog } from "../../test/fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "../../test/fake-goals-repository.js";
 import { FakeGymRepository } from "../../test/fake-gym-repository.js";
 import { FakeMilestonesRepository } from "../../test/fake-milestones-repository.js";
+import { FakeProfileRepository } from "../../test/fake-profile-repository.js";
 import { FakeRewardsRepository } from "../../test/fake-rewards-repository.js";
+import { FakeSettingsRepository } from "../../test/fake-settings-repository.js";
 import { createFakeLearningStore } from "../../test/fake-learning-repositories.js";
 import { FixedClock } from "../../test/fixed-clock.js";
 import { type TestApi, startTestApi } from "../../test/start-test-api.js";
@@ -125,6 +127,8 @@ beforeAll(async () => {
     gym,
     new FakeMilestonesRepository(),
     new FakeRewardsRepository(),
+    new FakeSettingsRepository(),
+    new FakeProfileRepository(),
   ).replaceEverythingWith(generateDemoData(TODAY));
   api = await startTestApi({
     dayLogs,

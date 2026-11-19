@@ -2,11 +2,7 @@ import type { ReactElement } from "react";
 import { areaNames, type CustomPropertyName } from "../../style";
 import { areaLabels } from "../../ui";
 import { GuideGroup, GuideSection, TokenCaption } from "./guide-layout";
-import {
-  cssVariable,
-  tokensStartingWith,
-  type GuideToken,
-} from "./guide-tokens";
+import { cssVariable, useGuideTokens, type GuideToken } from "./guide-tokens";
 import styles from "./style-guide.module.css";
 
 interface ColorGroup {
@@ -43,6 +39,11 @@ const NEUTRAL_GROUPS: readonly ColorGroup[] = [
     prefixes: ["--color-calendar-"],
   },
   { label: "Illustration", prefixes: ["--color-illustration-"] },
+  {
+    label: "Pixel palette · character, scenes, badges, chest and coin",
+    prefixes: ["--color-pixel-"],
+  },
+  { label: "Hatch · ground, line and track line", prefixes: ["--hatch-"] },
 ];
 
 function ColorTokens({
@@ -66,6 +67,7 @@ function ColorTokens({
 }
 
 export function ColorSection(): ReactElement {
+  const tokensStartingWith = useGuideTokens();
   return (
     <GuideSection
       title="Colors"

@@ -22,6 +22,7 @@ import type {
 import type { ReadingMark } from "../../learning/reading-progress.js";
 import type { Viewing } from "../../learning/viewings.js";
 import type { Word } from "../../learning/vocabulary.js";
+import type { Birthday } from "../../profile/birthday.js";
 import type { DailyXp } from "../experience.js";
 
 export interface WatchedSeries {
@@ -51,6 +52,7 @@ export interface AchievementHistory {
   readonly words: readonly Word[];
   readonly goals: Goals;
   readonly scores: readonly DailyXp[];
+  readonly birthday: Birthday | null;
 }
 
 export interface DatedRun {

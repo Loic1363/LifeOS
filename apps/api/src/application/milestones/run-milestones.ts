@@ -4,7 +4,7 @@ import { rewardAdditions } from "../../domain/milestones/reward-records.js";
 import type { Clock } from "../clock.js";
 import type { ScoreRepositories } from "../score/score-sources.js";
 import type { AchievementCatalogue } from "./achievement-catalogue.js";
-import { loadLifeHistory } from "./life-history-reader.js";
+import { type ProfileReader, loadLifeHistory } from "./life-history-reader.js";
 import type { MilestonesRepository } from "./milestones-repository.js";
 import type { RunAdditions } from "./milestones-runner.js";
 import type { MissionCatalogue } from "./mission-catalogue.js";
@@ -18,13 +18,14 @@ export class RunMilestones {
     private readonly clock: Clock,
     private readonly rewards: RewardsRepository,
     private readonly missions: MissionCatalogue,
+    private readonly profile: ProfileReader,
   ) {}
 
   async execute(): Promise<RunAdditions> {
     const now = this.clock.now();
     const today = defaultEntryDate(now);
     const [history, records, rewardRecords] = await Promise.all([
-      loadLifeHistory(this.repositories, today),
+      loadLifeHistory(this.repositories, this.profile, today),
       this.milestones.load(),
       this.rewards.load(),
     ]);

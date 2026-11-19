@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { GymFigure, figureHost, type GymFigureName } from "../../ui";
-import { GuideGroup, GuideSection } from "./guide-layout";
+import { GuideGroup, GuideSection, TokenCaption } from "./guide-layout";
+import { useGuideTokens } from "./guide-tokens";
 import styles from "./style-guide.module.css";
 
 interface FigureSample {
@@ -27,6 +28,7 @@ const FIGURE_SAMPLES: readonly FigureSample[] = [
 ];
 
 export function GymFigureSection(): ReactElement {
+  const tokensStartingWith = useGuideTokens();
   return (
     <GuideSection
       title="Gym figures"
@@ -76,6 +78,15 @@ export function GymFigureSection(): ReactElement {
             </button>
           ))}
         </div>
+      </GuideGroup>
+      <GuideGroup label="Figure tokens · outline, fills, headband and line widths">
+        <ul className={styles["tokenGrid"]}>
+          {tokensStartingWith("--figure-").map((token) => (
+            <li key={token.name} className={styles["token"]}>
+              <TokenCaption token={token} />
+            </li>
+          ))}
+        </ul>
       </GuideGroup>
     </GuideSection>
   );

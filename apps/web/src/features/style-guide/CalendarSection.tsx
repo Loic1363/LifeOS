@@ -20,7 +20,7 @@ import {
   type TimeGridDay,
 } from "../../ui";
 import { GuideGroup, GuideSection, TokenCaption } from "./guide-layout";
-import { tokensStartingWith } from "./guide-tokens";
+import { useGuideTokens } from "./guide-tokens";
 import styles from "./style-guide.module.css";
 
 const ignore = (): void => undefined;
@@ -227,6 +227,7 @@ const SAMPLE_WEEK: MonthWeek = {
 };
 
 export function CalendarSection(): ReactElement {
+  const tokensStartingWith = useGuideTokens();
   const [view, setView] = useState<SampleView>("week");
   const [color, setColor] = useState<CalendarTone>("sleep");
   const [visible, setVisible] = useState(true);

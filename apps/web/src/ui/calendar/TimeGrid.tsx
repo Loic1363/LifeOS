@@ -1,12 +1,14 @@
 import {
   useLayoutEffect,
+  useMemo,
   useRef,
   type CSSProperties,
   type MouseEvent,
   type ReactElement,
 } from "react";
-import { calendarHours, calendarMetricsPx, formatHourLabel } from "../../style";
+import { formatHourLabel } from "../../style";
 import { AreaMarker } from "../AreaMarker/AreaMarker";
+import { useTheme } from "../theme/ThemeProvider";
 import styles from "./calendar.module.css";
 import type {
   TimeGridBar,
@@ -29,8 +31,7 @@ const MINUTES_PER_HOUR = 60;
 const HALF_HOUR = 30;
 const CROWDED_FROM_LANES = 3;
 const MIDDLE_OF_HOUR = 0.5;
-const LABEL_REACH_HOURS = 0.25;
-const HOURS = Array.from({ length: calendarHours.perDay }, (_, hour) => hour);
+const LABEL_REACH_hours = 0.25;
 
 function variables(values: Record<string, number>): CSSProperties {
   return values;
@@ -51,7 +52,7 @@ function coveredByNow(
   return (
     nowLabel !== undefined &&
     nowHours !== undefined &&
-    Math.abs(nowHours - (hour + MIDDLE_OF_HOUR)) < LABEL_REACH_HOURS
+    Math.abs(nowHours - (hour + MIDDLE_OF_HOUR)) < LABEL_REACH_hours
   );
 }
 
@@ -121,13 +122,18 @@ export function TimeGrid({
 }: TimeGridProps): ReactElement {
   const scroller = useRef<HTMLDivElement>(null);
   const nowHours = days.find((day) => day.nowHours !== undefined)?.nowHours;
+  const { calendarHours, calendarMetricsPx } = useTheme().scale;
+  const hours = useMemo(
+    () => Array.from({ length: calendarHours.perDay }, (_, hour) => hour),
+    [calendarHours.perDay],
+  );
+  const openingScroll = calendarHours.opensAt * calendarMetricsPx.hourHeight;
 
   useLayoutEffect(() => {
     if (scroller.current !== null) {
-      scroller.current.scrollTop =
-        calendarHours.opensAt * calendarMetricsPx.hourHeight;
+      scroller.current.scrollTop = openingScroll;
     }
-  }, []);
+  }, [openingScroll]);
 
   return (
     <div
@@ -194,7 +200,7 @@ export function TimeGrid({
       >
         <div className={styles["hours"]}>
           <div className={styles["hourColumn"]}>
-            {HOURS.map((hour) => (
+            {hours.map((hour) => (
               <div
                 key={hour}
                 className={styles["hourLabel"]}
@@ -221,7 +227,7 @@ export function TimeGrid({
               role="group"
               aria-label={day.label}
             >
-              {HOURS.map((hour) => (
+              {hours.map((hour) => (
                 <button
                   key={hour}
                   type="button"

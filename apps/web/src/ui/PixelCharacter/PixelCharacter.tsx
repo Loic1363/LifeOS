@@ -1,6 +1,6 @@
 import { type FocusEvent, type PointerEvent, type ReactElement } from "react";
 import { useMemo, useState } from "react";
-import { mediaQueries, spriteMilliseconds } from "../../style";
+import { REDUCED_MOTION_QUERY } from "../../style";
 import { useMediaQuery } from "../AppShell/use-media-query";
 import {
   NO_ARTWORK,
@@ -21,6 +21,8 @@ import {
   planCharacter,
 } from "../pixel/plan";
 import { useArtworkImages } from "../pixel/use-artwork-images";
+import { useThemedArtwork } from "../pixel/use-themed-artwork";
+import { useTheme } from "../theme/ThemeProvider";
 import { useSpriteFrame } from "./use-sprite-frame";
 
 export interface PixelCharacterProps {
@@ -53,7 +55,8 @@ export function PixelCharacter({
   outline = false,
   artwork = NO_ARTWORK,
 }: PixelCharacterProps): ReactElement {
-  const reducedMotion = useMediaQuery(mediaQueries.reducedMotion);
+  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+  const { spriteMilliseconds } = useTheme().scale;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -71,14 +74,16 @@ export function PixelCharacter({
     still
       ? null
       : animation === "walk"
-        ? spriteMilliseconds.walkFrame[activity]
+        ? (spriteMilliseconds.walkFrame[activity] ??
+          spriteMilliseconds.idleFrame)
         : spriteMilliseconds.idleFrame,
   );
 
+  const themed = useThemedArtwork(artwork);
   const layout = useMemo(() => ({ withScene, outline }), [withScene, outline]);
   const drawn = useMemo(
-    () => characterArtwork(artwork, stage, shown),
-    [artwork, stage, shown],
+    () => characterArtwork(themed, stage, shown),
+    [themed, stage, shown],
   );
   const { sizes, sources } = useArtworkImages(
     characterArtworkUrls(layout, drawn),

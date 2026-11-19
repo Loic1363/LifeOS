@@ -1,5 +1,5 @@
-.gf { --gf-ink: var(--color-illustration-detail); --gf-paper: var(--color-surface-raised); --gf-tone: var(--color-illustration-tone); --gf-shade: var(--color-illustration-shade); --gf-dark: var(--color-illustration-dark); --gf-ground: var(--color-illustration-ground); --gf-accent: var(--color-area-gym-accent); --gf-outline: 1.7px; --gf-hatch: 1.15px; }
-.gf-simplified { --gf-outline: 3.6px; }
+.gf { --gf-ink: var(--figure-ink); --gf-paper: var(--figure-paper); --gf-tone: var(--figure-tone); --gf-shade: var(--figure-shade); --gf-dark: var(--figure-dark); --gf-ground: var(--figure-ground); --gf-accent: var(--figure-accent); --gf-outline: var(--figure-outline); --gf-hatch: var(--figure-hatch); }
+.gf-simplified { --gf-outline: var(--figure-outline-simplified); }
 .gf svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .gf [class*="gfj-"] { transform-origin: 0 0; }
 .gf .gfj-breath { transform-origin: -16px 0; }

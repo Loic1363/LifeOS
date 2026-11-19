@@ -1,0 +1,5 @@
+.scope {
+  background: var(--color-surface-canvas);
+  color: var(--color-text-primary);
+  font: var(--text-body);
+}

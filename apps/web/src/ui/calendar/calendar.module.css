@@ -698,6 +698,7 @@
   border-left: var(--border-edge) solid var(--tone-edge);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
 }
 
 .detail:focus {
@@ -753,4 +754,8 @@
   color: var(--color-text-secondary);
   font: var(--text-body);
   font-variant-numeric: tabular-nums;
+}
+
+[data-card-surface="plain"] .toned {
+  --tone-tint: var(--color-surface-raised);
 }

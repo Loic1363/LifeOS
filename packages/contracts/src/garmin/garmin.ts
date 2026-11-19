@@ -78,6 +78,7 @@ export const garminStatusResponseSchema = z.strictObject({
   running: garminSyncSchema.nullable(),
   lastSync: garminSyncSchema.nullable(),
   lastSuccessAt: instantSchema.nullable(),
+  syncIntervalMinutes: z.int().min(0),
 });
 
 export const garminDayRangeQuerySchema = z.strictObject({

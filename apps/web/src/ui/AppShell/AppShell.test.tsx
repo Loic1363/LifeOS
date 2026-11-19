@@ -5,8 +5,10 @@ import {
   NARROW_VIEWPORT_WIDTH,
   setViewportWidth,
 } from "../../../test/viewport";
-import { breakpointsPx } from "../../style";
+import { defaultScale } from "../../style";
 import { AppShell } from "./AppShell";
+
+const { breakpointsPx } = defaultScale;
 
 function SampleShell(): ReactElement {
   return (

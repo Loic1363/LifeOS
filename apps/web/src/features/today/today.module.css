@@ -45,6 +45,7 @@
   border: var(--border-hairline) solid var(--color-hairline);
   border-radius: var(--radius-sheet);
   background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
 }
 
 .hero {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartMetricsPx } from "../../style";
+import { defaultScale } from "../../style";
 import { barChartModel, type ChartBar } from "./bar-chart-model";
 import {
   nearestIndex,
@@ -12,6 +12,8 @@ import {
 } from "./chart-geometry";
 import { lineChartModel, type LineSeries } from "./line-chart-model";
 import { trendBoxOf, trendChartModel } from "./trend-chart-model";
+
+const { chartMetricsPx } = defaultScale;
 
 const WIDTH = 640;
 

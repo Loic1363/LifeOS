@@ -16,6 +16,7 @@ import { emptyDayLog } from "../day/day-log.js";
 import { EMPTY_GOALS } from "../goals/goals.js";
 import {
   type LifeHistory,
+  achievementHistoryOf,
   firstDataDay,
   scoreSourcesOf,
   traitSourcesOf,
@@ -34,7 +35,22 @@ const NOTHING: LifeHistory = {
   books: [],
   words: [],
   goals: EMPTY_GOALS,
+  birthday: null,
 };
+
+describe("achievementHistoryOf", () => {
+  it("carries the birthday and the day it is read on", () => {
+    const history = achievementHistoryOf(
+      { ...NOTHING, birthday: { month: 6, day: 15 } },
+      [],
+      TODAY,
+    );
+
+    expect(history.birthday).toEqual({ month: 6, day: 15 });
+    expect(history.today).toEqual(TODAY);
+    expect(achievementHistoryOf(NOTHING, [], TODAY).birthday).toBeNull();
+  });
+});
 
 describe("firstDataDay", () => {
   it("is the first logged day or the first synced day, whichever comes first", () => {

@@ -14,7 +14,7 @@ import {
 import type { Clock } from "../clock.js";
 import type { ScoreRepositories } from "../score/score-sources.js";
 import type { AchievementCatalogue } from "./achievement-catalogue.js";
-import { loadLifeHistory } from "./life-history-reader.js";
+import { type ProfileReader, loadLifeHistory } from "./life-history-reader.js";
 import type { MilestonesRepository } from "./milestones-repository.js";
 import type { MilestonesRunner } from "./milestones-runner.js";
 import type { MissionCatalogue } from "./mission-catalogue.js";
@@ -38,13 +38,14 @@ export class GetMilestones {
     private readonly clock: Clock,
     private readonly rewards: Pick<RewardsRepository, "load">,
     private readonly missions: MissionCatalogue,
+    private readonly profile: ProfileReader,
   ) {}
 
   async character(): Promise<CharacterWithRewards> {
     await this.runner.settled();
     const today = defaultEntryDate(this.clock.now());
     const [history, records, rewards] = await Promise.all([
-      loadLifeHistory(this.repositories, today),
+      loadLifeHistory(this.repositories, this.profile, today),
       this.milestones.load(),
       this.rewards.load(),
     ]);
@@ -59,7 +60,7 @@ export class GetMilestones {
     await this.runner.settled();
     const today = defaultEntryDate(this.clock.now());
     const [history, records, rewards] = await Promise.all([
-      loadLifeHistory(this.repositories, today),
+      loadLifeHistory(this.repositories, this.profile, today),
       this.milestones.load(),
       this.rewards.load(),
     ]);

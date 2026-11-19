@@ -147,6 +147,97 @@ describe("alcohol-free-periods", () => {
   });
 });
 
+describe("alcohol-free-periods around the birthday", () => {
+  const BIRTHDAY_WEEK = { period: "week", around: "birthday" };
+
+  it("counts the week that holds the birthday of the profile", () => {
+    expect(
+      pointsOf(
+        "alcohol-free-periods",
+        { ...HISTORY, birthday: { month: 11, day: 5 } },
+        BIRTHDAY_WEEK,
+      ),
+    ).toEqual([["2026-11-08", 1]]);
+    expect(
+      pointsOf(
+        "alcohol-free-periods",
+        { ...HISTORY, birthday: { month: 11, day: 12 } },
+        BIRTHDAY_WEEK,
+      ),
+    ).toEqual([]);
+  });
+
+  it("counts nothing while the profile has no birth date", () => {
+    expect(pointsOf("alcohol-free-periods", HISTORY, BIRTHDAY_WEEK)).toEqual(
+      [],
+    );
+  });
+
+  it("keeps a day given in the file whatever the birthday is", () => {
+    expect(
+      pointsOf(
+        "alcohol-free-periods",
+        { ...HISTORY, birthday: { month: 11, day: 12 } },
+        { period: "week", around: "11-05" },
+      ),
+    ).toEqual([["2026-11-08", 1]]);
+  });
+
+  it("takes 28 February for a 29 February birthday in a year without it", () => {
+    const lateFebruary = historyWith({
+      days: calendarDateRange(
+        unsafeCalendarDate(2026, 2, 16),
+        unsafeCalendarDate(2026, 2, 22),
+      ).map(soberDay),
+      birthday: { month: 2, day: 29 },
+    });
+    const lastWeekOfFebruary = historyWith({
+      days: calendarDateRange(
+        unsafeCalendarDate(2026, 2, 23),
+        unsafeCalendarDate(2026, 3, 1),
+      ).map(soberDay),
+      birthday: { month: 2, day: 29 },
+    });
+
+    expect(
+      pointsOf("alcohol-free-periods", lateFebruary, BIRTHDAY_WEEK),
+    ).toEqual([]);
+    expect(
+      pointsOf("alcohol-free-periods", lastWeekOfFebruary, BIRTHDAY_WEEK),
+    ).toEqual([["2026-03-01", 1]]);
+    expect(
+      pointsOf("alcohol-free-periods", lastWeekOfFebruary, {
+        period: "week",
+        around: "02-29",
+      }),
+    ).toEqual([]);
+  });
+
+  it("takes 29 February itself in a leap year", () => {
+    const leapWeek = historyWith({
+      days: calendarDateRange(
+        unsafeCalendarDate(2024, 2, 26),
+        unsafeCalendarDate(2024, 3, 3),
+      ).map(soberDay),
+      birthday: { month: 2, day: 29 },
+    });
+    const weekBefore = historyWith({
+      days: calendarDateRange(
+        unsafeCalendarDate(2024, 2, 19),
+        unsafeCalendarDate(2024, 2, 25),
+      ).map(soberDay),
+      birthday: { month: 2, day: 29 },
+    });
+
+    expect(pointsOf("alcohol-free-periods", leapWeek, BIRTHDAY_WEEK)).toEqual([
+      ["2024-03-03", 1],
+    ]);
+    expect(pointsOf("alcohol-free-periods", weekBefore, BIRTHDAY_WEEK)).toEqual(
+      [],
+    );
+  });
+});
+
 describe("water-days", () => {
   it("counts the days with 2 litres of water, or the litres of the file", () => {
     expect(pointsOf("water-days", HISTORY)).toEqual([["2026-11-16", 1]]);

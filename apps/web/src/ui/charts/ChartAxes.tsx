@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
-import { chartMetricsPx } from "../../style";
 import type { PlotBox, ValueTick } from "./chart-geometry";
 import styles from "./charts.module.css";
+import { useChartStyle } from "./use-chart-style";
 
 export interface AxisLabel {
   readonly key: string;
@@ -22,6 +22,7 @@ export function ChartAxes({
   labels,
   formatTick,
 }: ChartAxesProps): ReactElement {
+  const { metrics: chartMetricsPx } = useChartStyle();
   return (
     <g>
       {valueTicks.map((tick) => (
@@ -73,6 +74,7 @@ export function ReferenceLine({
   label,
   align = "end",
 }: ReferenceLineProps): ReactElement {
+  const { metrics: chartMetricsPx } = useChartStyle();
   return (
     <g data-part="reference">
       <line

@@ -5,8 +5,7 @@ import {
   installFakeCanvases,
   installFakeImages,
 } from "../../../test/fake-canvas";
-import { applyTheme, lightTheme } from "../../style";
-import { readPixelPalette } from "../pixel/canvas";
+import { applyTheme, defaultTheme } from "../../style";
 import { CHEST_OPEN_FRAME, drawChest, drawCoin } from "../pixel/chest";
 import type { PixelGrid } from "../pixel/grid";
 import { PixelCoin } from "../PixelCoin/PixelCoin";
@@ -16,7 +15,7 @@ let canvases: FakeCanvases;
 
 beforeEach(() => {
   canvases = installFakeCanvases();
-  applyTheme(lightTheme, document.documentElement);
+  applyTheme(defaultTheme, document.documentElement);
 });
 
 afterEach(() => {
@@ -34,7 +33,7 @@ const canvasOf = (host: Element): HTMLCanvasElement => {
 
 function paintedLike(host: Element, expected: PixelGrid, scale: number): void {
   const canvas = canvasOf(host);
-  const palette = readPixelPalette(canvas);
+  const palette = defaultTheme.color.pixel;
   const wanted = new Map<string, string>();
   expected.each((x, y, color) => {
     wanted.set(`${String(x)},${String(y)}`, palette[color]);
@@ -55,7 +54,7 @@ describe("PixelChest", () => {
   it("draws the open chest in the greys of the theme", () => {
     render(<PixelChest frame={CHEST_OPEN_FRAME} scale={2} label="Open" />);
     const host = screen.getByRole("img", { name: "Open" });
-    const { illustration, surface } = lightTheme.color;
+    const { illustration, surface } = defaultTheme.color;
     const colors = new Set(
       canvases.contextOf(canvasOf(host)).pixels(2).values(),
     );

@@ -7,11 +7,10 @@ import {
 } from "../../../test/fake-canvas";
 import {
   applyTheme,
-  lightTheme,
-  mediaQueries,
-  spriteMilliseconds,
+  defaultScale,
+  defaultTheme,
+  mediaQueriesOf,
 } from "../../style";
-import { readPixelPalette } from "../pixel/canvas";
 import {
   type CharacterTraits,
   RESTING_TRAITS,
@@ -20,6 +19,9 @@ import {
 import type { PixelGrid } from "../pixel/grid";
 import { drawSceneCell } from "../pixel/scenes";
 import { PixelCharacter } from "./PixelCharacter";
+
+const { spriteMilliseconds } = defaultScale;
+const mediaQueries = mediaQueriesOf(defaultScale.breakpointsPx);
 
 const AVERAGE: CharacterTraits = { ...RESTING_TRAITS, sleep: 1, learning: 1 };
 const LABEL = "Stage 4 of 7, gathering fruit";
@@ -42,7 +44,7 @@ function preferReducedMotion(reduced: boolean): void {
 beforeEach(() => {
   vi.useFakeTimers();
   canvases = installFakeCanvases();
-  applyTheme(lightTheme, document.documentElement);
+  applyTheme(defaultTheme, document.documentElement);
 });
 
 afterEach(() => {
@@ -65,7 +67,7 @@ function paintedLike(
   scale: number,
 ): void {
   const canvas = canvasOf(host);
-  const palette = readPixelPalette(canvas);
+  const palette = defaultTheme.color.pixel;
   const wanted = new Map<string, string>();
   expected.each((x, y, color) => {
     wanted.set(`${String(x)},${String(y)}`, palette[color]);

@@ -1,5 +1,4 @@
 import type { ReactElement, ReactNode } from "react";
-import { chartMetricsPx } from "../../style";
 import { EmptySurface } from "../EmptySurface/EmptySurface";
 import {
   barChartModel,
@@ -12,6 +11,7 @@ import { ChartFrame, ChartTooltip, type ChartInsight } from "./ChartFrame";
 import type { ChartSize } from "./chart-geometry";
 import styles from "./charts.module.css";
 import { useActivePoint } from "./use-active-point";
+import { useChartStyle } from "./use-chart-style";
 import { useChartWidth } from "./use-chart-width";
 
 export interface BarChartProps {
@@ -45,6 +45,7 @@ function BarPlot({
   markedKey,
   formatTick,
 }: PlotProps): ReactElement {
+  const { metrics: chartMetricsPx } = useChartStyle();
   const { box, bars } = model;
   const { index, reader } = useActivePoint(bars.map((bar) => bar.center));
   const active = index === null ? undefined : bars[index];
@@ -148,7 +149,8 @@ export function BarChart({
   formatTick = String,
 }: BarChartProps): ReactElement {
   const [plot, width] = useChartWidth();
-  const model = barChartModel({ bars, limit, width, size });
+  const style = useChartStyle();
+  const model = barChartModel({ bars, limit, width, size, style });
   return (
     <ChartFrame
       title={title}

@@ -1,4 +1,5 @@
 import {
+  DEFAULT_CHART_STYLE,
   bandPathOf,
   calendarDaysOf,
   isWithin,
@@ -12,6 +13,7 @@ import {
   valueTicksOf,
   type BandPoint,
   type ChartSize,
+  type ChartStyle,
   type PlotBox,
   type TimeDomain,
   type TimePoint,
@@ -66,6 +68,7 @@ export interface LineChartInput {
   readonly markOutsideBand?: boolean | undefined;
   readonly width: number;
   readonly size: ChartSize;
+  readonly style?: ChartStyle;
 }
 
 export interface PlottedLine {
@@ -147,6 +150,7 @@ function plottedLines(
   input: LineChartInput,
   x: TimeScale,
   y: ValueScale,
+  style: ChartStyle,
 ): PlottedLine[] {
   const band = input.markOutsideBand === true ? bandPointsOf(input) : [];
   return input.series.flatMap((line, index) => {
@@ -159,7 +163,7 @@ function plottedLines(
         {
           ...base,
           id: line.id,
-          path: linePathOf(line.points, x, y),
+          path: linePathOf(line.points, x, y, style),
           outside: false,
         },
       ];
@@ -167,7 +171,7 @@ function plottedLines(
     return splitAtCorridor(line.points, band).map((segment, part) => ({
       ...base,
       id: `${line.id}-${String(part)}`,
-      path: linePathOf(segment.points, x, y),
+      path: linePathOf(segment.points, x, y, style),
       outside: segment.outside,
     }));
   });
@@ -244,9 +248,10 @@ export function lineChartModel(input: LineChartInput): LineChartModel | null {
   if (visible.length < MINIMUM_POINTS) {
     return null;
   }
-  const box = plotBoxOf(input.width, input.size);
+  const style = input.style ?? DEFAULT_CHART_STYLE;
+  const box = plotBoxOf(input.width, input.size, style);
   const x = timeScaleOf(domain, box);
-  const y = valueScaleOf(visibleValues(input, domain), box);
+  const y = valueScaleOf(visibleValues(input, domain), box, false, style);
   const [lowest = 0, highest = 0] = y.domain();
   const { reference } = input;
   const middle = (box.left + box.right) / 2;
@@ -258,10 +263,11 @@ export function lineChartModel(input: LineChartInput): LineChartModel | null {
   }));
   return {
     box,
-    valueTicks: valueTicksOf(y, box),
-    timeTicks: timeTicksOf(x, box),
-    lines: plottedLines(input, x, y),
-    bandPath: bandPoints.length === 0 ? null : bandPathOf(bandPoints, x, y),
+    valueTicks: valueTicksOf(y, box, style),
+    timeTicks: timeTicksOf(x, box, style.metrics.tickSpacing),
+    lines: plottedLines(input, x, y, style),
+    bandPath:
+      bandPoints.length === 0 ? null : bandPathOf(bandPoints, x, y, style),
     referenceY:
       reference !== undefined &&
       reference.value >= lowest &&

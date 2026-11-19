@@ -1,5 +1,4 @@
 import type { ReactElement } from "react";
-import { sizesPx } from "../../style";
 import "../../style/figures/gym-figures.css";
 import crunch from "./figures/crunch.svg?raw";
 import curl from "./figures/curl.svg?raw";
@@ -8,6 +7,7 @@ import neutral from "./figures/neutral.svg?raw";
 import plank from "./figures/plank.svg?raw";
 import pushUp from "./figures/push-up.svg?raw";
 import squat from "./figures/squat.svg?raw";
+import { useTheme } from "../theme/ThemeProvider";
 import styles from "./GymFigure.module.css";
 
 export const GYM_FIGURE_NAMES = [
@@ -52,11 +52,6 @@ const DRAWINGS: Readonly<Record<GymFigureName, Drawing>> = {
   crunch: { className: "gf-crunch", markup: crunch },
 };
 
-const SIZE_PX: Readonly<Record<GymFigureSize, number>> = {
-  sm: sizesPx.figureSm,
-  lg: sizesPx.figureLg,
-};
-
 const MOTION_CLASS: Readonly<Record<GymFigureMotion, string | null>> = {
   always: "gf-always",
   hover: "gf-on-hover",
@@ -73,12 +68,14 @@ export function GymFigure({
   size = "sm",
   motion = "hover",
 }: GymFigureProps): ReactElement {
+  const { sizesPx } = useTheme().scale;
+  const sizePx = size === "sm" ? sizesPx.figureSm : sizesPx.figureLg;
   const drawing = figure === null ? NEUTRAL_DRAWING : DRAWINGS[figure];
   const classNames = [
     styles["figure"],
     "gf",
     drawing.className,
-    SIZE_PX[size] < SIMPLIFIED_BELOW_PX ? "gf-simplified" : null,
+    sizePx < SIMPLIFIED_BELOW_PX ? "gf-simplified" : null,
     figure === null ? null : MOTION_CLASS[motion],
   ].filter((name) => name !== null && name !== undefined);
   return (

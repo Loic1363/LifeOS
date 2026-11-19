@@ -11,7 +11,8 @@ import { FakeApi } from "../../test/fake-api";
 import { garminSync } from "../../test/fake-garmin-api";
 import { NARROW_VIEWPORT_WIDTH, setViewportWidth } from "../../test/viewport";
 import { appRoutes } from "./routes";
-import { createDataClient, DataProvider } from "../data";
+import { AppProviders } from "../../test/app-providers";
+import { createDataClient } from "../data";
 
 const POLL_MILLISECONDS = 10;
 
@@ -20,14 +21,14 @@ let api: FakeApi;
 function renderApp(): void {
   const router = createMemoryRouter(appRoutes, { initialEntries: ["/"] });
   render(
-    <DataProvider
+    <AppProviders
       client={createDataClient({
         retries: 0,
         garminStatusPollMilliseconds: POLL_MILLISECONDS,
       })}
     >
       <RouterProvider router={router} />
-    </DataProvider>,
+    </AppProviders>,
   );
 }
 

@@ -1,4 +1,5 @@
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -11,10 +12,12 @@ import { CHARACTER } from "../../test/character-fixtures";
 import { ACHIEVEMENTS, COINS } from "../../test/reward-fixtures";
 import { FakeApi } from "../../test/fake-api";
 import { NARROW_VIEWPORT_WIDTH, setViewportWidth } from "../../test/viewport";
-import { createDataClient, DataProvider } from "../data";
-import { areaNames, lightTheme, toCustomProperties } from "../style";
+import { AppProviders } from "../../test/app-providers";
+import { createDataClient } from "../data";
+import { areaNames, defaultTheme, toCustomProperties } from "../style";
 import { AppLayout } from "./AppLayout";
 import { RouteError } from "./RouteError";
+import { GUIDE_SECTIONS } from "../features/style-guide/guide-sections";
 import { appRoutes } from "./routes";
 
 const AREA_LABELS = [
@@ -33,9 +36,9 @@ let api: FakeApi;
 function renderAt(path: string): ReturnType<typeof createMemoryRouter> {
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(
-    <DataProvider client={createDataClient({ retries: 0 })}>
+    <AppProviders client={createDataClient({ retries: 0 })}>
       <RouterProvider router={router} />
-    </DataProvider>,
+    </AppProviders>,
   );
   return router;
 }
@@ -160,24 +163,30 @@ describe('route "/"', () => {
     );
   });
 
-  it('opens the goals panel from "Settings"', async () => {
-    renderAt("/");
-    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+  it('opens the Settings page from "Settings" and marks it as the current page', async () => {
+    const router = renderAt("/");
+    fireEvent.click(screen.getByRole("link", { name: "Settings" }));
     expect(
-      await screen.findByRole("dialog", { name: "Goals" }),
+      await screen.findByRole("heading", { level: 1, name: "Settings" }),
     ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/settings");
+    expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   it('lists "Style guide" and "Settings" under "Others", neither active', () => {
     renderAt("/");
     const others = screen.getByRole("region", { name: "Others" });
-    const styleGuide = within(others).getByRole("link", {
-      name: "Style guide",
-    });
-    expect(styleGuide).not.toHaveAttribute("aria-current");
+    for (const name of ["Style guide", "Settings"]) {
+      expect(within(others).getByRole("link", { name })).not.toHaveAttribute(
+        "aria-current",
+      );
+    }
     expect(
-      within(others).getByRole("button", { name: "Settings" }),
-    ).not.toHaveAttribute("aria-current");
+      within(others).queryByRole("button", { name: "Settings" }),
+    ).toBeNull();
   });
 
   it("opens the style guide from the sidebar", () => {
@@ -209,19 +218,42 @@ describe('route "/style-guide"', () => {
     );
   });
 
-  it("shows every token with its name and value", () => {
-    renderAt("/style-guide");
-    const main = screen.getByRole("main");
+  it("opens on the first section and keeps the theme shown in the address", () => {
+    const router = renderAt("/style-guide?theme=default-dark");
+    expect(router.state.location.pathname).toBe("/style-guide/colours");
+    expect(router.state.location.search).toBe("?theme=default-dark");
+    expect(screen.getByRole("link", { name: "Colours" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("opens the first section for a section it does not know", () => {
+    const router = renderAt("/style-guide/wallpapers");
+    expect(router.state.location.pathname).toBe("/style-guide/colours");
+  });
+
+  it("shows every token with its name and value, over its sections", () => {
+    const shown = new Map<string, string>();
+    for (const section of GUIDE_SECTIONS) {
+      renderAt(`/style-guide/${section.slug}`);
+      for (const caption of screen.getByRole("main").querySelectorAll("code")) {
+        shown.set(
+          caption.textContent,
+          caption.parentElement?.textContent ?? "",
+        );
+      }
+      cleanup();
+    }
     for (const [name, value] of Object.entries(
-      toCustomProperties(lightTheme),
+      toCustomProperties(defaultTheme),
     )) {
-      const caption = within(main).getByText(name, { selector: "code" });
-      expect(caption.parentElement).toHaveTextContent(value);
+      expect(shown.get(name), name).toContain(value);
     }
   });
 
   it("shows entry cards for every area, filled and empty, and neutral", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/cards-and-sheets");
     const main = screen.getByRole("main");
     for (const area of areaNames) {
       expect(
@@ -231,17 +263,19 @@ describe('route "/style-guide"', () => {
       ).toBeGreaterThanOrEqual(1);
     }
     expect(main.querySelectorAll('article[data-state="empty"]')).toHaveLength(
-      3,
+      2,
     );
     expect(main.querySelectorAll('article[data-area="neutral"]')).toHaveLength(
-      2,
+      1,
     );
   });
 
   it("shows a day tile for every area, a neutral one, a hatched one and one that opens", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/day-tiles");
     const group = within(
-      within(screen.getByRole("main")).getByRole("region", { name: "Cards" }),
+      within(screen.getByRole("main")).getByRole("region", {
+        name: "Day tiles",
+      }),
     )
       .getByRole("heading", { name: /^DayTile/ })
       .closest("div");
@@ -267,7 +301,7 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows KPI cards with every badge color and every arrow", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/cards-and-sheets");
     const main = screen.getByRole("main");
     for (const direction of ["positive", "negative", "neutral"]) {
       expect(
@@ -282,7 +316,7 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows every entry control", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/controls");
     const entry = screen.getByRole("region", { name: "Entry controls" });
     expect(
       within(entry).getByRole("group", { name: "Sample day navigation" }),
@@ -335,7 +369,7 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows every chart component and its empty state", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/charts-and-insights");
     const charts = screen.getByRole("region", { name: "Charts" });
     expect(within(charts).getAllByRole("figure")).toHaveLength(11);
     expect(within(charts).getAllByRole("slider")).toHaveLength(9);
@@ -435,7 +469,7 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows the hero card, the milestone card and the records list", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/cards-and-sheets");
     const cards = screen.getByRole("region", { name: "Cards" });
     expect(
       within(cards).getAllByRole("heading", {
@@ -510,7 +544,7 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows the quantity formats", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/formats");
     const formats = screen.getByRole("region", { name: "Quantity formats" });
     for (const text of [
       "83 cl",
@@ -527,8 +561,10 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows the hatched surface and the date and time formats", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/charts-and-insights");
     expect(screen.getByTestId("hatched-surface")).toBeInTheDocument();
+    cleanup();
+    renderAt("/style-guide/formats");
     const formats = screen.getByRole("region", {
       name: "Date and time formats",
     });
@@ -538,7 +574,7 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows the not-found, error and unreachable states", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/states");
     const states = screen.getByRole("region", { name: "States" });
     for (const title of [
       "Page not found",
@@ -553,13 +589,15 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows the area squares, in two sizes, and the three headline tones", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/controls");
     const components = screen.getByRole("region", { name: "Components" });
     for (const size of ["sm", "md"]) {
       expect(
         components.querySelectorAll(`[data-area][data-size="${size}"]`).length,
       ).toBeGreaterThanOrEqual(7);
     }
+    cleanup();
+    renderAt("/style-guide/cards-and-sheets");
     const cards = screen.getByRole("region", { name: "Cards" });
     expect(
       [...cards.querySelectorAll("dd[data-tone]")].map((headline) => [
@@ -574,7 +612,7 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows the learning components: covers in three sizes, media tiles, search and episode select", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/learning");
     const learning = within(screen.getByRole("main")).getByRole("region", {
       name: "Learning",
     });
@@ -600,7 +638,7 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows the calendar components: view menu, swatches, rows, switches, time fields, time grid and month grid", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/calendar");
     const calendar = within(screen.getByRole("main")).getByRole("region", {
       name: "Calendar",
     });
@@ -651,7 +689,7 @@ describe('route "/style-guide"', () => {
   });
 
   it("shows the components of the sheet: plain cards, timer, plain-text deltas, time field and hatched bar", () => {
-    renderAt("/style-guide");
+    renderAt("/style-guide/cards-and-sheets");
     const sheet = within(screen.getByRole("main")).getByRole("region", {
       name: "Sheet",
     });
@@ -701,21 +739,53 @@ describe('route "/style-guide"', () => {
     ).toHaveTextContent("8");
   });
 
-  it("shows every section of the guide", () => {
-    renderAt("/style-guide");
-    const main = screen.getByRole("main");
+  it("lists every section in its menu, the current one marked", () => {
+    renderAt("/style-guide/charts-and-insights");
+    const menu = screen.getByRole("navigation", {
+      name: "Style guide sections",
+    });
     expect(
-      within(main)
-        .getAllByRole("heading", { level: 2 })
-        .map((heading) => heading.textContent)
-        .filter(
-          (title) =>
-            title !== "Areas" &&
-            title !== "Others" &&
-            title !== "Status" &&
-            title !== "Sample calendars",
-        ),
+      within(menu)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
+      ["Colours", "/style-guide/colours"],
+      ["Typography", "/style-guide/typography"],
+      ["Spacing and radii", "/style-guide/spacing-and-radii"],
+      ["Controls", "/style-guide/controls"],
+      ["Cards and sheets", "/style-guide/cards-and-sheets"],
+      ["Day tiles", "/style-guide/day-tiles"],
+      ["Charts and insights", "/style-guide/charts-and-insights"],
+      ["Calendar", "/style-guide/calendar"],
+      ["Learning", "/style-guide/learning"],
+      ["Gym figures", "/style-guide/gym-figures"],
+      ["Pixel character", "/style-guide/pixel-character"],
+      ["Badges", "/style-guide/badges"],
+      ["Chest and coin", "/style-guide/chest-and-coin"],
+      ["States", "/style-guide/states"],
+      ["Formats", "/style-guide/formats"],
+    ]);
+    expect(
+      within(menu).getByRole("link", { name: "Charts and insights" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      within(menu).getByRole("link", { name: "Colours" }),
+    ).not.toHaveAttribute("aria-current");
+  });
+
+  it("shows one section per address, and every earlier section somewhere", () => {
+    const titles: string[] = [];
+    for (const section of GUIDE_SECTIONS) {
+      renderAt(`/style-guide/${section.slug}`);
+      const pane = screen.getByTestId("guide-pane-default");
+      titles.push(
+        ...[...pane.querySelectorAll(":scope > div > section > div > h2")].map(
+          (heading) => heading.textContent,
+        ),
+      );
+      cleanup();
+    }
+    expect(titles).toEqual([
       "Colors",
       "Typography",
       "Spacing, layout and radii",
@@ -723,18 +793,32 @@ describe('route "/style-guide"', () => {
       "Entry controls",
       "Cards",
       "Sheet",
+      "Day tiles",
       "Charts",
+      "Hatched surface and chart tokens",
       "Calendar",
       "Learning",
       "Gym figures",
       "Pixel character",
       "Pixel badges",
       "Pixel chest",
-      "Hatched surface and chart tokens",
       "States",
       "Date and time formats",
       "Quantity formats",
     ]);
+  });
+
+  it("follows the section menu and keeps the theme and the comparison in the address", () => {
+    const router = renderAt(
+      "/style-guide/colours?theme=default-dark&compare=default",
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Day tiles" }));
+    expect(router.state.location.pathname).toBe("/style-guide/day-tiles");
+    expect(router.state.location.search).toBe(
+      "?theme=default-dark&compare=default",
+    );
+    expect(screen.getByTestId("guide-pane-default-dark")).toBeInTheDocument();
+    expect(screen.getByTestId("guide-pane-default")).toBeInTheDocument();
   });
 });
 
@@ -877,9 +961,9 @@ describe("the error states", () => {
       { initialEntries: ["/"] },
     );
     render(
-      <DataProvider client={createDataClient({ retries: 0 })}>
+      <AppProviders client={createDataClient({ retries: 0 })}>
         <RouterProvider router={router} />
-      </DataProvider>,
+      </AppProviders>,
     );
     const main = screen.getByRole("main");
     expect(

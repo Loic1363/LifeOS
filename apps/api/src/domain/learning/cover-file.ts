@@ -1,56 +1,31 @@
-import { type Validated, invalidField, valid } from "../validation/issue.js";
+import {
+  NOT_A_PICTURE_MESSAGE,
+  PICTURE_FILE_MAX_BYTES,
+  PICTURE_MEDIA_TYPES,
+  PICTURE_TOO_LARGE_MESSAGE,
+  type PictureFile,
+  type PictureMediaType,
+  pictureMediaTypeOf,
+  validatePictureFile,
+} from "../pictures/picture-file.js";
+import type { Validated } from "../validation/issue.js";
 
-export const COVER_FILE_MAX_BYTES = 2_000_000;
-export const COVER_MEDIA_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-] as const;
+export const COVER_FILE_MAX_BYTES = PICTURE_FILE_MAX_BYTES;
+export const COVER_MEDIA_TYPES = PICTURE_MEDIA_TYPES;
 
-export type CoverMediaType = (typeof COVER_MEDIA_TYPES)[number];
+export type CoverMediaType = PictureMediaType;
 
-export interface CoverFile {
-  readonly mediaType: CoverMediaType;
-  readonly content: Uint8Array;
-}
+export type CoverFile = PictureFile;
 
-export const NOT_AN_IMAGE_MESSAGE = "must be a JPEG, PNG or WebP image";
-export const COVER_TOO_LARGE_MESSAGE = "must be at most 2 MB";
+export const NOT_AN_IMAGE_MESSAGE = NOT_A_PICTURE_MESSAGE;
+export const COVER_TOO_LARGE_MESSAGE = PICTURE_TOO_LARGE_MESSAGE;
 
 const COVER_PATH = ["cover"];
-const JPEG_START = [0xff, 0xd8, 0xff];
-const PNG_START = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const RIFF_START = [0x52, 0x49, 0x46, 0x46];
-const WEBP_MARK = [0x57, 0x45, 0x42, 0x50];
-const WEBP_MARK_OFFSET = 8;
-
-function holdsAt(
-  bytes: Uint8Array,
-  offset: number,
-  expected: readonly number[],
-): boolean {
-  return expected.every((byte, index) => bytes[offset + index] === byte);
-}
 
 export function coverMediaTypeOf(bytes: Uint8Array): CoverMediaType | null {
-  if (holdsAt(bytes, 0, JPEG_START)) {
-    return "image/jpeg";
-  }
-  if (holdsAt(bytes, 0, PNG_START)) {
-    return "image/png";
-  }
-  return holdsAt(bytes, 0, RIFF_START) &&
-    holdsAt(bytes, WEBP_MARK_OFFSET, WEBP_MARK)
-    ? "image/webp"
-    : null;
+  return pictureMediaTypeOf(bytes);
 }
 
 export function validateCoverFile(bytes: Uint8Array): Validated<CoverFile> {
-  if (bytes.length > COVER_FILE_MAX_BYTES) {
-    return invalidField(COVER_PATH, COVER_TOO_LARGE_MESSAGE);
-  }
-  const mediaType = coverMediaTypeOf(bytes);
-  return mediaType === null
-    ? invalidField(COVER_PATH, NOT_AN_IMAGE_MESSAGE)
-    : valid({ mediaType, content: bytes });
+  return validatePictureFile(bytes, COVER_PATH);
 }

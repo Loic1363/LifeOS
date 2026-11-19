@@ -21,7 +21,7 @@ import {
   formatWeightChange,
 } from "../../style";
 import { GuideGroup, GuideSection, TokenCaption } from "./guide-layout";
-import { tokensStartingWith } from "./guide-tokens";
+import { useGuideTokens } from "./guide-tokens";
 import styles from "./style-guide.module.css";
 
 const SAMPLE_BAR_COUNT = 8;
@@ -83,6 +83,7 @@ const CHART_SWATCHES: readonly ChartSwatch[] = [
 ];
 
 export function SurfaceSection(): ReactElement {
+  const tokensStartingWith = useGuideTokens();
   return (
     <GuideSection
       title="Hatched surface and chart tokens"

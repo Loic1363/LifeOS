@@ -15,6 +15,28 @@ The pixel character, its scenes, the badges, the chest and the coin of the Miles
 
 A missing or empty folder is not an error: everything is then generated. A file that cannot be read as a picture is ignored and the generator draws that part.
 
+## One folder per theme
+
+A theme may have its own drawings (ADR-0030). A folder named after the id of a theme, directly under the artwork folder, holds the same five folders and follows the same contract. A file is looked up in the folder of the active theme first, then in the shared folders, then the generator draws.
+
+```
+artwork/
+  character/
+    stage-4.png                    every theme
+  default-dark/
+    character/
+      stage-4.png                  Default Dark only
+    chest/
+      coin.svg
+```
+
+| Item | Value |
+|---|---|
+| Folder name | The id of the theme: lower-case letters, digits and hyphens, at most 40 characters, for example `default` or `default-dark`. `scenes`, `character`, `badges` and `chest` are the shared folders and cannot be theme ids. |
+| Listing | The same route. The `path` of a theme file carries its folder: `default-dark/character/stage-4.png`. Shared files come first, then the theme folders in name order. |
+| Order | The theme's PNG, the theme's SVG, the shared PNG, the shared SVG, the generator. A file of the theme wins whatever its format. |
+| Other themes | The folders of the themes that are not active are ignored. |
+
 ```
 artwork/
   scenes/
@@ -151,7 +173,7 @@ The generated tiers add one thing each: bronze a plain outline, silver an inner 
 **Locked badges.** A locked badge shows the frame of its tier in grey. For a drawn part:
 
 - if a `-locked` file exists, it is shown as it is;
-- otherwise the part is faded to grey automatically: each pixel becomes a grey chosen by its lightness, from the illustration shade grey for black to white for white, and transparency is kept.
+- otherwise the part is faded to grey automatically: each pixel becomes a grey chosen by its lightness, from the shade grey of the palette for black to its fill colour for white, and transparency is kept.
 
 ## The chest and the coin
 
@@ -166,7 +188,7 @@ The generated chest and coin use ink and the illustration greys only, as the bad
 
 ## Colours
 
-The generator only uses theme tokens: the illustration greys (`--color-illustration-detail`, `-dark`, `-shade`, `-tone`, `-mist`, `-ground`), white (`--color-surface-raised`) and the accent of each area. A drawn file brings its own colours. To stay in the system, use the same values; the style guide lists them under "Colors".
+The generator only uses the pixel palette of the active theme: `--color-pixel-paper` (the fill), `--color-pixel-ink` (the outline), the greys `--color-pixel-mist`, `-tone`, `-ground`, `-shade` and `-dark`, and one colour per area (`--color-pixel-body`, `-sleep`, `-activity`, `-social`, `-learning`, `-gym`, `-drinks`). In "Default" they are the illustration greys, white and the area accents, as before; in "Default Dark" the outline is light and the fill dark. A drawn file brings its own colours: draw one per theme, in its folder, when a file must follow the theme. To stay in the system, use the values of the theme; the style guide lists them under "Colours", in any theme.
 
 ## A worked example
 
@@ -185,8 +207,8 @@ The style guide ("Pixel character", "Pixel badges" and "Pixel chest") shows ever
 | Part | Place |
 |---|---|
 | Generator: grid, character, scenes, badges, pictograms | `apps/web/src/ui/pixel` |
-| Names and sheets (`artwork.ts`), the order of layers (`plan.ts`), the canvas (`canvas.ts`) | `apps/web/src/ui/pixel` |
+| Names and sheets (`artwork.ts`), the lookup per theme (`themed-artwork.ts`), the order of layers (`plan.ts`), the canvas (`canvas.ts`) | `apps/web/src/ui/pixel` |
 | Components | `ui/PixelCharacter`, `ui/PixelBadge`, `ui/PixelChest`, `ui/PixelCoin` |
-| The chest and the coin | `apps/web/src/ui/pixel/chest.ts`; the timings are `chestMilliseconds` in `apps/web/src/style/tokens/scale.ts` |
+| The chest and the coin | `apps/web/src/ui/pixel/chest.ts`; the timings are `chestMilliseconds` in the scale of the theme (`apps/web/src/style/tokens/scale.ts`) |
 | The folder and its two routes | `apps/api/src/infrastructure/milestones/folder-artwork-store.ts`, `apps/api/src/interface/milestones/artwork.controller.ts`; the web reads the listing with `useArtworkFiles` |
 | Fidelity to design exploration 04 | `apps/web/scripts/pixel-reference`: `reference-digests.json` holds one digest per drawing of the exploration scripts (every stage and trait combination at rest, every idle and walk cell, props, scenes, badge frames). A test fails when the exploration scripts no longer produce them or when the generator draws anything differently. `npm run pixel-reference -w @lifeos/web` writes the file again. |

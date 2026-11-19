@@ -1,10 +1,9 @@
-import { mixColors } from "../color/mix";
-import { areaNames, type AreaName } from "../tokens/areas";
-import type { AreaColors, Theme } from "../tokens/theme";
+import { hatchPatternsOf, tileTintsOf } from "../color/derive";
+import type { AreaName } from "../tokens/areas";
+import { defaultScale } from "../tokens/scale";
+import type { AreaColors, Theme, ThemeHatch } from "../tokens/theme";
 
 const canvas = "#fcfbfc";
-const hatchLine = "#f5f4f5";
-const trackHatchLine = "#f0eff0";
 const nearBlack = "#141414";
 const secondaryGray = "#4d4d4d";
 const hoverGray = "#f0f0f0";
@@ -14,10 +13,14 @@ const neutralMarker = "#8a8a8a";
 const raisedSurface = "#ffffff";
 const neutralCardTint = "#f5f5f5";
 
-export const TILE_TINT_SHARE = 0.62;
-
-const tileTintOf = (tint: string): string =>
-  mixColors(tint, raisedSurface, TILE_TINT_SHARE);
+const illustration = {
+  mist: "#eeeeee",
+  tone: "#dcdcdc",
+  shade: "#b8b8b8",
+  dark: "#3a3a3a",
+  ground: "#d0d0d0",
+  detail: nearBlack,
+} as const;
 
 const areaColors: Readonly<Record<AreaName, AreaColors>> = {
   body: {
@@ -70,22 +73,18 @@ const areaColors: Readonly<Record<AreaName, AreaColors>> = {
   },
 };
 
-const tileTints = Object.fromEntries([
-  ...areaNames.map((area) => [area, tileTintOf(areaColors[area].tint)]),
-  ["neutral", tileTintOf(neutralCardTint)],
-]) as Record<AreaName | "neutral", string>;
-
-export const hatchColors = {
+const hatch: ThemeHatch = {
   ground: canvas,
-  line: hatchLine,
-  trackLine: trackHatchLine,
-} as const;
+  line: "#f5f4f5",
+  trackLine: "#f0eff0",
+};
 
-const hatchOf = (line: string): string =>
-  `repeating-linear-gradient(135deg, ${canvas} 0 7px, ${line} 7px 8px)`;
+const hatchPatterns = hatchPatternsOf(hatch);
 
-export const lightTheme: Theme = {
-  name: "light",
+export const theme: Theme = {
+  id: "default",
+  label: "Default",
+  scheme: "light",
   color: {
     surface: {
       sidebar: "#f7f7f7",
@@ -111,14 +110,7 @@ export const lightTheme: Theme = {
     feedback: {
       error: dangerRed,
     },
-    illustration: {
-      mist: "#eeeeee",
-      tone: "#dcdcdc",
-      shade: "#b8b8b8",
-      dark: "#3a3a3a",
-      ground: "#d0d0d0",
-      detail: nearBlack,
-    },
+    illustration,
     marker: {
       neutral: neutralMarker,
     },
@@ -143,7 +135,7 @@ export const lightTheme: Theme = {
         tint: neutralCardTint,
       },
     },
-    tile: tileTints,
+    tile: tileTintsOf(areaColors, neutralCardTint, raisedSurface),
     scrim: "rgba(20, 20, 20, 0.32)",
     delta: {
       positive: { text: positiveGreen, surface: "#e8f6ee" },
@@ -151,9 +143,26 @@ export const lightTheme: Theme = {
       neutral: { text: secondaryGray, surface: hoverGray },
     },
     area: areaColors,
+    pixel: {
+      paper: raisedSurface,
+      ink: illustration.detail,
+      dark: illustration.dark,
+      shade: illustration.shade,
+      tone: illustration.tone,
+      mist: illustration.mist,
+      ground: illustration.ground,
+      body: areaColors.body.accent,
+      sleep: areaColors.sleep.accent,
+      activity: areaColors.activity.accent,
+      social: areaColors.social.accent,
+      learning: areaColors.learning.accent,
+      gym: areaColors.gym.accent,
+      drinks: areaColors.drinks.accent,
+    },
   },
+  hatch,
   surface: {
-    hatched: hatchOf(hatchLine),
+    hatched: hatchPatterns.surface,
   },
   chart: {
     lineColor: "#8f8f8f",
@@ -170,7 +179,7 @@ export const lightTheme: Theme = {
     gridline: "#eeeeee",
     bandFill: "#f6f6f6",
     bandHatch: "#e2e2e2",
-    progressHatch: hatchOf(trackHatchLine),
+    progressHatch: hatchPatterns.track,
     referenceColor: "#a3a3a3",
     referenceDash: "2 4",
     projectionColor: "#3a3a3a",
@@ -180,5 +189,26 @@ export const lightTheme: Theme = {
     progressFill: nearBlack,
     progressOver: dangerRed,
     progressMuted: "#8f8f8f",
+  },
+  figure: {
+    ink: illustration.detail,
+    paper: raisedSurface,
+    tone: illustration.tone,
+    shade: illustration.shade,
+    dark: illustration.dark,
+    ground: illustration.ground,
+    accent: areaColors.gym.accent,
+    outline: "1.7px",
+    outlineSimplified: "3.6px",
+    hatch: "1.15px",
+  },
+  shadow: {
+    raised: "none",
+    overlay: "none",
+  },
+  scale: defaultScale,
+  variants: {
+    cardSurface: "tinted",
+    chartCurve: "smooth",
   },
 };

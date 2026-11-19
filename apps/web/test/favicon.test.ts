@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import favicon from "../public/favicon.svg?raw";
 import indexPage from "../index.html?raw";
-import { lightTheme } from "../src/style";
+import { defaultTheme } from "../src/style";
 
 describe("favicon", () => {
   it("reproduces the brand mark colors of the light theme", () => {
-    expect(favicon).toContain(`fill="${lightTheme.color.action.primary}"`);
-    expect(favicon).toContain(`fill="${lightTheme.color.text.onPrimary}"`);
+    expect(favicon).toContain(`fill="${defaultTheme.color.action.primary}"`);
+    expect(favicon).toContain(`fill="${defaultTheme.color.text.onPrimary}"`);
   });
 
   it("draws a rounded square holding one glyph", () => {

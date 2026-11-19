@@ -31,11 +31,37 @@ Bottom to top. A layer may only depend on layers below it.
 
 | Layer | Location | Responsibility |
 |---|---|---|
-| Style | apps/web/src/style | Design tokens and themes. The only place where colors, fonts and sizes are defined. |
+| Style | apps/web/src/style | Design tokens and themes. The only place where colors, fonts and sizes are defined. A theme is one file of `style/themes` (ADR-0030). |
 | UI | apps/web/src/ui | Generic presentational components built on the tokens. |
 | Data | apps/web/src/data | API client and data access, using packages/contracts. |
 | Features | apps/web/src/features | Screens and feature components. |
 | App | apps/web/src/app | Entry point, routing, providers. |
+
+## Themes, settings and profile
+ADR-0030. How to add a theme is in `docs/design/themes.md`.
+
+| Layer | Content |
+|---|---|
+| Database | `app_settings` (one row: the id of the theme of the installation, `default` at first), `profile` (one row: display name, birth date, height in centimetres between 50 and 260, the photo) and `profile_photo` (media type and bytes, as `learning_cover`). Check constraints keep one row in each of the two first tables. The migration writes both rows; `db:seed` puts them back to their first state. |
+| Domain | `apps/api/src/domain/settings` (a theme id is a slug of at most 40 characters; the API does not know the list of themes), `domain/profile` (`profile`: the rules of the name, the birth date between 1900 and today and the height; `birthday`: the month and day of a birth date, a 29 February counting as 28 February in a year without it, and the age in whole years; `profile-photo`) and `domain/pictures/picture-file` (the signature check of an uploaded picture and its 2 MB limit, shared with the book covers). |
+| Application | `application/settings` (`GetSettings`, `ChangeSettings`, the port `SettingsRepository`) and `application/profile` (`GetProfile`, `ChangeProfile`, `ChangeProfilePhoto`, `RemoveProfilePhoto`, `GetProfilePhoto`, the port `ProfileRepository`). `loadLifeHistory` reads the birthday for the achievements. |
+| Infrastructure | `prisma-settings-repository`, `prisma-profile-repository`. `milestones/folder-artwork-store` also lists the five contract folders inside each folder named after a theme id. |
+| Interface | `interface/settings` and `interface/profile`. An uploaded photo arrives as a raw body, like a cover. A successful change of the profile is a change request, so the milestones engine runs after it. |
+| Contracts | `packages/contracts/src/settings/settings.ts` and `profile/profile.ts`; `garminStatusResponseSchema` carries `syncIntervalMinutes`. |
+| Web, style | `tokens/theme.ts` is the type of a theme: colours with the pixel palette, hatch, chart, gym figure tokens, shadows, the scale (`tokens/scale.ts`, shared by both shipped themes as `defaultScale`) and the two variants. `themes/default.ts` and `themes/default-dark.ts` are the two themes; `registered-themes.ts` registers every file of `themes/` by a glob and `theme-registry.ts` validates the ids; `custom-properties.ts` turns a theme into custom properties and applies it; `first-paint.ts` keeps the local copy; `theme-contrast.ts` lists the pairs whose contrast the tests check for every theme. |
+| Web, ui | `ui/theme` (`ThemeProvider`, `useTheme`, `useThemeRegistry`, `useThemeMediaQueries`, and `ThemeScope`, which applies a theme to one container). What TypeScript computes reads the theme: chart geometry (`charts/chart-geometry`, `ChartStyle`), the calendar grid, the breakpoints, the sprite and chest timings, the size of a gym figure, and the canvas of the pixel drawings, which paints with `color.pixel` and repaints when the theme changes. `pixel/themed-artwork` looks a file up in the folder of the theme, then in the shared one. `ui/UserMenu` is the menu of the user chip. |
+| Web, data | `useSettings`, `useSaveSettings`, `settingsWithin` (the answer within a delay, for the first paint), `useProfile`, `useSaveProfile`, `useChangeProfilePhoto`, `useRemoveProfilePhoto`. Saving the profile reloads the milestones. |
+| Web, features | `features/settings`: `ThemeChoiceProvider` (the choice, its save, the local copy, the API winning over the copy, the earlier theme put back when a save fails), `SettingsPage` (Appearance with a preview of each theme drawn in a `ThemeScope`, Profile, Goals as summaries with "Edit goals", Garmin as configured with "Sync now"). `features/profile`: the profile panel, which saves by itself, and `square-photo` (the centre of the picture, 512 px at most). `features/images/shrink-image` is shared with the book covers. `features/style-guide`: one section per address, a theme selector that previews inside the guide only, and "Compare" in two themes side by side. |
+| Web, app | `first-theme.ts` chooses the theme before the first render (the local copy, otherwise the settings answer within 1.5 s, otherwise Default) and `main.tsx` applies it; the page itself sets its background from the local copy in `index.html`, before the bundle loads. `AccountMenu` is the top bar menu ("Edit profile", "Settings", one row per theme); `SettingsRoute` at `/settings`; `StyleGuideRoutes` at `/style-guide/:section` with `?theme=` and `?compare=`. |
+
+| Route | Purpose |
+|---|---|
+| `GET`, `PUT /api/settings` | The theme of the installation, `{ themeId }` |
+| `GET`, `PUT /api/profile` | Display name, birth date, height; the answer adds the age and the address of the photo |
+| `PUT`, `DELETE /api/profile/photo` | Replace the photo with an uploaded picture, or remove it; both answer the profile |
+| `GET /api/profile/photos/:id` | A stored photo; a new upload has a new address |
+
+The achievement parameter `around` of the family `alcohol-free-periods` accepts `"birthday"`: the week is then the one that holds the birthday of the profile, and the achievement stays locked while no birth date is set.
 
 ## Drink instants and the alcohol-free stretch
 ADR-0019 and ADR-0026. Each layer keeps its usual role:
@@ -138,7 +164,7 @@ ADR-0028. Experience, levels, stages, traits and achievements; the Character pag
 | Database | `milestone_daily_xp` (a log day, its score total and its XP, stored once), `milestone_achievement_tier` (achievement id, tier, unlock date, XP; no foreign key, the catalogue being a file), `milestone_level_up` (level, the stage it opened, date, total XP) and `milestone_trait_week` (week start, trait, state, the kind of reading, the figure and its two thresholds). Rows are only ever added; `db:seed` empties the four tables. |
 | Domain | `apps/api/src/domain/milestones`. `experience` (XP of a day, of a tier, the days to freeze and the pending days), `levels` (250 × L, seven stages), `level-ups` (replay in date order), `traits/*` (one reading per trait, the weekly evaluation, one step at a time, the last state kept without data, the sentences), `achievements/*` (catalogue validation, parameters, best-so-far series, one rule per family under `families`, the generic unlock step and the progress text), `life-history` (the data every rule reads, and the sources of the score and of the traits derived from it), `milestone-records` (what one run adds) and `character` (the page and the achievement list). |
 | Application | `apps/api/src/application/milestones`: `RunMilestones` loads the history once, computes the additions and stores them; `MilestonesRunner` runs one at a time and once more for the requests received meanwhile; `GetMilestones` waits for a run in progress, then answers; the ports `MilestonesRepository`, `AchievementCatalogue` and `ArtworkStore`. |
-| Infrastructure | `prisma-milestones-repository`, `milestones/catalogue-file` (reads and validates the catalogue at start-up; a fault names the entry and stops the API) and `milestones/folder-artwork-store` (lists and reads the PNG and SVG files of the five contract folders). |
+| Infrastructure | `prisma-milestones-repository`, `milestones/catalogue-file` (reads and validates the catalogue at start-up; a fault names the entry and stops the API) and `milestones/folder-artwork-store` (lists and reads the PNG and SVG files of the five contract folders, shared and per theme). |
 | Interface | `apps/api/src/interface/milestones`: the two controllers, the interceptor that asks for a run after every successful change request, the Garmin sync observer that asks for one after a successful sync, and the run at start-up. Never on a read, never during seeding. `ACHIEVEMENTS_CATALOG_PATH` (default `config/achievements.json`) and `ARTWORK_PATH` (default `artwork`) are read by `interface/configuration`, relative to the repository root. |
 | Contracts | `packages/contracts/src/milestones/milestones.ts`. |
 | Web | `ui/pixel` is the generator ported from exploration 04 (grid, character, scenes, badges, pictograms, the artwork resolver and the canvas painter); `ui/PixelCharacter` and `ui/PixelBadge` draw to a canvas at whole-number scales, and use a drawn file when the artwork map holds its path. `apps/web/scripts/pixel-reference` compares the port with the exploration scripts (`npm run pixel-reference -w @lifeos/web`). `data` has `useCharacter`, `useAchievements` and `useArtworkFiles`, reloaded with the day, the goals, the Garmin data, the workouts, the learning entries and the vocabulary. `features/milestones` holds the Character page at `/milestones/character`, the Achievements page at `/milestones/achievements`, the Shop page at `/milestones/shop` and their view functions; the sidebar group "Milestones" lives in `app/AppSidebar`. |
@@ -150,7 +176,7 @@ ADR-0028. Experience, levels, stages, traits and achievements; the Character pag
 | `GET /api/milestones/coins` | The balance and every entry of the ledger, the newest first |
 | `GET /api/milestones/gains` | The gains not shown yet, and the history as a number of badges and of coins |
 | `POST /api/milestones/gains/shown` | Mark gains as shown by their number, and the history as a whole |
-| `GET /api/artwork` | The drawn files of the artwork folder, each with the address that serves it |
+| `GET /api/artwork` | The drawn files of the artwork folder and of its theme folders, each with the address that serves it |
 | `GET /api/artwork/files/<path>` | One drawn file |
 
 A day D is frozen at the first run after 05:00 on D + 2; a week at the first run after its Sunday.

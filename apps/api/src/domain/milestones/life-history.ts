@@ -12,6 +12,7 @@ import { setsPerDay } from "../gym/gym-session.js";
 import type { Workout } from "../gym/workout.js";
 import { newSenseDays } from "../learning/new-senses.js";
 import type { Word } from "../learning/vocabulary.js";
+import type { Birthday } from "../profile/birthday.js";
 import type { ScoreSources } from "../score/evolution-score.js";
 import {
   type AchievementHistory,
@@ -33,6 +34,7 @@ export interface LifeHistory {
   readonly books: readonly ReadBook[];
   readonly words: readonly Word[];
   readonly goals: Goals;
+  readonly birthday: Birthday | null;
 }
 
 export function firstDataDay(history: LifeHistory): CalendarDate | null {
@@ -93,5 +95,6 @@ export function achievementHistoryOf(
     words: history.words,
     goals: history.goals,
     scores,
+    birthday: history.birthday,
   };
 }

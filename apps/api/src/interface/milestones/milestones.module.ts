@@ -23,6 +23,10 @@ import {
   type RewardsRepository,
 } from "../../application/milestones/rewards-repository.js";
 import { RunMilestones } from "../../application/milestones/run-milestones.js";
+import {
+  PROFILE_REPOSITORY,
+  type ProfileRepository,
+} from "../../application/profile/profile-repository.js";
 import type { ScoreRepositories } from "../../application/score/score-sources.js";
 import { loadCatalogueFile } from "../../infrastructure/milestones/catalogue-file.js";
 import { FolderArtworkStore } from "../../infrastructure/milestones/folder-artwork-store.js";
@@ -76,6 +80,7 @@ import {
         clock: Clock,
         rewards: RewardsRepository,
         missions: MissionCatalogue,
+        profile: ProfileRepository,
       ) =>
         new RunMilestones(
           repositories,
@@ -84,6 +89,7 @@ import {
           clock,
           rewards,
           missions,
+          profile,
         ),
       inject: [
         SCORE_REPOSITORIES,
@@ -92,6 +98,7 @@ import {
         CLOCK,
         REWARDS_REPOSITORY,
         MISSION_CATALOGUE,
+        PROFILE_REPOSITORY,
       ],
     },
     {
@@ -110,6 +117,7 @@ import {
         clock: Clock,
         rewards: RewardsRepository,
         missions: MissionCatalogue,
+        profile: ProfileRepository,
       ) =>
         new GetMilestones(
           repositories,
@@ -119,6 +127,7 @@ import {
           clock,
           rewards,
           missions,
+          profile,
         ),
       inject: [
         SCORE_REPOSITORIES,
@@ -128,6 +137,7 @@ import {
         CLOCK,
         REWARDS_REPOSITORY,
         MISSION_CATALOGUE,
+        PROFILE_REPOSITORY,
       ],
     },
     {

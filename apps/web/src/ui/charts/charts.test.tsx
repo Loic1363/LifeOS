@@ -1,11 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { chartMetricsPx } from "../../style";
+import { defaultScale } from "../../style";
 import { BarChart } from "./BarChart";
 import type { ChartBar } from "./bar-chart-model";
 import { LineChart, type LineChartProps } from "./LineChart";
 import { ProgressBar, ProgressTrack } from "./ProgressBar";
 import { TrendChart } from "./TrendChart";
+
+const { chartMetricsPx } = defaultScale;
 
 const formatKilograms = (value: number): string => `${String(value)} kg`;
 

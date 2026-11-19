@@ -985,11 +985,11 @@
     "family": "alcohol-free-periods",
     "category": "drinks",
     "name": "Dry birthday week",
-    "description": "The week of your birthday, all logged without alcohol. Give the date as \"around\": \"MM-DD\".",
+    "description": "The week of your birthday, all logged without alcohol. Set your birth date in your profile.",
     "tiers": [1],
     "parameters": {
       "period": "week",
-      "around": null
+      "around": "birthday"
     }
   },
   {

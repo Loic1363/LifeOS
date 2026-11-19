@@ -131,7 +131,16 @@ describe("GET /api/garmin/status", () => {
       running: null,
       lastSync: null,
       lastSuccessAt: null,
+      syncIntervalMinutes: 0,
     });
+  });
+
+  it("gives the interval of the automatic sync as configured", async () => {
+    const testApi = await start({
+      configuration: { syncIntervalMinutes: 180 },
+    });
+
+    expect((await garminStatus(testApi)).syncIntervalMinutes).toBe(180);
   });
 
   it("gives the key expiry and the days left", async () => {

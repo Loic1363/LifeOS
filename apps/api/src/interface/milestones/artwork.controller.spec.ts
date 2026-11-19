@@ -88,6 +88,78 @@ describe("GET /api/artwork", () => {
   });
 });
 
+describe("the artwork of a theme", () => {
+  const themedRoot = mkdtempSync(join(tmpdir(), "lifeos-artwork-themes-"));
+  const DARK_PNG_BYTES = Buffer.from([...PNG_BYTES, 7, 7, 7]);
+
+  mkdirSync(join(themedRoot, "character"), { recursive: true });
+  mkdirSync(join(themedRoot, "default-dark", "character"), { recursive: true });
+  mkdirSync(join(themedRoot, "default-dark", "elsewhere"), { recursive: true });
+  writeFileSync(join(themedRoot, "character", "stage-4.png"), PNG_BYTES);
+  writeFileSync(
+    join(themedRoot, "default-dark", "character", "stage-4.png"),
+    DARK_PNG_BYTES,
+  );
+  writeFileSync(
+    join(themedRoot, "default-dark", "elsewhere", "stage-4.png"),
+    DARK_PNG_BYTES,
+  );
+
+  afterAll(() => {
+    rmSync(themedRoot, { recursive: true, force: true });
+  });
+
+  it("is listed after the shared files, under the folder of the theme", async () => {
+    const response = await request((await start(themedRoot)).server)
+      .get("/api/artwork")
+      .expect(200);
+    const { files } = parseBody(response, artworkManifestResponseSchema);
+
+    expect(files.map((file) => file.path)).toEqual([
+      "character/stage-4.png",
+      "default-dark/character/stage-4.png",
+    ]);
+    expect(files[1]?.url).toMatch(
+      /^\/api\/artwork\/files\/default-dark\/character\/stage-4\.png\?v=\d+-14$/,
+    );
+  });
+
+  it("is served through the address of the manifest, apart from the shared file", async () => {
+    const testApi = await start(themedRoot);
+    const { files } = parseBody(
+      await request(testApi.server).get("/api/artwork"),
+      artworkManifestResponseSchema,
+    );
+
+    const shared = await request(testApi.server)
+      .get(files[0]?.url ?? "")
+      .expect(200);
+    const themed = await request(testApi.server)
+      .get(files[1]?.url ?? "")
+      .expect(200)
+      .expect("Content-Type", "image/png")
+      .expect("Cache-Control", "public, max-age=31536000, immutable");
+
+    expect(Buffer.compare(shared.body as Buffer, PNG_BYTES)).toBe(0);
+    expect(Buffer.compare(themed.body as Buffer, DARK_PNG_BYTES)).toBe(0);
+  });
+
+  it("answers 404 for a file of a theme that is not listed", async () => {
+    const testApi = await start(themedRoot);
+
+    for (const path of [
+      "default-dark/character/stage-9.png",
+      "default-dark/elsewhere/stage-4.png",
+      "default-dark/..%2Fcharacter%2Fstage-4.png",
+      "pixel-art/character/stage-4.png",
+    ]) {
+      await request(testApi.server)
+        .get(`/api/artwork/files/${path}`)
+        .expect(404);
+    }
+  });
+});
+
 describe("GET /api/artwork/files/:path", () => {
   it("serves a PNG file through the address of the manifest", async () => {
     const testApi = await start();

@@ -4,7 +4,7 @@ import {
   NARROW_VIEWPORT_WIDTH,
   setViewportWidth,
 } from "../../../test/viewport";
-import { calendarHours, calendarMetricsPx } from "../../style";
+import { defaultScale } from "../../style";
 import calendarStyles from "./calendar.module.css?raw";
 import type {
   MonthBar,
@@ -20,6 +20,8 @@ import { MonthGrid } from "./MonthGrid";
 import { FALLBACK_MONTH_CAPACITY, monthCapacity } from "./month-capacity";
 import { dayTones, monthWeekLayout } from "./month-week-layout";
 import { TimeGrid } from "./TimeGrid";
+
+const { calendarHours, calendarMetricsPx } = defaultScale;
 
 function ruleOf(selector: string): string {
   const start = calendarStyles.indexOf(`${selector} {`);

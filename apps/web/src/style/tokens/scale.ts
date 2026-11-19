@@ -123,6 +123,10 @@ export const sizesPx = {
   dayTile: 94,
   dayTileInset: 14,
   dayTileTextMax: 280,
+  themePreview: 240,
+  themePreviewHeight: 144,
+  themePreviewRail: 48,
+  guideMenu: 208,
 } as const;
 
 export const chartMetricsPx = {
@@ -212,18 +216,6 @@ export const chestMilliseconds = {
   tick: 40,
 } as const;
 
-const milliseconds = (duration: number): string => `${String(duration)}ms`;
-
-export const motion: Readonly<Record<MotionName, string>> = {
-  fast: milliseconds(motionMilliseconds.fast),
-  timer: milliseconds(motionMilliseconds.timer),
-  drawer: milliseconds(motionMilliseconds.drawer),
-  entrance: milliseconds(motionMilliseconds.entrance),
-  stagger: milliseconds(motionMilliseconds.stagger),
-  draw: milliseconds(motionMilliseconds.draw),
-  spin: milliseconds(motionMilliseconds.spin),
-};
-
 export const opacities = {
   disabled: "0.45",
   chartActive: "0.7",
@@ -242,10 +234,71 @@ export const breakpointsPx = {
   dayRow: 1800,
 } as const;
 
-export const mediaQueries = {
-  narrow: `(width < ${String(breakpointsPx.narrow)}px)`,
-  belowSplit: `(width < ${String(breakpointsPx.split)}px)`,
-  belowWide: `(width < ${String(breakpointsPx.wide)}px)`,
-  belowDayRow: `(width < ${String(breakpointsPx.dayRow)}px)`,
-  reducedMotion: "(prefers-reduced-motion: reduce)",
+export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+export const defaultScale = {
+  fontFamilies,
+  textStyles,
+  spacingUnitPx,
+  radiiPx,
+  borderWidthsPx,
+  sizesPx,
+  gutterPx,
+  chartMetricsPx,
+  chartProportions,
+  calendarMetricsPx,
+  calendarHours,
+  proportions,
+  opacities,
+  breakpointsPx,
+  motionMilliseconds,
+  spriteMilliseconds,
+  chestMilliseconds,
 } as const;
+
+type Numbers<Tokens> = Readonly<Record<keyof Tokens, number>>;
+
+type Texts<Tokens> = Readonly<Record<keyof Tokens, string>>;
+
+export interface ThemeScale {
+  readonly fontFamilies: Texts<typeof fontFamilies>;
+  readonly textStyles: Readonly<Record<TextStyleName, TextStyle>>;
+  readonly spacingUnitPx: number;
+  readonly radiiPx: Numbers<typeof radiiPx>;
+  readonly borderWidthsPx: Numbers<typeof borderWidthsPx>;
+  readonly sizesPx: Numbers<typeof sizesPx>;
+  readonly gutterPx: Numbers<typeof gutterPx>;
+  readonly chartMetricsPx: Numbers<typeof chartMetricsPx>;
+  readonly chartProportions: Numbers<typeof chartProportions>;
+  readonly calendarMetricsPx: Numbers<typeof calendarMetricsPx>;
+  readonly calendarHours: Numbers<typeof calendarHours>;
+  readonly proportions: Texts<typeof proportions>;
+  readonly opacities: Texts<typeof opacities>;
+  readonly breakpointsPx: Numbers<typeof breakpointsPx>;
+  readonly motionMilliseconds: Numbers<typeof motionMilliseconds>;
+  readonly spriteMilliseconds: {
+    readonly idleFrame: number;
+    readonly walkFrame: readonly number[];
+  };
+  readonly chestMilliseconds: Numbers<typeof chestMilliseconds>;
+}
+
+export interface MediaQueries {
+  readonly narrow: string;
+  readonly belowSplit: string;
+  readonly belowWide: string;
+  readonly belowDayRow: string;
+  readonly reducedMotion: string;
+}
+
+export function mediaQueriesOf(
+  breakpoints: ThemeScale["breakpointsPx"],
+): MediaQueries {
+  return {
+    narrow: `(width < ${String(breakpoints.narrow)}px)`,
+    belowSplit: `(width < ${String(breakpoints.split)}px)`,
+    belowWide: `(width < ${String(breakpoints.wide)}px)`,
+    belowDayRow: `(width < ${String(breakpoints.dayRow)}px)`,
+    reducedMotion: REDUCED_MOTION_QUERY,
+  };
+}

@@ -8,12 +8,12 @@ import { ServerUnreachablePage } from "../features/errors/ServerUnreachablePage"
 import { GarminKeyBanner } from "../features/garmin/GarminKeyBanner";
 import { GarminSyncControl } from "../features/garmin/GarminSyncControl";
 import { GoalsPanelProvider } from "../features/goals/GoalsPanelProvider";
+import { ProfilePanelProvider } from "../features/profile/ProfilePanelProvider";
 import { RewardsProvider } from "../features/rewards/RewardsProvider";
-import { AppShell, Icon, IconButton, SearchField, UserChip } from "../ui";
+import { AppShell, Icon, IconButton, SearchField } from "../ui";
+import { AccountMenu } from "./AccountMenu";
 import { AppSidebar } from "./AppSidebar";
 import { CALENDAR_PATH } from "./paths";
-
-const USER_NAME = "Loïc";
 
 function TopBarSearch(): ReactElement {
   const [query, setQuery] = useState("");
@@ -33,7 +33,7 @@ function TopBarActions(): ReactElement {
       <GarminSyncControl />
       <IconButton icon={<Icon glyph={QuestionCircleIcon} />} label="Help" />
       <IconButton icon={<Icon glyph={BellIcon} />} label="Notifications" />
-      <UserChip name={USER_NAME} />
+      <AccountMenu />
     </>
   );
 }
@@ -44,25 +44,27 @@ export function AppLayout(): ReactElement {
   const { pathname } = useLocation();
   return (
     <GoalsPanelProvider>
-      <CalendarPanelProvider>
-        <RewardsProvider pageKey={pathname}>
-          <AppShell
-            sidebar={<AppSidebar />}
-            bleed={onCalendar && !server.unreachable}
-            topBarStart={<TopBarSearch />}
-            topBarEnd={<TopBarActions />}
-          >
-            {server.unreachable ? (
-              <ServerUnreachablePage onRetry={server.retry} />
-            ) : (
-              <>
-                <GarminKeyBanner />
-                <Outlet />
-              </>
-            )}
-          </AppShell>
-        </RewardsProvider>
-      </CalendarPanelProvider>
+      <ProfilePanelProvider>
+        <CalendarPanelProvider>
+          <RewardsProvider pageKey={pathname}>
+            <AppShell
+              sidebar={<AppSidebar />}
+              bleed={onCalendar && !server.unreachable}
+              topBarStart={<TopBarSearch />}
+              topBarEnd={<TopBarActions />}
+            >
+              {server.unreachable ? (
+                <ServerUnreachablePage onRetry={server.retry} />
+              ) : (
+                <>
+                  <GarminKeyBanner />
+                  <Outlet />
+                </>
+              )}
+            </AppShell>
+          </RewardsProvider>
+        </CalendarPanelProvider>
+      </ProfilePanelProvider>
     </GoalsPanelProvider>
   );
 }

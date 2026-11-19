@@ -97,6 +97,7 @@ const RECORDS_AND_CLOCK = [GARMIN_RECORD_REPOSITORY, CLOCK];
           syncGarmin,
           configuration.keyExpiresOn,
           clock,
+          configuration.syncIntervalMinutes,
         ),
       inject: [
         GARMIN_SOURCE,

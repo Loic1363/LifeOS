@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
-import { chartMetricsPx } from "../../style";
 import { EmptySurface } from "../EmptySurface/EmptySurface";
 import type { TimePoint } from "./chart-geometry";
 import styles from "./charts.module.css";
 import { trendChartModel, type TrendChartSize } from "./trend-chart-model";
+import { useChartStyle } from "./use-chart-style";
 import { useChartWidth } from "./use-chart-width";
 
 export interface TrendChartProps {
@@ -20,7 +20,9 @@ export function TrendChart({
   emptyMessage = "Not enough data yet",
 }: TrendChartProps): ReactElement {
   const [plot, width] = useChartWidth();
-  const model = trendChartModel({ points, width, size });
+  const style = useChartStyle();
+  const { metrics: chartMetricsPx } = style;
+  const model = trendChartModel({ points, width, size, style });
   return (
     <div
       ref={plot}

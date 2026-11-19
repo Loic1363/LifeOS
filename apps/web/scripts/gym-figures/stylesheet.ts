@@ -3,18 +3,19 @@ import { jointAnimationsOf } from "./motion.ts";
 import { BREATH_ORIGIN_X } from "./rig.ts";
 
 export const FIGURE_TOKENS = {
-  "--gf-ink": "--color-illustration-detail",
-  "--gf-paper": "--color-surface-raised",
-  "--gf-tone": "--color-illustration-tone",
-  "--gf-shade": "--color-illustration-shade",
-  "--gf-dark": "--color-illustration-dark",
-  "--gf-ground": "--color-illustration-ground",
-  "--gf-accent": "--color-area-gym-accent",
+  "--gf-ink": "--figure-ink",
+  "--gf-paper": "--figure-paper",
+  "--gf-tone": "--figure-tone",
+  "--gf-shade": "--figure-shade",
+  "--gf-dark": "--figure-dark",
+  "--gf-ground": "--figure-ground",
+  "--gf-accent": "--figure-accent",
+  "--gf-outline": "--figure-outline",
+  "--gf-hatch": "--figure-hatch",
 } as const;
 
-const OUTLINE_UNITS = 1.7;
-const SIMPLIFIED_OUTLINE_UNITS = 3.6;
-const HATCH_LINE_UNITS = 1.15;
+export const SIMPLIFIED_OUTLINE_TOKEN = "--figure-outline-simplified";
+
 const EYE_WEIGHT = 1.3;
 
 const units = (value: number): string => `${String(value)}px`;
@@ -26,8 +27,8 @@ function tokenDeclarations(): string {
 }
 
 const LOOK_RULES: readonly string[] = [
-  `.gf { ${tokenDeclarations()} --gf-outline: ${units(OUTLINE_UNITS)}; --gf-hatch: ${units(HATCH_LINE_UNITS)}; }`,
-  `.gf-simplified { --gf-outline: ${units(SIMPLIFIED_OUTLINE_UNITS)}; }`,
+  `.gf { ${tokenDeclarations()} }`,
+  `.gf-simplified { --gf-outline: var(${SIMPLIFIED_OUTLINE_TOKEN}); }`,
   `.gf svg { display: block; width: 100%; height: 100%; overflow: visible; }`,
   `.gf [class*="gfj-"] { transform-origin: 0 0; }`,
   `.gf .gfj-breath { transform-origin: ${units(BREATH_ORIGIN_X)} 0; }`,

@@ -3,23 +3,6 @@ import type { ImageLayer, PixelPlan } from "./plan";
 
 export type PixelPalette = Readonly<Record<PixelColor, string>>;
 
-export const PALETTE_PROPERTIES: Readonly<Record<PixelColor, `--${string}`>> = {
-  paper: "--color-surface-raised",
-  ink: "--color-illustration-detail",
-  dark: "--color-illustration-dark",
-  shade: "--color-illustration-shade",
-  tone: "--color-illustration-tone",
-  mist: "--color-illustration-mist",
-  ground: "--color-illustration-ground",
-  body: "--color-area-body-accent",
-  sleep: "--color-area-sleep-accent",
-  activity: "--color-area-activity-accent",
-  social: "--color-area-social-accent",
-  learning: "--color-area-learning-accent",
-  gym: "--color-area-gym-accent",
-  drinks: "--color-area-drinks-accent",
-};
-
 export type ArtworkSources = ReadonlyMap<string, HTMLImageElement>;
 
 export type ColorChannels = readonly [number, number, number];
@@ -29,16 +12,6 @@ const FULL_CHANNEL = 255;
 const RED_LIGHTNESS = 0.299;
 const GREEN_LIGHTNESS = 0.587;
 const BLUE_LIGHTNESS = 0.114;
-
-export function readPixelPalette(element: Element): PixelPalette {
-  const computed = getComputedStyle(element);
-  return Object.fromEntries(
-    Object.entries(PALETTE_PROPERTIES).map(([color, property]) => [
-      color,
-      computed.getPropertyValue(property).trim(),
-    ]),
-  ) as Record<PixelColor, string>;
-}
 
 export function paintGrid(
   context: CanvasRenderingContext2D,

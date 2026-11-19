@@ -1,4 +1,6 @@
 import type { AreaName } from "./areas";
+import type { PixelColorName } from "./pixel";
+import type { ThemeScale } from "./scale";
 
 export interface AreaColors {
   readonly accent: string;
@@ -76,6 +78,48 @@ export interface ThemeColors {
     readonly neutral: DeltaColors;
   };
   readonly area: Readonly<Record<AreaName, AreaColors>>;
+  readonly pixel: Readonly<Record<PixelColorName, string>>;
+}
+
+export interface ThemeHatch {
+  readonly ground: string;
+  readonly line: string;
+  readonly trackLine: string;
+}
+
+export interface ThemeFigure {
+  readonly ink: string;
+  readonly paper: string;
+  readonly tone: string;
+  readonly shade: string;
+  readonly dark: string;
+  readonly ground: string;
+  readonly accent: string;
+  readonly outline: string;
+  readonly outlineSimplified: string;
+  readonly hatch: string;
+}
+
+export interface ThemeShadows {
+  readonly raised: string;
+  readonly overlay: string;
+}
+
+export const THEME_SCHEMES = ["light", "dark"] as const;
+
+export type ThemeScheme = (typeof THEME_SCHEMES)[number];
+
+export const CARD_SURFACES = ["tinted", "plain"] as const;
+
+export type CardSurfaceVariant = (typeof CARD_SURFACES)[number];
+
+export const CHART_CURVES = ["smooth", "straight"] as const;
+
+export type ChartCurveVariant = (typeof CHART_CURVES)[number];
+
+export interface ThemeVariants {
+  readonly cardSurface: CardSurfaceVariant;
+  readonly chartCurve: ChartCurveVariant;
 }
 
 export interface ThemeChart {
@@ -106,10 +150,17 @@ export interface ThemeChart {
 }
 
 export interface Theme {
-  readonly name: string;
+  readonly id: string;
+  readonly label: string;
+  readonly scheme: ThemeScheme;
   readonly color: ThemeColors;
+  readonly hatch: ThemeHatch;
   readonly surface: {
     readonly hatched: string;
   };
   readonly chart: ThemeChart;
+  readonly figure: ThemeFigure;
+  readonly shadow: ThemeShadows;
+  readonly scale: ThemeScale;
+  readonly variants: ThemeVariants;
 }

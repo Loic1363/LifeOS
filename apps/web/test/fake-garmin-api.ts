@@ -21,6 +21,7 @@ export const UNCONFIGURED_STATUS: GarminStatusResponse = {
   running: null,
   lastSync: null,
   lastSuccessAt: null,
+  syncIntervalMinutes: 180,
 };
 
 export function garminSync(

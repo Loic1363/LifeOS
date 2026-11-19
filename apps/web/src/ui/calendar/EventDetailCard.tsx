@@ -5,10 +5,11 @@ import {
   type CSSProperties,
   type ReactElement,
 } from "react";
-import { calendarMetricsPx, spacingUnitPx } from "../../style";
+import { defaultScale, type ThemeScale } from "../../style";
 import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
 import { AreaMarker } from "../AreaMarker/AreaMarker";
 import { Icon } from "../Icon/Icon";
+import { useTheme } from "../theme/ThemeProvider";
 import styles from "./calendar.module.css";
 import type { CalendarTone } from "./calendar-types";
 
@@ -27,19 +28,24 @@ export interface EventDetailCardProps {
   onClose: () => void;
 }
 
-const GAP = 2 * spacingUnitPx;
+export type DetailCardScale = Pick<
+  ThemeScale,
+  "calendarMetricsPx" | "spacingUnitPx"
+>;
 
 export function detailCardPosition(
   anchor: AnchorBox,
   viewportWidth: number,
+  { calendarMetricsPx, spacingUnitPx }: DetailCardScale = defaultScale,
 ): { top: number; left: number } {
+  const gap = 2 * spacingUnitPx;
   const width = calendarMetricsPx.detailCard;
-  const beside = anchor.right + GAP;
+  const beside = anchor.right + gap;
   const left =
-    beside + width + GAP <= viewportWidth
+    beside + width + gap <= viewportWidth
       ? beside
-      : Math.max(GAP, anchor.left - width - GAP);
-  return { top: Math.max(GAP, anchor.top), left };
+      : Math.max(gap, anchor.left - width - gap);
+  return { top: Math.max(gap, anchor.top), left };
 }
 
 export function EventDetailCard({
@@ -51,6 +57,7 @@ export function EventDetailCard({
   onClose,
 }: EventDetailCardProps): ReactElement {
   const narrow = useNarrowViewport();
+  const { scale } = useTheme();
   const card = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
 
@@ -83,7 +90,7 @@ export function EventDetailCard({
 
   const position: CSSProperties = narrow
     ? {}
-    : detailCardPosition(anchor, window.innerWidth);
+    : detailCardPosition(anchor, window.innerWidth, scale);
 
   return (
     <div

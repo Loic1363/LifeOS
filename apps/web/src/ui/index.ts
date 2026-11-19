@@ -217,6 +217,11 @@ export {
 } from "./TextField/TextField";
 export { UserChip, type UserChipProps } from "./UserChip/UserChip";
 export {
+  UserMenu,
+  type UserMenuProps,
+  type UserMenuTheme,
+} from "./UserMenu/UserMenu";
+export {
   ColorSwatches,
   type ColorSwatchesProps,
   type ColorSwatchOption,
@@ -335,3 +340,12 @@ export {
   type PictogramFamily,
 } from "./pixel/pictograms";
 export { SCENE_NAMES, SCENE_WIDTH } from "./pixel/scenes";
+export {
+  ThemeProvider,
+  ThemeScope,
+  useTheme,
+  useThemeMediaQueries,
+  useThemeRegistry,
+  type ThemeProviderProps,
+  type ThemeScopeProps,
+} from "./theme/ThemeProvider";

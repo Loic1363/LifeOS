@@ -84,6 +84,33 @@ describe("parseCatalogue", () => {
     ]);
   });
 
+  it("accepts the birthday as the day a dry week is around, and nowhere else", () => {
+    const birthdayWeek = {
+      ...FIRST_10K,
+      id: "dry-birthday-week",
+      family: "alcohol-free-periods",
+      category: "drinks",
+      tiers: [1],
+      parameters: { period: "week", around: "birthday" },
+    };
+
+    expect(faultsOf([birthdayWeek])).toEqual([]);
+    expect(
+      faultsOf([
+        { ...birthdayWeek, parameters: { period: "week", around: "soon" } },
+        {
+          ...birthdayWeek,
+          id: "dry-birthday",
+          family: "alcohol-free-days",
+          parameters: { monthDay: "birthday" },
+        },
+      ]),
+    ).toEqual([
+      'achievements catalogue, entry 1 "dry-birthday-week": parameter "around" must be a day of the year as MM-DD, "birthday", or null',
+      'achievements catalogue, entry 2 "dry-birthday": parameter "monthDay" must be a day of the year as MM-DD',
+    ]);
+  });
+
   it("names the entry whose tiers are not five increasing numbers or one number", () => {
     expect(
       faultsOf([

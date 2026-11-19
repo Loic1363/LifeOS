@@ -10,6 +10,7 @@ import { PixelCanvas } from "../pixel/PixelCanvas";
 import styles from "../pixel/pixel.module.css";
 import { planCoin } from "../pixel/plan";
 import { useArtworkImages } from "../pixel/use-artwork-images";
+import { useThemedArtwork } from "../pixel/use-themed-artwork";
 
 export interface PixelCoinProps {
   scale: number;
@@ -20,7 +21,8 @@ export function PixelCoin({
   scale,
   artwork = NO_ARTWORK,
 }: PixelCoinProps): ReactElement {
-  const url = useMemo(() => artworkUrl(artwork, COIN_ARTWORK_NAME), [artwork]);
+  const themed = useThemedArtwork(artwork);
+  const url = useMemo(() => artworkUrl(themed, COIN_ARTWORK_NAME), [themed]);
   const urls = useMemo(() => (url === null ? [] : [url]), [url]);
   const { sizes, sources } = useArtworkImages(urls);
   const plan = useMemo(() => planCoin(url, sizes), [url, sizes]);

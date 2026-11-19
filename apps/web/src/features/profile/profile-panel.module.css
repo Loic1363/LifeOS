@@ -1,0 +1,104 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.title {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.status {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.footnote {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.formError {
+  color: var(--color-feedback-error);
+  font: var(--text-caption);
+}
+
+.photoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.photo,
+.placeholder {
+  flex: none;
+  width: var(--size-cover-md);
+  height: var(--size-cover-md);
+  border-radius: var(--radius-full);
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  font: var(--text-display);
+}
+
+.photoActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.fieldLabel {
+  color: var(--color-text-secondary);
+  font: var(--text-label);
+}
+
+.note {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.fileInput {
+  display: none;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.age {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.ageValue {
+  color: var(--color-text-primary);
+  font: var(--text-body-large);
+}
+
+.ageValue[data-missing="true"] {
+  color: var(--color-text-muted);
+}

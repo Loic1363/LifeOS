@@ -1,32 +1,21 @@
-import {
-  borderWidthsPx,
-  calendarMetricsPx,
-  chartMetricsPx,
-  fontFamilies,
-  gutterPx,
-  motion,
-  opacities,
-  proportions,
-  radiiPx,
-  sizesPx,
-  spacingSteps,
-  spacingUnitPx,
-  textStyles,
-  type TextStyle,
-} from "./tokens/scale";
+import { spacingSteps, type TextStyle } from "./tokens/scale";
 import type { Theme } from "./tokens/theme";
 
 export type CustomPropertyName = `--${string}`;
 
 export type CustomProperties = Readonly<Record<CustomPropertyName, string>>;
 
+export type ThemeAttributeName =
+  "data-theme" | "data-card-surface" | "data-chart-curve";
+
+export type ThemeAttributes = Readonly<Record<ThemeAttributeName, string>>;
+
 const kebabCase = (name: string): string =>
   name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 const px = (value: number): string => `${String(value)}px`;
 
-const fontShorthand = (style: TextStyle): string =>
-  `${String(style.weight)} ${px(style.sizePx)}/${px(style.lineHeightPx)} ${fontFamilies[style.family]}`;
+const milliseconds = (duration: number): string => `${String(duration)}ms`;
 
 function flatten(
   prefix: string,
@@ -54,33 +43,50 @@ const mapValues = <Value>(
     Object.entries(record).map(([key, value]) => [key, convert(value)]),
   );
 
-const spacing: Record<string, string> = Object.fromEntries(
-  spacingSteps.map((step) => [String(step), px(step * spacingUnitPx)]),
-);
-
 export function toCustomProperties(theme: Theme): CustomProperties {
+  const { scale } = theme;
+  const fontShorthand = (style: TextStyle): string =>
+    `${String(style.weight)} ${px(style.sizePx)}/${px(style.lineHeightPx)} ${scale.fontFamilies[style.family]}`;
+  const spacing: Record<string, string> = Object.fromEntries(
+    spacingSteps.map((step) => [String(step), px(step * scale.spacingUnitPx)]),
+  );
   return Object.fromEntries([
-    ...flatten("font", fontFamilies),
-    ...flatten("text", mapValues(textStyles, fontShorthand)),
+    ...flatten("font", scale.fontFamilies),
+    ...flatten("text", mapValues(scale.textStyles, fontShorthand)),
     ...flatten("space", spacing),
-    ...flatten("radius", mapValues(radiiPx, px)),
-    ...flatten("border", mapValues(borderWidthsPx, px)),
-    ...flatten("size", mapValues(sizesPx, px)),
-    ...flatten("gutter", mapValues(gutterPx, px)),
-    ...flatten("motion", motion),
-    ...flatten("opacity", opacities),
-    ...flatten("proportion", proportions),
+    ...flatten("radius", mapValues(scale.radiiPx, px)),
+    ...flatten("border", mapValues(scale.borderWidthsPx, px)),
+    ...flatten("size", mapValues(scale.sizesPx, px)),
+    ...flatten("gutter", mapValues(scale.gutterPx, px)),
+    ...flatten("motion", mapValues(scale.motionMilliseconds, milliseconds)),
+    ...flatten("opacity", scale.opacities),
+    ...flatten("proportion", scale.proportions),
     ...flatten("color", theme.color),
+    ...flatten("hatch", theme.hatch),
     ...flatten("surface", theme.surface),
     ...flatten("chart", theme.chart),
-    ...flatten("chart", mapValues(chartMetricsPx, px)),
-    ...flatten("calendar", mapValues(calendarMetricsPx, px)),
+    ...flatten("chart", mapValues(scale.chartMetricsPx, px)),
+    ...flatten("calendar", mapValues(scale.calendarMetricsPx, px)),
+    ...flatten("figure", theme.figure),
+    ...flatten("shadow", theme.shadow),
   ]);
+}
+
+export function themeAttributes(theme: Theme): ThemeAttributes {
+  return {
+    "data-theme": theme.id,
+    "data-card-surface": theme.variants.cardSurface,
+    "data-chart-curve": theme.variants.chartCurve,
+  };
 }
 
 export function applyTheme(theme: Theme, root: HTMLElement): void {
   for (const [name, value] of Object.entries(toCustomProperties(theme))) {
     root.style.setProperty(name, value);
   }
-  root.dataset["theme"] = theme.name;
+  for (const [name, value] of Object.entries(themeAttributes(theme))) {
+    root.setAttribute(name, value);
+  }
+  root.style.colorScheme = theme.scheme;
+  root.style.backgroundColor = theme.color.surface.canvas;
 }

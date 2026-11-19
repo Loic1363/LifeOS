@@ -227,6 +227,92 @@ describe("the milestones engine", () => {
   });
 });
 
+describe("the dry birthday week", () => {
+  const DRY_WEEK = [
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-15",
+  ];
+
+  async function logDryWeek(testApi: TestApi): Promise<void> {
+    for (const date of DRY_WEEK) {
+      await request(testApi.server)
+        .put(`/api/days/${date}`)
+        .send({ mood: 4 })
+        .expect(200);
+    }
+  }
+
+  async function birthdayWeek(testApi: TestApi) {
+    return (await achievements(testApi)).achievements.find(
+      (entry) => entry.id === "dry-birthday-week",
+    );
+  }
+
+  function setBirthDate(testApi: TestApi, birthDate: string | null) {
+    return request(testApi.server)
+      .put("/api/profile")
+      .send({ displayName: "Loïc", birthDate, heightCm: null });
+  }
+
+  it("stays locked without a birth date, however dry the weeks were", async () => {
+    const testApi = await startEmpty();
+
+    await logDryWeek(testApi);
+    const entry = await birthdayWeek(testApi);
+
+    expect(entry?.description).toBe(
+      "The week of your birthday, all logged without alcohol. Set your birth date in your profile.",
+    );
+    expect(entry?.tiers.map((tier) => tier.unlockedOn)).toEqual([null]);
+  });
+
+  it("unlocks right after the birth date is set, when the week of the birthday was logged dry", async () => {
+    const testApi = await startEmpty();
+    await logDryWeek(testApi);
+
+    await setBirthDate(testApi, "1990-11-12").expect(200);
+
+    expect((await birthdayWeek(testApi))?.tiers).toMatchObject([
+      { threshold: 1, unlockedOn: "2026-11-15" },
+    ]);
+    expect(
+      (await gains(testApi)).gains.find(
+        (gain) => gain.label === "Dry birthday week",
+      ),
+    ).toMatchObject({ kind: "achievement-tier", date: "2026-11-15" });
+  });
+
+  it("stays locked when the birthday falls in another week", async () => {
+    const testApi = await startEmpty();
+    await logDryWeek(testApi);
+
+    await setBirthDate(testApi, "1990-11-16").expect(200);
+
+    expect(
+      (await birthdayWeek(testApi))?.tiers.map((tier) => tier.unlockedOn),
+    ).toEqual([null]);
+  });
+
+  it("does not run after a profile that was refused", async () => {
+    const milestones = new CountingMilestones();
+    const testApi = await startEmpty(milestones);
+    await character(testApi);
+
+    await setBirthDate(testApi, "2030-01-01").expect(400);
+    await character(testApi);
+    expect(milestones.runs).toBe(1);
+
+    await setBirthDate(testApi, "1990-11-12").expect(200);
+    await character(testApi);
+    expect(milestones.runs).toBe(2);
+  });
+});
+
 describe("GET /api/milestones/achievements", () => {
   it("lists every achievement of the catalogue with its tiers and its progress", async () => {
     const body = await achievements(await startWithDemoData());

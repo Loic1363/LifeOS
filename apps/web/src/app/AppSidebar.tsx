@@ -7,7 +7,6 @@ import { UserIcon } from "@solar-icons/react/linear/user";
 import type { ReactElement, ReactNode } from "react";
 import { useLinkClickHandler, useLocation } from "react-router";
 import { CalendarSidebarSection } from "../features/calendar/CalendarSidebarSection";
-import { useOpenGoals } from "../features/goals/GoalsPanelProvider";
 import { areaNames } from "../style";
 import {
   areaLabels,
@@ -24,6 +23,7 @@ import {
   areaPath,
   CALENDAR_PATH,
   CHARACTER_PATH,
+  SETTINGS_PATH,
   SHOP_PATH,
   STYLE_GUIDE_PATH,
   TODAY_PATH,
@@ -61,7 +61,6 @@ function HomeBrand(): ReactElement {
 }
 
 export function AppSidebar(): ReactElement {
-  const openGoals = useOpenGoals();
   const followCalendar = useLinkClickHandler<HTMLElement>(CALENDAR_PATH);
 
   return (
@@ -108,10 +107,10 @@ export function AppSidebar(): ReactElement {
           icon={<Icon glyph={PaletteIcon} />}
           label="Style guide"
         />
-        <SidebarItem
+        <SidebarLink
+          to={SETTINGS_PATH}
           icon={<Icon glyph={SettingsIcon} />}
           label="Settings"
-          onClick={openGoals}
         />
       </SidebarSection>
     </Sidebar>

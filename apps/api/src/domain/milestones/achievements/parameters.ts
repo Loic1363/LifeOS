@@ -15,7 +15,11 @@ export type ParameterRule =
     }
   | { readonly kind: "choice"; readonly options: readonly string[] }
   | { readonly kind: "choices"; readonly options: readonly string[] }
-  | { readonly kind: "monthDay"; readonly mayBeMissing: boolean }
+  | {
+      readonly kind: "monthDay";
+      readonly mayBeMissing: boolean;
+      readonly mayBeBirthday?: boolean;
+    }
   | { readonly kind: "flag" };
 
 export type ParameterRules = Readonly<Record<string, ParameterRule>>;
@@ -36,6 +40,7 @@ export const WEEKDAYS = [
 ] as const;
 
 export const ANY_HOLIDAY = "any";
+export const BIRTHDAY = "birthday";
 
 const HOLIDAY_REFERENCE_YEAR = 2026;
 const MONTH_DAY_TEXT = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -74,6 +79,28 @@ function isListOfChoices(options: readonly string[], value: unknown): boolean {
   );
 }
 
+function monthDayFault(
+  rule: Extract<ParameterRule, { kind: "monthDay" }>,
+  value: unknown,
+): string | null {
+  const mayBeBirthday = rule.mayBeBirthday === true;
+  if (
+    (value === null && rule.mayBeMissing) ||
+    (value === BIRTHDAY && mayBeBirthday) ||
+    (typeof value === "string" && parseMonthDay(value) !== null)
+  ) {
+    return null;
+  }
+  const alternatives = [
+    ...(mayBeBirthday ? [`"${BIRTHDAY}"`] : []),
+    ...(rule.mayBeMissing ? ["null"] : []),
+  ];
+  const last = alternatives.pop();
+  return last === undefined
+    ? "must be a day of the year as MM-DD"
+    : `must be a day of the year as ${["MM-DD", ...alternatives].join(", ")}, or ${last}`;
+}
+
 export function parameterFault(
   rule: ParameterRule,
   value: unknown,
@@ -97,14 +124,7 @@ export function parameterFault(
         ? null
         : `must be a list of one or more of ${rule.options.join(", ")}, each once`;
     case "monthDay":
-      if (value === null && rule.mayBeMissing) {
-        return null;
-      }
-      return typeof value === "string" && parseMonthDay(value) !== null
-        ? null
-        : rule.mayBeMissing
-          ? "must be a day of the year as MM-DD, or null"
-          : "must be a day of the year as MM-DD";
+      return monthDayFault(rule, value);
     case "flag":
       return typeof value === "boolean" ? null : "must be true or false";
   }

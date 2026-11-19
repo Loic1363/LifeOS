@@ -20,7 +20,7 @@ import {
   setViewportWidth,
 } from "../../../test/viewport";
 import { createDataClient, DataProvider } from "../../data";
-import { lightTheme, toCustomProperties } from "../../style";
+import { defaultTheme, toCustomProperties } from "../../style";
 import { ADD_WORD_TITLE, TERM_FIELD, WRITE_OWN } from "./AddWordPanel";
 import { NO_PAGE, NO_WORD_NOTED_IN_BOOK } from "./book-vocabulary-view";
 import {
@@ -434,7 +434,7 @@ describe("the series vocabulary page", () => {
     );
 
     expect(entry).toContain("padding: var(--space-3) 0");
-    expect(toCustomProperties(lightTheme)["--space-3"]).toBe("12px");
+    expect(toCustomProperties(defaultTheme)["--space-3"]).toBe("12px");
   });
 
   it("searches terms, French meanings, lines and notes, and expands the matching episodes", async () => {

@@ -139,3 +139,7 @@
 [data-surface="plain"] .card:has(.open:focus-visible) {
   outline: var(--border-focus) solid var(--color-focus-ring);
 }
+
+[data-card-surface="plain"] .card[data-area] {
+  --entry-tint: var(--color-surface-raised);
+}

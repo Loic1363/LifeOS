@@ -1,12 +1,16 @@
 import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
 import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
 import type { Goals } from "../../domain/goals/goals.js";
+import { INITIAL_PROFILE } from "../../domain/profile/profile.js";
+import { DEFAULT_SETTINGS } from "../../domain/settings/settings.js";
 import type { CalendarEventRepository } from "../calendars/calendar-event-repository.js";
 import type { CalendarRepository } from "../calendars/calendar-repository.js";
 import { ManageCalendarEvents } from "../calendars/manage-calendar-events.js";
 import type { Clock } from "../clock.js";
 import type { MilestonesRepository } from "../milestones/milestones-repository.js";
 import type { RewardsRepository } from "../milestones/rewards-repository.js";
+import type { ProfileRepository } from "../profile/profile-repository.js";
+import type { SettingsRepository } from "../settings/settings-repository.js";
 import { ClearDay } from "../day-log/clear-day.js";
 import type { DayLogRepository } from "../day-log/day-log-repository.js";
 import { ReplaceDay } from "../day-log/replace-day.js";
@@ -92,6 +96,8 @@ export class DemoDataSeeding {
     private readonly gym: GymRepository,
     private readonly milestones: Pick<MilestonesRepository, "removeAll">,
     private readonly rewards: Pick<RewardsRepository, "startOver">,
+    private readonly settings: Pick<SettingsRepository, "save">,
+    private readonly profile: Pick<ProfileRepository, "save" | "removePhoto">,
   ) {
     this.clock = clock;
     this.replaceDay = new ReplaceDay(dayLogs, clock);
@@ -149,6 +155,9 @@ export class DemoDataSeeding {
     await this.replaceGymWith(demo.gym);
     await this.milestones.removeAll();
     await this.rewards.startOver(defaultEntryDate(this.clock.now()));
+    await this.settings.save(DEFAULT_SETTINGS);
+    await this.profile.save(INITIAL_PROFILE);
+    await this.profile.removePhoto();
   }
 
   private async replaceGymWith(demo: DemoGym): Promise<void> {

@@ -16,8 +16,10 @@ import { PrismaGarminSyncLog } from "./prisma-garmin-sync-log.js";
 import { PrismaGoalsRepository } from "./prisma-goals-repository.js";
 import { PrismaGymRepository } from "./prisma-gym-repository.js";
 import { PrismaMilestonesRepository } from "./prisma-milestones-repository.js";
+import { PrismaProfileRepository } from "./prisma-profile-repository.js";
 import { PrismaRewardsRepository } from "./prisma-rewards-repository.js";
 import { PrismaSeriesRepository } from "./prisma-series-repository.js";
+import { PrismaSettingsRepository } from "./prisma-settings-repository.js";
 import { PrismaVocabularyRepository } from "./prisma-vocabulary-repository.js";
 
 const prisma = createTestPrismaClient();
@@ -50,6 +52,8 @@ describe("the demo Garmin data in the database", () => {
       new PrismaGymRepository(prisma),
       new PrismaMilestonesRepository(prisma),
       new PrismaRewardsRepository(prisma),
+      new PrismaSettingsRepository(prisma),
+      new PrismaProfileRepository(prisma),
     );
     await syncLog.start("manual", { from: TODAY, to: TODAY }, NOW);
     const demo = generateDemoData(TODAY);

@@ -5,9 +5,8 @@ import {
   installFakeCanvases,
   installFakeImages,
 } from "../../../test/fake-canvas";
-import { applyTheme, lightTheme } from "../../style";
+import { applyTheme, defaultTheme } from "../../style";
 import { drawBadge } from "../pixel/badges";
-import { readPixelPalette } from "../pixel/canvas";
 import type { PixelGrid } from "../pixel/grid";
 import { PixelBadge } from "./PixelBadge";
 
@@ -15,7 +14,7 @@ let canvases: FakeCanvases;
 
 beforeEach(() => {
   canvases = installFakeCanvases();
-  applyTheme(lightTheme, document.documentElement);
+  applyTheme(defaultTheme, document.documentElement);
 });
 
 afterEach(() => {
@@ -37,7 +36,7 @@ function paintedLike(
   scale: number,
 ): void {
   const canvas = canvasOf(host);
-  const palette = readPixelPalette(canvas);
+  const palette = defaultTheme.color.pixel;
   const wanted = new Map<string, string>();
   expected.each((x, y, color) => {
     wanted.set(`${String(x)},${String(y)}`, palette[color]);
@@ -79,7 +78,7 @@ describe("PixelBadge", () => {
     );
     const host = screen.getByRole("img", { name: "Water days, locked" });
     expect(host).toHaveAttribute("data-locked", "true");
-    const { illustration, surface } = lightTheme.color;
+    const { illustration, surface } = defaultTheme.color;
     const colors = new Set(
       canvases.contextOf(canvasOf(host)).pixels(4).values(),
     );

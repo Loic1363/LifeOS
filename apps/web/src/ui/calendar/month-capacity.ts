@@ -1,8 +1,16 @@
-import { calendarMetricsPx, spacingUnitPx } from "../../style";
+import { defaultScale, type ThemeScale } from "../../style";
 
 export const FALLBACK_MONTH_CAPACITY = 3;
 
-export function monthCapacity(cellHeight: number): number {
+export type MonthCellScale = Pick<
+  ThemeScale,
+  "calendarMetricsPx" | "spacingUnitPx"
+>;
+
+export function monthCapacity(
+  cellHeight: number,
+  { calendarMetricsPx, spacingUnitPx }: MonthCellScale = defaultScale,
+): number {
   if (cellHeight <= 0) {
     return FALLBACK_MONTH_CAPACITY;
   }

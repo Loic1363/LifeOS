@@ -18,6 +18,8 @@ export const queryKeys = {
   score: ["score", "current"],
   scoreHistory: (range: DayRange) => ["score", "history", range.from, range.to],
   goals: ["goals"],
+  settings: ["settings"],
+  profile: ["profile"],
   allPeople: ["people"],
   people: ["people", "known"],
   peopleSeen: (date?: CalendarDateText) => ["people", "seen", date ?? ""],

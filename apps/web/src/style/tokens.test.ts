@@ -2,31 +2,34 @@ import { describe, expect, it } from "vitest";
 import {
   applyTheme,
   areaNames,
-  calendarHours,
-  chartMetricsPx,
   colorDistance,
   contrastRatio,
-  fontFamilies,
-  lightTheme,
+  defaultScale,
+  defaultTheme,
   mixColors,
-  motion,
-  chestMilliseconds,
-  motionMilliseconds,
-  radiiPx,
-  sizesPx,
   spacingSteps,
-  textStyles,
   TILE_TINT_SHARE,
   toCustomProperties,
 } from ".";
-import { hatchColors } from "./themes/light";
+
+const {
+  calendarHours,
+  chartMetricsPx,
+  chestMilliseconds,
+  fontFamilies,
+  motionMilliseconds,
+  radiiPx,
+  sizesPx,
+  textStyles,
+} = defaultScale;
+const hatchColors = defaultTheme.hatch;
 
 const AA_TEXT_CONTRAST = 4.5;
 const NON_TEXT_CONTRAST = 3;
 const GYM_COLOR_DISTANCE = 45;
 const MONOSPACE = /mono|plex|courier|consolas|menlo/i;
 
-const { color } = lightTheme;
+const { color } = defaultTheme;
 
 const areaTints = areaNames.map((area) => color.area[area].tint);
 
@@ -83,7 +86,7 @@ const TEXT_USAGES: readonly TextUsage[] = [
   })),
 ];
 
-describe("light theme", () => {
+describe("default theme", () => {
   it.each(areaNames)(
     "gives the %s area an accent, an edge, a tint and a tint line",
     (area) => {
@@ -203,7 +206,7 @@ describe("one typeface", () => {
     for (const style of Object.values(textStyles)) {
       expect(style.family).toBe("sans");
     }
-    const fontValues = Object.entries(toCustomProperties(lightTheme))
+    const fontValues = Object.entries(toCustomProperties(defaultTheme))
       .filter(
         ([name]) => name.startsWith("--font-") || name.startsWith("--text-"),
       )
@@ -242,7 +245,7 @@ describe("contrastRatio", () => {
 });
 
 describe("toCustomProperties", () => {
-  const properties = toCustomProperties(lightTheme);
+  const properties = toCustomProperties(defaultTheme);
 
   it("exposes theme colors under kebab-case names", () => {
     expect(properties["--color-surface-sidebar"]).toBe("#f7f7f7");
@@ -382,7 +385,7 @@ describe("toCustomProperties", () => {
 });
 
 describe("the tokens of the Today sheet", () => {
-  const properties = toCustomProperties(lightTheme);
+  const properties = toCustomProperties(defaultTheme);
 
   it("sets the size scale of direction A in Onest at weights 400 to 600", () => {
     expect(properties["--text-score"]).toBe(
@@ -436,7 +439,9 @@ describe("the tokens of the Today sheet", () => {
     expect(properties["--motion-entrance"]).toBe("400ms");
     expect(properties["--motion-stagger"]).toBe("60ms");
     expect(properties["--motion-draw"]).toBe("600ms");
-    expect(motion.timer).toBe(`${String(motionMilliseconds.timer)}ms`);
+    expect(properties["--motion-timer"]).toBe(
+      `${String(motionMilliseconds.timer)}ms`,
+    );
   });
 
   it("reveals a gain in under two and a half seconds", () => {
@@ -452,20 +457,24 @@ describe("the tokens of the Today sheet", () => {
 });
 
 describe("applyTheme", () => {
-  it("sets every custom property and the theme name on the root element", () => {
+  it("sets every custom property, the theme id, its variants and its scheme on the root element", () => {
     const root = document.createElement("div");
-    applyTheme(lightTheme, root);
+    applyTheme(defaultTheme, root);
     for (const [name, value] of Object.entries(
-      toCustomProperties(lightTheme),
+      toCustomProperties(defaultTheme),
     )) {
       expect(root.style.getPropertyValue(name)).toBe(value);
     }
-    expect(root.dataset["theme"]).toBe("light");
+    expect(root.dataset["theme"]).toBe("default");
+    expect(root.dataset["cardSurface"]).toBe("tinted");
+    expect(root.dataset["chartCurve"]).toBe("smooth");
+    expect(root.style.colorScheme).toBe("light");
+    expect(root.style.backgroundColor).not.toBe("");
   });
 });
 
 describe("the calendar tokens", () => {
-  const properties = toCustomProperties(lightTheme);
+  const properties = toCustomProperties(defaultTheme);
 
   it("gives the neutral calendar colour set the four values of an area", () => {
     expect(Object.keys(color.calendar.neutral).sort()).toEqual(
@@ -511,7 +520,7 @@ describe("the calendar tokens", () => {
     ]) {
       expect(holiday).not.toBe(other);
     }
-    expect(lightTheme.surface.hatched).not.toContain(holiday);
+    expect(defaultTheme.surface.hatched).not.toContain(holiday);
     for (const text of [color.text.primary, color.text.secondary]) {
       expect(contrastRatio(text, holiday)).toBeGreaterThanOrEqual(
         AA_TEXT_CONTRAST,
@@ -540,7 +549,7 @@ describe("the calendar tokens", () => {
 });
 
 describe("the neutral day card", () => {
-  const properties = toCustomProperties(lightTheme);
+  const properties = toCustomProperties(defaultTheme);
 
   it("has its own tint and edge, like the tint and edge of an area", () => {
     expect(properties["--color-card-neutral-tint"]).toBe(
@@ -584,7 +593,7 @@ describe("mixColors", () => {
 });
 
 describe("the day tile tokens", () => {
-  const properties = toCustomProperties(lightTheme);
+  const properties = toCustomProperties(defaultTheme);
   const tintedAreas = [...areaNames, "neutral"] as const;
 
   it("mixes the tint of each area at 62 % with white", () => {

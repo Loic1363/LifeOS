@@ -99,6 +99,7 @@
   width: var(--size-drawer);
   max-width: 100%;
   border-right: var(--border-hairline) solid var(--color-hairline);
+  box-shadow: var(--shadow-overlay);
   animation: drawer-in var(--motion-drawer) ease-out;
 }
 

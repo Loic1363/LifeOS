@@ -126,3 +126,7 @@
 .open:focus-visible {
   outline: none;
 }
+
+[data-card-surface="plain"] .tile[data-area] {
+  --tile-tint: var(--color-surface-raised);
+}

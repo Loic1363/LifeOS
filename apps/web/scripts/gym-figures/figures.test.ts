@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { lightTheme, toCustomProperties } from "../../src/style";
+import { defaultTheme, toCustomProperties } from "../../src/style";
 import { DUMBBELL_CLASS, NEAR_LEG_CLASS, drawFigure } from "./drawing.ts";
 import {
   ELEVATED_PUSH_UP_GEOMETRY,
@@ -20,7 +20,11 @@ import {
 } from "./motion.ts";
 import { generatedFiles } from "./outputs.ts";
 import { ankleOf, elbowOf, handOf } from "./rig.ts";
-import { FIGURE_TOKENS, figureStylesheet } from "./stylesheet.ts";
+import {
+  FIGURE_TOKENS,
+  SIMPLIFIED_OUTLINE_TOKEN,
+  figureStylesheet,
+} from "./stylesheet.ts";
 
 const WEB_APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const DENSE_SAMPLES = 400;
@@ -191,12 +195,17 @@ describe("figure stylesheet", () => {
   });
 
   it("maps every figure token to a design token of the theme", () => {
-    const designTokens = new Set(Object.keys(toCustomProperties(lightTheme)));
+    const designTokens = new Set(Object.keys(toCustomProperties(defaultTheme)));
     for (const [figureToken, designToken] of Object.entries(FIGURE_TOKENS)) {
       expect(designTokens.has(designToken), designToken).toBe(true);
       expect(stylesheet).toContain(`${figureToken}: var(${designToken});`);
     }
-    expect(FIGURE_TOKENS["--gf-accent"]).toBe("--color-area-gym-accent");
+    expect(designTokens.has(SIMPLIFIED_OUTLINE_TOKEN)).toBe(true);
+    expect(stylesheet).toContain(
+      `.gf-simplified { --gf-outline: var(${SIMPLIFIED_OUTLINE_TOKEN}); }`,
+    );
+    expect(FIGURE_TOKENS["--gf-accent"]).toBe("--figure-accent");
+    expect(defaultTheme.figure.accent).toBe(defaultTheme.color.area.gym.accent);
   });
 
   it("holds no colour of its own", () => {

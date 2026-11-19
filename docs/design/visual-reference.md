@@ -51,13 +51,13 @@ KPI cards show a large number, a label, and a delta badge against the previous p
 A chart of an area page carries one insight sentence in its header, on the title line and aligned right, in the muted colour; only its number is in ink, or in the positive or negative colour when the fact is good or bad. The period it is about has a small ink marker: a short tick above the bar, or a ring on the point. The sentence never adds height; on a phone it sits under the title (ADR-0027).
 
 ## Themes
-Light theme first. A dark theme is planned: every color must be a token so that it can be redefined.
+A theme is a complete set of tokens (ADR-0030, `themes.md`). "Default" is the light look described on this page. "Default Dark" keeps its layout and its restraint on neutral dark surfaces: sidebar `#111111`, page `#161616`, sheet `#1e1e1e`, the sheet being the lightest surface as in light, ink `#f2f2f2`, and the primary button turned light with dark text. Its area accents are lifted for contrast (Body `#d86e41`, Sleep `#6c7eff`, Activity `#27b393`, Heart `#ec74f0`, Drinks `#1c91d8`, Social `#ff5a9c`, Learning `#dea416`, Gym `#82ba1e`), every pair staying 40 or more apart (ΔE, CIE76); tints are the accent mixed at 14 % into the sheet. The gym figures and the pixel drawings take a light outline on a dark fill. Every colour is a token, and nothing switches by itself.
 
 ## Language
 The interface is in English.
 
 ## Decisions
-Font families, icon family and design tokens are decided in ADR-0007. The dark palette remains open.
+Font families, icon family and design tokens are decided in ADR-0007. Themes, and the dark palette with them, are decided in ADR-0030.
 
 ## Today
 The Today page follows direction A, "One sheet", of design exploration 01. `explorations/01-today/direction-a.png` is the target, with `direction-a-mobile.png` at 390 px and `direction-a-detail.png` for the details.

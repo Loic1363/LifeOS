@@ -2,11 +2,29 @@ export { contrastRatio } from "./color/contrast";
 export { colorDistance } from "./color/distance";
 export { mixColors } from "./color/mix";
 export {
+  hatchPattern,
+  hatchPatternsOf,
+  TILE_TINT_SHARE,
+  tileTintsOf,
+} from "./color/derive";
+export {
   applyTheme,
+  themeAttributes,
   toCustomProperties,
   type CustomProperties,
   type CustomPropertyName,
+  type ThemeAttributeName,
+  type ThemeAttributes,
 } from "./custom-properties";
+export {
+  browserFirstPaintStorage,
+  FIRST_PAINT_STORAGE_KEY,
+  firstPaintOf,
+  readFirstPaint,
+  writeFirstPaint,
+  type FirstPaint,
+  type FirstPaintStorage,
+} from "./first-paint";
 export {
   formatCalendarRange,
   formatDate,
@@ -155,40 +173,47 @@ export {
   type OutingTexts,
   type WeeklyHabit,
 } from "./format/outings";
-export { lightTheme, TILE_TINT_SHARE } from "./themes/light";
-export { areaNames, type AreaName } from "./tokens/areas";
+export { defaultTheme, themeRegistry } from "./registered-themes";
 export {
-  borderWidthsPx,
-  breakpointsPx,
-  calendarHours,
-  calendarMetricsPx,
-  chartMetricsPx,
-  chartProportions,
-  chestMilliseconds,
-  fontFamilies,
-  gutterPx,
-  mediaQueries,
-  motion,
-  motionMilliseconds,
-  opacities,
-  proportions,
-  radiiPx,
-  sizesPx,
+  DEFAULT_THEME_ID,
+  RESERVED_THEME_IDS,
+  THEME_ID_MAX_LENGTH,
+  THEME_ID_PATTERN,
+  themeRegistryOf,
+  type ThemeModule,
+  type ThemeModules,
+  type ThemeRegistry,
+} from "./theme-registry";
+export { areaNames, type AreaName } from "./tokens/areas";
+export { pixelColorNames, type PixelColorName } from "./tokens/pixel";
+export {
+  defaultScale,
+  mediaQueriesOf,
+  REDUCED_MOTION_QUERY,
   spacingSteps,
-  spacingUnitPx,
-  spriteMilliseconds,
-  textStyles,
   type FontFamilyName,
+  type MediaQueries,
   type MotionName,
   type SpacingStep,
   type TextStyle,
   type TextStyleName,
+  type ThemeScale,
 } from "./tokens/scale";
-export type {
-  AreaColors,
-  DeltaColors,
-  HeadlineColors,
-  Theme,
-  ThemeChart,
-  ThemeColors,
+export {
+  CARD_SURFACES,
+  CHART_CURVES,
+  THEME_SCHEMES,
+  type AreaColors,
+  type CardSurfaceVariant,
+  type ChartCurveVariant,
+  type DeltaColors,
+  type HeadlineColors,
+  type Theme,
+  type ThemeChart,
+  type ThemeColors,
+  type ThemeFigure,
+  type ThemeHatch,
+  type ThemeScheme,
+  type ThemeShadows,
+  type ThemeVariants,
 } from "./tokens/theme";

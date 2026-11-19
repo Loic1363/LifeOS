@@ -9,6 +9,7 @@ import { PixelCanvas } from "../pixel/PixelCanvas";
 import styles from "../pixel/pixel.module.css";
 import { badgeArtworkUrls, planBadge } from "../pixel/plan";
 import { useArtworkImages } from "../pixel/use-artwork-images";
+import { useThemedArtwork } from "../pixel/use-themed-artwork";
 
 export interface PixelBadgeProps {
   category: BadgeCategory;
@@ -33,7 +34,8 @@ export function PixelBadge({
     () => ({ category, tier, family, locked }),
     [category, tier, family, locked],
   );
-  const drawn = useMemo(() => badgeArtwork(artwork, badge), [artwork, badge]);
+  const themed = useThemedArtwork(artwork);
+  const drawn = useMemo(() => badgeArtwork(themed, badge), [themed, badge]);
   const { sizes, sources } = useArtworkImages(badgeArtworkUrls(drawn));
   const plan = useMemo(
     () => planBadge(badge, drawn, sizes),

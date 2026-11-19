@@ -5,9 +5,11 @@ import {
   WIDE_VIEWPORT_WIDTH,
   setViewportWidth,
 } from "../../../test/viewport";
-import { breakpointsPx } from "../../style";
+import { defaultScale } from "../../style";
 import todayStyles from "./today.module.css?raw";
 import { useDayRowArrangement } from "./use-day-row-arrangement";
+
+const { breakpointsPx } = defaultScale;
 
 function ruleOf(css: string, selector: string): string {
   const start = css.indexOf(`${selector} {`);

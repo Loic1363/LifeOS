@@ -10,6 +10,7 @@ import { PixelCanvas } from "../pixel/PixelCanvas";
 import styles from "../pixel/pixel.module.css";
 import { planChest } from "../pixel/plan";
 import { useArtworkImages } from "../pixel/use-artwork-images";
+import { useThemedArtwork } from "../pixel/use-themed-artwork";
 
 export interface PixelChestProps {
   frame: number;
@@ -24,7 +25,8 @@ export function PixelChest({
   label,
   artwork = NO_ARTWORK,
 }: PixelChestProps): ReactElement {
-  const url = useMemo(() => artworkUrl(artwork, CHEST_ARTWORK_NAME), [artwork]);
+  const themed = useThemedArtwork(artwork);
+  const url = useMemo(() => artworkUrl(themed, CHEST_ARTWORK_NAME), [themed]);
   const urls = useMemo(() => (url === null ? [] : [url]), [url]);
   const { sizes, sources } = useArtworkImages(urls);
   const shown = chestFrame(Math.round(frame));

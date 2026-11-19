@@ -1,10 +1,15 @@
 import type { CalendarDate } from "../../domain/calendar/calendar-date.js";
 import type { LifeHistory } from "../../domain/milestones/life-history.js";
+import { birthdayOfProfile } from "../../domain/profile/profile.js";
 import { RECORDS_EARLIEST_DATE } from "../../domain/records/records.js";
+import type { ProfileRepository } from "../profile/profile-repository.js";
 import type { ScoreRepositories } from "../score/score-sources.js";
+
+export type ProfileReader = Pick<ProfileRepository, "load">;
 
 export async function loadLifeHistory(
   repositories: ScoreRepositories,
+  profile: ProfileReader,
   today: CalendarDate,
 ): Promise<LifeHistory> {
   const { dayLogs, garminRecords, gym } = repositories;
@@ -20,6 +25,7 @@ export async function loadLifeHistory(
     books,
     words,
     goals,
+    profileRecord,
   ] = await Promise.all([
     dayLogs.findRange(from, today),
     garminRecords.findSleeps(from, today),
@@ -31,6 +37,7 @@ export async function loadLifeHistory(
     repositories.books.list(),
     repositories.vocabulary.list(),
     repositories.goals.load(),
+    profile.load(),
   ]);
   return {
     days,
@@ -43,5 +50,6 @@ export async function loadLifeHistory(
     books,
     words,
     goals,
+    birthday: birthdayOfProfile(profileRecord),
   };
 }

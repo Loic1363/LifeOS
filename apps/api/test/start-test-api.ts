@@ -25,6 +25,8 @@ import { VOCABULARY_REPOSITORY } from "../src/application/learning/vocabulary-re
 import { MILESTONES_REPOSITORY } from "../src/application/milestones/milestones-repository.js";
 import { REWARDS_REPOSITORY } from "../src/application/milestones/rewards-repository.js";
 import { PEOPLE_REPOSITORY } from "../src/application/people/people-repository.js";
+import { PROFILE_REPOSITORY } from "../src/application/profile/profile-repository.js";
+import { SETTINGS_REPOSITORY } from "../src/application/settings/settings-repository.js";
 import { createDictionaryServices } from "../src/infrastructure/dictionary/create-dictionary-services.js";
 import { DICTIONARY_SERVICES } from "../src/interface/learning/learning.module.js";
 import {
@@ -59,7 +61,9 @@ import { FakeGarminSyncLog } from "./fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "./fake-goals-repository.js";
 import { FakeGymRepository } from "./fake-gym-repository.js";
 import { FakeMilestonesRepository } from "./fake-milestones-repository.js";
+import { FakeProfileRepository } from "./fake-profile-repository.js";
 import { FakeRewardsRepository } from "./fake-rewards-repository.js";
+import { FakeSettingsRepository } from "./fake-settings-repository.js";
 import {
   type FakeLearningStore,
   createFakeLearningStore,
@@ -99,6 +103,8 @@ export async function startTestApi(parts: {
   readonly milestones?: FakeMilestonesRepository;
   readonly rewards?: FakeRewardsRepository;
   readonly milestonesConfiguration?: MilestonesConfiguration;
+  readonly settings?: FakeSettingsRepository;
+  readonly profile?: FakeProfileRepository;
 }): Promise<TestApi> {
   const calendarEvents =
     parts.calendarEvents ?? new FakeCalendarEventRepository();
@@ -127,6 +133,10 @@ export async function startTestApi(parts: {
     .useValue(parts.milestones ?? new FakeMilestonesRepository())
     .overrideProvider(REWARDS_REPOSITORY)
     .useValue(parts.rewards ?? new FakeRewardsRepository())
+    .overrideProvider(SETTINGS_REPOSITORY)
+    .useValue(parts.settings ?? new FakeSettingsRepository())
+    .overrideProvider(PROFILE_REPOSITORY)
+    .useValue(parts.profile ?? new FakeProfileRepository())
     .overrideProvider(CLOCK)
     .useValue(parts.clock)
     .overrideProvider(GARMIN_CONFIGURATION)

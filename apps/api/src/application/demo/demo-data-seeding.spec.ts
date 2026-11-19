@@ -9,7 +9,9 @@ import { FakeGarminSyncLog } from "../../../test/fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
 import { FakeGymRepository } from "../../../test/fake-gym-repository.js";
 import { FakeMilestonesRepository } from "../../../test/fake-milestones-repository.js";
+import { FakeProfileRepository } from "../../../test/fake-profile-repository.js";
 import { FakeRewardsRepository } from "../../../test/fake-rewards-repository.js";
+import { FakeSettingsRepository } from "../../../test/fake-settings-repository.js";
 import { createFakeLearningStore } from "../../../test/fake-learning-repositories.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import {
@@ -36,9 +38,13 @@ function seedingWith(
   const calendars = new FakeCalendarRepository(calendarEvents);
   const learning = createFakeLearningStore();
   const gym = new FakeGymRepository();
+  const settings = new FakeSettingsRepository();
+  const profile = new FakeProfileRepository();
   return {
     learning,
     gym,
+    settings,
+    profile,
     dayLogs,
     goals,
     garminRecords,
@@ -59,6 +65,8 @@ function seedingWith(
       gym,
       new FakeMilestonesRepository(),
       new FakeRewardsRepository(),
+      settings,
+      profile,
     ),
   };
 }
@@ -197,6 +205,33 @@ describe("DemoDataSeeding.replaceEverythingWith", () => {
       }),
     ).rejects.toThrow("The request is invalid");
     expect(await goals.load()).toEqual(EMPTY_GOALS);
+  });
+});
+
+describe("DemoDataSeeding, the settings and the profile", () => {
+  it("goes back to the default theme and to the initial profile, without a photo", async () => {
+    const { settings, profile, seeding } = seedingWith();
+    await settings.save({ themeId: "default-dark" });
+    await profile.save({
+      displayName: "Somebody else",
+      birthDate: unsafeCalendarDate(1990, 6, 15),
+      heightCm: 182,
+    });
+    await profile.replacePhoto({
+      mediaType: "image/png",
+      content: new Uint8Array([137, 80, 78, 71]),
+    });
+
+    await seeding.replaceEverythingWith(generateDemoData(TODAY));
+
+    expect(await settings.load()).toEqual({ themeId: "default" });
+    expect(await profile.load()).toEqual({
+      displayName: "Loïc",
+      birthDate: null,
+      heightCm: null,
+      photoId: null,
+    });
+    expect(profile.photoCount()).toBe(0);
   });
 });
 

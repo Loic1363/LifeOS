@@ -35,6 +35,7 @@ const HISTORY: LifeHistory = {
   books: [],
   words: [],
   goals: EMPTY_GOALS,
+  birthday: null,
 };
 
 const DISTANCE: AchievementDefinition = {

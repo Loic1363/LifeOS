@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { chartMetricsPx } from "../../style";
+import { useChartStyle } from "./use-chart-style";
 
 export function useChartWidth(): [RefObject<HTMLDivElement | null>, number] {
   const plot = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState<number>(chartMetricsPx.fallbackWidth);
+  const { metrics } = useChartStyle();
+  const [width, setWidth] = useState<number>(metrics.fallbackWidth);
 
   useLayoutEffect(() => {
     const element = plot.current;

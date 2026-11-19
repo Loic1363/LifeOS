@@ -11,8 +11,10 @@ import { InsightsModule } from "./insights/insights.module.js";
 import { LearningModule } from "./learning/learning.module.js";
 import { MilestonesModule } from "./milestones/milestones.module.js";
 import { PeopleModule } from "./people/people.module.js";
+import { ProfileModule } from "./profile/profile.module.js";
 import { RecordsModule } from "./records/records.module.js";
 import { ScoreModule } from "./score/score.module.js";
+import { SettingsModule } from "./settings/settings.module.js";
 import { WeightModule } from "./weight/weight.module.js";
 
 @Module({
@@ -32,6 +34,8 @@ import { WeightModule } from "./weight/weight.module.js";
     GymModule,
     InsightsModule,
     MilestonesModule,
+    SettingsModule,
+    ProfileModule,
   ],
 })
 export class AppModule {}

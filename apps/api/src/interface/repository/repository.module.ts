@@ -13,6 +13,8 @@ import { VOCABULARY_REPOSITORY } from "../../application/learning/vocabulary-rep
 import { MILESTONES_REPOSITORY } from "../../application/milestones/milestones-repository.js";
 import { REWARDS_REPOSITORY } from "../../application/milestones/rewards-repository.js";
 import { PEOPLE_REPOSITORY } from "../../application/people/people-repository.js";
+import { PROFILE_REPOSITORY } from "../../application/profile/profile-repository.js";
+import { SETTINGS_REPOSITORY } from "../../application/settings/settings-repository.js";
 import type { PrismaClient } from "../../infrastructure/database/generated/prisma/client.js";
 import { PrismaCalendarEventRepository } from "../../infrastructure/database/prisma-calendar-event-repository.js";
 import { PrismaBookRepository } from "../../infrastructure/database/prisma-book-repository.js";
@@ -26,7 +28,9 @@ import { PrismaGymRepository } from "../../infrastructure/database/prisma-gym-re
 import { PrismaMilestonesRepository } from "../../infrastructure/database/prisma-milestones-repository.js";
 import { PrismaRewardsRepository } from "../../infrastructure/database/prisma-rewards-repository.js";
 import { PrismaPeopleRepository } from "../../infrastructure/database/prisma-people-repository.js";
+import { PrismaProfileRepository } from "../../infrastructure/database/prisma-profile-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
+import { PrismaSettingsRepository } from "../../infrastructure/database/prisma-settings-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
 import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
 
@@ -108,6 +112,17 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
       useFactory: (prisma: PrismaClient) => new PrismaCoverRepository(prisma),
       inject: [PRISMA_CLIENT],
     },
+    {
+      provide: SETTINGS_REPOSITORY,
+      useFactory: (prisma: PrismaClient) =>
+        new PrismaSettingsRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
+    {
+      provide: PROFILE_REPOSITORY,
+      useFactory: (prisma: PrismaClient) => new PrismaProfileRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
   ],
   exports: [
     DAY_LOG_REPOSITORY,
@@ -124,6 +139,8 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
     GYM_REPOSITORY,
     MILESTONES_REPOSITORY,
     REWARDS_REPOSITORY,
+    SETTINGS_REPOSITORY,
+    PROFILE_REPOSITORY,
   ],
 })
 export class RepositoryModule {}

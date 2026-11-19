@@ -965,3 +965,31 @@ export type {
   PeriodMissions,
   UnlockedBadge,
 } from "./milestones/milestones.js";
+
+export {
+  DEFAULT_THEME_ID,
+  THEME_ID_MAX_LENGTH,
+  THEME_ID_PATTERN,
+  settingsSchema,
+  themeIdSchema,
+} from "./settings/settings.js";
+export type {
+  SettingsInput,
+  SettingsResponse,
+  ThemeId,
+} from "./settings/settings.js";
+
+export {
+  BIRTH_DATE_EARLIEST,
+  DISPLAY_NAME_MAX_LENGTH,
+  HEIGHT_CM_MAX,
+  HEIGHT_CM_MIN,
+  PROFILE_PHOTO_MAX_BYTES,
+  PROFILE_PHOTO_MEDIA_TYPES,
+  PROFILE_PHOTO_SIDE_PX,
+  displayNameSchema,
+  heightCmSchema,
+  profileInputSchema,
+  profileResponseSchema,
+} from "./profile/profile.js";
+export type { ProfileInput, ProfileResponse } from "./profile/profile.js";

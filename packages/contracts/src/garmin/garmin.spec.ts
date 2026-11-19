@@ -106,6 +106,7 @@ describe("garminStatusResponseSchema", () => {
       running: null,
       lastSync: null,
       lastSuccessAt: null,
+      syncIntervalMinutes: 180,
     };
 
     expect(garminStatusResponseSchema.parse(status)).toEqual(status);
@@ -121,8 +122,33 @@ describe("garminStatusResponseSchema", () => {
         running: null,
         lastSync: FINISHED_SYNC,
         lastSuccessAt: FINISHED_SYNC.finishedAt,
+        syncIntervalMinutes: 0,
       }).success,
     ).toBe(true);
+  });
+
+  it("carries the configured sync interval, where 0 means no automatic sync", () => {
+    const status = {
+      configured: true,
+      keyExpiresOn: null,
+      keyDaysLeft: null,
+      state: "idle",
+      running: null,
+      lastSync: null,
+      lastSuccessAt: null,
+    };
+
+    expect(garminStatusResponseSchema.safeParse(status).success).toBe(false);
+    expect(
+      garminStatusResponseSchema.safeParse({
+        ...status,
+        syncIntervalMinutes: -1,
+      }).success,
+    ).toBe(false);
+    expect(
+      garminStatusResponseSchema.parse({ ...status, syncIntervalMinutes: 0 })
+        .syncIntervalMinutes,
+    ).toBe(0);
   });
 });
 

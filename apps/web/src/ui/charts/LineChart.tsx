@@ -1,5 +1,5 @@
 import { useId, type ReactElement, type ReactNode } from "react";
-import { chartMetricsPx, formatLongDate } from "../../style";
+import { formatLongDate } from "../../style";
 import { EmptySurface } from "../EmptySurface/EmptySurface";
 import { ChartAxes, ReferenceLine } from "./ChartAxes";
 import { ChartFrame, ChartTooltip, type ChartInsight } from "./ChartFrame";
@@ -21,6 +21,7 @@ import {
   type LineSeries,
 } from "./line-chart-model";
 import { useActivePoint } from "./use-active-point";
+import { useChartStyle } from "./use-chart-style";
 import { useChartWidth } from "./use-chart-width";
 
 export interface LineChartProps {
@@ -91,6 +92,7 @@ function LinePlot({
   formatDate,
   formatTick,
 }: PlotProps): ReactElement {
+  const { metrics: chartMetricsPx } = useChartStyle();
   const hatchId = useId();
   const clipId = useId();
   const { box, points, stops } = model;
@@ -304,6 +306,7 @@ export function LineChart({
   formatTick = String,
 }: LineChartProps): ReactElement {
   const [plot, width] = useChartWidth();
+  const style = useChartStyle();
   const model = lineChartModel({
     series,
     band,
@@ -314,6 +317,7 @@ export function LineChart({
     markOutsideBand,
     width,
     size,
+    style,
   });
   return (
     <ChartFrame title={title} summary={summary} insight={insight} aside={aside}>

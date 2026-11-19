@@ -1,17 +1,31 @@
 import { useEffect, useState } from "react";
 import { brusselsMoment } from "../../data";
-import { motionMilliseconds } from "../../style";
+import {
+  defaultScale,
+  REDUCED_MOTION_QUERY,
+  type ThemeScale,
+} from "../../style";
+import { useTheme } from "../../ui";
 
 export const LAST_VISIT_DAY_KEY = "lifeos.today.lastVisitDay";
 export const ENTRANCE_BARS = 8;
 
 export type Entrance = "wait" | "play" | "rest";
 
-export const ENTRANCE_MILLISECONDS =
-  Math.max(
-    motionMilliseconds.entrance + ENTRANCE_BARS * motionMilliseconds.stagger,
-    motionMilliseconds.draw + motionMilliseconds.fast,
-  ) + motionMilliseconds.fast;
+export function entranceMilliseconds(
+  motion: ThemeScale["motionMilliseconds"],
+): number {
+  return (
+    Math.max(
+      motion.entrance + ENTRANCE_BARS * motion.stagger,
+      motion.draw + motion.fast,
+    ) + motion.fast
+  );
+}
+
+export const ENTRANCE_MILLISECONDS = entranceMilliseconds(
+  defaultScale.motionMilliseconds,
+);
 
 function readLastVisitDay(): string | null {
   try {
@@ -31,7 +45,7 @@ function rememberVisitDay(day: string): void {
 }
 
 function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
 export function isFirstVisitOfDay(day: string): boolean {
@@ -44,6 +58,7 @@ export function useEntrance(now: () => Date, ready: boolean): Entrance {
     () => isFirstVisitOfDay(day) && !prefersReducedMotion(),
   );
   const [played, setPlayed] = useState(false);
+  const duration = entranceMilliseconds(useTheme().scale.motionMilliseconds);
 
   useEffect(() => {
     rememberVisitDay(day);
@@ -55,11 +70,11 @@ export function useEntrance(now: () => Date, ready: boolean): Entrance {
     }
     const end = setTimeout(() => {
       setPlayed(true);
-    }, ENTRANCE_MILLISECONDS);
+    }, duration);
     return () => {
       clearTimeout(end);
     };
-  }, [firstVisit, ready, played]);
+  }, [firstVisit, ready, played, duration]);
 
   if (!firstVisit || played) {
     return "rest";

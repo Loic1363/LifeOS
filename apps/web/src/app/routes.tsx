@@ -1,6 +1,5 @@
 import type { RouteObject } from "react-router";
 import { ShopPage } from "../features/milestones/ShopPage";
-import { StyleGuidePage } from "../features/style-guide/StyleGuidePage";
 import { AppLayout } from "./AppLayout";
 import { AreaRoute } from "./AreaRoute";
 import { CalendarRoute } from "./CalendarRoute";
@@ -15,11 +14,18 @@ import {
   CHARACTER_PATH,
   GUIDED_ROUTINE_PATH,
   SERIES_VOCABULARY_PATH,
+  SETTINGS_PATH,
   SHOP_PATH,
   STYLE_GUIDE_PATH,
+  STYLE_GUIDE_SECTION_PATH,
   TODAY_PATH,
 } from "./paths";
 import { RouteError } from "./RouteError";
+import { SettingsRoute } from "./SettingsRoute";
+import {
+  StyleGuideIndexRoute,
+  StyleGuideSectionRoute,
+} from "./StyleGuideRoutes";
 import { TodayRoute } from "./TodayRoute";
 import { BookVocabularyRoute, SeriesVocabularyRoute } from "./VocabularyRoutes";
 
@@ -38,7 +44,11 @@ export const appRoutes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { index: true, element: <TodayRoute /> },
-          { path: STYLE_GUIDE_PATH, element: <StyleGuidePage /> },
+          { path: STYLE_GUIDE_PATH, element: <StyleGuideIndexRoute /> },
+          {
+            path: STYLE_GUIDE_SECTION_PATH,
+            element: <StyleGuideSectionRoute />,
+          },
           { path: SERIES_VOCABULARY_PATH, element: <SeriesVocabularyRoute /> },
           { path: BOOK_VOCABULARY_PATH, element: <BookVocabularyRoute /> },
           { path: AREA_PATH, element: <AreaRoute /> },
@@ -46,6 +56,7 @@ export const appRoutes: RouteObject[] = [
           { path: CHARACTER_PATH, element: <CharacterRoute /> },
           { path: ACHIEVEMENTS_PATH, element: <AchievementsRoute /> },
           { path: SHOP_PATH, element: <ShopPage /> },
+          { path: SETTINGS_PATH, element: <SettingsRoute /> },
           { path: "*", element: <NotFoundRoute /> },
         ],
       },

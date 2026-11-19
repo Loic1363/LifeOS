@@ -151,3 +151,19 @@ export {
   weightHistoryRange,
   type EarlierWeight,
 } from "./queries/weight-history";
+export { fetchSettings } from "./endpoints/settings-endpoints";
+export {
+  settingsWithin,
+  useSaveSettings,
+  useSettings,
+  type SaveSettings,
+} from "./queries/settings-queries";
+export {
+  useChangeProfilePhoto,
+  useProfile,
+  useRemoveProfilePhoto,
+  useSaveProfile,
+  type ChangeProfilePhoto,
+  type RemoveProfilePhoto,
+  type SaveProfile,
+} from "./queries/profile-queries";

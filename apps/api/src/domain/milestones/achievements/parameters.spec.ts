@@ -59,6 +59,45 @@ describe("parameterFault", () => {
   });
 });
 
+describe("a day of the year that may be the birthday", () => {
+  const rule = {
+    kind: "monthDay",
+    mayBeMissing: true,
+    mayBeBirthday: true,
+  } as const;
+  const fault = 'must be a day of the year as MM-DD, "birthday", or null';
+
+  it("accepts a day of the year, the birthday and nothing", () => {
+    expect(parameterFault(rule, "07-21")).toBeNull();
+    expect(parameterFault(rule, "birthday")).toBeNull();
+    expect(parameterFault(rule, null)).toBeNull();
+  });
+
+  it("refuses another text, a day that does not exist and another kind of value", () => {
+    expect(parameterFault(rule, "Birthday")).toBe(fault);
+    expect(parameterFault(rule, "02-30")).toBe(fault);
+    expect(parameterFault(rule, 21)).toBe(fault);
+  });
+
+  it("is refused where the rule does not allow the birthday", () => {
+    expect(
+      parameterFault({ kind: "monthDay", mayBeMissing: true }, "birthday"),
+    ).toBe("must be a day of the year as MM-DD, or null");
+    expect(
+      parameterFault({ kind: "monthDay", mayBeMissing: false }, "birthday"),
+    ).toBe("must be a day of the year as MM-DD");
+  });
+
+  it("names the birthday alone when the day may not be missing", () => {
+    expect(
+      parameterFault(
+        { kind: "monthDay", mayBeMissing: false, mayBeBirthday: true },
+        null,
+      ),
+    ).toBe('must be a day of the year as MM-DD, or "birthday"');
+  });
+});
+
 describe("a list of choices", () => {
   const rule = { kind: "choices", options: ["pushUp", "plank"] } as const;
   const fault = "must be a list of one or more of pushUp, plank, each once";

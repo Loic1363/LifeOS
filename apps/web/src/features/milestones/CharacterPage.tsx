@@ -1,7 +1,6 @@
 import type { CharacterResponse } from "@lifeos/contracts";
 import type { ReactElement } from "react";
 import { type ArtworkFiles, useArtworkFiles, useCharacter } from "../../data";
-import { mediaQueries } from "../../style";
 import {
   AreaMarker,
   LinkButton,
@@ -11,6 +10,7 @@ import {
   PixelCoin,
   ProgressTrack,
   useMediaQuery,
+  useThemeMediaQueries,
 } from "../../ui";
 import { LoadFailure } from "../areas/LoadFailure";
 import {
@@ -48,8 +48,9 @@ interface CharacterParts {
 }
 
 function useCharacterScale(): number {
-  const narrow = useMediaQuery(mediaQueries.narrow);
-  const belowWide = useMediaQuery(mediaQueries.belowWide);
+  const queries = useThemeMediaQueries();
+  const narrow = useMediaQuery(queries.narrow);
+  const belowWide = useMediaQuery(queries.belowWide);
   if (narrow) {
     return NARROW_CHARACTER_SCALE;
   }

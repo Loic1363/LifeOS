@@ -42,6 +42,7 @@ export function historyWith(
     words: [],
     goals: EMPTY_GOALS,
     scores: [],
+    birthday: null,
     ...parts,
   };
 }

@@ -10,9 +10,11 @@ import {
 } from "../../../test/reward-fixtures";
 import { createDataClient, DataProvider } from "../../data";
 import { queryKeys } from "../../data/queries/query-keys";
-import { mediaQueries } from "../../style";
+import { defaultScale, mediaQueriesOf } from "../../style";
 import { FINISHED_AT, REVEALED_AT } from "./chest-timeline";
 import { RewardsProvider } from "./RewardsProvider";
+
+const mediaQueries = mediaQueriesOf(defaultScale.breakpointsPx);
 
 let api: FakeApi;
 let reloadMilestones: () => Promise<void> = () => Promise.resolve();

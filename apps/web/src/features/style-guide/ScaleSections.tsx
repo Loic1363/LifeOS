@@ -1,27 +1,33 @@
 import type { ReactElement } from "react";
-import { breakpointsPx } from "../../style";
+import type { ThemeScale } from "../../style";
+import { useTheme } from "../../ui";
 import { GuideGroup, GuideSection, TokenCaption } from "./guide-layout";
-import { cssVariable, tokensStartingWith } from "./guide-tokens";
+import { cssVariable, useGuideTokens } from "./guide-tokens";
 import styles from "./style-guide.module.css";
 
-const BREAKPOINTS = [
-  {
-    name: "Narrow layout",
-    rule: `below ${String(breakpointsPx.narrow)} px`,
-  },
-  {
-    name: "Two columns",
-    rule: `from ${String(breakpointsPx.split)} px`,
-  },
-  {
-    name: "Wide gutters",
-    rule: `from ${String(breakpointsPx.wide)} px`,
-  },
-] as const;
+function breakpointRows(
+  breakpointsPx: ThemeScale["breakpointsPx"],
+): readonly { name: string; rule: string }[] {
+  return [
+    {
+      name: "Narrow layout",
+      rule: `below ${String(breakpointsPx.narrow)} px`,
+    },
+    {
+      name: "Two columns",
+      rule: `from ${String(breakpointsPx.split)} px`,
+    },
+    {
+      name: "Wide gutters",
+      rule: `from ${String(breakpointsPx.wide)} px`,
+    },
+  ];
+}
 
 const TYPE_SAMPLE = "Sleep 7 h 42 min, from 23:10 to 06:52";
 
 export function TypographySection(): ReactElement {
+  const tokensStartingWith = useGuideTokens();
   return (
     <GuideSection
       title="Typography"
@@ -56,6 +62,8 @@ export function TypographySection(): ReactElement {
 }
 
 export function SpacingSection(): ReactElement {
+  const tokensStartingWith = useGuideTokens();
+  const { breakpointsPx } = useTheme().scale;
   return (
     <GuideSection
       title="Spacing, layout and radii"
@@ -68,7 +76,7 @@ export function SpacingSection(): ReactElement {
               <TokenCaption token={token} />
             </li>
           ))}
-          {BREAKPOINTS.map(({ name, rule }) => (
+          {breakpointRows(breakpointsPx).map(({ name, rule }) => (
             <li key={name} className={styles["token"]}>
               <span className={styles["tokenCaption"]}>
                 <code className={styles["tokenName"]}>{name}</code>
@@ -104,11 +112,12 @@ export function SpacingSection(): ReactElement {
           ))}
         </ul>
       </GuideGroup>
-      <GuideGroup label="Borders, sizes, motion and opacity">
+      <GuideGroup label="Borders, sizes, shadows, motion and opacity">
         <ul className={styles["tokenGrid"]}>
           {tokensStartingWith(
             "--border-",
             "--size-",
+            "--shadow-",
             "--proportion-",
             "--motion-",
             "--opacity-",

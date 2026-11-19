@@ -92,6 +92,35 @@ export function findStyleLiterals(css: string): string[] {
   return [...violations, ...declarationsOf(css).flatMap(declarationViolations)];
 }
 
+const SCRIPT_BODY = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+const QUOTED_HEX_COLOR =
+  /["'`]#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})["'`]/i;
+const QUOTED_WORD = /["'`]([a-z]+)["'`]/gi;
+
+export function inlineScriptsOf(html: string): string[] {
+  return [...html.matchAll(SCRIPT_BODY)].map(([, body = ""]) => body);
+}
+
+export function findColorLiterals(source: string): string[] {
+  const violations: string[] = [];
+  const hexColor = QUOTED_HEX_COLOR.exec(source);
+  if (hexColor) {
+    violations.push(`hex color ${hexColor[0]}`);
+  }
+  const colorFunction = COLOR_FUNCTION.exec(source);
+  if (colorFunction) {
+    violations.push(`color function "${colorFunction[0]}"`);
+  }
+  return violations;
+}
+
+export function findNamedColors(source: string): string[] {
+  return [...source.matchAll(QUOTED_WORD)]
+    .map(([, word = ""]) => word.toLowerCase())
+    .filter((word) => NAMED_COLORS.has(word))
+    .map((word) => `named color "${word}"`);
+}
+
 const TOKEN_USE = /var\((--[a-z0-9-]+)/gi;
 const LOCAL_DEFINITION = /(--[a-z0-9-]+)\s*:/gi;
 

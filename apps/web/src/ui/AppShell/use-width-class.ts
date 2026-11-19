@@ -1,29 +1,14 @@
-import { useSyncExternalStore } from "react";
-import { mediaQueries } from "../../style";
+import { useThemeMediaQueries } from "../theme/ThemeProvider";
+import { useMediaQuery } from "./use-media-query";
 
 export type WidthClass = "compact" | "split" | "wide";
 
-const WIDTH_QUERIES = [mediaQueries.belowSplit, mediaQueries.belowWide];
-
-function subscribeToWidth(notify: () => void): () => void {
-  const lists = WIDTH_QUERIES.map((query) => window.matchMedia(query));
-  for (const list of lists) {
-    list.addEventListener("change", notify);
-  }
-  return () => {
-    for (const list of lists) {
-      list.removeEventListener("change", notify);
-    }
-  };
-}
-
-export function currentWidthClass(): WidthClass {
-  if (window.matchMedia(mediaQueries.belowSplit).matches) {
+export function useWidthClass(): WidthClass {
+  const queries = useThemeMediaQueries();
+  const belowSplit = useMediaQuery(queries.belowSplit);
+  const belowWide = useMediaQuery(queries.belowWide);
+  if (belowSplit) {
     return "compact";
   }
-  return window.matchMedia(mediaQueries.belowWide).matches ? "split" : "wide";
-}
-
-export function useWidthClass(): WidthClass {
-  return useSyncExternalStore(subscribeToWidth, currentWidthClass);
+  return belowWide ? "split" : "wide";
 }

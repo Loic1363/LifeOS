@@ -713,3 +713,35 @@ model MilestoneRewardState {
 
   @@map("milestone_reward_state")
 }
+
+model AppSettings {
+  id        Int      @id @db.SmallInt
+  themeId   String   @default("default") @map("theme_id") @db.VarChar(40)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("app_settings")
+}
+
+model ProfilePhoto {
+  id        Int      @id @default(autoincrement())
+  mediaType String   @map("media_type") @db.VarChar(40)
+  content   Bytes
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  profile   Profile?
+
+  @@map("profile_photo")
+}
+
+model Profile {
+  id          Int           @id @db.SmallInt
+  displayName String        @map("display_name") @db.VarChar(40)
+  birthDate   DateTime?     @map("birth_date") @db.Date
+  heightCm    Int?          @map("height_cm") @db.SmallInt
+  photoId     Int?          @unique @map("photo_id")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  photo       ProfilePhoto? @relation(fields: [photoId], references: [id], onDelete: SetNull)
+
+  @@map("profile")
+}
