@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 describe('route "/settings"', () => {
-  it("shows Appearance, Profile, Goals and Garmin inside the shell", async () => {
+  it("shows Appearance, Profile, Goals, Garmin and Files inside the shell", async () => {
     renderAt("/settings");
     const main = screen.getByRole("main");
 
@@ -79,7 +79,7 @@ describe('route "/settings"', () => {
       within(main)
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Appearance", "Profile", "Goals", "Garmin"]);
+    ).toEqual(["Appearance", "Profile", "Goals", "Garmin", "Files"]);
     expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "aria-current",
       "page",

@@ -37,6 +37,16 @@ function refuseRequestsOutsideTheApi(
 }
 
 export const UPLOAD_BODY_MAX_BYTES = 8_000_000;
+export const NO_REQUEST_TIMEOUT = 0;
+
+interface TimedServer {
+  requestTimeout: number;
+}
+
+function letLongUploadsFinish(app: NestExpressApplication): void {
+  const server: TimedServer = app.getHttpServer();
+  server.requestTimeout = NO_REQUEST_TIMEOUT;
+}
 
 export function configureApp(app: NestExpressApplication): void {
   app.setGlobalPrefix(API_PREFIX);
@@ -47,4 +57,5 @@ export function configureApp(app: NestExpressApplication): void {
   app.use(refuseRequestsOutsideTheApi);
   app.useGlobalFilters(new ApiExceptionFilter());
   app.enableShutdownHooks();
+  letLongUploadsFinish(app);
 }

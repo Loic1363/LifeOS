@@ -6,9 +6,14 @@ import {
 } from "../../domain/garmin/garmin-sync.js";
 import { NO_RUN_ADDITIONS } from "../../application/milestones/milestones-runner.js";
 import { SILENT_GARMIN_SYNC_OBSERVER } from "../../application/garmin/sync-garmin.js";
+import type { CallHandler, ExecutionContext } from "@nestjs/common";
+import { lastValueFrom, of } from "rxjs";
+import type { MilestonesRunner } from "../../application/milestones/milestones-runner.js";
 import {
+  MilestonesAfterChangeInterceptor,
   MilestonesAfterGarminSync,
   isChangeRequest,
+  isFilesRequest,
   runSummaryText,
 } from "./milestones-triggers.js";
 
@@ -40,6 +45,64 @@ describe("isChangeRequest", () => {
       false,
       false,
     ]);
+  });
+});
+
+describe("isFilesRequest", () => {
+  it.each([
+    "/api/files",
+    "/api/files/folders",
+    "/api/files/content?path=a.txt&name=b.txt",
+    "/api/files/trash/20261119t190512-3f9a2c1b7d4e",
+    "/api/files-lock/session",
+    "/api/files-lock",
+    "/api/files?x=1",
+  ])("knows %s", (address) => {
+    expect(isFilesRequest(address)).toBe(true);
+  });
+
+  it.each([
+    "/api/days/2026-11-19",
+    "/api/filesystem",
+    "/api/files-locked",
+    "/api/profile/files",
+    "/files",
+    "",
+  ])("leaves %j alone", (address) => {
+    expect(isFilesRequest(address)).toBe(false);
+  });
+});
+
+describe("MilestonesAfterChangeInterceptor", () => {
+  async function requestsAfter(
+    method: string,
+    originalUrl: string,
+  ): Promise<number> {
+    let requests = 0;
+    const runner = { request: () => (requests += 1) };
+    const context = {
+      switchToHttp: () => ({ getRequest: () => ({ method, originalUrl }) }),
+    };
+    const next: CallHandler = { handle: () => of("answer") };
+
+    await lastValueFrom(
+      new MilestonesAfterChangeInterceptor(
+        runner as unknown as MilestonesRunner,
+      ).intercept(context as unknown as ExecutionContext, next),
+    );
+    return requests;
+  }
+
+  it("asks for a run after a change and not after a read", async () => {
+    expect(await requestsAfter("PUT", "/api/days/2026-11-19")).toBe(1);
+    expect(await requestsAfter("GET", "/api/days/2026-11-19")).toBe(0);
+  });
+
+  it("asks for nothing after a change of the files or of their lock", async () => {
+    expect(await requestsAfter("POST", "/api/files/folders")).toBe(0);
+    expect(await requestsAfter("PUT", "/api/files/content?name=a")).toBe(0);
+    expect(await requestsAfter("DELETE", "/api/files/trash")).toBe(0);
+    expect(await requestsAfter("POST", "/api/files-lock/session")).toBe(0);
   });
 });
 

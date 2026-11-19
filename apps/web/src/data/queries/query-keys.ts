@@ -4,6 +4,7 @@ import type {
   IsoWeekText,
 } from "@lifeos/contracts";
 import type { DayRange, WeekRange } from "../endpoints/endpoints";
+import type { FolderQuery } from "../endpoints/files-endpoints";
 import type { VocabularyQuery } from "../endpoints/vocabulary-endpoints";
 
 export const queryKeys = {
@@ -20,6 +21,23 @@ export const queryKeys = {
   goals: ["goals"],
   settings: ["settings"],
   profile: ["profile"],
+  filesLock: ["files-lock"],
+  allFiles: ["files"],
+  fileEntries: (folder: FolderQuery) => [
+    "files",
+    "entries",
+    folder.path,
+    folder.showHidden,
+  ],
+  fileSearch: (folder: FolderQuery, text: string) => [
+    "files",
+    "search",
+    folder.path,
+    folder.showHidden,
+    text,
+  ],
+  fileText: (path: string) => ["files", "text", path],
+  filesTrash: ["files", "trash"],
   allPeople: ["people"],
   people: ["people", "known"],
   peopleSeen: (date?: CalendarDateText) => ["people", "seen", date ?? ""],

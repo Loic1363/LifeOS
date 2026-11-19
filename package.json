@@ -25,7 +25,8 @@
     "db:down": "docker compose -f infra/compose.dev.yaml --env-file .env down",
     "db:migrate": "npm run db:migrate -w @lifeos/api",
     "db:reset": "npm run db:reset -w @lifeos/api",
-    "db:seed": "npm run db:seed -w @lifeos/api"
+    "db:seed": "npm run db:seed -w @lifeos/api",
+    "files:reset-password": "npm run files:reset-password -w @lifeos/api"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

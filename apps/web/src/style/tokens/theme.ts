@@ -79,6 +79,7 @@ export interface ThemeColors {
   };
   readonly area: Readonly<Record<AreaName, AreaColors>>;
   readonly pixel: Readonly<Record<PixelColorName, string>>;
+  readonly pixelFigure: Readonly<Record<PixelColorName, string>>;
 }
 
 export interface ThemeHatch {
@@ -117,9 +118,14 @@ export const CHART_CURVES = ["smooth", "straight"] as const;
 
 export type ChartCurveVariant = (typeof CHART_CURVES)[number];
 
+export const FIGURE_RIMS = ["none", "rim"] as const;
+
+export type FigureRimVariant = (typeof FIGURE_RIMS)[number];
+
 export interface ThemeVariants {
   readonly cardSurface: CardSurfaceVariant;
   readonly chartCurve: ChartCurveVariant;
+  readonly figureRim: FigureRimVariant;
 }
 
 export interface ThemeChart {

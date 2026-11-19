@@ -6,6 +6,14 @@ export const API_ERROR_CODES = [
   "conflict",
   "catalog_unavailable",
   "dictionary_unavailable",
+  "files_locked",
+  "wrong_password",
+  "too_many_attempts",
+  "local_only",
+  "files_not_set_up",
+  "files_unreachable",
+  "too_large",
+  "no_space",
   "internal_error",
 ] as const;
 

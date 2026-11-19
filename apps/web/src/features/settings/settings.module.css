@@ -270,3 +270,17 @@
   color: var(--color-text-primary);
   font: var(--text-body-large-strong);
 }
+
+.passwordForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--size-state-text);
+}
+
+.passwordActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}

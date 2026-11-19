@@ -15,11 +15,20 @@ import {
 } from "../../application/milestones/milestones-runner.js";
 import type { GarminSyncEntry } from "../../domain/garmin/garmin-sync.js";
 import { balanceOf } from "../../domain/milestones/coins/coin-ledger.js";
+import { API_PREFIX } from "../api-prefix.js";
 
 export const READ_METHODS: readonly string[] = ["GET", "HEAD", "OPTIONS"];
 
 interface IncomingRequest {
   readonly method: string;
+  readonly originalUrl?: string;
+  readonly url?: string;
+}
+
+const FILES_ADDRESSES = new RegExp(`^/${API_PREFIX}/files(-lock)?([/?]|$)`);
+
+export function isFilesRequest(address: string): boolean {
+  return FILES_ADDRESSES.test(address);
 }
 
 export function isChangeRequest(method: string): boolean {
@@ -33,11 +42,14 @@ export class MilestonesAfterChangeInterceptor implements NestInterceptor {
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const { method } = context.switchToHttp().getRequest<IncomingRequest>();
+    const request = context.switchToHttp().getRequest<IncomingRequest>();
+    const asksForRun =
+      isChangeRequest(request.method) &&
+      !isFilesRequest(request.originalUrl ?? request.url ?? "");
     return next.handle().pipe(
       tap({
         complete: () => {
-          if (isChangeRequest(method)) {
+          if (asksForRun) {
             this.runner.request();
           }
         },

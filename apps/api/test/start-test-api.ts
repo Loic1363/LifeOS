@@ -1,10 +1,17 @@
 import type { Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
 import { CALENDAR_EVENT_REPOSITORY } from "../src/application/calendars/calendar-event-repository.js";
 import { CALENDAR_REPOSITORY } from "../src/application/calendars/calendar-repository.js";
 import { CLOCK } from "../src/application/clock.js";
 import { DAY_LOG_REPOSITORY } from "../src/application/day-log/day-log-repository.js";
+import {
+  FILES_LOCK_REPOSITORY,
+  PASSWORD_HASHER,
+  PAUSE,
+} from "../src/application/files/files-lock-ports.js";
 import { GARMIN_RECORD_REPOSITORY } from "../src/application/garmin/garmin-record-repository.js";
 import {
   GARMIN_SOURCE,
@@ -27,6 +34,7 @@ import { REWARDS_REPOSITORY } from "../src/application/milestones/rewards-reposi
 import { PEOPLE_REPOSITORY } from "../src/application/people/people-repository.js";
 import { PROFILE_REPOSITORY } from "../src/application/profile/profile-repository.js";
 import { SETTINGS_REPOSITORY } from "../src/application/settings/settings-repository.js";
+import { ScryptPasswordHasher } from "../src/infrastructure/files/scrypt-password-hasher.js";
 import { createDictionaryServices } from "../src/infrastructure/dictionary/create-dictionary-services.js";
 import { DICTIONARY_SERVICES } from "../src/interface/learning/learning.module.js";
 import {
@@ -39,6 +47,11 @@ import {
   API_CONFIGURATION,
   type ApiConfiguration,
 } from "../src/interface/configuration/api-configuration.js";
+import {
+  FILES_CONFIGURATION,
+  type FilesConfiguration,
+  loadFilesConfiguration,
+} from "../src/interface/configuration/files-configuration.js";
 import {
   GARMIN_CONFIGURATION,
   type GarminConfiguration,
@@ -56,6 +69,7 @@ import {
 import { FakeCatalogServer } from "./fake-catalog-server.js";
 import { FakeDatabaseProbe } from "./fake-database-probe.js";
 import { FakeDayLogRepository } from "./fake-day-log-repository.js";
+import { FakeFilesLockRepository } from "./fake-files-lock-repository.js";
 import { FakeGarminRecordRepository } from "./fake-garmin-records.js";
 import { FakeGarminSyncLog } from "./fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "./fake-goals-repository.js";
@@ -82,6 +96,24 @@ export const TEST_GARMIN_CONFIGURATION: GarminConfiguration = {
   baseUrl: "https://garmin.invalid",
 };
 
+export const TEST_SCRYPT_COST = { N: 1024, r: 8, p: 1 };
+
+export const UNUSED_THUMBNAIL_CACHE = join(
+  tmpdir(),
+  "lifeos-test-thumbnails-unused",
+);
+
+export function testFilesConfiguration(
+  changes: Partial<FilesConfiguration> = {},
+): FilesConfiguration {
+  return {
+    ...loadFilesConfiguration({}),
+    root: null,
+    cachePath: UNUSED_THUMBNAIL_CACHE,
+    ...changes,
+  };
+}
+
 export interface TestApi {
   readonly app: NestExpressApplication;
   readonly server: Server;
@@ -105,6 +137,9 @@ export async function startTestApi(parts: {
   readonly milestonesConfiguration?: MilestonesConfiguration;
   readonly settings?: FakeSettingsRepository;
   readonly profile?: FakeProfileRepository;
+  readonly files?: Partial<FilesConfiguration>;
+  readonly filesLock?: FakeFilesLockRepository;
+  readonly pauses?: number[];
 }): Promise<TestApi> {
   const calendarEvents =
     parts.calendarEvents ?? new FakeCalendarEventRepository();
@@ -137,6 +172,17 @@ export async function startTestApi(parts: {
     .useValue(parts.settings ?? new FakeSettingsRepository())
     .overrideProvider(PROFILE_REPOSITORY)
     .useValue(parts.profile ?? new FakeProfileRepository())
+    .overrideProvider(FILES_CONFIGURATION)
+    .useValue(testFilesConfiguration(parts.files))
+    .overrideProvider(FILES_LOCK_REPOSITORY)
+    .useValue(parts.filesLock ?? new FakeFilesLockRepository())
+    .overrideProvider(PASSWORD_HASHER)
+    .useValue(new ScryptPasswordHasher(TEST_SCRYPT_COST))
+    .overrideProvider(PAUSE)
+    .useValue((milliseconds: number) => {
+      parts.pauses?.push(milliseconds);
+      return Promise.resolve();
+    })
     .overrideProvider(CLOCK)
     .useValue(parts.clock)
     .overrideProvider(GARMIN_CONFIGURATION)

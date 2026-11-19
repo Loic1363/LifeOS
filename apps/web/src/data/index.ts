@@ -167,3 +167,25 @@ export {
   type RemoveProfilePhoto,
   type SaveProfile,
 } from "./queries/profile-queries";
+export {
+  fileContentUrl,
+  fileThumbnailUrl,
+  type FolderQuery,
+} from "./endpoints/files-endpoints";
+export {
+  isUploadCancelled,
+  type UploadHandle,
+  type UploadProgress,
+} from "./http/upload-request";
+export {
+  apiErrorCodeOf,
+  useFileActions,
+  useFileEntries,
+  useFileSearch,
+  useFileText,
+  useFilesLock,
+  useFilesLockActions,
+  useFilesTrash,
+  type FileActions,
+  type FilesLockActions,
+} from "./queries/files-queries";

@@ -29,6 +29,7 @@ LifeOS is a personal dashboard that tracks daily habits and Garmin data on the l
 | `npm run format`                 | Format all files with Prettier (`npm run format:check` only checks)                           |
 | `npm run test`                   | Run the unit and HTTP tests of all workspaces                                                 |
 | `npm run test:integration`       | Run the API integration tests; the database services must be running                          |
+| `npm run files:reset-password`   | Replace the Files password from the server (see "Files")                                      |
 
 `npm run test:integration` creates and uses `<database>_test` on the same database service.
 
@@ -176,6 +177,56 @@ Words and expressions met in an episode or a book are kept with the meaning that
 | `GET /api/learning/books/:id/vocabulary`               | The words of a book by page, those without a page last                                       |
 
 Each series and each book has its own vocabulary page, at `/areas/learning/series/:id/vocabulary` and `/areas/learning/books/:id/vocabulary`. `?episode=` opens the series page on an episode.
+
+## Files
+
+The Files page at `/files` (ADR-0031) browses and manages one folder of the server: the network drive of the home. The API reaches it through the file system only. The credentials of the share stay in the operating system (Windows holds them for the share today, the Raspberry Pi will mount the disk itself); LifeOS never stores them and never asks for them.
+
+| Variable             | Purpose                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `FILES_ROOT`         | Absolute path of the folder: a UNC path on Windows such as `\\host\share`, a local path on Linux. Empty by default: Files then says "Files are not set up" and everything else runs. |
+| `FILES_CACHE_PATH`   | Folder of the thumbnail cache, `.cache/files-thumbnails` in the repository by default. It must be outside `FILES_ROOT`, otherwise Files stays "not set up".                          |
+| `FILES_CACHE_MAX_MB` | Size limit of that cache, 500 by default. The oldest thumbnails are removed first.                                                                                                   |
+
+Every path sent by the browser is relative to `FILES_ROOT` and refused when it leaves it: `..`, absolute paths, drive letters, UNC prefixes, reserved Windows names, and links or junctions that point outside. When the drive does not answer within 5 seconds, Files says "The drive can't be reached" and answers at once for the next 10 seconds.
+
+### The Files lock
+
+LifeOS has no login, so Files has a password of its own, stored as a salted scrypt hash.
+
+- It is set in Settings, section "Files". The first password can only be set from the computer that runs the API; changing it later asks for the current one and works from any device.
+- Opening Files asks for it once. A correct password opens a session held by a cookie (`HttpOnly`, `SameSite=Strict`) that lasts until the browser is closed and at most 7 days on the server. "Lock now" ends it. The cookie is not `Secure` because LifeOS is served over HTTP on the local network; add it when LifeOS moves behind HTTPS.
+- A wrong password is answered after one second. From the fifth wrong password in a row a device is refused for 30 seconds, then twice as long each time, up to 15 minutes; a correct password resets it. Failures are counted per device.
+- Without a session every route under `/api/files` answers 401.
+- A forgotten password is replaced on the server with `npm run files:reset-password`: it asks for the new password twice, ends every session and clears the waiting times. There is no reset from the browser.
+
+The API reads the address of a device from the connection. When the connection comes from the machine itself, which is what a proxy in front of the API looks like, it reads the last entry of `X-Forwarded-For` instead; the development server sends that header, and any other proxy placed in front of the API must send it too.
+
+### What Files does
+
+- List, create a folder, upload, download, rename, move, copy and delete. An upload is one request per file, streamed to disk, 10 GB at most per file. Nothing is ever replaced: an upload, a copy, a move or a restore whose name is taken keeps both (`report (2).pdf`); a rename or a new folder with a taken name is refused.
+- Delete moves an item to the folder `.lifeos-trash` at the root of the drive, with a small record of where it was. The Trash view restores it or deletes it for good.
+- Dot files, `Thumbs.db`, `desktop.ini`, `$RECYCLE.BIN` and `System Volume Information` are hidden unless "Show hidden" is on; the trash folder is never listed.
+- Search looks for a name in the current folder and below, for 5 seconds and 200 results at most.
+- Previews open full screen: images, PDF, video, audio and text up to 1 MB; anything else shows its name, size, date and "Download". Thumbnails of JPEG, PNG, WebP, GIF, AVIF and TIFF pictures of 64 MB at most are made on first view and kept in the cache folder; a changed picture gets a new one.
+
+| Route                                             | Purpose                                                                                 |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `GET /api/files-lock`                             | Whether the drive is set up, a password is set and this browser is unlocked             |
+| `PUT /api/files-lock/password`                    | Set the first password (from the server itself) or change it                            |
+| `POST`, `DELETE /api/files-lock/session`          | Unlock with the password; lock now                                                      |
+| `GET /api/files/entries?path=&hidden=`            | The entries of a folder and the free space of the drive                                 |
+| `GET /api/files/search?path=&q=&hidden=`          | Names that contain `q` in the folder and below                                          |
+| `GET /api/files/content?path=&download=`          | A file, streamed, with range requests                                                   |
+| `PUT /api/files/content?path=&name=`              | Upload one file into a folder; the body is the file, sent as `application/octet-stream` |
+| `GET /api/files/thumbnail?path=`                  | The thumbnail of a picture                                                              |
+| `GET /api/files/text?path=`                       | The text of a file of 1 MB at most                                                      |
+| `POST /api/files/folders`, `/rename`              | Create a folder; rename an item                                                         |
+| `POST /api/files/move`, `/copy`                   | Move or copy items into a folder                                                        |
+| `POST /api/files/trash`                           | Move items to the trash                                                                 |
+| `GET /api/files/trash`                            | The items of the trash                                                                  |
+| `POST /api/files/trash/restore`                   | Put items back                                                                          |
+| `DELETE /api/files/trash/:id`, `/api/files/trash` | Delete one item for good; empty the trash                                               |
 
 ## Documentation
 

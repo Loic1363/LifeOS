@@ -63,6 +63,38 @@ ADR-0030. How to add a theme is in `docs/design/themes.md`.
 
 The achievement parameter `around` of the family `alcohol-free-periods` accepts `"birthday"`: the week is then the one that holds the birthday of the profile, and the achievement stays locked while no birth date is set.
 
+## Files
+ADR-0031. Files browses and manages one folder of the server, the network drive of the home, behind a password of its own. How to set it up is in `README.md`, "Files".
+
+| Layer | Content |
+|---|---|
+| Database | `files_lock` (one row: the salted scrypt hash of the Files password, or none), `files_session` (the SHA-256 of a session token, when it was opened and when it ends) and `files_lock_failure` (per client address: wrong passwords in a row and the end of the waiting time). Nothing about the files themselves is stored. |
+| Domain | `apps/api/src/domain/files`, plain TypeScript. `relative-path` and `entry-name` are the path rules: a path from the browser is a list of names joined by `/`, each name checked (no `.` or `..`, no `\`, `:`, `<`, `>`, `"`, `\|`, `?`, `*`, no control character, no trailing dot or space, no name reserved by Windows, 255 characters at most, never the trash folder as first name), then joined to the root and checked again to stay under it (`locate`, `staysInside`, written against a path flavour so that the tests run them with the Windows and the POSIX rules). `hidden-names`, `file-kind` (kind, media type, which pictures get a thumbnail, what may be shown inline), `conflict-name` (`report (2).pdf`), `byte-range`, `name-search` (without case or accents), `trash-record` (the record and the identifier of a deleted item), `lock` and `password-policy` (the waiting times, the life of a session, the password rules) and `client-device` (the address of a device and whether it is the server itself). |
+| Application | `apps/api/src/application/files`. `BrowseFiles` (list, search with its time limit and its cap, text, content), `ChangeFiles` (new folder, upload through a part file, rename, move, copy), `ManageTrash` (delete to the trash, list, restore, delete for good, empty), `GetThumbnail`, and `FilesLock` (status, unlock, change of password, lock). The ports are `FileStore`, `Thumbnailer`, `ThumbnailCache`, `PasswordHasher`, `SessionTokens`, `RandomIds`, `Pause` and `FilesLockRepository`; `FilesError` names the refusals. |
+| Infrastructure | `apps/api/src/infrastructure/files`: `node-file-store` (the only code that touches the drive, through `node:fs`; it resolves the real path of every target and of the root, so a link or a junction that points outside is refused and not listed; every call is raced against 5 s, and after a failure `drive-reachability` answers "unreachable" at once for 10 s), `unconfigured-file-store`, `sharp-thumbnailer` (WebP, 320 px, two at a time), `folder-thumbnail-cache` (outside the drive, keyed by path, size and modification time, oldest removed above the size limit), `scrypt-password-hasher`, `random-session-tokens`. `infrastructure/database/prisma-files-lock-repository`. |
+| Interface | `apps/api/src/interface/files`: `FilesLockController` under `/api/files-lock`, `FilesController` and `FilesTrashController` under `/api/files`, both behind `FilesSessionGuard`; `session-cookie`, `request-device`, `content-headers`. `FILES_ROOT`, `FILES_CACHE_PATH` and `FILES_CACHE_MAX_MB` are read by `interface/configuration/files-configuration`. `npm run files:reset-password` is `apps/api/scripts/reset-files-password.ts`. A change request on these routes does not ask for a milestones run. |
+| Contracts | `packages/contracts/src/files/files.ts`; eight codes added to `common/error.ts`: `files_locked`, `wrong_password`, `too_many_attempts`, `local_only`, `files_not_set_up`, `files_unreachable`, `too_large`, `no_space`. |
+| Web, style | `format/files` (sizes in binary units, the free space, dates, counts); the sizes `fileTile`, `fileThumbnail` and `uploadPanel` of the scale. |
+| Web, ui | `Breadcrumb`, `BottomSheet`, `FullScreenViewer`, `PasswordField`, and `overlay/use-modal-focus`, the focus trap of the two overlays. |
+| Web, data | `endpoints/files-endpoints`, `queries/files-queries` (`useFilesLock`, `useFilesLockActions`, `useFileEntries`, `useFileSearch`, `useFileText`, `useFilesTrash`, `useFileActions`), and `http/upload-request`, the upload with its progress, on `XMLHttpRequest`. A request refused as locked reloads the lock status. |
+| Web, features | `features/files`: `FilesPage` chooses the state (not set up, no password, locked, open); `FilesLockScreen`; `FilesBrowser` with `FilesToolbar`, `FileTable`, `FileGrid`, `SelectionBar`, `NameForm`, `DestinationPanel`, `ItemSheet`, `FileViewer`, `TrashView` and `UploadPanel`. The models have no React: `files-location`, `selection`, `entries-interaction` (keyboard, pointer, dragged items), `entry-order`, `upload-queue`, `dropped-files`, `view-preferences` (list or grid and "Show hidden", kept per browser). `features/settings` gains the "Files" section and `FilesPasswordForm`. |
+| Web, app | `FilesRoute` at `/files` and `/files/<folder>`; `?q=` is the search, `?preview=` the open file, `?view=trash` the trash. The sidebar has "Files" in a group of its own above "Others". The development proxy forwards the address of the device (`xfwd`). |
+
+| Route | Purpose |
+|---|---|
+| `GET /api/files-lock` | Whether the drive is set up, a password is set, this browser is unlocked, the first password may be set from this device, and the waiting time of this device |
+| `PUT /api/files-lock/password` | Set the first password, from the server itself only, or change it with the current one; ends every session |
+| `POST`, `DELETE /api/files-lock/session` | Unlock; lock now |
+| `GET /api/files/entries`, `/search`, `/text`, `/thumbnail`, `/content` | A folder with the free space, a search by name, a text of 1 MB at most, a thumbnail, a file with range requests |
+| `PUT /api/files/content` | Upload one file, streamed to a part file then put in place |
+| `POST /api/files/folders`, `/rename`, `/move`, `/copy` | Create a folder, rename, move and copy |
+| `POST`, `GET /api/files/trash`, `POST /api/files/trash/restore` | Delete to the trash, list it, restore |
+| `DELETE /api/files/trash/:id`, `DELETE /api/files/trash` | Delete one item for good; empty the trash |
+
+The session rule: a correct password opens a session; its token is 32 random bytes sent once in the cookie `lifeos_files_session` (`HttpOnly`, `SameSite=Strict`, no expiry, so the browser drops it when it closes) and only its SHA-256 is stored, for 7 days at most. Every route under `/api/files` checks it and answers 401 `files_locked` without it; the four routes of `/api/files-lock` are the only ones open. The rest of LifeOS has no login.
+
+Files never replaces anything: an upload, a copy, a move or a restore whose name is taken keeps both, a rename or a new folder is refused. The trash is the folder `.lifeos-trash` of the drive: `items/<id>/content/<name>` beside `items/<id>/record.json`, and `uploads/` for the part files.
+
 ## Drink instants and the alcohol-free stretch
 ADR-0019 and ADR-0026. Each layer keeps its usual role:
 

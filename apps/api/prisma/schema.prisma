@@ -745,3 +745,30 @@ model Profile {
 
   @@map("profile")
 }
+
+model FilesLock {
+  id           Int      @id @db.SmallInt
+  passwordHash String?  @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("files_lock")
+}
+
+model FilesSession {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique @map("token_hash") @db.VarChar(64)
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@map("files_session")
+}
+
+model FilesLockFailure {
+  clientAddress String    @id @map("client_address") @db.VarChar(64)
+  failures      Int
+  lockedUntil   DateTime? @map("locked_until") @db.Timestamptz(3)
+  updatedAt     DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  @@map("files_lock_failure")
+}

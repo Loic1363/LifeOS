@@ -127,6 +127,9 @@ export const sizesPx = {
   themePreviewHeight: 144,
   themePreviewRail: 48,
   guideMenu: 208,
+  fileTile: 176,
+  fileThumbnail: 128,
+  uploadPanel: 360,
 } as const;
 
 export const chartMetricsPx = {

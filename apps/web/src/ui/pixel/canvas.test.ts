@@ -9,13 +9,19 @@ import {
   type FakeCanvases,
   installFakeCanvases,
 } from "../../../test/fake-canvas";
-import { type PixelPalette, fadeToGrey, paintPlan } from "./canvas";
+import {
+  type PixelPalette,
+  type PixelPalettes,
+  fadeToGrey,
+  paintPlan,
+} from "./canvas";
 import { PIXEL_COLORS, PixelGrid } from "./grid";
 import type { ImageLayer } from "./plan";
 
 let canvases: FakeCanvases;
 let canvas: HTMLCanvasElement;
 const palette: PixelPalette = defaultTheme.color.pixel;
+const palettes: PixelPalettes = { scene: palette, figure: palette, rim: null };
 
 beforeEach(() => {
   canvases = installFakeCanvases();
@@ -81,9 +87,13 @@ describe("paintPlan", () => {
     const grid = new PixelGrid(2, 2).set(0, 0, "ink").set(1, 1, "sleep");
     paintPlan(
       context(),
-      { width: 2, height: 2, layers: [{ kind: "grid", grid, x: 1 }] },
+      {
+        width: 2,
+        height: 2,
+        layers: [{ kind: "grid", grid, x: 1, palette: "scene", rimmed: false }],
+      },
       4,
-      palette,
+      palettes,
       new Map(),
     );
     const painted = canvases.contextOf(canvas);
@@ -106,10 +116,89 @@ describe("paintPlan", () => {
     expect(painted.imageSmoothingEnabled).toBe(false);
   });
 
+  it("paints a character layer with the character palette, the rest with the palette of the theme", () => {
+    const dark = themeRegistry.resolve("default-dark");
+    const scene = new PixelGrid(2, 1).set(0, 0, "ink");
+    const figure = new PixelGrid(2, 1).set(1, 0, "ink");
+    paintPlan(
+      context(),
+      {
+        width: 2,
+        height: 1,
+        layers: [
+          { kind: "grid", grid: scene, x: 0, palette: "scene", rimmed: false },
+          { kind: "grid", grid: figure, x: 0, palette: "figure", rimmed: true },
+        ],
+      },
+      1,
+      { scene: dark.color.pixel, figure: dark.color.pixelFigure, rim: null },
+      new Map(),
+    );
+
+    expect(
+      canvases
+        .contextOf(canvas)
+        .fills()
+        .map((fill) => [fill.x, fill.color]),
+    ).toEqual([
+      [0, dark.color.pixel.ink],
+      [1, dark.color.pixelFigure.ink],
+    ]);
+    expect(dark.color.pixelFigure.ink).not.toBe(dark.color.pixel.ink);
+  });
+
+  it("draws a rim of one cell around a rimmed layer, under it and inside the grid", () => {
+    const grid = new PixelGrid(3, 3).set(1, 1, "paper").set(0, 0, "ink");
+    const rim = defaultTheme.color.area.sleep.accent;
+    paintPlan(
+      context(),
+      {
+        width: 3,
+        height: 3,
+        layers: [{ kind: "grid", grid, x: 0, palette: "figure", rimmed: true }],
+      },
+      1,
+      { scene: palette, figure: palette, rim },
+      new Map(),
+    );
+    const pixels = canvases.contextOf(canvas).pixels(1);
+
+    expect(pixels.get("1,1")).toBe(palette.paper);
+    expect(pixels.get("0,0")).toBe(palette.ink);
+    const around = ["1,0", "2,0", "0,1", "2,1", "0,2", "1,2", "2,2"];
+    expect(around.map((cell) => pixels.get(cell))).toEqual(
+      around.map(() => rim),
+    );
+    expect([...pixels.keys()].sort()).toEqual(["0,0", "1,1", ...around].sort());
+  });
+
+  it("draws no rim for a layer that is not rimmed", () => {
+    const grid = new PixelGrid(3, 3).set(1, 1, "paper");
+    paintPlan(
+      context(),
+      {
+        width: 3,
+        height: 3,
+        layers: [
+          { kind: "grid", grid, x: 0, palette: "figure", rimmed: false },
+        ],
+      },
+      1,
+      {
+        scene: palette,
+        figure: palette,
+        rim: defaultTheme.color.area.sleep.accent,
+      },
+      new Map(),
+    );
+
+    expect(canvases.contextOf(canvas).fills()).toHaveLength(1);
+  });
+
   it("clears the canvas and draws nothing while there is no plan", () => {
     const painted = canvases.contextOf(canvas);
     painted.fillRect(0, 0, 1, 1);
-    paintPlan(context(), null, 4, palette, new Map());
+    paintPlan(context(), null, 4, palettes, new Map());
     expect(painted.calls).toEqual([]);
   });
 
@@ -119,7 +208,7 @@ describe("paintPlan", () => {
       context(),
       { width: 64, height: 48, layers: [LAYER] },
       2,
-      palette,
+      palettes,
       new Map([[LAYER.url, sheet]]),
     );
     expect(canvases.contextOf(canvas).images()).toEqual([
@@ -142,7 +231,7 @@ describe("paintPlan", () => {
         layers: [{ ...LAYER, x: 0, cells: 1, cell: 0 }],
       },
       2,
-      palette,
+      palettes,
       new Map([[LAYER.url, vector]]),
     );
     expect(canvases.contextOf(canvas).images()[0]?.box).toEqual([0, 0, 96, 96]);
@@ -153,7 +242,7 @@ describe("paintPlan", () => {
       context(),
       { width: 48, height: 48, layers: [LAYER] },
       2,
-      palette,
+      palettes,
       new Map(),
     );
     expect(canvases.contextOf(canvas).calls).toEqual([]);
@@ -164,7 +253,7 @@ describe("paintPlan", () => {
       context(),
       { width: 48, height: 48, layers: [{ ...LAYER, x: 0, flat: "tone" }] },
       1,
-      palette,
+      palettes,
       new Map([[LAYER.url, image(384, 48)]]),
     );
     const [scratch] = canvases.scratchContexts();
@@ -200,7 +289,7 @@ describe("paintPlan", () => {
         ],
       },
       2,
-      palette,
+      palettes,
       new Map([[LAYER.url, image(32, 32)]]),
     );
     const scratch = canvases

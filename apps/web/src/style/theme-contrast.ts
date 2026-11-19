@@ -171,6 +171,12 @@ function markPairs(theme: Theme): ContrastPair[] {
     ...pairs("mark", "pixel dark grey", color.pixel.dark, [
       ["the pixel fill", color.pixel.paper],
     ]),
+    ...pairs("mark", "character outline", color.pixelFigure.ink, [
+      ["the character fill", color.pixelFigure.paper],
+    ]),
+    ...pairs("mark", "character dark grey", color.pixelFigure.dark, [
+      ["the character fill", color.pixelFigure.paper],
+    ]),
   ];
 }
 

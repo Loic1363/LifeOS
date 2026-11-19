@@ -3,6 +3,23 @@ import type { ImageLayer, PixelPlan } from "./plan";
 
 export type PixelPalette = Readonly<Record<PixelColor, string>>;
 
+export interface PixelPalettes {
+  readonly scene: PixelPalette;
+  readonly figure: PixelPalette;
+  readonly rim: string | null;
+}
+
+const RIM_NEIGHBORS: readonly (readonly [number, number])[] = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+];
+
 export type ArtworkSources = ReadonlyMap<string, HTMLImageElement>;
 
 export type ColorChannels = readonly [number, number, number];
@@ -27,6 +44,28 @@ export function paintGrid(
       current = color;
     }
     context.fillRect((x + column) * scale, row * scale, scale, scale);
+  });
+}
+
+export function paintRim(
+  context: CanvasRenderingContext2D,
+  grid: PixelGrid,
+  x: number,
+  scale: number,
+  color: string,
+): void {
+  context.fillStyle = color;
+  grid.each((column, row) => {
+    for (const [stepX, stepY] of RIM_NEIGHBORS) {
+      const besideX = column + stepX;
+      const besideY = row + stepY;
+      if (
+        grid.inside(besideX, besideY) &&
+        grid.get(besideX, besideY) === null
+      ) {
+        context.fillRect((x + besideX) * scale, besideY * scale, scale, scale);
+      }
+    }
   });
 }
 
@@ -143,7 +182,7 @@ export function paintPlan(
   context: CanvasRenderingContext2D,
   plan: PixelPlan | null,
   scale: number,
-  palette: PixelPalette,
+  palettes: PixelPalettes,
   sources: ArtworkSources,
 ): void {
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);
@@ -153,12 +192,15 @@ export function paintPlan(
   context.imageSmoothingEnabled = false;
   for (const layer of plan.layers) {
     if (layer.kind === "grid") {
-      paintGrid(context, layer.grid, layer.x, scale, palette);
+      if (layer.rimmed && palettes.rim !== null) {
+        paintRim(context, layer.grid, layer.x, scale, palettes.rim);
+      }
+      paintGrid(context, layer.grid, layer.x, scale, palettes[layer.palette]);
       continue;
     }
     const image = sources.get(layer.url);
     if (image !== undefined) {
-      paintImage(context, layer, image, scale, palette);
+      paintImage(context, layer, image, scale, palettes.scene);
     }
   }
 }

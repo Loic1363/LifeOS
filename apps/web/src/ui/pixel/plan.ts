@@ -39,10 +39,14 @@ import {
   drawScene,
 } from "./scenes";
 
+export type PaletteName = "scene" | "figure";
+
 export interface GridLayer {
   readonly kind: "grid";
   readonly grid: PixelGrid;
   readonly x: number;
+  readonly palette: PaletteName;
+  readonly rimmed: boolean;
 }
 
 export interface ImageLayer {
@@ -123,7 +127,11 @@ function sizeOf(url: string | null, sizes: ArtworkSizes): ImageSize | null {
 }
 
 function gridLayer(grid: PixelGrid, x = 0): GridLayer {
-  return { kind: "grid", grid, x };
+  return { kind: "grid", grid, x, palette: "scene", rimmed: false };
+}
+
+function figureLayer(grid: PixelGrid, x: number, rimmed: boolean): GridLayer {
+  return { kind: "grid", grid, x, palette: "figure", rimmed };
 }
 
 function wholeImage(
@@ -251,7 +259,7 @@ export function planCharacter(
       layers.push(gridLayer(drawProp(view.stage), x));
     }
     layers.push(
-      gridLayer(
+      figureLayer(
         drawCharacter({
           stage: view.stage,
           traits: withoutLayeredTraits(view.traits, layered),
@@ -259,6 +267,7 @@ export function planCharacter(
           frame: view.frame,
         }).grid,
         x,
+        true,
       ),
     );
   } else {
@@ -272,7 +281,7 @@ export function planCharacter(
     ];
     layers.push(
       image,
-      gridLayer(
+      figureLayer(
         drawCharacter({
           stage: view.stage,
           traits,
@@ -280,6 +289,7 @@ export function planCharacter(
           frame: shown.frame,
         }).grid.only(kept),
         x,
+        false,
       ),
     );
   }

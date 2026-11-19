@@ -1,3 +1,4 @@
+import { FolderIcon } from "@solar-icons/react/linear/folder";
 import { HomeIcon } from "@solar-icons/react/linear/home";
 import { MedalRibbonIcon } from "@solar-icons/react/linear/medal-ribbon";
 import { PaletteIcon } from "@solar-icons/react/linear/palette";
@@ -23,6 +24,7 @@ import {
   areaPath,
   CALENDAR_PATH,
   CHARACTER_PATH,
+  FILES_PATH,
   SETTINGS_PATH,
   SHOP_PATH,
   STYLE_GUIDE_PATH,
@@ -99,6 +101,13 @@ export function AppSidebar(): ReactElement {
           to={SHOP_PATH}
           icon={<Icon glyph={Shop2Icon} />}
           label="Shop"
+        />
+      </SidebarSection>
+      <SidebarSection>
+        <SidebarLink
+          to={FILES_PATH}
+          icon={<Icon glyph={FolderIcon} />}
+          label="Files"
         />
       </SidebarSection>
       <SidebarSection label="Others">

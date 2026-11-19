@@ -58,6 +58,23 @@ const illustration = {
   detail: ink,
 } as const;
 
+const lightFigure = {
+  paper: white,
+  ink: darkInk,
+  dark: "#3a3a3a",
+  shade: "#b8b8b8",
+  tone: "#dcdcdc",
+  mist: "#eeeeee",
+  ground: "#d0d0d0",
+  body: "#ef6818",
+  sleep: "#664af8",
+  activity: "#139c7e",
+  social: "#f20575",
+  learning: "#b98600",
+  gym: "#6e9d0e",
+  drinks: "#136cb2",
+} as const;
+
 const hatch: ThemeHatch = {
   ground: canvas,
   line: "#212121",
@@ -144,6 +161,7 @@ export const theme: Theme = {
       gym: accents.gym,
       drinks: accents.drinks,
     },
+    pixelFigure: lightFigure,
   },
   hatch,
   surface: {
@@ -195,5 +213,6 @@ export const theme: Theme = {
   variants: {
     cardSurface: "tinted",
     chartCurve: "smooth",
+    figureRim: "rim",
   },
 };

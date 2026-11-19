@@ -160,6 +160,16 @@ export {
   type SetTexts,
 } from "./format/gym";
 export {
+  formatBytes,
+  formatDriveSpace,
+  formatFileDate,
+  formatItemCount,
+  formatRetryDelay,
+  formatSearchDuration,
+  formatSelectedCount,
+  formatTransferProgress,
+} from "./format/files";
+export {
   formatCompany,
   formatOutingCount,
   formatOutingDetail,
@@ -202,9 +212,11 @@ export {
 export {
   CARD_SURFACES,
   CHART_CURVES,
+  FIGURE_RIMS,
   THEME_SCHEMES,
   type AreaColors,
   type CardSurfaceVariant,
+  type FigureRimVariant,
   type ChartCurveVariant,
   type DeltaColors,
   type HeadlineColors,

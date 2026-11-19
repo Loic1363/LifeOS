@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { CALENDAR_EVENT_REPOSITORY } from "../../application/calendars/calendar-event-repository.js";
 import { CALENDAR_REPOSITORY } from "../../application/calendars/calendar-repository.js";
 import { DAY_LOG_REPOSITORY } from "../../application/day-log/day-log-repository.js";
+import { FILES_LOCK_REPOSITORY } from "../../application/files/files-lock-ports.js";
 import { GARMIN_RECORD_REPOSITORY } from "../../application/garmin/garmin-record-repository.js";
 import { GARMIN_SYNC_LOG } from "../../application/garmin/garmin-sync-log.js";
 import { GOALS_REPOSITORY } from "../../application/goals/goals-repository.js";
@@ -21,6 +22,7 @@ import { PrismaBookRepository } from "../../infrastructure/database/prisma-book-
 import { PrismaCalendarRepository } from "../../infrastructure/database/prisma-calendar-repository.js";
 import { PrismaCoverRepository } from "../../infrastructure/database/prisma-cover-repository.js";
 import { PrismaDayLogRepository } from "../../infrastructure/database/prisma-day-log-repository.js";
+import { PrismaFilesLockRepository } from "../../infrastructure/database/prisma-files-lock-repository.js";
 import { PrismaGarminRecordRepository } from "../../infrastructure/database/prisma-garmin-record-repository.js";
 import { PrismaGarminSyncLog } from "../../infrastructure/database/prisma-garmin-sync-log.js";
 import { PrismaGoalsRepository } from "../../infrastructure/database/prisma-goals-repository.js";
@@ -123,6 +125,12 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
       useFactory: (prisma: PrismaClient) => new PrismaProfileRepository(prisma),
       inject: [PRISMA_CLIENT],
     },
+    {
+      provide: FILES_LOCK_REPOSITORY,
+      useFactory: (prisma: PrismaClient) =>
+        new PrismaFilesLockRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
   ],
   exports: [
     DAY_LOG_REPOSITORY,
@@ -141,6 +149,7 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
     REWARDS_REPOSITORY,
     SETTINGS_REPOSITORY,
     PROFILE_REPOSITORY,
+    FILES_LOCK_REPOSITORY,
   ],
 })
 export class RepositoryModule {}

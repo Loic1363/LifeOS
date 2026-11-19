@@ -34,6 +34,8 @@ const NEW_TOKEN_GROUPS = [
   "--shadow-",
   "--size-theme-preview",
   "--size-guide-menu",
+  "--size-file-",
+  "--size-upload-panel",
 ];
 
 const DEFAULT_MARKS_BELOW_THREE_TO_ONE = [
@@ -187,6 +189,8 @@ describe("the Default theme", () => {
     expect(color.pixel.ink).toBe(color.illustration.detail);
     expect(color.pixel.mist).toBe(color.illustration.mist);
     expect(color.pixel.sleep).toBe(color.area.sleep.accent);
+    expect(color.pixelFigure).toEqual(color.pixel);
+    expect(defaultTheme.variants.figureRim).toBe("none");
     expect(figure).toEqual({
       ink: color.illustration.detail,
       paper: color.surface.raised,
@@ -231,6 +235,7 @@ describe.each(themes)("the $id theme", ({ id, theme }) => {
 
   it("names every pixel colour and every area", () => {
     expect(Object.keys(theme.color.pixel)).toEqual([...pixelColorNames]);
+    expect(Object.keys(theme.color.pixelFigure)).toEqual([...pixelColorNames]);
     expect(Object.keys(theme.color.area)).toEqual([...areaNames]);
     expect(Object.keys(theme.color.tile)).toEqual([...areaNames, "neutral"]);
   });
@@ -315,7 +320,7 @@ describe.each(themes)("the $id theme", ({ id, theme }) => {
 
   it("shares the scale of the default theme", () => {
     expect(theme.scale).toBe(defaultScale);
-    expect(theme.variants).toEqual({
+    expect(theme.variants).toMatchObject({
       cardSurface: "tinted",
       chartCurve: "smooth",
     });
@@ -390,6 +395,29 @@ describe("the Default Dark theme", () => {
     );
     expect(figure.paper).toBe(color.surface.raised);
     expect(color.pixel.paper).toBe(color.surface.raised);
+  });
+
+  it("keeps the body of the character light on the dark page, with the fill and the outline of Default", () => {
+    const light = defaultTheme.color.pixel;
+
+    expect(color.pixelFigure).toEqual(light);
+    expect(
+      contrastRatio(color.pixelFigure.paper, color.surface.canvas),
+    ).toBeGreaterThanOrEqual(OUTLINE_CONTRAST);
+    expect(
+      contrastRatio(color.pixelFigure.paper, color.surface.raised),
+    ).toBeGreaterThanOrEqual(OUTLINE_CONTRAST);
+    expect(
+      contrastRatio(color.pixelFigure.ink, color.pixelFigure.paper),
+    ).toBeGreaterThanOrEqual(OUTLINE_CONTRAST);
+    expect(color.pixel.paper).not.toBe(color.pixelFigure.paper);
+  });
+
+  it("draws a light rim around the character, whose dark outline would be lost on the dark page", () => {
+    expect(dark.variants.figureRim).toBe("rim");
+    expect(
+      contrastRatio(color.pixelFigure.ink, color.surface.canvas),
+    ).toBeLessThan(MARK_CONTRAST);
   });
 
   it("orders the greys of the drawings from the fill to the outline", () => {

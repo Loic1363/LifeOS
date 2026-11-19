@@ -1,11 +1,13 @@
 import { useId, type ReactElement, type ReactNode } from "react";
-import { useGarminSync, useGoals, useProfile } from "../../data";
+import { useFilesLock, useGarminSync, useGoals, useProfile } from "../../data";
 import { Button, PageHeader } from "../../ui";
 import { syncView } from "../garmin/sync-view";
 import { useNow } from "../garmin/use-now";
 import { draftOfGoals } from "../goals/goals-draft";
 import { goalSummaries } from "../goals/goals-summaries";
 import { ageText } from "../profile/profile-draft";
+import { driveText, passwordText, sessionText } from "./files-password-draft";
+import { FilesPasswordForm } from "./FilesPasswordForm";
 import {
   SYNC_NOW,
   canSyncNow,
@@ -229,6 +231,31 @@ function Profile({
   );
 }
 
+function Files(): ReactElement {
+  const status = useFilesLock().data;
+  return (
+    <Section
+      title="Files"
+      description="The password that opens Files. The password of the drive itself stays in the operating system of the server."
+    >
+      {status === undefined ? (
+        <p className={styles["note"]}>{LOADING}</p>
+      ) : (
+        <>
+          <Rows
+            rows={[
+              { label: "Drive", value: driveText(status) },
+              { label: "Password", value: passwordText(status) },
+              { label: "Session", value: sessionText(status) },
+            ]}
+          />
+          <FilesPasswordForm status={status} />
+        </>
+      )}
+    </Section>
+  );
+}
+
 export function SettingsPage({
   onEditGoals,
   onEditProfile,
@@ -240,6 +267,7 @@ export function SettingsPage({
       <Profile onEditProfile={onEditProfile} />
       <Goals onEditGoals={onEditGoals} />
       <Garmin />
+      <Files />
     </div>
   );
 }

@@ -52,6 +52,11 @@ import {
 import { toDaySummary } from "../src/data/queries/saved-day";
 import { foldName, namesOf } from "../src/ui/NamesField/names-entry";
 import { FakeCalendarApi } from "./fake-calendar-api";
+import {
+  FakeFilesApi,
+  FakeUploads,
+  fakeXmlHttpRequestOf,
+} from "./fake-files-api";
 import { FakeGarminApi } from "./fake-garmin-api";
 import { FakeGymApi } from "./fake-gym-api";
 import { FakeLearningApi } from "./fake-learning-api";
@@ -302,6 +307,8 @@ export class FakeApi {
   readonly calendar = new FakeCalendarApi();
   readonly learning = new FakeLearningApi(() => this.defaultDay);
   readonly gym = new FakeGymApi(() => this.defaultDay);
+  readonly files = new FakeFilesApi();
+  readonly uploads = new FakeUploads();
   private readonly days = new Map<CalendarDateText, DayResponse>();
   private held: (() => void)[] | null = null;
 
@@ -314,6 +321,10 @@ export class FakeApi {
       "fetch",
       (input: RequestInfo | URL, init?: RequestInit): Promise<Response> =>
         this.answer(input instanceof Request ? input.url : String(input), init),
+    );
+    vi.stubGlobal(
+      "XMLHttpRequest",
+      fakeXmlHttpRequestOf((url, init) => this.answer(url, init), this.uploads),
     );
   }
 
@@ -408,6 +419,12 @@ export class FakeApi {
       return learningAnswer.status === NO_CONTENT_STATUS
         ? new Response(null, { status: NO_CONTENT_STATUS })
         : json(learningAnswer.status, learningAnswer.body);
+    }
+    const filesAnswer = this.files.route(method, path, query, body);
+    if (filesAnswer !== null) {
+      return filesAnswer.status === NO_CONTENT_STATUS
+        ? new Response(null, { status: NO_CONTENT_STATUS })
+        : json(filesAnswer.status, filesAnswer.body);
     }
     if (method === "GET" && path === "/days/default") {
       return json(200, { date: this.defaultDay });

@@ -6,17 +6,23 @@ import {
   HttpStatus,
   Logger,
 } from "@nestjs/common";
-import type { ApiErrorResponse } from "@lifeos/contracts";
+import type { ApiErrorCode, ApiErrorResponse } from "@lifeos/contracts";
 import {
   type CatalogUnavailableError,
   isCatalogUnavailableError,
   isDictionaryUnavailableError,
 } from "../../application/learning/catalogs.js";
+import {
+  type FilesError,
+  type FilesRefusal,
+  isFilesError,
+} from "../../application/files/files-error.js";
 import { InvalidInputError } from "../../application/invalid-input-error.js";
 import { formatIssuePath } from "../../domain/validation/issue.js";
 
 interface JsonResponse {
   status(code: number): JsonResponse;
+  setHeader(name: string, value: string): unknown;
   json(body: unknown): unknown;
 }
 
@@ -112,6 +118,34 @@ function dictionaryUnavailableAnswer(): ApiErrorAnswer {
   };
 }
 
+const FILES_ANSWERS: Readonly<
+  Record<
+    Exclude<FilesRefusal, "not_found">,
+    readonly [status: number, code: ApiErrorCode]
+  >
+> = {
+  locked: [HttpStatus.UNAUTHORIZED, "files_locked"],
+  wrong_password: [HttpStatus.UNAUTHORIZED, "wrong_password"],
+  too_many_attempts: [HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts"],
+  local_only: [HttpStatus.FORBIDDEN, "local_only"],
+  not_set_up: [HttpStatus.SERVICE_UNAVAILABLE, "files_not_set_up"],
+  unreachable: [HttpStatus.SERVICE_UNAVAILABLE, "files_unreachable"],
+  too_large: [HttpStatus.PAYLOAD_TOO_LARGE, "too_large"],
+  no_space: [HttpStatus.INSUFFICIENT_STORAGE, "no_space"],
+  conflict: [HttpStatus.CONFLICT, "conflict"],
+};
+
+function filesAnswer(error: FilesError): ApiErrorAnswer {
+  if (error.refusal === "not_found") {
+    return notFoundAnswer();
+  }
+  const [status, code] = FILES_ANSWERS[error.refusal];
+  return {
+    status,
+    body: { error: { code, message: error.message, issues: [] } },
+  };
+}
+
 function internalErrorAnswer(): ApiErrorAnswer {
   return {
     status: HttpStatus.INTERNAL_SERVER_ERROR,
@@ -135,6 +169,9 @@ function isClientError(exception: unknown): exception is HttpException {
 export function toApiErrorAnswer(exception: unknown): ApiErrorAnswer {
   if (exception instanceof InvalidInputError) {
     return invalidInputAnswer(exception);
+  }
+  if (isFilesError(exception)) {
+    return filesAnswer(exception);
   }
   if (isDictionaryUnavailableError(exception)) {
     return dictionaryUnavailableAnswer();
@@ -175,10 +212,10 @@ export class ApiExceptionFilter implements ExceptionFilter {
     if (answer.status === INTERNAL_ERROR_STATUS) {
       this.logger.error(describeFailure(exception));
     }
-    host
-      .switchToHttp()
-      .getResponse<JsonResponse>()
-      .status(answer.status)
-      .json(answer.body);
+    const response = host.switchToHttp().getResponse<JsonResponse>();
+    if (isFilesError(exception) && exception.retryAfterSeconds !== null) {
+      response.setHeader("Retry-After", String(exception.retryAfterSeconds));
+    }
+    response.status(answer.status).json(answer.body);
   }
 }

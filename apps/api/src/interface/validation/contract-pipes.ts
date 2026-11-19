@@ -8,6 +8,20 @@ import {
   type DayFields,
   type DayPath,
   type DayRangeQuery,
+  type FilesContentQuery,
+  type FilesFolderInput,
+  type FilesListQuery,
+  type FilesPasswordInput,
+  type FilesRenameInput,
+  type FilesRestoreInput,
+  type FilesSearchQuery,
+  type FilesTextQuery,
+  type FilesThumbnailQuery,
+  type FilesTransferInput,
+  type FilesTrashInput,
+  type FilesTrashItemPath,
+  type FilesUnlockInput,
+  type FilesUploadQuery,
   type GarminActivitiesQuery,
   type GainsShownRequest,
   type GarminDayRangeQuery,
@@ -57,6 +71,20 @@ import {
   dayInputSchema,
   dayPathSchema,
   dayRangeQuerySchema,
+  filesContentQuerySchema,
+  filesFolderInputSchema,
+  filesListQuerySchema,
+  filesPasswordInputSchema,
+  filesRenameInputSchema,
+  filesRestoreInputSchema,
+  filesSearchQuerySchema,
+  filesTextQuerySchema,
+  filesThumbnailQuerySchema,
+  filesTransferInputSchema,
+  filesTrashInputSchema,
+  filesTrashItemPathSchema,
+  filesUnlockInputSchema,
+  filesUploadQuerySchema,
   garminActivitiesQuerySchema,
   garminDayRangeQuerySchema,
   gainsShownRequestSchema,
@@ -278,4 +306,59 @@ export const insightsPathPipe = new ZodValidationPipe<InsightsPath>(
 
 export const insightsQueryPipe = new ZodValidationPipe<InsightsQuery>(
   insightsQuerySchema,
+);
+
+export const filesContentQueryPipe = new ZodValidationPipe<FilesContentQuery>(
+  filesContentQuerySchema,
+);
+
+export const filesFolderInputPipe = new ZodValidationPipe<FilesFolderInput>(
+  filesFolderInputSchema,
+);
+
+export const filesListQueryPipe = new ZodValidationPipe<FilesListQuery>(
+  filesListQuerySchema,
+);
+
+export const filesPasswordInputPipe = new ZodValidationPipe<FilesPasswordInput>(
+  filesPasswordInputSchema,
+);
+
+export const filesRenameInputPipe = new ZodValidationPipe<FilesRenameInput>(
+  filesRenameInputSchema,
+);
+
+export const filesRestoreInputPipe = new ZodValidationPipe<FilesRestoreInput>(
+  filesRestoreInputSchema,
+);
+
+export const filesSearchQueryPipe = new ZodValidationPipe<FilesSearchQuery>(
+  filesSearchQuerySchema,
+);
+
+export const filesTextQueryPipe = new ZodValidationPipe<FilesTextQuery>(
+  filesTextQuerySchema,
+);
+
+export const filesThumbnailQueryPipe =
+  new ZodValidationPipe<FilesThumbnailQuery>(filesThumbnailQuerySchema);
+
+export const filesTransferInputPipe = new ZodValidationPipe<FilesTransferInput>(
+  filesTransferInputSchema,
+);
+
+export const filesTrashInputPipe = new ZodValidationPipe<FilesTrashInput>(
+  filesTrashInputSchema,
+);
+
+export const filesTrashItemPathPipe = new ZodValidationPipe<FilesTrashItemPath>(
+  filesTrashItemPathSchema,
+);
+
+export const filesUnlockInputPipe = new ZodValidationPipe<FilesUnlockInput>(
+  filesUnlockInputSchema,
+);
+
+export const filesUploadQueryPipe = new ZodValidationPipe<FilesUploadQuery>(
+  filesUploadQuerySchema,
 );

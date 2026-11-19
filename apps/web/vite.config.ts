@@ -9,7 +9,9 @@ const DEFAULT_API_PORT = "3000";
 export default defineConfig(({ mode }) => {
   const environment = loadEnv(mode, REPOSITORY_ROOT, API_VARIABLE_PREFIX);
   const apiPort = environment["API_PORT"] ?? DEFAULT_API_PORT;
-  const apiProxy = { "/api": `http://localhost:${apiPort}` };
+  const apiProxy = {
+    "/api": { target: `http://localhost:${apiPort}`, xfwd: true },
+  };
 
   return {
     plugins: [react()],

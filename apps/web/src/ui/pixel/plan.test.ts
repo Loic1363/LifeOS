@@ -118,6 +118,68 @@ describe("planCharacter without files", () => {
   });
 });
 
+describe("the palette of each layer", () => {
+  const palettesOf = (plan: PixelPlan | null): string[] =>
+    (plan?.layers ?? []).map((layer) =>
+      layer.kind === "grid"
+        ? `${layer.palette}${layer.rimmed ? ", rimmed" : ""}`
+        : "image",
+    );
+
+  it("paints the character with its own palette and a possible rim, the ground and the prop with the theme", () => {
+    expect(
+      palettesOf(planCharacter(VIEW, NOTHING_DRAWN, NOTHING_LOADED)),
+    ).toEqual(["scene", "scene", "figure, rimmed"]);
+    expect(
+      palettesOf(
+        planCharacter(
+          { ...VIEW, withScene: true, animation: "walk" },
+          NOTHING_DRAWN,
+          NOTHING_LOADED,
+        ),
+      ),
+    ).toEqual(["scene", "figure, rimmed"]);
+  });
+
+  it("keeps the grey outline of the next stage in the palette of the theme", () => {
+    expect(
+      palettesOf(
+        planCharacter(
+          { ...VIEW, outline: true },
+          NOTHING_DRAWN,
+          NOTHING_LOADED,
+        ),
+      ),
+    ).toEqual(["scene"]);
+  });
+
+  it("paints what is drawn over a stage file with the character palette, without a rim", () => {
+    const artwork = { ...NOTHING_DRAWN, stage: "/stage-4.png" };
+    expect(
+      palettesOf(
+        planCharacter(VIEW, artwork, new Map([["/stage-4.png", CELL]])),
+      ),
+    ).toEqual(["scene", "image", "figure"]);
+  });
+
+  it("paints badges with the palette of the theme", () => {
+    expect(
+      palettesOf(
+        planBadge(
+          {
+            category: "running",
+            tier: "gold",
+            family: "longest-run",
+            locked: false,
+          },
+          { frame: null, pictogram: null },
+          NOTHING_LOADED,
+        ),
+      ),
+    ).toEqual(["scene", "scene"]);
+  });
+});
+
 describe("planCharacter with drawn files", () => {
   const scene = "/files/scenes/stage-4.png";
   const stage = "/files/character/stage-4.png";

@@ -349,3 +349,18 @@ export {
   type ThemeProviderProps,
   type ThemeScopeProps,
 } from "./theme/ThemeProvider";
+export { BottomSheet, type BottomSheetProps } from "./BottomSheet/BottomSheet";
+export {
+  Breadcrumb,
+  type BreadcrumbItem,
+  type BreadcrumbProps,
+} from "./Breadcrumb/Breadcrumb";
+export {
+  FullScreenViewer,
+  type FullScreenViewerProps,
+} from "./FullScreenViewer/FullScreenViewer";
+export {
+  PasswordField,
+  type PasswordFieldProps,
+  type PasswordPurpose,
+} from "./PasswordField/PasswordField";

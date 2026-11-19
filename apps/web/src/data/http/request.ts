@@ -33,16 +33,20 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-function refusal(path: string, response: Response, body: unknown): Error {
+export function refusalOf(path: string, status: number, body: unknown): Error {
   const parsed = apiErrorResponseSchema.safeParse(body);
   if (!parsed.success) {
     return new ApiUnreachableError(
       path,
-      `status ${String(response.status)} without an error body`,
+      `status ${String(status)} without an error body`,
     );
   }
   const { code, message, issues } = parsed.data.error;
-  return new ApiError(response.status, code, message, issues);
+  return new ApiError(status, code, message, issues);
+}
+
+function refusal(path: string, response: Response, body: unknown): Error {
+  return refusalOf(path, response.status, body);
 }
 
 export async function requestJson<T>(

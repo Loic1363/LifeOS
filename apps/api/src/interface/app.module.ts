@@ -3,6 +3,7 @@ import { CalendarsModule } from "./calendars/calendars.module.js";
 import { ConfigurationModule } from "./configuration/configuration.module.js";
 import { DayModule } from "./day/day.module.js";
 import { DrinksModule } from "./drinks/drinks.module.js";
+import { FilesModule } from "./files/files.module.js";
 import { GarminModule } from "./garmin/garmin.module.js";
 import { GoalsModule } from "./goals/goals.module.js";
 import { GymModule } from "./gym/gym.module.js";
@@ -36,6 +37,7 @@ import { WeightModule } from "./weight/weight.module.js";
     MilestonesModule,
     SettingsModule,
     ProfileModule,
+    FilesModule,
   ],
 })
 export class AppModule {}

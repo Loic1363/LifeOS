@@ -1,5 +1,5 @@
-import { type ReactElement, useEffect, useRef } from "react";
-import { type ArtworkSources, paintPlan } from "./canvas";
+import { type ReactElement, useEffect, useMemo, useRef } from "react";
+import { type ArtworkSources, paintPlan, type PixelPalettes } from "./canvas";
 import { useTheme } from "../theme/ThemeProvider";
 import type { PixelPlan } from "./plan";
 import styles from "./pixel.module.css";
@@ -25,7 +25,15 @@ export function PixelCanvas({
 }: PixelCanvasProps): ReactElement {
   const canvas = useRef<HTMLCanvasElement>(null);
   const factor = wholeScale(scale);
-  const palette = useTheme().color.pixel;
+  const { color, variants } = useTheme();
+  const palettes = useMemo<PixelPalettes>(
+    () => ({
+      scene: color.pixel,
+      figure: color.pixelFigure,
+      rim: variants.figureRim === "rim" ? color.pixelFigure.paper : null,
+    }),
+    [color, variants],
+  );
 
   useEffect(() => {
     const element = canvas.current;
@@ -33,8 +41,8 @@ export function PixelCanvas({
     if (element === null || context === null) {
       return;
     }
-    paintPlan(context, plan, factor, palette, sources);
-  }, [plan, factor, sources, palette]);
+    paintPlan(context, plan, factor, palettes, sources);
+  }, [plan, factor, sources, palettes]);
 
   return (
     <canvas

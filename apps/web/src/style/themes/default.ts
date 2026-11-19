@@ -73,6 +73,23 @@ const areaColors: Readonly<Record<AreaName, AreaColors>> = {
   },
 };
 
+const pixel = {
+  paper: raisedSurface,
+  ink: illustration.detail,
+  dark: illustration.dark,
+  shade: illustration.shade,
+  tone: illustration.tone,
+  mist: illustration.mist,
+  ground: illustration.ground,
+  body: areaColors.body.accent,
+  sleep: areaColors.sleep.accent,
+  activity: areaColors.activity.accent,
+  social: areaColors.social.accent,
+  learning: areaColors.learning.accent,
+  gym: areaColors.gym.accent,
+  drinks: areaColors.drinks.accent,
+} as const;
+
 const hatch: ThemeHatch = {
   ground: canvas,
   line: "#f5f4f5",
@@ -143,22 +160,8 @@ export const theme: Theme = {
       neutral: { text: secondaryGray, surface: hoverGray },
     },
     area: areaColors,
-    pixel: {
-      paper: raisedSurface,
-      ink: illustration.detail,
-      dark: illustration.dark,
-      shade: illustration.shade,
-      tone: illustration.tone,
-      mist: illustration.mist,
-      ground: illustration.ground,
-      body: areaColors.body.accent,
-      sleep: areaColors.sleep.accent,
-      activity: areaColors.activity.accent,
-      social: areaColors.social.accent,
-      learning: areaColors.learning.accent,
-      gym: areaColors.gym.accent,
-      drinks: areaColors.drinks.accent,
-    },
+    pixel,
+    pixelFigure: pixel,
   },
   hatch,
   surface: {
@@ -210,5 +213,6 @@ export const theme: Theme = {
   variants: {
     cardSurface: "tinted",
     chartCurve: "smooth",
+    figureRim: "none",
   },
 };

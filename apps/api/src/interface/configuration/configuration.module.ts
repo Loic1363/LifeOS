@@ -12,6 +12,10 @@ import {
   loadDictionaryConfiguration,
 } from "./dictionary-configuration.js";
 import {
+  FILES_CONFIGURATION,
+  loadFilesConfiguration,
+} from "./files-configuration.js";
+import {
   GARMIN_CONFIGURATION,
   loadGarminConfiguration,
 } from "./garmin-configuration.js";
@@ -44,6 +48,10 @@ import {
       provide: MILESTONES_CONFIGURATION,
       useFactory: () => loadMilestonesConfiguration(process.env),
     },
+    {
+      provide: FILES_CONFIGURATION,
+      useFactory: () => loadFilesConfiguration(process.env),
+    },
   ],
   exports: [
     API_CONFIGURATION,
@@ -51,6 +59,7 @@ import {
     CATALOG_CONFIGURATION,
     DICTIONARY_CONFIGURATION,
     MILESTONES_CONFIGURATION,
+    FILES_CONFIGURATION,
   ],
 })
 export class ConfigurationModule {}

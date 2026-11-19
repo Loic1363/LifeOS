@@ -31,7 +31,7 @@ That is all. The file is found by its place in the folder: no list to edit, no c
 | `figure` | The outline, the fills, the headband and the three line widths of the gym figures | `--figure-*` |
 | `shadow` | `raised` for sheets and `overlay` for menus, panels, tooltips and the chest dialog | `--shadow-*` |
 | `scale` | Font families, text styles, the spacing unit, radii, border widths, sizes, gutters, chart and calendar metrics, breakpoints, proportions, opacities, motion durations, sprite and chest timings | `--font-*`, `--text-*`, `--space-*`, `--radius-*`, `--border-*`, `--size-*`, `--gutter-*`, `--chart-*`, `--calendar-*`, `--motion-*`, `--opacity-*`, `--proportion-*` |
-| `variants` | The component variants below | `data-card-surface`, `data-chart-curve` on the page |
+| `variants` | The component variants below | `data-card-surface`, `data-chart-curve` on the page; `figureRim` is read by the canvas |
 
 Both shipped themes use `defaultScale` from `apps/web/src/style/tokens/scale.ts`. A theme that wants other sizes spreads it and replaces what it changes:
 
@@ -42,16 +42,19 @@ scale: {
 },
 ```
 
-The pixel palette (`color.pixel`) is what the character, its scenes, the badges, the chest and the coin are painted with: `paper` is the fill, `ink` the outline, `mist`, `tone`, `ground`, `shade` and `dark` the greys from the fill to the outline, then one colour per area. On a dark theme the outline is light and the fill dark.
+The pixel palette (`color.pixel`) is what the scenes, the badges, the chest and the coin are painted with: `paper` is the fill, `ink` the outline, `mist`, `tone`, `ground`, `shade` and `dark` the greys from the fill to the outline, then one colour per area. On a dark theme the outline is light and the fill dark.
+
+The character has a palette of its own, `color.pixelFigure`, with the same fourteen names (`--color-pixel-figure-*`). In "Default" it is the pixel palette. In "Default Dark" it is the palette of Default, so the character keeps a light body with a dark outline on the dark page, in front of scenes that stay dark.
 
 ## Component variants
 
-A theme may switch two things that tokens cannot express.
+A theme may switch three things that tokens cannot express.
 
 | Variant | Values | Effect |
 |---|---|---|
 | `cardSurface` | `tinted` (both shipped themes), `plain` | Day tiles, entry cards and calendar events take the tint of their area, or sit on the raised surface with only their accent line or edge |
 | `chartCurve` | `smooth` (both shipped themes), `straight` | Lines and the corridor band are drawn as curves through the points, or as straight segments |
+| `figureRim` | `none` (Default), `rim` (Default Dark) | The generated character is drawn as it is, or with a rim of one cell in the fill colour of its palette around its silhouette, which keeps a dark outline and dark hair visible on a dark page |
 
 Corners, hatching, shadows and the shape of the area marker are tokens (`radiiPx`, `hatch`, `shadow`), so they need no variant.
 
@@ -61,7 +64,7 @@ The contract of `docs/design/character-assets.md` holds for each theme. A drawn 
 
 1. `artwork/<theme-id>/…`, PNG then SVG;
 2. `artwork/…`, PNG then SVG;
-3. the generator, painted with the pixel palette of the theme.
+3. the generator, painted with the pixel palette of the theme, and the character with `color.pixelFigure`.
 
 ```
 artwork/

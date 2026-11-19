@@ -3,6 +3,7 @@ import { ShopPage } from "../features/milestones/ShopPage";
 import { AppLayout } from "./AppLayout";
 import { AreaRoute } from "./AreaRoute";
 import { CalendarRoute } from "./CalendarRoute";
+import { FilesRoute } from "./FilesRoute";
 import { GuidedRoute } from "./GymRoutes";
 import { AchievementsRoute, CharacterRoute } from "./MilestonesRoutes";
 import { NotFoundRoute } from "./NotFoundRoute";
@@ -12,6 +13,8 @@ import {
   BOOK_VOCABULARY_PATH,
   CALENDAR_PATH,
   CHARACTER_PATH,
+  FILES_FOLDER_PATH,
+  FILES_PATH,
   GUIDED_ROUTINE_PATH,
   SERIES_VOCABULARY_PATH,
   SETTINGS_PATH,
@@ -57,6 +60,8 @@ export const appRoutes: RouteObject[] = [
           { path: ACHIEVEMENTS_PATH, element: <AchievementsRoute /> },
           { path: SHOP_PATH, element: <ShopPage /> },
           { path: SETTINGS_PATH, element: <SettingsRoute /> },
+          { path: FILES_PATH, element: <FilesRoute /> },
+          { path: FILES_FOLDER_PATH, element: <FilesRoute /> },
           { path: "*", element: <NotFoundRoute /> },
         ],
       },
