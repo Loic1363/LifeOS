@@ -13,6 +13,8 @@ import { refusalOf } from "../../../test/refusal.js";
 import { SequenceIds } from "../../../test/sequence-ids.js";
 import { NodeFileStore } from "./node-file-store.js";
 import { ChangeFiles } from "../../application/files/change-files.js";
+import type { EntryMoveObserver } from "../../application/files/entry-moves.js";
+import { formatRelativePath } from "../../domain/files/relative-path.js";
 import type {
   DriveSpace,
   FileStore,
@@ -46,14 +48,30 @@ class FullDrive extends NodeFileStore {
   }
 }
 
+let moves: string[];
+
+const recordingMoves: EntryMoveObserver = {
+  entryMoved: (from, to) => {
+    moves.push(`${formatRelativePath(from)} -> ${formatRelativePath(to)}`);
+    return Promise.resolve();
+  },
+};
+
+beforeEach(() => {
+  moves = [];
+});
+
 function changing(
   limits: Partial<FilesLimits> = {},
   store: FileStore = new NodeFileStore(root, clock),
 ): ChangeFiles {
-  return new ChangeFiles(store, clock, new SequenceIds(), {
-    ...DEFAULT_FILES_LIMITS,
-    ...limits,
-  });
+  return new ChangeFiles(
+    store,
+    clock,
+    new SequenceIds(),
+    { ...DEFAULT_FILES_LIMITS, ...limits },
+    recordingMoves,
+  );
 }
 
 async function* chunksOf(...texts: string[]): AsyncGenerator<Uint8Array> {
@@ -175,6 +193,17 @@ describe("renaming", () => {
       "notes.txt",
     );
     expect(read("notes.txt")).toBe("abc");
+    expect(moves).toEqual([]);
+  });
+
+  it("tells where a renamed entry went, and nothing when the name is refused", async () => {
+    folderIn(root, "Photos/2026");
+    folderIn(root, "Videos");
+
+    await changing().rename("Photos/2026", "Summer");
+    await refusalOf(changing().rename("Photos", "Videos"));
+
+    expect(moves).toEqual(["Photos/2026 -> Photos/Summer"]);
   });
 
   it("refuses a name that is taken and changes nothing", async () => {
@@ -250,11 +279,16 @@ describe("moving", () => {
     expect(read("Archive/a (2).txt")).toBe("also there");
     expect(read("Archive/a (3).txt")).toBe("first");
     expect(read("Archive/Photos (2)/beach.jpg")).toBe("12345");
+    expect(moves).toEqual([
+      "a.txt -> Archive/a (3).txt",
+      "Photos -> Archive/Photos (2)",
+    ]);
   });
 
   it("leaves an entry where it is when it is moved to its own folder", async () => {
     const moved = await changing().move(["a.txt", "Photos/beach.jpg"], "");
 
+    expect(moves).toEqual(["Photos/beach.jpg -> beach.jpg"]);
     expect(moved.map((entry) => entry.path)).toEqual(["a.txt", "beach.jpg"]);
     expect(listed()).toEqual([
       "Archive",

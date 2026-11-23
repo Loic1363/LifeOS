@@ -207,8 +207,9 @@ The API reads the address of a device from the connection. When the connection c
 - List, create a folder, upload, download, rename, move, copy and delete. An upload is one request per file, streamed to disk, 10 GB at most per file. Nothing is ever replaced: an upload, a copy, a move or a restore whose name is taken keeps both (`report (2).pdf`); a rename or a new folder with a taken name is refused.
 - Delete moves an item to the folder `.lifeos-trash` at the root of the drive, with a small record of where it was. The Trash view restores it or deletes it for good.
 - Dot files, `Thumbs.db`, `desktop.ini`, `$RECYCLE.BIN` and `System Volume Information` are hidden unless "Show hidden" is on; the trash folder is never listed.
-- Search looks for a name in the current folder and below, for 5 seconds and 200 results at most.
-- Previews open full screen: images, PDF, video, audio and text up to 1 MB; anything else shows its name, size, date and "Download". Thumbnails of JPEG, PNG, WebP, GIF, AVIF and TIFF pictures of 64 MB at most are made on first view and kept in the cache folder; a changed picture gets a new one.
+- Search looks for a name on the whole drive, or in the current folder and below when "This folder" is chosen, for 5 seconds and 200 results at most.
+- Previews open in the preview pane when it is shown, otherwise full screen: images, PDF, video, audio and text up to 1 MB; anything else shows its name, size, date and "Download". Thumbnails of JPEG, PNG, WebP, GIF, AVIF and TIFF pictures of 64 MB at most are made on first view and kept in the cache folder; a changed picture gets a new one.
+- The page is laid out as a file explorer: one click opens a folder or a file, a check box selects, and cut, copy and paste work between folders. Folders pinned to "Quick access" are stored by LifeOS, so they are the same in every browser; the view, the column widths and the panes are kept per browser.
 
 | Route                                             | Purpose                                                                                 |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -216,6 +217,10 @@ The API reads the address of a device from the connection. When the connection c
 | `PUT /api/files-lock/password`                    | Set the first password (from the server itself) or change it                            |
 | `POST`, `DELETE /api/files-lock/session`          | Unlock with the password; lock now                                                      |
 | `GET /api/files/entries?path=&hidden=`            | The entries of a folder and the free space of the drive                                 |
+| `GET /api/files/folders?path=&hidden=`            | The names of the folders of a folder, for the folder tree                               |
+| `GET`, `POST /api/files/quick-access`             | The folders pinned to Quick access; pin a folder                                        |
+| `PUT /api/files/quick-access/order`               | Reorder the pinned folders                                                              |
+| `DELETE /api/files/quick-access/:id`              | Unpin a folder                                                                          |
 | `GET /api/files/search?path=&q=&hidden=`          | Names that contain `q` in the folder and below                                          |
 | `GET /api/files/content?path=&download=`          | A file, streamed, with range requests                                                   |
 | `PUT /api/files/content?path=&name=`              | Upload one file into a folder; the body is the file, sent as `application/octet-stream` |

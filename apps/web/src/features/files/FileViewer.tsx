@@ -73,7 +73,7 @@ function TextPreview({ entry, note, onDownload }: SummaryProps): ReactElement {
   );
 }
 
-function Preview({
+export function FilePreview({
   entry,
   onDownload,
 }: Pick<FileViewerProps, "entry" | "onDownload">): ReactElement {
@@ -167,7 +167,7 @@ export function FileViewer({
       {...(onNext === undefined ? {} : { onNext })}
       onClose={onClose}
     >
-      <Preview key={entry.path} entry={entry} onDownload={onDownload} />
+      <FilePreview key={entry.path} entry={entry} onDownload={onDownload} />
     </FullScreenViewer>
   );
 }

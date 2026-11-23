@@ -6,6 +6,7 @@ import { ColorSection } from "./ColorSection";
 import { ComponentSection } from "./ComponentSection";
 import { DayTileSection } from "./DayTileSection";
 import { EntrySection } from "./EntrySection";
+import { FilesSection } from "./FilesSection";
 import { GymFigureSection } from "./GymFigureSection";
 import { LearningSection } from "./LearningSection";
 import { PixelBadgeSection } from "./PixelBadgeSection";
@@ -87,6 +88,7 @@ export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
     label: "Chest and coin",
     render: () => <PixelChestSection />,
   },
+  { slug: "files", label: "Files", render: () => <FilesSection /> },
   { slug: "states", label: "States", render: () => <StateSection /> },
   {
     slug: "formats",

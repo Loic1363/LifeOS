@@ -543,6 +543,61 @@ describe('route "/style-guide"', () => {
     );
   });
 
+  it("shows the parts of the Files explorer, the four of the first Files page included", () => {
+    renderAt("/style-guide/files");
+    const files = screen.getByRole("region", { name: "Files explorer" });
+
+    expect(
+      within(files).getByRole("navigation", { name: "Sample folders" }),
+    ).toBeInTheDocument();
+    expect(within(files).getByLabelText("Sample password")).toHaveAttribute(
+      "type",
+      "password",
+    );
+    expect(
+      within(files).getByRole("toolbar", { name: "Sample file actions" }),
+    ).toBeInTheDocument();
+    expect(
+      within(files).getByRole("checkbox", { name: "Sample selected row" }),
+    ).toBeChecked();
+    expect(
+      within(files).getByRole("tree", { name: "Sample folders" }),
+    ).toBeInTheDocument();
+    expect(
+      within(files).getByRole("separator", { name: "Resize the sample pane" }),
+    ).toHaveAttribute("aria-valuenow", "248");
+    expect(
+      within(files).getByRole("group", { name: "Sample folder status" }),
+    ).toHaveTextContent("213 GB free of 930 GB");
+    expect(
+      within(files).getByText("No folder at “Photos/2030”"),
+    ).toHaveAttribute("role", "alert");
+
+    fireEvent.click(
+      within(files).getByRole("button", { name: "Open the sample menu" }),
+    );
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "Pin to Quick access" }),
+    );
+    expect(within(files).getByText("Chosen: pin")).toBeInTheDocument();
+
+    fireEvent.click(
+      within(files).getByRole("button", { name: "Open the sample sheet" }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Sample actions" }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close the sample sheet" }),
+    );
+    fireEvent.click(
+      within(files).getByRole("button", { name: "Open the sample viewer" }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Sample preview" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows the quantity formats", () => {
     renderAt("/style-guide/formats");
     const formats = screen.getByRole("region", { name: "Quantity formats" });
@@ -762,6 +817,7 @@ describe('route "/style-guide"', () => {
       ["Pixel character", "/style-guide/pixel-character"],
       ["Badges", "/style-guide/badges"],
       ["Chest and coin", "/style-guide/chest-and-coin"],
+      ["Files", "/style-guide/files"],
       ["States", "/style-guide/states"],
       ["Formats", "/style-guide/formats"],
     ]);
@@ -802,6 +858,7 @@ describe('route "/style-guide"', () => {
       "Pixel character",
       "Pixel badges",
       "Pixel chest",
+      "Files explorer",
       "States",
       "Date and time formats",
       "Quantity formats",

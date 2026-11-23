@@ -1,44 +1,59 @@
 import type { FilesEntry } from "@lifeos/contracts";
 import type { ReactElement } from "react";
+import { formatSelectedCount } from "../../style";
 import { BottomSheet, Icon } from "../../ui";
 import { detailText } from "./file-kinds";
 import styles from "./files.module.css";
-import { actionsFor, type ItemAction } from "./SelectionBar";
+import { actionsFor, type ItemAction } from "./item-actions";
 
 export interface ItemSheetProps {
-  entry: FilesEntry | null;
-  onAction: (entry: FilesEntry, action: ItemAction) => void;
+  entries: readonly FilesEntry[] | null;
+  pinnedPaths: ReadonlySet<string>;
+  onAction: (entries: readonly FilesEntry[], action: ItemAction) => void;
   onClose: () => void;
 }
 
 export function ItemSheet({
-  entry,
+  entries,
+  pinnedPaths,
   onAction,
   onClose,
 }: ItemSheetProps): ReactElement | null {
-  if (entry === null) {
+  const [first] = entries ?? [];
+  if (entries === null || first === undefined) {
     return null;
   }
+  const alone = entries.length === 1;
   return (
     <BottomSheet
       open
-      label={`Actions for ${entry.name}`}
+      label={
+        alone
+          ? `Actions for ${first.name}`
+          : `Actions for ${formatSelectedCount(entries.length)}`
+      }
       heading={
-        <>
-          <span className={styles["entryName"]}>{entry.name}</span>
-          <span className={styles["entryDetail"]}>{detailText(entry)}</span>
-        </>
+        alone ? (
+          <>
+            <span className={styles["entryName"]}>{first.name}</span>
+            <span className={styles["entryDetail"]}>{detailText(first)}</span>
+          </>
+        ) : (
+          <span className={styles["entryName"]}>
+            {formatSelectedCount(entries.length)}
+          </span>
+        )
       }
       onClose={onClose}
     >
-      {actionsFor([entry]).map(({ action, label, glyph }) => (
+      {actionsFor(entries, pinnedPaths).map(({ action, label, glyph }) => (
         <button
           key={action}
           type="button"
           className={styles["sheetAction"]}
           data-tone={action === "delete" ? "danger" : "plain"}
           onClick={() => {
-            onAction(entry, action);
+            onAction(entries, action);
           }}
         >
           <Icon glyph={glyph} />

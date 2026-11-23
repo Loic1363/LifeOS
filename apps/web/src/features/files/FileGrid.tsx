@@ -1,21 +1,13 @@
 import type { FilesEntry } from "@lifeos/contracts";
-import { useState, type KeyboardEvent, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { fileThumbnailUrl } from "../../data";
-import { Icon } from "../../ui";
-import {
-  draggedPaths,
-  outcomeOfKey,
-  selectionAfterClick,
-  writeDraggedPaths,
-} from "./entries-interaction";
+import { Checkbox, Icon } from "../../ui";
+import { type EntriesViewProps, useEntriesView } from "./entries-view";
 import { detailText, kindGlyphs } from "./file-kinds";
-import {
-  type EntriesViewProps,
-  useFocusedEntry,
-  useFolderDrop,
-} from "./FileTable";
 import { placeOf } from "./files-location";
 import styles from "./files.module.css";
+import { NEW_FOLDER_FIELD, RENAME_FIELD } from "./FileTable";
+import { InlineNameField } from "./InlineNameField";
 
 function Thumbnail({ entry }: { entry: FilesEntry }): ReactElement {
   const [failed, setFailed] = useState(false);
@@ -40,33 +32,31 @@ function Thumbnail({ entry }: { entry: FilesEntry }): ReactElement {
   );
 }
 
-export function FileGrid({
-  label,
-  entries,
-  selection,
-  showPlace = false,
-  onSelect,
-  onOpen,
-  onCommand,
-  onDropOnFolder,
-}: EntriesViewProps): ReactElement {
-  const paths = entries.map((entry) => entry.path);
-  const refFor = useFocusedEntry(selection.focus);
-  const drop = useFolderDrop(onDropOnFolder);
-  const tabStop = selection.focus ?? paths[0] ?? null;
-
-  const onKeyDown = (event: KeyboardEvent<HTMLUListElement>): void => {
-    const outcome = outcomeOfKey(event, selection, paths);
-    if (outcome === null) {
-      return;
-    }
-    event.preventDefault();
-    if (outcome.kind === "selection") {
-      onSelect(outcome.selection);
-    } else {
-      onCommand(outcome.command);
-    }
-  };
+export function FileGrid(props: EntriesViewProps): ReactElement {
+  const {
+    label,
+    entries,
+    selection,
+    showPlace,
+    nameEdit,
+    onSubmitName,
+    onCancelName,
+  } = props;
+  const view = useEntriesView(props);
+  const nameField = (
+    fieldLabel: string,
+    initialName: string,
+  ): ReactElement | null =>
+    nameEdit === null ? null : (
+      <InlineNameField
+        label={fieldLabel}
+        initialName={initialName}
+        error={nameEdit.error}
+        busy={nameEdit.busy}
+        onSubmit={onSubmitName}
+        onCancel={onCancelName}
+      />
+    );
 
   return (
     <ul
@@ -75,38 +65,51 @@ export function FileGrid({
       aria-label={label}
       aria-multiselectable="true"
       data-entries="true"
-      onKeyDown={onKeyDown}
+      data-selecting={view.selecting}
+      onKeyDown={view.onKeyDown}
     >
+      {nameEdit?.path === null && (
+        <li className={styles["tile"]} data-new="true">
+          <span className={styles["tilePicture"]}>
+            <span className={styles["tileGlyph"]}>
+              <Icon glyph={kindGlyphs.folder} />
+            </span>
+          </span>
+          {nameField(NEW_FOLDER_FIELD, "")}
+        </li>
+      )}
       {entries.map((entry) => (
         <li
           key={entry.path}
-          ref={refFor(entry.path)}
           className={styles["tile"]}
           role="option"
-          aria-selected={selection.paths.has(entry.path)}
-          data-drop-target={drop.target === entry.path}
-          tabIndex={tabStop === entry.path ? 0 : -1}
+          aria-label={entry.name}
           title={entry.name}
-          draggable
-          onClick={(event) => {
-            onSelect(selectionAfterClick(selection, paths, entry.path, event));
-          }}
-          onDoubleClick={() => {
-            onOpen(entry);
-          }}
-          onDragStart={(event) => {
-            writeDraggedPaths(
-              event.dataTransfer,
-              draggedPaths(selection, paths, entry.path),
-            );
-            event.dataTransfer.effectAllowed = "move";
-          }}
-          {...drop.handlersFor(entry)}
+          {...view.itemProps(entry)}
         >
+          <span
+            className={styles["tileCheck"]}
+            onClick={(event) => {
+              event.stopPropagation();
+            }}
+          >
+            <Checkbox
+              label={`Select ${entry.name}`}
+              checked={selection.paths.has(entry.path)}
+              tabIndex={-1}
+              onChange={(_, modifiers) => {
+                view.check(entry, modifiers.shiftKey);
+              }}
+            />
+          </span>
           <span className={styles["tilePicture"]}>
             <Thumbnail entry={entry} />
           </span>
-          <span className={styles["tileName"]}>{entry.name}</span>
+          {nameEdit?.path === entry.path ? (
+            nameField(RENAME_FIELD, entry.name)
+          ) : (
+            <span className={styles["tileName"]}>{entry.name}</span>
+          )}
           <span className={styles["entryDetail"]}>
             {showPlace ? placeOf(entry.path) : detailText(entry)}
           </span>

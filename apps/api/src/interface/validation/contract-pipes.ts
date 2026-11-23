@@ -12,9 +12,13 @@ import {
   type FilesFolderInput,
   type FilesListQuery,
   type FilesPasswordInput,
+  type FilesPinInput,
+  type FilesPinOrderInput,
+  type FilesPinPath,
   type FilesRenameInput,
   type FilesRestoreInput,
   type FilesSearchQuery,
+  type FilesSubfoldersQuery,
   type FilesTextQuery,
   type FilesThumbnailQuery,
   type FilesTransferInput,
@@ -75,9 +79,13 @@ import {
   filesFolderInputSchema,
   filesListQuerySchema,
   filesPasswordInputSchema,
+  filesPinInputSchema,
+  filesPinOrderInputSchema,
+  filesPinPathSchema,
   filesRenameInputSchema,
   filesRestoreInputSchema,
   filesSearchQuerySchema,
+  filesSubfoldersQuerySchema,
   filesTextQuerySchema,
   filesThumbnailQuerySchema,
   filesTransferInputSchema,
@@ -323,6 +331,21 @@ export const filesListQueryPipe = new ZodValidationPipe<FilesListQuery>(
 export const filesPasswordInputPipe = new ZodValidationPipe<FilesPasswordInput>(
   filesPasswordInputSchema,
 );
+
+export const filesPinInputPipe = new ZodValidationPipe<FilesPinInput>(
+  filesPinInputSchema,
+);
+
+export const filesPinOrderInputPipe = new ZodValidationPipe<FilesPinOrderInput>(
+  filesPinOrderInputSchema,
+);
+
+export const filesPinPathPipe = new ZodValidationPipe<FilesPinPath>(
+  filesPinPathSchema,
+);
+
+export const filesSubfoldersQueryPipe =
+  new ZodValidationPipe<FilesSubfoldersQuery>(filesSubfoldersQuerySchema);
 
 export const filesRenameInputPipe = new ZodValidationPipe<FilesRenameInput>(
   filesRenameInputSchema,

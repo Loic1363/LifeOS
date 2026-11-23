@@ -55,9 +55,6 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Transparent rules chosen by the user, each criterion capped.
 - Learning blocks planned in a calendar and checked as done feed the score.
 
-### Files
-- A file browser built into LifeOS for the SSD shared by the Raspberry Pi on the local network. Requires authentication first (to be decided in an ADR).
-
 ### Panels
 - Review the density of the daily entry panel and the goals panel.
 
@@ -65,7 +62,6 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 
 - Achievements and milestones page (badges in the gym figure style, experience bar, levels, history and recap, not on Today).
 - Customisable Today (edit mode, show, hide and reorder blocks by drag and drop).
-- Files on the home network (requires authentication first).
 - Home renovation section (rooms, progress, budget, photos, isometric view of the house).
 - Ambient display mode for a screen running all day.
 - Pixel-art theme (the switchable themes exist since ADR-0030).
@@ -79,3 +75,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Item families: worn (cap, beanie, headphones, watch, scarf, sunglasses), held (coffee mug, dumbbell, book, racket), companion (a cat or a dog that follows him), decor (plant, poster, lamp, rug, shelf).
 - Reward chests with a choice of one item among three, rarer chests for diamond tiers.
 - Records page under Milestones.
+- Files: recently added and recently deleted views.
+- Files: folder sizes view.
+- Files: recognise study folders (projects, construction sites, internships) and surface them.
+- Files: a name index if search becomes slow on the drive.

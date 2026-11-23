@@ -3,6 +3,7 @@ import type { FilesConfiguration } from "../src/interface/configuration/files-co
 import { FakeDayLogRepository } from "./fake-day-log-repository.js";
 import { FakeFilesLockRepository } from "./fake-files-lock-repository.js";
 import { FakeGoalsRepository } from "./fake-goals-repository.js";
+import { FakeQuickAccessRepository } from "./fake-quick-access-repository.js";
 import { removeFolder, temporaryFolder } from "./files-folders.js";
 import { FixedClock } from "./fixed-clock.js";
 import { type TestApi, startTestApi } from "./start-test-api.js";
@@ -16,6 +17,7 @@ export interface FilesTestApi {
   readonly root: string;
   readonly cache: string;
   readonly lock: FakeFilesLockRepository;
+  readonly quickAccess: FakeQuickAccessRepository;
   readonly clock: FixedClock;
   readonly pauses: number[];
   close(): Promise<void>;
@@ -43,6 +45,7 @@ export async function startFilesTestApi(
   const root = temporaryFolder("http-root");
   const cache = temporaryFolder("http-cache");
   const lock = new FakeFilesLockRepository();
+  const quickAccess = new FakeQuickAccessRepository();
   const clock = new FixedClock(FILES_NOW);
   const pauses: number[] = [];
   const api = await startTestApi({
@@ -51,6 +54,7 @@ export async function startFilesTestApi(
     clock,
     files: { root, cachePath: cache, ...files },
     filesLock: lock,
+    quickAccess,
     pauses,
   });
   return {
@@ -58,6 +62,7 @@ export async function startFilesTestApi(
     root,
     cache,
     lock,
+    quickAccess,
     clock,
     pauses,
     close: async () => {

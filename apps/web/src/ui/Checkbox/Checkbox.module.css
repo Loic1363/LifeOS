@@ -1,0 +1,13 @@
+.checkbox {
+  flex: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  margin: 0;
+  accent-color: var(--color-action-primary);
+  cursor: pointer;
+}
+
+.checkbox:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}

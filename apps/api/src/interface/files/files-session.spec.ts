@@ -14,6 +14,7 @@ import {
 } from "../../../test/files-test-api.js";
 import { writeIn } from "../../../test/files-folders.js";
 import { parseBody } from "../../../test/response-body.js";
+import { FilesQuickAccessController } from "./files-quick-access.controller.js";
 import { FilesSessionGuard } from "./files-session.guard.js";
 import { FilesTrashController } from "./files-trash.controller.js";
 import { FilesController } from "./files.controller.js";
@@ -24,6 +25,11 @@ const TRASH_ID = "20261119t190000-000000000001";
 
 const EXPECTED_ROUTES: readonly RegisteredRoute[] = [
   { method: "GET", path: "/api/files/entries" },
+  { method: "GET", path: "/api/files/folders" },
+  { method: "GET", path: "/api/files/quick-access" },
+  { method: "POST", path: "/api/files/quick-access" },
+  { method: "PUT", path: "/api/files/quick-access/order" },
+  { method: "DELETE", path: "/api/files/quick-access/:id" },
   { method: "GET", path: "/api/files/search" },
   { method: "GET", path: "/api/files/text" },
   { method: "GET", path: "/api/files/thumbnail" },
@@ -83,14 +89,18 @@ async function expectLocked(cookie: string | null): Promise<void> {
 }
 
 describe("the Files routes", () => {
-  it("are the fifteen routes of the specification, and no other", () => {
+  it("are the twenty routes of the specifications, and no other", () => {
     expect(filesRoutes().map(label).toSorted()).toEqual(
       EXPECTED_ROUTES.map(label).toSorted(),
     );
   });
 
   it("are all served by controllers behind the session guard", () => {
-    for (const controller of [FilesController, FilesTrashController]) {
+    for (const controller of [
+      FilesController,
+      FilesTrashController,
+      FilesQuickAccessController,
+    ]) {
       expect(Reflect.getMetadata("__guards__", controller)).toEqual([
         FilesSessionGuard,
       ]);

@@ -12,6 +12,7 @@ import {
   PASSWORD_HASHER,
   PAUSE,
 } from "../src/application/files/files-lock-ports.js";
+import { QUICK_ACCESS_REPOSITORY } from "../src/application/files/quick-access-repository.js";
 import { GARMIN_RECORD_REPOSITORY } from "../src/application/garmin/garmin-record-repository.js";
 import {
   GARMIN_SOURCE,
@@ -70,6 +71,7 @@ import { FakeCatalogServer } from "./fake-catalog-server.js";
 import { FakeDatabaseProbe } from "./fake-database-probe.js";
 import { FakeDayLogRepository } from "./fake-day-log-repository.js";
 import { FakeFilesLockRepository } from "./fake-files-lock-repository.js";
+import { FakeQuickAccessRepository } from "./fake-quick-access-repository.js";
 import { FakeGarminRecordRepository } from "./fake-garmin-records.js";
 import { FakeGarminSyncLog } from "./fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "./fake-goals-repository.js";
@@ -139,6 +141,7 @@ export async function startTestApi(parts: {
   readonly profile?: FakeProfileRepository;
   readonly files?: Partial<FilesConfiguration>;
   readonly filesLock?: FakeFilesLockRepository;
+  readonly quickAccess?: FakeQuickAccessRepository;
   readonly pauses?: number[];
 }): Promise<TestApi> {
   const calendarEvents =
@@ -176,6 +179,8 @@ export async function startTestApi(parts: {
     .useValue(testFilesConfiguration(parts.files))
     .overrideProvider(FILES_LOCK_REPOSITORY)
     .useValue(parts.filesLock ?? new FakeFilesLockRepository())
+    .overrideProvider(QUICK_ACCESS_REPOSITORY)
+    .useValue(parts.quickAccess ?? new FakeQuickAccessRepository())
     .overrideProvider(PASSWORD_HASHER)
     .useValue(new ScryptPasswordHasher(TEST_SCRYPT_COST))
     .overrideProvider(PAUSE)

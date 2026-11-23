@@ -3,13 +3,13 @@ import {
   extendedTo,
   focusedAt,
   focusMoved,
-  NO_SELECTION,
   type Selection,
-  selectOnly,
   toggled,
+  withoutPaths,
 } from "./selection";
 
 export const DRAGGED_ITEMS_TYPE = "application/x-lifeos-files";
+export const DRAGGED_PIN_TYPE = "application/x-lifeos-pin";
 export const DESKTOP_FILES_TYPE = "Files";
 
 export interface PressedKey {
@@ -25,12 +25,17 @@ export interface PointerModifiers {
   readonly metaKey: boolean;
 }
 
-export type EntryCommand = "open" | "delete" | "rename";
+export type EntryCommand =
+  "open" | "delete" | "rename" | "cut" | "copy" | "paste" | "menu";
 
 export type KeyOutcome =
   | { readonly kind: "selection"; readonly selection: Selection }
   | { readonly kind: "command"; readonly command: EntryCommand }
   | null;
+
+export type ClickOutcome =
+  | { readonly kind: "selection"; readonly selection: Selection }
+  | { readonly kind: "open" };
 
 const STEPS: Readonly<Record<string, number>> = {
   ArrowDown: 1,
@@ -39,14 +44,35 @@ const STEPS: Readonly<Record<string, number>> = {
   ArrowLeft: -1,
 };
 
-const COMMANDS: Readonly<Record<string, EntryCommand>> = {
-  Enter: "open",
+const COMMANDS_ON_ITEMS: Readonly<Record<string, EntryCommand>> = {
   Delete: "delete",
   F2: "rename",
 };
 
+const COMMANDS_WITH_CONTROL: Readonly<Record<string, EntryCommand>> = {
+  x: "cut",
+  c: "copy",
+  v: "paste",
+};
+
 function selected(selection: Selection): KeyOutcome {
   return { kind: "selection", selection };
+}
+
+function command(wanted: EntryCommand): KeyOutcome {
+  return { kind: "command", command: wanted };
+}
+
+function hasTarget(selection: Selection): boolean {
+  return selection.paths.size > 0 || selection.focus !== null;
+}
+
+function outcomeWithControl(key: string, selection: Selection): KeyOutcome {
+  const wanted = COMMANDS_WITH_CONTROL[key];
+  if (wanted === undefined) {
+    return null;
+  }
+  return wanted === "paste" || hasTarget(selection) ? command(wanted) : null;
 }
 
 export function outcomeOfKey(
@@ -68,38 +94,74 @@ export function outcomeOfKey(
       ),
     );
   }
-  if (
-    pressed.key.toLowerCase() === "a" &&
-    (pressed.ctrlKey || pressed.metaKey)
-  ) {
-    return selected(allSelected(order));
+  if (pressed.ctrlKey || pressed.metaKey) {
+    const key = pressed.key.toLowerCase();
+    return key === "a"
+      ? selected(allSelected(order))
+      : outcomeWithControl(key, selection);
   }
   if (pressed.key === "Escape") {
-    return selection.paths.size === 0 ? null : selected(NO_SELECTION);
+    return selection.paths.size === 0
+      ? null
+      : selected(withoutPaths(selection));
   }
   if (pressed.key === " ") {
     return selection.focus === null
       ? null
       : selected(toggled(selection, selection.focus));
   }
-  const command = COMMANDS[pressed.key];
-  return command === undefined || selection.paths.size === 0
-    ? null
-    : { kind: "command", command };
+  if (pressed.key === "Enter") {
+    return selection.focus === null ? null : command("open");
+  }
+  if (
+    pressed.key === "ContextMenu" ||
+    (pressed.key === "F10" && pressed.shiftKey)
+  ) {
+    return selection.focus === null ? null : command("menu");
+  }
+  const wanted = COMMANDS_ON_ITEMS[pressed.key];
+  return wanted === undefined || !hasTarget(selection) ? null : command(wanted);
 }
 
-export function selectionAfterClick(
+export function outcomeOfClick(
   selection: Selection,
   order: readonly string[],
   path: string,
   modifiers: PointerModifiers,
-): Selection {
+): ClickOutcome {
   if (modifiers.shiftKey) {
-    return extendedTo(selection, order, path);
+    return {
+      kind: "selection",
+      selection: extendedTo(selection, order, path),
+    };
   }
   return modifiers.ctrlKey || modifiers.metaKey
-    ? toggled(selection, path)
-    : selectOnly(path);
+    ? { kind: "selection", selection: toggled(selection, path) }
+    : { kind: "open" };
+}
+
+export function selectionAfterCheck(
+  selection: Selection,
+  order: readonly string[],
+  path: string,
+  shiftKey: boolean,
+): Selection {
+  return shiftKey
+    ? extendedTo(selection, order, path)
+    : toggled(selection, path);
+}
+
+export function targetsOf(
+  selection: Selection,
+  order: readonly string[],
+): readonly string[] {
+  const chosen = order.filter((path) => selection.paths.has(path));
+  if (chosen.length > 0) {
+    return chosen;
+  }
+  return selection.focus !== null && order.includes(selection.focus)
+    ? [selection.focus]
+    : [];
 }
 
 export function draggedPaths(

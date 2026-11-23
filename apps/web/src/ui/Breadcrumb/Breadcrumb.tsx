@@ -11,8 +11,11 @@ export interface BreadcrumbItem {
 export interface BreadcrumbProps {
   label: string;
   items: readonly BreadcrumbItem[];
+  size?: BreadcrumbSize;
   onFollow: (item: BreadcrumbItem, index: number) => void;
 }
+
+export type BreadcrumbSize = "lg" | "md";
 
 function isPlainClick(event: MouseEvent<HTMLElement>): boolean {
   return (
@@ -27,11 +30,12 @@ function isPlainClick(event: MouseEvent<HTMLElement>): boolean {
 export function Breadcrumb({
   label,
   items,
+  size = "lg",
   onFollow,
 }: BreadcrumbProps): ReactElement {
   const last = items.length - 1;
   return (
-    <nav className={styles["breadcrumb"]} aria-label={label}>
+    <nav className={styles["breadcrumb"]} aria-label={label} data-size={size}>
       <ol className={styles["trail"]}>
         {items.map((item, index) => (
           <li key={item.href} className={styles["step"]}>

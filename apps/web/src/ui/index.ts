@@ -354,7 +354,52 @@ export {
   Breadcrumb,
   type BreadcrumbItem,
   type BreadcrumbProps,
+  type BreadcrumbSize,
 } from "./Breadcrumb/Breadcrumb";
+export {
+  Checkbox,
+  type CheckboxModifiers,
+  type CheckboxProps,
+} from "./Checkbox/Checkbox";
+export {
+  ContextMenu,
+  menuPointWithin,
+  type ContextMenuProps,
+  type MenuAction,
+  type MenuEntry,
+  type MenuPoint,
+  type MenuSeparator,
+} from "./ContextMenu/ContextMenu";
+export {
+  PaneSplitter,
+  sizeWithin,
+  SPLITTER_STEP_PX,
+  type PaneSplitterProps,
+  type SplitterSide,
+} from "./PaneSplitter/PaneSplitter";
+export { PathBar, type PathBarProps } from "./PathBar/PathBar";
+export {
+  StatusBar,
+  StatusBarItem,
+  type StatusBarItemProps,
+  type StatusBarProps,
+} from "./StatusBar/StatusBar";
+export {
+  Toolbar,
+  ToolbarButton,
+  ToolbarMenu,
+  ToolbarSeparator,
+  ToolbarSpacer,
+  type ToolbarButtonProps,
+  type ToolbarMenuProps,
+  type ToolbarProps,
+} from "./Toolbar/Toolbar";
+export {
+  TreeView,
+  type TreeDropHandlers,
+  type TreeViewProps,
+} from "./TreeView/TreeView";
+export type { TreeNode } from "./TreeView/tree-rows";
 export {
   FullScreenViewer,
   type FullScreenViewerProps,

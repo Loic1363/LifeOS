@@ -1,0 +1,77 @@
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--border-hairline);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  height: var(--size-row);
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.row[aria-selected="true"] {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.row:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--border-focus));
+}
+
+.row[data-drop-target="true"] {
+  outline: var(--border-focus) dashed var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--border-focus));
+}
+
+.twisty {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+button.twisty:hover {
+  background: var(--color-hairline);
+  color: var(--color-text-primary);
+}
+
+.glyph {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

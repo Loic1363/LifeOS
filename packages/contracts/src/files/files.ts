@@ -17,6 +17,8 @@ export const FILES_PASSWORD_MAX_LENGTH = 200;
 export const FILES_SESSION_MAX_DAYS = 7;
 export const FILES_TRASH_ID_MAX_LENGTH = 64;
 export const FILES_TRASH_ID_PATTERN = /^[0-9a-z]+(-[0-9a-z]+)*$/;
+export const FILES_QUICK_ACCESS_MAX = 50;
+export const FILES_PIN_ID_PATTERN = /^[1-9]\d{0,8}$/;
 
 export const FILE_KINDS = [
   "folder",
@@ -68,6 +70,47 @@ export const filesListResponseSchema = z.strictObject({
   path: filesPathSchema,
   entries: z.array(filesEntrySchema),
   space: filesSpaceSchema.nullable(),
+});
+
+export const filesSubfoldersQuerySchema = z.strictObject({
+  path: filesPathSchema.optional(),
+  hidden: filesFlagSchema.optional(),
+});
+
+export const filesSubfolderSchema = z.strictObject({
+  name: filesNameSchema,
+  path: filesItemPathSchema,
+});
+
+export const filesSubfoldersResponseSchema = z.strictObject({
+  path: filesPathSchema,
+  folders: z.array(filesSubfolderSchema),
+});
+
+const filesPinIdSchema = z.int().min(1);
+
+export const filesPinSchema = z.strictObject({
+  id: filesPinIdSchema,
+  name: filesNameSchema,
+  path: filesItemPathSchema,
+});
+
+export const filesQuickAccessResponseSchema = z.strictObject({
+  pins: z.array(filesPinSchema).max(FILES_QUICK_ACCESS_MAX),
+});
+
+export const filesPinInputSchema = z.strictObject({
+  path: filesItemPathSchema,
+});
+
+export const filesPinOrderInputSchema = z.strictObject({
+  pinIds: z.array(filesPinIdSchema).max(FILES_QUICK_ACCESS_MAX),
+});
+
+export const filesPinPathSchema = z.strictObject({
+  id: z
+    .string()
+    .regex(FILES_PIN_ID_PATTERN, "must be the identifier of a pinned folder"),
 });
 
 export const filesSearchTextSchema = z
@@ -202,6 +245,18 @@ export type FilesEntry = z.infer<typeof filesEntrySchema>;
 export type FilesSpace = z.infer<typeof filesSpaceSchema>;
 export type FilesListQuery = z.infer<typeof filesListQuerySchema>;
 export type FilesListResponse = z.infer<typeof filesListResponseSchema>;
+export type FilesSubfoldersQuery = z.infer<typeof filesSubfoldersQuerySchema>;
+export type FilesSubfolder = z.infer<typeof filesSubfolderSchema>;
+export type FilesSubfoldersResponse = z.infer<
+  typeof filesSubfoldersResponseSchema
+>;
+export type FilesPin = z.infer<typeof filesPinSchema>;
+export type FilesQuickAccessResponse = z.infer<
+  typeof filesQuickAccessResponseSchema
+>;
+export type FilesPinInput = z.infer<typeof filesPinInputSchema>;
+export type FilesPinOrderInput = z.infer<typeof filesPinOrderInputSchema>;
+export type FilesPinPath = z.infer<typeof filesPinPathSchema>;
 export type FilesSearchQuery = z.infer<typeof filesSearchQuerySchema>;
 export type FilesSearchResponse = z.infer<typeof filesSearchResponseSchema>;
 export type FilesContentQuery = z.infer<typeof filesContentQuerySchema>;

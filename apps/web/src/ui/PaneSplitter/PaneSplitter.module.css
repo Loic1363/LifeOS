@@ -1,0 +1,23 @@
+.splitter {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: var(--border-hairline);
+  background: var(--color-hairline);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.splitter::before {
+  position: absolute;
+  inset: 0 calc(-1 * var(--space-1));
+  z-index: 1;
+  content: "";
+}
+
+.splitter:hover,
+.splitter:active,
+.splitter:focus-visible {
+  background: var(--color-focus-ring);
+  outline: var(--border-hairline) solid var(--color-focus-ring);
+}

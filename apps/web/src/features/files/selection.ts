@@ -52,6 +52,10 @@ export function allSelected(order: readonly string[]): Selection {
   };
 }
 
+export function focusedOn(selection: Selection, path: string): Selection {
+  return { paths: selection.paths, anchor: path, focus: path };
+}
+
 export function focusMoved(
   selection: Selection,
   order: readonly string[],
@@ -66,7 +70,9 @@ export function focusMoved(
   const start = current === -1 ? (step > 0 ? -1 : order.length) : current;
   const index = Math.min(order.length - 1, Math.max(0, start + step));
   const path = order[index] ?? "";
-  return extend ? extendedTo(selection, order, path) : selectOnly(path);
+  return extend
+    ? extendedTo(selection, order, path)
+    : focusedOn(selection, path);
 }
 
 export function focusedAt(
@@ -79,7 +85,22 @@ export function focusedAt(
   if (path === undefined) {
     return NO_SELECTION;
   }
-  return extend ? extendedTo(selection, order, path) : selectOnly(path);
+  return extend
+    ? extendedTo(selection, order, path)
+    : focusedOn(selection, path);
+}
+
+export function withoutPaths(selection: Selection): Selection {
+  return selection.paths.size === 0
+    ? selection
+    : { ...selection, paths: new Set() };
+}
+
+export function isAllSelected(
+  selection: Selection,
+  order: readonly string[],
+): boolean {
+  return order.length > 0 && order.every((path) => selection.paths.has(path));
 }
 
 export function withinOrder(

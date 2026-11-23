@@ -10,10 +10,16 @@ import { GarminSyncControl } from "../features/garmin/GarminSyncControl";
 import { GoalsPanelProvider } from "../features/goals/GoalsPanelProvider";
 import { ProfilePanelProvider } from "../features/profile/ProfilePanelProvider";
 import { RewardsProvider } from "../features/rewards/RewardsProvider";
-import { AppShell, Icon, IconButton, SearchField } from "../ui";
+import {
+  AppShell,
+  Icon,
+  IconButton,
+  SearchField,
+  useNarrowViewport,
+} from "../ui";
 import { AccountMenu } from "./AccountMenu";
 import { AppSidebar } from "./AppSidebar";
-import { CALENDAR_PATH } from "./paths";
+import { CALENDAR_PATH, FILES_FOLDER_PATH } from "./paths";
 
 function TopBarSearch(): ReactElement {
   const [query, setQuery] = useState("");
@@ -41,7 +47,10 @@ function TopBarActions(): ReactElement {
 export function AppLayout(): ReactElement {
   const server = useServerReachability();
   const onCalendar = useMatch(CALENDAR_PATH) !== null;
+  const onFiles = useMatch(FILES_FOLDER_PATH) !== null;
+  const narrow = useNarrowViewport();
   const { pathname } = useLocation();
+  const fillsThePage = onCalendar || (onFiles && !narrow);
   return (
     <GoalsPanelProvider>
       <ProfilePanelProvider>
@@ -49,7 +58,7 @@ export function AppLayout(): ReactElement {
           <RewardsProvider pageKey={pathname}>
             <AppShell
               sidebar={<AppSidebar />}
-              bleed={onCalendar && !server.unreachable}
+              bleed={fillsThePage && !server.unreachable}
               topBarStart={<TopBarSearch />}
               topBarEnd={<TopBarActions />}
             >

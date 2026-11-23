@@ -3,6 +3,7 @@ import { CALENDAR_EVENT_REPOSITORY } from "../../application/calendars/calendar-
 import { CALENDAR_REPOSITORY } from "../../application/calendars/calendar-repository.js";
 import { DAY_LOG_REPOSITORY } from "../../application/day-log/day-log-repository.js";
 import { FILES_LOCK_REPOSITORY } from "../../application/files/files-lock-ports.js";
+import { QUICK_ACCESS_REPOSITORY } from "../../application/files/quick-access-repository.js";
 import { GARMIN_RECORD_REPOSITORY } from "../../application/garmin/garmin-record-repository.js";
 import { GARMIN_SYNC_LOG } from "../../application/garmin/garmin-sync-log.js";
 import { GOALS_REPOSITORY } from "../../application/goals/goals-repository.js";
@@ -31,6 +32,7 @@ import { PrismaMilestonesRepository } from "../../infrastructure/database/prisma
 import { PrismaRewardsRepository } from "../../infrastructure/database/prisma-rewards-repository.js";
 import { PrismaPeopleRepository } from "../../infrastructure/database/prisma-people-repository.js";
 import { PrismaProfileRepository } from "../../infrastructure/database/prisma-profile-repository.js";
+import { PrismaQuickAccessRepository } from "../../infrastructure/database/prisma-quick-access-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaSettingsRepository } from "../../infrastructure/database/prisma-settings-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
@@ -131,6 +133,12 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
         new PrismaFilesLockRepository(prisma),
       inject: [PRISMA_CLIENT],
     },
+    {
+      provide: QUICK_ACCESS_REPOSITORY,
+      useFactory: (prisma: PrismaClient) =>
+        new PrismaQuickAccessRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
   ],
   exports: [
     DAY_LOG_REPOSITORY,
@@ -150,6 +158,7 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
     SETTINGS_REPOSITORY,
     PROFILE_REPOSITORY,
     FILES_LOCK_REPOSITORY,
+    QUICK_ACCESS_REPOSITORY,
   ],
 })
 export class RepositoryModule {}

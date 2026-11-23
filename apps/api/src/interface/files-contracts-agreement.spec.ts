@@ -4,6 +4,7 @@ import {
   FILES_PASSWORD_MAX_LENGTH as CONTRACT_PASSWORD_MAX_LENGTH,
   FILES_PASSWORD_MIN_LENGTH as CONTRACT_PASSWORD_MIN_LENGTH,
   FILES_PATH_MAX_LENGTH,
+  FILES_QUICK_ACCESS_MAX,
   FILES_SEARCH_MAX_RESULTS,
   FILES_SEARCH_TIME_LIMIT_MS,
   FILES_SESSION_MAX_DAYS,
@@ -19,7 +20,9 @@ import {
   filesListResponseSchema,
   filesLockStatusSchema,
   filesPasswordSchema,
+  filesQuickAccessResponseSchema,
   filesSearchResponseSchema,
+  filesSubfoldersResponseSchema,
   filesTrashIdSchema,
   filesTrashItemSchema,
 } from "@lifeos/contracts";
@@ -51,6 +54,7 @@ import {
   FILES_PASSWORD_MIN_LENGTH,
   passwordFault,
 } from "../domain/files/password-policy.js";
+import { QUICK_ACCESS_MAX } from "../domain/files/quick-access.js";
 import {
   RELATIVE_PATH_MAX_LENGTH,
   ROOT_PATH,
@@ -67,7 +71,9 @@ import {
   toFilesEntry,
   toFilesListResponse,
   toFilesLockStatus,
+  toFilesQuickAccessResponse,
   toFilesSearchResponse,
+  toFilesSubfoldersResponse,
   toFilesTrashItem,
 } from "./files/files-response.js";
 import { toApiErrorAnswer } from "./validation/api-exception.filter.js";
@@ -107,6 +113,25 @@ describe("Files contracts and the API", () => {
     );
     expect(THUMBNAIL_SIDE_PX).toBe(FILES_THUMBNAIL_SIDE_PX);
     expect(SESSION_LIFETIME_DAYS).toBe(FILES_SESSION_MAX_DAYS);
+    expect(QUICK_ACCESS_MAX).toBe(FILES_QUICK_ACCESS_MAX);
+  });
+
+  it("answer the folders of the tree and the pins in the shape of the contract", () => {
+    expect(
+      filesSubfoldersResponseSchema.safeParse(
+        toFilesSubfoldersResponse({
+          path: "Photos",
+          folders: [{ name: "2026", path: "Photos/2026" }],
+        }),
+      ).success,
+    ).toBe(true);
+    expect(
+      filesQuickAccessResponseSchema.parse(
+        toFilesQuickAccessResponse([
+          { id: 4, name: "2026", path: "Photos/2026" },
+        ]),
+      ),
+    ).toEqual({ pins: [{ id: 4, name: "2026", path: "Photos/2026" }] });
   });
 
   it("know the same kinds of entries", () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   FILES_PASSWORD_MAX_LENGTH,
   FILES_PASSWORD_MIN_LENGTH,
+  FILES_QUICK_ACCESS_MAX,
   FILES_SELECTION_MAX,
   FILES_UPLOAD_MAX_BYTES,
   filesEntrySchema,
@@ -9,9 +10,16 @@ import {
   filesListResponseSchema,
   filesLockStatusSchema,
   filesPasswordInputSchema,
+  filesPinInputSchema,
+  filesPinOrderInputSchema,
+  filesPinPathSchema,
+  filesPinSchema,
+  filesQuickAccessResponseSchema,
   filesRestoreInputSchema,
   filesSearchQuerySchema,
   filesSearchResponseSchema,
+  filesSubfoldersQuerySchema,
+  filesSubfoldersResponseSchema,
   filesTransferInputSchema,
   filesTrashIdSchema,
   filesTrashItemSchema,
@@ -81,6 +89,85 @@ describe("the list of a folder", () => {
         space: { freeBytes: 407 * 1024 ** 3, totalBytes: 468 * 1024 ** 3 },
       }).success,
     ).toBe(true);
+  });
+});
+
+describe("the folders of the tree", () => {
+  it("asks for the folders of the root or of a folder", () => {
+    expect(filesSubfoldersQuerySchema.parse({})).toEqual({});
+    expect(
+      filesSubfoldersQuerySchema.parse({ path: "Photos", hidden: "true" }),
+    ).toEqual({ path: "Photos", hidden: "true" });
+    expect(filesSubfoldersQuerySchema.safeParse({ depth: "2" }).success).toBe(
+      false,
+    );
+  });
+
+  it("answers names and paths, and nothing else about a folder", () => {
+    const answer = {
+      path: "Photos",
+      folders: [{ name: "2026", path: "Photos/2026" }],
+    };
+    expect(filesSubfoldersResponseSchema.parse(answer)).toEqual(answer);
+    expect(
+      filesSubfoldersResponseSchema.safeParse({
+        path: "Photos",
+        folders: [{ name: "2026", path: "Photos/2026", size: 0 }],
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("Quick access", () => {
+  const pin = { id: 3, name: "2026", path: "Photos/2026" };
+
+  it("lists pins with their name and path", () => {
+    expect(filesQuickAccessResponseSchema.parse({ pins: [pin] })).toEqual({
+      pins: [pin],
+    });
+    expect(filesPinSchema.safeParse({ ...pin, path: "" }).success).toBe(false);
+    expect(filesPinSchema.safeParse({ ...pin, id: 0 }).success).toBe(false);
+  });
+
+  it("holds 50 pins at most", () => {
+    const pins = Array.from({ length: FILES_QUICK_ACCESS_MAX + 1 }, () => pin);
+    expect(FILES_QUICK_ACCESS_MAX).toBe(50);
+    expect(filesQuickAccessResponseSchema.safeParse({ pins }).success).toBe(
+      false,
+    );
+    expect(
+      filesPinOrderInputSchema.safeParse({
+        pinIds: pins.map((_, index) => index + 1),
+      }).success,
+    ).toBe(false);
+  });
+
+  it("never pins the root", () => {
+    expect(filesPinInputSchema.safeParse({ path: "Photos" }).success).toBe(
+      true,
+    );
+    expect(filesPinInputSchema.safeParse({ path: "" }).success).toBe(false);
+    expect(filesPinInputSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("orders pins by their identifiers", () => {
+    expect(filesPinOrderInputSchema.parse({ pinIds: [2, 1] })).toEqual({
+      pinIds: [2, 1],
+    });
+    expect(filesPinOrderInputSchema.safeParse({ pinIds: ["2"] }).success).toBe(
+      false,
+    );
+  });
+
+  it.each(["0", "-1", "1.5", "abc", "", "1234567890"])(
+    "refuses the pin identifier %j in an address",
+    (id) => {
+      expect(filesPinPathSchema.safeParse({ id }).success).toBe(false);
+    },
+  );
+
+  it("takes a positive whole number as the identifier in an address", () => {
+    expect(filesPinPathSchema.parse({ id: "12" })).toEqual({ id: "12" });
   });
 });
 

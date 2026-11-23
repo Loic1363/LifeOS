@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fileEntry, folderEntry } from "../../../test/fake-files-api";
 import { ApiError } from "../../data";
+import { defaultScale } from "../../style";
 import { droppedFilesOf } from "./dropped-files";
 import {
   DEFAULT_ORDER,
@@ -18,7 +19,7 @@ import {
   trailOf,
 } from "./files-location";
 import { messageOfFilesError, tooManyAttemptsText } from "./files-messages";
-import { actionsFor } from "./SelectionBar";
+import { actionsFor } from "./item-actions";
 import {
   fractionOf,
   isUploading,
@@ -28,9 +29,10 @@ import {
   uploadsHeading,
 } from "./upload-queue";
 import {
-  DEFAULT_VIEW_PREFERENCES,
+  defaultViewPreferences,
   readViewPreferences,
   VIEW_PREFERENCES_KEY,
+  viewBoundsOf,
   writeViewPreferences,
 } from "./view-preferences";
 
@@ -146,6 +148,7 @@ describe("the actions on a selection", () => {
       "Rename",
       "Move",
       "Copy",
+      "Pin to Quick access",
       "Delete",
     ]);
     expect(labels(fileEntry("a.txt"), fileEntry("b.txt"))).toEqual([
@@ -154,6 +157,26 @@ describe("the actions on a selection", () => {
       "Delete",
     ]);
     expect(labels()).toEqual([]);
+  });
+
+  it("offers to pin a folder, or to unpin it once it is pinned", () => {
+    const photos = folderEntry("Photos");
+    const offered = (pinned: readonly string[]): string[] =>
+      actionsFor([photos], new Set(pinned)).map((choice) => choice.action);
+
+    expect(offered([])).toEqual(["rename", "move", "copy", "pin", "delete"]);
+    expect(offered(["Photos"])).toEqual([
+      "rename",
+      "move",
+      "copy",
+      "unpin",
+      "delete",
+    ]);
+    expect(
+      actionsFor([photos, folderEntry("Documents")]).map(
+        (choice) => choice.action,
+      ),
+    ).toEqual(["move", "copy", "delete"]);
   });
 });
 
@@ -231,6 +254,9 @@ describe("the upload queue", () => {
 });
 
 describe("the view kept per browser", () => {
+  const BOUNDS = viewBoundsOf(defaultScale.sizesPx);
+  const INITIAL = defaultViewPreferences(BOUNDS);
+
   function memory(initial?: string): Pick<Storage, "getItem" | "setItem"> & {
     value: string | null;
   } {
@@ -244,28 +270,75 @@ describe("the view kept per browser", () => {
     return storage;
   }
 
-  it("starts as a list without hidden entries", () => {
-    expect(readViewPreferences(memory())).toEqual(DEFAULT_VIEW_PREFERENCES);
-    expect(readViewPreferences(null)).toEqual(DEFAULT_VIEW_PREFERENCES);
+  it("starts as details, with the navigation pane and without the preview pane", () => {
+    expect(INITIAL).toEqual({
+      layout: "details",
+      showHidden: false,
+      navigation: { shown: true, width: 248 },
+      preview: { shown: false, width: 360 },
+      columns: { name: 420, modified: 176, kind: 128, size: 96, place: 260 },
+    });
+    expect(readViewPreferences(BOUNDS, memory())).toEqual(INITIAL);
+    expect(readViewPreferences(BOUNDS, null)).toEqual(INITIAL);
     expect(VIEW_PREFERENCES_KEY).toBe("lifeos.files.view");
+  });
+
+  it("takes its sizes and their bounds from the scale of the theme", () => {
+    expect(BOUNDS.navigation).toEqual({ initial: 248, min: 176, max: 480 });
+    expect(BOUNDS.preview).toEqual({ initial: 360, min: 240, max: 720 });
+    expect(BOUNDS.columns.size).toEqual({ initial: 96, min: 64, max: 1760 });
   });
 
   it("reads back what was written", () => {
     const storage = memory();
-    writeViewPreferences({ layout: "grid", showHidden: true }, storage);
-    expect(readViewPreferences(storage)).toEqual({
-      layout: "grid",
+    const chosen = {
+      layout: "icons" as const,
       showHidden: true,
-    });
+      navigation: { shown: false, width: 300 },
+      preview: { shown: true, width: 500 },
+      columns: { ...INITIAL.columns, name: 600, size: 80 },
+    };
+
+    writeViewPreferences(chosen, storage);
+
+    expect(readViewPreferences(BOUNDS, storage)).toEqual(chosen);
+  });
+
+  it("still reads what the first Files page stored", () => {
+    expect(
+      readViewPreferences(
+        BOUNDS,
+        memory('{"layout":"grid","showHidden":true}'),
+      ),
+    ).toEqual({ ...INITIAL, layout: "icons", showHidden: true });
+    expect(
+      readViewPreferences(BOUNDS, memory('{"layout":"list"}')).layout,
+    ).toBe("details");
+  });
+
+  it("keeps a stored size inside its bounds and replaces what is not a size", () => {
+    const stored = readViewPreferences(
+      BOUNDS,
+      memory(
+        JSON.stringify({
+          navigation: { shown: true, width: 9000 },
+          preview: { shown: "yes", width: 10 },
+          columns: { name: "wide", size: 12.6, kind: null },
+        }),
+      ),
+    );
+
+    expect(stored.navigation).toEqual({ shown: true, width: 480 });
+    expect(stored.preview).toEqual({ shown: false, width: 240 });
+    expect(stored.columns).toEqual({ ...INITIAL.columns, size: 64 });
   });
 
   it("falls back on unreadable content and survives a storage that throws", () => {
-    expect(readViewPreferences(memory("{oops"))).toEqual(
-      DEFAULT_VIEW_PREFERENCES,
-    );
-    expect(readViewPreferences(memory('"grid"'))).toEqual(
-      DEFAULT_VIEW_PREFERENCES,
-    );
+    expect(readViewPreferences(BOUNDS, memory("{oops"))).toEqual(INITIAL);
+    expect(readViewPreferences(BOUNDS, memory('"grid"'))).toEqual(INITIAL);
+    expect(
+      readViewPreferences(BOUNDS, memory('{"layout":"mosaic"}')).layout,
+    ).toBe("details");
     const broken = {
       getItem: (): string => {
         throw new Error("blocked");
@@ -274,9 +347,9 @@ describe("the view kept per browser", () => {
         throw new Error("blocked");
       },
     };
-    expect(readViewPreferences(broken)).toEqual(DEFAULT_VIEW_PREFERENCES);
+    expect(readViewPreferences(BOUNDS, broken)).toEqual(INITIAL);
     expect(() => {
-      writeViewPreferences(DEFAULT_VIEW_PREFERENCES, broken);
+      writeViewPreferences(INITIAL, broken);
     }).not.toThrow();
   });
 });

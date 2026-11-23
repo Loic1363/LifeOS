@@ -4,7 +4,9 @@ import {
   filesEntrySchema,
   filesListResponseSchema,
   filesLockStatusSchema,
+  filesQuickAccessResponseSchema,
   filesSearchResponseSchema,
+  filesSubfoldersResponseSchema,
   filesTextResponseSchema,
   filesTrashResponseSchema,
   filesTrashedResponseSchema,
@@ -13,7 +15,9 @@ import {
   type FilesListResponse,
   type FilesLockStatus,
   type FilesPasswordInput,
+  type FilesQuickAccessResponse,
   type FilesSearchResponse,
+  type FilesSubfoldersResponse,
   type FilesTextResponse,
   type FilesTrashResponse,
   type FilesTrashedResponse,
@@ -33,6 +37,7 @@ import {
 
 const LOCK = "/files-lock";
 const FILES = "/files";
+const QUICK_ACCESS = `${FILES}/quick-access`;
 
 type QueryValues = Readonly<Record<string, string | undefined>>;
 
@@ -89,6 +94,48 @@ export function fetchFileEntries(
       path: folder.path,
       hidden: flag(folder.showHidden),
     }),
+  );
+}
+
+export function fetchSubfolders(
+  folder: FolderQuery,
+): Promise<FilesSubfoldersResponse> {
+  return requestJson(
+    filesSubfoldersResponseSchema,
+    withQuery(`${FILES}/folders`, {
+      path: folder.path,
+      hidden: flag(folder.showHidden),
+    }),
+  );
+}
+
+export function fetchQuickAccess(): Promise<FilesQuickAccessResponse> {
+  return requestJson(filesQuickAccessResponseSchema, QUICK_ACCESS);
+}
+
+export function postPin(path: string): Promise<FilesQuickAccessResponse> {
+  return requestJson(
+    filesQuickAccessResponseSchema,
+    QUICK_ACCESS,
+    jsonBody("POST", { path }),
+  );
+}
+
+export function deletePin(id: number): Promise<FilesQuickAccessResponse> {
+  return requestJson(
+    filesQuickAccessResponseSchema,
+    `${QUICK_ACCESS}/${String(id)}`,
+    DELETE_REQUEST,
+  );
+}
+
+export function putPinOrder(
+  pinIds: readonly number[],
+): Promise<FilesQuickAccessResponse> {
+  return requestJson(
+    filesQuickAccessResponseSchema,
+    `${QUICK_ACCESS}/order`,
+    jsonBody("PUT", { pinIds }),
   );
 }
 

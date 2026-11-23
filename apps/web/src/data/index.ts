@@ -186,6 +186,13 @@ export {
   useFilesLock,
   useFilesLockActions,
   useFilesTrash,
+  useFolderProbe,
+  useQuickAccess,
+  useQuickAccessActions,
+  useSubfolderLists,
   type FileActions,
   type FilesLockActions,
+  type FolderProbe,
+  type QuickAccessActions,
+  type SubfolderLists,
 } from "./queries/files-queries";

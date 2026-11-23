@@ -3,16 +3,20 @@ import type {
   FilesEntry,
   FilesListResponse,
   FilesLockStatus,
+  FilesQuickAccessResponse,
   FilesSearchResponse,
+  FilesSubfoldersResponse,
   FilesTrashItem,
   FilesTrashResponse,
 } from "@lifeos/contracts";
 import type {
   FolderListing,
   SearchOutcome,
+  Subfolders,
 } from "../../application/files/browse-files.js";
 import type { FileEntry } from "../../application/files/file-entry.js";
 import type { LockStatus } from "../../application/files/files-lock.js";
+import type { PinnedFolder } from "../../application/files/manage-quick-access.js";
 import type { TrashRecord } from "../../domain/files/trash-record.js";
 
 export function toFilesEntry(entry: FileEntry): FilesEntry {
@@ -56,6 +60,26 @@ export function toFilesSearchResponse(
     results: outcome.results.map(toFilesEntry),
     cut: outcome.cut,
     elapsedMs: Math.round(outcome.elapsedMs),
+  };
+}
+
+export function toFilesSubfoldersResponse(
+  subfolders: Subfolders,
+): FilesSubfoldersResponse {
+  return {
+    path: subfolders.path,
+    folders: subfolders.folders.map((folder) => ({
+      name: folder.name,
+      path: folder.path,
+    })),
+  };
+}
+
+export function toFilesQuickAccessResponse(
+  pins: readonly PinnedFolder[],
+): FilesQuickAccessResponse {
+  return {
+    pins: pins.map((pin) => ({ id: pin.id, name: pin.name, path: pin.path })),
   };
 }
 

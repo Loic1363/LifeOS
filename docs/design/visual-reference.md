@@ -89,6 +89,20 @@ The exercise figures follow style B, "Print", of design exploration 02 (`explora
 - **Corrections.** In the push-ups the elbows stay below the line of the trunk and point toward the feet. In the curl the dumbbell is never hidden behind the leg.
 - **Neutral figure.** A custom exercise shows the character standing still.
 
+## Files explorer
+The Files page looks and works like the default Windows file explorer, drawn with the LifeOS tokens: no chart, no dashboard element, nothing beyond an explorer except the search of the whole drive. `docs/reports/0031-files-explorer/explorer-1920.png` shows it, with `explorer-dark-1920.png` in Default Dark and `explorer-390.png` on a phone.
+
+- **One sheet.** The explorer is one white sheet with a 14 px radius that fills the page under the top bar, divided by hairlines. From top to bottom: the address bar, the toolbar, the panes, the status bar. Each pane scrolls on its own; the page itself does not scroll.
+- **Address bar.** Back, Forward and Up as bordered icon buttons; the path as a breadcrumb inside a field, each folder above the current one a link; a click on the empty part of the field turns it into an editable path, and a refused path is explained just under it. The search field sits at the right, with a "Whole drive / This folder" switch beside it while a search is shown.
+- **Toolbar.** Borderless buttons on one line: "New folder" and "Upload" with their text, Cut, Copy, Paste, Rename and Delete as icons with a tooltip, hairline separators, "Sort" and "View" as menus, "Preview pane" and "Show hidden" as buttons that stay pressed, and "Lock now" at the right. What does not apply is at 45 % opacity. Delete is the only red.
+- **Navigation pane.** On the top bar grey, at the left: "Quick access" with one row per pinned folder, "Drive" with the folder tree, and "Trash" pinned at the bottom above a hairline. Rows are 32 px high, the current one on the hover grey in weight 500; a tree level indents by 16 px and expands by a small chevron.
+- **Details.** A table without outer border: a sticky header on the top bar grey with Name, Date modified, Type and Size (and Folder for search results), each column resized by a hairline handle at its right; rows of 40 px separated by soft hairlines. A check box at the left of each row appears on hover, on keyboard focus and once anything is ticked; it is always shown on a touch device. A ticked row takes the hover grey, the file shown in the preview pane also takes a 3 px ink edge at the left, a cut row is at 45 % opacity.
+- **Large icons.** Tiles of 176 px at least with a 128 px picture: the thumbnail of a picture, otherwise the icon of the kind. The check box sits in the top left corner of the tile.
+- **Preview pane.** At the right, resizable: the name, the kind, size and date, "Open" and "Download", then the preview on the canvas colour.
+- **Status bar.** One 32 px line on the top bar grey, in the caption size and the muted colour: the number of items, the selection with its size, the clipboard ("2 items to move"), and the free space of the drive at the right.
+- **Menus.** A context menu is a raised sheet with the overlay shadow, 224 px wide at least, rows of 32 px with an icon, a label and the shortcut in the muted colour.
+- **Phone.** No pane, no toolbar, no status bar: Up and the breadcrumb, the search with a "more" button, the pinned folders as a row of chips that scrolls sideways, then the list with a check box and a "…" button per row. A bar with the count and "Actions" stays at the bottom while something is ticked; the actions open in a bottom sheet.
+
 ## Target layouts
 - `explorations/01-today/direction-a.png`: the Today page, as described above. It replaces `target/today-layout.png` for the layout of Today.
 - `explorations/03-today-simplified/direction-b-detail.png`: the day row of Today as tiles, as described under "Day row".

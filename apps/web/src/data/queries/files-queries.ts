@@ -4,34 +4,43 @@ import type {
   FilesListResponse,
   FilesLockStatus,
   FilesPasswordInput,
+  FilesPin,
+  FilesQuickAccessResponse,
   FilesSearchResponse,
+  FilesSubfolder,
   FilesTextResponse,
   FilesTrashResponse,
 } from "@lifeos/contracts";
 import {
   skipToken,
+  useQueries,
   useQuery,
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import {
   deleteFilesSession,
+  deletePin,
   deleteTrash,
   deleteTrashItem,
   fetchFileEntries,
   fetchFilesLock,
   fetchFileText,
+  fetchQuickAccess,
+  fetchSubfolders,
   fetchTrash,
   postCopy,
   postFilesSession,
   postFolder,
   postMove,
+  postPin,
   postRename,
   postRestore,
   postTrash,
   putFileContent,
   putFilesPassword,
+  putPinOrder,
   searchFiles,
   type FolderQuery,
 } from "../endpoints/files-endpoints";
@@ -131,6 +140,90 @@ export function useFileEntries(
     retry: false,
     staleTime: 0,
   });
+}
+
+export type FolderProbe = (folder: FolderQuery) => Promise<FilesListResponse>;
+
+export function useFolderProbe(): FolderProbe {
+  const client = useQueryClient();
+  return useCallback(
+    (folder) =>
+      client.query({
+        queryKey: queryKeys.fileEntries(folder),
+        queryFn: () => behindTheLock(client, () => fetchFileEntries(folder)),
+        retry: false,
+        staleTime: 0,
+      }),
+    [client],
+  );
+}
+
+export type SubfolderLists = ReadonlyMap<string, readonly FilesSubfolder[]>;
+
+export function useSubfolderLists(
+  paths: readonly string[],
+  showHidden: boolean,
+): SubfolderLists {
+  const client = useQueryClient();
+  return useQueries({
+    queries: paths.map((path) => ({
+      queryKey: queryKeys.fileSubfolders({ path, showHidden }),
+      queryFn: () =>
+        behindTheLock(client, () => fetchSubfolders({ path, showHidden })),
+      retry: false,
+      staleTime: 0,
+    })),
+    combine: (results) =>
+      new Map(
+        results.flatMap((result, index) => {
+          const path = paths[index];
+          return result.data === undefined || path === undefined
+            ? []
+            : [[path, result.data.folders] as const];
+        }),
+      ),
+  });
+}
+
+export function useQuickAccess(): ServerState<FilesQuickAccessResponse> {
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: queryKeys.filesQuickAccess,
+    queryFn: () => behindTheLock(client, fetchQuickAccess),
+    retry: false,
+    staleTime: 0,
+  });
+}
+
+export interface QuickAccessActions {
+  readonly pin: (path: string) => Promise<readonly FilesPin[]>;
+  readonly unpin: (id: number) => Promise<readonly FilesPin[]>;
+  readonly reorder: (pinIds: readonly number[]) => Promise<readonly FilesPin[]>;
+}
+
+export function useQuickAccessActions(): QuickAccessActions {
+  const client = useQueryClient();
+  return useMemo(() => {
+    const answering = async (
+      request: () => Promise<FilesQuickAccessResponse>,
+    ): Promise<readonly FilesPin[]> => {
+      try {
+        const answer = await behindTheLock(client, request);
+        client.setQueryData(queryKeys.filesQuickAccess, answer);
+        return answer.pins;
+      } catch (error) {
+        await client.invalidateQueries({
+          queryKey: queryKeys.filesQuickAccess,
+        });
+        throw error;
+      }
+    };
+    return {
+      pin: (path) => answering(() => postPin(path)),
+      unpin: (id) => answering(() => deletePin(id)),
+      reorder: (pinIds) => answering(() => putPinOrder(pinIds)),
+    };
+  }, [client]);
 }
 
 export function useFileSearch(

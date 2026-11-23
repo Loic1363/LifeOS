@@ -1,6 +1,8 @@
 import {
   filesFolderInputSchema,
   filesPasswordInputSchema,
+  filesPinInputSchema,
+  filesPinOrderInputSchema,
   filesRenameInputSchema,
   filesRestoreInputSchema,
   filesTransferInputSchema,
@@ -11,6 +13,7 @@ import {
   type FileKind,
   type FilesEntry,
   type FilesLockStatus,
+  type FilesPin,
   type FilesSearchCut,
   type FilesSpace,
   type FilesTrashItem,
@@ -156,6 +159,8 @@ export class FakeFilesApi {
   readonly texts = new Map<string, string>();
   readonly uploaded: UploadedFile[] = [];
   trash: FilesTrashItem[] = [];
+  pins: readonly FilesPin[] = [];
+  private nextPinId = 1;
   private entries = new Map<string, FilesEntry>();
   private trashedEntries = new Map<string, readonly FilesEntry[]>();
   private nextTrashId = 1;
@@ -319,6 +324,12 @@ export class FakeFilesApi {
     const folder = query.get("path") ?? "";
     const showHidden = query.get("hidden") === "true";
     if (method === "GET" && route === "/entries") {
+      if (this.entries.has(folder) && !this.isFolder(folder)) {
+        return refusal(400, "validation_failed", "The request is invalid", {
+          path: "path",
+          message: "is not a folder",
+        });
+      }
       return this.isFolder(folder)
         ? {
             status: 200,
@@ -329,6 +340,27 @@ export class FakeFilesApi {
             },
           }
         : NOT_FOUND;
+    }
+    if (method === "GET" && route === "/folders") {
+      return this.isFolder(folder)
+        ? {
+            status: 200,
+            body: {
+              path: folder,
+              folders: this.children(folder, showHidden)
+                .filter((entry) => entry.kind === "folder")
+                .map((entry) => ({ name: entry.name, path: entry.path }))
+                .sort((first, second) => first.name.localeCompare(second.name)),
+            },
+          }
+        : NOT_FOUND;
+    }
+    if (route === "/quick-access" || route.startsWith("/quick-access/")) {
+      return this.quickAccess(
+        method,
+        route.slice("/quick-access".length),
+        body,
+      );
     }
     if (method === "GET" && route === "/search") {
       const wanted = (query.get("q") ?? "").toLowerCase();
@@ -376,6 +408,7 @@ export class FakeFilesApi {
         return refusal(409, "conflict", `“${input.name}” already exists here`);
       }
       this.remove(entry);
+      this.repin(input.path, path);
       return { status: 200, body: this.place(entry, path)[0] };
     }
     if (method === "POST" && (route === "/move" || route === "/copy")) {
@@ -410,6 +443,58 @@ export class FakeFilesApi {
       return NO_CONTENT;
     }
     return NOT_FOUND;
+  }
+
+  pin(...paths: readonly string[]): void {
+    for (const path of paths) {
+      this.pins = [
+        ...this.pins,
+        { id: this.nextPinId, name: nameOf(path), path },
+      ];
+      this.nextPinId += 1;
+    }
+  }
+
+  private quickAccess(method: string, route: string, body: unknown): Answer {
+    const answer = (): Answer => ({ status: 200, body: { pins: this.pins } });
+    if (method === "GET" && route === "") {
+      return answer();
+    }
+    if (method === "POST" && route === "") {
+      const { path } = filesPinInputSchema.parse(body);
+      if (!this.isFolder(path)) {
+        return NOT_FOUND;
+      }
+      if (!this.pins.some((pin) => pin.path === path)) {
+        this.pin(path);
+      }
+      return answer();
+    }
+    if (method === "PUT" && route === "/order") {
+      const { pinIds } = filesPinOrderInputSchema.parse(body);
+      this.pins = pinIds.flatMap(
+        (id) => this.pins.find((pin) => pin.id === id) ?? [],
+      );
+      return answer();
+    }
+    const id = Number(/^\/(\d+)$/.exec(route)?.[1]);
+    if (method === "DELETE" && this.pins.some((pin) => pin.id === id)) {
+      this.pins = this.pins.filter((pin) => pin.id !== id);
+      return answer();
+    }
+    return NOT_FOUND;
+  }
+
+  private repin(from: string, to: string): void {
+    this.pins = this.pins.map((pin) =>
+      pin.path === from || pin.path.startsWith(`${from}/`)
+        ? {
+            ...pin,
+            path: `${to}${pin.path.slice(from.length)}`,
+            name: nameOf(`${to}${pin.path.slice(from.length)}`),
+          }
+        : pin,
+    );
   }
 
   private upload(folder: string, wanted: string, body: unknown): Answer {
@@ -456,6 +541,9 @@ export class FakeFilesApi {
         })),
       );
       const moved = { ...entry, name: nameOf(target), path: target };
+      if (moving) {
+        this.repin(path, target);
+      }
       this.add(moved);
       placed.push(moved);
     }

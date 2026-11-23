@@ -1,20 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
   draggedPaths,
+  outcomeOfClick,
   outcomeOfKey,
   readDraggedPaths,
-  selectionAfterClick,
+  selectionAfterCheck,
+  targetsOf,
   writeDraggedPaths,
 } from "./entries-interaction";
 import {
   allSelected,
   extendedTo,
+  focusedAt,
+  focusedOn,
   focusMoved,
+  isAllSelected,
   NO_SELECTION,
   type Selection,
   selectOnly,
   toggled,
   withinOrder,
+  withoutPaths,
 } from "./selection";
 
 const ORDER = ["a", "b", "c", "d", "e"];
@@ -72,9 +78,33 @@ describe("the selection", () => {
     expect(focusMoved(NO_SELECTION, ORDER, -1, false).focus).toBe("e");
     expect(focusMoved(selectOnly("e"), ORDER, 1, false).focus).toBe("e");
     expect(focusMoved(selectOnly("a"), ORDER, -1, false).focus).toBe("a");
-    expect(pathsOf(focusMoved(selectOnly("b"), ORDER, 1, false))).toEqual([
-      "c",
-    ]);
+  });
+
+  it("leaves what is checked alone while the focus moves", () => {
+    const moved = focusMoved(toggled(selectOnly("b"), "d"), ORDER, 1, false);
+
+    expect(pathsOf(moved)).toEqual(["b", "d"]);
+    expect(moved.focus).toBe("e");
+    expect(moved.anchor).toBe("e");
+    expect(pathsOf(focusedOn(NO_SELECTION, "c"))).toEqual([]);
+    expect(focusedAt(selectOnly("b"), ORDER, "last", false)).toMatchObject({
+      focus: "e",
+      paths: new Set(["b"]),
+    });
+  });
+
+  it("unchecks everything and keeps the focus where it is", () => {
+    const cleared = withoutPaths(toggled(selectOnly("b"), "d"));
+
+    expect(pathsOf(cleared)).toEqual([]);
+    expect(cleared.focus).toBe("d");
+    expect(withoutPaths(NO_SELECTION)).toBe(NO_SELECTION);
+  });
+
+  it("knows when every listed item is checked", () => {
+    expect(isAllSelected(allSelected(ORDER), ORDER)).toBe(true);
+    expect(isAllSelected(selectOnly("b"), ORDER)).toBe(false);
+    expect(isAllSelected(NO_SELECTION, [])).toBe(false);
   });
 
   it("grows and shrinks a range while the focus moves with Shift", () => {
@@ -104,27 +134,71 @@ describe("the selection", () => {
 });
 
 describe("the pointer", () => {
-  it("selects with a click, toggles with Ctrl or Command and extends with Shift", () => {
-    const one = selectionAfterClick(NO_SELECTION, ORDER, "b", NO_MODIFIER);
+  function selectionAfterClick(
+    selection: Selection,
+    path: string,
+    modifiers: Partial<typeof NO_MODIFIER>,
+  ): Selection {
+    const outcome = outcomeOfClick(selection, ORDER, path, {
+      ...NO_MODIFIER,
+      ...modifiers,
+    });
+    if (outcome.kind !== "selection") {
+      throw new Error("The click opened the item");
+    }
+    return outcome.selection;
+  }
+
+  it("opens with a plain click, whatever is checked", () => {
+    expect(outcomeOfClick(NO_SELECTION, ORDER, "b", NO_MODIFIER)).toEqual({
+      kind: "open",
+    });
+    expect(outcomeOfClick(selectOnly("d"), ORDER, "b", NO_MODIFIER)).toEqual({
+      kind: "open",
+    });
+  });
+
+  it("toggles with Ctrl or Command and extends with Shift", () => {
+    const one = selectOnly("b");
+    expect(pathsOf(selectionAfterClick(one, "d", { ctrlKey: true }))).toEqual([
+      "b",
+      "d",
+    ]);
+    expect(pathsOf(selectionAfterClick(one, "d", { metaKey: true }))).toEqual([
+      "b",
+      "d",
+    ]);
+    expect(pathsOf(selectionAfterClick(one, "d", { shiftKey: true }))).toEqual([
+      "b",
+      "c",
+      "d",
+    ]);
+    expect(
+      pathsOf(selectionAfterClick(NO_SELECTION, "c", { ctrlKey: true })),
+    ).toEqual(["c"]);
+  });
+
+  it("checks one item with its box, and a range with Shift", () => {
+    const one = selectionAfterCheck(NO_SELECTION, ORDER, "b", false);
     expect(pathsOf(one)).toEqual(["b"]);
-    expect(
-      pathsOf(
-        selectionAfterClick(one, ORDER, "d", { ...NO_MODIFIER, ctrlKey: true }),
-      ),
-    ).toEqual(["b", "d"]);
-    expect(
-      pathsOf(
-        selectionAfterClick(one, ORDER, "d", { ...NO_MODIFIER, metaKey: true }),
-      ),
-    ).toEqual(["b", "d"]);
-    expect(
-      pathsOf(
-        selectionAfterClick(one, ORDER, "d", {
-          ...NO_MODIFIER,
-          shiftKey: true,
-        }),
-      ),
-    ).toEqual(["b", "c", "d"]);
+    expect(pathsOf(selectionAfterCheck(one, ORDER, "d", false))).toEqual([
+      "b",
+      "d",
+    ]);
+    expect(pathsOf(selectionAfterCheck(one, ORDER, "b", false))).toEqual([]);
+    expect(pathsOf(selectionAfterCheck(one, ORDER, "e", true))).toEqual([
+      "b",
+      "c",
+      "d",
+      "e",
+    ]);
+  });
+
+  it("acts on what is checked, otherwise on the focused item", () => {
+    expect(targetsOf(toggled(selectOnly("d"), "b"), ORDER)).toEqual(["b", "d"]);
+    expect(targetsOf(focusedOn(NO_SELECTION, "c"), ORDER)).toEqual(["c"]);
+    expect(targetsOf(focusedOn(NO_SELECTION, "gone"), ORDER)).toEqual([]);
+    expect(targetsOf(NO_SELECTION, ORDER)).toEqual([]);
   });
 
   it("drags the whole selection from one of its items, otherwise the item alone", () => {
@@ -151,11 +225,19 @@ describe("the pointer", () => {
 });
 
 describe("the keyboard", () => {
-  it("moves with the arrows and extends with Shift", () => {
+  it("moves the focus with the arrows without checking anything, and extends with Shift", () => {
     expect(selectionAfterKey(key("ArrowDown"), selectOnly("b")).focus).toBe(
       "c",
     );
     expect(selectionAfterKey(key("ArrowUp"), selectOnly("b")).focus).toBe("a");
+    expect(
+      pathsOf(
+        selectionAfterKey(key("ArrowDown"), focusedOn(NO_SELECTION, "b")),
+      ),
+    ).toEqual([]);
+    expect(
+      pathsOf(selectionAfterKey(key("ArrowDown"), selectOnly("b"))),
+    ).toEqual(["b"]);
     expect(
       pathsOf(
         selectionAfterKey(
@@ -190,23 +272,54 @@ describe("the keyboard", () => {
 
   it("toggles the focused item with the space bar", () => {
     expect(pathsOf(selectionAfterKey(key(" "), selectOnly("b")))).toEqual([]);
+    expect(
+      pathsOf(selectionAfterKey(key(" "), focusedOn(selectOnly("b"), "d"))),
+    ).toEqual(["b", "d"]);
     expect(outcomeOfKey(key(" "), NO_SELECTION, ORDER)).toBeNull();
   });
 
-  it("opens with Enter, deletes with Delete and renames with F2, only with a selection", () => {
-    expect(outcomeOfKey(key("Enter"), selectOnly("b"), ORDER)).toEqual({
-      kind: "command",
-      command: "open",
-    });
-    expect(outcomeOfKey(key("Delete"), selectOnly("b"), ORDER)).toEqual({
-      kind: "command",
-      command: "delete",
-    });
-    expect(outcomeOfKey(key("F2"), selectOnly("b"), ORDER)).toEqual({
-      kind: "command",
-      command: "rename",
-    });
-    expect(outcomeOfKey(key("Delete"), NO_SELECTION, ORDER)).toBeNull();
-    expect(outcomeOfKey(key("x"), selectOnly("b"), ORDER)).toBeNull();
+  function commandOf(
+    pressed: ReturnType<typeof key>,
+    selection: Selection,
+  ): string | null {
+    const outcome = outcomeOfKey(pressed, selection, ORDER);
+    return outcome?.kind === "command" ? outcome.command : null;
+  }
+
+  it("opens the focused item with Enter, checked or not", () => {
+    expect(commandOf(key("Enter"), focusedOn(NO_SELECTION, "b"))).toBe("open");
+    expect(commandOf(key("Enter"), selectOnly("b"))).toBe("open");
+    expect(commandOf(key("Enter"), NO_SELECTION)).toBeNull();
+  });
+
+  it("deletes with Delete and renames with F2, on what is checked or focused", () => {
+    expect(commandOf(key("Delete"), selectOnly("b"))).toBe("delete");
+    expect(commandOf(key("Delete"), focusedOn(NO_SELECTION, "b"))).toBe(
+      "delete",
+    );
+    expect(commandOf(key("F2"), selectOnly("b"))).toBe("rename");
+    expect(commandOf(key("Delete"), NO_SELECTION)).toBeNull();
+    expect(commandOf(key("x"), selectOnly("b"))).toBeNull();
+  });
+
+  it("cuts, copies and pastes with Ctrl or Command", () => {
+    expect(commandOf(key("x", { ctrlKey: true }), selectOnly("b"))).toBe("cut");
+    expect(commandOf(key("C", { metaKey: true }), selectOnly("b"))).toBe(
+      "copy",
+    );
+    expect(commandOf(key("v", { ctrlKey: true }), NO_SELECTION)).toBe("paste");
+    expect(commandOf(key("x", { ctrlKey: true }), NO_SELECTION)).toBeNull();
+    expect(commandOf(key("z", { ctrlKey: true }), selectOnly("b"))).toBeNull();
+  });
+
+  it("asks for the menu with the menu key and with Shift+F10", () => {
+    expect(commandOf(key("ContextMenu"), focusedOn(NO_SELECTION, "b"))).toBe(
+      "menu",
+    );
+    expect(commandOf(key("F10", { shiftKey: true }), selectOnly("b"))).toBe(
+      "menu",
+    );
+    expect(commandOf(key("F10"), selectOnly("b"))).toBeNull();
+    expect(commandOf(key("ContextMenu"), NO_SELECTION)).toBeNull();
   });
 });

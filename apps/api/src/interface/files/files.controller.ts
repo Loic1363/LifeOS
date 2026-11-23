@@ -29,6 +29,8 @@ import {
   type FilesRenameInput,
   type FilesSearchQuery,
   type FilesSearchResponse,
+  type FilesSubfoldersQuery,
+  type FilesSubfoldersResponse,
   type FilesTextQuery,
   type FilesTextResponse,
   type FilesThumbnailQuery,
@@ -51,6 +53,7 @@ import {
   filesListQueryPipe,
   filesRenameInputPipe,
   filesSearchQueryPipe,
+  filesSubfoldersQueryPipe,
   filesTextQueryPipe,
   filesThumbnailQueryPipe,
   filesTransferInputPipe,
@@ -72,6 +75,7 @@ import {
   toFilesEntry,
   toFilesListResponse,
   toFilesSearchResponse,
+  toFilesSubfoldersResponse,
 } from "./files-response.js";
 import { FilesSessionGuard } from "./files-session.guard.js";
 
@@ -137,6 +141,18 @@ export class FilesController {
   ): Promise<FilesListResponse> {
     return toFilesListResponse(
       await this.browse.list(query.path ?? "", query.hidden === SHOW_HIDDEN),
+    );
+  }
+
+  @Get("folders")
+  async subfolders(
+    @Query(filesSubfoldersQueryPipe) query: FilesSubfoldersQuery,
+  ): Promise<FilesSubfoldersResponse> {
+    return toFilesSubfoldersResponse(
+      await this.browse.subfolders(
+        query.path ?? "",
+        query.hidden === SHOW_HIDDEN,
+      ),
     );
   }
 

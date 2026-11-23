@@ -1,0 +1,29 @@
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: var(--size-row);
+  padding: 0 var(--space-4);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+  background: var(--color-surface-topbar);
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item:empty {
+  display: none;
+}
+
+.item[data-align="end"] {
+  flex: none;
+  margin-left: auto;
+}

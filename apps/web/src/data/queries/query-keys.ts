@@ -37,6 +37,13 @@ export const queryKeys = {
     text,
   ],
   fileText: (path: string) => ["files", "text", path],
+  fileSubfolders: (folder: FolderQuery) => [
+    "files",
+    "folders",
+    folder.path,
+    folder.showHidden,
+  ],
+  filesQuickAccess: ["files", "quick-access"],
   filesTrash: ["files", "trash"],
   allPeople: ["people"],
   people: ["people", "known"],

@@ -161,6 +161,71 @@ describe("listing a folder", () => {
   );
 });
 
+describe("naming the folders of a folder", () => {
+  it("answers the folders only, with their paths, in the order of the names", async () => {
+    folderIn(root, "Photos/2026");
+    folderIn(root, "Photos/album 10");
+    folderIn(root, "Photos/Album 2");
+    writeIn(root, "Photos/beach.jpg");
+
+    expect(await browsing().subfolders("Photos", false)).toEqual({
+      path: "Photos",
+      folders: [
+        { name: "2026", path: "Photos/2026" },
+        { name: "Album 2", path: "Photos/Album 2" },
+        { name: "album 10", path: "Photos/album 10" },
+      ],
+    });
+  });
+
+  it("answers no folder for a folder that only holds files", async () => {
+    writeIn(root, "Photos/beach.jpg");
+
+    expect((await browsing().subfolders("Photos", false)).folders).toEqual([]);
+  });
+
+  it("leaves out the trash and the hidden folders, unless hidden entries are asked for", async () => {
+    folderIn(root, ".lifeos-trash/items");
+    folderIn(root, ".git");
+    folderIn(root, "$RECYCLE.BIN");
+    folderIn(root, "Photos");
+
+    const names = async (hidden: boolean): Promise<readonly string[]> =>
+      (await browsing().subfolders("", hidden)).folders.map(
+        (folder) => folder.name,
+      );
+
+    expect(await names(false)).toEqual(["Photos"]);
+    expect(await names(true)).toEqual([".git", "$RECYCLE.BIN", "Photos"]);
+  });
+
+  it("never names a link", async () => {
+    folderIn(root, "Photos");
+    linkFolder(outside, join(root, "escape"));
+    linkFolder(join(root, "Photos"), join(root, "shortcut"));
+
+    expect(
+      (await browsing().subfolders("", true)).folders.map(
+        (folder) => folder.name,
+      ),
+    ).toEqual(["Photos"]);
+  });
+
+  it("answers not found for a missing folder and refuses a file or a path outside the drive", async () => {
+    writeIn(root, "notes.txt");
+
+    expect(await refusalOf(browsing().subfolders("missing", false))).toBe(
+      "not_found",
+    );
+    expect(await refusalOf(browsing().subfolders("notes.txt", false))).toBe(
+      "invalid path: is not a folder",
+    );
+    expect(await refusalOf(browsing().subfolders("..", false))).toMatch(
+      /^invalid path: /,
+    );
+  });
+});
+
 describe("searching by name", () => {
   beforeEach(() => {
     writeIn(root, "Photos/2026/Été à la mer.jpg");

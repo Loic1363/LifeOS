@@ -2,6 +2,7 @@ import { Logger, Module } from "@nestjs/common";
 import { CLOCK, type Clock } from "../../application/clock.js";
 import { BrowseFiles } from "../../application/files/browse-files.js";
 import { ChangeFiles } from "../../application/files/change-files.js";
+import type { EntryMoveObserver } from "../../application/files/entry-moves.js";
 import {
   FILE_STORE,
   type FileStore,
@@ -20,7 +21,12 @@ import {
 } from "../../application/files/files-lock-ports.js";
 import { FilesLock } from "../../application/files/files-lock.js";
 import { GetThumbnail } from "../../application/files/get-thumbnail.js";
+import { ManageQuickAccess } from "../../application/files/manage-quick-access.js";
 import { ManageTrash } from "../../application/files/manage-trash.js";
+import {
+  QUICK_ACCESS_REPOSITORY,
+  type QuickAccessRepository,
+} from "../../application/files/quick-access-repository.js";
 import {
   THUMBNAILER,
   THUMBNAIL_CACHE,
@@ -43,6 +49,7 @@ import {
 } from "../configuration/files-configuration.js";
 import { RepositoryModule } from "../repository/repository.module.js";
 import { FilesLockController } from "./files-lock.controller.js";
+import { FilesQuickAccessController } from "./files-quick-access.controller.js";
 import { FilesSessionGuard } from "./files-session.guard.js";
 import { FilesTrashController } from "./files-trash.controller.js";
 import { FilesController } from "./files.controller.js";
@@ -70,9 +77,24 @@ function createFileStore(
       });
 }
 
+function pinsFollowingMoves(quickAccess: ManageQuickAccess): EntryMoveObserver {
+  return {
+    entryMoved: (from, to) =>
+      quickAccess.entryMoved(from, to).catch((error: unknown) => {
+        const reason = error instanceof Error ? error.name : typeof error;
+        logger.warn(`Quick access could not follow a moved folder (${reason})`);
+      }),
+  };
+}
+
 @Module({
   imports: [RepositoryModule, ClockModule],
-  controllers: [FilesLockController, FilesTrashController, FilesController],
+  controllers: [
+    FilesLockController,
+    FilesTrashController,
+    FilesQuickAccessController,
+    FilesController,
+  ],
   providers: [
     FilesSessionGuard,
     {
@@ -110,8 +132,28 @@ function createFileStore(
         clock: Clock,
         ids: RandomIds,
         configuration: FilesConfiguration,
-      ) => new ChangeFiles(store, clock, ids, configuration.limits),
-      inject: [FILE_STORE, CLOCK, RANDOM_IDS, FILES_CONFIGURATION],
+        quickAccess: ManageQuickAccess,
+      ) =>
+        new ChangeFiles(
+          store,
+          clock,
+          ids,
+          configuration.limits,
+          pinsFollowingMoves(quickAccess),
+        ),
+      inject: [
+        FILE_STORE,
+        CLOCK,
+        RANDOM_IDS,
+        FILES_CONFIGURATION,
+        ManageQuickAccess,
+      ],
+    },
+    {
+      provide: ManageQuickAccess,
+      useFactory: (store: FileStore, repository: QuickAccessRepository) =>
+        new ManageQuickAccess(store, repository),
+      inject: [FILE_STORE, QUICK_ACCESS_REPOSITORY],
     },
     {
       provide: ManageTrash,

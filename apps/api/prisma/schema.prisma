@@ -772,3 +772,12 @@ model FilesLockFailure {
 
   @@map("files_lock_failure")
 }
+
+model FilesQuickAccess {
+  id        Int      @id @default(autoincrement())
+  path      String
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("files_quick_access")
+}

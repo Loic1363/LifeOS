@@ -34,6 +34,16 @@ export interface FolderListing {
   readonly space: DriveSpace | null;
 }
 
+export interface Subfolder {
+  readonly name: string;
+  readonly path: string;
+}
+
+export interface Subfolders {
+  readonly path: string;
+  readonly folders: readonly Subfolder[];
+}
+
 export interface SearchOutcome {
   readonly path: string;
   readonly query: string;
@@ -58,7 +68,10 @@ export function isListed(
   return hidden || !isHiddenName(name);
 }
 
-function byName(first: StoredEntry, second: StoredEntry): number {
+function byName(
+  first: Pick<StoredEntry, "name">,
+  second: Pick<StoredEntry, "name">,
+): number {
   return first.name.localeCompare(second.name, "en", {
     numeric: true,
     sensitivity: "base",
@@ -115,6 +128,25 @@ export class BrowseFiles {
         .toSorted(byName)
         .map(toFileEntry),
       space,
+    };
+  }
+
+  async subfolders(pathText: string, hidden: boolean): Promise<Subfolders> {
+    const folder = requirePath(pathText, PATH_FIELD);
+    await requireFolder(this.store, folder);
+    const names = await this.store.names(folder);
+    return {
+      path: formatRelativePath(folder),
+      folders: names
+        .filter(
+          (item) =>
+            item.kind === "folder" && isListed(item.name, folder, hidden),
+        )
+        .toSorted(byName)
+        .map((item) => ({
+          name: item.name,
+          path: formatRelativePath(childPath(folder, item.name)),
+        })),
     };
   }
 

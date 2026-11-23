@@ -36,6 +36,20 @@
   white-space: nowrap;
 }
 
+.breadcrumb[data-size="md"] .trail {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+
+.breadcrumb[data-size="md"] .step {
+  gap: 0;
+}
+
+.breadcrumb[data-size="md"] .link,
+.breadcrumb[data-size="md"] .current {
+  font: var(--text-body-strong);
+}
+
 .link {
   color: var(--color-text-muted);
   text-decoration: none;

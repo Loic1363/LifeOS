@@ -103,14 +103,12 @@ export function AppSidebar(): ReactElement {
           label="Shop"
         />
       </SidebarSection>
-      <SidebarSection>
+      <SidebarSection label="Others">
         <SidebarLink
           to={FILES_PATH}
           icon={<Icon glyph={FolderIcon} />}
           label="Files"
         />
-      </SidebarSection>
-      <SidebarSection label="Others">
         <SidebarLink
           to={STYLE_GUIDE_PATH}
           icon={<Icon glyph={PaletteIcon} />}

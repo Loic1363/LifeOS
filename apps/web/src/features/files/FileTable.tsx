@@ -1,222 +1,104 @@
 import type { FilesEntry } from "@lifeos/contracts";
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
 import { AltArrowUpIcon } from "@solar-icons/react/linear/alt-arrow-up";
-import { MenuDotsIcon } from "@solar-icons/react/linear/menu-dots";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type DragEvent,
-  type KeyboardEvent,
-  type ReactElement,
-} from "react";
-import { Icon, IconButton } from "../../ui";
-import {
-  carries,
-  draggedPaths,
-  DRAGGED_ITEMS_TYPE,
-  type EntryCommand,
-  outcomeOfKey,
-  readDraggedPaths,
-  selectionAfterClick,
-  writeDraggedPaths,
-} from "./entries-interaction";
+import type { ReactElement } from "react";
+import { Checkbox, Icon, PaneSplitter } from "../../ui";
+import { type EntriesViewProps, useEntriesView } from "./entries-view";
 import type { EntryOrder, SortColumn } from "./entry-order";
-import {
-  detailText,
-  isFolder,
-  kindGlyphs,
-  kindLabels,
-  modifiedText,
-  sizeText,
-} from "./file-kinds";
+import { SORT_LABELS } from "./entry-menus";
+import { kindGlyphs, kindLabels, modifiedText, sizeText } from "./file-kinds";
 import { placeOf } from "./files-location";
 import styles from "./files.module.css";
-import {
-  allSelected,
-  NO_SELECTION,
-  type Selection,
-  toggled,
-} from "./selection";
-
-export interface EntriesViewProps {
-  label: string;
-  entries: readonly FilesEntry[];
-  selection: Selection;
-  order: EntryOrder;
-  showPlace?: boolean;
-  onOrder: (column: SortColumn) => void;
-  onSelect: (selection: Selection) => void;
-  onOpen: (entry: FilesEntry) => void;
-  onCommand: (command: EntryCommand) => void;
-  onDropOnFolder: (folder: FilesEntry, paths: readonly string[]) => void;
-}
+import { InlineNameField } from "./InlineNameField";
+import { allSelected, isAllSelected, withoutPaths } from "./selection";
+import type { ColumnId, ColumnWidths, ViewBounds } from "./view-preferences";
 
 export interface FileTableProps extends EntriesViewProps {
-  narrow: boolean;
-  onMore: (entry: FilesEntry) => void;
+  columns: ColumnWidths;
+  bounds: ViewBounds["columns"];
+  onResizeColumn: (column: ColumnId, width: number) => void;
+  onColumnResized: (column: ColumnId, width: number) => void;
 }
 
-const COLUMNS: readonly { column: SortColumn; label: string }[] = [
-  { column: "name", label: "Name" },
-  { column: "kind", label: "Kind" },
-  { column: "size", label: "Size" },
-  { column: "modified", label: "Modified" },
+interface Column {
+  readonly id: ColumnId;
+  readonly label: string;
+  readonly sortedBy: SortColumn | null;
+}
+
+export const PLACE_COLUMN_LABEL = "Folder";
+export const NEW_FOLDER_FIELD = "Folder name";
+export const RENAME_FIELD = "New name";
+
+const COLUMNS: readonly Column[] = [
+  { id: "name", label: SORT_LABELS.name, sortedBy: "name" },
+  { id: "modified", label: SORT_LABELS.modified, sortedBy: "modified" },
+  { id: "kind", label: SORT_LABELS.kind, sortedBy: "kind" },
+  { id: "size", label: SORT_LABELS.size, sortedBy: "size" },
+  { id: "place", label: PLACE_COLUMN_LABEL, sortedBy: null },
 ];
 
 function ariaSortOf(
   order: EntryOrder,
-  column: SortColumn,
-): "ascending" | "descending" | "none" {
+  column: SortColumn | null,
+): "ascending" | "descending" | "none" | undefined {
+  if (column === null) {
+    return undefined;
+  }
   return order.column === column ? order.direction : "none";
 }
 
-export function useFocusedEntry(
-  focus: string | null,
-): (path: string) => (element: HTMLElement | null) => void {
-  const elements = useRef(new Map<string, HTMLElement>());
-
-  useEffect(() => {
-    const element = focus === null ? undefined : elements.current.get(focus);
-    const holder = element?.closest<HTMLElement>("[data-entries]") ?? null;
-    if (
-      element !== undefined &&
-      holder?.contains(document.activeElement) === true &&
-      document.activeElement !== element &&
-      !(document.activeElement instanceof HTMLInputElement)
-    ) {
-      element.focus();
-    }
-  }, [focus]);
-
-  return (path) => (element) => {
-    if (element === null) {
-      elements.current.delete(path);
-    } else {
-      elements.current.set(path, element);
-    }
-  };
+function cellText(entry: FilesEntry, column: ColumnId): string {
+  switch (column) {
+    case "modified":
+      return modifiedText(entry);
+    case "kind":
+      return kindLabels[entry.kind];
+    case "size":
+      return sizeText(entry);
+    case "place":
+      return placeOf(entry.path);
+    default:
+      return entry.name;
+  }
 }
 
-export function useFolderDrop(
-  onDropOnFolder: EntriesViewProps["onDropOnFolder"],
-): {
-  target: string | null;
-  handlersFor: (entry: FilesEntry) => {
-    onDragOver?: (event: DragEvent<HTMLElement>) => void;
-    onDragLeave?: () => void;
-    onDrop?: (event: DragEvent<HTMLElement>) => void;
-  };
-} {
-  const [target, setTarget] = useState<string | null>(null);
-  return {
-    target,
-    handlersFor: (entry) =>
-      isFolder(entry)
-        ? {
-            onDragOver: (event) => {
-              if (carries(event.dataTransfer, DRAGGED_ITEMS_TYPE)) {
-                event.preventDefault();
-                event.dataTransfer.dropEffect = "move";
-                setTarget(entry.path);
-              }
-            },
-            onDragLeave: () => {
-              setTarget(null);
-            },
-            onDrop: (event) => {
-              const paths = readDraggedPaths(event.dataTransfer).filter(
-                (path) => path !== entry.path,
-              );
-              setTarget(null);
-              if (paths.length > 0) {
-                event.preventDefault();
-                event.stopPropagation();
-                onDropOnFolder(entry, paths);
-              }
-            },
-          }
-        : {},
-  };
-}
-
-function NarrowList({
-  label,
-  entries,
-  showPlace = false,
-  onOpen,
-  onMore,
-}: FileTableProps): ReactElement {
-  return (
-    <ul className={styles["narrowList"]} aria-label={label}>
-      {entries.map((entry) => (
-        <li key={entry.path} className={styles["narrowRow"]}>
-          <button
-            type="button"
-            className={styles["narrowOpen"]}
-            onClick={() => {
-              onOpen(entry);
-            }}
-          >
-            <span className={styles["kindIcon"]}>
-              <Icon glyph={kindGlyphs[entry.kind]} />
-            </span>
-            <span className={styles["narrowText"]}>
-              <span className={styles["entryName"]}>{entry.name}</span>
-              <span className={styles["entryDetail"]}>
-                {showPlace
-                  ? `${placeOf(entry.path)} · ${detailText(entry)}`
-                  : detailText(entry)}
-              </span>
-            </span>
-          </button>
-          <IconButton
-            icon={<Icon glyph={MenuDotsIcon} />}
-            label={`Actions for ${entry.name}`}
-            onClick={() => {
-              onMore(entry);
-            }}
-          />
-        </li>
-      ))}
-    </ul>
+export function FileTable(props: FileTableProps): ReactElement {
+  const {
+    label,
+    entries,
+    selection,
+    order,
+    showPlace,
+    nameEdit,
+    columns,
+    bounds,
+    onOrder,
+    onSelect,
+    onResizeColumn,
+    onColumnResized,
+    onSubmitName,
+    onCancelName,
+  } = props;
+  const view = useEntriesView(props);
+  const shownColumns = COLUMNS.filter(
+    (column) => column.id !== "place" || showPlace,
   );
-}
-
-function WideTable({
-  label,
-  entries,
-  selection,
-  order,
-  showPlace = false,
-  onOrder,
-  onSelect,
-  onOpen,
-  onCommand,
-  onDropOnFolder,
-}: FileTableProps): ReactElement {
-  const paths = entries.map((entry) => entry.path);
-  const refFor = useFocusedEntry(selection.focus);
-  const drop = useFolderDrop(onDropOnFolder);
-  const everySelected =
-    entries.length > 0 && selection.paths.size === entries.length;
-  const tabStop = selection.focus ?? paths[0] ?? null;
-
-  const onKeyDown = (event: KeyboardEvent<HTMLTableElement>): void => {
-    if (event.target instanceof HTMLInputElement && event.key === " ") {
-      return;
-    }
-    const outcome = outcomeOfKey(event, selection, paths);
-    if (outcome === null) {
-      return;
-    }
-    event.preventDefault();
-    if (outcome.kind === "selection") {
-      onSelect(outcome.selection);
-    } else {
-      onCommand(outcome.command);
-    }
-  };
+  const everySelected = isAllSelected(selection, view.paths);
+  const nameField = (
+    fieldLabel: string,
+    initialName: string,
+  ): ReactElement | null =>
+    nameEdit === null ? null : (
+      <InlineNameField
+        label={fieldLabel}
+        initialName={initialName}
+        error={nameEdit.error}
+        busy={nameEdit.busy}
+        onSubmit={onSubmitName}
+        onCancel={onCancelName}
+      />
+    );
 
   return (
     <table
@@ -225,126 +107,151 @@ function WideTable({
       aria-label={label}
       aria-multiselectable="true"
       data-entries="true"
-      onKeyDown={onKeyDown}
+      data-selecting={view.selecting}
+      onKeyDown={view.onKeyDown}
     >
+      <colgroup>
+        <col className={styles["checkColumn"]} />
+        {shownColumns.map((column) => (
+          <col key={column.id} style={{ width: columns[column.id] }} />
+        ))}
+        <col />
+      </colgroup>
       <thead>
         <tr>
           <th scope="col" className={styles["checkCell"]}>
-            <input
-              type="checkbox"
-              className={styles["check"]}
-              aria-label="Select all"
+            <Checkbox
+              label="Select all"
               checked={everySelected}
+              indeterminate={view.selecting}
               onChange={() => {
-                onSelect(everySelected ? NO_SELECTION : allSelected(paths));
+                onSelect(
+                  everySelected
+                    ? withoutPaths(selection)
+                    : { ...allSelected(view.paths), focus: selection.focus },
+                );
               }}
             />
           </th>
-          {COLUMNS.map(({ column, label: heading }) => (
+          {shownColumns.map((column) => (
             <th
-              key={column}
+              key={column.id}
               scope="col"
               className={styles["headCell"]}
-              data-column={column}
-              aria-sort={ariaSortOf(order, column)}
+              data-column={column.id}
+              aria-label={column.label}
+              aria-sort={ariaSortOf(order, column.sortedBy)}
             >
-              <button
-                type="button"
-                className={styles["sortButton"]}
-                onClick={() => {
-                  onOrder(column);
-                }}
-              >
-                {heading}
-                {order.column === column && (
-                  <Icon
-                    glyph={
-                      order.direction === "ascending"
-                        ? AltArrowUpIcon
-                        : AltArrowDownIcon
+              {column.sortedBy === null ? (
+                <span className={styles["headLabel"]}>{column.label}</span>
+              ) : (
+                <button
+                  type="button"
+                  className={styles["sortButton"]}
+                  onClick={() => {
+                    if (column.sortedBy !== null) {
+                      onOrder(column.sortedBy);
                     }
-                    size="sm"
-                  />
-                )}
-              </button>
+                  }}
+                >
+                  <span className={styles["headLabel"]}>{column.label}</span>
+                  {order.column === column.sortedBy && (
+                    <Icon
+                      glyph={
+                        order.direction === "ascending"
+                          ? AltArrowUpIcon
+                          : AltArrowDownIcon
+                      }
+                      size="sm"
+                    />
+                  )}
+                </button>
+              )}
+              <span className={styles["columnGrip"]}>
+                <PaneSplitter
+                  label={`Resize the ${column.label} column`}
+                  value={columns[column.id]}
+                  min={bounds[column.id].min}
+                  max={bounds[column.id].max}
+                  side="start"
+                  onChange={(width) => {
+                    onResizeColumn(column.id, width);
+                  }}
+                  onCommit={(width) => {
+                    onColumnResized(column.id, width);
+                  }}
+                />
+              </span>
             </th>
           ))}
+          <th className={styles["fillerCell"]} aria-hidden="true" />
         </tr>
       </thead>
       <tbody>
-        {entries.map((entry) => {
-          const isSelected = selection.paths.has(entry.path);
-          return (
-            <tr
-              key={entry.path}
-              ref={refFor(entry.path)}
-              className={styles["row"]}
-              aria-selected={isSelected}
-              data-drop-target={drop.target === entry.path}
-              tabIndex={tabStop === entry.path ? 0 : -1}
-              draggable
+        {nameEdit?.path === null && (
+          <tr className={styles["row"]} data-new="true">
+            <td className={styles["checkCell"]} />
+            <td className={styles["nameCell"]}>
+              <span className={styles["nameLine"]}>
+                <span className={styles["kindIcon"]}>
+                  <Icon glyph={kindGlyphs.folder} />
+                </span>
+                {nameField(NEW_FOLDER_FIELD, "")}
+              </span>
+            </td>
+            <td colSpan={shownColumns.length} />
+          </tr>
+        )}
+        {entries.map((entry) => (
+          <tr
+            key={entry.path}
+            className={styles["row"]}
+            {...view.itemProps(entry)}
+          >
+            <td
+              className={styles["checkCell"]}
               onClick={(event) => {
-                if (event.target instanceof HTMLInputElement) {
-                  return;
-                }
-                onSelect(
-                  selectionAfterClick(selection, paths, entry.path, event),
-                );
+                event.stopPropagation();
               }}
-              onDoubleClick={(event) => {
-                if (!(event.target instanceof HTMLInputElement)) {
-                  onOpen(entry);
-                }
-              }}
-              onDragStart={(event) => {
-                writeDraggedPaths(
-                  event.dataTransfer,
-                  draggedPaths(selection, paths, entry.path),
-                );
-                event.dataTransfer.effectAllowed = "move";
-              }}
-              {...drop.handlersFor(entry)}
             >
-              <td className={styles["checkCell"]}>
-                <input
-                  type="checkbox"
-                  className={styles["check"]}
-                  aria-label={`Select ${entry.name}`}
-                  checked={isSelected}
+              <span className={styles["rowCheck"]}>
+                <Checkbox
+                  label={`Select ${entry.name}`}
+                  checked={selection.paths.has(entry.path)}
                   tabIndex={-1}
-                  onChange={() => {
-                    onSelect(toggled(selection, entry.path));
+                  onChange={(_, modifiers) => {
+                    view.check(entry, modifiers.shiftKey);
                   }}
                 />
-              </td>
-              <td className={styles["nameCell"]}>
-                <span className={styles["nameLine"]}>
-                  <span className={styles["kindIcon"]}>
-                    <Icon glyph={kindGlyphs[entry.kind]} />
-                  </span>
-                  <span className={styles["nameText"]}>
-                    <span className={styles["entryName"]}>{entry.name}</span>
-                    {showPlace && (
-                      <span className={styles["entryDetail"]}>
-                        {placeOf(entry.path)}
-                      </span>
-                    )}
-                  </span>
+              </span>
+            </td>
+            <td className={styles["nameCell"]}>
+              <span className={styles["nameLine"]}>
+                <span className={styles["kindIcon"]}>
+                  <Icon glyph={kindGlyphs[entry.kind]} />
                 </span>
+                {nameEdit?.path === entry.path ? (
+                  nameField(RENAME_FIELD, entry.name)
+                ) : (
+                  <span className={styles["entryName"]} title={entry.name}>
+                    {entry.name}
+                  </span>
+                )}
+              </span>
+            </td>
+            {shownColumns.slice(1).map((column) => (
+              <td
+                key={column.id}
+                className={styles["quietCell"]}
+                data-column={column.id}
+              >
+                {cellText(entry, column.id)}
               </td>
-              <td className={styles["quietCell"]}>{kindLabels[entry.kind]}</td>
-              <td className={styles["quietCell"]} data-align="end">
-                {sizeText(entry)}
-              </td>
-              <td className={styles["quietCell"]}>{modifiedText(entry)}</td>
-            </tr>
-          );
-        })}
+            ))}
+            <td className={styles["fillerCell"]} />
+          </tr>
+        ))}
       </tbody>
     </table>
   );
-}
-
-export function FileTable(props: FileTableProps): ReactElement {
-  return props.narrow ? <NarrowList {...props} /> : <WideTable {...props} />;
 }

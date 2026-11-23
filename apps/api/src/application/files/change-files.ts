@@ -16,6 +16,7 @@ import { UPLOAD_PART_EXTENSION } from "../../domain/files/trash-record.js";
 import type { Clock } from "../clock.js";
 import { invalidInput } from "../invalid-input-error.js";
 import { requireFolder } from "./browse-files.js";
+import type { EntryMoveObserver } from "./entry-moves.js";
 import { type FileEntry, requirePath, toFileEntry } from "./file-entry.js";
 import type { FileStore, StoredEntry } from "./file-store.js";
 import {
@@ -65,6 +66,7 @@ export class ChangeFiles {
     private readonly clock: Clock,
     private readonly ids: RandomIds,
     private readonly limits: FilesLimits,
+    private readonly moves: EntryMoveObserver,
   ) {}
 
   private async existing(path: RelativePath): Promise<StoredEntry> {
@@ -93,10 +95,27 @@ export class ChangeFiles {
     const path = this.movable(pathText, PATH_FIELD);
     const target = childPath(parentOf(path), requireName(name, parentOf(path)));
     await this.existing(path);
-    if (name !== nameOf(path) && !(await this.store.rename(path, target))) {
-      throw nameTaken(name);
+    if (name !== nameOf(path)) {
+      if (!(await this.store.rename(path, target))) {
+        throw nameTaken(name);
+      }
+      await this.moves.entryMoved(path, target);
     }
     return this.entryAt(target);
+  }
+
+  private async moveInto(
+    source: StoredEntry,
+    destination: RelativePath,
+  ): Promise<RelativePath> {
+    const target = await placeWithoutReplacing(
+      destination,
+      source.name,
+      source.folder,
+      (candidate) => this.store.rename(source.path, candidate),
+    );
+    await this.moves.entryMoved(source.path, target);
+    return target;
   }
 
   private movable(text: string, field: readonly string[]): RelativePath {
@@ -142,12 +161,7 @@ export class ChangeFiles {
     for (const source of sources) {
       const target = isSamePath(parentOf(source.path), destination)
         ? source.path
-        : await placeWithoutReplacing(
-            destination,
-            source.name,
-            source.folder,
-            (candidate) => this.store.rename(source.path, candidate),
-          );
+        : await this.moveInto(source, destination);
       moved.push(await this.entryAt(target));
     }
     return moved;

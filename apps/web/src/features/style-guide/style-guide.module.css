@@ -498,6 +498,50 @@
   gap: var(--space-3);
 }
 
+.paneSample {
+  width: var(--size-file-navigation);
+  max-width: 100%;
+  padding: var(--space-2);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.splitSample {
+  display: flex;
+  min-width: 0;
+  height: var(--size-memo);
+  overflow: hidden;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.splitPane {
+  flex: none;
+  max-width: 70%;
+  padding: var(--space-3);
+  background: var(--color-surface-topbar);
+}
+
+.splitRest {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.statusSample {
+  overflow: hidden;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+}
+
+.pathErrorSample {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--size-memo);
+}
+
 .sheetSample {
   display: flex;
   flex-direction: column;
