@@ -351,3 +351,43 @@ describe("DELETE /api/files-lock/session", () => {
       .expect(204);
   });
 });
+
+describe("the address of a device behind a configured proxy", () => {
+  const PROXY = "172.30.232.10";
+
+  it("ignores a forwarded address from a connection that is not the proxy", async () => {
+    await files.close();
+    files = await startFilesTestApi({
+      trustedProxies: { kind: "addresses", addresses: [PROXY] },
+    });
+
+    expect((await statusFor(PHONE)).firstPasswordAllowed).toBe(true);
+    expect((await statusFor("10.8.0.2, 127.0.0.1")).firstPasswordAllowed).toBe(
+      true,
+    );
+  });
+
+  it("reads the device from the proxy's header when the proxy connects", async () => {
+    await files.close();
+    files = await startFilesTestApi({
+      trustedProxies: { kind: "addresses", addresses: ["127.0.0.1", PROXY] },
+    });
+
+    expect((await statusFor(PHONE)).firstPasswordAllowed).toBe(false);
+    expect((await statusFor("127.0.0.1")).firstPasswordAllowed).toBe(true);
+  });
+
+  it("counts wrong passwords per device seen through the proxy", async () => {
+    await files.close();
+    files = await startFilesTestApi({
+      trustedProxies: { kind: "addresses", addresses: ["127.0.0.1"] },
+    });
+    await setPassword(files);
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await unlockFrom(PHONE, "wrong password").expect(401);
+    }
+
+    expect((await statusFor(PHONE)).retryAfterSeconds).not.toBeNull();
+    expect((await statusFor(TABLET)).retryAfterSeconds).toBeNull();
+  });
+});

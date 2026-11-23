@@ -1,11 +1,18 @@
 import { useId, type ReactElement, type ReactNode } from "react";
-import { useFilesLock, useGarminSync, useGoals, useProfile } from "../../data";
-import { Button, PageHeader } from "../../ui";
+import {
+  useAbout,
+  useFilesLock,
+  useGarminSync,
+  useGoals,
+  useProfile,
+} from "../../data";
+import { AlertBanner, Button, PageHeader } from "../../ui";
 import { syncView } from "../garmin/sync-view";
 import { useNow } from "../garmin/use-now";
 import { draftOfGoals } from "../goals/goals-draft";
 import { goalSummaries } from "../goals/goals-summaries";
 import { ageText } from "../profile/profile-draft";
+import { aboutRows, backupWarning } from "./about-view";
 import { driveText, passwordText, sessionText } from "./files-password-draft";
 import { FilesPasswordForm } from "./FilesPasswordForm";
 import {
@@ -34,6 +41,7 @@ interface SectionProps {
 interface Row {
   readonly label: string;
   readonly value: string;
+  readonly title?: string;
 }
 
 const NO_BIRTH_DATE = "No birth date set";
@@ -70,7 +78,9 @@ function Rows({ rows }: { rows: readonly Row[] }): ReactElement {
       {rows.map((row) => (
         <div key={row.label} className={styles["row"]}>
           <dt className={styles["rowLabel"]}>{row.label}</dt>
-          <dd className={styles["rowValue"]}>{row.value}</dd>
+          <dd className={styles["rowValue"]} title={row.title}>
+            {row.value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -256,6 +266,30 @@ function Files(): ReactElement {
   );
 }
 
+const ABOUT_UNAVAILABLE = "The server did not answer. Try again later.";
+
+function About(): ReactElement {
+  const about = useAbout();
+  const warning = about.data === undefined ? null : backupWarning(about.data);
+  return (
+    <Section
+      title="About"
+      description="The version running on the server, its database and its backups."
+    >
+      {about.data === undefined ? (
+        <p className={styles["note"]}>
+          {about.isError ? ABOUT_UNAVAILABLE : LOADING}
+        </p>
+      ) : (
+        <>
+          {warning !== null && <AlertBanner message={warning} />}
+          <Rows rows={aboutRows(about.data)} />
+        </>
+      )}
+    </Section>
+  );
+}
+
 export function SettingsPage({
   onEditGoals,
   onEditProfile,
@@ -268,6 +302,7 @@ export function SettingsPage({
       <Goals onEditGoals={onEditGoals} />
       <Garmin />
       <Files />
+      <About />
     </div>
   );
 }

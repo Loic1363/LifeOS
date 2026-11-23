@@ -1,0 +1,122 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  images:
+    name: Build and publish the images
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 26.13.1
+      - name: Read the release
+        id: release
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          package_version="$(node -p "require('./package.json').version")"
+          if [ "$version" != "$package_version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the version $package_version of package.json"
+            exit 1
+          fi
+          date="$(node tools/release/src/changelog-section.ts "$version" --date)"
+          case "$version" in
+            *-*) prerelease=true ;;
+            *) prerelease=false ;;
+          esac
+          {
+            echo "version=$version"
+            echo "date=$date"
+            echo "prerelease=$prerelease"
+            echo "registry=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          } >> "$GITHUB_OUTPUT"
+      - name: Log in to the GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Prepare a multi-platform builder
+        run: docker buildx create --name lifeos --driver docker-container --use
+      - name: Build and push the API, web and tools images
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          RELEASE_DATE: ${{ steps.release.outputs.date }}
+          PRERELEASE: ${{ steps.release.outputs.prerelease }}
+          REGISTRY: ${{ steps.release.outputs.registry }}
+        run: |
+          source_url="https://github.com/$GITHUB_REPOSITORY"
+          for target in api web tools; do
+            image="$REGISTRY/lifeos-$target"
+            tags=(--tag "$image:$VERSION")
+            if [ "$PRERELEASE" = false ]; then
+              tags+=(--tag "$image:latest")
+            fi
+            docker buildx build \
+              --file infra/Dockerfile \
+              --target "$target" \
+              --platform linux/amd64,linux/arm64 \
+              --build-arg "LIFEOS_VERSION=$VERSION" \
+              --build-arg "LIFEOS_RELEASE_DATE=$RELEASE_DATE" \
+              --build-arg "LIFEOS_COMMIT=$GITHUB_SHA" \
+              --label "org.opencontainers.image.source=$source_url" \
+              --label "org.opencontainers.image.version=$VERSION" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              --annotation "index:org.opencontainers.image.source=$source_url" \
+              --cache-from "type=registry,ref=$image:buildcache" \
+              --cache-to "type=registry,ref=$image:buildcache,mode=max" \
+              "${tags[@]}" \
+              --push \
+              .
+          done
+
+  release:
+    name: Create the GitHub Release
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 26.13.1
+      - name: Publish the changelog section
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.images.outputs.version }}
+          PRERELEASE: ${{ needs.images.outputs.prerelease }}
+        run: |
+          node tools/release/src/changelog-section.ts "$VERSION" > release-notes.md
+          flags=(--title "LifeOS $VERSION" --notes-file release-notes.md --verify-tag)
+          if [ "$PRERELEASE" = true ]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}"

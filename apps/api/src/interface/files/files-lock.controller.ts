@@ -19,6 +19,11 @@ import type {
   FilesUnlockInput,
 } from "@lifeos/contracts";
 import { FilesLock } from "../../application/files/files-lock.js";
+import type { ClientDevice } from "../../domain/files/client-device.js";
+import {
+  FILES_CONFIGURATION,
+  type FilesConfiguration,
+} from "../configuration/files-configuration.js";
 import {
   filesPasswordInputPipe,
   filesUnlockInputPipe,
@@ -31,13 +36,21 @@ export const LOCK_CACHE_CONTROL = "no-store";
 
 @Controller("files-lock")
 export class FilesLockController {
-  constructor(@Inject(FilesLock) private readonly lock: FilesLock) {}
+  constructor(
+    @Inject(FilesLock) private readonly lock: FilesLock,
+    @Inject(FILES_CONFIGURATION)
+    private readonly configuration: FilesConfiguration,
+  ) {}
+
+  private device(request: IncomingMessage): ClientDevice {
+    return deviceOf(request, this.configuration.trustedProxies);
+  }
 
   @Get()
   @Header("Cache-Control", LOCK_CACHE_CONTROL)
   async status(@Req() request: IncomingMessage): Promise<FilesLockStatus> {
     return toFilesLockStatus(
-      await this.lock.status(deviceOf(request), tokenOf(request)),
+      await this.lock.status(this.device(request), tokenOf(request)),
     );
   }
 
@@ -49,7 +62,7 @@ export class FilesLockController {
     @Res({ passthrough: true }) response: ServerResponse,
   ): Promise<FilesLockStatus> {
     const status = await this.lock.changePassword(
-      deviceOf(request),
+      this.device(request),
       input.currentPassword,
       input.newPassword,
     );
@@ -65,7 +78,7 @@ export class FilesLockController {
     @Body(filesUnlockInputPipe) input: FilesUnlockInput,
     @Res({ passthrough: true }) response: ServerResponse,
   ): Promise<FilesLockStatus> {
-    const opened = await this.lock.unlock(deviceOf(request), input.password);
+    const opened = await this.lock.unlock(this.device(request), input.password);
     response.setHeader("Set-Cookie", sessionCookie(opened.token));
     return toFilesLockStatus(opened.status);
   }

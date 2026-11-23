@@ -3,9 +3,11 @@ import {
   draggedPaths,
   outcomeOfClick,
   outcomeOfKey,
+  type PressedKey,
   readDraggedPaths,
   selectionAfterCheck,
   targetsOf,
+  treeCommandOfKey,
   writeDraggedPaths,
 } from "./entries-interaction";
 import {
@@ -321,5 +323,33 @@ describe("the keyboard", () => {
     );
     expect(commandOf(key("F10"), selectOnly("b"))).toBeNull();
     expect(commandOf(key("ContextMenu"), NO_SELECTION)).toBeNull();
+  });
+});
+
+describe("the keyboard in the folder tree", () => {
+  const pressed = (
+    key: string,
+    modifiers: Partial<PressedKey> = {},
+  ): PressedKey => ({
+    key,
+    shiftKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    ...modifiers,
+  });
+
+  it("pastes with Ctrl+V or Cmd+V, whatever the case of the letter", () => {
+    expect(treeCommandOfKey(pressed("v", { ctrlKey: true }))).toBe("paste");
+    expect(treeCommandOfKey(pressed("V", { ctrlKey: true }))).toBe("paste");
+    expect(treeCommandOfKey(pressed("v", { metaKey: true }))).toBe("paste");
+  });
+
+  it("leaves every other key to the tree", () => {
+    expect(treeCommandOfKey(pressed("v"))).toBeNull();
+    expect(
+      treeCommandOfKey(pressed("v", { ctrlKey: true, shiftKey: true })),
+    ).toBeNull();
+    expect(treeCommandOfKey(pressed("c", { ctrlKey: true }))).toBeNull();
+    expect(treeCommandOfKey(pressed("ArrowDown"))).toBeNull();
   });
 });

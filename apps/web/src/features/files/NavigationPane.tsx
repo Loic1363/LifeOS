@@ -4,7 +4,11 @@ import { PinIcon } from "@solar-icons/react/linear/pin";
 import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import type { ReactElement } from "react";
 import { Icon, type MenuPoint, type TreeNode, TreeView } from "../../ui";
-import { carries, DRAGGED_PIN_TYPE } from "./entries-interaction";
+import {
+  carries,
+  DRAGGED_PIN_TYPE,
+  treeCommandOfKey,
+} from "./entries-interaction";
 import { usePathDrop } from "./entries-view";
 import { pinsAfterDrop } from "./entry-menus";
 import { fullPlaceOf, TRASH_LABEL } from "./files-location";
@@ -22,6 +26,7 @@ export interface NavigationPaneProps {
   onPinMenu: (pin: FilesPin, position: MenuPoint) => void;
   onDropOnFolder: (folder: string, paths: readonly string[]) => void;
   onReorderPins: (pinIds: readonly number[]) => void;
+  onPasteInto: (folder: string) => void;
 }
 
 export const QUICK_ACCESS_LABEL = "Quick access";
@@ -48,6 +53,7 @@ export function NavigationPane({
   onPinMenu,
   onDropOnFolder,
   onReorderPins,
+  onPasteInto,
 }: NavigationPaneProps): ReactElement {
   const drop = usePathDrop(onDropOnFolder);
   const pinDrop = usePathDrop(onDropOnFolder);
@@ -139,6 +145,12 @@ export function NavigationPane({
           onToggle={onToggleFolder}
           onMenu={onFolderMenu}
           dropHandlersFor={drop.handlersFor}
+          onRowKeyDown={(path, event) => {
+            if (treeCommandOfKey(event) === "paste") {
+              event.preventDefault();
+              onPasteInto(path);
+            }
+          }}
         />
       </div>
       <button

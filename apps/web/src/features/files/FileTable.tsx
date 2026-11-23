@@ -6,11 +6,12 @@ import { Checkbox, Icon, PaneSplitter } from "../../ui";
 import { type EntriesViewProps, useEntriesView } from "./entries-view";
 import type { EntryOrder, SortColumn } from "./entry-order";
 import { SORT_LABELS } from "./entry-menus";
-import { kindGlyphs, kindLabels, modifiedText, sizeText } from "./file-kinds";
+import { kindGlyphs, modifiedText, sizeText } from "./file-kinds";
 import { placeOf } from "./files-location";
 import styles from "./files.module.css";
 import { InlineNameField } from "./InlineNameField";
 import { allSelected, isAllSelected, withoutPaths } from "./selection";
+import { typeLabel } from "./type-labels";
 import type { ColumnId, ColumnWidths, ViewBounds } from "./view-preferences";
 
 export interface FileTableProps extends EntriesViewProps {
@@ -53,7 +54,7 @@ function cellText(entry: FilesEntry, column: ColumnId): string {
     case "modified":
       return modifiedText(entry);
     case "kind":
-      return kindLabels[entry.kind];
+      return typeLabel(entry);
     case "size":
       return sizeText(entry);
     case "place":

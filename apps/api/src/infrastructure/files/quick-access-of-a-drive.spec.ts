@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { FakeQuickAccessRepository } from "../../../test/fake-quick-access-repository.js";
 import {
+  DRIVE_IGNORES_CASE,
   folderIn,
   relative,
   removeFolder,
@@ -62,12 +63,22 @@ describe("pinning a folder", () => {
     ]);
   });
 
-  it("keeps one pin for a folder pinned twice, whatever the case", async () => {
+  it("keeps one pin for a folder pinned twice", async () => {
     await quickAccess.pin("Documents");
 
-    expect(await quickAccess.pin("documents")).toHaveLength(1);
+    expect(await quickAccess.pin("Documents")).toHaveLength(1);
     expect(repository.pins).toHaveLength(1);
   });
+
+  it.runIf(DRIVE_IGNORES_CASE)(
+    "keeps one pin for a folder pinned twice whatever the case, on a drive that ignores case",
+    async () => {
+      await quickAccess.pin("Documents");
+
+      expect(await quickAccess.pin("documents")).toHaveLength(1);
+      expect(repository.pins).toHaveLength(1);
+    },
+  );
 
   it("refuses the root, a file, a missing folder and a path outside the drive", async () => {
     expect(await refusalOf(quickAccess.pin(""))).toBe(

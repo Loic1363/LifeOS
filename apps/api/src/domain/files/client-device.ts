@@ -28,12 +28,52 @@ function lastForwardedAddress(forwardedFor: string | undefined): string | null {
   return last === "" ? null : normalizedAddress(last);
 }
 
+export type TrustedProxies =
+  | { readonly kind: "loopback" }
+  | { readonly kind: "addresses"; readonly addresses: readonly string[] };
+
+export const LOOPBACK_PROXIES: TrustedProxies = { kind: "loopback" };
+
+export type TrustedProxiesReading =
+  | { readonly ok: true; readonly value: TrustedProxies }
+  | { readonly ok: false; readonly entry: string };
+
+export function readTrustedProxies(text: string): TrustedProxiesReading {
+  const entries = text
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry !== "");
+  if (entries.length === 0) {
+    return { ok: true, value: LOOPBACK_PROXIES };
+  }
+  const refused = entries.find(
+    (entry) => normalizedAddress(entry) === UNKNOWN_ADDRESS,
+  );
+  if (refused !== undefined) {
+    return { ok: false, entry: refused };
+  }
+  return {
+    ok: true,
+    value: { kind: "addresses", addresses: entries.map(normalizedAddress) },
+  };
+}
+
+export function isTrustedProxy(
+  address: string,
+  trusted: TrustedProxies,
+): boolean {
+  return trusted.kind === "loopback"
+    ? isLoopbackAddress(address)
+    : trusted.addresses.includes(address);
+}
+
 export function clientDeviceOf(
   socketAddress: string | undefined,
   forwardedFor: string | undefined,
+  trusted: TrustedProxies = LOOPBACK_PROXIES,
 ): ClientDevice {
   const peer = normalizedAddress(socketAddress);
-  const forwarded = isLoopbackAddress(peer)
+  const forwarded = isTrustedProxy(peer, trusted)
     ? lastForwardedAddress(forwardedFor)
     : null;
   const address = forwarded ?? peer;

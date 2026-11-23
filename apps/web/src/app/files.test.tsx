@@ -425,7 +425,7 @@ describe("Files, the details view", () => {
       [...rowOf(grid, "report.pdf").querySelectorAll("td")]
         .slice(2, 5)
         .map((cell) => cell.textContent),
-    ).toEqual(["12 Nov 2026, 10:00", "PDF", "5 MB"]);
+    ).toEqual(["12 Nov 2026, 10:00", "PDF document", "5 MB"]);
     expect(rowOf(grid, "Photos").querySelectorAll("td")[4]).toHaveTextContent(
       "—",
     );
@@ -890,6 +890,137 @@ describe("Files, the toolbar", () => {
     expect(screen.queryByRole("textbox", { name: "New name" })).toBeNull();
   });
 
+  it("names the type of each entry from its extension, as Windows does, and sorts by it", async () => {
+    renderAt("/files");
+    const grid = await table();
+    const typeOf = (name: string): string | null =>
+      rowOf(grid, name).querySelectorAll("td")[3]?.textContent ?? null;
+
+    expect(
+      [
+        "Documents",
+        "backup.zip",
+        "clip.mp4",
+        "notes.txt",
+        "report.pdf",
+        "song.mp3",
+      ].map(typeOf),
+    ).toEqual([
+      "Folder",
+      "ZIP archive",
+      "MP4 video",
+      "Text document",
+      "PDF document",
+      "MP3 audio",
+    ]);
+
+    const type = within(grid).getByRole("columnheader", { name: "Type" });
+    fireEvent.click(within(type).getByRole("button", { name: "Type" }));
+    expect(listedNames(await table())).toEqual([
+      "Documents",
+      "Photos",
+      "song.mp3",
+      "clip.mp4",
+      "report.pdf",
+      "notes.txt",
+      "backup.zip",
+    ]);
+  });
+
+  it("saves a renamed item on a click elsewhere, as Windows does", async () => {
+    renderAt("/files");
+    const grid = await table();
+    check(grid, "notes.txt");
+    fireEvent.click(tool("Rename"));
+    const field = await within(grid).findByRole("textbox", {
+      name: "New name",
+    });
+
+    fireEvent.change(field, { target: { value: "todo.txt" } });
+    fireEvent.blur(field);
+
+    await waitFor(async () => {
+      expect(listedNames(await table())).toContain("todo.txt");
+    });
+    expect(bodiesTo("/api/files/rename")).toEqual([
+      { path: "notes.txt", name: "todo.txt" },
+    ]);
+    expect(screen.queryByRole("textbox", { name: "New name" })).toBeNull();
+  });
+
+  it("gives up on a click elsewhere when the name is unchanged, empty or already refused, the refusal taking the focus back", async () => {
+    renderAt("/files");
+    const grid = await table();
+    check(grid, "notes.txt");
+    fireEvent.click(tool("Rename"));
+    fireEvent.blur(
+      await within(grid).findByRole("textbox", { name: "New name" }),
+    );
+    expect(screen.queryByRole("textbox", { name: "New name" })).toBeNull();
+
+    fireEvent.click(tool("Rename"));
+    const field = await within(grid).findByRole("textbox", {
+      name: "New name",
+    });
+    fireEvent.change(field, { target: { value: "song.mp3" } });
+    rowOf(grid, "Photos").focus();
+    expect(await within(grid).findByRole("alert")).toHaveTextContent(
+      "“song.mp3” already exists here",
+    );
+    expect(bodiesTo("/api/files/rename")).toEqual([
+      { path: "notes.txt", name: "song.mp3" },
+    ]);
+    expect(
+      within(grid).getByRole("textbox", { name: "New name" }),
+    ).toHaveFocus();
+
+    rowOf(grid, "Photos").focus();
+    await waitFor(() => {
+      expect(screen.queryByRole("textbox", { name: "New name" })).toBeNull();
+    });
+    expect(bodiesTo("/api/files/rename")).toHaveLength(1);
+  });
+
+  it("keeps editing when the window loses the focus, and never saves after Escape", async () => {
+    renderAt("/files");
+    const grid = await table();
+    check(grid, "notes.txt");
+    fireEvent.click(tool("Rename"));
+    const field = await within(grid).findByRole("textbox", {
+      name: "New name",
+    });
+    fireEvent.change(field, { target: { value: "todo.txt" } });
+    const windowFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+    fireEvent.blur(field);
+    windowFocus.mockRestore();
+
+    expect(within(grid).getByRole("textbox", { name: "New name" })).toBe(field);
+    fireEvent.keyDown(field, { key: "Escape" });
+    fireEvent.blur(field);
+    expect(screen.queryByRole("textbox", { name: "New name" })).toBeNull();
+    expect(bodiesTo("/api/files/rename")).toEqual([]);
+  });
+
+  it("says why a rename saved by leaving for another folder was refused", async () => {
+    renderAt("/files");
+    const grid = await table();
+    check(grid, "notes.txt");
+    fireEvent.click(tool("Rename"));
+    const field = await within(grid).findByRole("textbox", {
+      name: "New name",
+    });
+    fireEvent.change(field, { target: { value: "song.mp3" } });
+
+    fireEvent.blur(field);
+    fireEvent.click(rowOf(grid, "Photos"));
+
+    expect(
+      await screen.findByText("“song.mp3” already exists here", {
+        selector: "p",
+      }),
+    ).toHaveAttribute("role", "alert");
+  });
+
   it("renames the focused item with F2 and gives up on Escape", async () => {
     renderAt("/files");
     const grid = await table();
@@ -1056,6 +1187,43 @@ describe("Files, cut, copy and paste", () => {
       ]);
     });
     expect(api.files.has("Documents/Photos/a-beach.jpg")).toBe(true);
+  });
+
+  it("pastes with Ctrl+V into the folder focused in the tree", async () => {
+    renderAt("/files");
+    const grid = await table();
+    check(grid, "notes.txt");
+    fireEvent.keyDown(grid, { key: "c", ctrlKey: true });
+    const folders = screen.getByRole("tree", { name: "Folder tree" });
+    const documents = await within(folders).findByRole("treeitem", {
+      name: /Documents/,
+    });
+    documents.focus();
+
+    fireEvent.keyDown(documents, { key: "v", ctrlKey: true });
+
+    await waitFor(() => {
+      expect(bodiesTo("/api/files/copy")).toEqual([
+        { paths: ["notes.txt"], destination: "Documents" },
+      ]);
+    });
+    expect(status()).toHaveTextContent("1 item to copy");
+  });
+
+  it("never pastes a folder into itself from the tree", async () => {
+    renderAt("/files");
+    const grid = await table();
+    check(grid, "Photos");
+    fireEvent.keyDown(grid, { key: "x", ctrlKey: true });
+    const folders = screen.getByRole("tree", { name: "Folder tree" });
+    const photos = await within(folders).findByRole("treeitem", {
+      name: /Photos/,
+    });
+
+    fireEvent.keyDown(photos, { key: "v", ctrlKey: true });
+
+    expect(bodiesTo("/api/files/move")).toEqual([]);
+    expect(status()).toHaveTextContent("1 item to move");
   });
 
   it("says why a paste was refused and keeps the clipboard", async () => {

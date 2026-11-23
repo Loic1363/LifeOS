@@ -1,5 +1,5 @@
 import type { FilesEntry } from "@lifeos/contracts";
-import { kindLabels } from "./file-kinds";
+import { typeLabel } from "./type-labels";
 
 export const SORT_COLUMNS = ["name", "kind", "size", "modified"] as const;
 
@@ -23,8 +23,7 @@ const comparisons: Readonly<
   Record<SortColumn, (left: FilesEntry, right: FilesEntry) => number>
 > = {
   name: (left, right) => byName.compare(left.name, right.name),
-  kind: (left, right) =>
-    byName.compare(kindLabels[left.kind], kindLabels[right.kind]),
+  kind: (left, right) => byName.compare(typeLabel(left), typeLabel(right)),
   size: (left, right) => (left.size ?? 0) - (right.size ?? 0),
   modified: (left, right) =>
     Date.parse(left.modifiedAt) - Date.parse(right.modifiedAt),

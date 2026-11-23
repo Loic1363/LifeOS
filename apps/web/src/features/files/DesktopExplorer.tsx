@@ -87,6 +87,7 @@ export function DesktopExplorer({ explorer }: ExplorerPartProps): ReactElement {
                   onPinMenu={explorer.openPinMenu}
                   onDropOnFolder={explorer.moveInto}
                   onReorderPins={explorer.reorderPins}
+                  onPasteInto={explorer.pasteInto}
                 />
               </div>
               <PaneSplitter

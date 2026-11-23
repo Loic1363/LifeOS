@@ -489,6 +489,30 @@ describe("TreeView", () => {
     expect(onMenu.mock.calls[1]?.[0]).toBe("Documents");
   });
 
+  it("hands a key pressed on a row to its owner first, and stops there when it is taken", () => {
+    const onOpen = vi.fn();
+    const onRowKeyDown = vi.fn(
+      (id: string, event: { key: string; preventDefault: () => void }) => {
+        if (event.key === "Enter" && id === "Documents") {
+          event.preventDefault();
+        }
+      },
+    );
+    const tree = renderTree({ onOpen, onRowKeyDown });
+    const documents = within(tree).getByRole("treeitem", { name: /Documents/ });
+    const photos = within(tree).getByRole("treeitem", { name: /Photos/ });
+
+    fireEvent.keyDown(documents, { key: "Enter" });
+    fireEvent.keyDown(photos, { key: "Enter" });
+
+    expect(onRowKeyDown.mock.calls.map(([id]) => id)).toEqual([
+      "Documents",
+      "Photos",
+    ]);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledWith("Photos");
+  });
+
   it("marks the folder something is dragged over and hands it the drop", () => {
     const onDrop = vi.fn();
     const tree = renderTree({

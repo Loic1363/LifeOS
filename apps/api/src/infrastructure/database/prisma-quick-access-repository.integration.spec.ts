@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
+  DRIVE_IGNORES_CASE,
   folderIn,
   removeFolder,
   temporaryFolder,
@@ -129,7 +130,7 @@ describe("PrismaQuickAccessRepository", () => {
 });
 
 describe("Quick access on the database", () => {
-  it("pins a folder of the drive and follows it when it is renamed", async () => {
+  async function pinTwiceAndRename(secondPin: string): Promise<unknown> {
     const root = temporaryFolder("quick-access-database");
     try {
       folderIn(root, "Photos/2026");
@@ -144,14 +145,26 @@ describe("Quick access on the database", () => {
       );
 
       await quickAccess.pin("Photos/2026");
-      await quickAccess.pin("photos/2026");
+      await quickAccess.pin(secondPin);
       await changing.rename("Photos", "Pictures");
-
-      expect(await quickAccess.list()).toEqual([
-        { id: 1, name: "2026", path: "Pictures/2026" },
-      ]);
+      return await quickAccess.list();
     } finally {
       removeFolder(root);
     }
+  }
+
+  it("pins a folder of the drive once and follows it when it is renamed", async () => {
+    expect(await pinTwiceAndRename("Photos/2026")).toEqual([
+      { id: 1, name: "2026", path: "Pictures/2026" },
+    ]);
   });
+
+  it.runIf(DRIVE_IGNORES_CASE)(
+    "pins it once whatever the case, on a drive that ignores case",
+    async () => {
+      expect(await pinTwiceAndRename("photos/2026")).toEqual([
+        { id: 1, name: "2026", path: "Pictures/2026" },
+      ]);
+    },
+  );
 });

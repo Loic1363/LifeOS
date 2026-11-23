@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { AboutModule } from "./about/about.module.js";
 import { CalendarsModule } from "./calendars/calendars.module.js";
 import { ConfigurationModule } from "./configuration/configuration.module.js";
 import { DayModule } from "./day/day.module.js";
@@ -38,6 +39,7 @@ import { WeightModule } from "./weight/weight.module.js";
     SettingsModule,
     ProfileModule,
     FilesModule,
+    AboutModule,
   ],
 })
 export class AppModule {}

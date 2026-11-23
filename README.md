@@ -14,22 +14,27 @@ LifeOS is a personal dashboard that tracks daily habits and Garmin data on the l
 
 ## Commands
 
-| Command                          | Purpose                                                                                       |
-| -------------------------------- | --------------------------------------------------------------------------------------------- |
-| `npm install`                    | Install dependencies, build the contracts and generate the Prisma client                      |
-| `npm run db:up`                  | Start PostgreSQL on 127.0.0.1:5432 and Adminer on http://localhost:8080                       |
-| `npm run db:down`                | Stop the database services; the data stays in the `postgres-data` volume                      |
-| `npm run db:migrate`             | Apply pending migrations to the development database                                          |
-| `npm run db:reset`               | Drop and recreate the development database, then apply the migrations; asks for confirmation  |
-| `npm run db:seed -- <name>_test` | Replace the content of a test database with demo data; refuses any other database (see below) |
-| `npm run dev:api`                | Run the API in watch mode on http://localhost:3000/api (health check: `/api/health`)          |
-| `npm run dev:web`                | Run the web app on http://localhost:5173                                                      |
-| `npm run build`                  | Build the contracts, the API and the web app                                                  |
-| `npm run lint`                   | Lint all workspaces, including the layer boundaries                                           |
-| `npm run format`                 | Format all files with Prettier (`npm run format:check` only checks)                           |
-| `npm run test`                   | Run the unit and HTTP tests of all workspaces                                                 |
-| `npm run test:integration`       | Run the API integration tests; the database services must be running                          |
-| `npm run files:reset-password`   | Replace the Files password from the server (see "Files")                                      |
+| Command                                                            | Purpose                                                                                                                    |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `npm install`                                                      | Install dependencies, build the contracts and generate the Prisma client                                                   |
+| `npm run db:up`                                                    | Start PostgreSQL on 127.0.0.1:5432 and Adminer on http://localhost:8080                                                    |
+| `npm run db:down`                                                  | Stop the database services; the data stays in the `postgres-data` volume                                                   |
+| `npm run db:migrate`                                               | Apply pending migrations to the development database                                                                       |
+| `npm run db:reset`                                                 | Drop and recreate the development database, then apply the migrations; asks for confirmation                               |
+| `npm run db:seed -- <name>_test`                                   | Replace the content of a test database with demo data; refuses any other database (see below)                              |
+| `npm run dev:api`                                                  | Run the API in watch mode on http://localhost:3000/api (health check: `/api/health`)                                       |
+| `npm run dev:web`                                                  | Run the web app on http://localhost:5173                                                                                   |
+| `npm run build`                                                    | Build the contracts, the API and the web app                                                                               |
+| `npm run lint`                                                     | Lint all workspaces, including the layer boundaries                                                                        |
+| `npm run format`                                                   | Format all files with Prettier (`npm run format:check` only checks)                                                        |
+| `npm run test`                                                     | Run the unit and HTTP tests of all workspaces                                                                              |
+| `npm run test:integration`                                         | Run the API integration tests; the database services must be running                                                       |
+| `npm run files:reset-password`                                     | Replace the Files password from the server (see "Files")                                                                   |
+| `npm run db:backup -- [database]`                                  | Back up a database (the one of `DATABASE_URL` by default) into `backups/` (see "Backups")                                  |
+| `npm run db:restore -- <file or backup> <database> [--production]` | Restore a backup into a database; refuses a name not ending with `_test` without `--production`                            |
+| `npm run backup:verify -- [backup]`                                | Restore the latest backup into `lifeos_verify_test` and compare every row count with it                                    |
+| `npm run data:export`                                              | Export the development database, read-only, into `exports/` for the Raspberry Pi                                           |
+| `npm run release`                                                  | Prepare a version: package versions, `CHANGELOG.md`, and the git commands to run ([releases](docs/operations/releases.md)) |
 
 `npm run test:integration` creates and uses `<database>_test` on the same database service.
 
@@ -200,7 +205,7 @@ LifeOS has no login, so Files has a password of its own, stored as a salted scry
 - Without a session every route under `/api/files` answers 401.
 - A forgotten password is replaced on the server with `npm run files:reset-password`: it asks for the new password twice, ends every session and clears the waiting times. There is no reset from the browser.
 
-The API reads the address of a device from the connection. When the connection comes from the machine itself, which is what a proxy in front of the API looks like, it reads the last entry of `X-Forwarded-For` instead; the development server sends that header, and any other proxy placed in front of the API must send it too.
+The API reads the address of a device from the connection. When the connection comes from a trusted proxy, it reads the last entry of `X-Forwarded-For` instead, and it ignores that header from any other connection. `TRUSTED_PROXY` lists the addresses of the trusted proxies, separated by commas; empty, it means the machine itself (any loopback address), which is what the development server looks like, and the development server sends the header. In production `TRUSTED_PROXY` is the fixed address of the reverse proxy of the stack, which overwrites the header with the address it sees; no device is then the machine itself, so the first Files password is set on the server with the reset command (`docs/operations/raspberry-pi.md`, step 11).
 
 ### What Files does
 
@@ -233,9 +238,40 @@ The API reads the address of a device from the connection. When the connection c
 | `POST /api/files/trash/restore`                   | Put items back                                                                          |
 | `DELETE /api/files/trash/:id`, `/api/files/trash` | Delete one item for good; empty the trash                                               |
 
+## Production
+
+LifeOS runs on the Raspberry Pi from container images built by GitHub Actions for every version (ADR-0032). The Pi pulls them; it never builds.
+
+| Document                                        | Content                                                                           |
+| ----------------------------------------------- | --------------------------------------------------------------------------------- |
+| [Releases](docs/operations/releases.md)         | Branches, pull requests, the checks, `npm run release` and the tag                |
+| [GitHub setup](docs/operations/github-setup.md) | Actions, the protection of `main`, the packages and the read-only token of the Pi |
+| [Raspberry Pi](docs/operations/raspberry-pi.md) | First install, every day, backups and restore, a new version                      |
+
+| File                                      | Content                                                                                                                                                                           |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `infra/Dockerfile`                        | The images `api` (Node, the API), `web` (nginx: the web app and the reverse proxy) and `tools` (PostgreSQL client and Node: migrations, backups, restore, import, Files password) |
+| `infra/compose.prod.yaml`                 | The production stack: proxy on port 80, API, PostgreSQL, migrations at start, daily backups                                                                                       |
+| `infra/.env.production.example`           | The settings of the stack, to copy to the Pi as `.env.production`                                                                                                                 |
+| `.github/workflows/ci.yml`, `release.yml` | The checks of every pull request and push to `main`; the images and the GitHub Release of a tag                                                                                   |
+
+### Backups
+
+A backup is a folder named after its UTC time and its kind (`lifeos-2026-11-24T02-30-00Z-daily`) holding `database.sql.gz` (a plain dump, compressed), `overrides.tar.gz` when the configuration or artwork is overridden, and `manifest.json` (version, migration level, sizes). Daily and manual backups are kept by the rule 7 daily, 4 weekly and 12 monthly; the 10 latest backups taken before a migration are kept apart. A restore loads the backup into a new database, compares the row count of every table with the dump, then swaps the names; the database it replaces is kept unless its name ends with `_test` or it held no table. With `--production`, a backup of the database is taken first, and the restore stops if it fails. On the development PC these commands run `pg_dump` and `psql` inside the development database container.
+
+### Settings of the API
+
+| Variable                                                 | Purpose                                                                                                                                                    |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TRUSTED_PROXY`                                          | Addresses of the proxies whose `X-Forwarded-For` is read (see "The Files lock"). Empty by default: the machine itself                                      |
+| `BACKUPS_PATH`                                           | Folder of the backups that Settings → About reads; `backups` in the repository by default                                                                  |
+| `OVERRIDES_PATH`                                         | Folder whose `config/achievements.json`, `config/missions.json` and `artwork/` replace those of the repository or the image when present. Empty by default |
+| `LIFEOS_VERSION`, `LIFEOS_RELEASE_DATE`, `LIFEOS_COMMIT` | Set in the images; in development the version comes from `package.json`                                                                                    |
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
+- [Operations](docs/operations/)
 - [Decisions](docs/decisions/)
 - [Specifications](docs/specs/)
 - [Reports](docs/reports/)

@@ -144,7 +144,12 @@ export function useExplorer({
   const clearSelection = (): void => {
     setSelection(NO_SELECTION);
   };
-  const naming = useNameEditing(actions, location.path, clearSelection);
+  const naming = useNameEditing(
+    actions,
+    location.path,
+    clearSelection,
+    setNotice,
+  );
   const transfer = useTransfer(actions, clearSelection);
   const { pins, pinnedPaths, pinFolder, unpin, unpinFolder, reorder } =
     usePins(setNotice);
@@ -573,6 +578,7 @@ export function useExplorer({
     canGoUp: above !== null,
     go,
     open,
+    pasteInto,
     openFolder,
     download,
     moveInto,

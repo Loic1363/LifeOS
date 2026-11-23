@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 describe('route "/settings"', () => {
-  it("shows Appearance, Profile, Goals, Garmin and Files inside the shell", async () => {
+  it("shows Appearance, Profile, Goals, Garmin, Files and About inside the shell", async () => {
     renderAt("/settings");
     const main = screen.getByRole("main");
 
@@ -79,7 +79,7 @@ describe('route "/settings"', () => {
       within(main)
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Appearance", "Profile", "Goals", "Garmin", "Files"]);
+    ).toEqual(["Appearance", "Profile", "Goals", "Garmin", "Files", "About"]);
     expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -292,6 +292,80 @@ describe('route "/settings"', () => {
     );
     expect(
       await screen.findByRole("dialog", { name: "Profile" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('the "About" section of Settings', () => {
+  it("shows the version, its date and commit, the database, the time zone and the last backup", async () => {
+    renderAt("/settings");
+    const about = await section("About");
+
+    await waitFor(() => {
+      expect(rowsOf(about)).toEqual([
+        ["Version", "0.1.0"],
+        ["Released", "17 Nov 2026"],
+        ["Build commit", "0123456"],
+        [
+          "Database",
+          "20261120190000_files_quick_access · 17 migrations applied",
+        ],
+        ["Server time zone", "Europe/Brussels"],
+        ["Last backup", "18 Nov 2026, 03:30 · 3.1 MB · daily"],
+      ]);
+    });
+    expect(within(about).getByText("0123456")).toHaveAttribute(
+      "title",
+      "0123456789abcdef0123456789abcdef01234567",
+    );
+    expect(within(about).queryByRole("alert")).toBeNull();
+  });
+
+  it("warns when the last backup is more than 36 hours old", async () => {
+    api.about = { ...api.about, backupStale: true };
+    renderAt("/settings");
+    const about = await section("About");
+
+    expect(await within(about).findByRole("alert")).toHaveTextContent(
+      "The last backup is more than 36 hours old. Check the backup service on the server.",
+    );
+  });
+
+  it("says that a development build has no release and that no backup exists yet", async () => {
+    api.about = {
+      ...api.about,
+      version: "0.0.0",
+      releaseDate: null,
+      commit: null,
+      migration: { latest: null, applied: 0 },
+      lastBackup: null,
+      backupStale: true,
+    };
+    renderAt("/settings");
+    const about = await section("About");
+
+    expect(await within(about).findByRole("alert")).toHaveTextContent(
+      "No backup has been taken yet. Take one on the server as the runbook explains.",
+    );
+    expect(rowsOf(about)).toEqual([
+      ["Version", "0.0.0"],
+      ["Released", "Development build"],
+      ["Build commit", "Development build"],
+      ["Database", "No migration applied"],
+      ["Server time zone", "Europe/Brussels"],
+      ["Last backup", "No backup yet"],
+    ]);
+  });
+
+  it("says when the server does not answer", async () => {
+    api.aboutUnavailable = true;
+    renderAt("/settings");
+    const about = await section("About");
+
+    expect(
+      await within(about).findByText(
+        "The server did not answer. Try again later.",
+      ),
     ).toBeInTheDocument();
   });
 });

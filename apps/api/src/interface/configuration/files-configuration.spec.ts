@@ -138,4 +138,32 @@ describe("loadFilesConfiguration", () => {
       ),
     ).toMatchObject({ root: "/mnt/ssd/files", fault: null });
   });
+
+  it("trusts the machine itself as the proxy without TRUSTED_PROXY", () => {
+    expect(
+      loadFilesConfiguration({}, POSIX_REPOSITORY, posix).trustedProxies,
+    ).toEqual({ kind: "loopback" });
+  });
+
+  it("reads the addresses of TRUSTED_PROXY", () => {
+    expect(
+      loadFilesConfiguration(
+        { TRUSTED_PROXY: "172.30.232.10" },
+        POSIX_REPOSITORY,
+        posix,
+      ).trustedProxies,
+    ).toEqual({ kind: "addresses", addresses: ["172.30.232.10"] });
+  });
+
+  it("stops the start-up on a TRUSTED_PROXY that is not a list of addresses", () => {
+    expect(() =>
+      loadFilesConfiguration(
+        { TRUSTED_PROXY: "proxy" },
+        POSIX_REPOSITORY,
+        posix,
+      ),
+    ).toThrow(
+      'TRUSTED_PROXY must list IP addresses separated by commas; "proxy" is not one',
+    );
+  });
 });

@@ -32,6 +32,7 @@ import {
   type ScoreHistoryResponse,
   type ScoreResponse,
   type SettingsResponse,
+  type AboutResponse,
   type StreakResponse,
   type WeekFigures,
   type WeekProgressResponse,
@@ -291,6 +292,21 @@ export class FakeApi {
   coinsUnavailable = false;
   gains: GainsResponse = NO_GAINS;
   artwork: ArtworkManifestResponse = NO_ARTWORK_MANIFEST;
+  about: AboutResponse = {
+    version: "0.1.0",
+    releaseDate: "2026-11-17",
+    commit: "0123456789abcdef0123456789abcdef01234567",
+    migration: { latest: "20261120190000_files_quick_access", applied: 17 },
+    timeZone: "Europe/Brussels",
+    lastBackup: {
+      name: "lifeos-2026-11-18T02-30-00Z-daily",
+      kind: "daily",
+      createdAt: "2026-11-18T02:30:00.000Z",
+      sizeBytes: 3_250_000,
+    },
+    backupStale: false,
+  };
+  aboutUnavailable = false;
   settings: SettingsResponse = { themeId: "default" };
   settingsSaveFails = false;
   settingsSaves = 0;
@@ -494,6 +510,11 @@ export class FakeApi {
             date: query.get("date") ?? this.defaultDay,
             charts: this.insights[insightArea] ?? [],
           });
+    }
+    if (method === "GET" && path === "/about") {
+      return this.aboutUnavailable
+        ? json(500, INTERNAL_ERROR)
+        : json(200, this.about);
     }
     if (method === "GET" && path === "/settings") {
       return json(200, this.settings);

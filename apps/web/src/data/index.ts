@@ -152,6 +152,8 @@ export {
   type EarlierWeight,
 } from "./queries/weight-history";
 export { fetchSettings } from "./endpoints/settings-endpoints";
+export { fetchAbout } from "./endpoints/about-endpoints";
+export { useAbout } from "./queries/about-queries";
 export {
   settingsWithin,
   useSaveSettings,

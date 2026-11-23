@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   rmSync,
@@ -15,6 +16,18 @@ import {
 export function temporaryFolder(purpose: string): string {
   return mkdtempSync(join(tmpdir(), `lifeos-files-${purpose}-`));
 }
+
+function temporaryFolderIgnoresCase(): boolean {
+  const folder = mkdtempSync(join(tmpdir(), "lifeos-files-case-"));
+  try {
+    writeFileSync(join(folder, "Case"), "");
+    return existsSync(join(folder, "CASE"));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+export const DRIVE_IGNORES_CASE = temporaryFolderIgnoresCase();
 
 export function removeFolder(folder: string): void {
   rmSync(folder, { recursive: true, force: true, maxRetries: 3 });

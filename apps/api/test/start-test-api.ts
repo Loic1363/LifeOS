@@ -1,3 +1,18 @@
+import {
+  BACKUP_CATALOG,
+  type BackupCatalog,
+  type BuildInfo,
+  MIGRATION_LEVEL_PROBE,
+  type MigrationLevelProbe,
+} from "../src/application/about/about-ports.js";
+import { BACKUPS_CONFIGURATION } from "../src/interface/configuration/backups-configuration.js";
+import { BUILD_CONFIGURATION } from "../src/interface/configuration/build-configuration.js";
+import {
+  FakeBackupCatalog,
+  FakeMigrationLevelProbe,
+  TEST_BACKUPS_CONFIGURATION,
+  TEST_BUILD,
+} from "./fake-about.js";
 import type { Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -143,6 +158,9 @@ export async function startTestApi(parts: {
   readonly filesLock?: FakeFilesLockRepository;
   readonly quickAccess?: FakeQuickAccessRepository;
   readonly pauses?: number[];
+  readonly build?: BuildInfo;
+  readonly migrationLevel?: MigrationLevelProbe;
+  readonly backups?: BackupCatalog;
 }): Promise<TestApi> {
   const calendarEvents =
     parts.calendarEvents ?? new FakeCalendarEventRepository();
@@ -157,6 +175,14 @@ export async function startTestApi(parts: {
     .useValue(TEST_CONFIGURATION)
     .overrideProvider(DATABASE_PROBE)
     .useValue(new FakeDatabaseProbe(true))
+    .overrideProvider(BUILD_CONFIGURATION)
+    .useValue(parts.build ?? TEST_BUILD)
+    .overrideProvider(BACKUPS_CONFIGURATION)
+    .useValue(TEST_BACKUPS_CONFIGURATION)
+    .overrideProvider(MIGRATION_LEVEL_PROBE)
+    .useValue(parts.migrationLevel ?? new FakeMigrationLevelProbe())
+    .overrideProvider(BACKUP_CATALOG)
+    .useValue(parts.backups ?? new FakeBackupCatalog())
     .overrideProvider(DAY_LOG_REPOSITORY)
     .useValue(parts.dayLogs)
     .overrideProvider(PEOPLE_REPOSITORY)

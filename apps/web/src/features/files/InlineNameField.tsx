@@ -8,6 +8,7 @@ import {
   type ReactElement,
 } from "react";
 import styles from "./files.module.css";
+import { outcomeOfLeaving } from "./name-leaving";
 
 export interface InlineNameFieldProps {
   label: string;
@@ -33,12 +34,38 @@ export function InlineNameField({
 }: InlineNameFieldProps): ReactElement {
   const [name, setName] = useState(initialName);
   const field = useRef<HTMLInputElement>(null);
+  const submitted = useRef<string | null>(null);
+  const gaveUp = useRef(false);
   const errorId = useId();
+
+  const submit = (trimmed: string): void => {
+    submitted.current = trimmed;
+    onSubmit(trimmed);
+  };
+
+  const onBlur = (): void => {
+    if (busy || gaveUp.current || !document.hasFocus()) {
+      return;
+    }
+    const outcome = outcomeOfLeaving(name, initialName, submitted.current);
+    if (outcome.kind === "save") {
+      submit(outcome.name);
+    } else {
+      onCancel();
+    }
+  };
 
   useEffect(() => {
     field.current?.focus();
     field.current?.setSelectionRange(0, stemLength(initialName));
   }, [initialName]);
+
+  useEffect(() => {
+    if (error !== null && document.activeElement !== field.current) {
+      field.current?.focus();
+      field.current?.select();
+    }
+  }, [error]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
     event.stopPropagation();
@@ -46,10 +73,11 @@ export function InlineNameField({
     if (event.key === "Enter") {
       event.preventDefault();
       if (trimmed !== "" && !busy) {
-        onSubmit(trimmed);
+        submit(trimmed);
       }
     } else if (event.key === "Escape") {
       event.preventDefault();
+      gaveUp.current = true;
       onCancel();
     }
   };
@@ -76,7 +104,7 @@ export function InlineNameField({
           setName(event.target.value);
         }}
         onKeyDown={onKeyDown}
-        onBlur={onCancel}
+        onBlur={onBlur}
       />
       {error !== null && (
         <span id={errorId} className={styles["inlineNameError"]} role="alert">

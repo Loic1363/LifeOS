@@ -123,6 +123,15 @@ export function outcomeOfKey(
   return wanted === undefined || !hasTarget(selection) ? null : command(wanted);
 }
 
+export type TreeCommand = "paste";
+
+export function treeCommandOfKey(pressed: PressedKey): TreeCommand | null {
+  const withControl = pressed.ctrlKey || pressed.metaKey;
+  return withControl && !pressed.shiftKey && pressed.key.toLowerCase() === "v"
+    ? "paste"
+    : null;
+}
+
 export function outcomeOfClick(
   selection: Selection,
   order: readonly string[],

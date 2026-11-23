@@ -30,6 +30,7 @@ export interface TreeViewProps {
   onToggle: (id: string, expanded: boolean) => void;
   onMenu?: (id: string, position: MenuPoint) => void;
   dropHandlersFor?: (id: string) => TreeDropHandlers;
+  onRowKeyDown?: (id: string, event: KeyboardEvent<HTMLElement>) => void;
 }
 
 const MENU_KEYS: readonly string[] = ["ContextMenu"];
@@ -58,6 +59,7 @@ export function TreeView({
   onToggle,
   onMenu,
   dropHandlersFor,
+  onRowKeyDown,
 }: TreeViewProps): ReactElement {
   const tree = useRef<HTMLUListElement>(null);
   const { spacingUnitPx } = useTheme().scale;
@@ -84,6 +86,12 @@ export function TreeView({
         ? event.target.closest<HTMLElement>("[data-tree-id]")
         : null;
     const rowId = row?.getAttribute("data-tree-id") ?? tabStop;
+    if (rowId !== null) {
+      onRowKeyDown?.(rowId, event);
+      if (event.defaultPrevented) {
+        return;
+      }
+    }
     if (
       (MENU_KEYS.includes(event.key) ||
         (event.key === "F10" && event.shiftKey)) &&

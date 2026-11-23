@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  DRIVE_IGNORES_CASE,
   folderIn,
   linkFolder,
   removeFolder,
@@ -308,11 +309,19 @@ describe("moving", () => {
     expect(
       await refusalOf(changing().move(["a.txt", "Photos"], "Photos/2026")),
     ).toBe("invalid paths.1: is a folder that cannot go into itself");
-    expect(await refusalOf(changing().move(["photos"], "PHOTOS/2026"))).toBe(
-      "invalid paths.0: is a folder that cannot go into itself",
-    );
     expect(read("a.txt")).toBe("first");
   });
+
+  it.runIf(DRIVE_IGNORES_CASE)(
+    "refuses it whatever the case, on a drive that ignores case",
+    async () => {
+      folderIn(root, "Photos/2026");
+
+      expect(await refusalOf(changing().move(["photos"], "PHOTOS/2026"))).toBe(
+        "invalid paths.0: is a folder that cannot go into itself",
+      );
+    },
+  );
 
   it("changes nothing when one of the entries is missing or refused", async () => {
     expect(

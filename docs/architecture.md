@@ -12,7 +12,9 @@
 | apps/api | HTTP API, NestJS |
 | apps/web | Browser application, React |
 | packages/contracts | Request and response types shared by the API and the web app |
-| infra | Container definitions for the database services |
+| tools/release | `npm run release` and the changelog reader of the release workflow |
+| infra | Container definitions: the development database services, the production images (`Dockerfile`, `images/`) and the production stack (`compose.prod.yaml`) |
+| .github/workflows | Continuous integration and the release workflow |
 
 packages/contracts depends only on zod. apps/api and apps/web may depend on packages/contracts, never on each other.
 
@@ -63,6 +65,24 @@ ADR-0030. How to add a theme is in `docs/design/themes.md`.
 
 The achievement parameter `around` of the family `alcohol-free-periods` accepts `"birthday"`: the week is then the one that holds the birthday of the profile, and the achievement stays locked while no birth date is set.
 
+## Production, versions and backups
+ADR-0032. How to release and operate is in `docs/operations/`.
+
+| Layer | Content |
+| --- | --- |
+| Domain | `apps/api/src/domain/backups`: `backup-name` (a backup is named after its UTC second and its kind: `daily`, `manual` or `pre-migration`), `backup-retention` (the newest backup of each of the last 7 days, 4 ISO weeks and 12 months that have one, among daily and manual backups, counted in a time zone; the 10 newest pre-migration backups apart), `backup-freshness` (stale after 36 hours, a catch-up after 24) and `daily-run` (the next run at a time of day in a time zone). `domain/calendar/local-day` takes a time zone, Europe/Brussels by default. `domain/files/client-device` reads `X-Forwarded-For` only from a trusted proxy: loopback when no proxy is configured, otherwise the listed addresses only. |
+| Application | `application/about`: `GetAbout` and its ports `MigrationLevelProbe` and `BackupCatalog`, with the build information. |
+| Infrastructure | `infrastructure/backups/folder-backup-catalog` (the complete backups of a folder and their sizes) and `infrastructure/database/prisma-migration-level-probe` (the latest finished migration and how many). |
+| Interface | `interface/about` (`GET /api/about`). `interface/configuration`: `build-configuration` (`LIFEOS_VERSION`, `LIFEOS_RELEASE_DATE`, `LIFEOS_COMMIT`, the version of `package.json` otherwise), `backups-configuration` (`BACKUPS_PATH`, the time zone of the server), `TRUSTED_PROXY` in `files-configuration`, `OVERRIDES_PATH` in `milestones-configuration`. `GET /api/health` carries the version. |
+| Contracts | `packages/contracts/src/about/about.ts`; `HealthResponse` gains `version`. |
+| Web | `data`: `useAbout`. `features/settings`: the "About" section and `about-view` (the rows, and the warning shown with `AlertBanner` when the last backup is older than 36 hours or missing). |
+| Operations | `apps/api/scripts`: `backup-now`, `list-backups`, `restore-backup`, `verify-backup`, `export-data`, `import-data`, `migrate-on-start`, `backup-service`, and `tools`, the command dispatcher of the tools image; their parts are in `scripts/operations` (the PostgreSQL client, inside the development container or direct in the image; dumps, row counts of a dump, restore into a new database and swap, migration plan). They run from TypeScript with Node; `scripts/source-imports.ts` lets them load API source modules. |
+| Images and stack | `infra/Dockerfile` builds `api`, `web` and `tools` for amd64 and arm64 without emulation: every build step runs on the build machine, dependencies of the target are installed with `--os`, `--cpu` and `--libc`, and `infra/images/copy-dependency-closure.mjs` copies the exact production closure out of the lockfile. `infra/images/nginx.conf` is the reverse proxy. `infra/compose.prod.yaml` runs them with all data under `LIFEOS_DATA_DIR`. |
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/about` | Version, release date, build commit, migration level, time zone of the server, the last backup and whether it is older than 36 hours |
+
 ## Files
 ADR-0031. Files browses and manages one folder of the server, the network drive of the home, behind a password of its own. How to set it up is in `README.md`, "Files". The page is laid out as a file explorer (`docs/design/visual-reference.md`, "Files explorer").
 
@@ -103,7 +123,9 @@ The explorer in the browser:
 | Rule | Where |
 |---|---|
 | One click opens a folder or a file; a check box, Ctrl+click or Shift+click selects. Arrows move the focus only, Space ticks the focused item, Shift+arrows extend, Enter opens, Delete and F2 act on what is ticked, or on the focused item when nothing is | `entries-interaction`, `selection`, `entries-view` |
-| The clipboard belongs to the page, not to the operating system: cut or copy holds paths, paste moves or copies them into the current folder, a folder of the main view, a tree folder or a pin. A move empties it, a copy keeps it, Escape clears it. A folder is never pasted into itself | `clipboard`, `use-explorer` |
+| The clipboard belongs to the page, not to the operating system: cut or copy holds paths, paste moves or copies them into the current folder, a folder of the main view, a tree folder or a pin. A move empties it, a copy keeps it, Escape clears it. A folder is never pasted into itself. Ctrl+V pastes into the folder focused in the tree too | `clipboard`, `use-explorer`, `entries-interaction` (`treeCommandOfKey`), `ui/TreeView` (`onRowKeyDown`) |
+| A name typed in place is saved by Enter or by a click elsewhere, as Windows does; Escape, an unchanged or empty name, or the name just refused gives up. A refusal keeps the field, with its reason and the focus; when the click elsewhere opened another folder, the reason is the notice of the page. Losing the focus of the whole window keeps the field | `InlineNameField`, `name-leaving`, `use-name-editing` |
+| The "Type" column and its sort say what Windows says, from the extension: "JPG image", "PDF document", "Text document", "MP4 video", "Folder", "ZIP archive", otherwise "<EXT> file" or "File". The preview pane and the viewer keep the kind of Task 0030 | `type-labels` |
 | Back and Forward walk a history kept by the page (folders, search results, the trash). The page records its own moves; a change of address it did not make, such as the browser's Back button, is matched to the place before or after | `page-history` |
 | The tree loads the folder names of a folder when it is expanded; a folder keeps its arrow until it is known to hold no folder; the folders that lead to the current one open by themselves | `folder-tree`, `useSubfolderLists` |
 | The search covers the whole drive unless `?scope=folder`; a file result previews without leaving the results; "Open folder" shows an item in its folder, ticked and focused | `files-location`, `use-explorer` |

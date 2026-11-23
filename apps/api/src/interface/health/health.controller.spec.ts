@@ -15,6 +15,7 @@ import {
   type ApiConfiguration,
 } from "../configuration/api-configuration.js";
 import { GARMIN_CONFIGURATION } from "../configuration/garmin-configuration.js";
+import { BUILD_CONFIGURATION } from "../configuration/build-configuration.js";
 import { configureApp } from "../configure-app.js";
 
 const TEST_CONFIGURATION: ApiConfiguration = {
@@ -33,6 +34,8 @@ describe("GET /api/health", () => {
       .useValue(TEST_CONFIGURATION)
       .overrideProvider(DATABASE_PROBE)
       .useValue(new FakeDatabaseProbe(reachable))
+      .overrideProvider(BUILD_CONFIGURATION)
+      .useValue({ version: "0.2.0-rc.1", releaseDate: null, commit: null })
       .overrideProvider(GARMIN_CONFIGURATION)
       .useValue(TEST_GARMIN_CONFIGURATION)
       .overrideProvider(GARMIN_SYNC_LOG)
@@ -53,14 +56,14 @@ describe("GET /api/health", () => {
     app = undefined;
   });
 
-  it("answers 200 with the database up when the probe reaches it", async () => {
+  it("answers 200 with the version and the database up when the probe reaches it", async () => {
     const startedApp = await startAppWithDatabaseReachable(true);
 
     await request(startedApp.getHttpServer())
       .get("/api/health")
       .expect(200)
       .expect("Content-Type", /json/)
-      .expect({ status: "ok", database: "up" });
+      .expect({ status: "ok", version: "0.2.0-rc.1", database: "up" });
   });
 
   it("answers 200 with the database down when the probe cannot reach it", async () => {
@@ -70,6 +73,6 @@ describe("GET /api/health", () => {
       .get("/api/health")
       .expect(200)
       .expect("Content-Type", /json/)
-      .expect({ status: "ok", database: "down" });
+      .expect({ status: "ok", version: "0.2.0-rc.1", database: "down" });
   });
 });

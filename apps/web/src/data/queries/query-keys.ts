@@ -20,6 +20,7 @@ export const queryKeys = {
   scoreHistory: (range: DayRange) => ["score", "history", range.from, range.to],
   goals: ["goals"],
   settings: ["settings"],
+  about: ["about"],
   profile: ["profile"],
   filesLock: ["files-lock"],
   allFiles: ["files"],

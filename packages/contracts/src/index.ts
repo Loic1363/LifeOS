@@ -1,6 +1,22 @@
 export type { DatabaseStatus, HealthResponse } from "./health.js";
 
 export {
+  BACKUP_KINDS,
+  BACKUP_STALE_AFTER_HOURS,
+  COMMIT_PATTERN,
+  aboutResponseSchema,
+  backupKindSchema,
+  lastBackupSchema,
+  migrationLevelSchema,
+} from "./about/about.js";
+export type {
+  AboutResponse,
+  BackupKind,
+  LastBackup,
+  MigrationLevel,
+} from "./about/about.js";
+
+export {
   CALENDAR_DATE_PATTERN,
   ISO_WEEK_PATTERN,
   TIME_OF_DAY_PATTERN,

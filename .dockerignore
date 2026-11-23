@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+.git
+.github
+.env
+.env.*
+.cache
+backups
+exports
+docs
+infra/data
+apps/api/src/infrastructure/database/generated

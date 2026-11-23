@@ -3,6 +3,10 @@ import {
   DEFAULT_FILES_LIMITS,
   type FilesLimits,
 } from "../../application/files/files-limits.js";
+import {
+  readTrustedProxies,
+  type TrustedProxies,
+} from "../../domain/files/client-device.js";
 import { staysInside } from "../../domain/files/relative-path.js";
 import {
   DEFAULT_CALL_LIMIT_MS,
@@ -18,6 +22,7 @@ export interface FilesConfiguration {
   readonly callLimitMs: number;
   readonly unreachableWindowMs: number;
   readonly limits: FilesLimits;
+  readonly trustedProxies: TrustedProxies;
 }
 
 export const FILES_CONFIGURATION = Symbol("FilesConfiguration");
@@ -25,6 +30,7 @@ export const FILES_CONFIGURATION = Symbol("FilesConfiguration");
 export const FILES_ROOT_VARIABLE = "FILES_ROOT";
 export const FILES_CACHE_PATH_VARIABLE = "FILES_CACHE_PATH";
 export const FILES_CACHE_MAX_MB_VARIABLE = "FILES_CACHE_MAX_MB";
+export const TRUSTED_PROXY_VARIABLE = "TRUSTED_PROXY";
 
 export const DEFAULT_FILES_CACHE_PATH = ".cache/files-thumbnails";
 export const DEFAULT_FILES_CACHE_MAX_MB = 500;
@@ -49,6 +55,18 @@ function cacheMaxBytesFrom(environment: Environment): number {
       ? megabytes
       : DEFAULT_FILES_CACHE_MAX_MB) * BYTES_PER_MB
   );
+}
+
+function trustedProxiesFrom(environment: Environment): TrustedProxies {
+  const reading = readTrustedProxies(
+    textOf(environment, TRUSTED_PROXY_VARIABLE),
+  );
+  if (!reading.ok) {
+    throw new Error(
+      `${TRUSTED_PROXY_VARIABLE} must list IP addresses separated by commas; "${reading.entry}" is not one`,
+    );
+  }
+  return reading.value;
 }
 
 function rootFaultOf(
@@ -81,5 +99,6 @@ export function loadFilesConfiguration(
     callLimitMs: DEFAULT_CALL_LIMIT_MS,
     unreachableWindowMs: DEFAULT_UNREACHABLE_WINDOW_MS,
     limits: DEFAULT_FILES_LIMITS,
+    trustedProxies: trustedProxiesFrom(environment),
   };
 }

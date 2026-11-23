@@ -1,8 +1,16 @@
-import { Global, Module } from "@nestjs/common";
+import { Global, Logger, Module } from "@nestjs/common";
 import {
   API_CONFIGURATION,
   loadApiConfiguration,
 } from "./api-configuration.js";
+import {
+  BACKUPS_CONFIGURATION,
+  loadBackupsConfiguration,
+} from "./backups-configuration.js";
+import {
+  BUILD_CONFIGURATION,
+  loadBuildConfiguration,
+} from "./build-configuration.js";
 import {
   CATALOG_CONFIGURATION,
   loadCatalogConfiguration,
@@ -22,8 +30,17 @@ import {
 
 import {
   MILESTONES_CONFIGURATION,
+  type MilestonesConfiguration,
   loadMilestonesConfiguration,
 } from "./milestones-configuration.js";
+
+function milestonesConfigurationWithOverridesLogged(): MilestonesConfiguration {
+  const configuration = loadMilestonesConfiguration(process.env);
+  for (const path of configuration.overridden) {
+    Logger.log(`Using the override ${path}`, "Configuration");
+  }
+  return configuration;
+}
 
 @Global()
 @Module({
@@ -46,11 +63,19 @@ import {
     },
     {
       provide: MILESTONES_CONFIGURATION,
-      useFactory: () => loadMilestonesConfiguration(process.env),
+      useFactory: milestonesConfigurationWithOverridesLogged,
     },
     {
       provide: FILES_CONFIGURATION,
       useFactory: () => loadFilesConfiguration(process.env),
+    },
+    {
+      provide: BUILD_CONFIGURATION,
+      useFactory: () => loadBuildConfiguration(process.env),
+    },
+    {
+      provide: BACKUPS_CONFIGURATION,
+      useFactory: () => loadBackupsConfiguration(process.env),
     },
   ],
   exports: [
@@ -60,6 +85,8 @@ import {
     DICTIONARY_CONFIGURATION,
     MILESTONES_CONFIGURATION,
     FILES_CONFIGURATION,
+    BUILD_CONFIGURATION,
+    BACKUPS_CONFIGURATION,
   ],
 })
 export class ConfigurationModule {}

@@ -51,4 +51,10 @@ async function resetPassword(): Promise<void> {
   await store(databaseUrl, first);
 }
 
-await resetPassword();
+export async function run(): Promise<void> {
+  await resetPassword();
+}
+
+if (import.meta.main) {
+  await run();
+}

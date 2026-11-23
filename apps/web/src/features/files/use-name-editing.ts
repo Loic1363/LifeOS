@@ -1,5 +1,5 @@
 import type { FilesEntry } from "@lifeos/contracts";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FileActions } from "../../data";
 import { messageOfFilesError } from "./files-messages";
 
@@ -21,12 +21,15 @@ export function useNameEditing(
   actions: Pick<FileActions, "createFolder" | "rename">,
   folder: string,
   onSaved: () => void,
+  onRefusedAfterLeaving: (message: string) => void,
 ): NameEditing {
   const [edited, setEdited] = useState<EditedName | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const current = useRef<EditedName | null>(null);
 
-  const start = (next: EditedName): void => {
+  const show = (next: EditedName | null): void => {
+    current.current = next;
     setError(null);
     setEdited(next);
   };
@@ -36,31 +39,38 @@ export function useNameEditing(
     error,
     saving,
     startRename: (entry) => {
-      start({ kind: "rename", entry });
+      show({ kind: "rename", entry });
     },
     startNewFolder: () => {
-      start({ kind: "new-folder" });
+      show({ kind: "new-folder" });
     },
     cancel: () => {
-      setEdited(null);
-      setError(null);
+      show(null);
     },
     submit: (name) => {
       if (edited === null) {
         return;
       }
+      const submitted = edited;
       setSaving(true);
       const save =
-        edited.kind === "new-folder"
+        submitted.kind === "new-folder"
           ? actions.createFolder(folder, name)
-          : actions.rename(edited.entry.path, name);
+          : actions.rename(submitted.entry.path, name);
       save
         .then(() => {
-          setEdited(null);
+          if (current.current === submitted) {
+            show(null);
+          }
           onSaved();
         })
         .catch((failure: unknown) => {
-          setError(messageOfFilesError(failure));
+          const message = messageOfFilesError(failure);
+          if (current.current === submitted) {
+            setError(message);
+          } else {
+            onRefusedAfterLeaving(message);
+          }
         })
         .finally(() => {
           setSaving(false);
