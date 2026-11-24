@@ -47,6 +47,10 @@ export interface FileStore {
     maxBytes: number,
   ): Promise<number>;
   discard(path: RelativePath): Promise<void>;
+  placeUpload(
+    part: RelativePath,
+    target: RelativePath,
+  ): Promise<StoredEntry | null>;
   nameCase(): Promise<NameCase>;
 }
 

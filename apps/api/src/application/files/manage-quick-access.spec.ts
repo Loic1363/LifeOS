@@ -54,6 +54,7 @@ function driveOf(nameCase: NameCase, folders: readonly string[]): FileStore {
     write: unused,
     receive: unused,
     discard: unused,
+    placeUpload: unused,
   };
 }
 
