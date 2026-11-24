@@ -1,3 +1,38 @@
 # Changelog
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
+
+## [0.1.0] — 2026-11-24
+
+- 0001 — Repository bootstrap and visual reference ([report](docs/reports/0001-repository-bootstrap.md))
+- 0002 — Technology stack and project skeleton ([report](docs/reports/0002-technology-stack.md))
+- 0003 — Design system and style guide ([report](docs/reports/0003-design-system.md))
+- 0004 — Daily log data model and API ([report](docs/reports/0004-daily-log-model.md))
+- 0005 — Daily entry panel and Today view ([report](docs/reports/0005-daily-entry.md))
+- 0006 — Ideas backlog: life modules ([report](docs/reports/0006-ideas-life-modules.md))
+- 0007 — Weekly recap, weight corridor and area pages ([report](docs/reports/0007-weekly-recap-and-charts.md))
+- 0008 — Demo data ([report](docs/reports/0008-demo-data.md))
+- 0009 — Polish: layout, charts, projection, typeface and error pages ([report](docs/reports/0009-polish.md))
+- 0010 — Garmin Personal API exploration ([report](docs/reports/0010-garmin-api-exploration.md))
+- 0011 — Visual refinements and entry panel redesign ([report](docs/reports/0011-visual-refinements.md))
+- 0012 — Garmin sync ([report](docs/reports/0012-garmin-sync.md))
+- 0013 — Today page after the target layout ([report](docs/reports/0013-today-layout.md))
+- 0014 — Evolution score v1 ([report](docs/reports/0014-evolution-score.md))
+- 0015 — Alcohol in drinks, clear periods and combined goals ([report](docs/reports/0015-alcohol-in-drinks.md))
+- 0016 — Calendar ([report](docs/reports/0016-calendar.md))
+- 0017 — Today direction A and alcohol-free timer ([report](docs/reports/0017-today-direction-a.md))
+- 0018 — Calendars as views ([report](docs/reports/0018-calendars-as-views.md))
+- 0019 — Learning: series and books ([report](docs/reports/0019-learning-series-and-books.md))
+- 0020 — Vocabulary, and fixes after Report 0019 ([report](docs/reports/0020-vocabulary.md))
+- 0021 — Body, Drinks and calendar polish, vocabulary follow-ups ([report](docs/reports/0021-polish.md))
+- 0022 — Vocabulary page per series and per book ([report](docs/reports/0022-vocabulary-pages.md))
+- 0023 — Learning score and social outings ([report](docs/reports/0023-learning-score-and-outings.md))
+- 0024 — Gym: home workouts, animated figures, guided mode ([report](docs/reports/0024-gym.md))
+- 0025 — Today day row as tiles, and pending fixes ([report](docs/reports/0025-day-tiles-and-fixes.md))
+- 0026 — Chart insight sentences on area pages ([report](docs/reports/0026-chart-insights.md))
+- 0027 — Milestones: experience, levels, traits, achievements engine, Character page ([report](docs/reports/0027-milestones-engine.md))
+- 0028 — Achievements page, coins, missions, chest animation, Shop placeholder ([report](docs/reports/0028-achievements-and-coins.md))
+- 0029 — Themes, Settings and profile ([report](docs/reports/0029-themes-and-settings.md))
+- 0030 — Files: browse and manage the home network drive ([report](docs/reports/0030-files.md))
+- 0031 — Files: explorer layout, one click to open ([report](docs/reports/0031-files-explorer.md))
+- 0032 — Production release: images, versions, CI, backups, Pi runbook ([report](docs/reports/0032-production-release.md))
