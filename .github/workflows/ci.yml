@@ -53,6 +53,14 @@ jobs:
         run: npm run lint
       - name: Format check
         run: npm run format:check
+      - name: Show the resources of the runner
+        run: |
+          node_temp="$(node -p "require('node:os').tmpdir()")"
+          echo "CPUs: $(nproc)"
+          free -m
+          df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP" "$node_temp"
+          findmnt --target "$node_temp"
+          ulimit -a
       - name: Unit tests
         run: npm run test
       - name: Integration tests
