@@ -15,7 +15,7 @@
   "scripts": {
     "postinstall": "npm run build -w @lifeos/contracts && npm run prisma:generate -w @lifeos/api",
     "build": "npm run build --workspaces --if-present",
-    "lint": "eslint .",
+    "lint": "eslint apps/api && eslint apps/web && eslint packages tools && eslint . --ignore-pattern \"apps/api/**\" --ignore-pattern \"apps/web/**\" --ignore-pattern \"packages/**\" --ignore-pattern \"tools/**\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run test --workspaces --if-present",

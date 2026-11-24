@@ -13,7 +13,7 @@ ADR-0032. Every change reaches `main` through a pull request whose checks passed
 5. `npm run test`
 6. `npm run test:integration`, against a PostgreSQL 18.6 service container
 
-The job runs with `TZ=Europe/Brussels`, the time zone of LifeOS: several web tests read dates in local time. Expect 10 to 15 minutes; most of it is `npm ci` and the web tests.
+The job runs with `TZ=Europe/Brussels`, the time zone of LifeOS: several web tests read dates in local time. `npm run lint` lints `apps/api`, `apps/web`, then `packages` and `tools`, then every other file, each in its own process: typed linting of all four workspaces in one process needs about 2.7 GB of heap, more than the 2 GB that Node gives itself on the runner, while the largest workspace needs about 1.4 GB. Expect 10 to 15 minutes; most of it is `npm ci` and the web tests.
 
 ## A change
 

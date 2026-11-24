@@ -25,7 +25,7 @@ LifeOS is a personal dashboard that tracks daily habits and Garmin data on the l
 | `npm run dev:api`                                                  | Run the API in watch mode on http://localhost:3000/api (health check: `/api/health`)                                       |
 | `npm run dev:web`                                                  | Run the web app on http://localhost:5173                                                                                   |
 | `npm run build`                                                    | Build the contracts, the API and the web app                                                                               |
-| `npm run lint`                                                     | Lint all workspaces, including the layer boundaries                                                                        |
+| `npm run lint`                                                     | Lint each workspace in its own process, then the remaining files, including the layer boundaries                           |
 | `npm run format`                                                   | Format all files with Prettier (`npm run format:check` only checks)                                                        |
 | `npm run test`                                                     | Run the unit and HTTP tests of all workspaces                                                                              |
 | `npm run test:integration`                                         | Run the API integration tests; the database services must be running                                                       |
