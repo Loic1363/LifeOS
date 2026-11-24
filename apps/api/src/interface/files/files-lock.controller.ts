@@ -8,6 +8,7 @@ import {
   HttpCode,
   HttpStatus,
   Inject,
+  Logger,
   Post,
   Put,
   Req,
@@ -18,6 +19,7 @@ import type {
   FilesPasswordInput,
   FilesUnlockInput,
 } from "@lifeos/contracts";
+import { isFilesError } from "../../application/files/files-error.js";
 import { FilesLock } from "../../application/files/files-lock.js";
 import type { ClientDevice } from "../../domain/files/client-device.js";
 import {
@@ -33,6 +35,8 @@ import { deviceOf, tokenOf } from "./request-device.js";
 import { endedSessionCookie, sessionCookie } from "./session-cookie.js";
 
 export const LOCK_CACHE_CONTROL = "no-store";
+
+const logger = new Logger("Files");
 
 @Controller("files-lock")
 export class FilesLockController {
@@ -78,7 +82,18 @@ export class FilesLockController {
     @Body(filesUnlockInputPipe) input: FilesUnlockInput,
     @Res({ passthrough: true }) response: ServerResponse,
   ): Promise<FilesLockStatus> {
-    const opened = await this.lock.unlock(this.device(request), input.password);
+    const device = this.device(request);
+    const opened = await this.lock
+      .unlock(device, input.password)
+      .catch((error: unknown) => {
+        if (isFilesError(error)) {
+          logger.warn(
+            `Files refused a password from ${device.address}: ${error.refusal}`,
+          );
+        }
+        throw error;
+      });
+    logger.log(`Files unlocked from ${device.address}`);
     response.setHeader("Set-Cookie", sessionCookie(opened.token));
     return toFilesLockStatus(opened.status);
   }

@@ -66,6 +66,22 @@ A release is a version number, a section of `CHANGELOG.md` and three container i
 
 If a release workflow fails after the images were pushed, fix the cause on a branch, merge it, and release the next patch version: a tag is never moved.
 
+## Line endings
+
+`.gitattributes` stores every text file with LF line endings and checks them out with LF, on Windows too, and marks pictures, fonts, sounds, videos, PDF files and archives as binary. The images, the shell lines of the Dockerfile and `format:check` depend on it.
+
+Files committed before `.gitattributes` keep the endings they were stored with until they are renormalised once. On a clean working tree (nothing to commit), on a branch:
+
+```
+git switch -c chore/line-endings
+git add --renormalize .
+git status
+git commit -m "Store text files with LF line endings"
+git push -u origin chore/line-endings
+```
+
+`git status` lists the files whose stored endings change; when it lists none, there is nothing to commit and the branch can be deleted. Merge the pull request as any other. These commands are written here for you to run; no script runs them.
+
 ## What a version carries
 
 | Where | What |

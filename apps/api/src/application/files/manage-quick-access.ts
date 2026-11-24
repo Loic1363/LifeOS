@@ -71,7 +71,7 @@ export class ManageQuickAccess implements EntryMoveObserver {
     }
     await requireFolder(this.store, path);
     const pins = await this.pins();
-    if (pinnedAt(pins, path) === null) {
+    if (pinnedAt(pins, path, await this.store.nameCase()) === null) {
       if (isQuickAccessFull(pins)) {
         throw filesConflict(QUICK_ACCESS_FULL_MESSAGE);
       }
@@ -96,7 +96,12 @@ export class ManageQuickAccess implements EntryMoveObserver {
   }
 
   async entryMoved(from: RelativePath, to: RelativePath): Promise<void> {
-    const change = pinsAfterMove(await this.pins(), from, to);
+    const change = pinsAfterMove(
+      await this.pins(),
+      from,
+      to,
+      await this.store.nameCase(),
+    );
     if (change.moved.length + change.dropped.length > 0) {
       await this.repository.relocate(
         change.moved.map(toStoredPin),

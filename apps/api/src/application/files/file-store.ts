@@ -1,4 +1,7 @@
-import type { RelativePath } from "../../domain/files/relative-path.js";
+import type {
+  NameCase,
+  RelativePath,
+} from "../../domain/files/relative-path.js";
 
 export interface StoredEntry {
   readonly name: string;
@@ -44,6 +47,7 @@ export interface FileStore {
     maxBytes: number,
   ): Promise<number>;
   discard(path: RelativePath): Promise<void>;
+  nameCase(): Promise<NameCase>;
 }
 
 export const FILE_STORE = Symbol("FileStore");

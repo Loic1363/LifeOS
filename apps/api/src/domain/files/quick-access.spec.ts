@@ -24,10 +24,50 @@ describe("a pinned folder", () => {
   it("is found by its path, whatever the case", () => {
     const pinned = pins("Photos/2026", "Documents");
 
-    expect(pinnedAt(pinned, relative("photos/2026"))?.id).toBe(1);
-    expect(pinnedAt(pinned, relative("Documents"))?.id).toBe(2);
-    expect(pinnedAt(pinned, relative("Photos"))).toBeNull();
-    expect(pinnedAt(pinned, relative("Photos/2026/June"))).toBeNull();
+    expect(pinnedAt(pinned, relative("photos/2026"), "ignored")?.id).toBe(1);
+    expect(pinnedAt(pinned, relative("Documents"), "ignored")?.id).toBe(2);
+    expect(pinnedAt(pinned, relative("Photos"), "ignored")).toBeNull();
+    expect(
+      pinnedAt(pinned, relative("Photos/2026/June"), "ignored"),
+    ).toBeNull();
+  });
+});
+
+describe("a pinned folder on a drive where case matters", () => {
+  it("is found by its exact path only", () => {
+    const pinned = pins("Photos/2026", "photos/2026");
+
+    expect(pinnedAt(pinned, relative("Photos/2026"), "significant")?.id).toBe(
+      1,
+    );
+    expect(pinnedAt(pinned, relative("photos/2026"), "significant")?.id).toBe(
+      2,
+    );
+    expect(pinnedAt(pinned, relative("PHOTOS/2026"), "significant")).toBeNull();
+  });
+
+  it("follows its own folder and not the folder of another case", () => {
+    const change = pinsAfterMove(
+      pins("Photos/2026", "photos/2026"),
+      relative("photos"),
+      relative("Pictures"),
+      "significant",
+    );
+
+    expect(written(change.moved)).toEqual(["2: Pictures/2026"]);
+    expect(change.dropped).toEqual([]);
+  });
+
+  it("keeps a pin that arrives beside a pin of another case", () => {
+    const change = pinsAfterMove(
+      pins("Old/Photos", "photos"),
+      relative("Old/Photos"),
+      relative("Photos"),
+      "significant",
+    );
+
+    expect(written(change.moved)).toEqual(["1: Photos"]);
+    expect(change.dropped).toEqual([]);
   });
 });
 
@@ -68,6 +108,7 @@ describe("the pins after a folder moved", () => {
       pins("Photos", "Documents"),
       relative("Photos"),
       relative("Pictures"),
+      "ignored",
     );
 
     expect(written(change.moved)).toEqual(["1: Pictures"]);
@@ -79,6 +120,7 @@ describe("the pins after a folder moved", () => {
       pins("Photos/2026/June", "Photos/2026", "Photos 2", "Documents"),
       relative("Photos"),
       relative("Archive/Pictures"),
+      "ignored",
     );
 
     expect(written(change.moved)).toEqual([
@@ -92,6 +134,7 @@ describe("the pins after a folder moved", () => {
       pins("photos/2026"),
       relative("photos"),
       relative("Photos"),
+      "ignored",
     );
 
     expect(written(change.moved)).toEqual(["1: Photos/2026"]);
@@ -103,6 +146,7 @@ describe("the pins after a folder moved", () => {
       pins("Documents", "Music"),
       relative("Photos"),
       relative("Pictures"),
+      "ignored",
     );
 
     expect(change).toEqual({ moved: [], dropped: [] });
@@ -113,6 +157,7 @@ describe("the pins after a folder moved", () => {
       pins("Old/Photos", "Photos", "Old/Photos/2026"),
       relative("Old/Photos"),
       relative("Photos"),
+      "ignored",
     );
 
     expect(written(change.moved)).toEqual(["3: Photos/2026"]);

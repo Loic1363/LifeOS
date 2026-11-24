@@ -131,3 +131,21 @@ F. Docker storage stays where it is. Do not suggest moving Docker's data root or
 G. TRUSTED_PROXY empty means loopback only if that is exactly today's behaviour. If today's code treats it differently, keep today's behaviour and report it.
 
 Proceed with the phases in the order you gave, updating the progress file after each phase.
+
+Report 0032 is accepted. Apply these follow-ups in the same task, update docs/reports/0032-production-release.md with a short "Follow-ups" section, and print that section at the end. The standing rules apply.
+
+Answers to the open questions
+1. Quick access: the uniqueness of a pin follows the drive. Where the drive ignores case, keep today's rule; where it does not, pins are unique by exact path. Use the existing DRIVE_IGNORES_CASE probe or an equivalent runtime check of the Files root, add a migration only if the index must change, and test both cases.
+2. The PC's lifeos database stays as a read-only archive. No change.
+3. Manual backups are kept apart from the 7/4/12 rule, like pre-migration backups: the 10 most recent manual backups are kept. Daily backups alone follow 7/4/12. Update the retention rule, its tests and the runbook.
+4. The tools image size is acceptable for now. Add "Trim the tools image (Prisma CLI, studio, pglite)" to docs/ideas.md.
+
+Corrections
+A. Line endings: add a .gitattributes that stores text files with LF endings (and marks images, fonts and archives as binary), so that the Windows checkout never breaks the images, the scripts or format:check. Convert docs/decisions/ADR-0007-design-system.md and docs/specs/0003-design-system.md to LF without changing their content. Document in docs/operations/releases.md the one-time command the project lead runs to renormalise the repository, printed only, never run.
+B. Runbook, facts surveyed on the Pi (no addresses or names in the document):
+   - Docker already keeps its data on the SSD (a data-root setting in the daemon configuration): images do not use the SD card. Keep the space checks, but measure Docker's root folder from docker info, and do not tell the reader the images fill the SD card.
+   - Other Docker networks already exist on the Pi; the network check of step 5 must also list docker network inspect subnets, as it does, and the default range stays as it is.
+   - Older, unrelated containers exist on the Pi, stopped. The runbook never starts, stops, removes or prunes containers, images, volumes or networks other than those of the lifeos-production project, and says so.
+C. Device address check at first install: add a runbook step after the Files password is set. From two different devices on the local network, open LifeOS, then read the API log line or the lock state showing the device address seen for each. They must differ and be the devices' real addresses, not the Docker gateway. If they are the same, the runbook says to stop and report it, without changing any Docker setting.
+
+Build, lint, format:check, test and test:integration must pass; give the real counts.

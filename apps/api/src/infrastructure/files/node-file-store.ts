@@ -44,6 +44,12 @@ import {
   isTrashFolderName,
 } from "../../domain/files/entry-name.js";
 import {
+  nameCaseOf,
+  probeNameOf,
+  swappedCase,
+} from "../../domain/files/name-case.js";
+import {
+  type NameCase,
   type RelativePath,
   childPath,
   locate,
@@ -73,6 +79,12 @@ export interface NodeFileStoreOptions {
   readonly callLimitMs?: number;
   readonly unreachableWindowMs?: number;
   readonly path?: NodePath;
+}
+
+const PLATFORMS_IGNORING_CASE: readonly string[] = ["win32", "darwin"];
+
+export function nameCaseOfPlatform(platform: string): NameCase {
+  return PLATFORMS_IGNORING_CASE.includes(platform) ? "ignored" : "significant";
 }
 
 async function mapAtMost<Item, Result>(
@@ -113,6 +125,7 @@ export class NodeFileStore implements FileStore {
   private readonly callLimitMs: number;
   private readonly path: NodePath;
   private renaming: Promise<unknown> = Promise.resolve();
+  private nameCaseOfDrive: Promise<NameCase> | null = null;
 
   constructor(
     private readonly root: string,
@@ -136,6 +149,45 @@ export class NodeFileStore implements FileStore {
       }
       throw error;
     }
+  }
+
+  async nameCase(): Promise<NameCase> {
+    this.nameCaseOfDrive ??= this.probedNameCase().catch((error: unknown) => {
+      this.nameCaseOfDrive = null;
+      throw error;
+    });
+    return this.nameCaseOfDrive;
+  }
+
+  private async nameCaseIn(folder: string): Promise<NameCase | null> {
+    const names = await this.call(() => readdir(folder)).catch(() => null);
+    const name = names === null ? null : probeNameOf(names);
+    if (names === null || name === null) {
+      return null;
+    }
+    const swapped = swappedCase(name);
+    const swappedOpens = await this.call(() =>
+      lstat(this.path.join(folder, swapped)),
+    ).then(
+      () => true,
+      (error: unknown) => {
+        if (isMissing(error)) {
+          return false;
+        }
+        throw error;
+      },
+    );
+    return nameCaseOf({ swappedOpens, swappedListed: names.includes(swapped) });
+  }
+
+  private async probedNameCase(): Promise<NameCase> {
+    await this.reachable();
+    const realRoot = await this.call(() => realpath(this.root));
+    return (
+      (await this.nameCaseIn(realRoot)) ??
+      (await this.nameCaseIn(this.path.dirname(realRoot))) ??
+      nameCaseOfPlatform(process.platform)
+    );
   }
 
   private async reachable(): Promise<void> {

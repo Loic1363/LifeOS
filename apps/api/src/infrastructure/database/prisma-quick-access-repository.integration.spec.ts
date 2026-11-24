@@ -52,11 +52,12 @@ describe("PrismaQuickAccessRepository", () => {
     ]);
   });
 
-  it("refuses the same folder twice, whatever the case", async () => {
+  it("refuses the same path twice, and leaves the case to Quick access", async () => {
     await repository.add("Documents");
 
-    await expect(repository.add("documents")).rejects.toThrow();
-    expect(await paths()).toEqual(["Documents"]);
+    await expect(repository.add("Documents")).rejects.toThrow();
+    await repository.add("documents");
+    expect(await paths()).toEqual(["Documents", "documents"]);
   });
 
   it("stores a path of the largest length", async () => {

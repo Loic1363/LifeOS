@@ -342,3 +342,37 @@ In `docs/reports/0032-production-release/`:
 | Web, tests | `app/files.test.tsx`, `app/settings-and-profile.test.tsx`, `test/fake-api.ts` |
 
 No npm dependency was added. The new container base images are `node:26.13.1-trixie-slim` and `nginx:1.30.7-alpine`, pinned by digest; `postgres:18.6-trixie`, already used in development, is now pinned by digest in production.
+
+## Follow-ups
+
+Applied on Monday 23 November 2026 after the report was accepted. **Before you start your API, run `npm run db:migrate`:** one new migration, `20261123230000_files_quick_access_exact_path`.
+
+| Point | What was done |
+| --- | --- |
+| Answer 1, Quick access and case | The rule now follows the drive. The file store probes it once, from the Files root (`NodeFileStore.nameCase`): it takes a name with a letter, swaps its case, and checks whether the swapped name opens an entry that is not listed. If the root holds no such name, it probes the folder above it; failing that, it falls back on the platform. Where the drive ignores case, Quick access keeps one pin per folder whatever the case, as before. Where it does not, pins are unique by exact path, and a move only carries the pins of its own folder. **The index had to change:** `md5(lower(path))` would have refused `Photos` beside `photos`. The new migration replaces it with `md5(path)` and keeps every pin. **Tests for both cases:** the domain (`quick-access.spec.ts`, `name-case.spec.ts`); `ManageQuickAccess` with a drive of each kind (`manage-quick-access.spec.ts`); the probe on a real folder; a pin of both cases that runs where the drive respects case, which is Linux and the Pi; the migration and the repository. Live on this Windows drive, `documents` after `Documents` stays one pin. |
+| Answer 2 | No change. |
+| Answer 3, manual backups | Only daily backups follow 7/4/12. The 10 most recent manual backups are kept apart, like the 10 pre-migration ones. Tests updated. Rerun over 425 made-up folders: 384 removed; kept 21 daily, 10 manual, 10 pre-migration. The runbook, README and architecture say so. |
+| Answer 4 | `docs/ideas.md`: "Trim the tools image (Prisma CLI, studio, pglite)." |
+| Correction A, line endings | `.gitattributes`: `* text=auto eol=lf`, and binary for pictures, fonts, sounds, videos, PDF files and archives. `ADR-0007-design-system.md` (12 carriage returns) and `0003-design-system.md` (211) converted to LF; each is identical to before once the carriage returns are removed. `releases.md`, "Line endings", prints the one-time `git add --renormalize .` sequence on a branch; nothing ran it. |
+| Correction B, runbook facts | Docker keeps its data on the SSD: Disk space now measures `docker info --format '{{.DockerRootDir}}'` with `df` and `du`, and no longer says images fill the SD card. Step 5 notes the Docker networks of other uses; its check already lists them, and the default range is unchanged. The rules now say that nothing starts, stops, removes or prunes a container, image, volume or network outside the project `lifeos-production` and the LifeOS images named in full, and list the prune commands never to run. "Remove LifeOS" removes `postgres:18.6-trixie` only after checking that no other container uses it. |
+| Correction C, device addresses | The API now logs "Files unlocked from <address>" and "Files refused a password from <address>: <refusal>" with the address it uses for the device, never the password (an HTTP test checks both lines and the absence of the password). New runbook step 12: unlock Files from two devices, note each device's own address, then run `lifeos logs api \| grep "Files unlocked from"`. The two lines must show two different real addresses. If they show the same address, or one in the LifeOS range, the reader stops and reports it, without changing any Docker setting. The later steps are renumbered 13 and 14. |
+
+Checks, run between 23:43 and 23:45 with nothing listening on port 4000:
+
+| Command | Result |
+| --- | --- |
+| `npm run build` | passes |
+| `npm run lint` | passes, no error and no warning |
+| `npm run format:check` | passes |
+| `npm run test` | contracts 22 files / 328, api 219 / 3404 and 2 skipped, web 135 / 2800, release 1 / 18 |
+| `npm run test:integration` | 26 files / 291 |
+
+The two skipped API tests cannot run on Windows: the POSIX symbolic link test, and the pin of two folders whose names differ by their case only. Both run on Linux.
+
+A note on the scope of answer 1: elsewhere Files still compares paths without case, for instance when it refuses to move a folder into itself. On a case-sensitive drive that can only refuse a move it could have made, never allow a wrong one; it was left as it is.
+
+Files touched by the follow-ups:
+
+- new: `.gitattributes`, `apps/api/prisma/migrations/20261123230000_files_quick_access_exact_path/migration.sql`, `domain/files/name-case.ts` and its spec, `application/files/manage-quick-access.spec.ts`, `infrastructure/database/files-quick-access-exact-path-migration.integration.spec.ts`;
+- edited: `domain/files/relative-path.ts`, `quick-access.ts` and its spec, `application/files/file-store.ts`, `manage-quick-access.ts`, `infrastructure/files/node-file-store.ts`, `unconfigured-file-store.ts`, `quick-access-of-a-drive.spec.ts`, `prisma-quick-access-repository.integration.spec.ts`, `interface/files/files-lock.controller.ts` and its spec, `domain/backups/backup-retention.ts` and its spec, `scripts/backup-now.ts`, `docs/operations/raspberry-pi.md`, `releases.md`, `docs/architecture.md`, `README.md`, `docs/ideas.md`;
+- line endings only: `docs/decisions/ADR-0007-design-system.md`, `docs/specs/0003-design-system.md`.
