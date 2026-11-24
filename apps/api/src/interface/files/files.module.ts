@@ -74,6 +74,11 @@ function createFileStore(
     : new NodeFileStore(configuration.root, clock, {
         callLimitMs: configuration.callLimitMs,
         unreachableWindowMs: configuration.unreachableWindowMs,
+        onSlowFinish: (name, durationMs) => {
+          logger.warn(
+            `Placing the upload "${name}" took ${String(durationMs)} ms`,
+          );
+        },
       });
 }
 

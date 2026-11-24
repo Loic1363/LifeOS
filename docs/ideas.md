@@ -14,6 +14,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - A range route for weekly progress (year view).
 - Measure GET /api/days payload size on the Raspberry Pi.
 - An index on day_log(weight_kg) if timings require it.
+- Trim the tools image (Prisma CLI, studio, pglite).
 
 ## Confirmed modules (planned)
 

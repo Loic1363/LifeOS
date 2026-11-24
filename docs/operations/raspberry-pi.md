@@ -10,14 +10,14 @@ ADR-0032. How to install LifeOS on the Raspberry Pi, run it every day, and keep 
 | Disks | System on the SD card, about 15 GB free; an NVMe SSD mounted at `/mnt/ssd` |
 | The share | `/mnt/ssd/<share>` is a Samba share used by other things. LifeOS uses it as the root of Files and changes nothing else about it |
 | LifeOS folder | `/mnt/ssd/lifeos`, reserved for LifeOS: database, backups, thumbnail cache, overrides, the compose file and its environment file |
-| Docker | Docker 29 and Docker Compose 2.40 from the Ubuntu packages, held at their versions. No other container runs |
+| Docker | Docker 29 and Docker Compose 2.40 from the Ubuntu packages, held at their versions. Docker keeps its data on the SSD (a data-root setting of its daemon configuration), so images and containers do not use the SD card. Older containers of other uses exist, stopped, with their own networks |
 | Port | 80 must be free: it becomes the port of LifeOS |
 
 Rules for every command of this page:
 
 - Nothing uses `apt`, and nothing changes a setting of the system or of Docker. Docker keeps its data where it is.
 - Nothing touches the projects in your home folder, or the share beyond what Files does on request.
-- Docker commands act on LifeOS only: they go through the project `lifeos-production`, or name a LifeOS image. Never run `docker system prune`, `docker volume prune` or a command that stops Docker itself.
+- Docker commands act on LifeOS only. Nothing on this page starts, stops, removes or prunes a container, an image, a volume or a network that does not belong to the project `lifeos-production` or to a LifeOS image named in full. The older containers and networks on the Pi stay exactly as they are. Never run `docker system prune`, `docker container prune`, `docker image prune`, `docker volume prune`, `docker network prune`, or a command that stops Docker itself.
 - If `docker ps` answers "permission denied", your account is not in the `docker` group: put `sudo` before every `docker` command of this page instead of changing the group.
 
 ## What runs
@@ -112,7 +112,7 @@ The file holds the database password and your keys: it stays on the Pi, readable
 
 ### 5. Check that the network range of LifeOS is free
 
-LifeOS gives its containers a private network, `LIFEOS_NETWORK_SUBNET`, and the proxy a fixed address in it, `LIFEOS_PROXY_ADDRESS`: the API trusts the device address sent by that proxy and by nothing else. The range must not be one your network or your VPN already uses. These commands only read; they print the lines of the Pi's addresses, routes (the VPN's included, whatever its routing table) and Docker networks that fall in the range:
+LifeOS gives its containers a private network, `LIFEOS_NETWORK_SUBNET`, and the proxy a fixed address in it, `LIFEOS_PROXY_ADDRESS`: the API trusts the device address sent by that proxy and by nothing else. The range must not be one your network, your VPN or another Docker network already uses; the Pi has Docker networks of other uses, which the last command lists. These commands only read; they print the lines of the Pi's addresses, routes (the VPN's included, whatever its routing table) and Docker networks that fall in the range:
 
 ```
 cd /mnt/ssd/lifeos
@@ -167,7 +167,7 @@ lifeos pull
    lifeos run --rm tools data:import /backups/<export-file>.sql.gz
    ```
    The import loads the file into a new database, checks that every table has the row count of the file, and only then puts it in place. It refuses a database that already holds data.
-4. Delete the export from the Pi and from the PC once LifeOS runs (step 13):
+4. Delete the export from the Pi and from the PC once LifeOS runs (step 14):
    ```
    rm /mnt/ssd/lifeos/backups/<export-file>.sql.gz
    ```
@@ -193,7 +193,22 @@ lifeos run --rm tools files:reset-password
 
 The same command replaces a forgotten password later; it also ends every Files session and clears the waiting times.
 
-### 12. Check the health
+### 12. Check the address of each device
+
+Files counts wrong passwords and waiting times per device, and only the server itself may set a first password: both rely on the API seeing the real address of each device through the proxy.
+
+1. From two different devices on the local network, for example the PC and the phone on Wi-Fi, open `http://<pi-address>/files` and unlock Files with the password of step 11.
+2. On each device, note its own address on the network: on Windows, `ipconfig` ("IPv4 Address" of the network adapter in use); on a phone, the details of the Wi-Fi network.
+3. On the Pi, read the addresses the API saw:
+   ```
+   lifeos logs api | grep "Files unlocked from"
+   ```
+
+The two lines must show two different addresses, each the address of its device. If they show the same address, or an address that starts with the first three numbers of `LIFEOS_NETWORK_SUBNET` (the gateway of the LifeOS network), stop here and report it with the two lines: every device would count as one. Do not change any Docker setting to fix it.
+
+A device on the VPN shows its VPN address. A wrong password is logged too ("Files refused a password from …"); the password itself is never logged.
+
+### 13. Check the health
 
 ```
 curl -s http://localhost/api/health
@@ -201,7 +216,7 @@ curl -s http://localhost/api/health
 
 The answer is `{"status":"ok","version":"<version>","database":"up"}`.
 
-### 13. Open LifeOS
+### 14. Open LifeOS
 
 From the PC, open `http://<pi-address>/`. Settings → About shows the version, its date and commit, the migration level, the time zone and the last backup; Files asks for the password of step 11.
 
@@ -223,7 +238,7 @@ After a restart of the Pi, LifeOS starts by itself with Docker.
 
 ### Backups
 
-A backup is taken every day at `BACKUP_TIME`, one at start when the last one is more than 24 hours old, and one before every migration. The daily and the manual backups are kept by the rule 7 daily, 4 weekly, 12 monthly: the newest of each of the last 7 days, 4 weeks and 12 months that have one. The 10 latest backups taken before a migration are kept apart. Settings → About warns when the last backup is more than 36 hours old. The files of the share are not backed up by LifeOS.
+A backup is taken every day at `BACKUP_TIME`, one at start when the last one is more than 24 hours old, and one before every migration. The daily backups are kept by the rule 7 daily, 4 weekly, 12 monthly: the newest of each of the last 7 days, 4 weeks and 12 months that have one. The 10 latest manual backups and the 10 latest backups taken before a migration are kept apart, outside that rule. Settings → About warns when the last backup is more than 36 hours old. The files of the share are not backed up by LifeOS.
 
 | Task | Command |
 | --- | --- |
@@ -278,10 +293,13 @@ To go back to the version before, set it again in `LIFEOS_VERSION` and run `life
 df -h / /mnt/ssd
 sudo du -sh /mnt/ssd/lifeos/*
 docker system df
+docker_root=$(docker info --format '{{.DockerRootDir}}')
+df -h "$docker_root"
+sudo du -sh "$docker_root"
 docker image ls 'ghcr.io/<owner>/lifeos-*'
 ```
 
-The images live on the SD card with the rest of Docker; each version takes several hundred megabytes. Keep the running version and the one before, and remove older ones by name:
+`docker info` names the folder where Docker keeps its data, on the SSD; its size includes the images and the stopped containers of other uses. Each LifeOS version adds several hundred megabytes of images. Keep the running version and the one before, and remove older LifeOS images by their full name:
 
 ```
 docker image rm ghcr.io/<owner>/lifeos-api:<old-version> ghcr.io/<owner>/lifeos-web:<old-version> ghcr.io/<owner>/lifeos-tools:<old-version>
@@ -295,8 +313,15 @@ When the token expires, `lifeos pull` fails with "unauthorized". Create a new on
 
 ```
 lifeos down
-docker image rm $(docker image ls -q 'ghcr.io/<owner>/lifeos-*') postgres:18.6-trixie
+docker image rm $(docker image ls -q 'ghcr.io/<owner>/lifeos-*')
 docker logout ghcr.io
+```
+
+The image `postgres:18.6-trixie` can then be removed too, but only if no other container uses it; this command must print nothing first:
+
+```
+docker ps -a --filter ancestor=postgres:18.6-trixie --format '{{.Names}}'
+docker image rm postgres:18.6-trixie
 ```
 
 The data stays in `/mnt/ssd/lifeos` until you delete the folder yourself.

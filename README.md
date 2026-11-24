@@ -25,7 +25,7 @@ LifeOS is a personal dashboard that tracks daily habits and Garmin data on the l
 | `npm run dev:api`                                                  | Run the API in watch mode on http://localhost:3000/api (health check: `/api/health`)                                       |
 | `npm run dev:web`                                                  | Run the web app on http://localhost:5173                                                                                   |
 | `npm run build`                                                    | Build the contracts, the API and the web app                                                                               |
-| `npm run lint`                                                     | Lint all workspaces, including the layer boundaries                                                                        |
+| `npm run lint`                                                     | Lint each workspace in its own process, then the remaining files, including the layer boundaries                           |
 | `npm run format`                                                   | Format all files with Prettier (`npm run format:check` only checks)                                                        |
 | `npm run test`                                                     | Run the unit and HTTP tests of all workspaces                                                                              |
 | `npm run test:integration`                                         | Run the API integration tests; the database services must be running                                                       |
@@ -257,7 +257,7 @@ LifeOS runs on the Raspberry Pi from container images built by GitHub Actions fo
 
 ### Backups
 
-A backup is a folder named after its UTC time and its kind (`lifeos-2026-11-24T02-30-00Z-daily`) holding `database.sql.gz` (a plain dump, compressed), `overrides.tar.gz` when the configuration or artwork is overridden, and `manifest.json` (version, migration level, sizes). Daily and manual backups are kept by the rule 7 daily, 4 weekly and 12 monthly; the 10 latest backups taken before a migration are kept apart. A restore loads the backup into a new database, compares the row count of every table with the dump, then swaps the names; the database it replaces is kept unless its name ends with `_test` or it held no table. With `--production`, a backup of the database is taken first, and the restore stops if it fails. On the development PC these commands run `pg_dump` and `psql` inside the development database container.
+A backup is a folder named after its UTC time and its kind (`lifeos-2026-11-24T02-30-00Z-daily`) holding `database.sql.gz` (a plain dump, compressed), `overrides.tar.gz` when the configuration or artwork is overridden, and `manifest.json` (version, migration level, sizes). Daily backups are kept by the rule 7 daily, 4 weekly and 12 monthly; the 10 latest manual backups and the 10 latest backups taken before a migration are kept apart. A restore loads the backup into a new database, compares the row count of every table with the dump, then swaps the names; the database it replaces is kept unless its name ends with `_test` or it held no table. With `--production`, a backup of the database is taken first, and the restore stops if it fails. On the development PC these commands run `pg_dump` and `psql` inside the development database container.
 
 ### Settings of the API
 

@@ -38,9 +38,7 @@ export async function backupNow(
     environment.timeZone,
   );
   for (const name of removed) {
-    console.log(
-      `Removed ${name}, beyond the retention of 7 daily, 4 weekly and 12 monthly backups.`,
-    );
+    console.log(`Removed ${name}, beyond the retention rule.`);
   }
 }
 

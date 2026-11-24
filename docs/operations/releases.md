@@ -13,7 +13,7 @@ ADR-0032. Every change reaches `main` through a pull request whose checks passed
 5. `npm run test`
 6. `npm run test:integration`, against a PostgreSQL 18.6 service container
 
-The job runs with `TZ=Europe/Brussels`, the time zone of LifeOS: several web tests read dates in local time. Expect 10 to 15 minutes; most of it is `npm ci` and the web tests.
+The job runs with `TZ=Europe/Brussels`, the time zone of LifeOS: several web tests read dates in local time. `npm run lint` lints `apps/api`, `apps/web`, then `packages` and `tools`, then every other file, each in its own process: typed linting of all four workspaces in one process needs about 2.7 GB of heap, more than the 2 GB that Node gives itself on the runner, while the largest workspace needs about 1.4 GB. Expect 10 to 15 minutes; most of it is `npm ci` and the web tests.
 
 ## A change
 
@@ -65,6 +65,22 @@ A release is a version number, a section of `CHANGELOG.md` and three container i
 6. Install it on the Raspberry Pi: `docs/operations/raspberry-pi.md`, "Install a new version". The Pi always names its version in `LIFEOS_VERSION`; it never uses `latest`.
 
 If a release workflow fails after the images were pushed, fix the cause on a branch, merge it, and release the next patch version: a tag is never moved.
+
+## Line endings
+
+`.gitattributes` stores every text file with LF line endings and checks them out with LF, on Windows too, and marks pictures, fonts, sounds, videos, PDF files and archives as binary. The images, the shell lines of the Dockerfile and `format:check` depend on it.
+
+Files committed before `.gitattributes` keep the endings they were stored with until they are renormalised once. On a clean working tree (nothing to commit), on a branch:
+
+```
+git switch -c chore/line-endings
+git add --renormalize .
+git status
+git commit -m "Store text files with LF line endings"
+git push -u origin chore/line-endings
+```
+
+`git status` lists the files whose stored endings change; when it lists none, there is nothing to commit and the branch can be deleted. Merge the pull request as any other. These commands are written here for you to run; no script runs them.
 
 ## What a version carries
 

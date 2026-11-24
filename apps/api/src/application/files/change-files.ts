@@ -220,13 +220,19 @@ export class ChangeFiles {
     );
     try {
       await this.store.receive(part, upload.source, this.limits.uploadMaxBytes);
-      const placed = await placeWithoutReplacing(
-        folder,
-        name,
-        false,
-        (target) => this.store.rename(part, target),
-      );
-      return await this.entryAt(placed);
+      const placed: StoredEntry[] = [];
+      await placeWithoutReplacing(folder, name, false, async (target) => {
+        const entry = await this.store.placeUpload(part, target);
+        if (entry !== null) {
+          placed.push(entry);
+        }
+        return entry !== null;
+      });
+      const [entry] = placed;
+      if (entry === undefined) {
+        throw fileNotFound();
+      }
+      return toFileEntry(entry);
     } catch (error) {
       await this.store.discard(part).catch(() => undefined);
       throw error;

@@ -18,6 +18,8 @@ export class UnconfiguredFileStore implements FileStore {
   write = refuse;
   receive = refuse;
   discard = refuse;
+  placeUpload = refuse;
+  nameCase = refuse;
 
   read(): AsyncIterable<Uint8Array> {
     return { [Symbol.asyncIterator]: () => ({ next: refuse }) };

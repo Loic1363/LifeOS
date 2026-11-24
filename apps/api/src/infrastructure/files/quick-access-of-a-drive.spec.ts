@@ -16,7 +16,7 @@ import { DEFAULT_FILES_LIMITS } from "../../application/files/files-limits.js";
 import { ManageQuickAccess } from "../../application/files/manage-quick-access.js";
 import { ManageTrash } from "../../application/files/manage-trash.js";
 import { QUICK_ACCESS_MAX } from "../../domain/files/quick-access.js";
-import { NodeFileStore } from "./node-file-store.js";
+import { NodeFileStore, nameCaseOfPlatform } from "./node-file-store.js";
 
 const NOW = new Date("2026-11-20T19:00:00.000Z");
 
@@ -214,4 +214,43 @@ describe("the pins when the drive changes through LifeOS", () => {
 
     expect(writes).toBe(0);
   });
+});
+
+describe("the case of names on the drive", () => {
+  it("is read from the names of the root", async () => {
+    expect(await store.nameCase()).toBe(
+      DRIVE_IGNORES_CASE ? "ignored" : "significant",
+    );
+  });
+
+  it("is read from the folder above when no name of the root has a letter", async () => {
+    const bare = temporaryFolder("quick-access-digits");
+    try {
+      folderIn(bare, "2026");
+
+      expect(
+        await new NodeFileStore(bare, new FixedClock(NOW)).nameCase(),
+      ).toBe(DRIVE_IGNORES_CASE ? "ignored" : "significant");
+    } finally {
+      removeFolder(bare);
+    }
+  });
+
+  it("falls back on the platform when nothing can tell", () => {
+    expect(nameCaseOfPlatform("win32")).toBe("ignored");
+    expect(nameCaseOfPlatform("darwin")).toBe("ignored");
+    expect(nameCaseOfPlatform("linux")).toBe("significant");
+  });
+
+  it.runIf(!DRIVE_IGNORES_CASE)(
+    "pins two folders whose names differ by their case only, on a drive where case matters",
+    async () => {
+      folderIn(root, "photos/2026");
+      await quickAccess.pin("Photos/2026");
+
+      expect(
+        (await quickAccess.pin("photos/2026")).map((pin) => pin.path),
+      ).toEqual(["Photos/2026", "photos/2026"]);
+    },
+  );
 });

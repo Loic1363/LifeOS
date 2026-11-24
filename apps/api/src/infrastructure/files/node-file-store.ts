@@ -39,11 +39,21 @@ import {
   isFilesError,
   tooLarge,
 } from "../../application/files/files-error.js";
+
+function isFilesUnreachable(error: unknown): boolean {
+  return isFilesError(error) && error.refusal === "unreachable";
+}
 import {
   entryNameFault,
   isTrashFolderName,
 } from "../../domain/files/entry-name.js";
 import {
+  nameCaseOf,
+  probeNameOf,
+  swappedCase,
+} from "../../domain/files/name-case.js";
+import {
+  type NameCase,
   type RelativePath,
   childPath,
   locate,
@@ -65,14 +75,23 @@ const realpath = promisify(realpathWithCallback);
 
 export const DEFAULT_CALL_LIMIT_MS = 5000;
 export const DEFAULT_UNREACHABLE_WINDOW_MS = 10_000;
+export const FINISHING_LIMIT_MS = 10 * 60_000;
 
 const STATS_AT_ONCE = 16;
 const TRASH_DEPTH_MIN = 2;
 
 export interface NodeFileStoreOptions {
   readonly callLimitMs?: number;
+  readonly finishingLimitMs?: number;
   readonly unreachableWindowMs?: number;
   readonly path?: NodePath;
+  readonly onSlowFinish?: (name: string, durationMs: number) => void;
+}
+
+const PLATFORMS_IGNORING_CASE: readonly string[] = ["win32", "darwin"];
+
+export function nameCaseOfPlatform(platform: string): NameCase {
+  return PLATFORMS_IGNORING_CASE.includes(platform) ? "ignored" : "significant";
 }
 
 async function mapAtMost<Item, Result>(
@@ -111,8 +130,11 @@ function isSameFile(first: BigIntStats, second: BigIntStats): boolean {
 export class NodeFileStore implements FileStore {
   private readonly reachability: DriveReachability;
   private readonly callLimitMs: number;
+  private readonly finishingLimitMs: number;
+  private readonly onSlowFinish: (name: string, durationMs: number) => void;
   private readonly path: NodePath;
   private renaming: Promise<unknown> = Promise.resolve();
+  private nameCaseOfDrive: Promise<NameCase> | null = null;
 
   constructor(
     private readonly root: string,
@@ -120,6 +142,8 @@ export class NodeFileStore implements FileStore {
     options: NodeFileStoreOptions = {},
   ) {
     this.callLimitMs = options.callLimitMs ?? DEFAULT_CALL_LIMIT_MS;
+    this.finishingLimitMs = options.finishingLimitMs ?? FINISHING_LIMIT_MS;
+    this.onSlowFinish = options.onSlowFinish ?? (() => undefined);
     this.path = options.path ?? nodePath;
     this.reachability = new DriveReachability(
       clock,
@@ -127,9 +151,12 @@ export class NodeFileStore implements FileStore {
     );
   }
 
-  private async call<T>(work: () => Promise<T>): Promise<T> {
+  private async call<T>(
+    work: () => Promise<T>,
+    limitMs: number = this.callLimitMs,
+  ): Promise<T> {
     try {
-      return await withTimeLimit(work(), this.callLimitMs);
+      return await withTimeLimit(work(), limitMs);
     } catch (error) {
       if (isTimeLimitError(error) || isUnreachableCode(error)) {
         throw this.reachability.markUnreachable();
@@ -138,12 +165,48 @@ export class NodeFileStore implements FileStore {
     }
   }
 
-  private async reachable(): Promise<void> {
-    this.reachability.refuseWhileUnreachable();
-    const rootIsFolder = await withTimeLimit(
-      stat(this.root),
-      this.callLimitMs,
+  async nameCase(): Promise<NameCase> {
+    this.nameCaseOfDrive ??= this.probedNameCase().catch((error: unknown) => {
+      this.nameCaseOfDrive = null;
+      throw error;
+    });
+    return this.nameCaseOfDrive;
+  }
+
+  private async nameCaseIn(folder: string): Promise<NameCase | null> {
+    const names = await this.call(() => readdir(folder)).catch(() => null);
+    const name = names === null ? null : probeNameOf(names);
+    if (names === null || name === null) {
+      return null;
+    }
+    const swapped = swappedCase(name);
+    const swappedOpens = await this.call(() =>
+      lstat(this.path.join(folder, swapped)),
     ).then(
+      () => true,
+      (error: unknown) => {
+        if (isMissing(error)) {
+          return false;
+        }
+        throw error;
+      },
+    );
+    return nameCaseOf({ swappedOpens, swappedListed: names.includes(swapped) });
+  }
+
+  private async probedNameCase(): Promise<NameCase> {
+    await this.reachable();
+    const realRoot = await this.call(() => realpath(this.root));
+    return (
+      (await this.nameCaseIn(realRoot)) ??
+      (await this.nameCaseIn(this.path.dirname(realRoot))) ??
+      nameCaseOfPlatform(process.platform)
+    );
+  }
+
+  private async reachable(limitMs: number = this.callLimitMs): Promise<void> {
+    this.reachability.refuseWhileUnreachable();
+    const rootIsFolder = await withTimeLimit(stat(this.root), limitMs).then(
       (root) => root.isDirectory(),
       () => false,
     );
@@ -152,15 +215,18 @@ export class NodeFileStore implements FileStore {
     }
   }
 
-  private async realOfNearestExisting(absolute: string): Promise<string> {
+  private async realOfNearestExisting(
+    absolute: string,
+    limitMs: number,
+  ): Promise<string> {
     try {
-      return await this.call(() => realpath(absolute));
+      return await this.call(() => realpath(absolute), limitMs);
     } catch (error) {
       if (!isMissing(error)) {
         throw error;
       }
     }
-    const dangling = await this.call(() => lstat(absolute)).then(
+    const dangling = await this.call(() => lstat(absolute), limitMs).then(
       () => true,
       () => false,
     );
@@ -168,17 +234,20 @@ export class NodeFileStore implements FileStore {
     if (dangling || parent === absolute) {
       throw fileNotFound();
     }
-    return this.realOfNearestExisting(parent);
+    return this.realOfNearestExisting(parent, limitMs);
   }
 
-  private async contained(path: RelativePath): Promise<string> {
+  private async contained(
+    path: RelativePath,
+    limitMs: number = this.callLimitMs,
+  ): Promise<string> {
     const absolute = locate(this.root, path, this.path);
     if (absolute === null) {
       throw fileNotFound();
     }
     const [realRoot, real] = await Promise.all([
-      this.call(() => realpath(this.root)),
-      this.realOfNearestExisting(absolute),
+      this.call(() => realpath(this.root), limitMs),
+      this.realOfNearestExisting(absolute, limitMs),
     ]);
     if (!staysInside(realRoot, real, this.path)) {
       throw fileNotFound();
@@ -196,9 +265,12 @@ export class NodeFileStore implements FileStore {
     };
   }
 
-  private async statsOrNull(absolute: string): Promise<Stats | null> {
+  private async statsOrNull(
+    absolute: string,
+    limitMs: number = this.callLimitMs,
+  ): Promise<Stats | null> {
     try {
-      const stats = await this.call(() => stat(absolute));
+      const stats = await this.call(() => stat(absolute), limitMs);
       return stats.isDirectory() || stats.isFile() ? stats : null;
     } catch (error) {
       if (isMissing(error)) {
@@ -335,9 +407,12 @@ export class NodeFileStore implements FileStore {
     return current;
   }
 
-  private async bigStatsOrNull(absolute: string): Promise<BigIntStats | null> {
+  private async bigStatsOrNull(
+    absolute: string,
+    limitMs: number,
+  ): Promise<BigIntStats | null> {
     try {
-      return await this.call(() => lstat(absolute, { bigint: true }));
+      return await this.call(() => lstat(absolute, { bigint: true }), limitMs);
     } catch (error) {
       if (isMissing(error)) {
         return null;
@@ -346,9 +421,12 @@ export class NodeFileStore implements FileStore {
     }
   }
 
-  private async reserveFileName(absolute: string): Promise<boolean> {
+  private async reserveFileName(
+    absolute: string,
+    limitMs: number,
+  ): Promise<boolean> {
     try {
-      const handle = await this.call(() => open(absolute, "wx"));
+      const handle = await this.call(() => open(absolute, "wx"), limitMs);
       await handle.close();
       return true;
     } catch (error) {
@@ -362,27 +440,28 @@ export class NodeFileStore implements FileStore {
   private async renameWithoutReplacing(
     source: string,
     target: string,
+    limitMs: number,
   ): Promise<boolean> {
-    const moved = await this.bigStatsOrNull(source);
+    const moved = await this.bigStatsOrNull(source, limitMs);
     if (moved === null) {
       throw fileNotFound();
     }
-    const occupant = await this.bigStatsOrNull(target);
+    const occupant = await this.bigStatsOrNull(target, limitMs);
     if (occupant !== null && !isSameFile(moved, occupant)) {
       return false;
     }
     const reserved =
       occupant === null && !moved.isDirectory()
-        ? await this.reserveFileName(target)
+        ? await this.reserveFileName(target, limitMs)
         : null;
     if (reserved === false) {
       return false;
     }
     try {
-      await this.call(() => rename(source, target));
+      await this.call(() => rename(source, target), limitMs);
       return true;
     } catch (error) {
-      if (reserved === true) {
+      if (reserved === true && !isFilesUnreachable(error)) {
         await rm(target, { force: true }).catch(() => undefined);
       }
       throw translated(error);
@@ -394,8 +473,45 @@ export class NodeFileStore implements FileStore {
     const source = await this.contained(from);
     const target = await this.contained(to);
     return this.oneRenameAtATime(() =>
-      this.renameWithoutReplacing(source, target),
+      this.renameWithoutReplacing(source, target, this.callLimitMs),
     );
+  }
+
+  private async finishingAnUpload<T>(
+    name: string,
+    work: (limitMs: number) => Promise<T>,
+  ): Promise<T> {
+    const started = Date.now();
+    try {
+      return await work(this.finishingLimitMs);
+    } finally {
+      const durationMs = Date.now() - started;
+      if (durationMs > this.callLimitMs) {
+        this.onSlowFinish(name, durationMs);
+      }
+    }
+  }
+
+  async placeUpload(
+    part: RelativePath,
+    target: RelativePath,
+  ): Promise<StoredEntry | null> {
+    return this.finishingAnUpload(nameOf(target), async (limitMs) => {
+      await this.reachable(limitMs);
+      const source = await this.contained(part, limitMs);
+      const placed = await this.contained(target, limitMs);
+      const renamed = await this.oneRenameAtATime(() =>
+        this.renameWithoutReplacing(source, placed, limitMs),
+      );
+      if (!renamed) {
+        return null;
+      }
+      const stats = await this.statsOrNull(placed, limitMs);
+      if (stats === null) {
+        throw fileNotFound();
+      }
+      return this.stored(target, stats);
+    });
   }
 
   private async copyTree(source: string, target: string): Promise<void> {

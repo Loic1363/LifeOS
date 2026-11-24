@@ -101,26 +101,35 @@ export function nameOf(path: RelativePath): string {
   return path.segments.at(-1) ?? "";
 }
 
-function sameName(first: string, second: string): boolean {
-  return first.toLowerCase() === second.toLowerCase();
+export type NameCase = "ignored" | "significant";
+
+function sameName(first: string, second: string, nameCase: NameCase): boolean {
+  return nameCase === "significant"
+    ? first === second
+    : first.toLowerCase() === second.toLowerCase();
 }
 
 export function isSameOrInside(
   ancestor: RelativePath,
   path: RelativePath,
+  nameCase: NameCase = "ignored",
 ): boolean {
   return (
     path.segments.length >= ancestor.segments.length &&
     ancestor.segments.every((segment, index) =>
-      sameName(segment, path.segments[index] ?? ""),
+      sameName(segment, path.segments[index] ?? "", nameCase),
     )
   );
 }
 
-export function isSamePath(first: RelativePath, second: RelativePath): boolean {
+export function isSamePath(
+  first: RelativePath,
+  second: RelativePath,
+  nameCase: NameCase = "ignored",
+): boolean {
   return (
     first.segments.length === second.segments.length &&
-    isSameOrInside(first, second)
+    isSameOrInside(first, second, nameCase)
   );
 }
 

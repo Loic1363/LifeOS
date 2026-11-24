@@ -2,8 +2,9 @@ import {
   apiErrorResponseSchema,
   filesLockStatusSchema,
 } from "@lifeos/contracts";
+import { Logger } from "@nestjs/common";
 import request from "supertest";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   FILES_NOW,
   FILES_PASSWORD,
@@ -389,5 +390,38 @@ describe("the address of a device behind a configured proxy", () => {
 
     expect((await statusFor(PHONE)).retryAfterSeconds).not.toBeNull();
     expect((await statusFor(TABLET)).retryAfterSeconds).toBeNull();
+  });
+});
+
+describe("the log of the Files lock", () => {
+  it("names the device of every unlock and every refused password, never the password", async () => {
+    await files.close();
+    files = await startFilesTestApi({
+      trustedProxies: { kind: "addresses", addresses: ["127.0.0.1"] },
+    });
+    await setPassword(files);
+    const logged = vi
+      .spyOn(Logger.prototype, "log")
+      .mockImplementation(() => undefined);
+    const warned = vi
+      .spyOn(Logger.prototype, "warn")
+      .mockImplementation(() => undefined);
+    try {
+      await unlockFrom(PHONE, FILES_PASSWORD).expect(200);
+      await unlockFrom(TABLET, "wrong password").expect(401);
+
+      const lines = [...logged.mock.calls, ...warned.mock.calls].map(([line]) =>
+        String(line),
+      );
+      expect(lines).toContain(`Files unlocked from ${PHONE}`);
+      expect(lines).toContain(
+        `Files refused a password from ${TABLET}: wrong_password`,
+      );
+      expect(lines.join(" ")).not.toContain(FILES_PASSWORD);
+      expect(lines.join(" ")).not.toContain("wrong password");
+    } finally {
+      logged.mockRestore();
+      warned.mockRestore();
+    }
   });
 });
