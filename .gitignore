@@ -9,5 +9,5 @@ apps/api/src/infrastructure/database/generated/
 infra/data/
 .cache/
 !infra/.env.production.example
-backups/
-exports/
+/backups/
+/exports/
