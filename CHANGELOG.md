@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.2.0] — 2026-11-25
+
+- 0033 — In-app updates: available version, release notes, update, rollback, status ([report](docs/reports/0033-in-app-updates.md))
+
 ## [0.1.0] — 2026-11-24
 
 - 0001 — Repository bootstrap and visual reference ([report](docs/reports/0001-repository-bootstrap.md))
