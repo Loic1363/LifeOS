@@ -9,6 +9,9 @@ describe("backup names", () => {
     expect(backupNameOf("pre-migration", AT)).toBe(
       "lifeos-2026-11-24T02-30-05Z-pre-migration",
     );
+    expect(backupNameOf("pre-update", AT)).toBe(
+      "lifeos-2026-11-24T02-30-05Z-pre-update",
+    );
   });
 
   it("read back what they name", () => {

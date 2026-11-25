@@ -36,6 +36,9 @@ const NEW_TOKEN_GROUPS = [
   "--size-guide-menu",
   "--size-file-",
   "--size-upload-panel",
+  "--color-status-",
+  "--size-release-notes",
+  "--size-version-column",
 ];
 
 const DEFAULT_MARKS_BELOW_THREE_TO_ONE = [

@@ -1,0 +1,38 @@
+import {
+  DATA_DISK_WARNING_BYTES as CONTRACT_DATA_DISK_WARNING_BYTES,
+  FIRST_VERSION_WITH_UPDATER as CONTRACT_FIRST_VERSION,
+  MINIMUM_FREE_BYTES_FOR_UPDATE as CONTRACT_MINIMUM_FREE_BYTES,
+  SEMANTIC_VERSION_PATTERN as CONTRACT_VERSION_PATTERN,
+  SHARE_DISK_PROBLEM_BYTES as CONTRACT_SHARE_PROBLEM,
+  SHARE_DISK_WARNING_BYTES as CONTRACT_SHARE_WARNING,
+  TOKEN_EXPIRY_WARNING_DAYS as CONTRACT_TOKEN_WARNING,
+  BACKUP_KINDS as CONTRACT_BACKUP_KINDS,
+} from "@lifeos/contracts";
+import { describe, expect, it } from "vitest";
+import { BACKUP_KINDS } from "../domain/backups/backup-name.js";
+import {
+  DATA_DISK_WARNING_BYTES,
+  MINIMUM_FREE_BYTES_FOR_UPDATE,
+  SHARE_DISK_PROBLEM_BYTES,
+  SHARE_DISK_WARNING_BYTES,
+} from "../domain/updates/system-checks.js";
+import {
+  FIRST_VERSION_WITH_UPDATER,
+  SEMANTIC_VERSION_PATTERN,
+} from "../domain/updates/semantic-version.js";
+import { TOKEN_EXPIRY_WARNING_DAYS } from "../domain/updates/update-schedule.js";
+
+describe("the updates domain and the contracts", () => {
+  it("agree on versions, limits and backup kinds", () => {
+    expect(SEMANTIC_VERSION_PATTERN.source).toBe(
+      CONTRACT_VERSION_PATTERN.source,
+    );
+    expect(FIRST_VERSION_WITH_UPDATER).toBe(CONTRACT_FIRST_VERSION);
+    expect(MINIMUM_FREE_BYTES_FOR_UPDATE).toBe(CONTRACT_MINIMUM_FREE_BYTES);
+    expect(DATA_DISK_WARNING_BYTES).toBe(CONTRACT_DATA_DISK_WARNING_BYTES);
+    expect(SHARE_DISK_WARNING_BYTES).toBe(CONTRACT_SHARE_WARNING);
+    expect(SHARE_DISK_PROBLEM_BYTES).toBe(CONTRACT_SHARE_PROBLEM);
+    expect(TOKEN_EXPIRY_WARNING_DAYS).toBe(CONTRACT_TOKEN_WARNING);
+    expect([...BACKUP_KINDS]).toEqual([...CONTRACT_BACKUP_KINDS]);
+  });
+});

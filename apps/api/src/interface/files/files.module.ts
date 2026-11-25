@@ -211,5 +211,6 @@ function pinsFollowingMoves(quickAccess: ManageQuickAccess): EntryMoveObserver {
       ],
     },
   ],
+  exports: [FilesLock],
 })
 export class FilesModule {}

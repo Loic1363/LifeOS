@@ -29,6 +29,10 @@ import {
 } from "./garmin-configuration.js";
 
 import {
+  UPDATES_CONFIGURATION,
+  loadUpdatesConfiguration,
+} from "./updates-configuration.js";
+import {
   MILESTONES_CONFIGURATION,
   type MilestonesConfiguration,
   loadMilestonesConfiguration,
@@ -77,6 +81,10 @@ function milestonesConfigurationWithOverridesLogged(): MilestonesConfiguration {
       provide: BACKUPS_CONFIGURATION,
       useFactory: () => loadBackupsConfiguration(process.env),
     },
+    {
+      provide: UPDATES_CONFIGURATION,
+      useFactory: () => loadUpdatesConfiguration(process.env),
+    },
   ],
   exports: [
     API_CONFIGURATION,
@@ -87,6 +95,7 @@ function milestonesConfigurationWithOverridesLogged(): MilestonesConfiguration {
     FILES_CONFIGURATION,
     BUILD_CONFIGURATION,
     BACKUPS_CONFIGURATION,
+    UPDATES_CONFIGURATION,
   ],
 })
 export class ConfigurationModule {}

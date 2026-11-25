@@ -7,6 +7,8 @@ const COMMANDS: Readonly<Record<string, string>> = {
   "backup:verify": "./verify-backup.ts",
   "data:import": "./import-data.ts",
   "files:reset-password": "./reset-files-password.ts",
+  "migration:level": "./migration-level.ts",
+  "database:drop-replaced": "./drop-replaced-database.ts",
 };
 
 interface CommandModule {

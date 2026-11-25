@@ -40,6 +40,7 @@ describe("the freshness of backups", () => {
         [
           backupAt("2026-11-22T02:30:00Z"),
           backupAt("2026-11-24T10:00:00Z", "pre-migration"),
+          backupAt("2026-11-24T11:00:00Z", "pre-update"),
         ],
         NOW,
       ),

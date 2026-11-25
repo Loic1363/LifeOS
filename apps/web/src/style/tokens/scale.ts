@@ -100,6 +100,8 @@ export const sizesPx = {
   statusDot: 6,
   sheetAside: 392,
   rewardCard: 400,
+  releaseNotes: 360,
+  versionColumn: 168,
   achievementTiers: 560,
   scoreSummary: 316,
   timeField: 72,

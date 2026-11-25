@@ -122,8 +122,58 @@ const WEB_LAYERS = [
   },
 ];
 
+const SYSTEM_ACCESS = [
+  "node:child_process",
+  "node:fs",
+  "node:fs/promises",
+  "node:http",
+  "node:net",
+  "node:dns",
+  "node:dns/promises",
+];
+
+const UPDATER_LAYERS = [
+  {
+    layer: "domain",
+    forbiddenLayers: ["application", "infrastructure", "interface"],
+    forbiddenPackages: SYSTEM_ACCESS,
+  },
+  {
+    layer: "application",
+    forbiddenLayers: ["infrastructure", "interface"],
+    forbiddenPackages: SYSTEM_ACCESS,
+  },
+  {
+    layer: "infrastructure",
+    forbiddenLayers: ["interface"],
+    forbiddenPackages: [],
+  },
+];
+
+const updaterBoundary = (layer) =>
+  restrictImports(
+    [`apps/updater/src/${layer.layer}/${SOURCE_FILES}`],
+    [
+      ...forbiddenAppPatterns("api"),
+      ...forbiddenAppPatterns("web"),
+      ...layer.forbiddenLayers.map((forbiddenLayer) => ({
+        regex: layerImport(forbiddenLayer),
+        message: `The ${layer.layer} layer must not depend on the ${forbiddenLayer} layer.`,
+      })),
+      ...layer.forbiddenPackages.map((forbiddenPackage) => ({
+        regex: packageImport(forbiddenPackage),
+        message: `The ${layer.layer} layer must not reach the system through ${forbiddenPackage}.`,
+      })),
+    ],
+  );
+
 const layerBoundaries = [
   restrictImports([`apps/api/${SOURCE_FILES}`], forbiddenAppPatterns("web")),
+  restrictImports(
+    [`apps/updater/${SOURCE_FILES}`],
+    [...forbiddenAppPatterns("api"), ...forbiddenAppPatterns("web")],
+  ),
+  ...UPDATER_LAYERS.map(updaterBoundary),
   restrictImports(
     [`apps/web/${SOURCE_FILES}`],
     [

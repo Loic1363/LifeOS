@@ -169,6 +169,7 @@ export {
   formatSelectedCount,
   formatTransferProgress,
 } from "./format/files";
+export { formatDaysLeft, formatElapsed } from "./format/updates";
 export {
   formatCompany,
   formatOutingCount,

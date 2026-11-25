@@ -94,6 +94,12 @@ export const theme: Theme = {
       negative: { text: "#9b1c12", surface: "#f8dedb" },
       neutral: { text: "#2f3a44", surface: "#ece6d2" },
     },
+    status: {
+      ok: { text: "#0f5a36", surface: "#dcefe3" },
+      warning: { text: "#6b4300", surface: "#f6ead0" },
+      problem: { text: "#9b1c12", surface: "#f8dedb" },
+      unknown: { text: "#2f3a44", surface: "#ece6d2" },
+    },
     area: areaColors,
     pixel: {
       paper: sheet,

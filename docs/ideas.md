@@ -15,6 +15,10 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Measure GET /api/days payload size on the Raspberry Pi.
 - An index on day_log(weight_kg) if timings require it.
 - Trim the tools image (Prisma CLI, studio, pglite).
+- Files time limits: audit every operation raced by the 5-second limit (rename, move, trash, empty trash) to make sure a late completion is never followed by a destructive clean-up, as was fixed for uploads in Task 0032.
+- Dependency review: npm reports 12 vulnerabilities (9 moderate, 3 high); review them without npm audit fix --force, and plan Prisma 8 when it leaves release candidate.
+- Lint memory margin: the web workspace lint peaks at about 1.4 GB of the 2 GB of CI; revisit with the per-page bundle split.
+- A fixed updater action that removes LifeOS images older than the previous version, by full name, after a successful update.
 
 ## Confirmed modules (planned)
 
@@ -80,3 +84,12 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Files: folder sizes view.
 - Files: recognise study folders (projects, construction sites, internships) and surface them.
 - Files: a name index if search becomes slow on the drive.
+- Files on desktop: bring it to the quality of the phone layout (for example the free space shown at the bottom).
+
+### Home upkeep
+- Recurring home tasks: tidy the room about every 1.5 weeks, vacuum every 2 to 3 weeks, change the sheets monthly.
+- A recurrence with a tolerance window; the next date is counted from the day it was really done; one tap to mark done from Today or the calendar.
+- Coins for each task done on time.
+- A new Health component "Home upkeep", full when every task is up to date and decreasing with the delay; it requires sharing Health's 400 points among six components (an ADR decision).
+- Shown in the calendar as a source that can be switched on.
+- Later: a streak achievement, more tasks (plants, laundry, bins).

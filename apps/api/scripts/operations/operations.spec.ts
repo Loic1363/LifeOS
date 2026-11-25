@@ -1,11 +1,18 @@
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { readBackupNowRequest } from "../backup-now.ts";
+import { dropRefusal } from "../drop-replaced-database.ts";
 import { exportFileName } from "../export-data.ts";
-import { PRODUCTION_FLAG, restoreRefusal } from "../restore-backup.ts";
+import {
+  PRODUCTION_FLAG,
+  confirmationRefusal,
+  restoreRefusal,
+} from "../restore-backup.ts";
 import { localTimeText, parseArguments, sizeText } from "./command-line.ts";
 import {
   databaseNameOfUrl,
   incomingNameOf,
+  isReplacedNameOf,
   isTestDatabase,
   isValidDatabaseName,
   quotedIdentifier,
@@ -238,6 +245,7 @@ describe("the command line of the operations", () => {
     ).toEqual({
       positional: ["backup.sql.gz", "lifeos"],
       flags: new Set([PRODUCTION_FLAG]),
+      values: new Map(),
     });
     expect(() => parseArguments(["--force"], [PRODUCTION_FLAG])).toThrow(
       "Unknown option --force",
@@ -261,5 +269,97 @@ describe("the command line of the operations", () => {
     expect(exportFileName("lifeos", new Date("2026-11-24T20:15:00.123Z"))).toBe(
       "lifeos-export-2026-11-24T20-15-00Z.sql.gz",
     );
+  });
+
+  it("reads options that carry a value", () => {
+    expect(
+      parseArguments(["--kind", "pre-update", "lifeos"], [], ["--kind"]),
+    ).toEqual({
+      positional: ["lifeos"],
+      flags: new Set(),
+      values: new Map([["--kind", "pre-update"]]),
+    });
+    expect(() => parseArguments(["--kind"], [], ["--kind"])).toThrow(
+      "The option --kind needs a value",
+    );
+    expect(() =>
+      parseArguments(["--kind", "a", "--kind", "b"], [], ["--kind"]),
+    ).toThrow("The option --kind is given twice");
+  });
+});
+
+describe("a backup taken on request", () => {
+  it("is manual unless told otherwise", () => {
+    expect(readBackupNowRequest([])).toEqual({
+      database: null,
+      kind: "manual",
+      update: null,
+      json: false,
+    });
+  });
+
+  it("links a backup taken before an update to its two versions", () => {
+    expect(
+      readBackupNowRequest([
+        "--kind",
+        "pre-update",
+        "--from",
+        "0.2.0",
+        "--to",
+        "0.2.1-rc.1",
+        "--json",
+      ]),
+    ).toEqual({
+      database: null,
+      kind: "pre-update",
+      update: { from: "0.2.0", to: "0.2.1-rc.1" },
+      json: true,
+    });
+  });
+
+  it.each([
+    [["--kind", "daily"], "--kind must be one of manual, pre-update"],
+    [["--kind", "pre-migration"], "--kind must be one of manual, pre-update"],
+    [["--kind", "pre-update", "--to", "0.2.1"], "--from must be a version"],
+    [
+      ["--kind", "pre-update", "--from", "latest", "--to", "0.2.1"],
+      "--from must be a version",
+    ],
+    [
+      ["--from", "0.2.0", "--to", "0.2.1"],
+      "belong to a backup of kind pre-update",
+    ],
+  ])("refuses %j", (args, message) => {
+    expect(() => readBackupNowRequest(args)).toThrow(message);
+  });
+});
+
+describe("the confirmations the updater gives", () => {
+  it("accepts a confirmation only when it names the database replaced", () => {
+    expect(confirmationRefusal("lifeos", undefined)).toBeNull();
+    expect(confirmationRefusal("lifeos", "lifeos")).toBeNull();
+    expect(confirmationRefusal("lifeos", "lifeos_test")).toBe(
+      '--confirm names "lifeos_test", not the database "lifeos" that would be replaced: nothing was changed.',
+    );
+  });
+
+  it("drops only a database that a restore of the target kept aside", () => {
+    const kept = replacedNameOf("lifeos", new Date("2026-11-25T14:30:00Z"));
+    expect(isReplacedNameOf("lifeos", kept)).toBe(true);
+    expect(dropRefusal("lifeos", kept)).toBeNull();
+    for (const name of [
+      "lifeos",
+      "postgres",
+      "lifeos_test",
+      "lifeos_before_",
+      "lifeos_before_2026",
+      "other_before_20261125143000",
+      `${kept}x`,
+      'lifeos_before_20261125143000"; DROP DATABASE lifeos; --',
+    ]) {
+      expect(isReplacedNameOf("lifeos", name)).toBe(false);
+      expect(dropRefusal("lifeos", name)).toContain("nothing was dropped");
+    }
+    expect(dropRefusal("lifeos", undefined)).toContain("Name the database");
   });
 });

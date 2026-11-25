@@ -1,7 +1,7 @@
 import { BellIcon } from "@solar-icons/react/linear/bell";
 import { QuestionCircleIcon } from "@solar-icons/react/linear/question-circle";
 import { useState, type ReactElement } from "react";
-import { Outlet, useLocation, useMatch } from "react-router";
+import { Outlet, useLocation, useMatch, useNavigate } from "react-router";
 import { useServerReachability } from "../data";
 import { CalendarPanelProvider } from "../features/calendar/CalendarPanelProvider";
 import { ServerUnreachablePage } from "../features/errors/ServerUnreachablePage";
@@ -11,6 +11,10 @@ import { GoalsPanelProvider } from "../features/goals/GoalsPanelProvider";
 import { ProfilePanelProvider } from "../features/profile/ProfilePanelProvider";
 import { RewardsProvider } from "../features/rewards/RewardsProvider";
 import {
+  UpdatesProvider,
+  useUpdatesWatching,
+} from "../features/updates/UpdatesProvider";
+import {
   AppShell,
   Icon,
   IconButton,
@@ -19,7 +23,11 @@ import {
 } from "../ui";
 import { AccountMenu } from "./AccountMenu";
 import { AppSidebar } from "./AppSidebar";
-import { CALENDAR_PATH, FILES_FOLDER_PATH } from "./paths";
+import {
+  CALENDAR_PATH,
+  FILES_FOLDER_PATH,
+  operationDetailsPath,
+} from "./paths";
 
 function TopBarSearch(): ReactElement {
   const [query, setQuery] = useState("");
@@ -44,33 +52,48 @@ function TopBarActions(): ReactElement {
   );
 }
 
-export function AppLayout(): ReactElement {
+function LayoutContent(): ReactElement {
   const server = useServerReachability();
+  const updating = useUpdatesWatching();
   const onCalendar = useMatch(CALENDAR_PATH) !== null;
   const onFiles = useMatch(FILES_FOLDER_PATH) !== null;
   const narrow = useNarrowViewport();
-  const { pathname } = useLocation();
   const fillsThePage = onCalendar || (onFiles && !narrow);
+  const unreachable = server.unreachable && !updating;
+  return (
+    <AppShell
+      sidebar={<AppSidebar />}
+      bleed={fillsThePage && !unreachable}
+      topBarStart={<TopBarSearch />}
+      topBarEnd={<TopBarActions />}
+    >
+      {unreachable ? (
+        <ServerUnreachablePage onRetry={server.retry} />
+      ) : (
+        <>
+          <GarminKeyBanner />
+          <Outlet />
+        </>
+      )}
+    </AppShell>
+  );
+}
+
+export function AppLayout(): ReactElement {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   return (
     <GoalsPanelProvider>
       <ProfilePanelProvider>
         <CalendarPanelProvider>
           <RewardsProvider pageKey={pathname}>
-            <AppShell
-              sidebar={<AppSidebar />}
-              bleed={fillsThePage && !server.unreachable}
-              topBarStart={<TopBarSearch />}
-              topBarEnd={<TopBarActions />}
+            <UpdatesProvider
+              onOpenDetails={(operationId) => {
+                void navigate(operationDetailsPath(operationId));
+              }}
             >
-              {server.unreachable ? (
-                <ServerUnreachablePage onRetry={server.retry} />
-              ) : (
-                <>
-                  <GarminKeyBanner />
-                  <Outlet />
-                </>
-              )}
-            </AppShell>
+              <LayoutContent />
+            </UpdatesProvider>
           </RewardsProvider>
         </CalendarPanelProvider>
       </ProfilePanelProvider>

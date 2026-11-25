@@ -219,7 +219,7 @@ describe("the release", () => {
   it("prints the branch, pull request and tag commands, and runs none", () => {
     expect(commandsOnTheReleaseBranch("0.1.0")).toEqual([
       "git switch -c release/v0.1.0",
-      "git add CHANGELOG.md package-lock.json package.json packages/contracts/package.json apps/api/package.json apps/web/package.json tools/release/package.json",
+      "git add CHANGELOG.md package-lock.json package.json packages/contracts/package.json apps/api/package.json apps/web/package.json apps/updater/package.json tools/release/package.json",
       'git commit -m "Release v0.1.0"',
       "git push -u origin release/v0.1.0",
     ]);

@@ -3,6 +3,7 @@ export const PACKAGE_FILES = [
   "packages/contracts/package.json",
   "apps/api/package.json",
   "apps/web/package.json",
+  "apps/updater/package.json",
   "tools/release/package.json",
 ] as const;
 

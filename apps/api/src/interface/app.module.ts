@@ -17,6 +17,7 @@ import { ProfileModule } from "./profile/profile.module.js";
 import { RecordsModule } from "./records/records.module.js";
 import { ScoreModule } from "./score/score.module.js";
 import { SettingsModule } from "./settings/settings.module.js";
+import { UpdatesModule } from "./updates/updates.module.js";
 import { WeightModule } from "./weight/weight.module.js";
 
 @Module({
@@ -40,6 +41,7 @@ import { WeightModule } from "./weight/weight.module.js";
     ProfileModule,
     FilesModule,
     AboutModule,
+    UpdatesModule,
   ],
 })
 export class AppModule {}

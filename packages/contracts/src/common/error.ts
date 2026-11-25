@@ -14,6 +14,11 @@ export const API_ERROR_CODES = [
   "files_unreachable",
   "too_large",
   "no_space",
+  "password_not_set",
+  "update_in_progress",
+  "updater_unavailable",
+  "update_refused",
+  "releases_unavailable",
   "internal_error",
 ] as const;
 

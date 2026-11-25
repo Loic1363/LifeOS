@@ -18,6 +18,11 @@ import {
   isFilesError,
 } from "../../application/files/files-error.js";
 import { InvalidInputError } from "../../application/invalid-input-error.js";
+import {
+  type UpdatesError,
+  type UpdatesRefusal,
+  isUpdatesError,
+} from "../../application/updates/updates-error.js";
 import { formatIssuePath } from "../../domain/validation/issue.js";
 
 interface JsonResponse {
@@ -133,7 +138,25 @@ const FILES_ANSWERS: Readonly<
   too_large: [HttpStatus.PAYLOAD_TOO_LARGE, "too_large"],
   no_space: [HttpStatus.INSUFFICIENT_STORAGE, "no_space"],
   conflict: [HttpStatus.CONFLICT, "conflict"],
+  password_not_set: [HttpStatus.CONFLICT, "password_not_set"],
 };
+
+const UPDATES_ANSWERS: Readonly<
+  Record<UpdatesRefusal, readonly [status: number, code: ApiErrorCode]>
+> = {
+  update_in_progress: [HttpStatus.CONFLICT, "update_in_progress"],
+  updater_unavailable: [HttpStatus.SERVICE_UNAVAILABLE, "updater_unavailable"],
+  update_refused: [HttpStatus.CONFLICT, "update_refused"],
+  releases_unavailable: [HttpStatus.BAD_GATEWAY, "releases_unavailable"],
+};
+
+function updatesAnswer(error: UpdatesError): ApiErrorAnswer {
+  const [status, code] = UPDATES_ANSWERS[error.refusal];
+  return {
+    status,
+    body: { error: { code, message: error.message, issues: [] } },
+  };
+}
 
 function filesAnswer(error: FilesError): ApiErrorAnswer {
   if (error.refusal === "not_found") {
@@ -172,6 +195,9 @@ export function toApiErrorAnswer(exception: unknown): ApiErrorAnswer {
   }
   if (isFilesError(exception)) {
     return filesAnswer(exception);
+  }
+  if (isUpdatesError(exception)) {
+    return updatesAnswer(exception);
   }
   if (isDictionaryUnavailableError(exception)) {
     return dictionaryUnavailableAnswer();

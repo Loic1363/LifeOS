@@ -27,6 +27,10 @@ const NEUTRAL_GROUPS: readonly ColorGroup[] = [
     ],
   },
   { label: "Delta badges", prefixes: ["--color-delta-"] },
+  {
+    label: "System status · fine, to watch, problem, not known",
+    prefixes: ["--color-status-"],
+  },
   { label: "Status headline tones", prefixes: ["--color-headline-"] },
   { label: "Neutral area marker", prefixes: ["--color-marker-"] },
   { label: "Neutral day card", prefixes: ["--color-card-"] },

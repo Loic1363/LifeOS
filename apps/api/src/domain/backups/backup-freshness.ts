@@ -33,6 +33,8 @@ export function needsCatchUp(
   backups: readonly BackupIdentity[],
   now: Date,
 ): boolean {
-  const scheduled = backups.filter((backup) => backup.kind !== "pre-migration");
+  const scheduled = backups.filter(
+    (backup) => backup.kind === "daily" || backup.kind === "manual",
+  );
   return isOlderThan(latestBackup(scheduled), now, CATCH_UP_AFTER_HOURS);
 }

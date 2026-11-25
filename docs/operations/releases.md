@@ -39,11 +39,11 @@ A release is a version number, a section of `CHANGELOG.md` and three container i
    ```
    npm run release
    ```
-   It asks for the next version, or takes it as `npm run release -- 0.2.0`. It refuses a version that is not above the current one. It writes the version into every `package.json` and into `package-lock.json`, adds a dated section to `CHANGELOG.md` listing the task reports whose number is above the last one already listed, prints the section, then prints the git commands below with the real version. It runs none of them.
+   It asks for the next version, or takes it as `npm run release -- 0.2.0`. It refuses a version that is not above the current one. It writes the version into every `package.json` (six of them) and into `package-lock.json`, adds a dated section to `CHANGELOG.md` listing the task reports whose number is above the last one already listed, prints the section, then prints the git commands below with the real version. It runs none of them.
 2. Commit on a release branch and push it:
    ```
    git switch -c release/v0.2.0
-   git add CHANGELOG.md package-lock.json package.json packages/contracts/package.json apps/api/package.json apps/web/package.json tools/release/package.json
+   git add CHANGELOG.md package-lock.json package.json packages/contracts/package.json apps/api/package.json apps/web/package.json apps/updater/package.json tools/release/package.json
    git commit -m "Release v0.2.0"
    git push -u origin release/v0.2.0
    ```
@@ -58,13 +58,31 @@ A release is a version number, a section of `CHANGELOG.md` and three container i
 5. The tag starts `.github/workflows/release.yml`:
    1. the same checks as a pull request;
    2. a check that the tag equals the version of `package.json`;
-   3. the images `lifeos-api`, `lifeos-web` and `lifeos-tools`, each for `linux/amd64` and `linux/arm64`, pushed to `ghcr.io/<owner>/` with the tag of the version, and with `latest` too unless the version is a pre-release;
+   3. the images `lifeos-api`, `lifeos-web`, `lifeos-tools` and `lifeos-updater`, each for `linux/amd64` and `linux/arm64`, pushed to `ghcr.io/<owner>/` with the tag of the version, and with `latest` too unless the version is a pre-release. `lifeos-updater` also carries the stack definition of the version (`infra/compose.prod.yaml` and `infra/stack.json`), and the API image knows its repository (`LIFEOS_RELEASES_REPOSITORY`) so that it can read the releases;
    4. a GitHub Release named after the version, whose text is the section of `CHANGELOG.md`, marked as a pre-release when the version has a pre-release part.
 
    Expect 20 to 25 minutes in all, a little less once the image layers are in the registry cache (`:buildcache` tags).
-6. Install it on the Raspberry Pi: `docs/operations/raspberry-pi.md`, "Install a new version". The Pi always names its version in `LIFEOS_VERSION`; it never uses `latest`.
+6. LifeOS on the Pi announces it within six hours, or at once when Settings → Versions is opened. "How a release reaches the Pi" below says what happens next.
 
-If a release workflow fails after the images were pushed, fix the cause on a branch, merge it, and release the next patch version: a tag is never moved.
+A published version is never rebuilt and never re-tagged: once the images of `vX.Y.Z` are in the registry, they stay what they are. The Pi relies on it, since it downloads only the images it does not have yet. If a release workflow fails after the images were pushed, fix the cause on a branch, merge it, and release the next patch version: a tag is never moved.
+
+## How a release reaches the Pi
+
+ADR-0033. From version 0.2.0 on, nothing is typed on the Pi to install a version.
+
+1. The API reads the releases of the repository with the releases token (`docs/operations/github-setup.md`, step 8): at start, every six hours, and when Settings → Versions is opened. Without the token or without network, Settings → Versions and System status say why, and the rest of LifeOS works as usual.
+2. When a full release newer than the installed version exists, LifeOS shows it once per session in a dialog, with its date and its notes (the section of `CHANGELOG.md`): "Update now", "Later" (asked again the next day) or "Skip this version". Pre-releases are only listed in Settings → Versions, and only when "Show pre-releases" is on.
+3. Installing asks for the Files password. The updater, a service of the stack and the only one with access to Docker, then:
+   1. downloads `lifeos-updater:<version>`, reads the stack definition it carries into `stack/incoming/` of the LifeOS folder, checks it, and downloads the images it names that the Pi does not have yet;
+   2. takes a backup of kind `pre-update`, linked to the installed and the new version;
+   3. puts the new definition in place (`stack/current/`, the previous one in `stack/previous/`, the version in `stack/current/version.env`);
+   4. starts the version and waits up to 10 minutes for the migrations to end and for `api` and `proxy` to be healthy, the API answering the new version;
+   5. replaces itself last, through a short-lived helper; if its new image does not become healthy, the helper starts the previous one again.
+4. If the version does not become healthy, the updater goes back to the previous one by itself, restoring the `pre-update` backup when the version had migrated the database, and records why, with the logs. The progress, the result and the history are in Settings → Versions.
+5. Going back to an older version is also done in Settings → Versions. When a version installed since migrated the database, LifeOS first shows which backup will be restored, its date, and that what was entered since leaves LifeOS (it stays in a backup taken just before the restore).
+6. "Automatic updates", off by default, installs each new full release at night, half an hour after the daily backup, once that backup exists. A version that failed is never tried again by itself.
+
+A change of the stack (a new service, a setting, a volume) is simply a change of `infra/compose.prod.yaml` in a release: it reaches the Pi with the version, and no file is copied by hand. Version 0.1.0 has no updater: it is installed and left from the command line only (`docs/operations/raspberry-pi.md`, "Upgrade to 0.2.0, once").
 
 ## Line endings
 
@@ -86,8 +104,9 @@ git push -u origin chore/line-endings
 
 | Where | What |
 | --- | --- |
-| `package.json` files | The version, the same in all five, and the version of `@lifeos/contracts` that the API and the web app depend on |
-| The images | `LIFEOS_VERSION`, `LIFEOS_RELEASE_DATE` (the date of its `CHANGELOG.md` section) and `LIFEOS_COMMIT` (the commit of the tag) |
+| `package.json` files | The version, the same in all six, and the version of `@lifeos/contracts` that the API and the web app depend on |
+| The images | `LIFEOS_VERSION`, `LIFEOS_RELEASE_DATE` (the date of its `CHANGELOG.md` section) and `LIFEOS_COMMIT` (the commit of the tag); the API image also `LIFEOS_RELEASES_REPOSITORY` |
+| `lifeos-updater` | The stack definition of the version, in `/lifeos-stack/`: `compose.prod.yaml` and `stack.json` (which services are checked for health, which run once, which stop for a restore) |
 | `GET /api/health` | `version` |
 | `GET /api/about`, Settings → About | Version, release date, build commit, migration level, time zone of the server, last backup |
 

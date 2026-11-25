@@ -18,6 +18,7 @@ import {
   PARTIAL_SUFFIX,
   backupNameOf,
   newestFirst,
+  readBackupName,
 } from "../../src/domain/backups/backup-name.ts";
 import { backupsToRemove } from "../../src/domain/backups/backup-retention.ts";
 import { FolderBackupCatalog } from "../../src/infrastructure/backups/folder-backup-catalog.ts";
@@ -30,6 +31,11 @@ export const OVERRIDES_FILE = "overrides.tar.gz";
 export const MANIFEST_FILE = "manifest.json";
 export const OVERRIDE_ENTRIES = ["config", "artwork"] as const;
 
+export interface UpdateLink {
+  readonly from: string;
+  readonly to: string;
+}
+
 export interface BackupRequest {
   readonly client: PostgresClient;
   readonly database: string;
@@ -38,12 +44,14 @@ export interface BackupRequest {
   readonly kind: BackupKind;
   readonly version: string;
   readonly now: Date;
+  readonly update?: UpdateLink;
 }
 
 export interface TakenBackup {
   readonly name: string;
   readonly folder: string;
   readonly sizeBytes: number;
+  readonly createdAt: Date;
 }
 
 export function dumpArguments(): string[] {
@@ -194,6 +202,7 @@ export async function takeBackup(request: BackupRequest): Promise<TakenBackup> {
       database: request.database,
       version: request.version,
       migration: await migrationLevelOf(request.client, request.database),
+      ...(request.update === undefined ? {} : { update: request.update }),
       overrides: withOverrides,
       files: await filesOf(partial),
     };
@@ -211,6 +220,7 @@ export async function takeBackup(request: BackupRequest): Promise<TakenBackup> {
     name,
     folder,
     sizeBytes: Object.values(sizes).reduce((total, size) => total + size, 0),
+    createdAt: readBackupName(name)?.createdAt ?? request.now,
   };
 }
 

@@ -85,6 +85,12 @@ function textPairs(theme: Theme): ContrastPair[] {
         [`the ${direction} delta surface`, delta.surface],
       ]),
     ),
+    ...Object.entries(color.status).flatMap(([state, status]) =>
+      pairs("text", `${state} status text`, status.text, [
+        [`the ${state} status surface`, status.surface],
+        ...raised,
+      ]),
+    ),
     ...(["positive", "negative", "neutral"] as const).flatMap((tone) =>
       pairs("text", `${tone} headline`, color.headline[tone], raised),
     ),

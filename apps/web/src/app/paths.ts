@@ -1,3 +1,4 @@
+import { SETTINGS_TAB_PATHS } from "../features/settings/SettingsTabs";
 import { areaNames, type AreaName } from "../style";
 
 export const TODAY_PATH = "/";
@@ -10,7 +11,10 @@ export const CALENDAR_PATH = "/calendar";
 export const CHARACTER_PATH = "/milestones/character";
 export const ACHIEVEMENTS_PATH = "/milestones/achievements";
 export const SHOP_PATH = "/milestones/shop";
-export const SETTINGS_PATH = "/settings";
+export const SETTINGS_PATH = SETTINGS_TAB_PATHS.general;
+export const SETTINGS_VERSIONS_PATH = SETTINGS_TAB_PATHS.versions;
+export const SETTINGS_STATUS_PATH = SETTINGS_TAB_PATHS.status;
+export const SETTINGS_OPERATION_PARAMETER = "operation";
 export const FILES_PATH = "/files";
 export const FILES_FOLDER_PATH = "/files/*";
 export const FILES_VIEW_PARAMETER = "view";
@@ -57,4 +61,8 @@ export function guidedRoutinePath(routineId: number): string {
 
 export function areaNamed(name: string | undefined): AreaName | null {
   return areaNames.find((area) => area === name) ?? null;
+}
+
+export function operationDetailsPath(operationId: string): string {
+  return `${SETTINGS_VERSIONS_PATH}?${SETTINGS_OPERATION_PARAMETER}=${encodeURIComponent(operationId)}`;
 }

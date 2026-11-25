@@ -1,6 +1,6 @@
 # LifeOS on the Raspberry Pi
 
-ADR-0032. How to install LifeOS on the Raspberry Pi, run it every day, and keep the rest of the Pi as it is. Placeholders are written in angle brackets: `<pi-address>` is the address of the Pi on your network or VPN, `<user>` your account on the Pi, `<owner>` the GitHub account that owns the repository, in lower case, `<version>` the version to run, such as `0.1.0`.
+ADR-0032 and ADR-0033. How to install LifeOS on the Raspberry Pi, run it every day, and keep the rest of the Pi as it is. From version 0.2.0 on, versions are installed and undone from LifeOS itself (Settings → Versions); this page keeps the command line for the first installation, for the one-time upgrade to 0.2.0, and as a fallback. Placeholders are written in angle brackets: `<pi-address>` is the address of the Pi on your network or VPN, `<user>` your account on the Pi, `<share>` the folder of the share under `/mnt/ssd`, `<owner>` the GitHub account that owns the repository, in lower case, `<version>` the version to run, such as `0.1.0`.
 
 ## The Pi
 
@@ -9,7 +9,7 @@ ADR-0032. How to install LifeOS on the Raspberry Pi, run it every day, and keep 
 | System | Ubuntu 26.04 LTS, arm64 (aarch64), 8 GB of memory |
 | Disks | System on the SD card, about 15 GB free; an NVMe SSD mounted at `/mnt/ssd` |
 | The share | `/mnt/ssd/<share>` is a Samba share used by other things. LifeOS uses it as the root of Files and changes nothing else about it |
-| LifeOS folder | `/mnt/ssd/lifeos`, reserved for LifeOS: database, backups, thumbnail cache, overrides, the compose file and its environment file |
+| LifeOS folder | `/mnt/ssd/lifeos`, reserved for LifeOS: database, backups, thumbnail cache, overrides, the stack definition and its environment file, the state of the updater |
 | Docker | Docker 29 and Docker Compose 2.40 from the Ubuntu packages, held at their versions. Docker keeps its data on the SSD (a data-root setting of its daemon configuration), so images and containers do not use the SD card. Older containers of other uses exist, stopped, with their own networks |
 | Port | 80 must be free: it becomes the port of LifeOS |
 
@@ -18,6 +18,7 @@ Rules for every command of this page:
 - Nothing uses `apt`, and nothing changes a setting of the system or of Docker. Docker keeps its data where it is.
 - Nothing touches the projects in your home folder, or the share beyond what Files does on request.
 - Docker commands act on LifeOS only. Nothing on this page starts, stops, removes or prunes a container, an image, a volume or a network that does not belong to the project `lifeos-production` or to a LifeOS image named in full. The older containers and networks on the Pi stay exactly as they are. Never run `docker system prune`, `docker container prune`, `docker image prune`, `docker volume prune`, `docker network prune`, or a command that stops Docker itself.
+- From version 0.2.0 on, the service `updater` is the only part of LifeOS with access to Docker. It acts on the project `lifeos-production` only, with a fixed list of commands, and never prunes.
 - If `docker ps` answers "permission denied", your account is not in the `docker` group: put `sudo` before every `docker` command of this page instead of changing the group.
 
 ## What runs
@@ -30,6 +31,7 @@ Rules for every command of this page:
 | `migrate` | `ghcr.io/<owner>/lifeos-tools:<version>` | Runs once at each start: a backup if a migration is pending, then the migrations. The API starts only if it succeeds |
 | `backup` | `ghcr.io/<owner>/lifeos-tools:<version>` | A backup every day at `BACKUP_TIME`, and one at start when the last is more than 24 hours old |
 | `tools` | `ghcr.io/<owner>/lifeos-tools:<version>` | Runs a command on request: backups, restore, import, Files password |
+| `updater` | `ghcr.io/<owner>/lifeos-updater:<version>` | From 0.2.0: installs a version, goes back to one, and reports the state of the services, on request of the API only. It holds the Docker socket, runs as the owner of the share with a read-only file system and no extra privilege, and publishes no port |
 
 | Folder of `/mnt/ssd/lifeos` | Content |
 | --- | --- |
@@ -38,11 +40,20 @@ Rules for every command of this page:
 | `cache/` | The thumbnails of Files |
 | `config/` | Your own `achievements.json` or `missions.json`, used instead of those of the image |
 | `artwork/` | Your drawings, used instead of the empty folder of the image when it holds files |
-| `compose.prod.yaml`, `.env.production` | The stack and its settings |
+| `.env.production` | The settings of the stack, written by you |
+| `stack/current/` | From 0.2.0: the stack definition of the installed version (`compose.prod.yaml`, `stack.json`) and `version.env`, the installed version. Written by the updater |
+| `stack/previous/` | The definition of the version before, used to go back by itself after a failure |
+| `stack/host.env` | Two facts of the Pi found once by the upgrade script: the group of the Docker socket and the folder of your registry login |
+| `updater/` | The operation in progress, the history of updates and rollbacks, and their logs |
+| `updater-secret/` | The secret the API and the updater share, created by the upgrade script; never shown |
+| `updates/` | The releases token and the update settings; read by the API only, outside the database and outside the backups |
+| `compose.prod.yaml` | Version 0.1.0 only: the stack, until the upgrade moves it to `stack/current/` |
 
 Container logs are kept at three files of 10 MB per service.
 
 ## First install
+
+A first installation installs version 0.1.0 with the steps below (copy the files of step 3 at the tag `v0.1.0`, and write `0.1.0` in step 4), then the updater with "Upgrade to 0.2.0, once". Every later version is installed from Settings → Versions.
 
 ### 1. Look before changing anything
 
@@ -137,7 +148,7 @@ Paste the token when asked for the password. Docker keeps it in your own account
 
 ### 7. Name the stack once per session
 
-Every command below runs from `/mnt/ssd/lifeos` through this alias, which lasts until you close the terminal:
+Every command below runs from `/mnt/ssd/lifeos` through this alias, which lasts until you close the terminal. This is the alias of version 0.1.0; from 0.2.0 on, use the one of "Every day":
 
 ```
 cd /mnt/ssd/lifeos
@@ -220,9 +231,66 @@ The answer is `{"status":"ok","version":"<version>","database":"up"}`.
 
 From the PC, open `http://<pi-address>/`. Settings → About shows the version, its date and commit, the migration level, the time zone and the last backup; Files asks for the password of step 11.
 
+## Upgrade to 0.2.0, once
+
+Version 0.2.0 brings the updater. Installing it is the last installation typed on the Pi: one copy from the PC, one command on the Pi. LifeOS keeps running meanwhile, except for the minute or two of its restart.
+
+1. On the PC, from the repository at the tag `v0.2.0`, copy the script next to the environment file of the Pi:
+   ```
+   scp infra/updater/install-updater.sh <user>@<pi-address>:/mnt/ssd/lifeos/
+   ```
+2. On the Pi, run it with the version to install:
+   ```
+   bash /mnt/ssd/lifeos/install-updater.sh 0.2.0
+   ```
+
+The script reads only `LIFEOS_REGISTRY`, `LIFEOS_DATA_DIR`, `LIFEOS_UID`, `LIFEOS_GID`, `LIFEOS_PROJECT` and `LIFEOS_VERSION` from `.env.production` and changes nothing in it. In order, it:
+
+1. checks that Docker answers and that your registry login of step 6 is in `~/.docker/config.json` (and not in a credential store, which the updater could not read);
+2. downloads `lifeos-updater:0.2.0`;
+3. creates `stack/`, `updater/`, `updates/` and `updater-secret/` for the account of `LIFEOS_UID`, asking for your `sudo` password only if that account is not yours;
+4. creates the secret shared by the API and the updater: 32 random bytes from `/dev/urandom`, written to `updater-secret/secret`, readable by that account only. You never type it, and LifeOS never shows it;
+5. writes `stack/host.env` with the group of the Docker socket and the folder of your registry login;
+6. moves `compose.prod.yaml` to `stack/current/`, with `version.env` saying `0.1.0`;
+7. starts the updater once to install 0.2.0 the way every later version is installed: download, a backup of kind `pre-update`, the stack definition of 0.2.0, the start, the health check, and back to 0.1.0 by itself if 0.2.0 does not become healthy.
+
+Its last line is the result: `Result: LifeOS 0.2.0 is installed and runs with its updater.` Running it again is harmless: once 0.2.0 runs, it only says so. Then:
+
+1. Delete the script: `rm /mnt/ssd/lifeos/install-updater.sh`.
+2. In LifeOS, Settings → Versions → Tokens: enter the releases token (`docs/operations/github-setup.md`, step 8) and the expiry date of the registry token.
+3. Settings → System status should say "Everything is fine".
+
+From now on the alias of "Every day" replaces the one of step 7.
+
+### If the upgrade fails
+
+The last line then says `Result: the upgrade to 0.2.0 failed; 0.1.0 is still running.`, and the lines above it say why: a download refused, the updater not starting, or a version that did not become healthy. Whatever failed, and at whatever point, the script first puts 0.1.0 back as it was:
+
+- `compose.prod.yaml` is moved back to `/mnt/ssd/lifeos/`, unchanged, and `stack/current/`, `stack/previous/` and `stack/incoming/` are removed;
+- an operation the updater left open is kept aside as `updater/interrupted-<time>.json`, so that it does not block a later run;
+- if 0.1.0 does not run healthy on its own images any more, for example because the updater stopped while starting 0.2.0, the script starts it again, up to three times.
+
+When the updater fails before it starts anything, the containers of 0.1.0 are not stopped and not recreated. To check that 0.1.0 runs, with the alias of step 7:
+
+```
+lifeos ps
+curl -s http://localhost/api/health
+```
+
+`api` and `proxy` are "(healthy)" and the answer says `"version":"0.1.0"`. LifeOS works as before, and nothing else needs doing before you report the failure with the lines the script printed. Once the cause is fixed, run the same command again. The folders `stack/`, `updater/`, `updates/` and `updater-secret/` it created stay; they are reused.
+
+If the last line says instead that 0.1.0 does not run normally, run `lifeos up -d` once, check again with the two commands above, and report both outputs.
+
 ## Every day
 
-Start each session with step 7 (`cd` and `alias`).
+Updates, rollbacks and the state of each service are in Settings → Versions and Settings → System status; the commands below are for when LifeOS cannot be reached. Start each session with:
+
+```
+cd /mnt/ssd/lifeos
+alias lifeos='docker compose -p lifeos-production --project-directory /mnt/ssd/lifeos -f stack/current/compose.prod.yaml --env-file .env.production --env-file stack/host.env --env-file stack/current/version.env'
+```
+
+Before the upgrade to 0.2.0, use the alias of step 7 instead.
 
 | Task | Command |
 | --- | --- |
@@ -238,7 +306,7 @@ After a restart of the Pi, LifeOS starts by itself with Docker.
 
 ### Backups
 
-A backup is taken every day at `BACKUP_TIME`, one at start when the last one is more than 24 hours old, and one before every migration. The daily backups are kept by the rule 7 daily, 4 weekly, 12 monthly: the newest of each of the last 7 days, 4 weeks and 12 months that have one. The 10 latest manual backups and the 10 latest backups taken before a migration are kept apart, outside that rule. Settings → About warns when the last backup is more than 36 hours old. The files of the share are not backed up by LifeOS.
+A backup is taken every day at `BACKUP_TIME`, one at start when the last one is more than 24 hours old, and one before every migration. The daily backups are kept by the rule 7 daily, 4 weekly, 12 monthly: the newest of each of the last 7 days, 4 weeks and 12 months that have one. The 10 latest manual backups, the 10 latest backups taken before a migration and the 10 latest taken before an update are kept apart, outside that rule. Settings → About warns when the last backup is more than 36 hours old. The files of the share are not backed up by LifeOS.
 
 | Task | Command |
 | --- | --- |
@@ -275,17 +343,33 @@ Put `achievements.json` or `missions.json` in `/mnt/ssd/lifeos/config/`, or draw
 
 ### Install a new version
 
-1. Read the release on GitHub (Releases).
-2. Change `LIFEOS_VERSION` in `.env.production`, then:
-   ```
-   lifeos pull
-   lifeos up -d
-   lifeos logs migrate
-   ```
-   When the new version has migrations, `migrate` takes a backup first, then applies them; if a migration fails, the API is not started and the logs say why.
-3. Check Settings → About, then remove the images of the version before (step "Disk space").
+In LifeOS: Settings → Versions lists every published version with its notes; "Install" asks for the Files password, then shows each step until the new version runs, and goes back by itself if it does not become healthy. `docs/operations/releases.md`, "How a release reaches the Pi", describes what the updater does. Remove the images of old versions now and then (step "Disk space").
 
-To go back to the version before, set it again in `LIFEOS_VERSION` and run `lifeos up -d`. If the newer version had migrated the database, restore the backup taken before its migration first ("Restore a backup"): `backup:list` shows it with the kind `pre-migration`.
+When LifeOS cannot be reached, the updater can do the same from the command line, with the alias of "Every day":
+
+```
+lifeos run --rm updater install <version>
+```
+
+It prints each step and the result, and records the operation in the history of Settings → Versions.
+
+### Go back to an earlier version
+
+In LifeOS: Settings → Versions → the older version → "Go back to …". When a version installed since migrated the database, LifeOS first names the backup it will restore and its date: what was entered since then leaves LifeOS, and stays in a backup taken just before the restore. The database the restore replaces is dropped once the older version is healthy, and kept if anything fails.
+
+From the command line, the same command as above with the older version. When a backup must be restored, it stops and names it; run it again with `--restore <backup-name>` to confirm.
+
+Version 0.1.0 has no updater, so it is not offered. Going back to it is possible from 0.2.0 only, which migrated nothing, while `stack/previous/version.env` says `0.1.0`. With the alias of "Every day":
+
+```
+lifeos stop updater
+rm -rf stack/incoming
+mv stack/current stack/incoming
+mv stack/previous stack/current
+docker compose -p lifeos-production --project-directory /mnt/ssd/lifeos -f stack/current/compose.prod.yaml --env-file .env.production --env-file stack/current/version.env up -d --remove-orphans
+```
+
+The last command also removes the container of the updater, which 0.1.0 does not know. Install 0.2.0 again later with "Upgrade to 0.2.0, once".
 
 ### Disk space
 
@@ -299,15 +383,21 @@ sudo du -sh "$docker_root"
 docker image ls 'ghcr.io/<owner>/lifeos-*'
 ```
 
-`docker info` names the folder where Docker keeps its data, on the SSD; its size includes the images and the stopped containers of other uses. Each LifeOS version adds several hundred megabytes of images. Keep the running version and the one before, and remove older LifeOS images by their full name:
+`docker info` names the folder where Docker keeps its data, on the SSD; its size includes the images and the stopped containers of other uses. Each LifeOS version adds several hundred megabytes of images. The updater refuses to install a version when less than 3 GB are free on this disk, and System status says so. Keep the running version and the one before, and remove older LifeOS images by their full name:
 
 ```
-docker image rm ghcr.io/<owner>/lifeos-api:<old-version> ghcr.io/<owner>/lifeos-web:<old-version> ghcr.io/<owner>/lifeos-tools:<old-version>
+docker image rm ghcr.io/<owner>/lifeos-api:<old-version> ghcr.io/<owner>/lifeos-web:<old-version> ghcr.io/<owner>/lifeos-tools:<old-version> ghcr.io/<owner>/lifeos-updater:<old-version>
 ```
 
 ### The registry token
 
-When the token expires, `lifeos pull` fails with "unauthorized". Create a new one (`docs/operations/github-setup.md`, step 7) and run step 6 again.
+System status warns 30 days before the expiry date entered in Settings → Versions → Tokens. When the token has expired, an installation stops at its download with "the registry token on the server must be renewed", and nothing changes. Create a new one (`docs/operations/github-setup.md`, step 7), log in again as in step 6:
+
+```
+docker login ghcr.io -u <owner>
+```
+
+then enter its new expiry date in Settings → Versions. The updater reads the login from your `~/.docker/config.json` at each download, so nothing needs a restart.
 
 ### Remove LifeOS
 
@@ -324,4 +414,4 @@ docker ps -a --filter ancestor=postgres:18.6-trixie --format '{{.Names}}'
 docker image rm postgres:18.6-trixie
 ```
 
-The data stays in `/mnt/ssd/lifeos` until you delete the folder yourself.
+The data stays in `/mnt/ssd/lifeos` until you delete the folder yourself, the releases token and the secret of the updater with it.

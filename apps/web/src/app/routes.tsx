@@ -18,13 +18,19 @@ import {
   GUIDED_ROUTINE_PATH,
   SERIES_VOCABULARY_PATH,
   SETTINGS_PATH,
+  SETTINGS_STATUS_PATH,
+  SETTINGS_VERSIONS_PATH,
   SHOP_PATH,
   STYLE_GUIDE_PATH,
   STYLE_GUIDE_SECTION_PATH,
   TODAY_PATH,
 } from "./paths";
 import { RouteError } from "./RouteError";
-import { SettingsRoute } from "./SettingsRoute";
+import {
+  SettingsRoute,
+  SystemStatusRoute,
+  VersionsRoute,
+} from "./SettingsRoute";
 import {
   StyleGuideIndexRoute,
   StyleGuideSectionRoute,
@@ -60,6 +66,8 @@ export const appRoutes: RouteObject[] = [
           { path: ACHIEVEMENTS_PATH, element: <AchievementsRoute /> },
           { path: SHOP_PATH, element: <ShopPage /> },
           { path: SETTINGS_PATH, element: <SettingsRoute /> },
+          { path: SETTINGS_VERSIONS_PATH, element: <VersionsRoute /> },
+          { path: SETTINGS_STATUS_PATH, element: <SystemStatusRoute /> },
           { path: FILES_PATH, element: <FilesRoute /> },
           { path: FILES_FOLDER_PATH, element: <FilesRoute /> },
           { path: "*", element: <NotFoundRoute /> },

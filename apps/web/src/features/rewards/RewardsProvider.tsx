@@ -1,7 +1,9 @@
 import {
   type ReactElement,
   type ReactNode,
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -33,6 +35,12 @@ export interface RewardsProviderProps {
 }
 
 const NO_CARDS: readonly RewardCard[] = [];
+
+const RewardsShowingContext = createContext(false);
+
+export function useRewardsShowing(): boolean {
+  return useContext(RewardsShowingContext);
+}
 
 export function RewardsProvider({
   pageKey,
@@ -111,7 +119,7 @@ export function RewardsProvider({
   };
 
   return (
-    <>
+    <RewardsShowingContext.Provider value={card !== undefined}>
       {children}
       {card !== undefined && gains !== undefined && (
         <RewardChest
@@ -127,6 +135,6 @@ export function RewardsProvider({
           onSkip={skipAll}
         />
       )}
-    </>
+    </RewardsShowingContext.Provider>
   );
 }

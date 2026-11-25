@@ -1,0 +1,7 @@
+{
+  "updaterService": "updater",
+  "toolsService": "tools",
+  "healthChecked": ["api", "proxy"],
+  "completes": ["migrate"],
+  "stoppedForRestore": ["proxy", "api", "backup", "migrate"]
+}

@@ -14,24 +14,61 @@ export interface OperationsContext {
 export interface ParsedArguments {
   readonly positional: readonly string[];
   readonly flags: ReadonlySet<string>;
+  readonly values: ReadonlyMap<string, string>;
 }
 
 export function parseArguments(
   args: readonly string[],
   knownFlags: readonly string[],
+  knownValueOptions: readonly string[] = [],
 ): ParsedArguments {
   const positional: string[] = [];
   const flags = new Set<string>();
-  for (const arg of args) {
+  const values = new Map<string, string>();
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index] ?? "";
     if (!arg.startsWith("--")) {
       positional.push(arg);
     } else if (knownFlags.includes(arg)) {
       flags.add(arg);
+    } else if (knownValueOptions.includes(arg)) {
+      const value = args[index + 1];
+      if (value === undefined || value.startsWith("--")) {
+        throw new Error(`The option ${arg} needs a value`);
+      }
+      if (values.has(arg)) {
+        throw new Error(`The option ${arg} is given twice`);
+      }
+      values.set(arg, value);
+      index += 1;
     } else {
       throw new Error(`Unknown option ${arg}`);
     }
   }
-  return { positional, flags };
+  return { positional, flags, values };
+}
+
+export interface CommandOutput {
+  readonly say: (message: string) => void;
+  readonly result: (value: unknown) => void;
+}
+
+export function commandOutput(json: boolean): CommandOutput {
+  return json
+    ? {
+        say: (message) => {
+          console.error(message);
+        },
+        result: (value) => {
+          console.log(JSON.stringify(value));
+        },
+      }
+    : {
+        say: (message) => {
+          console.log(message);
+        },
+        result: () => undefined,
+      };
 }
 
 export function operationsContext(): OperationsContext {

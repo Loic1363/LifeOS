@@ -13,6 +13,7 @@ export interface RetentionRule {
   readonly monthly: number;
   readonly manual: number;
   readonly preMigration: number;
+  readonly preUpdate: number;
 }
 
 export const RETENTION: RetentionRule = {
@@ -21,6 +22,7 @@ export const RETENTION: RetentionRule = {
   monthly: 12,
   manual: 10,
   preMigration: 10,
+  preUpdate: 10,
 };
 
 type PeriodKey = (backup: BackupIdentity) => string;
@@ -87,6 +89,7 @@ export function backupsToKeep(
   );
   keepNewestOfKind(ordered, "manual", rule.manual, kept);
   keepNewestOfKind(ordered, "pre-migration", rule.preMigration, kept);
+  keepNewestOfKind(ordered, "pre-update", rule.preUpdate, kept);
   return kept;
 }
 

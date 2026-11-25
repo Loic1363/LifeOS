@@ -77,6 +77,12 @@ export interface ThemeColors {
     readonly negative: DeltaColors;
     readonly neutral: DeltaColors;
   };
+  readonly status: {
+    readonly ok: DeltaColors;
+    readonly warning: DeltaColors;
+    readonly problem: DeltaColors;
+    readonly unknown: DeltaColors;
+  };
   readonly area: Readonly<Record<AreaName, AreaColors>>;
   readonly pixel: Readonly<Record<PixelColorName, string>>;
   readonly pixelFigure: Readonly<Record<PixelColorName, string>>;
