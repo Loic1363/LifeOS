@@ -144,6 +144,12 @@ export const theme: Theme = {
       negative: { text: softRed, surface: "#3a1d1a" },
       neutral: { text: secondaryGray, surface: hoverGray },
     },
+    status: {
+      ok: { text: softGreen, surface: "#17301f" },
+      warning: { text: "#f2c063", surface: "#3a2e14" },
+      problem: { text: softRed, surface: "#3a1d1a" },
+      unknown: { text: secondaryGray, surface: hoverGray },
+    },
     area: areaColors,
     pixel: {
       paper: sheet,

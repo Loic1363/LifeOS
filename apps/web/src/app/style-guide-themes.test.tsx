@@ -208,7 +208,7 @@ describe("the Compare mode of the style guide", () => {
       within(
         screen.getByRole("navigation", { name: "Style guide sections" }),
       ).getAllByRole("link"),
-    ).toHaveLength(16);
+    ).toHaveLength(17);
     expect(
       screen.getByRole("group", { name: "Theme shown in the style guide" }),
     ).toBeInTheDocument();

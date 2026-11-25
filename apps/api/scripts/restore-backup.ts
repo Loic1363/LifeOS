@@ -9,6 +9,7 @@ import {
   takeBackup,
 } from "./operations/backup-store.ts";
 import {
+  commandOutput,
   operationsContext,
   parseArguments,
   runCommand,
@@ -23,6 +24,8 @@ import {
 import { restoreWithSwap, totalRows } from "./operations/restore-database.ts";
 
 export const PRODUCTION_FLAG = "--production";
+export const CONFIRM_OPTION = "--confirm";
+export const JSON_FLAG = "--json";
 
 interface RestoreSource {
   readonly dumpFile: string;
@@ -53,9 +56,34 @@ export function restoreRefusal(
     : `The restore refuses ${target}: its name does not end with _test. Add ${PRODUCTION_FLAG} to replace it, after a backup of it is taken.`;
 }
 
+export function confirmationRefusal(
+  target: string,
+  confirmation: string | undefined,
+): string | null {
+  return confirmation === undefined || confirmation === target
+    ? null
+    : `${CONFIRM_OPTION} names "${confirmation}", not the database "${target}" that would be replaced: nothing was changed.`;
+}
+
+async function confirmedBy(
+  confirmation: string | undefined,
+  question: string,
+  target: string,
+): Promise<boolean> {
+  return confirmation === undefined
+    ? askForDatabaseName(question, target)
+    : confirmation === target;
+}
+
 export async function restoreBackup(args: readonly string[]): Promise<void> {
   const { environment, client } = operationsContext();
-  const { positional, flags } = parseArguments(args, [PRODUCTION_FLAG]);
+  const { positional, flags, values } = parseArguments(
+    args,
+    [PRODUCTION_FLAG, JSON_FLAG],
+    [CONFIRM_OPTION],
+  );
+  const output = commandOutput(flags.has(JSON_FLAG));
+  const confirmation = values.get(CONFIRM_OPTION);
   const [backupOrFile, databaseArgument] = positional;
   if (backupOrFile === undefined) {
     throw new Error(
@@ -66,26 +94,30 @@ export async function restoreBackup(args: readonly string[]): Promise<void> {
   const target = requireDatabaseName(
     databaseArgument ?? databaseNameOfUrl(environment.databaseUrl),
   );
-  const refusal = restoreRefusal(target, production);
+  const refusal =
+    restoreRefusal(target, production) ??
+    confirmationRefusal(target, confirmation);
   if (refusal !== null) {
     throw new Error(refusal);
   }
   const source = await sourceOf(environment.backupsFolder, backupOrFile);
-  const confirmed = await askForDatabaseName(
+  const confirmed = await confirmedBy(
+    confirmation,
     `This replaces the database "${target}" with ${source.dumpFile}${production ? ", after a backup of it" : ""}.\nType the database name to confirm: `,
     target,
   );
   if (!confirmed) {
-    console.log("Nothing was changed: the name did not match.");
+    output.say("Nothing was changed: the name did not match.");
     process.exitCode = 1;
     return;
   }
+  let manualBackup: string | null = null;
   if (
     production &&
     (await databaseExists(client, target)) &&
     (await tablesOf(client, target)).length > 0
   ) {
-    console.log(`Backing up ${target} before the restore…`);
+    output.say(`Backing up ${target} before the restore…`);
     const taken = await takeBackup({
       client,
       database: target,
@@ -99,9 +131,10 @@ export async function restoreBackup(args: readonly string[]): Promise<void> {
         `The backup of ${target} failed, so nothing was restored: ${error instanceof Error ? error.message : String(error)}`,
       );
     });
-    console.log(`Backup ${taken.name} written (${sizeText(taken.sizeBytes)}).`);
+    output.say(`Backup ${taken.name} written (${sizeText(taken.sizeBytes)}).`);
+    manualBackup = taken.name;
   }
-  console.log(`Restoring into a new database, then checking its row counts…`);
+  output.say(`Restoring into a new database, then checking its row counts…`);
   const outcome = await restoreWithSwap({
     client,
     target,
@@ -109,20 +142,24 @@ export async function restoreBackup(args: readonly string[]): Promise<void> {
     now: new Date(),
     dropReplaced: (heldTables) => isTestDatabase(target) || !heldTables,
   });
-  console.log(
+  output.say(
     `${target} now holds the restored data: ${String(outcome.counts.size)} tables, ${String(totalRows(outcome.counts))} rows, every count equal to the dump.`,
   );
   if (outcome.replaced?.fate === "kept") {
-    console.log(
+    output.say(
       `The previous ${target} is kept as ${outcome.replaced.name}. Once you are satisfied, remove it with the SQL: DROP DATABASE "${outcome.replaced.name}";`,
     );
   }
   if (source.overridesFile !== null && environment.overridesFolder !== null) {
     await extractOverrides(source.overridesFile, environment.overridesFolder);
-    console.log(
+    output.say(
       `The config and artwork overrides of the backup were put back in ${environment.overridesFolder}.`,
     );
   }
+  output.result({
+    manualBackup,
+    replaced: outcome.replaced,
+  });
 }
 
 export function run(args: readonly string[]): Promise<void> {

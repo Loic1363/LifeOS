@@ -1,9 +1,16 @@
 import { z } from "zod";
 import { calendarDateSchema, instantSchema } from "../common/calendar.js";
 
-export const BACKUP_KINDS = ["daily", "manual", "pre-migration"] as const;
+export const BACKUP_KINDS = [
+  "daily",
+  "manual",
+  "pre-migration",
+  "pre-update",
+] as const;
 export const BACKUP_STALE_AFTER_HOURS = 36;
 export const COMMIT_PATTERN = /^[0-9a-f]{7,40}$/;
+export const BACKUP_NAME_PATTERN =
+  /^lifeos-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z-(daily|manual|pre-migration|pre-update)$/;
 
 export const backupKindSchema = z.enum(BACKUP_KINDS);
 

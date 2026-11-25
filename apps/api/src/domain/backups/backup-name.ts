@@ -1,4 +1,9 @@
-export const BACKUP_KINDS = ["daily", "manual", "pre-migration"] as const;
+export const BACKUP_KINDS = [
+  "daily",
+  "manual",
+  "pre-migration",
+  "pre-update",
+] as const;
 
 export type BackupKind = (typeof BACKUP_KINDS)[number];
 
@@ -12,7 +17,7 @@ export const BACKUP_NAME_PREFIX = "lifeos-";
 export const PARTIAL_SUFFIX = ".partial";
 
 const BACKUP_NAME =
-  /^lifeos-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z-(daily|manual|pre-migration)$/;
+  /^lifeos-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z-(daily|manual|pre-migration|pre-update)$/;
 
 function twoDigits(value: number): string {
   return String(value).padStart(2, "0");

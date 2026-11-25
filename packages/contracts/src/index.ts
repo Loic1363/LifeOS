@@ -2,6 +2,7 @@ export type { DatabaseStatus, HealthResponse } from "./health.js";
 
 export {
   BACKUP_KINDS,
+  BACKUP_NAME_PATTERN,
   BACKUP_STALE_AFTER_HOURS,
   COMMIT_PATTERN,
   aboutResponseSchema,
@@ -1110,3 +1111,131 @@ export type {
   FilesUnlockInput,
   FilesUploadQuery,
 } from "./files/files.js";
+
+export {
+  FIRST_VERSION_WITH_UPDATER,
+  SEMANTIC_VERSION_MAX_LENGTH,
+  SEMANTIC_VERSION_PATTERN,
+  compareSemanticVersions,
+  compareVersionTexts,
+  hasUpdater,
+  isPrereleaseVersion,
+  parseSemanticVersion,
+  semanticVersionSchema,
+} from "./updates/semantic-version.js";
+export type { SemanticVersion } from "./updates/semantic-version.js";
+
+export {
+  FAILURE_CODES,
+  FORWARD_STEP_KEYS,
+  OPERATION_DIRECTIONS,
+  OPERATION_ID_PATTERN,
+  OPERATION_STATES,
+  OPERATION_STEP_KEYS,
+  OPERATION_TRIGGERS,
+  ROLLBACK_STEP_KEYS,
+  STEP_STATES,
+  backupReferenceSchema,
+  operationDetailSchema,
+  operationSchema,
+  operationStepSchema,
+} from "./updates/operations.js";
+export type {
+  BackupReference,
+  FailureCode,
+  Operation,
+  OperationDetail,
+  OperationDirection,
+  OperationState,
+  OperationStep,
+  OperationStepKey,
+  OperationTrigger,
+  StepState,
+} from "./updates/operations.js";
+
+export {
+  MINIMUM_FREE_BYTES_FOR_UPDATE,
+  PLAN_REFUSALS,
+  SERVICE_HEALTHS,
+  UPDATER_SECRET_HEADER,
+  diskSpaceSchema,
+  installRequestSchema,
+  operationHistorySchema,
+  operationIdSchema,
+  planRefusalSchema,
+  serviceStateSchema,
+  updatePlanSchema,
+  updaterStateSchema,
+} from "./updates/updater-protocol.js";
+export type {
+  DiskSpace,
+  InstallRequest,
+  OperationHistory,
+  PlanRefusal,
+  PlanRefusalCode,
+  ServiceHealth,
+  ServiceState,
+  UpdatePlan,
+  UpdaterState,
+} from "./updates/updater-protocol.js";
+
+export {
+  RELEASES_CHECK_INTERVAL_HOURS,
+  RELEASES_STATUSES,
+  RELEASES_TOKEN_PATTERN,
+  RELEASE_NOTES_MAX_LENGTH,
+  RELEASE_REFUSALS,
+  RELEASE_RELATIONS,
+  RELEASE_TITLE_MAX_LENGTH,
+  TOKEN_EXPIRY_WARNING_DAYS,
+  UPDATER_STATUSES,
+  installInputSchema,
+  noticeSeenInputSchema,
+  operationProgressSchema,
+  passwordOnlyInputSchema,
+  planResponseSchema,
+  registryTokenExpiryInputSchema,
+  releaseSchema,
+  releasesStateSchema,
+  releasesTokenInputSchema,
+  skipVersionInputSchema,
+  tokenStateSchema,
+  updatePreferencesInputSchema,
+  updatesPasswordSchema,
+  updatesResponseSchema,
+  versionPathSchema,
+} from "./updates/updates.js";
+export type {
+  InstallInput,
+  NoticeSeenInput,
+  OperationProgress,
+  PasswordOnlyInput,
+  PlanResponse,
+  RegistryTokenExpiryInput,
+  Release,
+  ReleaseRefusal,
+  ReleaseRelation,
+  ReleasesState,
+  ReleasesStatus,
+  ReleasesTokenInput,
+  SkipVersionInput,
+  TokenState,
+  UpdatePreferencesInput,
+  UpdaterStatus,
+  UpdatesResponse,
+  VersionPath,
+} from "./updates/updates.js";
+
+export {
+  CHECK_STATES,
+  DATA_DISK_WARNING_BYTES,
+  SHARE_DISK_PROBLEM_BYTES,
+  SHARE_DISK_WARNING_BYTES,
+  checkStateSchema,
+  systemStatusResponseSchema,
+} from "./updates/system-status.js";
+export type {
+  CheckState,
+  SystemStatusCheckKey,
+  SystemStatusResponse,
+} from "./updates/system-status.js";

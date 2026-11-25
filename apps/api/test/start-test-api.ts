@@ -100,6 +100,33 @@ import {
   createFakeLearningStore,
 } from "./fake-learning-repositories.js";
 import { FixedClock } from "./fixed-clock.js";
+import {
+  DISK_PROBE,
+  type DiskProbe,
+  RELEASES_SOURCE,
+  RELEASES_TOKEN_STORE,
+  type ReleasesSource,
+  type ReleasesTokenStore,
+  UPDATER_CLIENT,
+  UPDATE_PREFERENCES_STORE,
+  type UpdatePreferencesStore,
+  type UpdaterClient,
+} from "../src/application/updates/updates-ports.js";
+import {
+  FakeDiskProbe,
+  FakeReleasesSource,
+  FakeUpdaterClient,
+  MemoryPreferences,
+  MemoryTokenStore,
+} from "./fake-updates.js";
+
+export interface TestUpdates {
+  readonly updater?: UpdaterClient;
+  readonly releases?: ReleasesSource;
+  readonly tokens?: ReleasesTokenStore;
+  readonly preferences?: UpdatePreferencesStore;
+  readonly disk?: DiskProbe;
+}
 
 const TEST_CONFIGURATION: ApiConfiguration = {
   port: 0,
@@ -161,6 +188,7 @@ export async function startTestApi(parts: {
   readonly build?: BuildInfo;
   readonly migrationLevel?: MigrationLevelProbe;
   readonly backups?: BackupCatalog;
+  readonly updates?: TestUpdates;
 }): Promise<TestApi> {
   const calendarEvents =
     parts.calendarEvents ?? new FakeCalendarEventRepository();
@@ -216,6 +244,16 @@ export async function startTestApi(parts: {
     })
     .overrideProvider(CLOCK)
     .useValue(parts.clock)
+    .overrideProvider(UPDATER_CLIENT)
+    .useValue(parts.updates?.updater ?? new FakeUpdaterClient(false))
+    .overrideProvider(RELEASES_SOURCE)
+    .useValue(parts.updates?.releases ?? new FakeReleasesSource(false))
+    .overrideProvider(RELEASES_TOKEN_STORE)
+    .useValue(parts.updates?.tokens ?? new MemoryTokenStore())
+    .overrideProvider(UPDATE_PREFERENCES_STORE)
+    .useValue(parts.updates?.preferences ?? new MemoryPreferences())
+    .overrideProvider(DISK_PROBE)
+    .useValue(parts.updates?.disk ?? new FakeDiskProbe())
     .overrideProvider(GARMIN_CONFIGURATION)
     .useValue(parts.garminConfiguration ?? TEST_GARMIN_CONFIGURATION)
     .overrideProvider(GARMIN_RECORD_REPOSITORY)

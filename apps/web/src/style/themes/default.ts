@@ -159,6 +159,12 @@ export const theme: Theme = {
       negative: { text: dangerRed, surface: "#fdecec" },
       neutral: { text: secondaryGray, surface: hoverGray },
     },
+    status: {
+      ok: { text: positiveGreen, surface: "#e8f6ee" },
+      warning: { text: "#7a4b00", surface: "#fdf1d8" },
+      problem: { text: dangerRed, surface: "#fdecec" },
+      unknown: { text: secondaryGray, surface: hoverGray },
+    },
     area: areaColors,
     pixel,
     pixelFigure: pixel,

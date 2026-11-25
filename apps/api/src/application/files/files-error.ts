@@ -8,7 +8,8 @@ export type FilesRefusal =
   | "too_large"
   | "no_space"
   | "not_found"
-  | "conflict";
+  | "conflict"
+  | "password_not_set";
 
 export const FILES_LOCKED_MESSAGE = "Files are locked";
 export const WRONG_PASSWORD_MESSAGE = "The password is not correct";
@@ -19,6 +20,8 @@ export const FILES_UNREACHABLE_MESSAGE = "The drive can't be reached";
 export const NO_SPACE_MESSAGE = "The drive does not have enough free space";
 export const FILE_NOT_FOUND_MESSAGE = "The file or folder does not exist";
 export const NO_PASSWORD_MESSAGE = "No Files password is set";
+export const PASSWORD_NOT_SET_MESSAGE =
+  "Set the Files password first: updates and their settings are protected by it";
 
 export class FilesError extends Error {
   readonly refusal: FilesRefusal;
@@ -82,4 +85,8 @@ export function fileNotFound(): FilesError {
 
 export function filesConflict(message: string): FilesError {
   return new FilesError("conflict", message);
+}
+
+export function passwordNotSet(): FilesError {
+  return new FilesError("password_not_set", PASSWORD_NOT_SET_MESSAGE);
 }

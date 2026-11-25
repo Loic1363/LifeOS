@@ -14,6 +14,7 @@ import {
   NO_PASSWORD_MESSAGE,
   filesConflict,
   localOnly,
+  passwordNotSet,
   tooManyAttempts,
   wrongPassword,
 } from "./files-error.js";
@@ -153,6 +154,14 @@ export class FilesLock {
       expiresAt: sessionExpiry(now),
     });
     return { token, status: await this.status(device, token) };
+  }
+
+  async confirmPassword(device: ClientDevice, password: string): Promise<void> {
+    const passwordHash = await this.repository.loadPasswordHash();
+    if (passwordHash === null) {
+      throw passwordNotSet();
+    }
+    await this.checkPassword(device, password, passwordHash);
   }
 
   async changePassword(

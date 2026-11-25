@@ -14,6 +14,7 @@ import { PixelCharacterSection } from "./PixelCharacterSection";
 import { PixelChestSection } from "./PixelChestSection";
 import { SpacingSection, TypographySection } from "./ScaleSections";
 import { SheetSection } from "./SheetSection";
+import { UpdatesSection } from "./UpdatesSection";
 import { StateSection } from "./StateSection";
 import {
   FormatSection,
@@ -89,6 +90,11 @@ export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
     render: () => <PixelChestSection />,
   },
   { slug: "files", label: "Files", render: () => <FilesSection /> },
+  {
+    slug: "updates-and-status",
+    label: "Updates and status",
+    render: () => <UpdatesSection />,
+  },
   { slug: "states", label: "States", render: () => <StateSection /> },
   {
     slug: "formats",

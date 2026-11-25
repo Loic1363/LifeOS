@@ -11,12 +11,13 @@
 |---|---|
 | apps/api | HTTP API, NestJS |
 | apps/web | Browser application, React |
+| apps/updater | The updater of the production stack: installs and undoes versions on request of the API (ADR-0033) |
 | packages/contracts | Request and response types shared by the API and the web app |
 | tools/release | `npm run release` and the changelog reader of the release workflow |
 | infra | Container definitions: the development database services, the production images (`Dockerfile`, `images/`) and the production stack (`compose.prod.yaml`) |
 | .github/workflows | Continuous integration and the release workflow |
 
-packages/contracts depends only on zod. apps/api and apps/web may depend on packages/contracts, never on each other.
+packages/contracts depends only on zod. apps/api, apps/web and apps/updater may depend on packages/contracts, never on each other.
 
 ## API layers
 Bottom to top. A layer may only depend on layers below it.
@@ -70,18 +71,63 @@ ADR-0032. How to release and operate is in `docs/operations/`.
 
 | Layer | Content |
 | --- | --- |
-| Domain | `apps/api/src/domain/backups`: `backup-name` (a backup is named after its UTC second and its kind: `daily`, `manual` or `pre-migration`), `backup-retention` (the newest daily backup of each of the last 7 days, 4 ISO weeks and 12 months that have one, counted in a time zone; the 10 newest manual and the 10 newest pre-migration backups apart), `backup-freshness` (stale after 36 hours, a catch-up after 24) and `daily-run` (the next run at a time of day in a time zone). `domain/calendar/local-day` takes a time zone, Europe/Brussels by default. `domain/files/client-device` reads `X-Forwarded-For` only from a trusted proxy: loopback when no proxy is configured, otherwise the listed addresses only. |
+| Domain | `apps/api/src/domain/backups`: `backup-name` (a backup is named after its UTC second and its kind: `daily`, `manual`, `pre-migration` or `pre-update`), `backup-retention` (the newest daily backup of each of the last 7 days, 4 ISO weeks and 12 months that have one, counted in a time zone; the 10 newest manual, pre-migration and pre-update backups of each kind apart), `backup-freshness` (stale after 36 hours, a catch-up after 24) and `daily-run` (the next run at a time of day in a time zone). `domain/calendar/local-day` takes a time zone, Europe/Brussels by default. `domain/files/client-device` reads `X-Forwarded-For` only from a trusted proxy: loopback when no proxy is configured, otherwise the listed addresses only. |
 | Application | `application/about`: `GetAbout` and its ports `MigrationLevelProbe` and `BackupCatalog`, with the build information. |
 | Infrastructure | `infrastructure/backups/folder-backup-catalog` (the complete backups of a folder and their sizes) and `infrastructure/database/prisma-migration-level-probe` (the latest finished migration and how many). |
 | Interface | `interface/about` (`GET /api/about`). `interface/configuration`: `build-configuration` (`LIFEOS_VERSION`, `LIFEOS_RELEASE_DATE`, `LIFEOS_COMMIT`, the version of `package.json` otherwise), `backups-configuration` (`BACKUPS_PATH`, the time zone of the server), `TRUSTED_PROXY` in `files-configuration`, `OVERRIDES_PATH` in `milestones-configuration`. `GET /api/health` carries the version. |
 | Contracts | `packages/contracts/src/about/about.ts`; `HealthResponse` gains `version`. |
 | Web | `data`: `useAbout`. `features/settings`: the "About" section and `about-view` (the rows, and the warning shown with `AlertBanner` when the last backup is older than 36 hours or missing). |
 | Operations | `apps/api/scripts`: `backup-now`, `list-backups`, `restore-backup`, `verify-backup`, `export-data`, `import-data`, `migrate-on-start`, `backup-service`, and `tools`, the command dispatcher of the tools image; their parts are in `scripts/operations` (the PostgreSQL client, inside the development container or direct in the image; dumps, row counts of a dump, restore into a new database and swap, migration plan). They run from TypeScript with Node; `scripts/source-imports.ts` lets them load API source modules. |
-| Images and stack | `infra/Dockerfile` builds `api`, `web` and `tools` for amd64 and arm64 without emulation: every build step runs on the build machine, dependencies of the target are installed with `--os`, `--cpu` and `--libc`, and `infra/images/copy-dependency-closure.mjs` copies the exact production closure out of the lockfile. `infra/images/nginx.conf` is the reverse proxy. `infra/compose.prod.yaml` runs them with all data under `LIFEOS_DATA_DIR`. |
+| Images and stack | `infra/Dockerfile` builds `api`, `web`, `tools` and `updater` for amd64 and arm64 without emulation: every build step runs on the build machine, dependencies of the target are installed with `--os`, `--cpu` and `--libc`, and `infra/images/copy-dependency-closure.mjs` copies the exact production closure out of the lockfile. `infra/images/nginx.conf` is the reverse proxy. `infra/compose.prod.yaml` runs them with all data under `LIFEOS_DATA_DIR`. |
 
 | Route | Purpose |
 | --- | --- |
 | `GET /api/about` | Version, release date, build commit, migration level, time zone of the server, the last backup and whether it is older than 36 hours |
+
+## In-app updates
+ADR-0033. How a release reaches the Pi is in `docs/operations/releases.md`; the runbook keeps the command line as a fallback.
+
+### The updater
+`apps/updater` is a small Node program run from its TypeScript sources, with no framework, and the only part of LifeOS with access to Docker. Its image is the Node image plus the static `docker` and `docker-compose` binaries of `docker:29.10.1-cli` (pinned by digest), and it carries the stack definition of its version in `/lifeos-stack/` (`infra/compose.prod.yaml`, `infra/stack.json`). Its entry point is `node apps/updater/src/main.ts` with the commands `serve` (the service), `handover <operation>` (the helper that replaces the service) and `install <version> [--restore <backup>]` (the command line).
+
+| Layer | Content |
+|---|---|
+| Domain | `docker-commands` (the builders of every Docker command and `dockerCommandRefusal`, the allow-list that refuses anything else: Compose only with `-p <project>`, the project folder and its three environment files, and a fixed shape per subcommand; `run` of the tools only for `migration:level`, `backup:now --kind pre-update`, `backup:restore <pre-update backup> --production --confirm lifeos --json` and `database:drop-replaced lifeos_before_<stamp>`; `pull`, `create`, `cp` and `rm` only for `<registry>/lifeos-updater:<version>` and its definition container; never `down`, `rm` of a service, `exec` or `prune`), `images` (a service image is a LifeOS image of the version from the registry, or pinned by digest), `stack-manifest`, `update-plan` (refusals: busy, already installed, no updater below 0.2.0, under 3 GB free, no backup; going back restores the newest `pre-update` backup taken when LifeOS left that version when the migration level changed since), `operation-record` (the steps of an operation and its states), `health-verdict` (migrations ended, `api` and `proxy` healthy, the API answering the version; a service seen stopping three polls in a row fails at once; 10 minutes at most; a refused download is told apart) |
+| Application | `UpdaterService` (one operation at a time, the plan, install, recovery at start, handover, the command line) and `OperationRun` (download, back up, stop and restore when going back over a migration, install the definition, start and watch, drop the database kept aside, update the updater; on failure the logs, then back to the previous definition, a restore of the backup of this operation when the migration level moved, start and watch again). Ports: `Stack`, `OperationStore`, `BackupShelf`, `Disk`, `ApiHealth` |
+| Infrastructure | `DockerCli` (runs the allowed commands only, with an environment of `PATH`, `DOCKER_CONFIG`, `DOCKER_HOST`, `TZ` and `HOME` so that no variable of the updater changes the stack), `DockerStack` (the slots `stack/current`, `stack/previous`, `stack/incoming` of the LifeOS folder, the definition read from the image with `docker cp`, `compose ps` and `compose config` read as JSON), `FileOperationStore` (`updater/operation.json`, `history/`, `logs/`, `handover.json`; 100 operations kept), `FolderBackupShelf`, `StatfsDisk`, `HttpApiHealth` |
+| Interface | `configuration` (`LIFEOS_DATA_DIR`, `LIFEOS_PROJECT`, `LIFEOS_REGISTRY`, `UPDATER_PORT`, `UPDATER_SECRET_FILE`, `UPDATER_VERSION`), `server` (`GET /health` from inside its container only; every other request must come from the address of `api` and carry `Authorization: Bearer <secret>`, compared in constant time; `GET /state`, `GET /plan?version=`, `POST /operations`, `GET /operations`, `GET /operations/:id`; bodies of 4 kB at most, checked by the contracts) |
+
+The service runs as the owner of the share with the group of the Docker socket, a read-only file system, no capability and `no-new-privileges`, and publishes no port. It mounts the LifeOS folder read-only at its own path, `stack/` and `updater/` read-write at their paths, and the registry login of the account read-only, so that Compose run inside it resolves the same paths as on the Pi and pulls with the same credentials. It updates itself last: a one-off container of the new image runs `handover`, which recreates the service and waits for it to be healthy, and starts the previous image again if it is not. An operation is saved after every step; after a restart the updater finishes it or rolls it back.
+
+### The API
+| Layer | Content |
+|---|---|
+| Domain | `domain/updates`: `semantic-version` (as in the contracts, which the domain may not import; a test keeps both equal), `releases` (a version from a tag, the list with what can be installed, the newest full release above a version), `update-schedule` (the offer: none during an operation, after "Later" until the next local day, nor for a skipped version; the night run half an hour after `BACKUP_TIME`; a version that failed is never tried again by itself; days until an expiry) and `system-checks` (the state of each check of System status, and the operation shown once). `domain/backups` gains the kind `pre-update`, 10 kept |
+| Application | `application/updates`: `ReleasesWatch` (reads the releases with the stored token; at most once a minute on request; keeps the last list when GitHub cannot be reached), `ManageUpdates` (overview, check, plan, install, settings, Later, Skip, notice seen, the night run) and `GetSystemStatus`. Ports `UpdaterClient`, `ReleasesSource`, `ReleasesTokenStore`, `UpdatePreferencesStore`, `PasswordCheck` (`FilesLock.confirmPassword`, with the waiting times of Files), `DiskProbe`. Errors `UpdatesError` |
+| Infrastructure | `infrastructure/updates`: `GithubReleasesSource` (`/repos/<repository>/releases`, the expiry header of the token, drafts and tags that are not versions left out), `HttpUpdaterClient` (the secret read from its file at each call), `FileReleasesTokenStore` and `FileUpdatePreferencesStore` (files of mode 0600 in `UPDATES_PATH`, outside the database and the backups), `StatfsDiskProbe` |
+| Interface | `interface/updates`: `UpdatesController`, `SystemStatusController`, `UpdatesSchedulers` (releases at start and every six hours; the night run). `updates-configuration`: `UPDATER_URL`, `UPDATER_SECRET_FILE`, `UPDATES_PATH`, `LIFEOS_RELEASES_REPOSITORY` (set in the image by the release workflow), `LIFEOS_RELEASES_API_URL`, `BACKUP_TIME` |
+
+| Route | Purpose |
+|---|---|
+| `GET /api/updates`, `POST /api/updates/check` | The installed version, the releases with their notes and what can be installed, why releases cannot be read, the offer, the settings, whether a token is set and when it expires (never the token), the operation in progress, the last one and the one to show once |
+| `GET /api/updates/plan/:version` | What installing a version involves: the backup it restores, or why it is refused |
+| `POST /api/updates/install` | Install a version, with the Files password and the backup accepted |
+| `GET /api/updates/operation`, `/history`, `/history/:id` | The progress, the history, one operation with its log |
+| `PUT /api/updates/preferences`, `/registry-token-expiry`, `PUT`, `DELETE /api/updates/releases-token` | The settings, each with the Files password |
+| `POST /api/updates/remind-later`, `/skip`, `/notice-seen` | The answers of the dialogs, without a password |
+| `GET /api/system-status` | Every check of System status with its state |
+
+### Tools and contracts
+The tools image gains `migration:level`, `database:drop-replaced <name>`, `backup:now --kind pre-update --from --to --json` and `backup:restore --confirm <database> --json`; the confirmation must name the database the restore replaces. Contracts: `packages/contracts/src/updates/{semantic-version,operations,updater-protocol,updates,system-status}.ts`; the error codes `password_not_set`, `update_in_progress`, `updater_unavailable`, `update_refused`, `releases_unavailable`.
+
+### The web app
+| Layer | Content |
+|---|---|
+| Style | `color.status` (ok, warning, problem, unknown: text and surface, in every theme), the sizes `releaseNotes` and `versionColumn`, `format/updates` |
+| UI | `Dialog` (modal, or inline for the style guide), `SectionTabs`, `StepList`, `StatusList` with `StatusMark`; all on the style guide page "Updates and status" |
+| Data | `endpoints/updates-endpoints`, `queries/updates-queries` (`useUpdates`, `useUpdateActions`, `useOperationHistory`, `useOperationDetail`, `useSystemStatus`, and `useOperationPolling`, kept outside the query cache so that the restart of the API does not show the page "server unreachable") |
+| Features | `features/updates`: `UpdatesProvider` (mounted in `AppLayout`: the progress of a running operation on every device, the notice of an automatic update or of a rollback once, the offer once per session after the reward chest, never during an operation), `UpdateDialog`, `NoticeDialog`, `OperationProgress`, `InstallDialog` (the plan and the warning of a restore), `OperationDetailDialog`, `VersionsPage`, `SystemStatusPage`; the models `release-notes` (Markdown of the changelog to blocks, links only to `https://github.com`), `updates-view`, `system-status-view`. `features/settings/SettingsTabs` |
+| App | `/settings`, `/settings/versions` (`?operation=` opens one operation) and `/settings/status` in `SettingsRoute`; `AppLayout` holds back the page "server unreachable" while an operation is watched |
 
 ## Files
 ADR-0031. Files browses and manages one folder of the server, the network drive of the home, behind a password of its own. How to set it up is in `README.md`, "Files". The page is laid out as a file explorer (`docs/design/visual-reference.md`, "Files explorer").

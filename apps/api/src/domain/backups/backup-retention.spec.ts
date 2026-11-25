@@ -121,4 +121,26 @@ describe("the retention of backups", () => {
         .map((backup) => backup.name),
     );
   });
+
+  it("keeps the 10 newest backups taken before an update, apart from the other kinds", () => {
+    const beforeUpdates = Array.from({ length: 11 }, (_, index) =>
+      backupAt(
+        new Date(Date.UTC(2026, 0, 1 + index * 30, 12)).toISOString(),
+        "pre-update",
+      ),
+    );
+    const beforeMigrations = Array.from({ length: 3 }, (_, index) =>
+      backupAt(
+        new Date(Date.UTC(2026, 0, 2 + index, 12)).toISOString(),
+        "pre-migration",
+      ),
+    );
+
+    const removed = backupsToRemove(
+      [...beforeUpdates, ...beforeMigrations],
+      ZONE,
+    );
+
+    expect(removed).toEqual([beforeUpdates[0]?.name]);
+  });
 });

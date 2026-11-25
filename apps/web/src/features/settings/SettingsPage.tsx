@@ -23,12 +23,14 @@ import {
   syncIntervalText,
 } from "./garmin-settings-view";
 import styles from "./settings.module.css";
+import { SettingsTabs, type SettingsTabKey } from "./SettingsTabs";
 import { useThemeChoice } from "./ThemeChoiceProvider";
 import { ThemePreview } from "./ThemePreview";
 
 export interface SettingsPageProps {
   onEditGoals: () => void;
   onEditProfile: () => void;
+  onTab: (key: SettingsTabKey) => void;
 }
 
 interface SectionProps {
@@ -293,10 +295,12 @@ function About(): ReactElement {
 export function SettingsPage({
   onEditGoals,
   onEditProfile,
+  onTab,
 }: SettingsPageProps): ReactElement {
   return (
     <div className={styles["page"]}>
       <PageHeader title="Settings" />
+      <SettingsTabs current="general" onTab={onTab} />
       <Appearance />
       <Profile onEditProfile={onEditProfile} />
       <Goals onEditGoals={onEditGoals} />

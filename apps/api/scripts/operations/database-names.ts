@@ -39,6 +39,15 @@ export function replacedNameOf(target: string, instant: Date): string {
   return `${target}${REPLACED_INFIX}${stamp(instant)}`;
 }
 
+export function isReplacedNameOf(target: string, name: string): boolean {
+  const prefix = `${target}${REPLACED_INFIX}`;
+  return (
+    name.startsWith(prefix) &&
+    /^\d{14}$/.test(name.slice(prefix.length)) &&
+    isValidDatabaseName(name)
+  );
+}
+
 export function requireDatabaseName(name: string): string {
   if (!isValidDatabaseName(name)) {
     throw new Error(

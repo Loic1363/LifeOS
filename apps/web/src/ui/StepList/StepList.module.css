@@ -1,0 +1,113 @@
+.steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+.step:not(:last-child)::before {
+  position: absolute;
+  top: var(--size-mark);
+  bottom: 0;
+  left: calc(var(--size-mark) / 2 - var(--border-hairline) / 2);
+  border-left: var(--border-hairline) solid var(--color-hairline);
+  content: "";
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-mark);
+  height: var(--size-mark);
+  color: var(--color-text-muted);
+}
+
+.dot {
+  width: var(--size-status-dot);
+  height: var(--size-status-dot);
+  border: var(--border-hairline) solid var(--color-text-muted);
+  border-radius: var(--radius-full);
+}
+
+.step[data-state="done"] .mark {
+  color: var(--color-status-ok-text);
+}
+
+.step[data-state="failed"] .mark {
+  color: var(--color-status-problem-text);
+}
+
+.step[data-state="running"] .mark {
+  color: var(--color-text-primary);
+}
+
+.step[data-state="running"] .mark svg {
+  animation: turn var(--motion-spin) linear infinite;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.step[data-state="running"] .label {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.step[data-state="failed"] .label {
+  color: var(--color-status-problem-text);
+  font: var(--text-body-strong);
+}
+
+.step[data-state="skipped"] .label {
+  color: var(--color-text-muted);
+}
+
+.state {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step[data-state="running"] .mark svg {
+    animation: none;
+  }
+}

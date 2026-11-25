@@ -133,6 +133,22 @@ import {
   weightRangeQuerySchema,
   wordListQuerySchema,
   wordMatchQuerySchema,
+  type InstallInput,
+  type NoticeSeenInput,
+  type PasswordOnlyInput,
+  type RegistryTokenExpiryInput,
+  type ReleasesTokenInput,
+  type SkipVersionInput,
+  type UpdatePreferencesInput,
+  type VersionPath,
+  installInputSchema,
+  noticeSeenInputSchema,
+  passwordOnlyInputSchema,
+  registryTokenExpiryInputSchema,
+  releasesTokenInputSchema,
+  skipVersionInputSchema,
+  updatePreferencesInputSchema,
+  versionPathSchema,
 } from "@lifeos/contracts";
 import { ZodValidationPipe } from "./zod-validation.pipe.js";
 
@@ -384,4 +400,36 @@ export const filesUnlockInputPipe = new ZodValidationPipe<FilesUnlockInput>(
 
 export const filesUploadQueryPipe = new ZodValidationPipe<FilesUploadQuery>(
   filesUploadQuerySchema,
+);
+
+export const installInputPipe = new ZodValidationPipe<InstallInput>(
+  installInputSchema,
+);
+
+export const updatePreferencesInputPipe =
+  new ZodValidationPipe<UpdatePreferencesInput>(updatePreferencesInputSchema);
+
+export const releasesTokenInputPipe = new ZodValidationPipe<ReleasesTokenInput>(
+  releasesTokenInputSchema,
+);
+
+export const passwordOnlyInputPipe = new ZodValidationPipe<PasswordOnlyInput>(
+  passwordOnlyInputSchema,
+);
+
+export const registryTokenExpiryInputPipe =
+  new ZodValidationPipe<RegistryTokenExpiryInput>(
+    registryTokenExpiryInputSchema,
+  );
+
+export const skipVersionInputPipe = new ZodValidationPipe<SkipVersionInput>(
+  skipVersionInputSchema,
+);
+
+export const noticeSeenInputPipe = new ZodValidationPipe<NoticeSeenInput>(
+  noticeSeenInputSchema,
+);
+
+export const versionPathPipe = new ZodValidationPipe<VersionPath>(
+  versionPathSchema,
 );

@@ -155,6 +155,18 @@ export { fetchSettings } from "./endpoints/settings-endpoints";
 export { fetchAbout } from "./endpoints/about-endpoints";
 export { useAbout } from "./queries/about-queries";
 export {
+  OPERATION_POLL_MS,
+  useOperationDetail,
+  useOperationHistory,
+  useOperationPolling,
+  useRefreshAfterOperation,
+  useSystemStatus,
+  useUpdateActions,
+  useUpdates,
+  type OperationWatch,
+  type UpdateActions,
+} from "./queries/updates-queries";
+export {
   settingsWithin,
   useSaveSettings,
   useSettings,
