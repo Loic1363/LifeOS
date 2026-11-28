@@ -306,7 +306,7 @@ After a restart of the Pi, LifeOS starts by itself with Docker.
 
 ### Backups
 
-A backup is taken every day at `BACKUP_TIME`, one at start when the last one is more than 24 hours old, and one before every migration. The daily backups are kept by the rule 7 daily, 4 weekly, 12 monthly: the newest of each of the last 7 days, 4 weeks and 12 months that have one. The 10 latest manual backups, the 10 latest backups taken before a migration and the 10 latest taken before an update are kept apart, outside that rule. Settings → About warns when the last backup is more than 36 hours old. The files of the share are not backed up by LifeOS.
+A backup is taken every day at `BACKUP_TIME`, one at start when the last one is more than 24 hours old, and one before every migration. The daily backups are kept by the rule 7 daily, 4 weekly, 12 monthly: the newest of each of the last 7 days, 4 weeks and 12 months that have one. The 10 latest manual backups, the 10 latest backups taken before a migration, the 10 latest taken before an update and the 5 latest taken before a fresh start are kept apart, outside that rule. Settings → About warns when the last backup is more than 36 hours old. The files of the share are not backed up by LifeOS.
 
 | Task | Command |
 | --- | --- |
@@ -336,6 +336,16 @@ A backup is taken every day at `BACKUP_TIME`, one at start when the last one is 
    ```
    lifeos exec postgres psql -U lifeos -d postgres -c 'DROP DATABASE "lifeos_before_<date and time>";'
    ```
+
+### Fresh start
+
+In LifeOS: Settings → General → "Fresh start", at the bottom, under "Danger zone". Choose what to reset, enter today's weight, then confirm with the word `RESET` and the Files password. The updater first takes a backup of kind `pre-reset`; nothing is deleted if that fails. LifeOS then deletes the chosen categories, counts the score and the streaks from today, and gives every day without a weight since the last recorded one an estimated weight. Restarted milestones count from the next day: experience, achievements and missions start again tomorrow, so nothing is granted for what today already holds. Garmin data, the library, calendars, routines, goals, the weight history, the people named in outings and the settings are kept.
+
+For 7 days the same section offers "Undo the reset", with the Files password. The updater stops LifeOS, restores the most recent `pre-reset` backup, starts LifeOS again and checks it. What was entered since the fresh start leaves LifeOS and stays in the backup the restore takes first. Settings → System status shows the last fresh start and until when it can be undone; the undo appears in the history of Settings → Versions.
+
+If the restore fails, LifeOS is started again unchanged. If LifeOS does not become healthy after the restore, the operation ends as "Needs attention" and names the database kept aside, `lifeos_before_<date and time>`: follow "Restore a backup" from step 3.
+
+After 7 days, or from the command line, a `pre-reset` backup is restored like any other, with "Restore a backup".
 
 ### Overrides
 

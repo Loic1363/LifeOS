@@ -77,3 +77,35 @@ export function alcoholFreeStretch(
         : ended,
   };
 }
+
+export type StretchOrigin = "last_drink" | "fresh_start";
+
+export interface OriginStretch extends CountingStretch {
+  readonly countedFrom: StretchOrigin;
+}
+
+export type AlcoholFreeStretchSince = NoDrinkLogged | OriginStretch;
+
+export function alcoholFreeStretchSince(
+  drinkInstants: readonly Date[],
+  now: Date,
+  freshStartAt: Date | null,
+): AlcoholFreeStretchSince {
+  if (freshStartAt === null) {
+    const stretch = alcoholFreeStretch(drinkInstants, now);
+    return stretch.state === "no_data"
+      ? stretch
+      : { ...stretch, countedFrom: "last_drink" };
+  }
+  const sinceFreshStart = drinkInstants.filter(
+    (instant) => instant.getTime() >= freshStartAt.getTime(),
+  );
+  const stretch = alcoholFreeStretch([freshStartAt, ...sinceFreshStart], now);
+  return stretch.state === "no_data"
+    ? stretch
+    : {
+        ...stretch,
+        countedFrom:
+          sinceFreshStart.length === 0 ? "fresh_start" : "last_drink",
+      };
+}

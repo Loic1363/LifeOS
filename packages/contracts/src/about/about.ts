@@ -6,11 +6,12 @@ export const BACKUP_KINDS = [
   "manual",
   "pre-migration",
   "pre-update",
+  "pre-reset",
 ] as const;
 export const BACKUP_STALE_AFTER_HOURS = 36;
 export const COMMIT_PATTERN = /^[0-9a-f]{7,40}$/;
 export const BACKUP_NAME_PATTERN =
-  /^lifeos-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z-(daily|manual|pre-migration|pre-update)$/;
+  /^lifeos-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z-(daily|manual|pre-migration|pre-update|pre-reset)$/;
 
 export const backupKindSchema = z.enum(BACKUP_KINDS);
 

@@ -86,6 +86,7 @@ export const sizesPx = {
   panel: 560,
   fieldSm: 56,
   fieldMd: 112,
+  fieldDate: 176,
   kpiMin: 160,
   memo: 96,
   statusMin: 260,

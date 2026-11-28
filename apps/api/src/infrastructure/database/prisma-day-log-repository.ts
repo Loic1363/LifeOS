@@ -40,6 +40,7 @@ interface OutingRow {
 interface DayLogRow {
   readonly date: Date;
   readonly weightKg: { toString(): string } | null;
+  readonly weightEstimated: boolean;
   readonly mood: number | null;
   readonly energy: number | null;
   readonly memo: string | null;
@@ -57,7 +58,7 @@ const ALCOHOLIC_SERVING_FILTER = {
 
 const LOGGED_DAY_FILTER = {
   OR: [
-    { weightKg: { not: null } },
+    { weightKg: { not: null }, weightEstimated: false },
     { mood: { not: null } },
     { energy: { not: null } },
     { memo: { not: null } },
@@ -98,6 +99,7 @@ function toDayLog(row: DayLogRow): DayLog {
   return {
     date: fromDateColumn(row.date),
     weightKg: fromDecimalColumn(row.weightKg),
+    weightEstimated: row.weightEstimated,
     drinks: row.drinks.map(toDrinkServing),
     drinkTimes: toDrinkTimes(row.drinkTimes),
     outings: row.outings.map(toOuting),
@@ -110,6 +112,7 @@ function toDayLog(row: DayLogRow): DayLog {
 function dayColumns(day: DayLog) {
   return {
     weightKg: day.weightKg,
+    weightEstimated: day.weightEstimated,
     mood: day.mood,
     energy: day.energy,
     memo: day.memo,
@@ -152,7 +155,29 @@ const INCLUDE_DAY_PARTS_IN_ORDER = {
   },
 } as const;
 
-const SEEN_ON_NO_OUTING = { outings: { none: {} } } as const;
+async function peopleNamedOn(
+  transaction: Prisma.TransactionClient,
+  dayDate: Date,
+): Promise<readonly number[]> {
+  const rows = await transaction.outingPerson.findMany({
+    where: { outing: { dayDate } },
+    select: { personId: true },
+    distinct: ["personId"],
+  });
+  return rows.map((row) => row.personId);
+}
+
+async function forgetPeopleNoLongerNamed(
+  transaction: Prisma.TransactionClient,
+  personIds: readonly number[],
+): Promise<void> {
+  if (personIds.length === 0) {
+    return;
+  }
+  await transaction.person.deleteMany({
+    where: { id: { in: [...personIds] }, outings: { none: {} } },
+  });
+}
 
 async function personIdOf(
   transaction: Prisma.TransactionClient,
@@ -173,6 +198,7 @@ async function replaceOutings(
   day: DayLog,
 ): Promise<void> {
   const dayDate = toDateColumn(day.date);
+  const namedBefore = await peopleNamedOn(transaction, dayDate);
   await transaction.outing.deleteMany({ where: { dayDate } });
   for (const [position, outing] of day.outings.entries()) {
     const personIds: number[] = [];
@@ -199,21 +225,37 @@ async function replaceOutings(
       });
     }
   }
-  await transaction.person.deleteMany({ where: SEEN_ON_NO_OUTING });
+  await forgetPeopleNoLongerNamed(transaction, namedBefore);
 }
 
-const WEIGHT_COLUMNS = { date: true, weightKg: true } as const;
+const REAL_WEIGHT_FILTER = {
+  weightKg: { not: null },
+  weightEstimated: false,
+} as const;
+
+const WEIGHT_COLUMNS = {
+  date: true,
+  weightKg: true,
+  weightEstimated: true,
+} as const;
 
 interface WeightRow {
   readonly date: Date;
   readonly weightKg: { toString(): string } | null;
+  readonly weightEstimated: boolean;
 }
 
 function toLoggedWeight(row: WeightRow): LoggedWeight[] {
   const weightKg = fromDecimalColumn(row.weightKg);
   return weightKg === null
     ? []
-    : [{ date: fromDateColumn(row.date), weightKg }];
+    : [
+        {
+          date: fromDateColumn(row.date),
+          weightKg,
+          estimated: row.weightEstimated,
+        },
+      ];
 }
 
 export class PrismaDayLogRepository implements DayLogRepository {
@@ -264,10 +306,12 @@ export class PrismaDayLogRepository implements DayLogRepository {
   }
 
   async remove(date: CalendarDate): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.dayLog.deleteMany({ where: { date: toDateColumn(date) } }),
-      this.prisma.person.deleteMany({ where: SEEN_ON_NO_OUTING }),
-    ]);
+    const dayDate = toDateColumn(date);
+    await this.prisma.$transaction(async (transaction) => {
+      const namedBefore = await peopleNamedOn(transaction, dayDate);
+      await transaction.dayLog.deleteMany({ where: { date: dayDate } });
+      await forgetPeopleNoLongerNamed(transaction, namedBefore);
+    });
   }
 
   async listLoggedDates(): Promise<readonly CalendarDate[]> {
@@ -290,7 +334,7 @@ export class PrismaDayLogRepository implements DayLogRepository {
 
   async findLatestWeightBefore(date: CalendarDate): Promise<number | null> {
     const row = await this.prisma.dayLog.findFirst({
-      where: { date: { lt: toDateColumn(date) }, weightKg: { not: null } },
+      where: { date: { lt: toDateColumn(date) }, ...REAL_WEIGHT_FILTER },
       select: { weightKg: true },
       orderBy: { date: "desc" },
     });
@@ -318,6 +362,15 @@ export class PrismaDayLogRepository implements DayLogRepository {
 
   async findLastWeight(): Promise<LoggedWeight | null> {
     return this.findOutermostWeight("desc");
+  }
+
+  async findLastRealWeight(): Promise<LoggedWeight | null> {
+    const row = await this.prisma.dayLog.findFirst({
+      where: REAL_WEIGHT_FILTER,
+      select: WEIGHT_COLUMNS,
+      orderBy: { date: "desc" },
+    });
+    return row === null ? null : (toLoggedWeight(row)[0] ?? null);
   }
 
   async findLastAlcoholicDrinkOnOrBefore(

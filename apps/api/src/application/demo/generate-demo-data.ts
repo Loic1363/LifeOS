@@ -39,7 +39,10 @@ import { DEMO_MEMOS } from "./demo-texts.js";
 import { type DemoDay, createDemoTimeline } from "./demo-timeline.js";
 import { DEMO_TODAY_WEIGHT_KG, demoWeightKg } from "./demo-weight.js";
 import { HEAVY_EVENING_UNITS, demoScores } from "./demo-wellbeing.js";
-import { type SeededRandom, createSeededRandom } from "./seeded-random.js";
+import {
+  type SeededRandom,
+  createSeededRandom,
+} from "../../domain/numbers/seeded-random.js";
 
 export const DEMO_SEED = 20251020;
 export const DEMO_DAYTIME_SEED = 20251021;

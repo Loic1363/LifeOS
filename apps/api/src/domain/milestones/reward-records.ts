@@ -123,7 +123,7 @@ function drawFor(
       period,
       previousPeriodStart(period, periodStart),
     ),
-    eligible: eligibleCategories(history, periodStart),
+    eligible: eligibleCategories(history.keptHistory ?? history, periodStart),
     goals: history.goals,
   });
 }

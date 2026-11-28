@@ -58,11 +58,18 @@ export interface ChartAnnotation {
   readonly label: string;
 }
 
+export interface ChartMarker {
+  readonly date: Date;
+  readonly label: string;
+}
+
 export interface LineChartInput {
   readonly series: readonly LineSeries[];
   readonly band?: LineChartBand | undefined;
   readonly reference?: ChartReference | undefined;
   readonly annotations?: readonly ChartAnnotation[] | undefined;
+  readonly softDates?: readonly Date[] | undefined;
+  readonly markers?: readonly ChartMarker[] | undefined;
   readonly domain?: TimeDomain | undefined;
   readonly cursor?: ChartCursor | undefined;
   readonly markOutsideBand?: boolean | undefined;
@@ -99,6 +106,12 @@ export interface PlottedAnnotation {
   readonly align: "start" | "end";
 }
 
+export interface PlottedMarker {
+  readonly label: string;
+  readonly x: number;
+  readonly align: "start" | "end";
+}
+
 export interface LineChartModel {
   readonly box: PlotBox;
   readonly valueTicks: readonly ValueTick[];
@@ -110,6 +123,8 @@ export interface LineChartModel {
   readonly dots: readonly PlottedPoint[];
   readonly stops: readonly ChartStop[];
   readonly annotations: readonly PlottedAnnotation[];
+  readonly softDots: readonly PlottedPoint[];
+  readonly markers: readonly PlottedMarker[];
 }
 
 export const MINIMUM_POINTS = 2;
@@ -238,6 +253,13 @@ function stopsOf(
   });
 }
 
+export function isSoftDate(
+  softDates: readonly Date[] | undefined,
+  date: Date,
+): boolean {
+  return (softDates ?? []).some((soft) => sameCalendarDay(soft, date));
+}
+
 export function lineChartModel(input: LineChartInput): LineChartModel | null {
   const domain = input.domain ?? timeDomainOf(everyDate(input));
   const main = input.series[0];
@@ -285,6 +307,17 @@ export function lineChartModel(input: LineChartInput): LineChartModel | null {
           label: annotation.label,
           x: position,
           y: y(annotation.value),
+          align: position > middle ? "end" : "start",
+        };
+      }),
+    softDots: points.filter((point) => isSoftDate(input.softDates, point.date)),
+    markers: (input.markers ?? [])
+      .filter((marker) => isWithin(domain, marker.date))
+      .map((marker) => {
+        const position = x(marker.date);
+        return {
+          label: marker.label,
+          x: position,
           align: position > middle ? "end" : "start",
         };
       }),

@@ -7,6 +7,7 @@ import {
   operationSchema,
 } from "@lifeos/contracts";
 import type { SystemStatusReport } from "../../application/updates/get-system-status.js";
+import { toFreshStartReset } from "../fresh-start/fresh-start-response.js";
 import type {
   OperationProgress as OperationProgressRecord,
   UpdatesOverview,
@@ -129,5 +130,12 @@ export function toSystemStatusResponse(
     },
     releasesToken: { ...report.releasesToken },
     registryToken: { ...report.registryToken },
+    freshStart: {
+      state: report.freshStart.state,
+      last:
+        report.freshStart.last === null
+          ? null
+          : toFreshStartReset(report.freshStart.last),
+    },
   };
 }

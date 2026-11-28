@@ -11,9 +11,11 @@ import {
 import styles from "./charts.module.css";
 import type { CorridorSide } from "./corridor-segments";
 import {
+  isSoftDate,
   lineChartModel,
   type ChartAnnotation,
   type ChartCursor,
+  type ChartMarker,
   type ChartReference,
   type ChartStop,
   type LineChartBand,
@@ -31,6 +33,9 @@ export interface LineChartProps {
   band?: LineChartBand;
   reference?: ChartReference;
   annotations?: readonly ChartAnnotation[];
+  softDates?: readonly Date[];
+  softNote?: string;
+  markers?: readonly ChartMarker[];
   domain?: TimeDomain;
   cursor?: ChartCursor;
   markOutsideBand?: boolean;
@@ -52,6 +57,8 @@ interface PlotProps {
   reference: ChartReference | undefined;
   bandLabel: string | undefined;
   markedDate: Date | undefined;
+  softDates: readonly Date[] | undefined;
+  softNote: string | undefined;
   missingValueText: string;
   formatValue: (value: number) => string;
   formatDate: (date: Date) => string;
@@ -72,6 +79,11 @@ function sideNote(
     : `${SIDE_WORDS[side]} ${bandLabel.toLowerCase()}`;
 }
 
+function notesOf(notes: readonly (string | undefined)[]): string | undefined {
+  const given = notes.filter((note) => note !== undefined);
+  return given.length === 0 ? undefined : given.join(", ");
+}
+
 function stopText(
   stop: ChartStop,
   formatValue: (value: number) => string,
@@ -87,6 +99,8 @@ function LinePlot({
   reference,
   bandLabel,
   markedDate,
+  softDates,
+  softNote,
   missingValueText,
   formatValue,
   formatDate,
@@ -107,7 +121,14 @@ function LinePlot({
   const activeIsLatest =
     active !== undefined && active.date.getTime() === latest?.date.getTime();
   const readNote =
-    read === undefined ? undefined : sideNote(read.side, bandLabel);
+    read === undefined
+      ? undefined
+      : notesOf([
+          read.value !== null && isSoftDate(softDates, read.date)
+            ? softNote
+            : undefined,
+          sideNote(read.side, bandLabel),
+        ]);
   const step = chartMetricsPx.hatchStep;
 
   return (
@@ -166,25 +187,59 @@ function LinePlot({
               d={line.path}
             />
           ))}
-          {model.dots.map((dot) => (
+          {model.dots
+            .filter((dot) => !isSoftDate(softDates, dot.date))
+            .map((dot) => (
+              <circle
+                key={dot.date.toISOString()}
+                className={styles["dot"]}
+                data-part="dot"
+                data-outside={
+                  sideNote(
+                    stops.find(
+                      (stop) => stop.date.getTime() === dot.date.getTime(),
+                    )?.side ?? null,
+                    bandLabel,
+                  ) !== undefined
+                }
+                cx={dot.x}
+                cy={dot.y}
+                r={chartMetricsPx.dotRadius}
+              />
+            ))}
+          {model.softDots.map((dot) => (
             <circle
               key={dot.date.toISOString()}
-              className={styles["dot"]}
-              data-part="dot"
-              data-outside={
-                sideNote(
-                  stops.find(
-                    (stop) => stop.date.getTime() === dot.date.getTime(),
-                  )?.side ?? null,
-                  bandLabel,
-                ) !== undefined
-              }
+              className={styles["softDot"]}
+              data-part="soft-dot"
               cx={dot.x}
               cy={dot.y}
               r={chartMetricsPx.dotRadius}
             />
           ))}
         </g>
+        {model.markers.map((marker) => (
+          <g key={marker.label} data-part="start-marker">
+            <line
+              className={styles["startMarker"]}
+              x1={marker.x}
+              x2={marker.x}
+              y1={box.top}
+              y2={box.bottom}
+            />
+            <text
+              className={styles["startMarkerLabel"]}
+              data-align={marker.align}
+              x={
+                marker.x +
+                (marker.align === "end" ? -1 : 1) * chartMetricsPx.labelGap
+              }
+              y={box.top + chartMetricsPx.labelGap * 2}
+            >
+              {marker.label}
+            </text>
+          </g>
+        ))}
         {model.referenceY !== null && reference !== undefined && (
           <ReferenceLine
             box={box}
@@ -292,6 +347,9 @@ export function LineChart({
   band,
   reference,
   annotations,
+  softDates,
+  softNote,
+  markers,
   domain,
   cursor = "points",
   markOutsideBand = false,
@@ -312,6 +370,8 @@ export function LineChart({
     band,
     reference,
     annotations,
+    softDates,
+    markers,
     domain,
     cursor,
     markOutsideBand,
@@ -333,6 +393,8 @@ export function LineChart({
               reference={reference}
               bandLabel={band?.label}
               markedDate={markedDate}
+              softDates={softDates}
+              softNote={softNote}
               missingValueText={missingValueText}
               formatValue={formatValue}
               formatDate={formatDate}

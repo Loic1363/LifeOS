@@ -13,7 +13,10 @@ import {
   useAreaInsights,
   useDefaultDay,
   useGymActions,
+  periodsSince,
+  useFreshStart,
   useGymOverview,
+  type TrackedFrom,
   useGymRoutines,
 } from "../../data";
 import {
@@ -137,17 +140,23 @@ function RoutineCard({
 interface ProgressProps {
   exercises: readonly GymExerciseProgress[];
   insights: AreaInsightsResponse | undefined;
+  trackedFrom: TrackedFrom;
 }
 
 function ExerciseProgress({
   exercises,
   insights,
+  trackedFrom,
 }: ProgressProps): ReactElement | null {
   const [chosenId, setChosenId] = useState<number | null>(null);
-  const progress = chosenProgress(exercises, chosenId);
-  if (progress === null) {
+  const chosen = chosenProgress(exercises, chosenId);
+  if (chosen === null) {
     return null;
   }
+  const progress = {
+    ...chosen,
+    weeks: [...periodsSince(chosen.weeks, trackedFrom)],
+  };
   const volumeInsight = chartInsightOf(
     insights,
     "gymVolume",
@@ -213,6 +222,7 @@ export function GymPage({
 }: GymPageProps): ReactElement {
   const defaultDay = useDefaultDay();
   const overview = useGymOverview();
+  const freshStart = useFreshStart();
   const routines = useGymRoutines();
   const actions = useGymActions();
   const [panel, setPanel] = useState<OpenPanel | null>(null);
@@ -326,6 +336,7 @@ export function GymPage({
           <ExerciseProgress
             exercises={overview.data?.exercises ?? []}
             insights={insights.data}
+            trackedFrom={freshStart.data?.categoryStarts.gym}
           />
         </div>
         <section

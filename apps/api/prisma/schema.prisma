@@ -21,16 +21,17 @@ enum DrinkType {
 }
 
 model DayLog {
-  date       DateTime       @id @db.Date
-  weightKg   Decimal?       @map("weight_kg") @db.Decimal(5, 2)
-  mood       Int?           @db.SmallInt
-  energy     Int?           @db.SmallInt
-  memo       String?        @db.VarChar(2000)
-  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
-  drinks     DrinkServing[]
-  drinkTimes DrinkTime[]
-  outings    Outing[]
+  date            DateTime       @id @db.Date
+  weightKg        Decimal?       @map("weight_kg") @db.Decimal(5, 2)
+  weightEstimated Boolean        @default(false) @map("weight_estimated")
+  mood            Int?           @db.SmallInt
+  energy          Int?           @db.SmallInt
+  memo            String?        @db.VarChar(2000)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  drinks          DrinkServing[]
+  drinkTimes      DrinkTime[]
+  outings         Outing[]
 
   @@map("day_log")
 }
@@ -780,4 +781,26 @@ model FilesQuickAccess {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@map("files_quick_access")
+}
+
+model TrackingStart {
+  id        Int       @id @db.SmallInt
+  startDate DateTime? @map("start_date") @db.Date
+  resetAt   DateTime? @map("reset_at") @db.Timestamptz(3)
+
+  @@map("tracking_start")
+}
+
+model FreshStart {
+  id              Int      @id @default(autoincrement())
+  performedAt     DateTime @map("performed_at") @db.Timestamptz(3)
+  startDate       DateTime @map("start_date") @db.Date
+  categories      String[] @db.VarChar(20)
+  backupName      String   @map("backup_name") @db.VarChar(80)
+  backupCreatedAt DateTime @map("backup_created_at") @db.Timestamptz(3)
+  todayWeightKg   Decimal  @map("today_weight_kg") @db.Decimal(5, 2)
+  estimatedDays   Int      @map("estimated_days")
+
+  @@index([performedAt])
+  @@map("fresh_start")
 }

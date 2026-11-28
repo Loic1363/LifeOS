@@ -317,9 +317,34 @@ describe("a backup taken on request", () => {
     });
   });
 
+  it("takes a backup before a reset without any version", () => {
+    expect(readBackupNowRequest(["--kind", "pre-reset", "--json"])).toEqual({
+      database: null,
+      kind: "pre-reset",
+      update: null,
+      json: true,
+    });
+    expect(() =>
+      readBackupNowRequest([
+        "--kind",
+        "pre-reset",
+        "--from",
+        "0.2.0",
+        "--to",
+        "0.2.1",
+      ]),
+    ).toThrow("belong to a backup of kind pre-update");
+  });
+
   it.each([
-    [["--kind", "daily"], "--kind must be one of manual, pre-update"],
-    [["--kind", "pre-migration"], "--kind must be one of manual, pre-update"],
+    [
+      ["--kind", "daily"],
+      "--kind must be one of manual, pre-update, pre-reset",
+    ],
+    [
+      ["--kind", "pre-migration"],
+      "--kind must be one of manual, pre-update, pre-reset",
+    ],
     [["--kind", "pre-update", "--to", "0.2.1"], "--from must be a version"],
     [
       ["--kind", "pre-update", "--from", "latest", "--to", "0.2.1"],

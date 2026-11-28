@@ -30,13 +30,14 @@ import { PasswordStep, errorText } from "./PasswordStep";
 import { ReleaseNotes } from "./ReleaseNotes";
 import { useWatchOperation } from "./UpdatesProvider";
 import {
-  STATE_WORDS,
   historyLine,
+  historyTitle,
   historyWhen,
   releaseAction,
   releaseDate,
   releaseRefusalText,
   releasesStateText,
+  stateWord,
   updaterStatusText,
 } from "./updates-view";
 import styles from "./updates.module.css";
@@ -303,7 +304,7 @@ function Tokens({
         <TextField
           label="Registry token expires on"
           type="date"
-          width="md"
+          width="date"
           value={expiry}
           hint={
             updates.registryTokenExpiresOn === null
@@ -409,7 +410,7 @@ export function VersionsPage({
               {updates.lastOperation !== null && (
                 <span className={styles["meta"]}>
                   Last change: {historyLine(updates.lastOperation)},{" "}
-                  {STATE_WORDS[updates.lastOperation.state].toLowerCase()}
+                  {stateWord(updates.lastOperation).toLowerCase()}
                 </span>
               )}
             </div>
@@ -465,7 +466,7 @@ export function VersionsPage({
                   <li key={operation.id} className={styles["historyItem"]}>
                     <span className={styles["historyText"]}>
                       <span className={styles["historyTitle"]}>
-                        {operation.fromVersion} → {operation.toVersion}
+                        {historyTitle(operation)}
                       </span>
                       <span className={styles["historyLine"]}>
                         {historyWhen(operation)}
@@ -484,7 +485,7 @@ export function VersionsPage({
                                 ? "unknown"
                                 : "warning"
                         }
-                        label={STATE_WORDS[operation.state]}
+                        label={stateWord(operation)}
                       />
                       <Button
                         onClick={() => {

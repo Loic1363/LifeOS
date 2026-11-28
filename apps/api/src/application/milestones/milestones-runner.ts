@@ -33,6 +33,7 @@ export const SILENT_MILESTONES_RUN_OBSERVER: MilestonesRunObserver = {
 export class MilestonesRunner {
   private running: Promise<void> | null = null;
   private requestedAgain = false;
+  private held = false;
 
   constructor(
     private readonly run: MilestonesRun,
@@ -40,7 +41,7 @@ export class MilestonesRunner {
   ) {}
 
   request(): void {
-    if (this.running !== null) {
+    if (this.held || this.running !== null) {
       this.requestedAgain = true;
       return;
     }
@@ -51,6 +52,21 @@ export class MilestonesRunner {
 
   settled(): Promise<void> {
     return this.running ?? Promise.resolve();
+  }
+
+  async exclusively<T>(work: () => Promise<T>): Promise<T> {
+    while (this.running !== null) {
+      await this.running;
+    }
+    this.held = true;
+    try {
+      return await work();
+    } finally {
+      this.held = false;
+      if (this.takeRequest()) {
+        this.request();
+      }
+    }
   }
 
   private takeRequest(): boolean {

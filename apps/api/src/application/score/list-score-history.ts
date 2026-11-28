@@ -12,8 +12,17 @@ import {
   scoreWeekDates,
 } from "../../domain/score/score-history.js";
 import { SCORE_HISTORY_MAX_WEEKS } from "../../domain/score/score-rules.js";
+import {
+  isCounted,
+  scoreSourcesCountedFrom,
+} from "../../domain/fresh-start/counted-history.js";
 import type { Clock } from "../clock.js";
 import { requirePastOrPresentDate } from "../day-log/day-date.js";
+import {
+  NEVER_RESET,
+  type TrackingStartReader,
+  countedFrom,
+} from "../fresh-start/tracking-start-reader.js";
 import { invalidInput } from "../invalid-input-error.js";
 import { type ScoreRepositories, loadScoreSources } from "./score-sources.js";
 
@@ -29,6 +38,7 @@ export class ListScoreHistory {
   constructor(
     private readonly repositories: ScoreRepositories,
     private readonly clock: Clock,
+    private readonly trackingStart: TrackingStartReader = NEVER_RESET,
   ) {}
 
   async execute(
@@ -46,9 +56,15 @@ export class ListScoreHistory {
         `the range must cover at most ${String(SCORE_HISTORY_MAX_WEEKS)} weeks`,
       );
     }
-    const weeks = scoreWeekDates(from, to);
+    const start = await countedFrom(this.trackingStart);
+    const weeks = scoreWeekDates(from, to).filter(
+      (week) => start === null || isCounted(week.date, start),
+    );
     const earliest = weeks[0]?.date ?? from;
-    const sources = await loadScoreSources(this.repositories, earliest, to);
+    const sources = scoreSourcesCountedFrom(
+      await loadScoreSources(this.repositories, earliest, to),
+      start,
+    );
     return weeks.map(({ week, date }) => ({
       week,
       date,

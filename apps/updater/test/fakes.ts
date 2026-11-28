@@ -53,6 +53,7 @@ export class FakeStack implements Stack {
     "0.2.3",
   ]);
   updaterRunning = "0.2.0";
+  preResetBackupAt = new Date("2026-11-25T13:00:00.000Z");
   private backups = 0;
   private databases = 0;
 
@@ -231,6 +232,20 @@ export class FakeStack implements Stack {
       createdAt: new Date(createdAt),
       kind: "pre-update",
       update: { from, to },
+      migration: this.level,
+    });
+    return Promise.resolve({ name, createdAt });
+  }
+
+  preResetBackup(slot: DefinitionSlot): Promise<BackupReference> {
+    this.record(`backup before reset ${slot}`, "preResetBackup");
+    const createdAt = this.preResetBackupAt.toISOString();
+    const name = `lifeos-${createdAt.slice(0, 19).replaceAll(":", "-")}Z-pre-reset`;
+    this.shelf.push({
+      name,
+      createdAt: new Date(createdAt),
+      kind: "pre-reset",
+      update: null,
       migration: this.level,
     });
     return Promise.resolve({ name, createdAt });

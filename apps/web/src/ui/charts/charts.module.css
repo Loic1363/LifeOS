@@ -178,6 +178,27 @@
   fill: var(--chart-outside-corridor);
 }
 
+.softDot {
+  fill: var(--color-surface-raised);
+  stroke: var(--chart-line-color);
+  stroke-width: var(--border-hairline);
+}
+
+.startMarker {
+  stroke: var(--chart-reference-color);
+  stroke-width: var(--border-hairline);
+  stroke-dasharray: var(--chart-reference-dash);
+}
+
+.startMarkerLabel {
+  fill: var(--color-text-muted);
+  font: var(--text-tick);
+}
+
+.startMarkerLabel[data-align="end"] {
+  text-anchor: end;
+}
+
 .bandGround {
   fill: var(--chart-band-fill);
 }

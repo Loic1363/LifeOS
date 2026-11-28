@@ -67,6 +67,11 @@ export interface UpdatePlanRecord {
 
 export type InstallTrigger = "user" | "automatic";
 
+export interface ResetUndoPlanRecord {
+  readonly backup: BackupReferenceRecord | null;
+  readonly refusal: { readonly code: string; readonly message: string } | null;
+}
+
 export interface UpdaterClient {
   readonly configured: boolean;
   state(): Promise<UpdaterStateRecord>;
@@ -78,6 +83,9 @@ export interface UpdaterClient {
   ): Promise<OperationRecord>;
   history(): Promise<readonly OperationRecord[]>;
   detail(id: string): Promise<OperationDetailRecord | null>;
+  takePreResetBackup(): Promise<BackupReferenceRecord>;
+  resetUndoPlan(): Promise<ResetUndoPlanRecord>;
+  undoReset(): Promise<OperationRecord>;
 }
 
 export class UpdaterUnavailableError extends Error {

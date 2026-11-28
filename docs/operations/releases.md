@@ -35,6 +35,18 @@ The job runs with `TZ=Europe/Brussels`, the time zone of LifeOS: several web tes
 
 A release is a version number, a section of `CHANGELOG.md` and three container images. Versions follow semantic versioning: `0.1.0` is the first, a pre-release such as `0.2.0-rc.1` may come before a version.
 
+### Version numbers before 1.0.0
+
+A full release has three numbers only.
+
+| Number | Changes when | Example |
+| --- | --- | --- |
+| Second | A block of features arrives | `0.3.0` the themes system, `0.4.0` the next block |
+| Third | An addition within a block, or a fix | `0.3.1`, `0.3.2` for each new theme |
+| First | LifeOS is complete for its user | `1.0.0` |
+
+The rule applies to full releases; a pre-release keeps its suffix.
+
 1. From an up-to-date `main`, run:
    ```
    npm run release

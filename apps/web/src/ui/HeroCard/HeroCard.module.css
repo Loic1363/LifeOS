@@ -66,6 +66,12 @@
   font: var(--text-caption);
 }
 
+.note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
 .bars {
   display: flex;
   flex: 1 1 var(--size-card-min);

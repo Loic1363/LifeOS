@@ -4,7 +4,10 @@ import {
   daysEndingOn,
   useAlcoholFreeStretch,
   useAreaInsights,
+  daysSince,
+  periodsSince,
   useDaySummaries,
+  useFreshStart,
   useDefaultDay,
   useDrinkStatistics,
   useGoals,
@@ -65,9 +68,10 @@ export function DrinksPage({
   const goals = useGoals();
   const statistics = useDrinkStatistics(today);
   const stretch = useAlcoholFreeStretch();
+  const drinksStart = useFreshStart().data?.categoryStarts.drinks;
   const charts = drinksCharts({
-    weeks: weeks.data?.weeks ?? [],
-    days: days.data?.days ?? [],
+    weeks: periodsSince(weeks.data?.weeks ?? [], drinksStart),
+    days: daysSince(days.data?.days ?? [], drinksStart),
     goals: goals.data,
   });
   const cards = drinksCards(statistics.data);

@@ -1,10 +1,15 @@
 import type { DemoDay, DemoTimeline } from "./demo-timeline.js";
-import type { SeededRandom } from "./seeded-random.js";
+import type { SeededRandom } from "../../domain/numbers/seeded-random.js";
+import {
+  DAILY_NOISE_KG,
+  onScale,
+} from "../../domain/weight/weight-fluctuation.js";
+
+export { DAILY_NOISE_KG };
 
 export const DEMO_START_WEIGHT_KG = 111.5;
 export const DEMO_TODAY_WEIGHT_KG = 101;
 export const FAST_PHASE_LOSS_KG = 3.5;
-export const DAILY_NOISE_KG = 0.4;
 export const WEIGHED_DAYS_PER_WEEK = 5;
 export const FINAL_APPROACH_DAYS = 7;
 export const APPROACH_NOISE_MIN_KG = 0.05;
@@ -13,7 +18,6 @@ export const APPROACH_NOISE_MAX_KG = 0.35;
 const SLOW_WAVE_KG = 0.5;
 const SLOW_WAVE_HALF_PERIODS = 3;
 const DAYS_PER_WEEK = 7;
-const SCALE_STEPS_PER_KG = 10;
 
 export function trendWeightKg(index: number, timeline: DemoTimeline): number {
   const fastPhaseStartWeightKg = DEMO_TODAY_WEIGHT_KG + FAST_PHASE_LOSS_KG;
@@ -29,10 +33,6 @@ export function trendWeightKg(index: number, timeline: DemoTimeline): number {
   const wave =
     SLOW_WAVE_KG * Math.sin(Math.PI * SLOW_WAVE_HALF_PERIODS * progress);
   return linear + wave;
-}
-
-function onScale(weightKg: number): number {
-  return Math.round(weightKg * SCALE_STEPS_PER_KG) / SCALE_STEPS_PER_KG;
 }
 
 export function isInFinalApproach(

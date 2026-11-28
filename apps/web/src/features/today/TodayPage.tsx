@@ -11,6 +11,7 @@ import {
   lastWeightBefore,
   toLocalDate,
   useAlcoholFreeStretch,
+  useFreshStart,
   useDay,
   useDaySummaries,
   useDefaultDay,
@@ -182,6 +183,7 @@ export function TodayPage({
   );
   const records = useRecords();
   const stretch = useAlcoholFreeStretch();
+  const freshStart = useFreshStart();
   const score = useScore();
   const scoreHistory = useScoreHistory(
     latestDay === undefined
@@ -278,6 +280,7 @@ export function TodayPage({
   const evolution = hero({
     score: score.data,
     history: scoreHistory.data,
+    buildUp: freshStart.data?.scoreBuildUp,
   });
   const milestone = milestoneCard({
     plan: plan.data,

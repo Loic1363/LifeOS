@@ -7,6 +7,7 @@ import {
 const COUNTING = {
   state: "counting",
   currentStretchStart: "2026-11-13T15:28:00.000Z",
+  countedFrom: "last_drink",
   lastDrinkDay: "2026-11-13",
   longestStretch: {
     start: "2026-10-06T16:00:00.000Z",

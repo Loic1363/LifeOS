@@ -137,6 +137,8 @@ import {
   type NoticeSeenInput,
   type PasswordOnlyInput,
   type RegistryTokenExpiryInput,
+  type ResetInput,
+  type UndoResetInput,
   type ReleasesTokenInput,
   type SkipVersionInput,
   type UpdatePreferencesInput,
@@ -145,6 +147,8 @@ import {
   noticeSeenInputSchema,
   passwordOnlyInputSchema,
   registryTokenExpiryInputSchema,
+  resetInputSchema,
+  undoResetInputSchema,
   releasesTokenInputSchema,
   skipVersionInputSchema,
   updatePreferencesInputSchema,
@@ -432,4 +436,12 @@ export const noticeSeenInputPipe = new ZodValidationPipe<NoticeSeenInput>(
 
 export const versionPathPipe = new ZodValidationPipe<VersionPath>(
   versionPathSchema,
+);
+
+export const resetInputPipe = new ZodValidationPipe<ResetInput>(
+  resetInputSchema,
+);
+
+export const undoResetInputPipe = new ZodValidationPipe<UndoResetInput>(
+  undoResetInputSchema,
 );

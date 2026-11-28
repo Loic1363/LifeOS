@@ -15,7 +15,11 @@ export function toAlcoholFreeStretchResponse(
   return alcoholFreeStretchResponseSchema.parse({
     state: stretch.state,
     currentStretchStart: stretch.currentStretchStart.toISOString(),
-    lastDrinkDay: formatCalendarDate(stretch.lastDrinkDay),
+    countedFrom: stretch.countedFrom,
+    lastDrinkDay:
+      stretch.lastDrinkDay === null
+        ? null
+        : formatCalendarDate(stretch.lastDrinkDay),
     longestStretch: {
       start: start.toISOString(),
       end: end === null ? null : end.toISOString(),

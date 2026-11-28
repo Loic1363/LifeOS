@@ -16,6 +16,7 @@ import type { StretchTimerSlot } from "../../ui";
 export const ALCOHOL_FREE_LABEL = "Alcohol-free for";
 export const LONGEST_STRETCH_LABEL = "Longest stretch";
 export const NO_DRINK_LOGGED = "No drink logged yet";
+export const SINCE_FRESH_START = "since your fresh start";
 export const SECONDS_UNIT = "s";
 
 export interface LongestStretchView {
@@ -31,6 +32,7 @@ export type AlcoholFreeView =
       readonly reading: string;
       readonly slots: readonly StretchTimerSlot[];
       readonly longest: LongestStretchView;
+      readonly origin: string | null;
     };
 
 function brusselsDay(instant: Date): Date {
@@ -74,5 +76,6 @@ export function alcoholFreeView(
       steady: slot.unit === SECONDS_UNIT,
     })),
     longest: longestStretchView(start, end, now),
+    origin: stretch.countedFrom === "fresh_start" ? SINCE_FRESH_START : null,
   };
 }

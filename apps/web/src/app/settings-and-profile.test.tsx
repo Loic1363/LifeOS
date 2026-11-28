@@ -79,7 +79,15 @@ describe('route "/settings"', () => {
       within(main)
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Appearance", "Profile", "Goals", "Garmin", "Files", "About"]);
+    ).toEqual([
+      "Appearance",
+      "Profile",
+      "Goals",
+      "Garmin",
+      "Files",
+      "About",
+      "Fresh start",
+    ]);
     expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "aria-current",
       "page",

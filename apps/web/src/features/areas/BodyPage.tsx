@@ -2,6 +2,7 @@ import { useState, type ReactElement } from "react";
 import {
   useAreaInsights,
   useDefaultDay,
+  useFreshStart,
   useWeightPlan,
   useWeights,
   wholeWeightHistory,
@@ -44,6 +45,7 @@ export function BodyPage(): ReactElement {
     today === undefined ? undefined : wholeWeightHistory(today),
   );
   const plan = useWeightPlan();
+  const freshStart = useFreshStart();
   const openGoals = useOpenGoals();
   const chartSize = useWidthClass() === "wide" ? "xl" : "lg";
   const weightInsight = chartInsightOf(
@@ -56,7 +58,13 @@ export function BodyPage(): ReactElement {
   const chart =
     today === undefined
       ? undefined
-      : bodyChart({ weights: logged, plan: plan.data, today, period });
+      : bodyChart({
+          weights: logged,
+          plan: plan.data,
+          today,
+          period,
+          freshStartDate: freshStart.data?.trackingStartDate,
+        });
 
   return (
     <div className={styles["page"]}>
@@ -95,6 +103,13 @@ export function BodyPage(): ReactElement {
               ? {}
               : { reference: chart.reference })}
             annotations={chart.annotations}
+            {...(chart.softDates === undefined
+              ? {}
+              : { softDates: chart.softDates })}
+            {...(chart.softNote === undefined
+              ? {}
+              : { softNote: chart.softNote })}
+            {...(chart.markers === undefined ? {} : { markers: chart.markers })}
             domain={chart.domain}
             cursor={chart.cursor}
             markOutsideBand

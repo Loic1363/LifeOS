@@ -15,6 +15,7 @@ import { ageText } from "../profile/profile-draft";
 import { aboutRows, backupWarning } from "./about-view";
 import { driveText, passwordText, sessionText } from "./files-password-draft";
 import { FilesPasswordForm } from "./FilesPasswordForm";
+import { FreshStartSection } from "./FreshStartSection";
 import {
   SYNC_NOW,
   canSyncNow,
@@ -307,6 +308,7 @@ export function SettingsPage({
       <Garmin />
       <Files />
       <About />
+      <FreshStartSection />
     </div>
   );
 }

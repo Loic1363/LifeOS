@@ -35,9 +35,15 @@ export function weightsFrom(window: ScoreWindow): CalendarDate {
 function latestWithin(
   weights: readonly LoggedWeight[],
   window: ScoreWindow,
+  countedFrom: CalendarDate | null,
 ): LoggedWeight | null {
   return weights
-    .filter((weight) => isWithin(weight.date, window))
+    .filter(
+      (weight) =>
+        isWithin(weight.date, window) &&
+        (countedFrom === null ||
+          compareCalendarDates(weight.date, countedFrom) >= 0),
+    )
     .reduce<LoggedWeight | null>(
       (latest, weight) =>
         latest === null || compareCalendarDates(weight.date, latest.date) > 0
@@ -51,9 +57,10 @@ export function weightCriterion(
   weights: readonly LoggedWeight[],
   window: ScoreWindow,
   plan: WeightPlan | null,
+  countedFrom: CalendarDate | null = null,
 ): WeightCriterion {
   const maximum = SCORE_CRITERION_MAXIMUM.weight;
-  const latest = latestWithin(weights, window);
+  const latest = latestWithin(weights, window, countedFrom);
   const headline = planHeadlineAsOf(plan, latest, weights);
   return {
     key: "weight",

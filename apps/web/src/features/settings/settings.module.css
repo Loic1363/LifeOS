@@ -284,3 +284,112 @@
   align-items: flex-start;
   gap: var(--space-2);
 }
+
+.resetForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.resetWeight {
+  display: flex;
+  max-width: var(--size-state-text);
+}
+
+.resetActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.resetResult {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-hover);
+}
+
+.resetResult[data-state="done"] {
+  background: var(--color-status-ok-surface);
+}
+
+.resetResultTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+}
+
+.resetResult[data-state="done"] .resetResultTitle {
+  color: var(--color-status-ok-text);
+}
+
+.resetResultText {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.resetUndo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.dialogBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dialogLead {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+}
+
+.dialogText {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-body-large);
+}
+
+.dialogList,
+.dialogFacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--color-text-primary);
+  font: var(--text-body-large);
+}
+
+.dialogFacts {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.dialogList li::marker,
+.dialogFacts li::marker {
+  color: var(--color-text-muted);
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

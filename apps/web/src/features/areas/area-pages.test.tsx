@@ -427,6 +427,7 @@ describe("the Drinks page", () => {
     fake.alcoholFreeStretch = {
       state: "counting",
       currentStretchStart: "2026-11-09T19:00:00.000Z",
+      countedFrom: "last_drink",
       lastDrinkDay: "2026-11-09",
       longestStretch: {
         start: "2026-10-01T20:00:00.000Z",
@@ -468,6 +469,7 @@ describe("the Drinks page", () => {
     fake.alcoholFreeStretch = {
       state: "counting",
       currentStretchStart: "2026-11-10T00:30:00.000Z",
+      countedFrom: "last_drink",
       lastDrinkDay: "2026-11-09",
       longestStretch: { start: "2026-11-10T00:30:00.000Z", end: null },
     };

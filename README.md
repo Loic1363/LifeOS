@@ -257,9 +257,19 @@ LifeOS runs on the Raspberry Pi from container images built by GitHub Actions fo
 | `infra/.env.production.example`           | The settings of the stack, to copy to the Pi as `.env.production`                                                                                                                                                                                                                               |
 | `.github/workflows/ci.yml`, `release.yml` | The checks of every pull request and push to `main`; the images and the GitHub Release of a tag                                                                                                                                                                                                 |
 
+### Fresh start
+
+Settings → General ends with "Fresh start" (ADR-0034): it deletes the chosen categories of statistics (drinks and alcohol, outings, gym sessions, mood, energy and memos, milestones), counts the score and the streaks from today and the restarted milestones from tomorrow, and gives every missing weight day up to today's weight an estimated weight, shown as estimated. Garmin data, the library, calendars, routines, goals, the weight history and the settings are always kept. A backup of kind `pre-reset` is taken first, and the fresh start can be undone for 7 days from the same section. Both are done by the updater, so a fresh start is refused where LifeOS runs without it, as in development.
+
+| Route                         | Purpose                                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `GET /api/fresh-start`        | Whether a fresh start is possible, the tracking start date, the last reset and its undo   |
+| `POST /api/fresh-start/reset` | Reset the chosen categories, with today's weight, the word `RESET` and the Files password |
+| `POST /api/fresh-start/undo`  | Undo the last reset within 7 days, with the Files password                                |
+
 ### Backups
 
-A backup is a folder named after its UTC time and its kind (`lifeos-2026-11-24T02-30-00Z-daily`) holding `database.sql.gz` (a plain dump, compressed), `overrides.tar.gz` when the configuration or artwork is overridden, and `manifest.json` (version, migration level, sizes). Daily backups are kept by the rule 7 daily, 4 weekly and 12 monthly; the 10 latest manual backups, the 10 latest taken before a migration and the 10 latest taken before an update are kept apart. A restore loads the backup into a new database, compares the row count of every table with the dump, then swaps the names; the database it replaces is kept unless its name ends with `_test` or it held no table. With `--production`, a backup of the database is taken first, and the restore stops if it fails. On the development PC these commands run `pg_dump` and `psql` inside the development database container.
+A backup is a folder named after its UTC time and its kind (`lifeos-2026-11-24T02-30-00Z-daily`) holding `database.sql.gz` (a plain dump, compressed), `overrides.tar.gz` when the configuration or artwork is overridden, and `manifest.json` (version, migration level, sizes). Daily backups are kept by the rule 7 daily, 4 weekly and 12 monthly; the 10 latest manual backups, the 10 latest taken before a migration, the 10 latest taken before an update and the 5 latest taken before a fresh start are kept apart. A restore loads the backup into a new database, compares the row count of every table with the dump, then swaps the names; the database it replaces is kept unless its name ends with `_test` or it held no table. With `--production`, a backup of the database is taken first, and the restore stops if it fails. On the development PC these commands run `pg_dump` and `psql` inside the development database container.
 
 ### Settings of the API
 

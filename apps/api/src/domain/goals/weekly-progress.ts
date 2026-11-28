@@ -11,7 +11,7 @@ import {
   isoWeekOf,
   isoWeekStart,
 } from "../calendar/iso-week.js";
-import { type DayLog, isLogged } from "../day/day-log.js";
+import { type DayLog, hasRealWeight, isLogged } from "../day/day-log.js";
 import {
   alcoholicDrinks,
   alcoholicKcal,
@@ -117,22 +117,22 @@ function daysWithin(
   );
 }
 
-function lastWeightOf(days: readonly DayLog[]): number | null {
+function lastWeighInOf(days: readonly DayLog[]): number | null {
   return (
     [...days]
-      .filter((day) => day.weightKg !== null)
+      .filter(hasRealWeight)
       .sort((left, right) => compareCalendarDates(left.date, right.date))
       .at(-1)?.weightKg ?? null
   );
 }
 
-function lastWeightBefore(
+function lastWeighInBefore(
   days: readonly DayLog[],
   date: CalendarDate,
   weightBeforeDays: number | null,
 ): number | null {
   return (
-    lastWeightOf(
+    lastWeighInOf(
       days.filter((day) => compareCalendarDates(day.date, date) < 0),
     ) ?? weightBeforeDays
   );
@@ -175,7 +175,7 @@ function weightProgress(
   startWeightKg: number | null,
   goals: Goals,
 ): WeeklyWeightProgress {
-  const endWeightKg = lastWeightOf(days);
+  const endWeightKg = lastWeighInOf(days);
   const changeKg = differenceOf(endWeightKg, startWeightKg);
   const targetChangeKg = goals.weeklyWeightChangeKg;
   return {
@@ -213,8 +213,8 @@ function figuresOf(
     alcoholicKcal: sumOf(days, alcoholicKcal),
     drinksKcal: sumOf(days, drinksKcal),
     weightChangeKg: differenceOf(
-      lastWeightOf(days),
-      lastWeightBefore(input.days, from, input.weightBeforeDays),
+      lastWeighInOf(days),
+      lastWeighInBefore(input.days, from, input.weightBeforeDays),
     ),
     loggedDays: days.filter(isLogged).length,
   };
@@ -295,7 +295,7 @@ export function weeklyProgress(input: WeeklyProgressInput): WeeklyProgress {
     alcohol: alcoholProgress(input, days),
     weight: weightProgress(
       days,
-      lastWeightBefore(input.days, from, input.weightBeforeDays),
+      lastWeighInBefore(input.days, from, input.weightBeforeDays),
       input.goals,
     ),
     drinksEnergy: drinksEnergy(days),

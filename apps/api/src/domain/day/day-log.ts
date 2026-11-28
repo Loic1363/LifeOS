@@ -20,6 +20,7 @@ import { type Outing, type OutingDraft, createOutings } from "./outing.js";
 export interface DayLog {
   readonly date: CalendarDate;
   readonly weightKg: number | null;
+  readonly weightEstimated: boolean;
   readonly drinks: readonly DrinkServing[];
   readonly drinkTimes: DrinkTimes;
   readonly outings: readonly Outing[];
@@ -31,6 +32,7 @@ export interface DayLog {
 export interface DayLogDraft {
   readonly date: CalendarDate;
   readonly weightKg: number | null;
+  readonly weightEstimated?: boolean;
   readonly drinks: readonly DrinkServingDraft[];
   readonly drinkTimes: DrinkTimes;
   readonly outings: readonly OutingDraft[];
@@ -46,6 +48,7 @@ export function emptyDayLog(date: CalendarDate): DayLog {
   return {
     date,
     weightKg: null,
+    weightEstimated: false,
     drinks: [],
     drinkTimes: NO_DRINK_TIMES,
     outings: NO_OUTINGS,
@@ -81,6 +84,7 @@ export function createDayLog(draft: DayLogDraft, now: Date): Validated<DayLog> {
   return collector.result(() => ({
     date: draft.date,
     weightKg,
+    weightEstimated: draft.weightEstimated === true && weightKg !== null,
     drinks,
     drinkTimes,
     outings,
@@ -90,9 +94,17 @@ export function createDayLog(draft: DayLogDraft, now: Date): Validated<DayLog> {
   }));
 }
 
+export function hasRealWeight(day: DayLog): boolean {
+  return day.weightKg !== null && !day.weightEstimated;
+}
+
+export function holdsAnything(day: DayLog): boolean {
+  return day.weightKg !== null || isLogged(day);
+}
+
 export function isLogged(day: DayLog): boolean {
   return (
-    day.weightKg !== null ||
+    hasRealWeight(day) ||
     day.drinks.length > 0 ||
     day.outings.length > 0 ||
     day.mood !== null ||

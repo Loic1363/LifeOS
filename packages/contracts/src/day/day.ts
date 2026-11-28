@@ -28,6 +28,7 @@ export const dayPathSchema = z.strictObject({
 
 export const dayInputSchema = z.strictObject({
   weightKg: weightKgSchema.nullable().default(null),
+  weightEstimated: z.boolean().default(false),
   drinks: drinkServingsSchema.default([]),
   drinkTimes: drinkTimesSchema.default(NO_DRINK_TIMES),
   outings: outingsInputSchema.default([]),
@@ -62,6 +63,7 @@ export const dayTotalsSchema = z.strictObject({
 export const dayResponseSchema = z.strictObject({
   date: calendarDateSchema,
   weightKg: z.number().nullable(),
+  weightEstimated: z.boolean(),
   drinks: z.array(drinkServingSchema),
   drinkTimes: drinkTimesSchema,
   outings: z.array(outingSchema),
@@ -76,6 +78,7 @@ export const daySummarySchema = z.strictObject({
   date: calendarDateSchema,
   logged: z.boolean(),
   weightKg: z.number().nullable(),
+  weightEstimated: z.boolean(),
   mood: z.int().nullable(),
   energy: z.int().nullable(),
   outings: z.array(outingSchema),

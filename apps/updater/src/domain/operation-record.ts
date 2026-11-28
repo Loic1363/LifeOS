@@ -65,6 +65,61 @@ export function rollbackSteps(shape: RollbackShape): OperationStepKey[] {
   ];
 }
 
+export interface NewRestore {
+  readonly id: string;
+  readonly version: string;
+  readonly backup: BackupReference;
+  readonly now: Date;
+}
+
+export const RESTORE_OPERATION_STEPS: readonly OperationStepKey[] = [
+  "stop",
+  "restore-backup",
+  "start",
+  "check-health",
+  "drop-replaced-database",
+];
+
+export function newRestoreOperation(request: NewRestore): StoredOperation {
+  return {
+    operation: {
+      id: request.id,
+      trigger: "user",
+      direction: "restore",
+      fromVersion: request.version,
+      toVersion: request.version,
+      state: "running",
+      startedAt: request.now.toISOString(),
+      finishedAt: null,
+      steps: RESTORE_OPERATION_STEPS.map((key) => ({
+        key,
+        state: "waiting",
+        startedAt: null,
+        finishedAt: null,
+      })),
+      failure: null,
+      reason: null,
+      backup: null,
+      restored: null,
+      runningVersion: request.version,
+      hasLog: false,
+    },
+    progress: {
+      levelBefore: null,
+      plannedRestore: request.backup,
+      replacedDatabase: null,
+      definitionSwapped: false,
+      servicesStopped: false,
+      handoverStarted: false,
+      expectedUpdaterVersion: null,
+    },
+  };
+}
+
+export function isRestoreOperation(stored: StoredOperation): boolean {
+  return stored.operation.direction === "restore";
+}
+
 export function newOperation(request: NewOperation): StoredOperation {
   const restores = request.plan.restore !== null;
   return {

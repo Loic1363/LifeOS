@@ -15,6 +15,7 @@ import {
   offeredVersion,
 } from "../../domain/updates/update-schedule.js";
 import type { Clock } from "../clock.js";
+import { MaintenanceGate } from "../fresh-start/maintenance-gate.js";
 import type { ReleasesSnapshot, ReleasesWatch } from "./releases-watch.js";
 import {
   UPDATER_NOT_CONFIGURED_MESSAGE,
@@ -106,6 +107,7 @@ export class ManageUpdates {
     private readonly passwords: PasswordCheck,
     private readonly clock: Clock,
     private readonly context: UpdatesContext,
+    private readonly gate: MaintenanceGate = new MaintenanceGate(),
   ) {}
 
   async readUpdater(): Promise<UpdaterReading> {
@@ -198,6 +200,13 @@ export class ManageUpdates {
   ): Promise<OperationRecord> {
     this.requireUpdater();
     await this.passwords.confirm(device, password);
+    const holder = this.gate.heldBy;
+    if (holder !== null) {
+      throw new UpdatesError(
+        "update_in_progress",
+        `LifeOS is busy with ${holder}. Wait for it to end, then install the version.`,
+      );
+    }
     return asked(() => this.updater.install(version, "user", acceptedRestore));
   }
 
@@ -308,6 +317,9 @@ export class ManageUpdates {
     }
     if (!this.updater.configured) {
       return "There is no updater.";
+    }
+    if (this.gate.heldBy !== null) {
+      return `LifeOS is busy with ${this.gate.heldBy}.`;
     }
     const now = this.clock.now();
     if (!dailyBackupTakenToday(backups, now, this.context.timeZone)) {

@@ -39,6 +39,7 @@ const NEW_TOKEN_GROUPS = [
   "--color-status-",
   "--size-release-notes",
   "--size-version-column",
+  "--size-field-date",
 ];
 
 const DEFAULT_MARKS_BELOW_THREE_TO_ONE = [

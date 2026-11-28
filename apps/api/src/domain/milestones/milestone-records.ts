@@ -14,7 +14,7 @@ import { type LevelUp, type XpEntry, newLevelUps } from "./level-ups.js";
 import {
   type LifeHistory,
   achievementHistoryOf,
-  firstDataDay,
+  firstCountedDay,
   scoreSourcesOf,
   traitSourcesOf,
 } from "./life-history.js";
@@ -85,7 +85,7 @@ export function milestoneAdditions(
   catalogue: readonly AchievementDefinition[],
   today: CalendarDate,
 ): MilestoneRecords {
-  const firstDay = firstDataDay(history);
+  const firstDay = firstCountedDay(history);
   const scoreSources = scoreSourcesOf(history);
   const dailyXp = daysToFreeze(lastFrozenDay(records), firstDay, today).map(
     (date) => dailyXpOn(scoreSources, date),

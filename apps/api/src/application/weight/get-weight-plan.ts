@@ -63,10 +63,11 @@ export class GetWeightPlan {
   }
 
   async execute(): Promise<WeightPlanView> {
-    const [goals, earliest, latest] = await Promise.all([
+    const [goals, earliest, latest, lastWeighIn] = await Promise.all([
       this.goals.load(),
       this.dayLogs.findFirstWeight(),
       this.dayLogs.findLastWeight(),
+      this.dayLogs.findLastRealWeight(),
     ]);
     const plan = weightPlanOf(goals);
     const now = today(this.clock);
@@ -81,7 +82,7 @@ export class GetWeightPlan {
         forecast.position,
       ),
       points: plan === null ? [] : corridorPoints(plan),
-      journey: weightJourney(earliest, latest, goals.targetWeightKg),
+      journey: weightJourney(earliest, lastWeighIn, goals.targetWeightKg),
       status,
       corridorToday: plan === null ? null : corridorOn(plan, now),
       forecast,

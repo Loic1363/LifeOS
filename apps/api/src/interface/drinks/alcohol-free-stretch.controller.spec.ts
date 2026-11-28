@@ -58,6 +58,7 @@ describe("GET /api/alcohol-free-stretch", () => {
     expect(await stretch()).toEqual({
       state: "counting",
       currentStretchStart: "2026-11-13T15:28:00.000Z",
+      countedFrom: "last_drink",
       lastDrinkDay: FRIDAY,
       longestStretch: { start: "2026-11-13T15:28:00.000Z", end: null },
     });
@@ -78,6 +79,7 @@ describe("GET /api/alcohol-free-stretch", () => {
     expect(await stretch()).toEqual({
       state: "counting",
       currentStretchStart: "2026-11-13T14:10:00.000Z",
+      countedFrom: "last_drink",
       lastDrinkDay: FRIDAY,
       longestStretch: { start: "2026-11-13T14:10:00.000Z", end: null },
     });
@@ -118,6 +120,7 @@ describe("GET /api/alcohol-free-stretch", () => {
     expect(await stretch()).toEqual({
       state: "counting",
       currentStretchStart: "2026-11-08T00:30:00.000Z",
+      countedFrom: "last_drink",
       lastDrinkDay: "2026-11-07",
       longestStretch: { start: "2026-11-08T00:30:00.000Z", end: null },
     });
@@ -141,6 +144,7 @@ describe("GET /api/alcohol-free-stretch", () => {
     expect(await stretch()).toEqual({
       state: "counting",
       currentStretchStart: "2026-11-07T23:00:00.000Z",
+      countedFrom: "last_drink",
       lastDrinkDay: "2026-11-07",
       longestStretch: {
         start: "2026-10-06T22:00:00.000Z",

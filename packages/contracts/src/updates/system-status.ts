@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { lastBackupSchema } from "../about/about.js";
 import { calendarDateSchema, instantSchema } from "../common/calendar.js";
+import { freshStartResetSchema } from "../fresh-start/fresh-start.js";
 import { operationSchema } from "./operations.js";
 import { serviceStateSchema } from "./updater-protocol.js";
 import { releasesStateSchema, UPDATER_STATUSES } from "./updates.js";
@@ -66,6 +67,10 @@ export const systemStatusResponseSchema = z.strictObject({
     state: checkStateSchema,
     refused: z.boolean(),
     ...tokenFields,
+  }),
+  freshStart: z.strictObject({
+    state: checkStateSchema,
+    last: freshStartResetSchema.nullable(),
   }),
 });
 

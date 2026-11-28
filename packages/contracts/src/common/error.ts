@@ -19,6 +19,7 @@ export const API_ERROR_CODES = [
   "updater_unavailable",
   "update_refused",
   "releases_unavailable",
+  "reset_refused",
   "internal_error",
 ] as const;
 

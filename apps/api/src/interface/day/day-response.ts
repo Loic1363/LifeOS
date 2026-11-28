@@ -56,6 +56,7 @@ export function toDayResponse(view: DayView): DayResponse {
   return dayResponseSchema.parse({
     date: formatCalendarDate(view.day.date),
     weightKg: view.day.weightKg,
+    weightEstimated: view.day.weightEstimated,
     drinks: servingFields(view.day),
     drinkTimes: drinkTimeFields(view.day),
     outings: view.day.outings.map(outingFields),
@@ -83,6 +84,7 @@ function daySummaryFields(view: DayView): unknown {
     date: formatCalendarDate(view.day.date),
     logged: view.logged,
     weightKg: view.day.weightKg,
+    weightEstimated: view.day.weightEstimated,
     mood: view.day.mood,
     energy: view.day.energy,
     outings: view.day.outings.map(outingFields),

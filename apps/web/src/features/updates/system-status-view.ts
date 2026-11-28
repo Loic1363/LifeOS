@@ -1,5 +1,6 @@
 import type {
   CheckState,
+  Operation,
   ServiceState,
   SystemStatusResponse,
 } from "@lifeos/contracts";
@@ -10,6 +11,8 @@ import {
   formatFileDate,
   formatTimeAgo,
 } from "../../style";
+import { lastResetAction, lastResetStatus } from "../settings/fresh-start-view";
+import { isRestore } from "./updates-view";
 
 export interface StatusRow {
   readonly key: string;
@@ -26,6 +29,7 @@ const BACKUP_KIND_WORDS: Readonly<Record<string, string>> = {
   manual: "taken by hand",
   "pre-migration": "before a migration",
   "pre-update": "before an update",
+  "pre-reset": "before a fresh start",
 };
 
 function withAction(
@@ -120,12 +124,9 @@ function operationRow(status: SystemStatusResponse): StatusRow {
     };
   }
   const when = formatFileDate(new Date(last.finishedAt ?? last.startedAt));
-  const detail =
-    last.state === "succeeded"
-      ? `LifeOS ${last.toVersion} was installed on ${when}.${last.failure === null ? "" : ` ${last.reason ?? ""}`}`
-      : last.state === "running"
-        ? `LifeOS ${last.toVersion} is being installed.`
-        : `${last.toVersion}, ${when}: ${last.reason ?? "it did not succeed"}`;
+  const detail = isRestore(last)
+    ? restoreDetail(last, when)
+    : updateDetail(last, when);
   return withAction(
     {
       key: "operation",
@@ -137,6 +138,25 @@ function operationRow(status: SystemStatusResponse): StatusRow {
       ? null
       : "Open it in Versions to see its steps and logs.",
   );
+}
+
+function restoreDetail(last: Operation, when: string): string {
+  switch (last.state) {
+    case "succeeded":
+      return `The fresh start was undone on ${when}.`;
+    case "running":
+      return "The fresh start is being undone.";
+    default:
+      return `Undo of the fresh start, ${when}: ${last.reason ?? "it did not succeed"}`;
+  }
+}
+
+function updateDetail(last: Operation, when: string): string {
+  return last.state === "succeeded"
+    ? `LifeOS ${last.toVersion} was installed on ${when}.${last.failure === null ? "" : ` ${last.reason ?? ""}`}`
+    : last.state === "running"
+      ? `LifeOS ${last.toVersion} is being installed.`
+      : `${last.toVersion}, ${when}: ${last.reason ?? "it did not succeed"}`;
 }
 
 function dataDiskRow(status: SystemStatusResponse): StatusRow {
@@ -285,6 +305,19 @@ function registryTokenRow(status: SystemStatusResponse): StatusRow {
   );
 }
 
+function freshStartRow(status: SystemStatusResponse): StatusRow {
+  const { state, last } = status.freshStart;
+  return withAction(
+    {
+      key: "freshStart",
+      state,
+      title: "Last fresh start",
+      detail: lastResetStatus(last),
+    },
+    lastResetAction(last),
+  );
+}
+
 export function statusRows(
   status: SystemStatusResponse,
   now: Date,
@@ -300,6 +333,7 @@ export function statusRows(
     releasesRow(status, now),
     releasesTokenRow(status),
     registryTokenRow(status),
+    freshStartRow(status),
   ];
   return ORDER.flatMap((state) => rows.filter((row) => row.state === state));
 }

@@ -37,6 +37,7 @@ export type {
 export { LineChart, type LineChartProps } from "./charts/LineChart";
 export type {
   ChartAnnotation,
+  ChartMarker,
   ChartCursor,
   ChartReference,
   LineChartBand,
@@ -433,3 +434,9 @@ export {
   type StatusMarkProps,
   type StatusState,
 } from "./StatusList/StatusList";
+export { DangerZone, type DangerZoneProps } from "./DangerZone/DangerZone";
+export {
+  OptionList,
+  type OptionItem,
+  type OptionListProps,
+} from "./OptionList/OptionList";

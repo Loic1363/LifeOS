@@ -1,5 +1,13 @@
-import type { ReactElement } from "react";
-import { type NotesInline, parseReleaseNotes } from "./release-notes";
+import { useState, type ReactElement } from "react";
+import { LinkButton } from "../../ui";
+import {
+  type NotesInline,
+  SHOW_LESS_LABEL,
+  foldedNotes,
+  isFoldable,
+  parseReleaseNotes,
+  showAllLabel,
+} from "./release-notes";
 import styles from "./updates.module.css";
 
 export interface ReleaseNotesProps {
@@ -51,7 +59,10 @@ export function ReleaseNotes({
   sourceUrl,
   scroll = false,
 }: ReleaseNotesProps): ReactElement {
-  const blocks = parseReleaseNotes(notes, sourceUrl);
+  const [expanded, setExpanded] = useState(false);
+  const allBlocks = parseReleaseNotes(notes, sourceUrl);
+  const foldable = isFoldable(allBlocks);
+  const blocks = foldable && !expanded ? foldedNotes(allBlocks) : allBlocks;
   return (
     <div
       className={`${styles["notes"] ?? ""} ${scroll ? (styles["notesScroll"] ?? "") : ""}`}
@@ -84,6 +95,17 @@ export function ReleaseNotes({
             );
         }
       })}
+      {foldable && (
+        <p className={styles["notesFold"]}>
+          <LinkButton
+            onClick={() => {
+              setExpanded(!expanded);
+            }}
+          >
+            {expanded ? SHOW_LESS_LABEL : showAllLabel(allBlocks)}
+          </LinkButton>
+        </p>
+      )}
     </div>
   );
 }

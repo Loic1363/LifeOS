@@ -41,6 +41,7 @@ export const weightRangeQuerySchema = z.strictObject({
 export const loggedWeightSchema = z.strictObject({
   date: calendarDateSchema,
   weightKg: z.number(),
+  estimated: z.boolean(),
 });
 
 export const weightsResponseSchema = z.strictObject({

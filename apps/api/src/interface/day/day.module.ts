@@ -17,6 +17,11 @@ import { StreakController } from "./streak.controller.js";
 
 const DAY_LOGS_AND_CLOCK = [DAY_LOG_REPOSITORY, CLOCK];
 
+import {
+  TRACKING_START_READER,
+  type TrackingStartReader,
+} from "../../application/fresh-start/tracking-start-reader.js";
+
 @Module({
   imports: [RepositoryModule, ClockModule],
   controllers: [DayController, StreakController],
@@ -47,9 +52,12 @@ const DAY_LOGS_AND_CLOCK = [DAY_LOG_REPOSITORY, CLOCK];
     },
     {
       provide: GetStreak,
-      useFactory: (dayLogs: DayLogRepository, clock: Clock) =>
-        new GetStreak(dayLogs, clock),
-      inject: DAY_LOGS_AND_CLOCK,
+      useFactory: (
+        dayLogs: DayLogRepository,
+        clock: Clock,
+        trackingStart: TrackingStartReader,
+      ) => new GetStreak(dayLogs, clock, trackingStart),
+      inject: [...DAY_LOGS_AND_CLOCK, TRACKING_START_READER],
     },
     {
       provide: GetDefaultDay,

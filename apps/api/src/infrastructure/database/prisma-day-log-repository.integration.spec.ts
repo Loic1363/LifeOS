@@ -25,6 +25,7 @@ const NOVEMBER_ELEVENTH = unsafeCalendarDate(2026, 11, 11);
 const FULL_DAY: DayLog = {
   date: NOVEMBER_TENTH,
   weightKg: 82.45,
+  weightEstimated: false,
   drinks: [
     { type: "beer", sizeMl: 500, quantity: 3, abvPercent: 5 },
     { type: "coffee", sizeMl: null, quantity: 2, abvPercent: null },
@@ -61,6 +62,7 @@ function quietOutingDay(date: CalendarDate): DayLog {
   return {
     date,
     weightKg: null,
+    weightEstimated: false,
     drinks: [],
     drinkTimes: NO_DRINK_TIMES,
     outings: [],
@@ -87,6 +89,7 @@ describe("PrismaDayLogRepository", () => {
     await repository.save({
       date: FIRST_OF_JANUARY,
       weightKg: 80,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: NO_DRINK_TIMES,
       outings: [],
@@ -108,6 +111,7 @@ describe("PrismaDayLogRepository", () => {
     await repository.save({
       date: MIDSUMMER,
       weightKg: null,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: NO_DRINK_TIMES,
       outings: [],
@@ -147,6 +151,7 @@ describe("PrismaDayLogRepository", () => {
     await repository.save({
       ...FULL_DAY,
       weightKg: 81,
+      weightEstimated: false,
       drinks: [{ type: "water", sizeMl: 250, quantity: 6, abvPercent: null }],
       drinkTimes: NO_DRINK_TIMES,
       outings: [],
@@ -347,6 +352,7 @@ describe("PrismaDayLogRepository", () => {
       await repository.save({
         date,
         weightKg: null,
+        weightEstimated: false,
         drinks: [],
         drinkTimes: NO_DRINK_TIMES,
         outings: [],
@@ -368,6 +374,7 @@ describe("PrismaDayLogRepository", () => {
     await repository.save({
       date: NOVEMBER_NINTH,
       weightKg: null,
+      weightEstimated: false,
       drinks: [{ type: "coffee", sizeMl: null, quantity: 1, abvPercent: null }],
       drinkTimes: NO_DRINK_TIMES,
       outings: [],
@@ -378,6 +385,7 @@ describe("PrismaDayLogRepository", () => {
     await repository.save({
       date: NOVEMBER_TENTH,
       weightKg: null,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: NO_DRINK_TIMES,
       outings: [
@@ -403,6 +411,7 @@ describe("PrismaDayLogRepository", () => {
     await repository.save({
       date: NOVEMBER_NINTH,
       weightKg: null,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: NO_DRINK_TIMES,
       outings: [],
@@ -418,6 +427,7 @@ describe("PrismaDayLogRepository", () => {
     await repository.save({
       date: NOVEMBER_NINTH,
       weightKg: 83.2,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: NO_DRINK_TIMES,
       outings: [],
@@ -428,6 +438,7 @@ describe("PrismaDayLogRepository", () => {
     await repository.save({
       date: NOVEMBER_TENTH,
       weightKg: 82.9,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: NO_DRINK_TIMES,
       outings: [],
@@ -443,9 +454,51 @@ describe("PrismaDayLogRepository", () => {
     expect(await repository.findLatestWeightBefore(NOVEMBER_NINTH)).toBeNull();
   });
 
+  it("leaves the estimated weights out of the latest weight before a date and of the last real weight", async () => {
+    const weighed = {
+      drinks: [],
+      drinkTimes: NO_DRINK_TIMES,
+      outings: [],
+      mood: null,
+      energy: null,
+      memo: null,
+    };
+    await repository.save({
+      ...weighed,
+      date: NOVEMBER_NINTH,
+      weightKg: 83.2,
+      weightEstimated: false,
+    });
+    await repository.save({
+      ...weighed,
+      date: NOVEMBER_TENTH,
+      weightKg: 82.9,
+      weightEstimated: true,
+    });
+
+    expect(await repository.findLatestWeightBefore(NOVEMBER_ELEVENTH)).toBe(
+      83.2,
+    );
+    expect(await repository.findLastRealWeight()).toEqual({
+      date: NOVEMBER_NINTH,
+      weightKg: 83.2,
+      estimated: false,
+    });
+    expect(await repository.findLastWeight()).toEqual({
+      date: NOVEMBER_TENTH,
+      weightKg: 82.9,
+      estimated: true,
+    });
+  });
+
+  it("has no last real weight while nothing was weighed", async () => {
+    expect(await repository.findLastRealWeight()).toBeNull();
+  });
+
   it("finds the last day with an alcoholic drink on or before a date", async () => {
     const quietDay = {
       weightKg: null,
+      weightEstimated: false,
       drinkTimes: NO_DRINK_TIMES,
       outings: [],
       mood: null,

@@ -1,6 +1,7 @@
 .list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -8,8 +9,9 @@
 
 .item {
   display: grid;
-  grid-template-columns: var(--size-version-column) minmax(0, 1fr);
-  gap: var(--space-4);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: var(--space-1);
   align-items: start;
   padding: var(--space-4) 0;
   border-top: var(--border-hairline) solid var(--color-hairline-soft);
@@ -25,8 +27,17 @@
 }
 
 [data-layout="narrow"] .item {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
+  align-items: center;
+}
+
+[data-layout="narrow"] .text {
+  display: contents;
+}
+
+[data-layout="narrow"] .detail,
+[data-layout="narrow"] .action,
+[data-layout="narrow"] .extra {
+  grid-column: 1 / -1;
 }
 
 .mark {

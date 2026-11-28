@@ -1,4 +1,5 @@
 import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
+import { lifeHistoryCountedFrom } from "../../domain/fresh-start/counted-history.js";
 import {
   type AchievementStates,
   type Character,
@@ -12,6 +13,11 @@ import {
   currentMissions,
 } from "../../domain/milestones/reward-records.js";
 import type { Clock } from "../clock.js";
+import {
+  NEVER_RESET,
+  type TrackingStartReader,
+  milestonesCountedFrom,
+} from "../fresh-start/tracking-start-reader.js";
 import type { ScoreRepositories } from "../score/score-sources.js";
 import type { AchievementCatalogue } from "./achievement-catalogue.js";
 import { type ProfileReader, loadLifeHistory } from "./life-history-reader.js";
@@ -39,16 +45,19 @@ export class GetMilestones {
     private readonly rewards: Pick<RewardsRepository, "load">,
     private readonly missions: MissionCatalogue,
     private readonly profile: ProfileReader,
+    private readonly trackingStart: TrackingStartReader = NEVER_RESET,
   ) {}
 
   async character(): Promise<CharacterWithRewards> {
     await this.runner.settled();
     const today = defaultEntryDate(this.clock.now());
-    const [history, records, rewards] = await Promise.all([
+    const [loaded, records, rewards, start] = await Promise.all([
       loadLifeHistory(this.repositories, this.profile, today),
       this.milestones.load(),
       this.rewards.load(),
+      milestonesCountedFrom(this.trackingStart),
     ]);
+    const history = lifeHistoryCountedFrom(loaded, start);
     return {
       ...characterOf(records, history, this.catalogue, today),
       balance: coinBalance(rewards),
@@ -59,11 +68,13 @@ export class GetMilestones {
   async achievements(): Promise<AchievementStatesWithCoins> {
     await this.runner.settled();
     const today = defaultEntryDate(this.clock.now());
-    const [history, records, rewards] = await Promise.all([
+    const [loaded, records, rewards, start] = await Promise.all([
       loadLifeHistory(this.repositories, this.profile, today),
       this.milestones.load(),
       this.rewards.load(),
+      milestonesCountedFrom(this.trackingStart),
     ]);
+    const history = lifeHistoryCountedFrom(loaded, start);
     return {
       ...achievementStatesOf(records, history, this.catalogue, today),
       coinsFromAchievements: coinsFrom(rewards.coinEntries, "achievement-tier"),

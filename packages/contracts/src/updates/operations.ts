@@ -11,7 +11,7 @@ export const OPERATION_TRIGGERS = [
   "command-line",
 ] as const;
 
-export const OPERATION_DIRECTIONS = ["update", "downgrade"] as const;
+export const OPERATION_DIRECTIONS = ["update", "downgrade", "restore"] as const;
 
 export const OPERATION_STATES = [
   "running",

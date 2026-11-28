@@ -145,6 +145,7 @@ const UPDATES_ANSWERS: Readonly<
   Record<UpdatesRefusal, readonly [status: number, code: ApiErrorCode]>
 > = {
   update_in_progress: [HttpStatus.CONFLICT, "update_in_progress"],
+  reset_refused: [HttpStatus.CONFLICT, "reset_refused"],
   updater_unavailable: [HttpStatus.SERVICE_UNAVAILABLE, "updater_unavailable"],
   update_refused: [HttpStatus.CONFLICT, "update_refused"],
   releases_unavailable: [HttpStatus.BAD_GATEWAY, "releases_unavailable"],

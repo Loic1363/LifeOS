@@ -819,6 +819,7 @@ describe('route "/style-guide"', () => {
       ["Chest and coin", "/style-guide/chest-and-coin"],
       ["Files", "/style-guide/files"],
       ["Updates and status", "/style-guide/updates-and-status"],
+      ["Fresh start", "/style-guide/fresh-start"],
       ["States", "/style-guide/states"],
       ["Formats", "/style-guide/formats"],
     ]);
@@ -861,6 +862,7 @@ describe('route "/style-guide"', () => {
       "Pixel chest",
       "Files explorer",
       "Updates and status",
+      "Fresh start",
       "States",
       "Date and time formats",
       "Quantity formats",

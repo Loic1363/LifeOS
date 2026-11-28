@@ -137,6 +137,7 @@ describe("System status", () => {
       "ok updater",
       "ok releases",
       "ok releasesToken",
+      "ok freshStart",
     ]);
     expect(rows[0]?.detail).toBe("api: running, unhealthy.");
     expect(statusHeadline(rows)).toEqual({

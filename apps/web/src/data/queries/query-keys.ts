@@ -25,6 +25,7 @@ export const queryKeys = {
   operationHistory: ["updates", "history"],
   operationDetail: (id: string) => ["updates", "history", id],
   systemStatus: ["system-status"],
+  freshStart: ["fresh-start"],
   profile: ["profile"],
   filesLock: ["files-lock"],
   allFiles: ["files"],

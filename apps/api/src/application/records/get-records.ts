@@ -9,7 +9,12 @@ import {
 } from "../../domain/records/records.js";
 import type { Clock } from "../clock.js";
 import { today } from "../day-log/day-date.js";
+import { countedLoggedDates } from "../day-log/get-streak.js";
 import type { DayLogRepository } from "../day-log/day-log-repository.js";
+import {
+  NEVER_RESET,
+  type TrackingStartReader,
+} from "../fresh-start/tracking-start-reader.js";
 import type { GarminRecordRepository } from "../garmin/garmin-record-repository.js";
 
 export class GetRecords {
@@ -17,6 +22,7 @@ export class GetRecords {
     private readonly dayLogs: DayLogRepository,
     private readonly garminRecords: GarminRecordRepository,
     private readonly clock: Clock,
+    private readonly trackingStart: TrackingStartReader = NEVER_RESET,
   ) {}
 
   async execute(): Promise<Records> {
@@ -25,7 +31,7 @@ export class GetRecords {
     const [activities, sleeps, loggedDates] = await Promise.all([
       this.garminRecords.findActivities(RECORDS_EARLIEST_DATE, now),
       this.garminRecords.findSleeps(nights.from, nights.to),
-      this.dayLogs.listLoggedDates(),
+      countedLoggedDates(this.dayLogs, this.trackingStart),
     ]);
     return {
       longestRun: longestRun(activities),

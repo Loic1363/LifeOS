@@ -35,6 +35,7 @@ export function lastWeightBefore(
   for (const summary of summaries) {
     if (
       summary.weightKg !== null &&
+      !summary.weightEstimated &&
       isBefore(summary.date, day) &&
       (latest === null || isBefore(latest.date, summary.date))
     ) {

@@ -1,7 +1,13 @@
 import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
+import { lifeHistoryCountedFrom } from "../../domain/fresh-start/counted-history.js";
 import { milestoneAdditions } from "../../domain/milestones/milestone-records.js";
 import { rewardAdditions } from "../../domain/milestones/reward-records.js";
 import type { Clock } from "../clock.js";
+import {
+  NEVER_RESET,
+  type TrackingStartReader,
+  milestonesCountedFrom,
+} from "../fresh-start/tracking-start-reader.js";
 import type { ScoreRepositories } from "../score/score-sources.js";
 import type { AchievementCatalogue } from "./achievement-catalogue.js";
 import { type ProfileReader, loadLifeHistory } from "./life-history-reader.js";
@@ -19,16 +25,19 @@ export class RunMilestones {
     private readonly rewards: RewardsRepository,
     private readonly missions: MissionCatalogue,
     private readonly profile: ProfileReader,
+    private readonly trackingStart: TrackingStartReader = NEVER_RESET,
   ) {}
 
   async execute(): Promise<RunAdditions> {
     const now = this.clock.now();
     const today = defaultEntryDate(now);
-    const [history, records, rewardRecords] = await Promise.all([
+    const [loaded, records, rewardRecords, start] = await Promise.all([
       loadLifeHistory(this.repositories, this.profile, today),
       this.milestones.load(),
       this.rewards.load(),
+      milestonesCountedFrom(this.trackingStart),
     ]);
+    const history = lifeHistoryCountedFrom(loaded, start);
     const additions = milestoneAdditions(
       records,
       history,

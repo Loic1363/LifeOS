@@ -7,6 +7,7 @@ import {
   WEEKLY_OUTINGS_DEFAULT,
   WEEKLY_PAGES_READ_DEFAULT,
 } from "../../goals/goals.js";
+import { fnv1a } from "../../numbers/fnv1a.js";
 import type { AchievementCategory } from "../achievements/achievement.js";
 import {
   type DrawnMission,
@@ -35,17 +36,9 @@ interface Candidate {
 
 type Pass = (candidate: Candidate, taken: readonly Candidate[]) => boolean;
 
-const FNV_OFFSET_BASIS = 0x811c9dc5;
-const FNV_PRIME = 0x01000193;
 const KEY_SEPARATOR = ":";
 
-export function fnv1a(text: string): number {
-  let hash = FNV_OFFSET_BASIS;
-  for (let index = 0; index < text.length; index += 1) {
-    hash = Math.imul(hash ^ text.charCodeAt(index), FNV_PRIME) >>> 0;
-  }
-  return hash;
-}
+export { fnv1a };
 
 export function goalAmount(goal: MissionGoal, goals: Goals): number | null {
   switch (goal) {

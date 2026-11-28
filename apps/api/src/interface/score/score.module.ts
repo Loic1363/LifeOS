@@ -1,5 +1,9 @@
 import { Module } from "@nestjs/common";
 import { CLOCK, type Clock } from "../../application/clock.js";
+import {
+  TRACKING_START_READER,
+  type TrackingStartReader,
+} from "../../application/fresh-start/tracking-start-reader.js";
 import { GetScore } from "../../application/score/get-score.js";
 import { ListScoreHistory } from "../../application/score/list-score-history.js";
 import type { ScoreRepositories } from "../../application/score/score-sources.js";
@@ -18,15 +22,21 @@ import {
     scoreRepositoriesProvider,
     {
       provide: GetScore,
-      useFactory: (repositories: ScoreRepositories, clock: Clock) =>
-        new GetScore(repositories, clock),
-      inject: [SCORE_REPOSITORIES, CLOCK],
+      useFactory: (
+        repositories: ScoreRepositories,
+        clock: Clock,
+        trackingStart: TrackingStartReader,
+      ) => new GetScore(repositories, clock, trackingStart),
+      inject: [SCORE_REPOSITORIES, CLOCK, TRACKING_START_READER],
     },
     {
       provide: ListScoreHistory,
-      useFactory: (repositories: ScoreRepositories, clock: Clock) =>
-        new ListScoreHistory(repositories, clock),
-      inject: [SCORE_REPOSITORIES, CLOCK],
+      useFactory: (
+        repositories: ScoreRepositories,
+        clock: Clock,
+        trackingStart: TrackingStartReader,
+      ) => new ListScoreHistory(repositories, clock, trackingStart),
+      inject: [SCORE_REPOSITORIES, CLOCK, TRACKING_START_READER],
     },
   ],
 })

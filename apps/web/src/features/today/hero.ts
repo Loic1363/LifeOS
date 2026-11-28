@@ -1,5 +1,6 @@
 import {
   SCORE_WINDOW_DAYS,
+  type ScoreBuildUp,
   type ScoreCriterion,
   type ScoreCriterionKey,
   type ScoreHistoryResponse,
@@ -37,6 +38,11 @@ export const NO_SCORE_HISTORY = "No score history yet";
 export interface HeroSources {
   readonly score: ScoreResponse | undefined;
   readonly history: ScoreHistoryResponse | undefined;
+  readonly buildUp?: ScoreBuildUp | null | undefined;
+}
+
+export function scoreBuildUpLine(buildUp: ScoreBuildUp): string {
+  return `Your score builds up over the ${String(buildUp.days)} days after your fresh start (day ${String(buildUp.day)} of ${String(buildUp.days)}).`;
 }
 
 export interface HeroChart {
@@ -203,8 +209,12 @@ function heroChart(history: ScoreHistoryResponse | undefined): HeroChart {
 }
 
 export function hero(sources: HeroSources): Hero {
+  const card = heroCard(sources.score);
   return {
-    card: heroCard(sources.score),
+    card:
+      sources.buildUp == null
+        ? card
+        : { ...card, note: scoreBuildUpLine(sources.buildUp) },
     chart: heroChart(sources.history),
   };
 }

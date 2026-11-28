@@ -24,6 +24,7 @@ export function toReplaceDayInput(
   return {
     date,
     weightKg: fields.weightKg,
+    weightEstimated: fields.weightEstimated,
     drinks: fields.drinks.map((serving) => ({
       type: serving.type,
       sizeMl: serving.sizeMl,

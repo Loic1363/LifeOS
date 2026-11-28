@@ -274,3 +274,126 @@ describe("everything else is refused", () => {
     expect(dockerCommandRefusal(args, SCOPE)).toContain("refuses");
   });
 });
+
+describe("the two fixed actions of a fresh start", () => {
+  const current = composePrefix(SCOPE, "current");
+  const tools = [...current, "run", "--rm", "--no-deps", "-T", "tools"];
+  const PRE_RESET = "lifeos-2026-11-27T21-10-00Z-pre-reset";
+  const restore = (name: string, ...rest: string[]) => [
+    ...tools,
+    "backup:restore",
+    name,
+    ...rest,
+  ];
+  const CONFIRMED = ["--production", "--confirm", "lifeos", "--json"];
+
+  it("allows the backup before a reset, exactly as the updater builds it", () => {
+    const command = dockerCommands.preResetBackup(SCOPE, "current", "tools");
+
+    expect(command.slice(current.length)).toEqual([
+      "run",
+      "--rm",
+      "--no-deps",
+      "-T",
+      "tools",
+      "backup:now",
+      "--kind",
+      "pre-reset",
+      "--json",
+    ]);
+    expect(dockerCommandRefusal(command, SCOPE)).toBeNull();
+  });
+
+  it("allows the restore of a backup taken before a reset, into lifeos only", () => {
+    const command = dockerCommands.restoreBackup(
+      SCOPE,
+      "current",
+      "tools",
+      PRE_RESET,
+    );
+
+    expect(command).toEqual(restore(PRE_RESET, ...CONFIRMED));
+    expect(dockerCommandRefusal(command, SCOPE)).toBeNull();
+  });
+
+  const refused: readonly [string, readonly string[]][] = [
+    [
+      "a backup before a reset of a named database",
+      [...tools, "backup:now", "postgres", "--kind", "pre-reset", "--json"],
+    ],
+    [
+      "a backup before a reset linked to versions",
+      [
+        ...tools,
+        "backup:now",
+        "--kind",
+        "pre-reset",
+        "--from",
+        "0.2.0",
+        "--to",
+        "0.2.1",
+        "--json",
+      ],
+    ],
+    [
+      "a backup before a reset without the JSON answer",
+      [...tools, "backup:now", "--kind", "pre-reset"],
+    ],
+    [
+      "a backup of another kind on request",
+      [...tools, "backup:now", "--kind", "manual", "--json"],
+    ],
+    ["a daily backup", [...tools, "backup:now", "--kind", "daily", "--json"]],
+    [
+      "a restore of a manual backup",
+      restore("lifeos-2026-11-27T21-10-00Z-manual", ...CONFIRMED),
+    ],
+    [
+      "a restore of a backup taken before a migration",
+      restore("lifeos-2026-11-27T21-10-00Z-pre-migration", ...CONFIRMED),
+    ],
+    [
+      "a restore of a name that only ends like a backup taken before a reset",
+      restore("../../etc/passwd-pre-reset", ...CONFIRMED),
+    ],
+    [
+      "a restore of a file path",
+      restore(
+        "/backups/lifeos-2026-11-27T21-10-00Z-pre-reset/database.sql.gz",
+        ...CONFIRMED,
+      ),
+    ],
+    [
+      "a restore of a backup taken before a reset into another database",
+      restore(PRE_RESET, "--production", "--confirm", "postgres", "--json"),
+    ],
+    [
+      "a restore of a backup taken before a reset with a target database",
+      restore(PRE_RESET, "lifeos_other", ...CONFIRMED),
+    ],
+    [
+      "a restore of a backup taken before a reset without the confirmation",
+      restore(PRE_RESET, "--production", "--json"),
+    ],
+    [
+      "a restore of a backup taken before a reset in another project",
+      [
+        ...composePrefix({ ...SCOPE, project: "other-project" }, "current"),
+        "run",
+        "--rm",
+        "--no-deps",
+        "-T",
+        "tools",
+        "backup:restore",
+        PRE_RESET,
+        ...CONFIRMED,
+      ],
+    ],
+  ];
+
+  it.each(refused)("refuses %s", (_, args) => {
+    expect(dockerCommandRefusal(args, SCOPE)).toContain(
+      "is not one of its fixed actions",
+    );
+  });
+});
