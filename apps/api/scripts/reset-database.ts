@@ -1,4 +1,5 @@
 import { Client } from "pg";
+import { withUtcSession } from "../src/infrastructure/database/utc-session.ts";
 import { loadRootEnvironmentFile } from "../src/interface/configuration/root-environment-file.ts";
 import { applyMigrations } from "./apply-migrations.ts";
 import { askForDatabaseName } from "./ask-for-database-name.ts";
@@ -11,7 +12,9 @@ import {
 
 async function dropAndCreate(plan: DatabaseResetPlan): Promise<void> {
   const database = quotedIdentifier(plan.databaseName);
-  const client = new Client({ connectionString: plan.administrativeUrl });
+  const client = new Client({
+    connectionString: withUtcSession(plan.administrativeUrl),
+  });
   await client.connect();
   try {
     await client.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);

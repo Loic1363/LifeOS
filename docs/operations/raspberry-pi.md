@@ -28,7 +28,7 @@ Rules for every command of this page:
 | `proxy` | `ghcr.io/<owner>/lifeos-web:<version>` | nginx on port 80: the web app, and `/api` forwarded to the API with the address of the device |
 | `api` | `ghcr.io/<owner>/lifeos-api:<version>` | The API, as the owner of the share; the share is mounted at `/files` |
 | `postgres` | `postgres:18.6-trixie` | The database, on the SSD, published on no port |
-| `migrate` | `ghcr.io/<owner>/lifeos-tools:<version>` | Runs once at each start: a backup if a migration is pending, then the migrations. The API starts only if it succeeds |
+| `migrate` | `ghcr.io/<owner>/lifeos-tools:<version>` | Runs once at each start: a backup if a migration is pending, then the migrations, then the instants step ("Instants in UTC"). The API starts only if it succeeds |
 | `backup` | `ghcr.io/<owner>/lifeos-tools:<version>` | A backup every day at `BACKUP_TIME`, and one at start when the last is more than 24 hours old |
 | `tools` | `ghcr.io/<owner>/lifeos-tools:<version>` | Runs a command on request: backups, restore, import, Files password |
 | `updater` | `ghcr.io/<owner>/lifeos-updater:<version>` | From 0.2.0: installs a version, goes back to one, and reports the state of the services, on request of the API only. It holds the Docker socket, runs as the owner of the share with a read-only file system and no extra privilege, and publishes no port |
@@ -337,6 +337,28 @@ A backup is taken every day at `BACKUP_TIME`, one at start when the last one is 
    lifeos exec postgres psql -U lifeos -d postgres -c 'DROP DATABASE "lifeos_before_<date and time>";'
    ```
 
+### Instants in UTC
+
+From version 0.2.2 on, every database session of LifeOS runs in UTC, whatever `TZ` says; `TZ` still sets the time of the daily backup and the time zone shown in Settings → About. Up to 0.2.1 the sessions ran in Europe/Brussels and stored every instant one hour early in winter time, two in summer time.
+
+The update to 0.2.2 corrects the stored instants once, by itself: after the backup of the update and the migration, before the API starts. `lifeos logs migrate` shows it, with one line per column that holds values. For example:
+
+```
+Instants: sessions that ask for no time zone run in Europe/Brussels on this database, so the instants stored through them are corrected once.
+Instants: drink_time.drunk_at: 12 value(s) changed.
+Instants: garmin_sleep.start_utc: 9 value(s) changed from the Garmin payload, 204 already exact, 0 without the payload field changed as read.
+Instants: 3120 value(s) changed in one transaction. The default time zone of the database is now UTC, and 3 other session(s) of it were ended.
+```
+
+- Every time LifeOS shows stays what it was before the update, except the sleep and activity times of Garmin records imported from the PC, which become exact: they were shown one or two hours late since the move.
+- Other values imported from the PC, drink times among them, keep the hour they have been shown late since the move. Enter a drink time again to set it right.
+- The correction also gives the database `lifeos`, and no other, UTC as its default time zone, and ends the sessions of it that were open, so that the version being replaced cannot write an early instant meanwhile.
+- At every later start the same service prints `Instants: already corrected on …; nothing to do.`
+- When the correction has a doubt, it changes nothing and says why in one line starting with `The instants of this database were not corrected`. The API of 0.2.2 then refuses to start on that database, so the update fails and LifeOS goes back to 0.2.1 with its backup, as for any version that does not become healthy. Settings → Versions → History → Details shows the line among the logs of `migrate`. Report it.
+- From 0.2.2 on, the API never starts on a database whose instants were not settled by `migrate`. If `lifeos logs api` repeats `The instants of this database are not settled`, run `lifeos up -d`, which runs `migrate` first, and read `lifeos logs migrate`. When the database cannot be reached at all, the API starts and reports it as down, as before.
+- A backup taken before 0.2.2 can still be restored: it is corrected at the start that follows the restore, by the updater or by `lifeos up -d`, and `backup:restore` says so. A backup taken since carries the mark of the correction and is left alone.
+- Going back to 0.2.1 restores the backup taken when leaving it, whose instants match that version. What was entered under 0.2.2 leaves LifeOS, as for any return over a migration.
+
 ### Fresh start
 
 In LifeOS: Settings → General → "Fresh start", at the bottom, under "Danger zone". Choose what to reset, enter today's weight, then confirm with the word `RESET` and the Files password. The updater first takes a backup of kind `pre-reset`; nothing is deleted if that fails. LifeOS then deletes the chosen categories, counts the score and the streaks from today, and gives every day without a weight since the last recorded one an estimated weight. Restarted milestones count from the next day: experience, achievements and missions start again tomorrow, so nothing is granted for what today already holds. Garmin data, the library, calendars, routines, goals, the weight history, the people named in outings and the settings are kept.
@@ -345,7 +367,7 @@ For 7 days the same section offers "Undo the reset", with the Files password. Th
 
 If the restore fails, LifeOS is started again unchanged. If LifeOS does not become healthy after the restore, the operation ends as "Needs attention" and names the database kept aside, `lifeos_before_<date and time>`: follow "Restore a backup" from step 3.
 
-After 7 days, or from the command line, a `pre-reset` backup is restored like any other, with "Restore a backup".
+After 7 days, or from the command line, a `pre-reset` backup is restored like any other, with "Restore a backup". A `pre-reset` backup taken under 0.2.1 and restored under 0.2.2, by the undo or by hand, is corrected at the start that follows ("Instants in UTC"); the 7 days still count from the reset.
 
 ### Overrides
 

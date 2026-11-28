@@ -14,6 +14,13 @@ import {
   timeoutReason,
 } from "../domain/health-verdict.ts";
 import {
+  type Leftovers,
+  type ObservedService,
+  leftoversOf,
+  onlyStartedAgain,
+  startedAgain,
+} from "../domain/leftovers.ts";
+import {
   type StoredOperation,
   finishedAs,
   hasStep,
@@ -92,12 +99,23 @@ export class StepFailed extends Error {
   }
 }
 
+interface Restart {
+  readonly leftovers: Leftovers;
+  started: ReadonlySet<string>;
+}
+
+interface Seen {
+  readonly services: readonly ObservedService[];
+  readonly apiVersion: string | null;
+}
+
 interface HealthWatch {
   readonly manifest: StackManifest;
   readonly version: string;
   readonly deadline: number;
   readonly step: OperationStepKey;
   readonly stopWhen: (() => boolean) | null;
+  readonly restart: Restart | null;
 }
 
 export class OperationRun {
@@ -233,6 +251,10 @@ export class OperationRun {
   ): Promise<void> {
     const deadline = this.now().getTime() + HEALTH_LIMIT_MS;
     await this.step(startStep, async () => {
+      const restart: Restart = {
+        leftovers: leftoversOf((await this.observe()).services),
+        started: new Set(),
+      };
       const controller = new AbortController();
       let ended = false;
       let upError: unknown = null;
@@ -251,6 +273,7 @@ export class OperationRun {
           deadline,
           step: startStep,
           stopWhen: () => ended,
+          restart,
         });
       } catch (error) {
         controller.abort();
@@ -264,6 +287,7 @@ export class OperationRun {
           version,
           startStep,
           upError,
+          restart,
         );
       }
     });
@@ -274,6 +298,7 @@ export class OperationRun {
         deadline,
         step: healthStep,
         stopWhen: null,
+        restart: null,
       }),
     );
   }
@@ -283,10 +308,16 @@ export class OperationRun {
     version: string,
     step: OperationStepKey,
     error: unknown,
+    restart: Restart,
   ): Promise<StepFailed> {
     const observation = await this.observe();
     const output = error instanceof StackFailure ? error.output : "";
-    const verdict = healthVerdict(manifest, version, observation, {});
+    const verdict = healthVerdict(
+      manifest,
+      version,
+      this.judgedSince(restart, observation),
+      {},
+    );
     if (verdict.kind === "failed") {
       return new StepFailed(step, verdict.failure, verdict.reason, output);
     }
@@ -307,12 +338,29 @@ export class OperationRun {
     );
   }
 
-  private async observe(): Promise<HealthObservation> {
+  private async observe(): Promise<Seen> {
     const [services, apiVersion] = await Promise.all([
-      this.dependencies.stack.services("current").catch(() => []),
+      this.dependencies.stack
+        .services("current")
+        .catch((): ObservedService[] => []),
       this.dependencies.apiHealth.version().catch(() => null),
     ]);
     return { services, apiVersion };
+  }
+
+  private judgedSince(restart: Restart | null, seen: Seen): HealthObservation {
+    if (restart === null) {
+      return seen;
+    }
+    restart.started = startedAgain(
+      restart.leftovers,
+      seen.services,
+      restart.started,
+    );
+    return {
+      services: onlyStartedAgain(seen.services, restart.started),
+      apiVersion: seen.apiVersion,
+    };
   }
 
   private async watchHealth(watch: HealthWatch): Promise<void> {
@@ -322,7 +370,7 @@ export class OperationRun {
       const verdict = healthVerdict(
         watch.manifest,
         watch.version,
-        observation,
+        this.judgedSince(watch.restart, observation),
         stoppedPolls,
       );
       if (verdict.kind === "healthy") {
@@ -584,7 +632,11 @@ export class OperationRun {
     const restores =
       levelBefore !== null &&
       backup !== null &&
-      rollbackNeedsRestore(levelBefore, levelNow);
+      rollbackNeedsRestore(
+        levelBefore,
+        levelNow,
+        this.stored.operation.failure,
+      );
     await this.keep(
       withSteps(
         this.stored,

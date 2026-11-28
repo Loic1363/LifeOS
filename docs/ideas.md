@@ -19,7 +19,8 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Dependency review: npm reports 12 vulnerabilities (9 moderate, 3 high); review them without npm audit fix --force, and plan Prisma 8 when it leaves release candidate.
 - Lint memory margin: the web workspace lint peaks at about 1.4 GB of the 2 GB of CI; revisit with the per-page bundle split.
 - A fixed updater action that removes LifeOS images older than the previous version, by full name, after a successful update.
-- Instants shifted by the time zone of PostgreSQL (planned as its own task, version 0.2.2). In the production stack PostgreSQL runs in Europe/Brussels: an instant written by the API is stored one hour early (observed in winter time; summer time should give two, not observed) and read back exactly as written, so nothing shows a wrong time, except a value the database writes itself with now(), which reads late, and an instant inside the hour skipped at the spring clock change, which would come back one hour late. Present since 0.1.0; the development database runs in UTC, so no test sees it. The task: make the API's database session run in UTC, and correct once, behind a backup, the instants already stored.
+- A marker for a first installation from a PC export: let data:import record that an export comes from a UTC database, or let development databases carry the decision row of instant_correction, so that the instants step of the first start keeps the exact values of the export; update "First install" of the runbook at the same time.
+- Show the decision row of instant_correction (when, corrected or not needed, the counts) in System status.
 
 ## Confirmed modules (planned)
 
@@ -86,6 +87,10 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Files: recognise study folders (projects, construction sites, internships) and surface them.
 - Files: a name index if search becomes slow on the drive.
 - Files on desktop: bring it to the quality of the phone layout (for example the free space shown at the bottom).
+- Today page redesign: room for a plans card next to the existing cards (eight cards are too many in one row; consider two rows or a different arrangement).
+- Sleep: a bedtime plan.
+- Reminders and notifications for plans ("X pages left to read this week").
+- Plans as score targets: let the user's plans set the weekly targets of the score (requires an ADR).
 
 ### Home upkeep
 - Recurring home tasks: tidy the room about every 1.5 weeks, vacuum every 2 to 3 weeks, change the sheets monthly.

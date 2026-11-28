@@ -17,6 +17,7 @@ import {
   newRestoreOperation,
   operationIdOf,
 } from "../domain/operation-record.ts";
+import { withoutContainer } from "../domain/leftovers.ts";
 import { planResetUndo } from "../domain/reset-undo-plan.ts";
 import { planUpdate } from "../domain/update-plan.ts";
 import {
@@ -119,7 +120,7 @@ export class UpdaterService {
       updaterVersion: this.dependencies.updaterVersion,
       operation: current?.operation ?? null,
       lastOperation: history[0] ?? null,
-      services,
+      services: services.map(withoutContainer),
       dataDisk,
     };
   }

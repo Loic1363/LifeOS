@@ -204,6 +204,7 @@ describe("the PostgreSQL programs", () => {
       PGPORT: "5432",
       PGUSER: "lifeos",
       PGPASSWORD: "s@cret",
+      PGTZ: "UTC",
       PGOPTIONS: "-c default_transaction_read_only=on",
     });
     expect(invocation.args.join(" ")).not.toContain("cret");
@@ -224,6 +225,8 @@ describe("the PostgreSQL programs", () => {
       join(ROOT, ".env"),
       "exec",
       "-T",
+      "-e",
+      "PGTZ=UTC",
       "postgres",
       "psql",
       "--username",

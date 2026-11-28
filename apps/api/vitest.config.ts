@@ -12,7 +12,11 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.spec.ts", "test/**/*.spec.ts", "scripts/**/*.spec.ts"],
-    exclude: [...configDefaults.exclude, "src/**/*.integration.spec.ts"],
+    exclude: [
+      ...configDefaults.exclude,
+      "src/**/*.integration.spec.ts",
+      "scripts/**/*.integration.spec.ts",
+    ],
     env: { ...FILES_VARIABLES_KEPT_EMPTY },
   },
 });

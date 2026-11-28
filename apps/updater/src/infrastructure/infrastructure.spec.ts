@@ -65,14 +65,32 @@ describe("DockerCli", () => {
 describe("servicesOfPs", () => {
   it("reads the services of the project, one object per line or as an array", () => {
     const lines = [
-      '{"Service":"api","State":"running","Health":"healthy","ExitCode":0}',
-      '{"Service":"migrate","State":"exited","Health":"","ExitCode":0}',
+      '{"ID":"4f0c1d2e3a5b","Service":"api","State":"running","Health":"healthy","ExitCode":0}',
+      '{"ID":"9a8b7c6d5e4f","Service":"migrate","State":"exited","Health":"","ExitCode":0}',
       '{"Service":"proxy","State":"restarting","Health":"","ExitCode":1}',
     ].join("\n");
     const expected = [
-      { service: "api", state: "running", health: "healthy", exitCode: null },
-      { service: "migrate", state: "exited", health: "none", exitCode: 0 },
-      { service: "proxy", state: "restarting", health: "none", exitCode: null },
+      {
+        containerId: "4f0c1d2e3a5b",
+        service: "api",
+        state: "running",
+        health: "healthy",
+        exitCode: null,
+      },
+      {
+        containerId: "9a8b7c6d5e4f",
+        service: "migrate",
+        state: "exited",
+        health: "none",
+        exitCode: 0,
+      },
+      {
+        containerId: null,
+        service: "proxy",
+        state: "restarting",
+        health: "none",
+        exitCode: null,
+      },
     ];
     expect(servicesOfPs(lines)).toEqual(expected);
     expect(servicesOfPs(`[${lines.split("\n").join(",")}]`)).toEqual(expected);

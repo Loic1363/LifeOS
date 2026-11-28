@@ -157,18 +157,21 @@ describe("a version that does not become healthy", () => {
       stack.running === "0.2.1"
         ? Promise.resolve([
             {
+              containerId: "migrate-of-0.2.1",
               service: "migrate",
               state: "exited",
               health: "none",
               exitCode: 0,
             },
             {
+              containerId: "api-of-0.2.1",
               service: "api",
               state: "running",
               health: "starting",
               exitCode: null,
             },
             {
+              containerId: "proxy-of-0.2.1",
               service: "proxy",
               state: "created",
               health: "none",

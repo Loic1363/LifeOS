@@ -36,6 +36,7 @@ export const TABLE_FATES: Readonly<Record<string, TableFate>> = {
   gym_routine_exercise: KEPT,
   gym_set: emptiedBy("gym"),
   gym_workout: emptiedBy("gym"),
+  instant_correction: KEPT,
   learning_book: KEPT,
   learning_cover: KEPT,
   learning_episode: KEPT,

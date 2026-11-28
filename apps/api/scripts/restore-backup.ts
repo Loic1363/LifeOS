@@ -15,7 +15,11 @@ import {
   runCommand,
   sizeText,
 } from "./operations/command-line.ts";
-import { databaseExists, tablesOf } from "./operations/database-admin.ts";
+import {
+  databaseExists,
+  instantsAreSettled,
+  tablesOf,
+} from "./operations/database-admin.ts";
 import {
   databaseNameOfUrl,
   isTestDatabase,
@@ -145,6 +149,11 @@ export async function restoreBackup(args: readonly string[]): Promise<void> {
   output.say(
     `${target} now holds the restored data: ${String(outcome.counts.size)} tables, ${String(totalRows(outcome.counts))} rows, every count equal to the dump.`,
   );
+  if (client.kind === "local" && !(await instantsAreSettled(client, target))) {
+    output.say(
+      `This backup dates from before the instants were corrected: ${target} is corrected at the next start of LifeOS, before the API starts.`,
+    );
+  }
   if (outcome.replaced?.fate === "kept") {
     output.say(
       `The previous ${target} is kept as ${outcome.replaced.name}. Once you are satisfied, remove it with the SQL: DROP DATABASE "${outcome.replaced.name}";`,

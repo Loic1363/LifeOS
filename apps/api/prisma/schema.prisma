@@ -804,3 +804,15 @@ model FreshStart {
   @@index([performedAt])
   @@map("fresh_start")
 }
+
+model InstantCorrection {
+  id               Int      @id @db.SmallInt
+  decidedAt        DateTime @map("decided_at") @db.Timestamptz(3)
+  outcome          String   @db.VarChar(20)
+  sessionTimeZone  String   @map("session_time_zone") @db.VarChar(64)
+  databaseTimeZone String?  @map("database_time_zone") @db.VarChar(64)
+  sessionsEnded    Int?     @map("sessions_ended")
+  valuesChanged    Json     @map("values_changed") @db.JsonB
+
+  @@map("instant_correction")
+}
