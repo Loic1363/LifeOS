@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.2.1] — 2026-11-28
+
+- 0034 — Fresh start: reset chosen statistics, complete the weight history, update screen fixes ([report](docs/reports/0034-fresh-start.md))
+
 ## [0.2.0] — 2026-11-25
 
 - 0033 — In-app updates: available version, release notes, update, rollback, status ([report](docs/reports/0033-in-app-updates.md))
