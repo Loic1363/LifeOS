@@ -117,6 +117,14 @@ export function toDailySummary(item: JsonObject): GarminDailySummary | null {
   };
 }
 
+export function sleepStartUtc(item: JsonObject): Date | null {
+  return instantOfEpoch(readNumber(item, "sleepStartTimestampGMT"));
+}
+
+export function sleepEndUtc(item: JsonObject): Date | null {
+  return instantOfEpoch(readNumber(item, "sleepEndTimestampGMT"));
+}
+
 export function toSleep(item: JsonObject): GarminSleep | null {
   const date = calendarDateOf(readString(item, "calendarDate"));
   if (date === null) {
@@ -137,8 +145,8 @@ export function toSleep(item: JsonObject): GarminSleep | null {
     lightSeconds: wholeNonNegativeOrNull(readNumber(item, "lightSleepSeconds")),
     remSeconds: wholeNonNegativeOrNull(readNumber(item, "remSleepSeconds")),
     awakeSeconds: wholeNonNegativeOrNull(readNumber(item, "awakeSleepSeconds")),
-    startUtc: instantOfEpoch(readNumber(item, "sleepStartTimestampGMT")),
-    endUtc: instantOfEpoch(readNumber(item, "sleepEndTimestampGMT")),
+    startUtc: sleepStartUtc(item),
+    endUtc: sleepEndUtc(item),
     startLocal:
       localStart === null ? null : localDateTimeFromShiftedEpoch(localStart),
     endLocal:
@@ -160,7 +168,7 @@ export function activityNeedsDetail(item: JsonObject): boolean {
   );
 }
 
-function activityStartUtc(item: JsonObject): Date | null {
+export function activityStartUtc(item: JsonObject): Date | null {
   return (
     instantOfGmtText(readString(item, "startTimeGMT")) ??
     instantOfEpoch(readNumber(item, "beginTimestamp"))

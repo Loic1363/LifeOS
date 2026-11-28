@@ -167,6 +167,25 @@ export async function appliedMigrationsOf(
   );
 }
 
+const INSTANTS_RECORD_TABLE = "instant_correction";
+
+export async function instantsAreSettled(
+  client: PostgresClient,
+  database: string,
+): Promise<boolean> {
+  const tables = await tablesOf(client, database);
+  if (!tables.includes(INSTANTS_RECORD_TABLE)) {
+    return false;
+  }
+  const rows = await query(
+    client,
+    database,
+    `SELECT 1 FROM public.${quotedIdentifier(INSTANTS_RECORD_TABLE)}`,
+    true,
+  );
+  return rows.length > 0;
+}
+
 export async function loadDump(
   client: PostgresClient,
   database: string,

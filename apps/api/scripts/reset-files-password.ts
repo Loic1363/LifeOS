@@ -1,4 +1,5 @@
 import { Client } from "pg";
+import { withUtcSession } from "../src/infrastructure/database/utc-session.ts";
 import { loadRootEnvironmentFile } from "../src/interface/configuration/root-environment-file.ts";
 import { databaseNameOf } from "../test/integration/test-database-url.ts";
 import { askForPasswordTwice } from "./ask-for-password.ts";
@@ -17,7 +18,9 @@ function refuse(message: string): void {
 }
 
 async function store(databaseUrl: string, password: string): Promise<void> {
-  const client = new Client({ connectionString: databaseUrl });
+  const client = new Client({
+    connectionString: withUtcSession(databaseUrl),
+  });
   await client.connect();
   try {
     await resetFilesPassword(client, password);

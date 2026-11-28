@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { applyMigrations } from "./apply-migrations.ts";
 import { rotateBackups, takeBackup } from "./operations/backup-store.ts";
 import {
+  type OperationsContext,
   operationsContext,
   runCommand,
   sizeText,
@@ -15,6 +16,8 @@ import {
   databaseNameOfUrl,
   requireDatabaseName,
 } from "./operations/database-names.ts";
+import { InstantsDoubt } from "./operations/instant-correction-rules.ts";
+import { settleInstants } from "./operations/instant-correction.ts";
 import {
   migrationFoldersIn,
   migrationPlan,
@@ -24,12 +27,12 @@ const MIGRATIONS = fileURLToPath(
   new URL("../prisma/migrations", import.meta.url),
 );
 
-export async function migrateOnStart(): Promise<void> {
-  const { environment, client } = operationsContext();
-  const database = requireDatabaseName(
-    databaseNameOfUrl(environment.databaseUrl),
-  );
-  await waitUntilReachable(client, database);
+type DatabaseOrigin = "created-now" | "existed";
+
+async function applyPendingMigrations(
+  { environment, client }: OperationsContext,
+  database: string,
+): Promise<DatabaseOrigin> {
   const plan = migrationPlan(
     migrationFoldersIn(MIGRATIONS),
     await appliedMigrationsOf(client, database),
@@ -43,12 +46,14 @@ export async function migrateOnStart(): Promise<void> {
     console.log(
       `The database ${database} is up to date for version ${environment.version}.`,
     );
-    return;
+    return "existed";
   }
   console.log(
     `Version ${environment.version} has ${String(plan.pending.length)} migration(s) to apply: ${plan.pending.join(", ")}`,
   );
-  if ((await tablesOf(client, database)).length > 0) {
+  const origin: DatabaseOrigin =
+    (await tablesOf(client, database)).length > 0 ? "existed" : "created-now";
+  if (origin === "existed") {
     const taken = await takeBackup({
       client,
       database,
@@ -71,6 +76,41 @@ export async function migrateOnStart(): Promise<void> {
   console.log(
     `The database ${database} is up to date for version ${environment.version}.`,
   );
+  return origin;
+}
+
+export const LEFT_UNSETTLED =
+  "Instants: no decision is recorded, so the API of this version does not start on this database. During an update, LifeOS goes back to the version before and restores its backup.";
+
+async function settleInstantsOrLeaveUnsettled(
+  databaseUrl: string,
+  origin: DatabaseOrigin,
+): Promise<void> {
+  try {
+    await settleInstants({
+      databaseUrl,
+      createdByThisVersion: origin === "created-now",
+      say: (line) => {
+        console.log(line);
+      },
+    });
+  } catch (error) {
+    if (!(error instanceof InstantsDoubt)) {
+      throw error;
+    }
+    console.error(error.message);
+    console.error(LEFT_UNSETTLED);
+  }
+}
+
+export async function migrateOnStart(): Promise<void> {
+  const context = operationsContext();
+  const database = requireDatabaseName(
+    databaseNameOfUrl(context.environment.databaseUrl),
+  );
+  await waitUntilReachable(context.client, database);
+  const origin = await applyPendingMigrations(context, database);
+  await settleInstantsOrLeaveUnsettled(context.environment.databaseUrl, origin);
 }
 
 export function run(): Promise<void> {

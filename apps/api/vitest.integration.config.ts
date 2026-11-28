@@ -17,7 +17,10 @@ export default defineConfig({
   plugins: [swc.vite({ module: { type: "es6" } })],
   test: {
     environment: "node",
-    include: ["src/**/*.integration.spec.ts"],
+    include: [
+      "src/**/*.integration.spec.ts",
+      "scripts/**/*.integration.spec.ts",
+    ],
     globalSetup: ["test/integration/global-setup.ts"],
     env: { DATABASE_URL: testDatabaseUrl, ...FILES_VARIABLES_KEPT_EMPTY },
     fileParallelism: false,

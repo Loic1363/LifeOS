@@ -1,11 +1,14 @@
 import {
   MINIMUM_FREE_BYTES_FOR_UPDATE,
   type BackupReference,
+  type FailureCode,
   type PlanRefusal,
   type UpdatePlan,
   compareVersionTexts,
   hasUpdater,
 } from "@lifeos/contracts";
+
+const MIGRATION_FAILED: FailureCode = "migration-failed";
 
 export interface MigrationLevel {
   readonly latest: string | null;
@@ -136,6 +139,11 @@ export function planUpdate(input: PlanInput): UpdatePlan {
 export function rollbackNeedsRestore(
   levelBefore: MigrationLevel,
   levelNow: MigrationLevel | null,
+  failure: FailureCode | null = null,
 ): boolean {
-  return levelNow === null || !sameLevel(levelBefore, levelNow);
+  return (
+    failure === MIGRATION_FAILED ||
+    levelNow === null ||
+    !sameLevel(levelBefore, levelNow)
+  );
 }

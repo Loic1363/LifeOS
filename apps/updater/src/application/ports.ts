@@ -3,9 +3,9 @@ import type {
   DiskSpace,
   FailureCode,
   Operation,
-  ServiceState,
 } from "@lifeos/contracts";
 import type { DefinitionSlot } from "../domain/docker-commands.ts";
+import type { ObservedService } from "../domain/leftovers.ts";
 import type { StoredOperation } from "../domain/operation-record.ts";
 import type { StackManifest } from "../domain/stack-manifest.ts";
 import type { MigrationLevel, ShelvedBackup } from "../domain/update-plan.ts";
@@ -45,7 +45,7 @@ export interface Stack {
     signal: AbortSignal,
   ): Promise<void>;
   upUpdater(slot: DefinitionSlot, updater: string): Promise<void>;
-  services(slot: DefinitionSlot): Promise<ServiceState[]>;
+  services(slot: DefinitionSlot): Promise<ObservedService[]>;
   logs(slot: DefinitionSlot, services: readonly string[]): Promise<string>;
   migrationLevel(slot: DefinitionSlot, tools: string): Promise<MigrationLevel>;
   preUpdateBackup(

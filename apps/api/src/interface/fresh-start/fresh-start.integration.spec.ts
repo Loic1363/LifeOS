@@ -267,9 +267,9 @@ describe("the inventory of the tables", () => {
     );
   });
 
-  it("starts from a realistic copy: every table but the two of the fresh start holds rows", () => {
+  it("starts from a realistic copy: every table holds rows, but the log of fresh starts and the record of the instants", () => {
     for (const table of Object.keys(TABLE_FATES)) {
-      if (table === "fresh_start") {
+      if (table === "fresh_start" || table === "instant_correction") {
         expect(before[table]?.rows, table).toBe(0);
       } else {
         expect(before[table]?.rows, table).toBeGreaterThan(0);
@@ -289,7 +289,7 @@ describe("a reset of every category", () => {
     const after = await fingerprints();
     const kept = tablesWithFate("kept");
 
-    expect(kept).toHaveLength(29);
+    expect(kept).toHaveLength(30);
     expectUnchanged(after, before, kept);
   });
 

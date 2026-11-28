@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { SESSION_TIME_ZONE } from "../../src/infrastructure/database/utc-session.ts";
 import type { PostgresClientKind } from "./operations-environment.ts";
 
 export type PostgresProgram = "pg_dump" | "psql";
@@ -48,6 +49,7 @@ export function localPostgresClient(databaseUrl: string): PostgresClient {
           PGPORT: url.port === "" ? DEFAULT_PORT : url.port,
           PGUSER: userOf(url),
           PGPASSWORD: decodeURIComponent(url.password),
+          PGTZ: SESSION_TIME_ZONE,
           PGOPTIONS: options.readOnly === true ? READ_ONLY_OPTIONS : undefined,
         },
       };
@@ -73,6 +75,8 @@ export function developmentPostgresClient(
           join(repositoryRoot, ".env"),
           "exec",
           "-T",
+          "-e",
+          `PGTZ=${SESSION_TIME_ZONE}`,
           ...(options.readOnly === true
             ? ["-e", `PGOPTIONS=${READ_ONLY_OPTIONS}`]
             : []),

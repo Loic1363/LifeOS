@@ -54,6 +54,8 @@ COPY apps/api/prisma prisma
 COPY apps/api/scripts scripts
 COPY apps/api/src/domain src/domain
 COPY apps/api/src/infrastructure/backups src/infrastructure/backups
+COPY apps/api/src/infrastructure/database/utc-session.ts src/infrastructure/database/
+COPY apps/api/src/infrastructure/garmin/garmin-mapping.ts apps/api/src/infrastructure/garmin/json-reader.ts src/infrastructure/garmin/
 COPY apps/api/src/infrastructure/files/scrypt-password-hasher.ts src/infrastructure/files/
 COPY apps/api/src/interface/configuration/root-environment-file.ts src/interface/configuration/
 COPY apps/api/test/integration/test-database-url.ts test/integration/

@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import {
   type BackupReference,
-  type ServiceState,
   backupReferenceSchema,
   parseSemanticVersion,
 } from "@lifeos/contracts";
@@ -21,6 +20,7 @@ import {
   pullFailureOf,
 } from "../domain/health-verdict.ts";
 import { imageRefusal, lifeosImage } from "../domain/images.ts";
+import type { ObservedService } from "../domain/leftovers.ts";
 import {
   COMPOSE_FILE,
   MANIFEST_FILE,
@@ -60,6 +60,7 @@ const composeConfigSchema = z.object({
 });
 
 const psEntrySchema = z.object({
+  ID: z.string().optional(),
   Service: z.string(),
   State: z.string(),
   Health: z.string().optional(),
@@ -92,7 +93,7 @@ function lastJsonLine(text: string): unknown {
   return JSON.parse(line) as unknown;
 }
 
-export function servicesOfPs(text: string): ServiceState[] {
+export function servicesOfPs(text: string): ObservedService[] {
   const trimmed = text.trim();
   if (trimmed === "") {
     return [];
@@ -104,6 +105,7 @@ export function servicesOfPs(text: string): ServiceState[] {
     const parsed = psEntrySchema.parse(entry);
     const health = parsed.Health ?? "";
     return {
+      containerId: parsed.ID ?? null,
       service: parsed.Service,
       state: parsed.State,
       health:
@@ -352,7 +354,7 @@ export class DockerStack implements Stack {
     );
   }
 
-  async services(slot: DefinitionSlot): Promise<ServiceState[]> {
+  async services(slot: DefinitionSlot): Promise<ObservedService[]> {
     return servicesOfPs(
       (await this.run(dockerCommands.ps(this.scope, slot), SHORT_MS)).stdout,
     );

@@ -1,8 +1,4 @@
-import type {
-  BackupReference,
-  Operation,
-  ServiceState,
-} from "@lifeos/contracts";
+import type { BackupReference, Operation } from "@lifeos/contracts";
 import type {
   ApiHealth,
   BackupShelf,
@@ -16,6 +12,7 @@ import type {
 } from "../src/application/ports.ts";
 import { StackFailure } from "../src/application/ports.ts";
 import type { DefinitionSlot } from "../src/domain/docker-commands.ts";
+import type { ObservedService } from "../src/domain/leftovers.ts";
 import type { StoredOperation } from "../src/domain/operation-record.ts";
 import { MANIFEST_OF_VERSIONS_WITHOUT_ONE } from "../src/domain/stack-manifest.ts";
 import type {
@@ -33,6 +30,14 @@ export const LEVELS: Readonly<Record<string, MigrationLevel>> = {
 
 type Method = keyof Stack;
 
+interface PendingStart {
+  observationsLeft: number;
+  readonly apply: () => void;
+}
+
+export const MIGRATE_FAILED =
+  "Starting the version failed: the service migrate did not complete successfully: exit 1";
+
 export class FakeStack implements Stack {
   readonly calls: string[] = [];
   readonly slots: Record<DefinitionSlot, string | null> = {
@@ -43,6 +48,8 @@ export class FakeStack implements Stack {
   level: MigrationLevel = LEVELS["0.2.0"] ?? { latest: null, applied: 0 };
   running: string | null = "0.2.0";
   readonly unhealthy = new Set<string>();
+  readonly failingMigrate = new Set<string>();
+  leftoverObservations = 0;
   readonly presentImages = new Set<string>();
   readonly failures = new Map<Method, Error>();
   readonly shelf: ShelvedBackup[] = [];
@@ -56,6 +63,9 @@ export class FakeStack implements Stack {
   preResetBackupAt = new Date("2026-11-25T13:00:00.000Z");
   private backups = 0;
   private databases = 0;
+  private generation = 0;
+  private migrateExitCode = 0;
+  private pendingStart: PendingStart | null = null;
 
   private record(text: string, method: Method): void {
     this.calls.push(text);
@@ -151,19 +161,85 @@ export class FakeStack implements Stack {
   ): Promise<void> {
     this.record(`up ${slot} ${services.join(",")}`, "up");
     const version = this.slotVersion(slot);
-    const target = LEVELS[version];
-    if (target !== undefined && target.applied > this.level.applied) {
-      this.level = target;
-    }
-    this.running = version;
-    if (this.unhealthy.has(version)) {
-      return new Promise((resolve) => {
-        signal.addEventListener("abort", () => {
+    return new Promise((resolve, reject) => {
+      const apply = (): void => {
+        this.pendingStart = null;
+        this.generation += 1;
+        this.migrateExitCode = this.failingMigrate.has(version) ? 1 : 0;
+        const target = LEVELS[version];
+        if (
+          this.migrateExitCode === 0 &&
+          target !== undefined &&
+          target.applied > this.level.applied
+        ) {
+          this.level = target;
+        }
+        this.running = version;
+        if (this.migrateExitCode !== 0) {
+          reject(new StackFailure("apply-failed", MIGRATE_FAILED));
+        } else if (!this.unhealthy.has(version)) {
           resolve();
-        });
+        }
+      };
+      signal.addEventListener("abort", () => {
+        this.pendingStart = null;
+        resolve();
       });
-    }
-    return Promise.resolve();
+      if (this.leftoverObservations === 0) {
+        apply();
+      } else {
+        this.pendingStart = {
+          observationsLeft: this.leftoverObservations,
+          apply,
+        };
+      }
+    });
+  }
+
+  answeringVersion(): string | null {
+    return this.running !== null &&
+      !this.unhealthy.has(this.running) &&
+      this.migrateExitCode === 0
+      ? this.running
+      : null;
+  }
+
+  private observed(
+    service: string,
+    state: string,
+    health: ObservedService["health"],
+    exitCode: number | null = null,
+  ): ObservedService {
+    return {
+      containerId: `${service}-${String(this.generation)}`,
+      service,
+      state,
+      health,
+      exitCode,
+    };
+  }
+
+  private containersNow(): ObservedService[] {
+    const healthy = this.answeringVersion() !== null;
+    const notStarted = this.migrateExitCode !== 0;
+    return [
+      this.observed("migrate", "exited", "none", this.migrateExitCode),
+      healthy
+        ? this.observed("api", "running", "healthy")
+        : this.observed("api", notStarted ? "created" : "restarting", "none"),
+      notStarted
+        ? this.observed("proxy", "created", "none")
+        : this.observed("proxy", "running", healthy ? "healthy" : "starting"),
+      {
+        containerId: "updater-0",
+        service: "updater",
+        state: "running",
+        health: this.healthyUpdaters.has(this.updaterRunning)
+          ? "healthy"
+          : "unhealthy",
+        exitCode: null,
+      },
+    ];
   }
 
   upUpdater(slot: DefinitionSlot, updater: string): Promise<void> {
@@ -172,38 +248,16 @@ export class FakeStack implements Stack {
     return Promise.resolve();
   }
 
-  services(): Promise<ServiceState[]> {
-    const healthy = this.running !== null && !this.unhealthy.has(this.running);
-    return Promise.resolve([
-      { service: "migrate", state: "exited", health: "none", exitCode: 0 },
-      healthy
-        ? {
-            service: "api",
-            state: "running",
-            health: "healthy",
-            exitCode: null,
-          }
-        : {
-            service: "api",
-            state: "restarting",
-            health: "none",
-            exitCode: null,
-          },
-      {
-        service: "proxy",
-        state: "running",
-        health: healthy ? "healthy" : "starting",
-        exitCode: null,
-      },
-      {
-        service: "updater",
-        state: "running",
-        health: this.healthyUpdaters.has(this.updaterRunning)
-          ? "healthy"
-          : "unhealthy",
-        exitCode: null,
-      },
-    ]);
+  services(): Promise<ObservedService[]> {
+    const seen = this.containersNow();
+    const pending = this.pendingStart;
+    if (pending !== null) {
+      pending.observationsLeft -= 1;
+      if (pending.observationsLeft <= 0) {
+        pending.apply();
+      }
+    }
+    return Promise.resolve(seen);
   }
 
   logs(): Promise<string> {
@@ -384,12 +438,7 @@ export function fixture(updaterVersion = "0.2.0"): Fixture {
     list: () => Promise.resolve([...stack.shelf]),
   };
   const apiHealth: ApiHealth = {
-    version: () =>
-      Promise.resolve(
-        stack.running !== null && !stack.unhealthy.has(stack.running)
-          ? stack.running
-          : null,
-      ),
+    version: () => Promise.resolve(stack.answeringVersion()),
   };
   const dependencies: UpdaterDependencies = {
     stack,

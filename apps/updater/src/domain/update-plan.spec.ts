@@ -137,4 +137,12 @@ describe("the automatic rollback", () => {
     expect(rollbackNeedsRestore(LEVEL_020, LEVEL_021)).toBe(true);
     expect(rollbackNeedsRestore(LEVEL_020, null)).toBe(true);
   });
+
+  it("restores after a migration that failed, although the level reads the same", () => {
+    expect(rollbackNeedsRestore(LEVEL_020, LEVEL_020, "migration-failed")).toBe(
+      true,
+    );
+    expect(rollbackNeedsRestore(LEVEL_020, LEVEL_020, "unhealthy")).toBe(false);
+    expect(rollbackNeedsRestore(LEVEL_020, LEVEL_020, null)).toBe(false);
+  });
 });

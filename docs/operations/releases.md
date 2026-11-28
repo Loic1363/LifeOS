@@ -90,7 +90,7 @@ ADR-0033. From version 0.2.0 on, nothing is typed on the Pi to install a version
    3. puts the new definition in place (`stack/current/`, the previous one in `stack/previous/`, the version in `stack/current/version.env`);
    4. starts the version and waits up to 10 minutes for the migrations to end and for `api` and `proxy` to be healthy, the API answering the new version;
    5. replaces itself last, through a short-lived helper; if its new image does not become healthy, the helper starts the previous one again.
-4. If the version does not become healthy, the updater goes back to the previous one by itself, restoring the `pre-update` backup when the version had migrated the database, and records why, with the logs. The progress, the result and the history are in Settings → Versions.
+4. If the version does not become healthy, or if its migration fails, the updater goes back to the previous one by itself, restoring the `pre-update` backup when the version had migrated the database, and records why, with the logs. A migration that fails is only undone cleanly by the updater of 0.2.2 and later: the updater of 0.2.1 restored the backup and then left the proxy stopped (Report 0035, Finding 1). The progress, the result and the history are in Settings → Versions.
 5. Going back to an older version is also done in Settings → Versions. When a version installed since migrated the database, LifeOS first shows which backup will be restored, its date, and that what was entered since leaves LifeOS (it stays in a backup taken just before the restore).
 6. "Automatic updates", off by default, installs each new full release at night, half an hour after the daily backup, once that backup exists. A version that failed is never tried again by itself.
 
