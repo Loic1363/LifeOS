@@ -1,6 +1,6 @@
 {
   "name": "@lifeos/updater",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "start": "node src/main.ts serve"
   },
   "dependencies": {
-    "@lifeos/contracts": "0.2.1",
+    "@lifeos/contracts": "0.2.2",
     "zod": "4.6.7"
   }
 }

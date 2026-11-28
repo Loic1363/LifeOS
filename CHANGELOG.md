@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.2.2] — 2026-11-28
+
+- 0035 — Instants in UTC: the database session time zone and a one-time correction ([report](docs/reports/0035-utc-instants.md))
+
 ## [0.2.1] — 2026-11-28
 
 - 0034 — Fresh start: reset chosen statistics, complete the weight history, update screen fixes ([report](docs/reports/0034-fresh-start.md))
