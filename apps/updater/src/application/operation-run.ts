@@ -628,6 +628,154 @@ export class OperationRun {
     );
   }
 
+  async executeRestore(): Promise<StoredOperation> {
+    const { stack } = this.dependencies;
+    const version = this.stored.operation.fromVersion;
+    const planned = this.stored.progress.plannedRestore;
+    try {
+      const current = await stack.readDefinition("current");
+      const tools = current.manifest.toolsService;
+      if (planned === null) {
+        throw new StepFailed(
+          "restore-backup",
+          "restore-failed",
+          "No backup was chosen for this restore.",
+        );
+      }
+      await this.step("stop", async () => {
+        await this.keep(withProgress(this.stored, { servicesStopped: true }));
+        await stack.stop("current", current.manifest.stoppedForRestore);
+      });
+      await this.step("restore-backup", async () => {
+        const outcome = await stack.restoreBackup(
+          "current",
+          tools,
+          planned.name,
+        );
+        await this.keep(
+          withOperation(
+            withProgress(this.stored, {
+              replacedDatabase: outcome.replacedDatabase,
+            }),
+            { restored: planned },
+          ),
+        );
+      });
+      await this.startAndCheck(current, version, "start", "check-health");
+      return await this.finishRestore(current);
+    } catch (error) {
+      return this.recoverRestore(error);
+    }
+  }
+
+  private async finishRestore(
+    current: DefinitionFacts,
+  ): Promise<StoredOperation> {
+    const replaced = this.stored.progress.replacedDatabase;
+    if (replaced === null) {
+      await this.skip("drop-replaced-database");
+    } else {
+      await this.step("drop-replaced-database", () =>
+        this.dependencies.stack.dropReplacedDatabase(
+          "current",
+          current.manifest.toolsService,
+          replaced,
+        ),
+      );
+    }
+    return this.finish("succeeded", this.stored.operation.fromVersion);
+  }
+
+  private async recoverRestore(error: unknown): Promise<StoredOperation> {
+    const version = this.stored.operation.fromVersion;
+    const failed =
+      error instanceof StepFailed
+        ? error
+        : new StepFailed("restore-backup", "restore-failed", messageOf(error));
+    await this.appendLog(
+      [`${failed.step}: ${failed.message}`, failed.output]
+        .filter((line) => line.trim() !== "")
+        .join("\n"),
+    );
+    await this.collectLogs();
+    await this.keep(
+      skipWaitingSteps(
+        withFailure(this.stored, failed.failure, failed.message),
+        this.now(),
+      ),
+    );
+    if (!this.stored.progress.servicesStopped) {
+      return this.finish("not-applied", version);
+    }
+    if (this.stored.operation.restored !== null) {
+      const kept = this.stored.progress.replacedDatabase;
+      await this.keep(
+        withFailure(
+          this.stored,
+          failed.failure,
+          `The backup was restored, but LifeOS did not become healthy: ${failed.message}${kept === null ? "" : ` The data from before the restore is kept in the database ${kept}.`}`,
+        ),
+      );
+      return this.finish("failed", version);
+    }
+    return this.startAgainUnchanged(version);
+  }
+
+  private async startAgainUnchanged(version: string): Promise<StoredOperation> {
+    await this.keep(
+      withSteps(
+        this.stored,
+        rollbackSteps({ definitionSwapped: false, restores: false }),
+      ),
+    );
+    try {
+      const current = await this.dependencies.stack.readDefinition("current");
+      await this.startAndCheck(
+        current,
+        version,
+        "rollback-start",
+        "rollback-health",
+      );
+      return await this.finish("not-applied", version);
+    } catch (startError) {
+      await this.appendLog(`Start: ${messageOf(startError)}`);
+      await this.keep(
+        withFailure(
+          skipWaitingSteps(this.stored, this.now()),
+          "rollback-failed",
+          `${this.stored.operation.reason ?? ""} Starting LifeOS again failed too: ${messageOf(startError)}`.trim(),
+        ),
+      );
+      return this.finish("failed", version);
+    }
+  }
+
+  async resumeRestoreAfterInterruption(): Promise<StoredOperation> {
+    const reason =
+      "The updater stopped during the restore, for example because the server or Docker restarted.";
+    await this.appendLog(reason);
+    if (this.stored.operation.restored === null) {
+      return this.recoverRestore(
+        new StepFailed("restore-backup", "interrupted", reason),
+      );
+    }
+    await this.keep(
+      retryingSteps(this.stored, ["start", "check-health"], this.now()),
+    );
+    try {
+      const current = await this.dependencies.stack.readDefinition("current");
+      await this.startAndCheck(
+        current,
+        this.stored.operation.fromVersion,
+        "start",
+        "check-health",
+      );
+      return await this.finishRestore(current);
+    } catch (error) {
+      return this.recoverRestore(error);
+    }
+  }
+
   async resumeAfterInterruption(): Promise<StoredOperation> {
     const reason =
       "The updater stopped during the operation, for example because the server or Docker restarted.";

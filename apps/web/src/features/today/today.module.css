@@ -193,6 +193,12 @@
   font: var(--text-body-large-strong);
 }
 
+.timerOrigin {
+  margin: calc(var(--space-1) * -1) 0 0;
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
 .timerAction {
   display: flex;
   margin: calc(var(--space-1) * -1) 0 calc(var(--space-5) * -1);

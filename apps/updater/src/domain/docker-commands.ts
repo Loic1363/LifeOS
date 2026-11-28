@@ -181,6 +181,16 @@ export const dockerCommands = {
         "--json",
       ]),
     ),
+  preResetBackup: (
+    scope: DockerScope,
+    slot: DefinitionSlot,
+    tools: string,
+  ): DockerArguments =>
+    compose(
+      scope,
+      slot,
+      toolsRun(tools, ["backup:now", "--kind", "pre-reset", "--json"]),
+    ),
   restoreBackup: (
     scope: DockerScope,
     slot: DefinitionSlot,
@@ -253,13 +263,20 @@ function areServices(names: readonly string[]): boolean {
   return names.length > 0 && names.every((name) => isServiceName(name));
 }
 
-function isPreUpdateBackupName(name: string | undefined): boolean {
+export const RESTORABLE_BACKUP_SUFFIXES = [
+  "-pre-update",
+  "-pre-reset",
+] as const;
+
+function isRestorableBackupName(name: string | undefined): boolean {
   return (
     name !== undefined &&
     BACKUP_NAME_PATTERN.test(name) &&
-    name.endsWith("-pre-update")
+    RESTORABLE_BACKUP_SUFFIXES.some((suffix) => name.endsWith(suffix))
   );
 }
+
+const PRE_RESET_BACKUP_ARGUMENTS = ["--kind", "pre-reset", "--json"] as const;
 
 function toolsCommandAllowed(command: readonly string[]): boolean {
   const [name, ...rest] = command;
@@ -267,6 +284,9 @@ function toolsCommandAllowed(command: readonly string[]): boolean {
     case "migration:level":
       return rest.length === 0;
     case "backup:now":
+      if (sameArguments(rest, PRE_RESET_BACKUP_ARGUMENTS)) {
+        return true;
+      }
       return (
         rest.length === 7 &&
         sameArguments(
@@ -285,7 +305,7 @@ function toolsCommandAllowed(command: readonly string[]): boolean {
     case "backup:restore":
       return (
         rest.length === 5 &&
-        isPreUpdateBackupName(rest[0]) &&
+        isRestorableBackupName(rest[0]) &&
         sameArguments(rest.slice(1), [
           "--production",
           "--confirm",

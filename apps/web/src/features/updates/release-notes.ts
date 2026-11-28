@@ -115,3 +115,46 @@ export function notesSummary(blocks: readonly NotesBlock[]): string {
   );
   return items === 1 ? "1 change" : `${String(items)} changes`;
 }
+
+export const NOTES_FOLD_LIMIT = 5;
+
+export function noteItemCount(blocks: readonly NotesBlock[]): number {
+  return blocks.reduce(
+    (count, block) => count + (block.kind === "list" ? block.items.length : 0),
+    0,
+  );
+}
+
+export function isFoldable(
+  blocks: readonly NotesBlock[],
+  limit: number = NOTES_FOLD_LIMIT,
+): boolean {
+  return noteItemCount(blocks) > limit;
+}
+
+export function foldedNotes(
+  blocks: readonly NotesBlock[],
+  limit: number = NOTES_FOLD_LIMIT,
+): NotesBlock[] {
+  const folded: NotesBlock[] = [];
+  let shown = 0;
+  for (const block of blocks) {
+    if (shown >= limit) {
+      break;
+    }
+    if (block.kind !== "list") {
+      folded.push(block);
+      continue;
+    }
+    const items = block.items.slice(0, limit - shown);
+    shown += items.length;
+    folded.push({ kind: "list", items });
+  }
+  return folded;
+}
+
+export function showAllLabel(blocks: readonly NotesBlock[]): string {
+  return `Show all ${String(noteItemCount(blocks))}`;
+}
+
+export const SHOW_LESS_LABEL = "Show less";

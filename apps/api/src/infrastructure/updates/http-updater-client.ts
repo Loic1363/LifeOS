@@ -3,13 +3,17 @@ import {
   operationDetailSchema,
   operationHistorySchema,
   operationSchema,
+  preResetBackupSchema,
+  resetUndoPlanSchema,
   updatePlanSchema,
   updaterStateSchema,
 } from "@lifeos/contracts";
 import {
+  type BackupReferenceRecord,
   type InstallTrigger,
   type OperationDetailRecord,
   type OperationRecord,
+  type ResetUndoPlanRecord,
   type UpdatePlanRecord,
   type UpdaterClient,
   UpdaterRefusedError,
@@ -19,6 +23,10 @@ import {
 
 export const READ_TIMEOUT_MS = 10_000;
 export const PLAN_TIMEOUT_MS = 120_000;
+export const BACKUP_TIMEOUT_MS = 600_000;
+
+const UPDATER_TOO_OLD_MESSAGE =
+  "The updater of this installation is older than LifeOS and does not know the fresh start. Install the current version again so that it updates the updater.";
 
 interface RefusalBody {
   readonly error?: {
@@ -75,7 +83,12 @@ export class HttpUpdaterClient implements UpdaterClient {
 
   private async call(
     path: string,
-    init: { method?: string; body?: unknown; timeoutMs?: number } = {},
+    init: {
+      method?: string;
+      body?: unknown;
+      timeoutMs?: number;
+      newerAction?: boolean;
+    } = {},
   ): Promise<{ status: number; body: unknown }> {
     if (this.url === null) {
       throw new UpdaterUnavailableError("No updater is configured.");
@@ -104,6 +117,12 @@ export class HttpUpdaterClient implements UpdaterClient {
     if (response.status === 409) {
       const refused = refusalOf(body);
       throw new UpdaterRefusedError(refused.code, refused.message);
+    }
+    if (
+      (response.status === 404 || response.status === 405) &&
+      init.newerAction === true
+    ) {
+      throw new UpdaterRefusedError("updater-too-old", UPDATER_TOO_OLD_MESSAGE);
     }
     if (response.status >= 500) {
       throw new UpdaterUnavailableError(
@@ -156,5 +175,43 @@ export class HttpUpdaterClient implements UpdaterClient {
     return answer.status === 404
       ? null
       : operationDetailSchema.parse(answer.body);
+  }
+
+  async takePreResetBackup(): Promise<BackupReferenceRecord> {
+    const answer = await this.call("/pre-reset-backups", {
+      method: "POST",
+      body: {},
+      timeoutMs: BACKUP_TIMEOUT_MS,
+      newerAction: true,
+    });
+    if (answer.status !== 201) {
+      throw new UpdaterRefusedError(
+        "refused",
+        "The updater did not take the backup.",
+      );
+    }
+    return preResetBackupSchema.parse(answer.body).backup;
+  }
+
+  async resetUndoPlan(): Promise<ResetUndoPlanRecord> {
+    return resetUndoPlanSchema.parse(
+      (await this.call("/reset-undo", { newerAction: true })).body,
+    );
+  }
+
+  async undoReset(): Promise<OperationRecord> {
+    const answer = await this.call("/reset-undo", {
+      method: "POST",
+      body: {},
+      timeoutMs: PLAN_TIMEOUT_MS,
+      newerAction: true,
+    });
+    if (answer.status !== 202) {
+      throw new UpdaterRefusedError(
+        "refused",
+        "The updater did not start the restore.",
+      );
+    }
+    return operationSchema.parse(answer.body);
   }
 }

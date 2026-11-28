@@ -197,4 +197,5 @@ export const STATUS_WITH_PROBLEMS: SystemStatusResponse = {
     expiresOn: "2026-12-20",
     daysLeft: 18,
   },
+  freshStart: { state: "ok", last: null },
 };

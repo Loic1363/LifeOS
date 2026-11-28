@@ -10,6 +10,8 @@ import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import { parseBody } from "../../../test/response-body.js";
 import { type TestApi, startTestApi } from "../../../test/start-test-api.js";
+import { unsafeCalendarDate } from "../../domain/calendar/calendar-date.js";
+import { emptyDayLog } from "../../domain/day/day-log.js";
 
 const NOON_ON_THE_ELEVENTH = new Date("2026-11-11T12:00:00Z");
 
@@ -86,8 +88,8 @@ describe("GET /api/weights", () => {
 
     expect(parseBody(response, weightsResponseSchema)).toEqual({
       weights: [
-        { date: "2026-02-01", weightKg: 111.5 },
-        { date: "2026-11-10", weightKg: 82.1 },
+        { date: "2026-02-01", weightKg: 111.5, estimated: false },
+        { date: "2026-11-10", weightKg: 82.1, estimated: false },
       ],
     });
   });
@@ -242,6 +244,27 @@ describe("GET /api/weight-plan", () => {
       latestDate: "2026-11-10",
       latestWeightKg: 103,
       targetWeightKg: 80,
+    });
+    expect(journey.progress).toBe(0.269841);
+  });
+
+  it("ends the journey at the last real weigh-in, not at a later estimate", async () => {
+    await setGoals({ targetWeightKg: 80 });
+    await logWeight("2026-02-01", 111.5);
+    await logWeight("2026-11-05", 103);
+    await dayLogs.save({
+      ...emptyDayLog(unsafeCalendarDate(2026, 11, 9)),
+      weightKg: 102.4,
+      weightEstimated: true,
+    });
+
+    const { journey } = await weightPlan();
+
+    expect(journey).toMatchObject({
+      startDate: "2026-02-01",
+      startWeightKg: 111.5,
+      latestDate: "2026-11-05",
+      latestWeightKg: 103,
     });
     expect(journey.progress).toBe(0.269841);
   });

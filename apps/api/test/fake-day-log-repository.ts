@@ -5,12 +5,19 @@ import {
   compareCalendarDates,
   formatCalendarDate,
 } from "../src/domain/calendar/calendar-date.js";
-import { type DayLog, isLogged } from "../src/domain/day/day-log.js";
+import {
+  type DayLog,
+  hasRealWeight,
+  isLogged,
+} from "../src/domain/day/day-log.js";
 import { alcoholicDrinks } from "../src/domain/day/day-totals.js";
 import { lastAlcoholicDrinkIn } from "../src/domain/day/drink-statistics.js";
 import type { Person } from "../src/domain/people/person.js";
 import { normalizePersonName } from "../src/domain/people/person-name.js";
-import type { LoggedWeight } from "../src/domain/weight/logged-weight.js";
+import {
+  type LoggedWeight,
+  isEstimated,
+} from "../src/domain/weight/logged-weight.js";
 
 export class FakeDayLogRepository
   implements DayLogRepository, PeopleRepository
@@ -37,13 +44,22 @@ export class FakeDayLogRepository
     return person;
   }
 
-  private forgetPeopleSeenOnNoOuting(): void {
+  private namedOn(date: CalendarDate): readonly string[] {
+    return (
+      this.days
+        .get(formatCalendarDate(date))
+        ?.outings.flatMap((outing) => outing.people.map(normalizePersonName)) ??
+      []
+    );
+  }
+
+  private forgetPeopleNoLongerNamed(namedBefore: readonly string[]): void {
     const seen = new Set(
       [...this.days.values()].flatMap((day) =>
         day.outings.flatMap((outing) => outing.people.map(normalizePersonName)),
       ),
     );
-    for (const key of this.people.keys()) {
+    for (const key of namedBefore) {
       if (!seen.has(key)) {
         this.people.delete(key);
       }
@@ -51,6 +67,7 @@ export class FakeDayLogRepository
   }
 
   private store(day: DayLog): DayLog {
+    const namedBefore = this.namedOn(day.date);
     const stored = {
       ...day,
       outings: day.outings.map((outing) => ({
@@ -59,7 +76,7 @@ export class FakeDayLogRepository
       })),
     };
     this.days.set(formatCalendarDate(day.date), stored);
-    this.forgetPeopleSeenOnNoOuting();
+    this.forgetPeopleNoLongerNamed(namedBefore);
     return stored;
   }
 
@@ -92,8 +109,9 @@ export class FakeDayLogRepository
   }
 
   remove(date: CalendarDate): Promise<void> {
+    const namedBefore = this.namedOn(date);
     this.days.delete(formatCalendarDate(date));
-    this.forgetPeopleSeenOnNoOuting();
+    this.forgetPeopleNoLongerNamed(namedBefore);
     return Promise.resolve();
   }
 
@@ -116,7 +134,7 @@ export class FakeDayLogRepository
       this.inDateOrder()
         .filter(
           (day) =>
-            day.weightKg !== null && compareCalendarDates(day.date, date) < 0,
+            hasRealWeight(day) && compareCalendarDates(day.date, date) < 0,
         )
         .at(-1)?.weightKg ?? null,
     );
@@ -124,7 +142,15 @@ export class FakeDayLogRepository
 
   private weights(): readonly LoggedWeight[] {
     return this.inDateOrder().flatMap((day) =>
-      day.weightKg === null ? [] : [{ date: day.date, weightKg: day.weightKg }],
+      day.weightKg === null
+        ? []
+        : [
+            {
+              date: day.date,
+              weightKg: day.weightKg,
+              ...(day.weightEstimated ? { estimated: true } : {}),
+            },
+          ],
     );
   }
 
@@ -147,6 +173,14 @@ export class FakeDayLogRepository
 
   findLastWeight(): Promise<LoggedWeight | null> {
     return Promise.resolve(this.weights().at(-1) ?? null);
+  }
+
+  findLastRealWeight(): Promise<LoggedWeight | null> {
+    return Promise.resolve(
+      this.weights()
+        .filter((weight) => !isEstimated(weight))
+        .at(-1) ?? null,
+    );
   }
 
   findLastAlcoholicDrinkOnOrBefore(

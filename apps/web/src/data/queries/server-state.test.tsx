@@ -125,8 +125,8 @@ describe("server state", () => {
       ).toBe(true);
     });
     expect(result.current.weights.data?.weights).toEqual([
-      { date: "2026-11-02", weightKg: 83 },
-      { date: YESTERDAY, weightKg: 82.45 },
+      { date: "2026-11-02", weightKg: 83, estimated: false },
+      { date: YESTERDAY, weightKg: 82.45, estimated: false },
     ]);
     expect(result.current.plan.data?.journey).toMatchObject({
       startWeightKg: 83,
@@ -371,7 +371,7 @@ describe("saving a day", () => {
 
     await waitFor(() => {
       expect(result.current.weights?.weights).toEqual([
-        { date: TODAY, weightKg: 82.1 },
+        { date: TODAY, weightKg: 82.1, estimated: false },
       ]);
       expect(result.current.plan?.journey.latestWeightKg).toBe(82.1);
     });
@@ -639,6 +639,7 @@ describe("toDaySummary", () => {
       date: YESTERDAY,
       logged: true,
       weightKg: 82.45,
+      weightEstimated: false,
       mood: 4,
       energy: 2,
       outings: [

@@ -22,6 +22,10 @@ function dayWithWeight(text: string, weightKg: number): DayLog {
   return { ...emptyDayLog(date(text)), weightKg };
 }
 
+function dayWithEstimate(text: string, weightKg: number): DayLog {
+  return { ...emptyDayLog(date(text)), weightKg, weightEstimated: true };
+}
+
 function dayWithBeers(text: string, quantity: number): DayLog {
   return {
     ...emptyDayLog(date(text)),
@@ -274,6 +278,81 @@ describe("the weight of a week", () => {
 
     expect(result.weight.startWeightKg).toBe(83);
     expect(result.weight.changeKg).toBeCloseTo(-1, 9);
+  });
+});
+
+describe("the estimated weights around a week", () => {
+  it("starts from the last real weigh-in before the week, not from an estimate", () => {
+    const result = progress([
+      dayWithWeight("2026-11-05", 84),
+      dayWithEstimate("2026-11-07", 83.6),
+      dayWithEstimate("2026-11-08", 83.3),
+      dayWithWeight("2026-11-12", 82.5),
+    ]);
+
+    expect(result.weight.startWeightKg).toBe(84);
+    expect(result.weight.endWeightKg).toBe(82.5);
+    expect(result.weight.changeKg).toBeCloseTo(-1.5, 9);
+    expect(result.comparison.current.weightChangeKg).toBeCloseTo(-1.5, 9);
+  });
+
+  it("ends at the last real weigh-in of the week, not at a later estimate", () => {
+    const result = progress(
+      [dayWithWeight("2026-11-10", 82.5), dayWithEstimate("2026-11-13", 82.1)],
+      83,
+    );
+
+    expect(result.weight.endWeightKg).toBe(82.5);
+    expect(result.weight.changeKg).toBeCloseTo(-0.5, 9);
+  });
+
+  it("says nothing about a change in a week that only holds estimates", () => {
+    const result = progress(
+      [
+        dayWithEstimate("2026-11-10", 82.5),
+        dayWithEstimate("2026-11-11", 82.4),
+      ],
+      83,
+    );
+
+    expect(result.weight.startWeightKg).toBe(83);
+    expect(result.weight.endWeightKg).toBeNull();
+    expect(result.weight.changeKg).toBeNull();
+    expect(result.comparison.current.weightChangeKg).toBeNull();
+  });
+
+  it("leaves the estimates out of the previous span as well", () => {
+    const { comparison } = weeklyProgress({
+      week: WEEK,
+      days: [
+        dayWithWeight("2026-11-03", 83.5),
+        dayWithEstimate("2026-11-05", 83.2),
+        dayWithEstimate("2026-11-08", 82.9),
+        dayWithWeight("2026-11-10", 82.6),
+      ],
+      weightBeforeDays: 84,
+      goals: EMPTY_GOALS,
+      comparedThrough: date("2026-11-12"),
+    });
+
+    expect(comparison.previous.weightChangeKg).toBeCloseTo(-0.5, 9);
+    expect(comparison.current.weightChangeKg).toBeCloseTo(-0.9, 9);
+  });
+
+  it("answers as before when no weight is estimated", () => {
+    const real = [
+      dayWithWeight("2026-11-07", 83),
+      dayWithWeight("2026-11-10", 82.6),
+      dayWithWeight("2026-11-14", 82),
+    ];
+    const withAnEstimate = [...real, dayWithEstimate("2026-11-08", 82.9)];
+
+    expect(progress(withAnEstimate, 84).weight).toEqual(
+      progress(real, 84).weight,
+    );
+    expect(progress(withAnEstimate, 84).comparison).toEqual(
+      progress(real, 84).comparison,
+    );
   });
 });
 

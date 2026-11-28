@@ -7,12 +7,15 @@ import {
 } from "node:http";
 import {
   installRequestSchema,
+  noParametersSchema,
   operationIdSchema,
   semanticVersionSchema,
 } from "@lifeos/contracts";
 import {
+  BackupRefused,
   PlanChanged,
   PlanRefused,
+  ResetUndoRefused,
   type UpdaterService,
 } from "../application/updater-service.ts";
 
@@ -117,6 +120,13 @@ function readBody(request: IncomingMessage): Promise<unknown> {
   });
 }
 
+const NO_PARAMETER_MESSAGE =
+  "This action takes no parameter: the updater chooses the backup and the database itself.";
+
+async function takesNoParameter(request: IncomingMessage): Promise<boolean> {
+  return noParametersSchema.safeParse(await readBody(request)).success;
+}
+
 async function route(
   request: IncomingMessage,
   response: ServerResponse,
@@ -175,6 +185,52 @@ async function route(
       }
       if (error instanceof PlanChanged) {
         refuse(response, "plan_changed", error.message, { plan: error.plan });
+        return;
+      }
+      throw error;
+    }
+    return;
+  }
+  if (path === "/pre-reset-backups") {
+    if (method !== "POST") {
+      refuse(response, "method_not_allowed", "POST only");
+      return;
+    }
+    if (!(await takesNoParameter(request))) {
+      refuse(response, "invalid", NO_PARAMETER_MESSAGE);
+      return;
+    }
+    try {
+      send(response, 201, { backup: await service.takePreResetBackup() });
+    } catch (error) {
+      if (error instanceof BackupRefused) {
+        refuse(response, "refused", error.message, {
+          refusal: { code: error.code, message: error.message },
+        });
+        return;
+      }
+      throw error;
+    }
+    return;
+  }
+  if (path === "/reset-undo") {
+    if (method === "GET") {
+      send(response, 200, await service.resetUndoPlan());
+      return;
+    }
+    if (method !== "POST") {
+      refuse(response, "method_not_allowed", "GET or POST only");
+      return;
+    }
+    if (!(await takesNoParameter(request))) {
+      refuse(response, "invalid", NO_PARAMETER_MESSAGE);
+      return;
+    }
+    try {
+      send(response, 202, await service.undoReset());
+    } catch (error) {
+      if (error instanceof ResetUndoRefused) {
+        refuse(response, "refused", error.message, { refusal: error.refusal });
         return;
       }
       throw error;

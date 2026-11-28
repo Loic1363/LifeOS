@@ -7,6 +7,10 @@ import type { CalendarEventRepository } from "../calendars/calendar-event-reposi
 import type { CalendarRepository } from "../calendars/calendar-repository.js";
 import { ManageCalendarEvents } from "../calendars/manage-calendar-events.js";
 import type { Clock } from "../clock.js";
+import {
+  type FreshStartEraser,
+  NOTHING_TO_FORGET,
+} from "../fresh-start/fresh-start-repository.js";
 import type { MilestonesRepository } from "../milestones/milestones-repository.js";
 import type { RewardsRepository } from "../milestones/rewards-repository.js";
 import type { ProfileRepository } from "../profile/profile-repository.js";
@@ -98,6 +102,7 @@ export class DemoDataSeeding {
     private readonly rewards: Pick<RewardsRepository, "startOver">,
     private readonly settings: Pick<SettingsRepository, "save">,
     private readonly profile: Pick<ProfileRepository, "save" | "removePhoto">,
+    private readonly freshStart: FreshStartEraser = NOTHING_TO_FORGET,
   ) {
     this.clock = clock;
     this.replaceDay = new ReplaceDay(dayLogs, clock);
@@ -126,6 +131,7 @@ export class DemoDataSeeding {
   }
 
   async replaceEverythingWith(demo: DemoData): Promise<void> {
+    await this.freshStart.forgetAll();
     const demoDates = new Set(demo.days.map((day) => day.date));
     const loggedDates = await this.dayLogs.listLoggedDates();
     for (const date of loggedDates.map(formatCalendarDate)) {

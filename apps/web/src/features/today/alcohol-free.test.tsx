@@ -47,6 +47,7 @@ const LONGEST = {
 const COUNTING: AlcoholFreeStretchResponse = {
   state: "counting",
   currentStretchStart: LAST_DRINK,
+  countedFrom: "last_drink",
   lastDrinkDay: TODAY,
   longestStretch: {
     start: "2026-10-06T16:00:00.000Z",
@@ -61,6 +62,7 @@ function countingFrom(
   return {
     state: "counting",
     currentStretchStart: start,
+    countedFrom: "last_drink",
     lastDrinkDay: TODAY,
     longestStretch: longest,
   };
@@ -89,6 +91,7 @@ describe("alcoholFreeView", () => {
         { value: "08", unit: "s", steady: true },
       ],
       longest: { duration: "18 d 4 h", dates: "6 to 24 Oct" },
+      origin: null,
     });
   });
 
@@ -414,6 +417,7 @@ describe("the alcohol-free timer on Today", () => {
     api.alcoholFreeStretch = {
       state: "counting",
       currentStretchStart: "2026-11-12T19:39:00.000Z",
+      countedFrom: "last_drink",
       lastDrinkDay: dayBefore,
       longestStretch: { start: "2026-11-12T19:39:00.000Z", end: null },
     };
@@ -472,6 +476,7 @@ describe("the alcohol-free timer on Today", () => {
     api.alcoholFreeStretch = {
       state: "counting",
       currentStretchStart: "2026-11-12T19:39:00.000Z",
+      countedFrom: "last_drink",
       lastDrinkDay: dayBefore,
       longestStretch: { start: "2026-11-12T19:39:00.000Z", end: null },
     };

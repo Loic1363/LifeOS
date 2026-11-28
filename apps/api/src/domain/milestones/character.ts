@@ -34,7 +34,7 @@ import {
 import {
   type LifeHistory,
   achievementHistoryOf,
-  firstDataDay,
+  firstCountedDay,
   scoreSourcesOf,
 } from "./life-history.js";
 import {
@@ -225,7 +225,7 @@ export function characterOf(
     stageName: stageName(progress.stage),
     pendingXp: pendingDays(
       lastFrozenDay(records),
-      firstDataDay(history),
+      firstCountedDay(history),
       today,
     ).map((date) => dailyXpOn(scoreSources, date)),
     nextStage:

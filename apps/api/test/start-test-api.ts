@@ -28,6 +28,7 @@ import {
   PAUSE,
 } from "../src/application/files/files-lock-ports.js";
 import { QUICK_ACCESS_REPOSITORY } from "../src/application/files/quick-access-repository.js";
+import { FRESH_START_REPOSITORY } from "../src/application/fresh-start/fresh-start-repository.js";
 import { GARMIN_RECORD_REPOSITORY } from "../src/application/garmin/garmin-record-repository.js";
 import {
   GARMIN_SOURCE,
@@ -86,6 +87,7 @@ import { FakeCatalogServer } from "./fake-catalog-server.js";
 import { FakeDatabaseProbe } from "./fake-database-probe.js";
 import { FakeDayLogRepository } from "./fake-day-log-repository.js";
 import { FakeFilesLockRepository } from "./fake-files-lock-repository.js";
+import { FakeFreshStartRepository } from "./fake-fresh-start-repository.js";
 import { FakeQuickAccessRepository } from "./fake-quick-access-repository.js";
 import { FakeGarminRecordRepository } from "./fake-garmin-records.js";
 import { FakeGarminSyncLog } from "./fake-garmin-sync-log.js";
@@ -189,6 +191,7 @@ export async function startTestApi(parts: {
   readonly migrationLevel?: MigrationLevelProbe;
   readonly backups?: BackupCatalog;
   readonly updates?: TestUpdates;
+  readonly freshStart?: FakeFreshStartRepository;
 }): Promise<TestApi> {
   const calendarEvents =
     parts.calendarEvents ?? new FakeCalendarEventRepository();
@@ -215,6 +218,8 @@ export async function startTestApi(parts: {
     .useValue(parts.dayLogs)
     .overrideProvider(PEOPLE_REPOSITORY)
     .useValue(parts.dayLogs)
+    .overrideProvider(FRESH_START_REPOSITORY)
+    .useValue(parts.freshStart ?? new FakeFreshStartRepository())
     .overrideProvider(GOALS_REPOSITORY)
     .useValue(parts.goals)
     .overrideProvider(GYM_REPOSITORY)

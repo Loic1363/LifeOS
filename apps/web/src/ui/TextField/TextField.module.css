@@ -50,6 +50,11 @@
   width: var(--size-field-md);
 }
 
+.field[data-width="date"] .control {
+  width: var(--size-field-date);
+  max-width: 100%;
+}
+
 .field[data-width="weight"] .control {
   width: fit-content;
   max-width: 100%;

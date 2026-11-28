@@ -16,6 +16,7 @@ import {
   dailyHistory,
   weeklyHistorySpan,
 } from "../../domain/insights/metric-series.js";
+import { isEstimated } from "../../domain/weight/logged-weight.js";
 import { weightPlanOf } from "../../domain/weight/weight-plan.js";
 import type { Clock } from "../clock.js";
 import { requirePastOrPresentDate } from "../day-log/day-date.js";
@@ -52,7 +53,7 @@ export class GetAreaInsights {
     ]);
     return bodyCharts(
       {
-        weights,
+        weights: weights.filter((weight) => !isEstimated(weight)),
         plan: weightPlanOf(loadedGoals),
         targetWeightKg: loadedGoals.targetWeightKg,
       },

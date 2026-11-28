@@ -72,6 +72,7 @@ describe("createDayLog", () => {
       value: {
         date: DATE,
         weightKg: 82.45,
+        weightEstimated: false,
         drinks: [
           { type: "beer", sizeMl: 500, quantity: 2, abvPercent: 5 },
           { type: "coffee", sizeMl: null, quantity: 3, abvPercent: null },

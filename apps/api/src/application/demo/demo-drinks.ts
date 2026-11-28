@@ -1,6 +1,6 @@
 import type { DrinkServingDraft } from "../../domain/day/drink-serving.js";
 import type { DemoDay } from "./demo-timeline.js";
-import type { SeededRandom } from "./seeded-random.js";
+import type { SeededRandom } from "../../domain/numbers/seeded-random.js";
 
 const WATER_GLASS_ML = 250;
 const SODA_SIZES_ML = [330, 250] as const;

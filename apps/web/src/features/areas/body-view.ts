@@ -24,6 +24,7 @@ import {
 import type {
   ChartAnnotation,
   ChartCursor,
+  ChartMarker,
   ChartReference,
   DeltaDirection,
   DeltaTrend,
@@ -44,7 +45,11 @@ export interface BodySources {
   readonly plan: WeightPlanResponse | undefined;
   readonly today: CalendarDateText;
   readonly period: BodyPeriod;
+  readonly freshStartDate?: CalendarDateText | null | undefined;
 }
+
+export const ESTIMATED_NOTE = "Estimated";
+export const FRESH_START_MARKER = "Fresh start";
 
 export interface BodyChart {
   readonly summary: string;
@@ -54,6 +59,9 @@ export interface BodyChart {
   readonly annotations: readonly ChartAnnotation[];
   readonly domain: TimeDomain;
   readonly cursor: ChartCursor;
+  readonly softDates?: readonly Date[];
+  readonly softNote?: string;
+  readonly markers?: readonly ChartMarker[];
 }
 
 export interface BodyHeader {
@@ -154,11 +162,14 @@ function chartSummary(
     (weight) => weight.date >= range.from && weight.date <= range.to,
   );
   const latest = inside.at(-1);
+  const estimated = inside.filter((weight) => weight.estimated).length;
+  const estimatedPart =
+    estimated === 0 ? "" : `, ${String(estimated)} of them estimated`;
   const period = `between ${formatLongDate(toLocalDate(range.from))} and ${formatLongDate(toLocalDate(range.to))}`;
   const parts = [
     latest === undefined
       ? `No weight ${period}.`
-      : `${String(inside.length)} ${inside.length === 1 ? "weight" : "weights"} ${period}, the latest ${formatWeight(latest.weightKg)} on ${formatLongDate(toLocalDate(latest.date))}.`,
+      : `${String(inside.length)} ${inside.length === 1 ? "weight" : "weights"} ${period}${estimatedPart}, the latest ${formatWeight(latest.weightKg)} on ${formatLongDate(toLocalDate(latest.date))}.`,
     ...(sources.plan?.plan
       ? [
           `The corridor runs from ${formatWeight(sources.plan.plan.startWeightKg)} on ${formatLongDate(toLocalDate(sources.plan.plan.startDate))} to ${formatWeight(sources.plan.plan.targetWeightKg)} on ${formatLongDate(toLocalDate(sources.plan.plan.targetDate))}.`,
@@ -200,6 +211,9 @@ export function bodyChart(sources: BodySources): BodyChart {
   const target = targetOf(plan);
   const journey = plan?.journey;
   const hasCorridor = points.length >= MINIMUM_BAND_POINTS;
+  const estimatedDates = weights
+    .filter((weight) => weight.estimated)
+    .map((weight) => toLocalDate(weight.date));
   return {
     summary: `${chartSummary(sources, range, target)}${showsProjection(plan, period) ? projectionSentence(plan) : ""}`,
     series: [
@@ -259,6 +273,19 @@ export function bodyChart(sources: BodySources): BodyChart {
           ],
     domain: { from: toLocalDate(range.from), to: toLocalDate(range.to) },
     cursor: PERIODS_MOVING_DAY_BY_DAY.includes(period) ? "days" : "points",
+    ...(estimatedDates.length === 0
+      ? {}
+      : { softDates: estimatedDates, softNote: ESTIMATED_NOTE }),
+    ...(sources.freshStartDate == null
+      ? {}
+      : {
+          markers: [
+            {
+              date: toLocalDate(sources.freshStartDate),
+              label: FRESH_START_MARKER,
+            },
+          ],
+        }),
   };
 }
 
@@ -277,9 +304,10 @@ function directionOf(change: number, wanted: number): DeltaDirection {
 }
 
 export function bodyHeader(
-  weights: readonly LoggedWeight[],
+  everyWeight: readonly LoggedWeight[],
   plan: WeightPlanResponse | undefined,
 ): BodyHeader | null {
+  const weights = everyWeight.filter((weight) => !weight.estimated);
   const latest = weights.at(-1);
   if (latest === undefined) {
     return null;

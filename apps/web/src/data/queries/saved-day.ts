@@ -11,6 +11,7 @@ export function toDaySummary(day: DayResponse): DaySummary {
     date: day.date,
     logged: day.logged,
     weightKg: day.weightKg,
+    weightEstimated: day.weightEstimated,
     mood: day.mood,
     energy: day.energy,
     outings: day.outings,

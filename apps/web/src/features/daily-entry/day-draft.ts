@@ -19,6 +19,19 @@ export interface DayDraft {
   readonly mood: number | null;
   readonly energy: number | null;
   readonly memo: string;
+  readonly weightEstimated?: boolean;
+}
+
+export function withTypedWeight(draft: DayDraft, weight: string): DayDraft {
+  return {
+    weight,
+    drinks: draft.drinks,
+    drinkTimes: draft.drinkTimes,
+    outings: draft.outings,
+    mood: draft.mood,
+    energy: draft.energy,
+    memo: draft.memo,
+  };
 }
 
 export interface SentDay {
@@ -52,6 +65,7 @@ export function draftOf(day: DayResponse): DayDraft {
     mood: day.mood,
     energy: day.energy,
     memo: day.memo ?? "",
+    ...(day.weightEstimated ? { weightEstimated: true } : {}),
   };
 }
 
@@ -67,6 +81,7 @@ export function toSentDay(draft: DayDraft): SentDay {
       mood: draft.mood,
       energy: draft.energy,
       memo: draft.memo === "" ? null : draft.memo,
+      ...(draft.weightEstimated === true ? { weightEstimated: true } : {}),
     },
     lineKeys,
     outingKeys,

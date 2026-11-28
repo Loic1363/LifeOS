@@ -17,9 +17,27 @@ function dateOf(text: string): string {
   return formatFileDate(new Date(text));
 }
 
+export function isRestore(operation: Operation): boolean {
+  return operation.direction === "restore";
+}
+
+const RESTORE_STEP_LABELS: Readonly<Partial<Record<OperationStepKey, string>>> =
+  {
+    start: "Start LifeOS again",
+    "check-health": "Check that LifeOS is healthy",
+    "rollback-start": "Start LifeOS again, unchanged",
+    "rollback-health": "Check that LifeOS is healthy",
+  };
+
 export function stepLabel(key: OperationStepKey, operation: Operation): string {
   const { toVersion, fromVersion } = operation;
   const restored = operation.restored ?? null;
+  const restoreLabel = isRestore(operation)
+    ? RESTORE_STEP_LABELS[key]
+    : undefined;
+  if (restoreLabel !== undefined) {
+    return restoreLabel;
+  }
   switch (key) {
     case "download":
       return `Download version ${toVersion}`;
@@ -30,7 +48,9 @@ export function stepLabel(key: OperationStepKey, operation: Operation): string {
       return "Stop LifeOS";
     case "restore-backup":
       return restored === null
-        ? "Restore the backup of the older version"
+        ? isRestore(operation)
+          ? "Restore the backup taken before the fresh start"
+          : "Restore the backup of the older version"
         : `Restore the backup of ${dateOf(restored.createdAt)}`;
     case "install-definition":
       return `Install the stack of ${toVersion}`;
@@ -73,7 +93,59 @@ export function elapsedText(operation: Operation, now: Date): string {
   return formatElapsed(end.getTime() - new Date(operation.startedAt).getTime());
 }
 
+const RESTORE_TITLES: Readonly<Record<Operation["state"], string>> = {
+  running: "Undoing the fresh start",
+  succeeded: "The fresh start was undone",
+  "not-applied": "The fresh start was not undone",
+  "rolled-back": "The fresh start was not undone",
+  failed: "The undo of the fresh start failed",
+};
+
+function restoreSummary(operation: Operation): string {
+  switch (operation.state) {
+    case "running":
+      return "LifeOS restarts during the restore: this page reconnects by itself.";
+    case "succeeded":
+      return "Your data is back as it was just before the fresh start. Reload the page to see it.";
+    case "not-applied":
+    case "rolled-back":
+      return `Nothing changed: the fresh start is still in place. ${operation.reason ?? ""}`.trim();
+    case "failed":
+      return `${operation.reason ?? ""} System status says what to do.`.trim();
+  }
+}
+
+function restoreResultLine(operation: Operation): string {
+  switch (operation.state) {
+    case "running":
+      return currentStep(operation) ?? "Preparing…";
+    case "succeeded":
+      return "The data from before the fresh start is back.";
+    case "not-applied":
+    case "rolled-back":
+      return "Nothing changed.";
+    case "failed":
+      return "LifeOS needs attention.";
+  }
+}
+
+export function operationOverline(operation: Operation): string {
+  const kind = isRestore(operation) ? "Restore" : "Installation";
+  return operation.state === "running"
+    ? `${kind} in progress`
+    : `${kind} finished`;
+}
+
+export function stepsLabel(operation: Operation): string {
+  return isRestore(operation)
+    ? "Steps of the restore"
+    : "Steps of the installation";
+}
+
 export function operationTitle(operation: Operation): string {
+  if (isRestore(operation)) {
+    return RESTORE_TITLES[operation.state];
+  }
   const going =
     operation.direction === "downgrade" ? "Going back to" : "Installing";
   switch (operation.state) {
@@ -91,6 +163,9 @@ export function operationTitle(operation: Operation): string {
 }
 
 export function operationSummary(operation: Operation): string {
+  if (isRestore(operation)) {
+    return restoreSummary(operation);
+  }
   switch (operation.state) {
     case "running":
       return "LifeOS restarts during the installation: this page reconnects by itself.";
@@ -108,6 +183,9 @@ export function operationSummary(operation: Operation): string {
 }
 
 export function resultLine(operation: Operation): string {
+  if (isRestore(operation)) {
+    return restoreResultLine(operation);
+  }
   switch (operation.state) {
     case "running":
       return currentStep(operation) ?? "Preparing…";
@@ -188,8 +266,6 @@ export function releaseAction(release: Release): string | null {
 
 export function releaseRefusalText(release: Release): string | null {
   switch (release.refusal) {
-    case "installed":
-      return "Installed";
     case "no-updater":
       return `Version ${release.version} has no updater, so going back to it is done from the command line (runbook, "Go back to an earlier version").`;
     default:
@@ -257,8 +333,30 @@ export const TRIGGER_WORDS: Readonly<Record<Operation["trigger"], string>> = {
   "command-line": "from the command line",
 };
 
+const RESTORE_STATE_WORDS: Readonly<Record<Operation["state"], string>> = {
+  running: "In progress",
+  succeeded: "Undone",
+  "not-applied": "Not undone",
+  "rolled-back": "Not undone",
+  failed: "Needs attention",
+};
+
+export const UNDO_HISTORY_TITLE = "Undo of the fresh start";
+
+export function stateWord(operation: Operation): string {
+  return (isRestore(operation) ? RESTORE_STATE_WORDS : STATE_WORDS)[
+    operation.state
+  ];
+}
+
+export function historyTitle(operation: Operation): string {
+  return isRestore(operation)
+    ? UNDO_HISTORY_TITLE
+    : `${operation.fromVersion} → ${operation.toVersion}`;
+}
+
 export function historyLine(operation: Operation): string {
-  return `${operation.fromVersion} → ${operation.toVersion}, ${historyWhen(operation)}`;
+  return `${historyTitle(operation)}, ${historyWhen(operation)}`;
 }
 
 export function historyWhen(operation: Operation): string {

@@ -19,10 +19,10 @@ import {
 const TODAY = "2026-11-11";
 
 const WEIGHTS: readonly LoggedWeight[] = [
-  { date: "2026-05-20", weightKg: 102.4 },
-  { date: "2026-08-01", weightKg: 98.1 },
-  { date: "2026-11-04", weightKg: 94.6 },
-  { date: "2026-11-11", weightKg: 94.2 },
+  { date: "2026-05-20", weightKg: 102.4, estimated: false },
+  { date: "2026-08-01", weightKg: 98.1, estimated: false },
+  { date: "2026-11-04", weightKg: 94.6, estimated: false },
+  { date: "2026-11-11", weightKg: 94.2, estimated: false },
 ];
 
 function sources(overrides: Partial<BodySources> = {}): BodySources {
@@ -270,8 +270,8 @@ describe("the Body header", () => {
     expect(
       bodyHeader(
         [
-          { date: "2026-11-04", weightKg: 94.2 },
-          { date: "2026-11-11", weightKg: 94.6 },
+          { date: "2026-11-04", weightKg: 94.2, estimated: false },
+          { date: "2026-11-11", weightKg: 94.6, estimated: false },
         ],
         weightPlan(),
       )?.delta,

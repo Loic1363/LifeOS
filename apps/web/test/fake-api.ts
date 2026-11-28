@@ -192,7 +192,7 @@ function totalsOf(fields: DayFields): DayTotals {
 
 function isLogged(fields: DayFields): boolean {
   return (
-    fields.weightKg !== null ||
+    (fields.weightKg !== null && !fields.weightEstimated) ||
     fields.drinks.length > 0 ||
     fields.outings.length > 0 ||
     fields.mood !== null ||
@@ -611,6 +611,7 @@ export class FakeApi {
       : {
           state: "counting",
           currentStretchStart: latest.instant,
+          countedFrom: "last_drink",
           lastDrinkDay: latest.date,
           longestStretch: { start: latest.instant, end: null },
         };
@@ -788,7 +789,13 @@ export class FakeApi {
       .flatMap((day) =>
         day.weightKg === null
           ? []
-          : [{ date: day.date, weightKg: day.weightKg }],
+          : [
+              {
+                date: day.date,
+                weightKg: day.weightKg,
+                estimated: day.weightEstimated,
+              },
+            ],
       )
       .sort((left, right) => left.date.localeCompare(right.date));
   }

@@ -11,10 +11,12 @@ import {
 import {
   elapsedText,
   failureAction,
+  operationOverline,
   operationSummary,
   operationTitle,
   resultLine,
   stepItems,
+  stepsLabel,
 } from "./updates-view";
 import styles from "./updates.module.css";
 
@@ -68,7 +70,7 @@ export function OperationProgress({
   return (
     <Dialog
       title={operationTitle(operation)}
-      overline={running ? "Installation in progress" : "Installation finished"}
+      overline={operationOverline(operation)}
       presentation={presentation}
       onClose={running ? () => undefined : onClose}
       footer={
@@ -114,10 +116,7 @@ export function OperationProgress({
             )}
           </div>
         )}
-        <StepList
-          label="Steps of the installation"
-          steps={stepItems(operation)}
-        />
+        <StepList label={stepsLabel(operation)} steps={stepItems(operation)} />
         {running && (
           <p className={styles["note"]}>
             {operationSummary(operation)} You can keep this page open, or come

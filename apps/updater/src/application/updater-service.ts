@@ -1,21 +1,34 @@
 import {
+  type BackupReference,
   type InstallRequest,
   type Operation,
   type OperationTrigger,
   type PlanRefusal,
+  type ResetUndoPlan,
+  type ResetUndoRefusal,
   type UpdatePlan,
   type UpdaterState,
   compareVersionTexts,
   hasUpdater,
 } from "@lifeos/contracts";
-import { newOperation, operationIdOf } from "../domain/operation-record.ts";
+import {
+  isRestoreOperation,
+  newOperation,
+  newRestoreOperation,
+  operationIdOf,
+} from "../domain/operation-record.ts";
+import { planResetUndo } from "../domain/reset-undo-plan.ts";
 import { planUpdate } from "../domain/update-plan.ts";
 import {
   OperationRun,
   type UpdaterPlacement,
   messageOf,
 } from "./operation-run.ts";
-import type { OperationDetailRecord, UpdaterDependencies } from "./ports.ts";
+import {
+  type OperationDetailRecord,
+  StackFailure,
+  type UpdaterDependencies,
+} from "./ports.ts";
 
 export class PlanRefused extends Error {
   readonly refusal: PlanRefusal;
@@ -40,6 +53,29 @@ export class PlanChanged extends Error {
     this.plan = plan;
   }
 }
+
+export class ResetUndoRefused extends Error {
+  readonly refusal: ResetUndoRefusal;
+
+  constructor(refusal: ResetUndoRefusal) {
+    super(refusal.message);
+    this.name = "ResetUndoRefused";
+    this.refusal = refusal;
+  }
+}
+
+export class BackupRefused extends Error {
+  readonly code: "busy" | "backup-failed";
+
+  constructor(code: "busy" | "backup-failed", message: string) {
+    super(message);
+    this.name = "BackupRefused";
+    this.code = code;
+  }
+}
+
+export const BUSY_MESSAGE =
+  "Another update or rollback is in progress. Wait for it to end.";
 
 export type Log = (message: string) => void;
 
@@ -222,6 +258,99 @@ export class UpdaterService {
     }
   }
 
+  async takePreResetBackup(): Promise<BackupReference> {
+    if (await this.busy()) {
+      throw new BackupRefused("busy", BUSY_MESSAGE);
+    }
+    this.claimed = true;
+    try {
+      const { stack } = this.dependencies;
+      const facts = await stack.readDefinition("current");
+      const backup = await stack.preResetBackup(
+        "current",
+        facts.manifest.toolsService,
+      );
+      this.log(`Backup ${backup.name} taken before a reset.`);
+      return backup;
+    } catch (error) {
+      if (error instanceof StackFailure) {
+        throw new BackupRefused("backup-failed", error.message);
+      }
+      throw error;
+    } finally {
+      this.claimed = false;
+    }
+  }
+
+  async resetUndoPlan(): Promise<ResetUndoPlan> {
+    return this.resetUndoPlanWith(await this.busy());
+  }
+
+  private async resetUndoPlanWith(busy: boolean): Promise<ResetUndoPlan> {
+    const { stack, backups, clock } = this.dependencies;
+    const [shelved, currentLevel] = await Promise.all([
+      backups.list(),
+      busy
+        ? Promise.resolve(null)
+        : stack
+            .readDefinition("current")
+            .then((facts) =>
+              stack.migrationLevel("current", facts.manifest.toolsService),
+            )
+            .catch(() => null),
+    ]);
+    return planResetUndo({
+      busy,
+      backups: shelved,
+      currentLevel,
+      now: clock.now(),
+    });
+  }
+
+  async undoReset(): Promise<Operation> {
+    if (this.claimed) {
+      throw new ResetUndoRefused({ code: "busy", message: BUSY_MESSAGE });
+    }
+    this.claimed = true;
+    let run: OperationRun;
+    try {
+      const plan = await this.resetUndoPlanWith(
+        (await this.dependencies.store.current()) !== null,
+      );
+      if (plan.refusal !== null) {
+        throw new ResetUndoRefused(plan.refusal);
+      }
+      if (plan.backup === null) {
+        throw new ResetUndoRefused({
+          code: "no-backup",
+          message: "No backup taken before a reset is kept on the server.",
+        });
+      }
+      const now = this.dependencies.clock.now();
+      const stored = newRestoreOperation({
+        id: operationIdOf(now, this.dependencies.random.next()),
+        version: await this.dependencies.stack.installedVersion(),
+        backup: plan.backup,
+        now,
+      });
+      await this.dependencies.store.save(stored);
+      run = new OperationRun(this.dependencies, stored, this.placement);
+    } catch (error) {
+      this.claimed = false;
+      throw error;
+    }
+    this.log(
+      `Restoring the backup ${run.record.progress.plannedRestore?.name ?? ""} taken before a reset.`,
+    );
+    this.background(async () => {
+      const finished = await run.executeRestore();
+      this.log(
+        `Operation ${finished.operation.id} ended: ${finished.operation.state}${finished.operation.reason === null ? "" : ` (${finished.operation.reason})`}.`,
+      );
+    }, "The restore");
+    return run.record.operation;
+  }
+
   async recover(): Promise<void> {
     const stored = await this.dependencies.store.current();
     if (stored === null) {
@@ -229,13 +358,14 @@ export class UpdaterService {
     }
     const run = new OperationRun(this.dependencies, stored, this.placement);
     this.log(`Resuming the operation ${stored.operation.id}.`);
-    this.background(
-      () =>
-        stored.progress.handoverStarted
-          ? run.awaitHandover()
-          : run.resumeAfterInterruption(),
-      "The resumed operation",
-    );
+    this.background(() => {
+      if (isRestoreOperation(stored)) {
+        return run.resumeRestoreAfterInterruption();
+      }
+      return stored.progress.handoverStarted
+        ? run.awaitHandover()
+        : run.resumeAfterInterruption();
+    }, "The resumed operation");
   }
 
   async handover(operationId: string): Promise<boolean> {

@@ -66,6 +66,7 @@ function summary(overrides: Partial<DaySummary>): DaySummary {
     date: "2026-11-11",
     logged: true,
     weightKg: null,
+    weightEstimated: false,
     mood: null,
     energy: null,
     outings: [],

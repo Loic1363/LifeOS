@@ -227,6 +227,158 @@ describe("the fixed actions over HTTP", () => {
   });
 });
 
+describe("the fixed actions of a fresh start over HTTP", () => {
+  const PRE_RESET = "lifeos-2026-11-25T13-00-00Z-pre-reset";
+  const post = (body: unknown): RequestInit => ({
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+
+  it("takes the backup before a reset and answers its name", async () => {
+    const { call, stack } = await started();
+
+    const response = await call("/pre-reset-backups", post({}));
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toEqual({
+      backup: { name: PRE_RESET, createdAt: "2026-11-25T13:00:00.000Z" },
+    });
+    expect(stack.calls).toEqual(["backup before reset current"]);
+  });
+
+  it("says which backup an undo would restore, chosen by the updater", async () => {
+    const { call } = await started();
+
+    const none = await call("/reset-undo");
+    await call("/pre-reset-backups", post({}));
+    const chosen = await call("/reset-undo");
+
+    expect(await none.json()).toMatchObject({
+      backup: null,
+      refusal: { code: "no-backup" },
+    });
+    expect(await chosen.json()).toEqual({
+      backup: { name: PRE_RESET, createdAt: "2026-11-25T13:00:00.000Z" },
+      refusal: null,
+    });
+  });
+
+  it("starts the undo and answers its operation", async () => {
+    const { call, service } = await started();
+    await call("/pre-reset-backups", post({}));
+
+    const response = await call("/reset-undo", post({}));
+
+    expect(response.status).toBe(202);
+    expect(await response.json()).toMatchObject({
+      direction: "restore",
+      state: "running",
+      fromVersion: "0.2.0",
+      toVersion: "0.2.0",
+    });
+    await service.settled;
+    expect((await service.history())[0]).toMatchObject({
+      state: "succeeded",
+      restored: { name: PRE_RESET },
+    });
+  });
+
+  it.each([
+    ["a backup name", { backup: "lifeos-2026-11-20T02-30-00Z-daily" }],
+    ["the name of the backup it would choose", { backup: PRE_RESET }],
+    ["a name", { name: PRE_RESET }],
+    ["a database", { database: "postgres" }],
+    ["a version", { version: "0.2.1" }],
+    ["a text", "restore everything"],
+    ["nothing readable", undefined],
+  ])("refuses an undo that sends %s, and restores nothing", async (_, body) => {
+    const { call, stack } = await started();
+    await call("/pre-reset-backups", post({}));
+    stack.calls.length = 0;
+
+    const response = await call(
+      "/reset-undo",
+      body === undefined ? { method: "POST", body: "{not json" } : post(body),
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: "invalid" } });
+    expect(stack.calls).toEqual([]);
+  });
+
+  it.each([
+    ["a database", { database: "postgres" }],
+    ["a kind", { kind: "manual" }],
+    ["a name", { name: "mine" }],
+  ])(
+    "refuses a backup request that sends %s, and backs up nothing",
+    async (_, body) => {
+      const { call, stack } = await started();
+
+      const response = await call("/pre-reset-backups", post(body));
+
+      expect(response.status).toBe(400);
+      expect(stack.calls).toEqual([]);
+    },
+  );
+
+  it("refuses the undo without a backup taken before a reset", async () => {
+    const { call } = await started();
+
+    const response = await call("/reset-undo", post({}));
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({
+      error: { code: "refused", refusal: { code: "no-backup" } },
+    });
+  });
+
+  it("refuses the backup and the undo during an update", async () => {
+    const { call } = await started({ slow: true });
+    await call("/pre-reset-backups", post({}));
+    await call(
+      "/operations",
+      post({ version: "0.2.1", trigger: "user", acceptedRestore: null }),
+    );
+
+    const backup = await call("/pre-reset-backups", post({}));
+    const undo = await call("/reset-undo", post({}));
+
+    expect(backup.status).toBe(409);
+    expect(await backup.json()).toMatchObject({
+      error: { refusal: { code: "busy" } },
+    });
+    expect(undo.status).toBe(409);
+    expect(await undo.json()).toMatchObject({
+      error: { refusal: { code: "busy" } },
+    });
+  });
+
+  it("refuses both actions without the secret, and other methods", async () => {
+    const { call } = await started();
+
+    expect((await call("/pre-reset-backups", post({}), null)).status).toBe(401);
+    expect((await call("/reset-undo", post({}), null)).status).toBe(401);
+    expect((await call("/pre-reset-backups")).status).toBe(405);
+    expect((await call("/reset-undo", { method: "DELETE" })).status).toBe(405);
+  });
+
+  it("still refuses an install that names a backup the plan did not choose", async () => {
+    const { call } = await started();
+    await call("/pre-reset-backups", post({}));
+
+    const response = await call(
+      "/operations",
+      post({ version: "0.2.1", trigger: "user", acceptedRestore: PRE_RESET }),
+    );
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({
+      error: { code: "plan_changed" },
+    });
+  });
+});
+
 describe("readUpdaterConfiguration", () => {
   const BASE = {
     LIFEOS_DATA_DIR: "/mnt/ssd/lifeos/",

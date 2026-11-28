@@ -151,6 +151,7 @@ describe("dayInputSchema", () => {
   it("turns an empty body into a day where nothing is set", () => {
     expect(dayInputSchema.parse({})).toEqual({
       weightKg: null,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: { beer: [], wine: [], spirits: [] },
       outings: [],
@@ -172,6 +173,7 @@ describe("dayInputSchema", () => {
       }),
     ).toEqual({
       weightKg: null,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: { beer: [], wine: [], spirits: [] },
       outings: [],
@@ -302,6 +304,7 @@ describe("the day answers", () => {
     const day = {
       date: "2026-11-14",
       weightKg: null,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: { beer: [], wine: [], spirits: [] },
       outings: [outing],
@@ -323,6 +326,7 @@ describe("the day answers", () => {
       date: "2026-11-14",
       logged: true,
       weightKg: null,
+      weightEstimated: false,
       mood: null,
       energy: null,
       outings: [outing],

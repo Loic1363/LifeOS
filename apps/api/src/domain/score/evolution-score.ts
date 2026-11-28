@@ -94,6 +94,7 @@ export interface ScoreSources {
   readonly gymDays: readonly DaySets[];
   readonly learning: LearningSources;
   readonly goals: Goals;
+  readonly weightCountedFrom?: CalendarDate | null;
 }
 
 export interface DateSpan {
@@ -151,7 +152,12 @@ export function evolutionScore(
       sleepCriterion(sources.sleeps, window),
       alcoholCriterion(days, window, goals),
       runningCriterion(sources.activities, window, goals.weeklyRunningKm),
-      weightCriterion(sources.weights, window, weightPlanOf(goals)),
+      weightCriterion(
+        sources.weights,
+        window,
+        weightPlanOf(goals),
+        sources.weightCountedFrom ?? null,
+      ),
       gymCriterion(sources.gymDays, window, goals.weeklyGymSessions),
     ]),
     trackedPillar("learning", [

@@ -207,6 +207,7 @@ describe("systemStatusResponseSchema", () => {
         expiresOn: "2026-12-01",
         daysLeft: 6,
       },
+      freshStart: { state: "ok", last: null },
     };
     expect(systemStatusResponseSchema.parse(status)).toEqual(status);
   });

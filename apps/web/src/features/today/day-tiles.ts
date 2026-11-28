@@ -129,6 +129,8 @@ function openAreaLabel(area: AreaName): string {
   return `Open ${areaLabels[area]}`;
 }
 
+export const ESTIMATED_WEIGHT = "Estimated";
+
 function weightTile(day: DayResponse): DayTileView {
   const tile = {
     id: "body",
@@ -137,8 +139,11 @@ function weightTile(day: DayResponse): DayTileView {
     opens: opensSection("body"),
     openLabel: "Log body",
   } as const;
-  return day.weightKg === null
-    ? { ...tile, empty: NOT_LOGGED }
+  if (day.weightKg === null) {
+    return { ...tile, empty: NOT_LOGGED };
+  }
+  return day.weightEstimated
+    ? { ...tile, value: formatWeight(day.weightKg), detail: ESTIMATED_WEIGHT }
     : { ...tile, value: formatWeight(day.weightKg) };
 }
 

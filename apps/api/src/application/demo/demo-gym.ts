@@ -3,7 +3,10 @@ import {
   addDays,
 } from "../../domain/calendar/calendar-date.js";
 import { DAYS_PER_WEEK, isoWeekday } from "../../domain/calendar/iso-week.js";
-import { type SeededRandom, createSeededRandom } from "./seeded-random.js";
+import {
+  type SeededRandom,
+  createSeededRandom,
+} from "../../domain/numbers/seeded-random.js";
 
 export const DEMO_GYM_SEED = 20251022;
 export const DEMO_GYM_WEEKS = 12;

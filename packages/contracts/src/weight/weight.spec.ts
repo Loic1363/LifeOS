@@ -39,12 +39,16 @@ describe("weightRangeQuerySchema", () => {
 
 describe("weightsResponseSchema", () => {
   it("carries a date and a weight and nothing else", () => {
-    const weights = { weights: [{ date: "2026-11-12", weightKg: 101.2 }] };
+    const weights = {
+      weights: [{ date: "2026-11-12", weightKg: 101.2, estimated: false }],
+    };
 
     expect(weightsResponseSchema.parse(weights)).toEqual(weights);
     expect(
       weightsResponseSchema.safeParse({
-        weights: [{ date: "2026-11-12", weightKg: 101.2, mood: 3 }],
+        weights: [
+          { date: "2026-11-12", weightKg: 101.2, estimated: true, mood: 3 },
+        ],
       }).success,
     ).toBe(false);
   });

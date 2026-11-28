@@ -22,7 +22,11 @@ export const FROM_OPTION = "--from";
 export const TO_OPTION = "--to";
 export const JSON_FLAG = "--json";
 
-const KINDS_ON_REQUEST: readonly BackupKind[] = ["manual", "pre-update"];
+const KINDS_ON_REQUEST: readonly BackupKind[] = [
+  "manual",
+  "pre-update",
+  "pre-reset",
+];
 
 export interface BackupNowRequest {
   readonly database: string | null;

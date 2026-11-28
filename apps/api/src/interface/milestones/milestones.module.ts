@@ -2,6 +2,10 @@ import { Inject, Module, type OnApplicationBootstrap } from "@nestjs/common";
 import { APP_INTERCEPTOR } from "@nestjs/core";
 import { CLOCK, type Clock } from "../../application/clock.js";
 import {
+  TRACKING_START_READER,
+  type TrackingStartReader,
+} from "../../application/fresh-start/tracking-start-reader.js";
+import {
   ACHIEVEMENT_CATALOGUE,
   type AchievementCatalogue,
 } from "../../application/milestones/achievement-catalogue.js";
@@ -81,6 +85,7 @@ import {
         rewards: RewardsRepository,
         missions: MissionCatalogue,
         profile: ProfileRepository,
+        trackingStart: TrackingStartReader,
       ) =>
         new RunMilestones(
           repositories,
@@ -90,6 +95,7 @@ import {
           rewards,
           missions,
           profile,
+          trackingStart,
         ),
       inject: [
         SCORE_REPOSITORIES,
@@ -99,6 +105,7 @@ import {
         REWARDS_REPOSITORY,
         MISSION_CATALOGUE,
         PROFILE_REPOSITORY,
+        TRACKING_START_READER,
       ],
     },
     {
@@ -118,6 +125,7 @@ import {
         rewards: RewardsRepository,
         missions: MissionCatalogue,
         profile: ProfileRepository,
+        trackingStart: TrackingStartReader,
       ) =>
         new GetMilestones(
           repositories,
@@ -128,6 +136,7 @@ import {
           rewards,
           missions,
           profile,
+          trackingStart,
         ),
       inject: [
         SCORE_REPOSITORIES,
@@ -138,6 +147,7 @@ import {
         REWARDS_REPOSITORY,
         MISSION_CATALOGUE,
         PROFILE_REPOSITORY,
+        TRACKING_START_READER,
       ],
     },
     {

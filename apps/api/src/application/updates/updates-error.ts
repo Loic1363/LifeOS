@@ -2,7 +2,8 @@ export type UpdatesRefusal =
   | "update_in_progress"
   | "updater_unavailable"
   | "update_refused"
-  | "releases_unavailable";
+  | "releases_unavailable"
+  | "reset_refused";
 
 export const UPDATER_NOT_CONFIGURED_MESSAGE =
   "This LifeOS runs without its updater, so versions are installed from the command line (see the runbook).";

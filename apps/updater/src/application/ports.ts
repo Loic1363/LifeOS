@@ -54,6 +54,7 @@ export interface Stack {
     from: string,
     to: string,
   ): Promise<BackupReference>;
+  preResetBackup(slot: DefinitionSlot, tools: string): Promise<BackupReference>;
   restoreBackup(
     slot: DefinitionSlot,
     tools: string,

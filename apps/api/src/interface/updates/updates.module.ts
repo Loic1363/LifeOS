@@ -7,6 +7,15 @@ import {
 import { CLOCK, type Clock } from "../../application/clock.js";
 import { FilesLock } from "../../application/files/files-lock.js";
 import {
+  FRESH_START_REPOSITORY,
+  type FreshStartRepository,
+} from "../../application/fresh-start/fresh-start-repository.js";
+import { GetFreshStart } from "../../application/fresh-start/get-fresh-start.js";
+import {
+  MAINTENANCE_GATE,
+  MaintenanceGate,
+} from "../../application/fresh-start/maintenance-gate.js";
+import {
   DATABASE_PROBE,
   type DatabaseProbe,
 } from "../../application/health/database-probe.js";
@@ -53,12 +62,13 @@ import {
 } from "../configuration/updates-configuration.js";
 import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
 import { FilesModule } from "../files/files.module.js";
+import { RepositoryModule } from "../repository/repository.module.js";
 import { SystemStatusController } from "./system-status.controller.js";
 import { UpdatesController } from "./updates.controller.js";
 import { UpdatesSchedulers } from "./updates-schedulers.js";
 
 @Module({
-  imports: [DatabaseModule, ClockModule, FilesModule],
+  imports: [DatabaseModule, ClockModule, FilesModule, RepositoryModule],
   controllers: [UpdatesController, SystemStatusController],
   providers: [
     {
@@ -92,6 +102,16 @@ import { UpdatesSchedulers } from "./updates-schedulers.js";
       inject: [UPDATES_CONFIGURATION],
     },
     { provide: DISK_PROBE, useFactory: () => new StatfsDiskProbe() },
+    { provide: MAINTENANCE_GATE, useFactory: () => new MaintenanceGate() },
+    {
+      provide: GetFreshStart,
+      useFactory: (
+        repository: FreshStartRepository,
+        updater: UpdaterClient,
+        clock: Clock,
+      ) => new GetFreshStart(repository, updater, clock),
+      inject: [FRESH_START_REPOSITORY, UPDATER_CLIENT, CLOCK],
+    },
     {
       provide: PASSWORD_CHECK,
       useFactory: (lock: FilesLock): PasswordCheck => ({
@@ -131,6 +151,7 @@ import { UpdatesSchedulers } from "./updates-schedulers.js";
         clock: Clock,
         build: BuildInfo,
         backups: BackupsConfiguration,
+        gate: MaintenanceGate,
       ) =>
         new ManageUpdates(
           updater,
@@ -144,6 +165,7 @@ import { UpdatesSchedulers } from "./updates-schedulers.js";
             installedVersion: build.version,
             timeZone: backups.timeZone,
           },
+          gate,
         ),
       inject: [
         UPDATER_CLIENT,
@@ -155,6 +177,7 @@ import { UpdatesSchedulers } from "./updates-schedulers.js";
         CLOCK,
         BUILD_CONFIGURATION,
         BACKUPS_CONFIGURATION,
+        MAINTENANCE_GATE,
       ],
     },
     {
@@ -170,6 +193,7 @@ import { UpdatesSchedulers } from "./updates-schedulers.js";
         backupsConfiguration: BackupsConfiguration,
         files: FilesConfiguration,
         clock: Clock,
+        freshStart: GetFreshStart,
       ) =>
         new GetSystemStatus(
           updates,
@@ -182,6 +206,7 @@ import { UpdatesSchedulers } from "./updates-schedulers.js";
           { dataDisk: backupsConfiguration.folder, share: files.root },
           clock,
           backupsConfiguration.timeZone,
+          freshStart,
         ),
       inject: [
         ManageUpdates,
@@ -194,6 +219,7 @@ import { UpdatesSchedulers } from "./updates-schedulers.js";
         BACKUPS_CONFIGURATION,
         FILES_CONFIGURATION,
         CLOCK,
+        GetFreshStart,
       ],
     },
     {
@@ -220,5 +246,6 @@ import { UpdatesSchedulers } from "./updates-schedulers.js";
       ],
     },
   ],
+  exports: [UPDATER_CLIENT, PASSWORD_CHECK, MAINTENANCE_GATE, GetFreshStart],
 })
 export class UpdatesModule {}

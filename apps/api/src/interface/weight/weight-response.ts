@@ -9,7 +9,10 @@ import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
 import type { CorridorPoint } from "../../domain/weight/corridor.js";
 import type { WeightForecast } from "../../domain/weight/forecast.js";
 import type { WeightJourney } from "../../domain/weight/journey.js";
-import type { LoggedWeight } from "../../domain/weight/logged-weight.js";
+import {
+  type LoggedWeight,
+  isEstimated,
+} from "../../domain/weight/logged-weight.js";
 import type { NextThreshold } from "../../domain/weight/next-threshold.js";
 import type { PlanStatus } from "../../domain/weight/plan-status.js";
 import type { WeightPlan } from "../../domain/weight/weight-plan.js";
@@ -24,6 +27,7 @@ function weightFields(weight: LoggedWeight): unknown {
   return {
     date: formatCalendarDate(weight.date),
     weightKg: weightValue(weight.weightKg),
+    estimated: isEstimated(weight),
   };
 }
 

@@ -11,6 +11,11 @@ import { RepositoryModule } from "../repository/repository.module.js";
 import { AlcoholFreeStretchController } from "./alcohol-free-stretch.controller.js";
 import { DrinkStatisticsController } from "./drink-statistics.controller.js";
 
+import {
+  TRACKING_START_READER,
+  type TrackingStartReader,
+} from "../../application/fresh-start/tracking-start-reader.js";
+
 @Module({
   imports: [RepositoryModule, ClockModule],
   controllers: [DrinkStatisticsController, AlcoholFreeStretchController],
@@ -23,9 +28,12 @@ import { DrinkStatisticsController } from "./drink-statistics.controller.js";
     },
     {
       provide: GetAlcoholFreeStretch,
-      useFactory: (dayLogs: DayLogRepository, clock: Clock) =>
-        new GetAlcoholFreeStretch(dayLogs, clock),
-      inject: [DAY_LOG_REPOSITORY, CLOCK],
+      useFactory: (
+        dayLogs: DayLogRepository,
+        clock: Clock,
+        trackingStart: TrackingStartReader,
+      ) => new GetAlcoholFreeStretch(dayLogs, clock, trackingStart),
+      inject: [DAY_LOG_REPOSITORY, CLOCK, TRACKING_START_READER],
     },
   ],
 })

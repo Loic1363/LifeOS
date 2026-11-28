@@ -56,6 +56,7 @@ describe("GET /api/days/:date", () => {
     expect(parseBody(response, dayResponseSchema)).toEqual({
       date: YESTERDAY,
       weightKg: null,
+      weightEstimated: false,
       drinks: [],
       drinkTimes: { beer: [], wine: [], spirits: [] },
       outings: [],

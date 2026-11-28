@@ -25,6 +25,7 @@ const BACKUP_KIND_WORDS: Readonly<
   manual: "taken by hand",
   "pre-migration": "before a migration",
   "pre-update": "before an update",
+  "pre-reset": "before a fresh start",
 };
 
 function migrationText(migration: AboutResponse["migration"]): string {

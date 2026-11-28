@@ -1,4 +1,7 @@
-import type { CalendarDate } from "../calendar/calendar-date.js";
+import {
+  type CalendarDate,
+  compareCalendarDates,
+} from "../calendar/calendar-date.js";
 import { type DayLog, isLogged } from "../day/day-log.js";
 import type {
   GarminActivity,
@@ -14,6 +17,7 @@ import { newSenseDays } from "../learning/new-senses.js";
 import type { Word } from "../learning/vocabulary.js";
 import type { Birthday } from "../profile/birthday.js";
 import type { ScoreSources } from "../score/evolution-score.js";
+import type { LoggedWeight } from "../weight/logged-weight.js";
 import {
   type AchievementHistory,
   type ReadBook,
@@ -35,6 +39,27 @@ export interface LifeHistory {
   readonly words: readonly Word[];
   readonly goals: Goals;
   readonly birthday: Birthday | null;
+  readonly countedFrom?: CalendarDate | null;
+  readonly weightHistory?: readonly LoggedWeight[];
+  readonly keptHistory?: LifeHistory;
+}
+
+export function weightsOf(history: LifeHistory): readonly LoggedWeight[] {
+  return history.days.flatMap((day) =>
+    day.weightKg === null
+      ? []
+      : [
+          {
+            date: day.date,
+            weightKg: day.weightKg,
+            estimated: day.weightEstimated,
+          },
+        ],
+  );
+}
+
+export function firstCountedDay(history: LifeHistory): CalendarDate | null {
+  return history.countedFrom ?? firstDataDay(history);
 }
 
 export function firstDataDay(history: LifeHistory): CalendarDate | null {
@@ -49,9 +74,13 @@ export function firstDataDay(history: LifeHistory): CalendarDate | null {
 export function scoreSourcesOf(history: LifeHistory): ScoreSources {
   return {
     days: history.days,
-    weights: history.days.flatMap((day) =>
-      day.weightKg === null ? [] : [{ date: day.date, weightKg: day.weightKg }],
-    ),
+    weights:
+      history.weightHistory ??
+      history.days.flatMap((day) =>
+        day.weightKg === null
+          ? []
+          : [{ date: day.date, weightKg: day.weightKg }],
+      ),
     sleeps: history.sleeps,
     activities: history.activities,
     gymDays: setsPerDay(history.workouts),
@@ -61,6 +90,9 @@ export function scoreSourcesOf(history: LifeHistory): ScoreSources {
       senseDays: newSenseDays(history.words),
     },
     goals: history.goals,
+    ...(history.countedFrom == null
+      ? {}
+      : { weightCountedFrom: history.countedFrom }),
   };
 }
 
@@ -83,6 +115,7 @@ export function achievementHistoryOf(
   scores: readonly DailyXp[],
   today: CalendarDate,
 ): AchievementHistory {
+  const { countedFrom } = history;
   return {
     today,
     days: history.days,
@@ -94,7 +127,12 @@ export function achievementHistoryOf(
     books: history.books,
     words: history.words,
     goals: history.goals,
-    scores,
+    scores:
+      countedFrom == null
+        ? scores
+        : scores.filter(
+            (score) => compareCalendarDates(score.date, countedFrom) >= 0,
+          ),
     birthday: history.birthday,
   };
 }

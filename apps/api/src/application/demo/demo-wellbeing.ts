@@ -1,5 +1,5 @@
 import { SCORE_MAX, SCORE_MIN } from "../../domain/day/day-fields.js";
-import type { SeededRandom } from "./seeded-random.js";
+import type { SeededRandom } from "../../domain/numbers/seeded-random.js";
 
 export const SCORED_DAY_CHANCE = 0.9;
 export const HEAVY_EVENING_UNITS = 4;

@@ -4,6 +4,8 @@ import { CALENDAR_REPOSITORY } from "../../application/calendars/calendar-reposi
 import { DAY_LOG_REPOSITORY } from "../../application/day-log/day-log-repository.js";
 import { FILES_LOCK_REPOSITORY } from "../../application/files/files-lock-ports.js";
 import { QUICK_ACCESS_REPOSITORY } from "../../application/files/quick-access-repository.js";
+import { FRESH_START_REPOSITORY } from "../../application/fresh-start/fresh-start-repository.js";
+import { TRACKING_START_READER } from "../../application/fresh-start/tracking-start-reader.js";
 import { GARMIN_RECORD_REPOSITORY } from "../../application/garmin/garmin-record-repository.js";
 import { GARMIN_SYNC_LOG } from "../../application/garmin/garmin-sync-log.js";
 import { GOALS_REPOSITORY } from "../../application/goals/goals-repository.js";
@@ -24,6 +26,7 @@ import { PrismaCalendarRepository } from "../../infrastructure/database/prisma-c
 import { PrismaCoverRepository } from "../../infrastructure/database/prisma-cover-repository.js";
 import { PrismaDayLogRepository } from "../../infrastructure/database/prisma-day-log-repository.js";
 import { PrismaFilesLockRepository } from "../../infrastructure/database/prisma-files-lock-repository.js";
+import { PrismaFreshStartRepository } from "../../infrastructure/database/prisma-fresh-start-repository.js";
 import { PrismaGarminRecordRepository } from "../../infrastructure/database/prisma-garmin-record-repository.js";
 import { PrismaGarminSyncLog } from "../../infrastructure/database/prisma-garmin-sync-log.js";
 import { PrismaGoalsRepository } from "../../infrastructure/database/prisma-goals-repository.js";
@@ -46,6 +49,13 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
       useFactory: (prisma: PrismaClient) => new PrismaDayLogRepository(prisma),
       inject: [PRISMA_CLIENT],
     },
+    {
+      provide: FRESH_START_REPOSITORY,
+      useFactory: (prisma: PrismaClient) =>
+        new PrismaFreshStartRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
+    { provide: TRACKING_START_READER, useExisting: FRESH_START_REPOSITORY },
     {
       provide: PEOPLE_REPOSITORY,
       useFactory: (prisma: PrismaClient) => new PrismaPeopleRepository(prisma),
@@ -141,6 +151,8 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
     },
   ],
   exports: [
+    FRESH_START_REPOSITORY,
+    TRACKING_START_READER,
     DAY_LOG_REPOSITORY,
     PEOPLE_REPOSITORY,
     GOALS_REPOSITORY,

@@ -1,5 +1,6 @@
 import type { PublishedRelease } from "../src/domain/updates/releases.js";
 import {
+  type BackupReferenceRecord,
   DEFAULT_UPDATE_PREFERENCES,
   type DiskProbe,
   type DiskSpaceRecord,
@@ -9,6 +10,7 @@ import {
   type ReleasesReading,
   type ReleasesSource,
   type ReleasesTokenStore,
+  type ResetUndoPlanRecord,
   ReleasesUnavailableError,
   type StoredReleasesToken,
   type UpdatePlanRecord,
@@ -151,6 +153,66 @@ export class FakeUpdaterClient implements UpdaterClient {
     return Promise.resolve(
       found === undefined ? null : { operation: found, log: "the log" },
     );
+  }
+
+  readonly preResetBackups: BackupReferenceRecord[] = [];
+  backupFailure: Error | null = null;
+  backupTakenAt = "2026-11-27T21:10:00.000Z";
+  undoPlan: ResetUndoPlanRecord | null = null;
+  undoStarted = 0;
+
+  takePreResetBackup(): Promise<BackupReferenceRecord> {
+    this.check();
+    if (this.running !== null) {
+      throw new UpdaterRefusedError(
+        "busy",
+        "Another update or rollback is in progress. Wait for it to end.",
+      );
+    }
+    if (this.backupFailure !== null) {
+      throw this.backupFailure;
+    }
+    const backup = {
+      name: `lifeos-${this.backupTakenAt.slice(0, 19).replaceAll(":", "-")}Z-pre-reset`,
+      createdAt: this.backupTakenAt,
+    };
+    this.preResetBackups.push(backup);
+    return Promise.resolve(backup);
+  }
+
+  resetUndoPlan(): Promise<ResetUndoPlanRecord> {
+    this.check();
+    return Promise.resolve(
+      this.undoPlan ?? {
+        backup: this.preResetBackups.at(-1) ?? null,
+        refusal:
+          this.preResetBackups.length === 0
+            ? {
+                code: "no-backup",
+                message: "No backup taken before a reset is kept.",
+              }
+            : null,
+      },
+    );
+  }
+
+  undoReset(): Promise<OperationRecord> {
+    this.check();
+    if (this.refusal !== null) {
+      throw new UpdaterRefusedError(this.refusal.code, this.refusal.message);
+    }
+    this.undoStarted += 1;
+    this.running = operation({
+      direction: "restore",
+      fromVersion: this.installedVersion,
+      toVersion: this.installedVersion,
+      state: "running",
+      finishedAt: null,
+      backup: null,
+      restored: this.preResetBackups.at(-1) ?? null,
+      runningVersion: this.installedVersion,
+    });
+    return Promise.resolve(this.running);
   }
 }
 

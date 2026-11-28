@@ -18,7 +18,10 @@ import {
 import type { ReplaceDayInput } from "../day-log/replace-day.js";
 import { isDemoEvening } from "./demo-outing.js";
 import type { DemoDay, DemoTimeline } from "./demo-timeline.js";
-import { type SeededRandom, createSeededRandom } from "./seeded-random.js";
+import {
+  type SeededRandom,
+  createSeededRandom,
+} from "../../domain/numbers/seeded-random.js";
 
 export const DEMO_GARMIN_SEED = 20260416;
 export const DEMO_ACTIVITY_ID_BASE = 900_000_000;

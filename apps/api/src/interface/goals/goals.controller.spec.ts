@@ -11,6 +11,8 @@ import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import { parseBody } from "../../../test/response-body.js";
 import { type TestApi, startTestApi } from "../../../test/start-test-api.js";
+import { unsafeCalendarDate } from "../../domain/calendar/calendar-date.js";
+import { emptyDayLog } from "../../domain/day/day-log.js";
 
 const NOON_ON_THE_ELEVENTH = new Date("2026-11-11T12:00:00Z");
 
@@ -516,6 +518,62 @@ describe("GET /api/weeks/:isoWeek", () => {
     expect(body.weight.changeKg).toBeCloseTo(-0.8, 9);
     expect(body.weight.targetChangeKg).toBe(-0.5);
     expect(body.weight.differenceKg).toBeCloseTo(-0.3, 9);
+  });
+
+  it("measures the weight change of the week between real weigh-ins, whatever was estimated", async () => {
+    await dayLogs.save({
+      ...emptyDayLog(unsafeCalendarDate(2026, 11, 5)),
+      weightKg: 84,
+    });
+    for (const [day, weightKg] of [
+      [7, 83.6],
+      [8, 83.3],
+      [9, 83.1],
+    ] as const) {
+      await dayLogs.save({
+        ...emptyDayLog(unsafeCalendarDate(2026, 11, day)),
+        weightKg,
+        weightEstimated: true,
+      });
+    }
+    await request(api.server)
+      .put("/api/days/2026-11-11")
+      .send({ weightKg: 82.2 })
+      .expect(200);
+
+    const body = parseBody(
+      await request(api.server).get("/api/weeks/2026-W46").expect(200),
+      weekProgressResponseSchema,
+    );
+
+    expect(body.weight.startWeightKg).toBe(84);
+    expect(body.weight.endWeightKg).toBe(82.2);
+    expect(body.weight.changeKg).toBeCloseTo(-1.8, 9);
+    expect(body.comparison.current.weightChangeKg).toBeCloseTo(-1.8, 9);
+  });
+
+  it("starts the week from a real weigh-in older than the loaded days, not from an estimate", async () => {
+    await dayLogs.save({
+      ...emptyDayLog(unsafeCalendarDate(2025, 6, 1)),
+      weightKg: 90,
+    });
+    await dayLogs.save({
+      ...emptyDayLog(unsafeCalendarDate(2025, 6, 3)),
+      weightKg: 89.5,
+      weightEstimated: true,
+    });
+    await request(api.server)
+      .put("/api/days/2026-11-11")
+      .send({ weightKg: 82.2 })
+      .expect(200);
+
+    const body = parseBody(
+      await request(api.server).get("/api/weeks/2026-W46").expect(200),
+      weekProgressResponseSchema,
+    );
+
+    expect(body.weight.startWeightKg).toBe(90);
+    expect(body.comparison.current.weightChangeKg).toBeCloseTo(-7.8, 9);
   });
 
   it("answers for week 53 of a year that has one", async () => {

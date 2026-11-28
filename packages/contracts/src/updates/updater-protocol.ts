@@ -23,7 +23,15 @@ export const PLAN_REFUSALS = [
   "no-backup",
 ] as const;
 
+export const RESET_UNDO_REFUSALS = [
+  "busy",
+  "no-backup",
+  "too-old",
+  "newer-database",
+] as const;
+
 export const MINIMUM_FREE_BYTES_FOR_UPDATE = 3 * 1024 * 1024 * 1024;
+export const PRE_RESET_BACKUP_RESTORABLE_DAYS = 7;
 
 export const serviceStateSchema = z.strictObject({
   service: z.string().min(1).max(64),
@@ -65,6 +73,22 @@ export const installRequestSchema = z.strictObject({
   acceptedRestore: z.string().max(128).nullable(),
 });
 
+export const noParametersSchema = z.strictObject({});
+
+export const preResetBackupSchema = z.strictObject({
+  backup: backupReferenceSchema,
+});
+
+export const resetUndoRefusalSchema = z.strictObject({
+  code: z.enum(RESET_UNDO_REFUSALS),
+  message: z.string().min(1).max(500),
+});
+
+export const resetUndoPlanSchema = z.strictObject({
+  backup: backupReferenceSchema.nullable(),
+  refusal: resetUndoRefusalSchema.nullable(),
+});
+
 export const operationHistorySchema = z.strictObject({
   operations: z.array(operationSchema),
 });
@@ -80,3 +104,7 @@ export type PlanRefusal = z.infer<typeof planRefusalSchema>;
 export type UpdatePlan = z.infer<typeof updatePlanSchema>;
 export type InstallRequest = z.infer<typeof installRequestSchema>;
 export type OperationHistory = z.infer<typeof operationHistorySchema>;
+export type ResetUndoRefusalCode = (typeof RESET_UNDO_REFUSALS)[number];
+export type PreResetBackup = z.infer<typeof preResetBackupSchema>;
+export type ResetUndoRefusal = z.infer<typeof resetUndoRefusalSchema>;
+export type ResetUndoPlan = z.infer<typeof resetUndoPlanSchema>;

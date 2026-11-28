@@ -35,6 +35,11 @@
   color: var(--color-text-muted);
 }
 
+.notesFold {
+  display: flex;
+  margin: 0;
+}
+
 .notesCode {
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);

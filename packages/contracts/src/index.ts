@@ -179,11 +179,13 @@ export type {
 } from "./drinks/drink-statistics.js";
 
 export {
+  ALCOHOL_FREE_STRETCH_ORIGINS,
   ALCOHOL_FREE_STRETCH_STATES,
   alcoholFreeStretchResponseSchema,
   longestStretchSchema,
 } from "./drinks/alcohol-free-stretch.js";
 export type {
+  AlcoholFreeStretchOrigin,
   AlcoholFreeStretchResponse,
   AlcoholFreeStretchState,
   LongestStretch,
@@ -1156,13 +1158,19 @@ export type {
 export {
   MINIMUM_FREE_BYTES_FOR_UPDATE,
   PLAN_REFUSALS,
+  PRE_RESET_BACKUP_RESTORABLE_DAYS,
+  RESET_UNDO_REFUSALS,
   SERVICE_HEALTHS,
   UPDATER_SECRET_HEADER,
   diskSpaceSchema,
   installRequestSchema,
+  noParametersSchema,
   operationHistorySchema,
   operationIdSchema,
   planRefusalSchema,
+  preResetBackupSchema,
+  resetUndoPlanSchema,
+  resetUndoRefusalSchema,
   serviceStateSchema,
   updatePlanSchema,
   updaterStateSchema,
@@ -1173,6 +1181,10 @@ export type {
   OperationHistory,
   PlanRefusal,
   PlanRefusalCode,
+  PreResetBackup,
+  ResetUndoPlan,
+  ResetUndoRefusal,
+  ResetUndoRefusalCode,
   ServiceHealth,
   ServiceState,
   UpdatePlan,
@@ -1239,3 +1251,32 @@ export type {
   SystemStatusCheckKey,
   SystemStatusResponse,
 } from "./updates/system-status.js";
+
+export {
+  RESET_CATEGORIES,
+  RESET_CONFIRMATION,
+  RESET_UNDO_DAYS,
+  RESET_UNDO_STATES,
+  SCORE_BUILD_UP_DAYS,
+  categoryStartsSchema,
+  freshStartResetSchema,
+  freshStartResponseSchema,
+  resetCategoriesSchema,
+  resetCategorySchema,
+  resetInputSchema,
+  resetUndoSchema,
+  scoreBuildUpSchema,
+  undoResetInputSchema,
+  undoResetResponseSchema,
+} from "./fresh-start/fresh-start.js";
+export type {
+  CategoryStarts,
+  FreshStartReset,
+  FreshStartResponse,
+  ResetCategory,
+  ResetInput,
+  ResetUndo,
+  ResetUndoState,
+  ScoreBuildUp,
+  UndoResetInput,
+} from "./fresh-start/fresh-start.js";

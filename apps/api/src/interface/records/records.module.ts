@@ -13,6 +13,11 @@ import { ClockModule } from "../clock/clock.module.js";
 import { RepositoryModule } from "../repository/repository.module.js";
 import { RecordsController } from "./records.controller.js";
 
+import {
+  TRACKING_START_READER,
+  type TrackingStartReader,
+} from "../../application/fresh-start/tracking-start-reader.js";
+
 @Module({
   imports: [RepositoryModule, ClockModule],
   controllers: [RecordsController],
@@ -23,8 +28,14 @@ import { RecordsController } from "./records.controller.js";
         dayLogs: DayLogRepository,
         garminRecords: GarminRecordRepository,
         clock: Clock,
-      ) => new GetRecords(dayLogs, garminRecords, clock),
-      inject: [DAY_LOG_REPOSITORY, GARMIN_RECORD_REPOSITORY, CLOCK],
+        trackingStart: TrackingStartReader,
+      ) => new GetRecords(dayLogs, garminRecords, clock, trackingStart),
+      inject: [
+        DAY_LOG_REPOSITORY,
+        GARMIN_RECORD_REPOSITORY,
+        CLOCK,
+        TRACKING_START_READER,
+      ],
     },
   ],
 })

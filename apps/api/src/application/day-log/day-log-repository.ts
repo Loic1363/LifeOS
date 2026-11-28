@@ -16,6 +16,7 @@ export interface DayLogRepository {
   ): Promise<readonly LoggedWeight[]>;
   findFirstWeight(): Promise<LoggedWeight | null>;
   findLastWeight(): Promise<LoggedWeight | null>;
+  findLastRealWeight(): Promise<LoggedWeight | null>;
   findLastAlcoholicDrinkOnOrBefore(
     date: CalendarDate,
   ): Promise<CalendarDate | null>;

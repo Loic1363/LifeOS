@@ -7,6 +7,7 @@ import { ComponentSection } from "./ComponentSection";
 import { DayTileSection } from "./DayTileSection";
 import { EntrySection } from "./EntrySection";
 import { FilesSection } from "./FilesSection";
+import { FreshStartGuideSection } from "./FreshStartSection";
 import { GymFigureSection } from "./GymFigureSection";
 import { LearningSection } from "./LearningSection";
 import { PixelBadgeSection } from "./PixelBadgeSection";
@@ -94,6 +95,11 @@ export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
     slug: "updates-and-status",
     label: "Updates and status",
     render: () => <UpdatesSection />,
+  },
+  {
+    slug: "fresh-start",
+    label: "Fresh start",
+    render: () => <FreshStartGuideSection />,
   },
   { slug: "states", label: "States", render: () => <StateSection /> },
   {

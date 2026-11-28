@@ -6,7 +6,7 @@ import {
   type DemoOutingText,
 } from "./demo-texts.js";
 import type { DemoDay } from "./demo-timeline.js";
-import type { SeededRandom } from "./seeded-random.js";
+import type { SeededRandom } from "../../domain/numbers/seeded-random.js";
 
 export const EARLIEST_START_MINUTE = 19 * 60;
 export const LATEST_START_MINUTE = 22 * 60;

@@ -72,6 +72,16 @@ const STATUS: readonly StatusItem[] = [
   },
 ];
 
+const LONG_NOTES = [
+  "- 0034 — Fresh start: reset chosen statistics",
+  "- 0034 — The weight curve is completed with estimated days",
+  "- 0034 — Undo of a fresh start for 7 days",
+  "- 0034 — The registry token date shows in full",
+  "- 0034 — Long release notes are folded",
+  "- 0034 — The installed version says so once",
+  "- 0034 — System status reads as one line per check",
+].join("\n");
+
 const NOW = new Date("2026-12-01T20:03:12.000Z");
 const quiet = (): void => undefined;
 
@@ -107,6 +117,9 @@ export function UpdatesSection(): ReactElement {
           notes={SAMPLE_RELEASE.notes}
           sourceUrl={SAMPLE_RELEASE.sourceUrl}
         />
+      </GuideGroup>
+      <GuideGroup label="Release notes · more than five items, folded">
+        <ReleaseNotes notes={LONG_NOTES} sourceUrl={SAMPLE_RELEASE.sourceUrl} />
       </GuideGroup>
       <GuideGroup label="Update available">
         <UpdateDialog

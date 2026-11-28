@@ -21,7 +21,12 @@ import {
   TextArea,
   TextField,
 } from "../../ui";
-import { isWeightText, parseDecimal, type DayDraft } from "./day-draft";
+import {
+  isWeightText,
+  parseDecimal,
+  withTypedWeight,
+  type DayDraft,
+} from "./day-draft";
 import { DrinksSection } from "./DrinksSection";
 import {
   alcoholPeriod,
@@ -128,6 +133,9 @@ interface SectionsProps {
   onStartRoutine: (routineId: number) => void;
 }
 
+export const ESTIMATED_WEIGHT_NOTE =
+  "Estimated weight. Type your real weight to replace it.";
+
 function BodySection({
   date,
   draft,
@@ -159,12 +167,16 @@ function BodySection({
           {...optional(errors[fieldKeys.weight])}
           onChange={(weight) => {
             if (isWeightText(weight)) {
-              edit((current) => ({ ...current, weight }));
+              edit((current) => withTypedWeight(current, weight));
             }
           }}
         />
-        {difference !== null && (
-          <p className={styles["weightDifference"]}>{difference}</p>
+        {draft.weightEstimated === true ? (
+          <p className={styles["weightDifference"]}>{ESTIMATED_WEIGHT_NOTE}</p>
+        ) : (
+          difference !== null && (
+            <p className={styles["weightDifference"]}>{difference}</p>
+          )
         )}
       </div>
     </PanelSection>

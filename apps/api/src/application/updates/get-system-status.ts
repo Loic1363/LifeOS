@@ -21,6 +21,7 @@ import {
 import { daysUntil } from "../../domain/updates/update-schedule.js";
 import type { BackupCatalog, StoredBackup } from "../about/about-ports.js";
 import type { Clock } from "../clock.js";
+import type { ResetWithUndo } from "../fresh-start/get-fresh-start.js";
 import type { DatabaseProbe } from "../health/database-probe.js";
 import type { ManageUpdates } from "./manage-updates.js";
 import type { ReleasesWatch } from "./releases-watch.js";
@@ -82,7 +83,19 @@ export interface SystemStatusReport {
   };
   readonly releasesToken: TokenReport & { readonly set: boolean };
   readonly registryToken: TokenReport & { readonly refused: boolean };
+  readonly freshStart: {
+    readonly state: CheckState;
+    readonly last: ResetWithUndo | null;
+  };
 }
+
+export interface LastResetReader {
+  lastReset(): Promise<ResetWithUndo | null>;
+}
+
+export const NO_RESET_READER: LastResetReader = {
+  lastReset: () => Promise.resolve(null),
+};
 
 export class GetSystemStatus {
   constructor(
@@ -96,6 +109,7 @@ export class GetSystemStatus {
     private readonly folders: SystemStatusFolders,
     private readonly clock: Clock,
     private readonly timeZone: string,
+    private readonly freshStart: LastResetReader = NO_RESET_READER,
   ) {}
 
   private tokenReport(expiresOn: string | null, now: Date): TokenReport {
@@ -114,6 +128,7 @@ export class GetSystemStatus {
       shareSpace,
       token,
       preferences,
+      lastReset,
     ] = await Promise.all([
       this.updates.readUpdater(),
       this.database.isReachable().catch(() => false),
@@ -124,6 +139,7 @@ export class GetSystemStatus {
         : this.disk.space(this.folders.share),
       this.tokens.read(),
       this.preferences.read(),
+      this.freshStart.lastReset().catch(() => null),
     ]);
     const last = latestBackup(backups);
     const stale = isBackupStale(last, now);
@@ -177,6 +193,7 @@ export class GetSystemStatus {
         state: registryTokenCheck(refused, registryToken.daysLeft),
         refused,
       },
+      freshStart: { state: "ok", last: lastReset },
     };
   }
 }

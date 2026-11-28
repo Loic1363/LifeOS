@@ -14,6 +14,7 @@ export interface HeroCardProps {
   placeholder?: string;
   delta?: KpiDelta;
   comparison?: string;
+  note?: string;
   bars: readonly ProgressBarProps[];
   surface?: CardSurface;
   children?: ReactNode;
@@ -49,6 +50,7 @@ export function HeroCard({
   placeholder,
   delta,
   comparison,
+  note,
   bars,
   surface = "card",
   children,
@@ -78,6 +80,7 @@ export function HeroCard({
             {...(comparison === undefined ? {} : { comparison })}
           />
         )}
+        {note !== undefined && <p className={styles["note"]}>{note}</p>}
       </div>
       <div className={styles["bars"]}>
         {bars.map((bar, index) => (

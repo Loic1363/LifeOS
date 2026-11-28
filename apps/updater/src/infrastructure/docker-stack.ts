@@ -418,6 +418,27 @@ export class DockerStack implements Stack {
     );
   }
 
+  async preResetBackup(
+    slot: DefinitionSlot,
+    tools: string,
+  ): Promise<BackupReference> {
+    return this.wrap(
+      "backup-failed",
+      "The backup before the reset",
+      async () =>
+        backupResultSchema.parse(
+          lastJsonLine(
+            (
+              await this.run(
+                dockerCommands.preResetBackup(this.scope, slot, tools),
+                TOOLS_MS,
+              )
+            ).stdout,
+          ),
+        ).backup,
+    );
+  }
+
   async restoreBackup(
     slot: DefinitionSlot,
     tools: string,

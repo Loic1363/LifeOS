@@ -1,7 +1,7 @@
 import { useId, type ReactElement } from "react";
 import styles from "./TextField.module.css";
 
-export type TextFieldWidth = "sm" | "md" | "weight" | "full";
+export type TextFieldWidth = "sm" | "md" | "date" | "weight" | "full";
 
 export type TextFieldScale = "regular" | "roomy" | "display";
 

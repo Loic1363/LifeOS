@@ -35,7 +35,9 @@ export function AlcoholFreeTimer({
 }: AlcoholFreeTimerProps): ReactElement {
   const view = alcoholFreeView(stretch, useTickingClock(now));
   const lastDrinkDay =
-    stretch?.state === "counting" ? stretch.lastDrinkDay : undefined;
+    stretch?.state === "counting"
+      ? (stretch.lastDrinkDay ?? undefined)
+      : undefined;
   return (
     <div className={styles["timerBlock"]} data-size={size}>
       <h3 className={styles["timerLabel"]}>
@@ -45,6 +47,9 @@ export function AlcoholFreeTimer({
       {view.state === "counting" ? (
         <>
           <StretchTimer label={view.reading} slots={view.slots} size={size} />
+          {view.origin !== null && (
+            <p className={styles["timerOrigin"]}>{view.origin}</p>
+          )}
           <p className={styles["longest"]}>
             <span>
               {LONGEST_STRETCH_LABEL}{" "}
