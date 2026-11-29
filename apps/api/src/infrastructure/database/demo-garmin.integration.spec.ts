@@ -1,3 +1,4 @@
+import { PrismaPlanRepository } from "./prisma-plan-repository.js";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import {
@@ -54,6 +55,7 @@ describe("the demo Garmin data in the database", () => {
       new PrismaRewardsRepository(prisma),
       new PrismaSettingsRepository(prisma),
       new PrismaProfileRepository(prisma),
+      new PrismaPlanRepository(prisma),
     );
     await syncLog.start("manual", { from: TODAY, to: TODAY }, NOW);
     const demo = generateDemoData(TODAY);

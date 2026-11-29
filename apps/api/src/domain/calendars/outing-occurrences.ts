@@ -61,5 +61,6 @@ export function outingOccurrences(day: DayLog): readonly Occurrence[] {
     ...outingTiming(day.date, outing),
     recurring: false,
     run: null,
+    plan: null,
   }));
 }

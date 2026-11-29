@@ -1,4 +1,7 @@
-import type { BadgeCategory, BadgeTier } from "../../src/ui/pixel/badges.ts";
+import type {
+  BadgeTier,
+  ExploredBadgeCategory,
+} from "../../src/ui/pixel/badges.ts";
 import type {
   CharacterAnimation,
   CharacterTraits,
@@ -10,7 +13,7 @@ import type { PictogramFamily } from "../../src/ui/pixel/pictograms.ts";
 export const REFERENCE_STAGES: readonly StageNumber[] = [1, 2, 3, 4, 5, 6, 7];
 export const REFERENCE_LOOP_FRAMES = 8;
 
-export const REFERENCE_CATEGORIES: readonly BadgeCategory[] = [
+export const REFERENCE_CATEGORIES: readonly ExploredBadgeCategory[] = [
   "running",
   "sleep",
   "weight",
@@ -41,22 +44,23 @@ export type ReferenceCase =
   | { readonly kind: "scene"; readonly stage: StageNumber }
   | {
       readonly kind: "badge";
-      readonly category: BadgeCategory;
+      readonly category: ExploredBadgeCategory;
       readonly tier: BadgeTier;
       readonly locked: boolean;
     };
 
-export const DRAFT_FAMILIES: Readonly<Record<BadgeCategory, PictogramFamily>> =
-  {
-    running: "running-distance",
-    sleep: "nights",
-    weight: "kilograms-lost",
-    gym: "gym-sessions",
-    learning: "days-logged",
-    social: "days-logged",
-    drinks: "alcohol-free-days",
-    logging: "days-logged",
-  };
+export const DRAFT_FAMILIES: Readonly<
+  Record<ExploredBadgeCategory, PictogramFamily>
+> = {
+  running: "running-distance",
+  sleep: "nights",
+  weight: "kilograms-lost",
+  gym: "gym-sessions",
+  learning: "days-logged",
+  social: "days-logged",
+  drinks: "alcohol-free-days",
+  logging: "days-logged",
+};
 
 const LEVELS: readonly TraitLevel[] = [0, 1, 2];
 

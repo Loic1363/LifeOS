@@ -84,6 +84,7 @@ describe("eventOccurrences", () => {
         endMinute: 660,
         recurring: false,
         run: null,
+        plan: null,
       },
     ]);
     expect(
@@ -242,6 +243,7 @@ describe("runOccurrence", () => {
       endMinute: 1154,
       recurring: false,
       run: { distanceM: 8000, durationSeconds: 2640, paceSecondsPerKm: 330.03 },
+      plan: null,
     });
   });
 
@@ -317,6 +319,7 @@ describe("outingOccurrences", () => {
       endMinute: 1425,
       recurring: false,
       run: null,
+      plan: null,
     });
   });
 
@@ -445,6 +448,7 @@ describe("workoutOccurrence", () => {
       endMinute: null,
       recurring: false,
       run: null,
+      plan: null,
     });
   });
 
@@ -530,12 +534,13 @@ describe("workoutOccurrence", () => {
 });
 
 describe("automatic sources", () => {
-  it("lists the four sources with their fixed names and colours", () => {
+  it("lists the five sources with their fixed names and colours", () => {
     expect(AUTOMATIC_SOURCES).toEqual([
       { key: "belgianHolidays", name: "Belgian holidays", color: "neutral" },
       { key: "runs", name: "Runs", color: "activity" },
       { key: "outings", name: "Outings", color: "social" },
       { key: "workouts", name: "Workouts", color: "gym" },
+      { key: "plans", name: "Plans", color: "neutral" },
     ]);
   });
 
@@ -571,6 +576,7 @@ describe("sourcesShownBy", () => {
       runs: true,
       outings: false,
       workouts: false,
+      plans: false,
     });
   });
 
@@ -585,6 +591,7 @@ describe("sourcesShownBy", () => {
       runs: false,
       outings: true,
       workouts: true,
+      plans: true,
     });
   });
 
@@ -602,6 +609,7 @@ describe("sourcesShownBy", () => {
       runs: false,
       outings: true,
       workouts: false,
+      plans: false,
     });
   });
 
@@ -620,6 +628,7 @@ describe("createCalendarDetails", () => {
       runs: false,
       outings: true,
       workouts: false,
+      plans: false,
     };
 
     expect(
@@ -669,6 +678,7 @@ describe("the default calendar", () => {
         runs: true,
         outings: true,
         workouts: true,
+        plans: true,
       },
     });
   });

@@ -1,4 +1,8 @@
-import type { CalendarDateText } from "@lifeos/contracts";
+import type {
+  CalendarDateText,
+  Occurrence,
+  PlanOccurrence,
+} from "@lifeos/contracts";
 import {
   fireEvent,
   render,
@@ -15,6 +19,7 @@ import {
   setViewportWidth,
 } from "../../../test/viewport";
 import { createDataClient, DataProvider } from "../../data";
+import { PLANS_TODAY, planOccurrence, vacuumPlan } from "../plans/plan-samples";
 import { CalendarPage } from "./CalendarPage";
 import { CalendarPanelProvider } from "./CalendarPanelProvider";
 import type { CalendarView } from "./calendar-view";
@@ -33,6 +38,16 @@ const MEETING = {
 } as const;
 
 let api: FakeApi;
+
+function planItem(plan: PlanOccurrence): Occurrence {
+  return automaticOccurrence("plans", plan.title, plan.shownOn, {
+    key: `plan-${String(plan.planId)}@${plan.dueOn}`,
+    allDay: plan.startTime === null,
+    startTime: plan.startTime,
+    endTime: plan.endTime,
+    plan,
+  });
+}
 
 function Harness({
   view: initialView,
@@ -253,6 +268,200 @@ describe("the week view", () => {
     expect(card).toHaveTextContent("Outings");
     expect(card).toHaveTextContent("Fri 13 Nov · 13:00–16:00");
     expect(screen.queryByRole("dialog", { name: "Edit event" })).toBeNull();
+  });
+
+  it("shows a plan in the colour of its category with the mark of its state, under Plans", async () => {
+    api.calendar.automaticOccurrences = [
+      planItem(
+        planOccurrence({
+          planId: 3,
+          category: "gym",
+          title: "Home routine",
+          dueOn: "2026-11-13",
+          startTime: "18:30",
+          endTime: "19:30",
+          state: "done",
+          doneOn: "2026-11-13",
+          actions: ["miss"],
+        }),
+      ),
+      planItem(planOccurrence({ dueOn: "2026-11-12", state: "declined" })),
+      planItem(
+        planOccurrence({
+          planId: 2,
+          title: "Clean",
+          dueOn: "2026-11-10",
+          plannedOn: "2026-11-11",
+          state: "postponed",
+          postponedFrom: "2026-11-10",
+        }),
+      ),
+      planItem(
+        planOccurrence({
+          planId: 4,
+          title: "Change the sheets",
+          dueOn: "2026-11-09",
+          state: "missed",
+        }),
+      ),
+      planItem(
+        planOccurrence({
+          planId: 5,
+          category: "reading",
+          title: "Weekly reading",
+          dueOn: "2026-11-15",
+          goal: {
+            period: "week",
+            unit: "pages",
+            target: 100,
+            amount: 40,
+            percent: 40,
+          },
+        }),
+      ),
+    ];
+    renderPage();
+
+    const gym = await findEvent(
+      "Home routine, 18:30–19:30, Plans, Done on Fri 13 Nov",
+    );
+    expect(gym).toHaveAttribute("data-tone", "gym");
+    expect(gym).toHaveAttribute("data-mark", "done");
+    expect(
+      within(gym).getByRole("img", { name: "Done on Fri 13 Nov" }),
+    ).toBeInTheDocument();
+    const allDay = within(screen.getByRole("group", { name: "All day" }));
+    const declined = allDay.getByRole("button", {
+      name: "Vacuum, all day, Plans, Declined",
+    });
+    expect(declined).toHaveAttribute("data-mark", "declined");
+    expect(declined).toHaveAttribute("data-tone", "home");
+    expect(
+      allDay.getByRole("button", {
+        name: "Clean, all day, Plans, Postponed from Tue 10 Nov",
+      }),
+    ).toHaveAttribute("data-mark", "postponed");
+    expect(
+      allDay.getByRole("button", {
+        name: "Change the sheets, all day, Plans, Missed",
+      }),
+    ).toHaveAttribute("data-mark", "missed");
+    const goal = allDay.getByRole("button", {
+      name: "Weekly reading · 40 %, all day, Plans",
+    });
+    expect(goal).toHaveAttribute("data-tone", "learning");
+    expect(goal).not.toHaveAttribute("data-mark");
+  });
+
+  it("folds the all-day plans of a busy day into one line, which opens the day with each plan", async () => {
+    api.calendar.automaticOccurrences = [
+      automaticOccurrence("belgianHolidays", "Armistice Day", "2026-11-11"),
+      ...["Conference", "Fair", "Visit"].map((title) =>
+        automaticOccurrence("outings", title, "2026-11-11"),
+      ),
+      planItem(planOccurrence({ dueOn: "2026-11-11", state: "declined" })),
+      planItem(
+        planOccurrence({
+          planId: 2,
+          title: "Clean",
+          dueOn: "2026-11-11",
+          state: "missed",
+        }),
+      ),
+      planItem(
+        planOccurrence({ planId: 3, title: "Long run", dueOn: "2026-11-11" }),
+      ),
+    ];
+    renderPage();
+
+    const line = await findEvent(
+      "3 plans on Wed 11 Nov: Clean, Missed; Long run, Planned; Vacuum, Declined",
+    );
+    expect(line).toHaveTextContent("Plans · 3");
+    expect(
+      [...line.querySelectorAll("[data-state]")].map((mark) =>
+        mark.getAttribute("data-state"),
+      ),
+    ).toEqual(["missed", "planned", "declined"]);
+    expect(
+      screen.getByRole("button", { name: "+ 2 more" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /^Vacuum, all day/ }),
+    ).toBeNull();
+
+    fireEvent.click(line);
+
+    expect(
+      await findEvent("Vacuum, all day, Plans, Declined"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Clean, all day, Plans, Missed" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Long run, all day, Plans" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "View: Day" }),
+    ).toBeInTheDocument();
+  });
+
+  it("marks a plan as done, declines it or postpones it from its details", async () => {
+    api.plans.plans = [vacuumPlan()];
+    api.calendar.automaticOccurrences = [
+      planItem(vacuumPlan().next ?? planOccurrence()),
+    ];
+    renderPage("week", PLANS_TODAY);
+
+    fireEvent.click(await findEvent(/^Vacuum/));
+    const card = screen.getByRole("dialog", { name: "Vacuum" });
+    expect(card).toHaveTextContent("Plans");
+    expect(card).toHaveTextContent("Planned");
+    expect(card).toHaveTextContent("By Fri 20 Nov at the latest");
+    expect(
+      within(card).getByRole("button", { name: "Decline Vacuum" }),
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByRole("button", { name: "Postpone Vacuum" }),
+    ).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole("button", { name: "Done" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Vacuum" })).toBeNull();
+    });
+    expect(api.plans.requestsOf("PUT")).toEqual([
+      {
+        method: "PUT",
+        path: `/plans/1/occurrences/${PLANS_TODAY}`,
+        body: { action: "done", doneOn: "2026-11-14" },
+      },
+    ]);
+    expect(screen.queryByRole("dialog", { name: "Edit event" })).toBeNull();
+  });
+
+  it("offers to undo a plan that was settled by hand, with its state in the details", async () => {
+    const declined = planOccurrence({
+      dueOn: "2026-11-12",
+      state: "declined",
+      resolvedBy: "manual",
+      actions: ["reset"],
+    });
+    api.plans.plans = [vacuumPlan({ next: declined })];
+    api.calendar.automaticOccurrences = [planItem(declined)];
+    renderPage();
+
+    fireEvent.click(await findEvent(/^Vacuum/));
+    const card = screen.getByRole("dialog", { name: "Vacuum" });
+    expect(within(card).queryByRole("button", { name: "Done" })).toBeNull();
+    fireEvent.click(
+      within(card).getByRole("button", { name: "Undo for Vacuum" }),
+    );
+
+    await waitFor(() => {
+      expect(
+        api.plans.requestsOf("PUT").map((request) => request.body),
+      ).toEqual([{ action: "reset" }]);
+    });
   });
 
   it("shows a workout at its start time and a workout without one as an all-day item, both under Workouts", async () => {

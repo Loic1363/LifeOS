@@ -241,7 +241,7 @@ describe("CharacterPage", () => {
     );
   });
 
-  it("shows the eight categories with the highest tier reached and their counts", async () => {
+  it("shows the nine categories with the highest tier reached and their counts", async () => {
     renderPage();
 
     const categories = await screen.findByRole("region", {
@@ -258,6 +258,7 @@ describe("CharacterPage", () => {
       "Social0 of 16",
       "Drinks0 of 16",
       "Logging0 of 16",
+      "Plans0 of 16",
     ]);
     expect(
       within(categories).getByRole("img", { name: "Running, silver at best" }),

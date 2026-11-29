@@ -108,7 +108,7 @@ describe("GET /api/milestones/character", () => {
       nextStage: { stage: 2, name: "knuckle-walking", level: 4, xpAway: 1500 },
       levelUps: [],
       latestBadges: [],
-      badges: { unlocked: 0, total: 350 },
+      badges: { unlocked: 0, total: 375 },
     });
     expect(body.traits.map((trait) => trait.notice)).toEqual(
       Array.from({ length: 6 }, () => "No data"),
@@ -145,6 +145,7 @@ describe("GET /api/milestones/character", () => {
       "social",
       "drinks",
       "logging",
+      "plans",
     ]);
   });
 });
@@ -320,8 +321,8 @@ describe("GET /api/milestones/achievements", () => {
       (entry) => entry.id === "running-distance",
     );
 
-    expect(body.achievements).toHaveLength(102);
-    expect(body.badges.total).toBe(350);
+    expect(body.achievements).toHaveLength(107);
+    expect(body.badges.total).toBe(375);
     expect(body.badges.unlocked).toBeGreaterThan(40);
     expect(distance?.tiers.map((tier) => tier.threshold)).toEqual([
       25, 100, 300, 1000, 2500,
@@ -364,15 +365,27 @@ describe("coins and missions", () => {
     expect((await achievements(testApi)).coins).toEqual({
       fromAchievements: fromTiers,
     });
+    const fromPlans = ledger.entries
+      .filter(
+        (entry) =>
+          entry.kind === "plan-occurrence" || entry.kind === "plan-period",
+      )
+      .reduce((total, entry) => total + entry.amount, 0);
+
+    expect(fromPlans).toBeGreaterThan(0);
     expect(pending.history).toEqual({
       badges: unlocked.length,
-      coins: fromTiers,
+      coins: fromTiers + fromPlans,
     });
     expect(
-      pending.gains.every((gain) => gain.kind !== "achievement-tier"),
+      pending.gains.every(
+        (gain) => gain.kind === "mission" || gain.kind === "mission-bonus",
+      ),
     ).toBe(true);
     expect(ledger.balance).toBe(
-      fromTiers + pending.gains.reduce((total, gain) => total + gain.coins, 0),
+      fromTiers +
+        fromPlans +
+        pending.gains.reduce((total, gain) => total + gain.coins, 0),
     );
     expect((await character(testApi)).coins.balance).toBe(ledger.balance);
     expect(ledger.entries.map((entry) => entry.date)).toEqual(

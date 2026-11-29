@@ -22,11 +22,15 @@ import {
   GYM_REPOSITORY,
   type GymRepository,
 } from "../../application/gym/gym-repository.js";
+import { CLOCK, type Clock } from "../../application/clock.js";
+import { PlanTimelines } from "../../application/plans/plan-timelines.js";
+import { ClockModule } from "../clock/clock.module.js";
+import { PlanTimelinesModule } from "../plans/plan-timelines.module.js";
 import { RepositoryModule } from "../repository/repository.module.js";
 import { CalendarController } from "./calendar.controller.js";
 
 @Module({
-  imports: [RepositoryModule],
+  imports: [RepositoryModule, ClockModule, PlanTimelinesModule],
   controllers: [CalendarController],
   providers: [
     {
@@ -51,13 +55,26 @@ import { CalendarController } from "./calendar.controller.js";
         dayLogs: DayLogRepository,
         garminRecords: GarminRecordRepository,
         gym: GymRepository,
-      ) => new ListOccurrences(calendars, events, dayLogs, garminRecords, gym),
+        plans: PlanTimelines,
+        clock: Clock,
+      ) =>
+        new ListOccurrences(
+          calendars,
+          events,
+          dayLogs,
+          garminRecords,
+          gym,
+          plans,
+          clock,
+        ),
       inject: [
         CALENDAR_REPOSITORY,
         CALENDAR_EVENT_REPOSITORY,
         DAY_LOG_REPOSITORY,
         GARMIN_RECORD_REPOSITORY,
         GYM_REPOSITORY,
+        PlanTimelines,
+        CLOCK,
       ],
     },
   ],

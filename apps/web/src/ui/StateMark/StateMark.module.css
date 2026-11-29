@@ -1,0 +1,48 @@
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  color: var(--color-text-muted);
+}
+
+.mark[data-size="sm"] {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.mark[data-state="done"] {
+  color: var(--color-status-ok-text);
+}
+
+.mark[data-state="missed"] {
+  color: var(--color-status-problem-text);
+}
+
+.mark[data-state="declined"],
+.mark[data-state="postponed"] {
+  color: var(--color-text-secondary);
+}
+
+.ring {
+  width: calc(100% - 2 * var(--border-hairline));
+  height: calc(100% - 2 * var(--border-hairline));
+  border: var(--border-focus) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marksItem {
+  display: inline-flex;
+}

@@ -26,6 +26,7 @@ export async function loadLifeHistory(
     words,
     goals,
     profileRecord,
+    plans,
   ] = await Promise.all([
     dayLogs.findRange(from, today),
     garminRecords.findSleeps(from, today),
@@ -38,6 +39,7 @@ export async function loadLifeHistory(
     repositories.vocabulary.list(),
     repositories.goals.load(),
     profile.load(),
+    repositories.plans.timelines(),
   ]);
   return {
     days,
@@ -49,6 +51,7 @@ export async function loadLifeHistory(
     series,
     books,
     words,
+    plans,
     goals,
     birthday: birthdayOfProfile(profileRecord),
   };

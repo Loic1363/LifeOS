@@ -13,6 +13,7 @@ export const RESET_CATEGORIES = [
   "gym",
   "daily",
   "milestones",
+  "plans",
 ] as const;
 
 export const RESET_CONFIRMATION = "RESET";
@@ -56,6 +57,7 @@ export const categoryStartsSchema = z.strictObject({
   gym: calendarDateSchema.nullable(),
   daily: calendarDateSchema.nullable(),
   milestones: calendarDateSchema.nullable(),
+  plans: calendarDateSchema.nullable(),
 });
 
 export const scoreBuildUpSchema = z.strictObject({

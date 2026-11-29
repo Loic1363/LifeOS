@@ -9,6 +9,10 @@ export interface AreaColors {
   readonly tintLine: string;
 }
 
+export interface HomeColors extends AreaColors {
+  readonly tile: string;
+}
+
 export interface HeadlineColors {
   readonly positive: string;
   readonly negative: string;
@@ -84,6 +88,7 @@ export interface ThemeColors {
     readonly unknown: DeltaColors;
   };
   readonly area: Readonly<Record<AreaName, AreaColors>>;
+  readonly home: HomeColors;
   readonly pixel: Readonly<Record<PixelColorName, string>>;
   readonly pixelFigure: Readonly<Record<PixelColorName, string>>;
 }

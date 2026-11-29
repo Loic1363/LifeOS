@@ -10,6 +10,8 @@ import { formatHourLabel } from "../../style";
 import { AreaMarker } from "../AreaMarker/AreaMarker";
 import { useTheme } from "../theme/ThemeProvider";
 import styles from "./calendar.module.css";
+import { StateMark } from "../StateMark/StateMark";
+import { ItemMark } from "./ItemMark";
 import type {
   TimeGridBar,
   TimeGridBlock,
@@ -62,6 +64,7 @@ function Block({ block }: { block: TimeGridBlock }): ReactElement {
       type="button"
       className={`${styles["event"] ?? ""} ${styles["toned"] ?? ""}`}
       data-tone={block.tone}
+      data-mark={block.mark}
       data-density={block.density}
       data-crowded={block.lanes >= CROWDED_FROM_LANES}
       aria-label={block.label}
@@ -78,7 +81,10 @@ function Block({ block }: { block: TimeGridBlock }): ReactElement {
       <span className={styles["eventMarker"]}>
         <AreaMarker area={block.tone} />
       </span>
-      <span className={styles["eventTitle"]}>{block.title}</span>
+      <span className={styles["eventTitle"]}>
+        <ItemMark mark={block.mark} label={block.markLabel} />
+        <span className={styles["itemTitle"]}>{block.title}</span>
+      </span>
       <span className={styles["eventTime"]}>{block.time}</span>
       {block.detail !== undefined && (
         <span className={styles["eventDetail"]}>{block.detail}</span>
@@ -94,6 +100,7 @@ function Bar({ bar }: { bar: TimeGridBar }): ReactElement {
       type="button"
       className={`${styles["bar"] ?? ""} ${styles["toned"] ?? ""}`}
       data-tone={bar.tone}
+      data-mark={bar.mark}
       data-continues-before={bar.continuesBefore}
       data-continues-after={bar.continuesAfter}
       aria-label={bar.label}
@@ -106,7 +113,15 @@ function Bar({ bar }: { bar: TimeGridBar }): ReactElement {
         bar.onOpen(event.currentTarget);
       }}
     >
-      {bar.title}
+      <ItemMark mark={bar.mark} label={bar.markLabel} />
+      <span className={styles["itemTitle"]}>{bar.title}</span>
+      {bar.marks !== undefined && (
+        <span className={styles["barMarks"]} aria-hidden="true">
+          {bar.marks.map((mark) => (
+            <StateMark key={mark.key} state={mark.state} size="sm" />
+          ))}
+        </span>
+      )}
     </button>
   );
 }

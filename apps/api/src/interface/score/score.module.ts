@@ -8,6 +8,7 @@ import { GetScore } from "../../application/score/get-score.js";
 import { ListScoreHistory } from "../../application/score/list-score-history.js";
 import type { ScoreRepositories } from "../../application/score/score-sources.js";
 import { ClockModule } from "../clock/clock.module.js";
+import { PlanTimelinesModule } from "../plans/plan-timelines.module.js";
 import { RepositoryModule } from "../repository/repository.module.js";
 import { ScoreController } from "./score.controller.js";
 import {
@@ -16,7 +17,7 @@ import {
 } from "./score-repositories.provider.js";
 
 @Module({
-  imports: [RepositoryModule, ClockModule],
+  imports: [RepositoryModule, ClockModule, PlanTimelinesModule],
   controllers: [ScoreController],
   providers: [
     scoreRepositoriesProvider,

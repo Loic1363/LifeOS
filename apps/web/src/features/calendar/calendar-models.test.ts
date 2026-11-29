@@ -5,6 +5,7 @@ import {
   automaticSources,
   defaultCalendars,
 } from "../../../test/fake-calendar-api";
+import { planOccurrence } from "../plans/plan-samples";
 import { directoryOf } from "./calendar-directory";
 import { monthGridModel, timeGridModel } from "./calendar-grid-model";
 import {
@@ -59,6 +60,7 @@ function timed(
     endTime,
     recurring: false,
     run: null,
+    plan: null,
     ...overrides,
   };
 }
@@ -362,6 +364,24 @@ describe("the layout of all-day events", () => {
       limitBars(allDayBars(sameDay.slice(0, 3), WEEK), WEEK.length),
     ).toMatchObject({ lanes: 3, hidden: [] });
   });
+
+  it("shows every all-day item when one day is shown, so that each can be opened", () => {
+    const oneDay = ["2026-11-11"];
+    const sameDay = ["A", "B", "C", "D", "E"].map((title) =>
+      allDay(title, "2026-11-11"),
+    );
+    const limited = limitBars(allDayBars(sameDay, oneDay), oneDay.length);
+
+    expect(limited.lanes).toBe(5);
+    expect(limited.bars.map((bar) => bar.occurrence.title)).toEqual([
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+    ]);
+    expect(limited.hidden).toEqual([]);
+  });
 });
 
 describe("texts of an occurrence", () => {
@@ -563,6 +583,194 @@ describe("timeGridModel", () => {
     card?.onOpen(anchor);
 
     expect(onOpen).toHaveBeenCalledWith(meeting, anchor);
+  });
+
+  it("gives a plan the colour of its category, its mark and its state in its name", () => {
+    const gym = automaticOccurrence("plans", "Home routine", "2026-11-09", {
+      allDay: false,
+      startTime: "18:30",
+      endTime: "19:30",
+      plan: planOccurrence({
+        category: "gym",
+        title: "Home routine",
+        dueOn: "2026-11-09",
+        startTime: "18:30",
+        endTime: "19:30",
+        state: "done",
+        doneOn: "2026-11-09",
+      }),
+    });
+    const goal = automaticOccurrence("plans", "Weekly reading", "2026-11-15", {
+      plan: planOccurrence({
+        category: "reading",
+        title: "Weekly reading",
+        dueOn: "2026-11-15",
+        goal: {
+          period: "week",
+          unit: "pages",
+          target: 100,
+          amount: 40,
+          percent: 40,
+        },
+      }),
+    });
+    const built = model([gym, goal]);
+
+    expect(built.days[0]?.blocks[0]).toMatchObject({
+      tone: "gym",
+      title: "Home routine",
+      mark: "done",
+      markLabel: "Done on Mon 9 Nov",
+      label: "Home routine, 18:30–19:30, Plans, Done on Mon 9 Nov",
+    });
+    expect(built.bars[0]).toMatchObject({
+      tone: "learning",
+      title: "Weekly reading · 40 %",
+      label: "Weekly reading · 40 %, all day, Plans",
+    });
+    expect(built.bars[0]).not.toHaveProperty("mark");
+    expect(occurrenceDetail(gym, directory)).toEqual({
+      tone: "gym",
+      calendar: "Plans",
+      title: "Home routine",
+      lines: ["Mon 9 Nov · 18:30–19:30"],
+      state: { mark: "done", label: "Done on Mon 9 Nov" },
+    });
+    expect(occurrenceDetail(goal, directory)).toMatchObject({
+      tone: "learning",
+      lines: ["Sun 15 Nov 2026", "40 of 100 pages · 40 %"],
+      state: { mark: "planned", label: "Planned" },
+    });
+  });
+
+  function allDayPlan(
+    title: string,
+    startDate: string,
+    state: "planned" | "done" | "declined" | "postponed" | "missed",
+  ): Occurrence {
+    return automaticOccurrence("plans", title, startDate, {
+      plan: planOccurrence({ title, dueOn: startDate, state }),
+    });
+  }
+
+  it("folds the all-day plans of a day into one line with their marks, which opens the day", () => {
+    const onOpen = vi.fn();
+    const onOpenDay = vi.fn();
+    const sunday = "2026-11-15";
+    const built = model(
+      [
+        allDayPlan("Vacuum", sunday, "postponed"),
+        allDayPlan("Long run", sunday, "planned"),
+        allDayPlan("Weekly reading", sunday, "done"),
+      ],
+      onOpen,
+      onOpenDay,
+    );
+    const [line, ...others] = built.bars;
+
+    expect(others).toEqual([]);
+    expect(line).toMatchObject({
+      key: `plans@${sunday}`,
+      tone: "home",
+      title: "Plans · 3",
+      label:
+        "3 plans on Sun 15 Nov: Long run, Planned; Vacuum, Postponed; Weekly reading, Done",
+      column: 6,
+      span: 1,
+      lane: 0,
+    });
+    expect(line?.marks?.map((mark) => mark.state)).toEqual([
+      "planned",
+      "postponed",
+      "done",
+    ]);
+    expect(line).not.toHaveProperty("mark");
+    expect(built.barLanes).toBe(1);
+
+    line?.onOpen(document.createElement("button"));
+    expect(onOpenDay).toHaveBeenCalledWith(sunday);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("gives the plans a line of their own under the other all-day items, whatever their number", () => {
+    const friday = "2026-11-13";
+    const built = model([
+      ...["A", "B", "C", "D", "E"].map((title) => allDay(title, friday)),
+      allDayPlan("Vacuum", friday, "missed"),
+      allDayPlan("Clean", friday, "declined"),
+    ]);
+
+    expect(built.bars.map((bar) => [bar.title, bar.lane])).toEqual([
+      ["A", 0],
+      ["B", 1],
+      ["Plans · 2", 3],
+    ]);
+    expect(built.more?.map((more) => [more.label, more.lane])).toEqual([
+      ["+ 3 more", 2],
+    ]);
+    expect(built.barLanes).toBe(4);
+  });
+
+  it("keeps a single all-day plan under its own name, opening its details", () => {
+    const onOpen = vi.fn();
+    const vacuum = allDayPlan("Vacuum", "2026-11-10", "declined");
+    const built = model([allDay("Trip", "2026-11-10"), vacuum], onOpen);
+    const plan = built.bars.find((bar) => bar.title === "Vacuum");
+    const anchor = document.createElement("button");
+
+    expect(plan).toMatchObject({
+      tone: "home",
+      mark: "declined",
+      label: "Vacuum, all day, Plans, Declined",
+      lane: 1,
+    });
+    expect(plan).not.toHaveProperty("marks");
+    expect(built.barLanes).toBe(2);
+    plan?.onOpen(anchor);
+    expect(onOpen).toHaveBeenCalledWith(vacuum, anchor);
+  });
+
+  it("does not fold in the day view, where every item has its own line", () => {
+    const sunday = "2026-11-15";
+    const built = timeGridModel({
+      days: [sunday],
+      occurrences: [
+        allDayPlan("Vacuum", sunday, "postponed"),
+        allDayPlan("Long run", sunday, "planned"),
+      ],
+      directory,
+      now: NOW,
+      onOpen: vi.fn(),
+      onOpenDay: vi.fn(),
+    });
+
+    expect(built.bars.map((bar) => bar.title)).toEqual(["Long run", "Vacuum"]);
+    expect(built.barLanes).toBe(2);
+  });
+
+  it("leaves a timed plan at its hour, out of the folded line", () => {
+    const sunday = "2026-11-15";
+    const built = model([
+      allDayPlan("Vacuum", sunday, "planned"),
+      allDayPlan("Long run", sunday, "planned"),
+      automaticOccurrence("plans", "Home routine", sunday, {
+        allDay: false,
+        startTime: "18:30",
+        endTime: "19:30",
+        plan: planOccurrence({
+          category: "gym",
+          title: "Home routine",
+          dueOn: sunday,
+          startTime: "18:30",
+          endTime: "19:30",
+        }),
+      }),
+    ]);
+
+    expect(built.bars.map((bar) => bar.title)).toEqual(["Plans · 2"]);
+    expect(built.days[6]?.blocks.map((block) => block.title)).toEqual([
+      "Home routine",
+    ]);
   });
 
   it("adds the figures of a run to a card that is long enough", () => {

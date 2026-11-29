@@ -70,7 +70,7 @@ describe("the hero pillars", () => {
         bar.valueRest,
       ]),
     ).toEqual([
-      ["Health", "Sleep, alcohol, running, weight, gym", "236", "/ 400"],
+      ["Health", "Sleep, alcohol, running, weight, gym, home", "236", "/ 400"],
       ["Learning", "English, reading, vocabulary", "84", "/ 300"],
       ["Social", "People seen", "200", "/ 300"],
     ]);
@@ -129,14 +129,19 @@ describe("the hero pillars", () => {
     expect(health?.breakdown).toEqual({
       title: "Health · last 30 days of habits",
       rows: [
-        { label: "Sleep", value: "63 / 80" },
-        { label: "Alcohol", value: "54 / 80" },
-        { label: "Running", value: "32 / 80" },
-        { label: "Weight plan", value: "40 / 80" },
+        { label: "Sleep", value: "54 / 70" },
+        { label: "Alcohol", value: "47 / 70" },
+        { label: "Running", value: "26 / 65" },
+        { label: "Weight plan", value: "33 / 65" },
         {
           label: "Gym",
-          value: "47 / 80",
+          value: "38 / 65",
           detail: "8 sessions in 30 days · 3 a week",
+        },
+        {
+          label: "Home upkeep",
+          value: "38 / 65",
+          detail: "13 done · 4 declined · 9 missed in 30 days",
         },
       ],
     });
@@ -167,6 +172,31 @@ describe("the hero pillars", () => {
         detail: "6 outings in 30 days · 2 a week",
       },
     ]);
+  });
+
+  it("say that home upkeep is not tracked yet while no home task was settled", () => {
+    const untracked: typeof SCORE = {
+      ...SCORE,
+      pillars: SCORE.pillars.map((pillar) => ({
+        ...pillar,
+        criteria: pillar.criteria.map((criterion) =>
+          criterion.key === "homeUpkeep"
+            ? {
+                ...criterion,
+                points: 0,
+                inputs: { done: 0, declined: 0, missed: 0, tracked: false },
+              }
+            : criterion,
+        ),
+      })),
+    };
+
+    expect(
+      heroOf({ score: untracked }).card.bars[0]?.breakdown?.rows.at(-1),
+    ).toEqual({
+      label: "Home upkeep",
+      value: NOT_TRACKED,
+    });
   });
 
   it("keep their three labels without a value while the score loads", () => {

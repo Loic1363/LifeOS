@@ -100,6 +100,7 @@ describe("replacementQuestion", () => {
     const question = replacementQuestion("lifeos_test");
     expect(question).toContain('"lifeos_test"');
     expect(question).toContain("vocabulary");
+    expect(question).toContain("plans");
     expect(question).toContain("replaces all of them");
     expect(question).toContain("Type the database name to confirm");
   });
@@ -122,6 +123,7 @@ describe("formatDemoSummary", () => {
       "  Learning: The Office with 72 episodes and 43 viewings, 4 books",
       `  Vocabulary: ${String(summary.vocabulary.words)} words with ${String(summary.vocabulary.senses)} senses and ${String(summary.vocabulary.sightings)} sightings`,
       `  Gym: 2 routines, ${String(summary.gym.workouts)} workouts with ${String(summary.gym.sets)} sets`,
+      `  Plans: 8 plans with ${String(summary.plans.occurrences)} occurrences done, declined, postponed or missed`,
     ]);
   });
 

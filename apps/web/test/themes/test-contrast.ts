@@ -101,6 +101,13 @@ export const theme: Theme = {
       unknown: { text: "#2f3a44", surface: "#ece6d2" },
     },
     area: areaColors,
+    home: {
+      accent: "#6f6a5c",
+      edge: "#4e4a40",
+      tint: "#f0ebda",
+      tintLine: "#d0c8ae",
+      tile: tileTintsOf(areaColors, "#f0ebda", sheet).neutral,
+    },
     pixel: {
       paper: sheet,
       ink,

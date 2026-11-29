@@ -142,7 +142,7 @@ describe("scoreBuildUp", () => {
 });
 
 describe("the reset categories", () => {
-  it("knows the five categories and no other", () => {
+  it("knows the six categories and no other", () => {
     expect(isResetCategory("gym")).toBe(true);
     expect(isResetCategory("weight")).toBe(false);
     expect(resetCategoriesOf(["milestones", "garmin", "drinks"])).toEqual([
@@ -163,6 +163,7 @@ describe("the reset categories", () => {
       gym: START,
       daily: null,
       milestones: null,
+      plans: null,
     });
   });
 });

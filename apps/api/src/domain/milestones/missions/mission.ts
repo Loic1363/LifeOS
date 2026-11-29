@@ -1,5 +1,8 @@
 import type { CalendarDate } from "../../calendar/calendar-date.js";
-import type { AchievementCategory } from "../achievements/achievement.js";
+import {
+  ACHIEVEMENT_CATEGORIES,
+  type AchievementCategory,
+} from "../achievements/achievement.js";
 import type { Parameters } from "../achievements/parameters.js";
 
 export const MISSION_PERIODS = ["day", "week"] as const;
@@ -42,6 +45,9 @@ export type MissionGoal = (typeof MISSION_GOALS)[number];
 export type MissionAmount =
   | { readonly kind: "fixed"; readonly value: number }
   | { readonly kind: "goal"; readonly goal: MissionGoal };
+
+export const MISSION_CATEGORIES: readonly AchievementCategory[] =
+  ACHIEVEMENT_CATEGORIES.filter((category) => category !== "plans");
 
 export interface MissionDefinition {
   readonly id: string;

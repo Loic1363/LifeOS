@@ -53,6 +53,7 @@ export function toFreshStartResponse(
       gym: optionalDate(starts.gym),
       daily: optionalDate(starts.daily),
       milestones: optionalDate(starts.milestones),
+      plans: optionalDate(starts.plans),
     },
     lastWeight:
       overview.lastWeight === null

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import { AreaMarker } from "../AreaMarker/AreaMarker";
 import styles from "./calendar.module.css";
+import { ItemMark } from "./ItemMark";
 import type { MonthCell, MonthWeek } from "./calendar-types";
 import { useTheme } from "../theme/ThemeProvider";
 import { monthCapacity } from "./month-capacity";
@@ -36,6 +37,7 @@ function Line({ placed }: { placed: PlacedLine }): ReactElement {
         type="button"
         className={`${styles["monthLine"] ?? ""} ${styles["toned"] ?? ""}`}
         data-tone={line.tone}
+        data-mark={line.mark}
         aria-label={line.label}
         onClick={(event) => {
           line.onOpen(event.currentTarget);
@@ -43,7 +45,12 @@ function Line({ placed }: { placed: PlacedLine }): ReactElement {
       >
         <AreaMarker area={line.tone} />
         <span className={styles["monthLineTime"]}>{line.time}</span>
-        <span className={styles["monthLineTitle"]}>{line.title}</span>
+        <ItemMark mark={line.mark} label={line.markLabel} />
+        <span
+          className={`${styles["monthLineTitle"] ?? ""} ${styles["itemTitle"] ?? ""}`}
+        >
+          {line.title}
+        </span>
       </button>
     </li>
   );
@@ -64,6 +71,7 @@ function Bar({ segment }: { segment: BarSegment }): ReactElement {
         type="button"
         className={`${styles["monthBar"] ?? ""} ${styles["toned"] ?? ""}`}
         data-tone={bar.tone}
+        data-mark={bar.mark}
         data-continues-before={segment.continuesBefore}
         data-continues-after={segment.continuesAfter}
         aria-label={bar.label}
@@ -71,7 +79,8 @@ function Bar({ segment }: { segment: BarSegment }): ReactElement {
           bar.onOpen(event.currentTarget);
         }}
       >
-        {bar.title}
+        <ItemMark mark={bar.mark} label={bar.markLabel} />
+        <span className={styles["itemTitle"]}>{bar.title}</span>
       </button>
     </li>
   );

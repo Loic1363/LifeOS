@@ -44,6 +44,7 @@ import {
 } from "./event-draft";
 import { MINUTES_PER_HOUR } from "./event-layout";
 import { EventPanel, type EventPanelTarget } from "./EventPanel";
+import { OccurrenceActions } from "../plans/OccurrenceActions";
 import { occurrenceDetail } from "./occurrence-detail";
 
 export interface CalendarPageProps {
@@ -234,6 +235,19 @@ export function CalendarPage({
         <EventDetailCard
           anchor={detail.anchor}
           {...shownDetail}
+          {...(detail.occurrence.plan === null
+            ? {}
+            : {
+                actions: (
+                  <OccurrenceActions
+                    occurrence={detail.occurrence.plan}
+                    today={now.date}
+                    onActed={() => {
+                      setDetail(null);
+                    }}
+                  />
+                ),
+              })}
           onClose={() => {
             setDetail(null);
           }}

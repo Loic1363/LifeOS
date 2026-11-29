@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { BADGE_CATEGORIES, BADGE_TIERS } from "../../src/ui/pixel/badges";
+import {
+  BADGE_TIERS,
+  EXPLORED_BADGE_CATEGORIES,
+} from "../../src/ui/pixel/badges";
 import {
   IDLE_FRAMES,
   STAGE_NUMBERS,
@@ -58,7 +61,7 @@ describe("the reference digests", () => {
     expect(REFERENCE_STAGES).toEqual(STAGE_NUMBERS);
     expect(REFERENCE_LOOP_FRAMES).toBe(IDLE_FRAMES);
     expect(REFERENCE_LOOP_FRAMES).toBe(WALK_FRAMES);
-    expect(REFERENCE_CATEGORIES).toEqual(BADGE_CATEGORIES);
+    expect(REFERENCE_CATEGORIES).toEqual(EXPLORED_BADGE_CATEGORIES);
     expect(REFERENCE_TIERS).toEqual(BADGE_TIERS);
   });
 });

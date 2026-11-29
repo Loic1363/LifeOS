@@ -1,3 +1,4 @@
+import { PrismaPlanRepository } from "../../infrastructure/database/prisma-plan-repository.js";
 import type { Clock } from "../../application/clock.js";
 import { DemoDataSeeding } from "../../application/demo/demo-data-seeding.js";
 import { SystemClock } from "../../infrastructure/clock/system-clock.js";
@@ -49,6 +50,7 @@ export function openDemoDataDatabase(databaseUrl: string): DemoDataDatabase {
       new PrismaRewardsRepository(prisma),
       new PrismaSettingsRepository(prisma),
       new PrismaProfileRepository(prisma),
+      new PrismaPlanRepository(prisma),
       new PrismaFreshStartRepository(prisma),
     ),
     close: () => prisma.$disconnect(),

@@ -1,3 +1,4 @@
+import { FakePlanRepository } from "../../../test/fake-plan-repository.js";
 import { describe, expect, it } from "vitest";
 import {
   FakeCalendarEventRepository,
@@ -56,6 +57,7 @@ function seedingWith(gym: FakeGymRepository): DemoDataSeeding {
     new FakeRewardsRepository(),
     new FakeSettingsRepository(),
     new FakeProfileRepository(),
+    new FakePlanRepository(),
   );
 }
 

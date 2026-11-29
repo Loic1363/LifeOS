@@ -50,3 +50,7 @@
 .marker[data-area="gym"] {
   --marker-color: var(--color-area-gym-accent);
 }
+
+.marker[data-area="home"] {
+  --marker-color: var(--color-home-accent);
+}

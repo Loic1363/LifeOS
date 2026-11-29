@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import type { AreaName } from "../../style";
 import styles from "./AreaMarker.module.css";
 
-export type MarkerArea = AreaName | "neutral";
+export type MarkerArea = AreaName | "neutral" | "home";
 
 export type MarkerSize = "sm" | "md";
 

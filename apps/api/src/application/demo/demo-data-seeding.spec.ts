@@ -1,3 +1,5 @@
+import { FakePlanRepository } from "../../../test/fake-plan-repository.js";
+import { samplePlan } from "../../../test/plan-samples.js";
 import { describe, expect, it } from "vitest";
 import {
   FakeCalendarEventRepository,
@@ -40,8 +42,10 @@ function seedingWith(
   const gym = new FakeGymRepository();
   const settings = new FakeSettingsRepository();
   const profile = new FakeProfileRepository();
+  const plans = new FakePlanRepository();
   return {
     learning,
+    plans,
     gym,
     settings,
     profile,
@@ -67,6 +71,7 @@ function seedingWith(
       new FakeRewardsRepository(),
       settings,
       profile,
+      plans,
     ),
   };
 }
@@ -91,6 +96,25 @@ describe("DemoDataSeeding.holdsData", () => {
     expect(
       await seedingWith(new FakeDayLogRepository(), goals).seeding.holdsData(),
     ).toBe(true);
+  });
+});
+
+describe("DemoDataSeeding and the plans", () => {
+  it("counts a plan as data to replace", async () => {
+    const { plans, seeding } = seedingWith();
+    const plan = samplePlan();
+    await plans.add(
+      {
+        category: plan.category,
+        name: plan.name,
+        link: plan.link,
+        rhythm: plan.rhythm,
+        targetKm: plan.targetKm,
+      },
+      plan.activeFrom,
+    );
+
+    expect(await seeding.holdsData()).toBe(true);
   });
 });
 

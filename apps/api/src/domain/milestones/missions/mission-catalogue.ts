@@ -5,12 +5,10 @@ import {
   issue,
   valid,
 } from "../../validation/issue.js";
-import {
-  ACHIEVEMENT_CATEGORIES,
-  type AchievementCategory,
-} from "../achievements/achievement.js";
+import type { AchievementCategory } from "../achievements/achievement.js";
 import { type Parameters, parameterFault } from "../achievements/parameters.js";
 import {
+  MISSION_CATEGORIES,
   MISSION_FAMILIES,
   MISSION_GOALS,
   MISSION_PERIODS,
@@ -138,8 +136,8 @@ function entryFaults(entry: RawEntry): string[] {
   if (!isOneOf(MISSION_PERIODS, entry.period)) {
     faults.push(`period must be one of ${MISSION_PERIODS.join(", ")}`);
   }
-  if (!isOneOf(ACHIEVEMENT_CATEGORIES, entry.category)) {
-    faults.push(`category must be one of ${ACHIEVEMENT_CATEGORIES.join(", ")}`);
+  if (!isOneOf(MISSION_CATEGORIES, entry.category)) {
+    faults.push(`category must be one of ${MISSION_CATEGORIES.join(", ")}`);
   }
   if (!isName(entry.name)) {
     faults.push(

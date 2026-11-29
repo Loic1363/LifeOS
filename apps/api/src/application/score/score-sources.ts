@@ -1,5 +1,6 @@
 import type { CalendarDate } from "../../domain/calendar/calendar-date.js";
 import { newSenseDays } from "../../domain/learning/new-senses.js";
+import { settledHomeOccurrences } from "../../domain/plans/home-upkeep.js";
 import {
   type LearningSources,
   type ScoreSourceSpans,
@@ -13,6 +14,7 @@ import type { GymRepository } from "../gym/gym-repository.js";
 import type { BookRepository } from "../learning/book-repository.js";
 import type { SeriesRepository } from "../learning/series-repository.js";
 import type { VocabularyRepository } from "../learning/vocabulary-repository.js";
+import type { PlanTimelineSource } from "../plans/current-plan-timelines.js";
 
 export interface ScoreRepositories {
   readonly dayLogs: DayLogRepository;
@@ -22,6 +24,7 @@ export interface ScoreRepositories {
   readonly series: SeriesRepository;
   readonly books: BookRepository;
   readonly vocabulary: VocabularyRepository;
+  readonly plans: PlanTimelineSource;
 }
 
 async function loadLearningSources(
@@ -50,7 +53,7 @@ export async function loadScoreSources(
 ): Promise<ScoreSources> {
   const spans = scoreSourceSpans(earliestDate, latestDate);
   const { dayLogs, garminRecords } = repositories;
-  const [days, weights, sleeps, activities, gymDays, learning, goals] =
+  const [days, weights, sleeps, activities, gymDays, learning, goals, plans] =
     await Promise.all([
       dayLogs.findRange(spans.days.from, spans.days.to),
       dayLogs.listWeights(spans.weights.from, spans.weights.to),
@@ -59,6 +62,16 @@ export async function loadScoreSources(
       repositories.gym.countSetsPerDay(spans.gym.from, spans.gym.to),
       loadLearningSources(repositories, spans),
       repositories.goals.load(),
+      repositories.plans.timelines(),
     ]);
-  return { days, weights, sleeps, activities, gymDays, learning, goals };
+  return {
+    days,
+    weights,
+    sleeps,
+    activities,
+    gymDays,
+    homeOccurrences: settledHomeOccurrences(plans),
+    learning,
+    goals,
+  };
 }

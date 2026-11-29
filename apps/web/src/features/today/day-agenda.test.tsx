@@ -27,6 +27,7 @@ function event(
     endTime: startTime === null ? null : "23:00",
     recurring: false,
     run: null,
+    plan: null,
     ...overrides,
   };
 }

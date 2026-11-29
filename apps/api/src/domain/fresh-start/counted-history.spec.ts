@@ -45,6 +45,7 @@ function sourcesOver(from: CalendarDate, to: CalendarDate): ScoreSources {
     sleeps: dates.map((date) => testSleep(date, { score: 80 })),
     activities: [],
     gymDays: dates.map((date) => ({ date, sets: 4 })),
+    homeOccurrences: [],
     learning: {
       viewings: dates.map((day) => ({ day, audioLanguage: "english" })),
       books: [dates.map((day, index) => ({ day, page: (index + 1) * 10 }))],
@@ -215,6 +216,7 @@ const NO_HISTORY: LifeHistory = {
   series: [],
   books: [],
   words: [],
+  plans: [],
   goals: EMPTY_GOALS,
   birthday: null,
 };

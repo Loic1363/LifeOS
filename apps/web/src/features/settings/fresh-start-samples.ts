@@ -10,6 +10,7 @@ const NO_CATEGORY_STARTS = {
   gym: null,
   daily: null,
   milestones: null,
+  plans: null,
 };
 
 export const NEVER_RESET_STATE: FreshStartResponse = {
@@ -69,6 +70,7 @@ export const AFTER_RESET_STATE: FreshStartResponse = {
     gym: "2026-11-27",
     daily: "2026-11-27",
     milestones: "2026-11-27",
+    plans: "2026-11-27",
   },
   lastWeight: { date: "2026-11-15", weightKg: 101 },
   todayWeightKg: 99.4,

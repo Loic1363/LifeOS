@@ -25,6 +25,7 @@ export function lifeHistoryWith(parts: Partial<LifeHistory> = {}): LifeHistory {
     series: [],
     books: [],
     words: [],
+    plans: [],
     goals: EMPTY_GOALS,
     birthday: null,
     ...parts,

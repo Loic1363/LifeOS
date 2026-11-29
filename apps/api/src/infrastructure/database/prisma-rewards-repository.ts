@@ -21,12 +21,16 @@ const SOURCE_COLUMNS: Readonly<Record<CoinSourceKind, MilestoneCoinSource>> = {
   "achievement-tier": "achievement_tier",
   mission: "mission",
   "mission-bonus": "mission_bonus",
+  "plan-occurrence": "plan_occurrence",
+  "plan-period": "plan_period",
 };
 
 const SOURCE_KINDS: Readonly<Record<MilestoneCoinSource, CoinSourceKind>> = {
   achievement_tier: "achievement-tier",
   mission: "mission",
   mission_bonus: "mission-bonus",
+  plan_occurrence: "plan-occurrence",
+  plan_period: "plan-period",
 };
 
 export class PrismaRewardsRepository implements RewardsRepository {

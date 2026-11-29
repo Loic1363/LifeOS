@@ -350,6 +350,79 @@ describe("barChartModel", () => {
     expect(model?.limitY).toBeLessThan(model?.bars[1]?.y ?? 0);
   });
 
+  it("writes the limit label just above the line while the bars under it stay below", () => {
+    const model = barChartModel({
+      bars: bars(20, 9, 4, 3),
+      limit: { value: 14, label: "Limit 14 units" },
+      width: WIDTH,
+      size: "md",
+    });
+
+    expect(model?.bars[0]?.y).toBeLessThan(model?.limitY ?? 0);
+    expect(model?.limitLabelY).toBe(
+      (model?.limitY ?? 0) - chartMetricsPx.labelGap,
+    );
+  });
+
+  it("lifts the limit label above a bar that passes the limit under it", () => {
+    const model = barChartModel({
+      bars: bars(4, 9, 3, 20),
+      limit: { value: 14, label: "Limit 14 units" },
+      width: WIDTH,
+      size: "md",
+    });
+    const last = model?.bars.at(-1);
+
+    expect(last?.y).toBeLessThan(model?.limitY ?? 0);
+    expect(model?.limitLabelY).toBe((last?.y ?? 0) - chartMetricsPx.labelGap);
+    expect(
+      (model?.limitLabelY ?? 0) - chartMetricsPx.tickHeight,
+    ).toBeGreaterThanOrEqual(model?.box.top ?? 0);
+  });
+
+  it("keeps the limit label inside the plot and above the bars when every bar passes the limit", () => {
+    const model = barChartModel({
+      bars: bars(20, 22, 21, 23, 19, 24),
+      limit: { value: 14, label: "Limit 14 units" },
+      width: WIDTH,
+      size: "sm",
+    });
+    const labelLeft =
+      (model?.box.right ?? 0) -
+      "Limit 14 units".length * chartMetricsPx.tickCharacter;
+    const under =
+      model?.bars.filter((bar) => bar.x + bar.width > labelLeft) ?? [];
+
+    expect(under.length).toBeGreaterThan(0);
+    for (const bar of under) {
+      expect(model?.limitLabelY).toBeLessThan(bar.y);
+    }
+    expect(
+      (model?.limitLabelY ?? 0) - chartMetricsPx.tickHeight,
+    ).toBeGreaterThanOrEqual(model?.box.top ?? 0);
+    expect(model?.limitY).toBeGreaterThan(model?.limitLabelY ?? 0);
+  });
+
+  it("leaves the scale as it was when no bar under the label passes the limit", () => {
+    const withLabel = barChartModel({
+      bars: bars(20, 9, 4, 3),
+      limit: { value: 14, label: "Limit 14 units" },
+      width: WIDTH,
+      size: "md",
+    });
+    const withoutLabel = barChartModel({
+      bars: bars(20, 9, 4, 3),
+      limit: { value: 14, label: "" },
+      width: WIDTH,
+      size: "md",
+    });
+
+    expect(withLabel?.valueTicks).toEqual(withoutLabel?.valueTicks);
+    expect(withoutLabel?.limitLabelY).toBe(
+      (withoutLabel?.limitY ?? 0) - chartMetricsPx.labelGap,
+    );
+  });
+
   it("labels fewer bars when they are many, always the last one", () => {
     const many = barChartModel({
       bars: bars(...Array.from({ length: 30 }, (_, index) => index)),

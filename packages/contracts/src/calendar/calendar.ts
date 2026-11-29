@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { calendarDateSchema, timeOfDaySchema } from "../common/calendar.js";
+import { planOccurrenceSchema } from "../plans/plans.js";
 
 export const CALENDAR_COLORS = [
   "body",
@@ -16,6 +17,7 @@ export const AUTOMATIC_SOURCES = [
   "runs",
   "outings",
   "workouts",
+  "plans",
 ] as const;
 export const CALENDAR_NAME_MIN_LENGTH = 1;
 export const CALENDAR_NAME_MAX_LENGTH = 40;
@@ -38,6 +40,7 @@ export const OCCURRENCE_KINDS = [
   "run",
   "outing",
   "workout",
+  "plan",
 ] as const;
 export const RECORD_ID_PATTERN = /^[1-9]\d{0,8}$/;
 
@@ -60,6 +63,7 @@ export const calendarSourcesSchema = z.strictObject({
   runs: z.boolean(),
   outings: z.boolean(),
   workouts: z.boolean(),
+  plans: z.boolean(),
 });
 
 export const EVERY_SOURCE_INCLUDED: z.infer<typeof calendarSourcesSchema> = {
@@ -67,6 +71,7 @@ export const EVERY_SOURCE_INCLUDED: z.infer<typeof calendarSourcesSchema> = {
   runs: true,
   outings: true,
   workouts: true,
+  plans: true,
 };
 
 export const calendarInputSchema = z.strictObject({
@@ -150,6 +155,7 @@ export const occurrenceSchema = z.strictObject({
   endTime: timeOfDaySchema.nullable(),
   recurring: z.boolean(),
   run: runFiguresSchema.nullable(),
+  plan: planOccurrenceSchema.nullable(),
 });
 
 export const occurrencesQuerySchema = z.strictObject({

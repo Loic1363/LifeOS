@@ -10,6 +10,7 @@ export const ACHIEVEMENT_CATEGORIES = [
   "social",
   "drinks",
   "logging",
+  "plans",
 ] as const;
 
 export type AchievementCategory = (typeof ACHIEVEMENT_CATEGORIES)[number];
@@ -51,6 +52,9 @@ export const ACHIEVEMENT_FAMILIES = [
   "best-evolution-score",
   "weeks-at-target",
   "weeks-at-target-in-a-row",
+  "plan-occurrences-done",
+  "plan-occurrences-in-a-row",
+  "plan-goals-reached",
 ] as const;
 
 export type AchievementFamily = (typeof ACHIEVEMENT_FAMILIES)[number];

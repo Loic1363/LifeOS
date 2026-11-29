@@ -106,5 +106,6 @@ export function holidayOccurrence(holiday: Holiday): Occurrence {
     endMinute: null,
     recurring: false,
     run: null,
+    plan: null,
   };
 }

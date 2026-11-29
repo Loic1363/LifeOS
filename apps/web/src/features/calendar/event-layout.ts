@@ -219,7 +219,7 @@ export function limitBars(
   dayCount: number,
 ): LimitedBars {
   const lanes = bars.reduce((most, bar) => Math.max(most, bar.lane + 1), 0);
-  if (lanes <= MAX_BAR_LANES) {
+  if (lanes <= MAX_BAR_LANES || dayCount === 1) {
     return { bars, hidden: [], lanes };
   }
   const keptLanes = MAX_BAR_LANES - 1;

@@ -25,6 +25,7 @@ const SHAPE_NAMES: Readonly<Record<BadgeCategory, string>> = {
   social: "Social · diamond",
   drinks: "Drinks · bottle cap",
   logging: "Logging · rounded square",
+  plans: "Plans · shield",
 };
 
 function familyName(family: string): string {

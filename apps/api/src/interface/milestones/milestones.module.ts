@@ -35,7 +35,9 @@ import type { ScoreRepositories } from "../../application/score/score-sources.js
 import { loadCatalogueFile } from "../../infrastructure/milestones/catalogue-file.js";
 import { FolderArtworkStore } from "../../infrastructure/milestones/folder-artwork-store.js";
 import { loadMissionCatalogueFile } from "../../infrastructure/milestones/mission-catalogue-file.js";
+import { SettlePlans } from "../../application/plans/settle-plans.js";
 import { ClockModule } from "../clock/clock.module.js";
+import { PlanTimelinesModule } from "../plans/plan-timelines.module.js";
 import {
   MILESTONES_CONFIGURATION,
   type MilestonesConfiguration,
@@ -53,7 +55,7 @@ import {
 } from "./milestones-triggers.js";
 
 @Module({
-  imports: [RepositoryModule, ClockModule],
+  imports: [RepositoryModule, ClockModule, PlanTimelinesModule],
   controllers: [MilestonesController, ArtworkController],
   providers: [
     scoreRepositoriesProvider,
@@ -86,6 +88,7 @@ import {
         missions: MissionCatalogue,
         profile: ProfileRepository,
         trackingStart: TrackingStartReader,
+        plans: SettlePlans,
       ) =>
         new RunMilestones(
           repositories,
@@ -96,6 +99,7 @@ import {
           missions,
           profile,
           trackingStart,
+          plans,
         ),
       inject: [
         SCORE_REPOSITORIES,
@@ -106,6 +110,7 @@ import {
         MISSION_CATALOGUE,
         PROFILE_REPOSITORY,
         TRACKING_START_READER,
+        SettlePlans,
       ],
     },
     {

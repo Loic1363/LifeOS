@@ -1,6 +1,9 @@
 import type { MarkerArea } from "../AreaMarker/AreaMarker";
+import type { MarkedState } from "../StateMark/StateMark";
 
 export type CalendarTone = MarkerArea;
+
+export type CalendarMark = Exclude<MarkedState, "planned">;
 
 export type EventDensity = "line" | "short" | "regular" | "tall";
 
@@ -9,6 +12,8 @@ export type OpenFromElement = (anchor: HTMLElement) => void;
 export interface TimeGridBlock {
   readonly key: string;
   readonly tone: CalendarTone;
+  readonly mark?: CalendarMark;
+  readonly markLabel?: string;
   readonly title: string;
   readonly time: string;
   readonly detail?: string;
@@ -21,9 +26,17 @@ export interface TimeGridBlock {
   readonly onOpen: OpenFromElement;
 }
 
+export interface BarStateMark {
+  readonly key: string;
+  readonly state: MarkedState;
+}
+
 export interface TimeGridBar {
   readonly key: string;
   readonly tone: CalendarTone;
+  readonly mark?: CalendarMark;
+  readonly markLabel?: string;
+  readonly marks?: readonly BarStateMark[];
   readonly title: string;
   readonly label: string;
   readonly column: number;
@@ -55,6 +68,8 @@ export interface TimeGridDay {
 export interface MonthLine {
   readonly key: string;
   readonly tone: CalendarTone;
+  readonly mark?: CalendarMark;
+  readonly markLabel?: string;
   readonly title: string;
   readonly time: string;
   readonly label: string;
@@ -64,6 +79,8 @@ export interface MonthLine {
 export interface MonthBar {
   readonly key: string;
   readonly tone: CalendarTone;
+  readonly mark?: CalendarMark;
+  readonly markLabel?: string;
   readonly title: string;
   readonly label: string;
   readonly column: number;

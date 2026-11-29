@@ -1,3 +1,4 @@
+import { PrismaPlanRepository } from "../../infrastructure/database/prisma-plan-repository.js";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import {
@@ -8,6 +9,7 @@ import { DemoDataSeeding } from "../../application/demo/demo-data-seeding.js";
 import { generateDemoData } from "../../application/demo/generate-demo-data.js";
 import type { ResetPlan } from "../../application/fresh-start/fresh-start-repository.js";
 import { RunMilestones } from "../../application/milestones/run-milestones.js";
+import { NO_PLANS } from "../../application/plans/current-plan-timelines.js";
 import {
   addDays,
   formatCalendarDate,
@@ -142,6 +144,7 @@ async function seedRealisticData(): Promise<void> {
     series: new PrismaSeriesRepository(prisma),
     books: new PrismaBookRepository(prisma),
     vocabulary: new PrismaVocabularyRepository(prisma),
+    plans: NO_PLANS,
   };
   await new DemoDataSeeding(
     dayLogs,
@@ -159,6 +162,7 @@ async function seedRealisticData(): Promise<void> {
     rewards,
     new PrismaSettingsRepository(prisma),
     profile,
+    new PrismaPlanRepository(prisma),
   ).replaceEverythingWith(generateDemoData(SEEDED_ON));
   const configuration = loadMilestonesConfiguration({});
   await new RunMilestones(
@@ -289,17 +293,17 @@ describe("a reset of every category", () => {
     const after = await fingerprints();
     const kept = tablesWithFate("kept");
 
-    expect(kept).toHaveLength(30);
+    expect(kept).toHaveLength(31);
     expectUnchanged(after, before, kept);
   });
 
-  it("empties every table of the five categories", async () => {
+  it("empties every table of the six categories", async () => {
     await repository.reset(await planOf(RESET_CATEGORIES));
 
     const after = await fingerprints();
     const emptied = tablesWithFate("emptied");
 
-    expect(emptied).toHaveLength(13);
+    expect(emptied).toHaveLength(14);
     for (const table of emptied) {
       expect(after[table]?.rows, table).toBe(0);
     }
@@ -485,7 +489,7 @@ describe("a reset that fails", () => {
     expect(await repository.load()).toBeNull();
   });
 
-  it("leaves every table unchanged when a category is not one of the five", async () => {
+  it("leaves every table unchanged when a category is not one of the six", async () => {
     const plan = await planOf(RESET_CATEGORIES);
     const unknown = "weight" as ResetCategory;
 

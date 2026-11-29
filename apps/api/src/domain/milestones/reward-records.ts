@@ -12,6 +12,7 @@ import {
   entriesToAdd,
   holdsSource,
 } from "./coins/coin-ledger.js";
+import { planCoinEntries } from "./coins/plan-coins.js";
 import { tierCoinEntries } from "./coins/tier-coins.js";
 import type { LifeHistory } from "./life-history.js";
 import {
@@ -221,11 +222,19 @@ export function rewardAdditions(
     achievements,
     !records.historyGranted,
   );
+  const planEntries = planCoinEntries(
+    history.plans,
+    history.countedFrom ?? null,
+    !records.historyGranted,
+  );
   const { missionsStart } = records;
   if (missionsStart === null) {
     return {
       missions: [],
-      coinEntries: entriesToAdd(tierEntries, records.coinEntries),
+      coinEntries: entriesToAdd(
+        [...tierEntries, ...planEntries],
+        records.coinEntries,
+      ),
     };
   }
   const missions = newDraws(
@@ -240,6 +249,7 @@ export function rewardAdditions(
     coinEntries: entriesToAdd(
       [
         ...tierEntries,
+        ...planEntries,
         ...missionEntries(
           [...records.missions, ...missions],
           records.coinEntries,

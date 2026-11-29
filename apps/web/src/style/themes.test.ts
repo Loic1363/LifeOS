@@ -40,6 +40,9 @@ const NEW_TOKEN_GROUPS = [
   "--size-release-notes",
   "--size-version-column",
   "--size-field-date",
+  "--color-home-",
+  "--size-plan-",
+  "--chart-tick-",
 ];
 
 const DEFAULT_MARKS_BELOW_THREE_TO_ONE = [

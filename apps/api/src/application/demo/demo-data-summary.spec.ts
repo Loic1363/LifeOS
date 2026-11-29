@@ -38,6 +38,7 @@ describe("summarizeDemoData", () => {
       learning: generateDemoLearning(TODAY),
       vocabulary: [],
       gym: { routines: [], workouts: [] },
+      plans: [],
     });
     expect(summary).toEqual({
       daysWritten: 4,
@@ -56,7 +57,15 @@ describe("summarizeDemoData", () => {
       },
       vocabulary: { words: 0, senses: 0, sightings: 0 },
       gym: { routines: 0, workouts: 0, sets: 0 },
+      plans: { plans: 0, occurrences: 0 },
     });
+  });
+
+  it("counts the plans and the occurrences that were settled or postponed", () => {
+    const { plans } = summarizeDemoData(generateDemoData(TODAY));
+
+    expect(plans.plans).toBe(8);
+    expect(plans.occurrences).toBeGreaterThan(plans.plans);
   });
 
   it("counts the words, senses and sightings of the generated vocabulary", () => {
@@ -96,6 +105,7 @@ describe("summarizeDemoData", () => {
         learning: generateDemoLearning(TODAY),
         vocabulary: [],
         gym: { routines: [], workouts: [] },
+        plans: [],
       }),
     ).toThrow("The demo data has no day");
     expect(() =>
@@ -108,6 +118,7 @@ describe("summarizeDemoData", () => {
         learning: generateDemoLearning(TODAY),
         vocabulary: [],
         gym: { routines: [], workouts: [] },
+        plans: [],
       }),
     ).toThrow("The demo data has no weight");
   });

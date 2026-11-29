@@ -4,6 +4,7 @@ import styles from "./DateField.module.css";
 export interface DateFieldProps {
   label: string;
   value: string;
+  min?: string;
   max?: string;
   onChange: (value: string) => void;
 }
@@ -11,6 +12,7 @@ export interface DateFieldProps {
 export function DateField({
   label,
   value,
+  min,
   max,
   onChange,
 }: DateFieldProps): ReactElement {
@@ -21,6 +23,7 @@ export function DateField({
       aria-label={label}
       title={label}
       value={value}
+      min={min}
       max={max}
       onChange={(event) => {
         if (event.target.value !== "") {

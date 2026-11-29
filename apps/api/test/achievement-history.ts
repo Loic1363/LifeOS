@@ -40,6 +40,7 @@ export function historyWith(
     series: [],
     books: [],
     words: [],
+    plans: [],
     goals: EMPTY_GOALS,
     scores: [],
     birthday: null,

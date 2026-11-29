@@ -4,6 +4,7 @@ import {
   formatCalendarDate,
   previousDay,
 } from "../calendar/calendar-date.js";
+import type { OccurrenceStanding } from "../plans/occurrence-actions.js";
 import type { AutomaticSourceKey } from "./automatic-sources.js";
 
 export const OCCURRENCE_KINDS = [
@@ -12,6 +13,7 @@ export const OCCURRENCE_KINDS = [
   "run",
   "outing",
   "workout",
+  "plan",
 ] as const;
 
 export type OccurrenceKind = (typeof OCCURRENCE_KINDS)[number];
@@ -36,6 +38,7 @@ export interface Occurrence {
   readonly endMinute: number | null;
   readonly recurring: boolean;
   readonly run: RunFigures | null;
+  readonly plan: OccurrenceStanding | null;
 }
 
 export function lastOccupiedDate(occurrence: Occurrence): CalendarDate {

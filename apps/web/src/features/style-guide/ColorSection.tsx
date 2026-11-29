@@ -42,6 +42,10 @@ const NEUTRAL_GROUPS: readonly ColorGroup[] = [
     label: "Calendar · neutral colour set and current time",
     prefixes: ["--color-calendar-"],
   },
+  {
+    label: "Home · neutral colour of the home plans",
+    prefixes: ["--color-home-"],
+  },
   { label: "Illustration", prefixes: ["--color-illustration-"] },
   {
     label: "Pixel palette · character, scenes, badges, chest and coin",

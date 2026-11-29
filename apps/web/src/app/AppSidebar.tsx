@@ -1,3 +1,4 @@
+import { ChecklistMinimalisticIcon } from "@solar-icons/react/linear/checklist-minimalistic";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
 import { HomeIcon } from "@solar-icons/react/linear/home";
 import { MedalRibbonIcon } from "@solar-icons/react/linear/medal-ribbon";
@@ -25,6 +26,7 @@ import {
   CALENDAR_PATH,
   CHARACTER_PATH,
   FILES_PATH,
+  PLANS_PATH,
   SETTINGS_PATH,
   SHOP_PATH,
   STYLE_GUIDE_PATH,
@@ -72,6 +74,11 @@ export function AppSidebar(): ReactElement {
           to={TODAY_PATH}
           icon={<Icon glyph={HomeIcon} />}
           label="Today"
+        />
+        <SidebarLink
+          to={PLANS_PATH}
+          icon={<Icon glyph={ChecklistMinimalisticIcon} />}
+          label="Plans"
         />
       </SidebarSection>
       <SidebarSection label="Areas">

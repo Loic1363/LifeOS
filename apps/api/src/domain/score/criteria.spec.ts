@@ -45,12 +45,12 @@ describe("the sleep criterion", () => {
     expect(sleepCriterion([], WINDOW)).toEqual({
       key: "sleep",
       points: 0,
-      maximum: 80,
+      maximum: 70,
       inputs: { nights: 0, averageScore: null },
     });
   });
 
-  it("gives the average sleep score of the nights as a share of its 80 points", () => {
+  it("gives the average sleep score of the nights as a share of its 70 points", () => {
     const criterion = sleepCriterion(
       [
         testSleep(FRIDAY, { score: 80 }),
@@ -60,17 +60,17 @@ describe("the sleep criterion", () => {
       WINDOW,
     );
 
-    expect(criterion.points).toBeCloseTo(60, 10);
+    expect(criterion.points).toBeCloseTo(52.5, 10);
     expect(criterion.inputs).toEqual({ nights: 3, averageScore: 75 });
   });
 
   it("reaches its maximum with perfect nights and never passes it", () => {
     expect(
       sleepCriterion([testSleep(FRIDAY, { score: 100 })], WINDOW).points,
-    ).toBe(80);
+    ).toBe(70);
     expect(
       sleepCriterion([testSleep(FRIDAY, { score: 140 })], WINDOW).points,
-    ).toBe(80);
+    ).toBe(70);
   });
 
   it("counts the first night of the window and ignores the nights outside", () => {
@@ -83,7 +83,7 @@ describe("the sleep criterion", () => {
       WINDOW,
     );
 
-    expect(criterion.points).toBeCloseTo(48, 10);
+    expect(criterion.points).toBeCloseTo(42, 10);
     expect(criterion.inputs.nights).toBe(1);
   });
 
@@ -129,7 +129,7 @@ describe("the alcohol criterion", () => {
     expect(alcoholCriterion([], WINDOW, NO_GOALS)).toEqual({
       key: "alcohol",
       points: 0,
-      maximum: 80,
+      maximum: 70,
       inputs: {
         weeks: 0,
         daysElapsed: 0,
@@ -158,7 +158,7 @@ describe("the alcohol criterion", () => {
       GOALS,
     );
 
-    expect(criterion.points).toBe(80);
+    expect(criterion.points).toBe(70);
     expect(criterion.inputs).toEqual({
       weeks: 5,
       daysElapsed: 33,
@@ -182,7 +182,7 @@ describe("the alcohol criterion", () => {
     "2026-11-10": 1,
   });
 
-  it("gives 40 points for the alcohol-free days, 24 for the weeks within the limit and 16 for the weeks not above the previous one", () => {
+  it("gives 35 points for the alcohol-free days, 21 for the weeks within the limit and 14 for the weeks not above the previous one", () => {
     const criterion = alcoholCriterion(MIXED_WEEKS, WINDOW, {
       weeklyDrinkLimit: 7,
       weeklyAlcoholFreeDays: 7,
@@ -200,7 +200,7 @@ describe("the alcohol criterion", () => {
       weeksNotAbovePrevious: 3,
     });
     expect(criterion.points).toBeCloseTo(
-      (40 * 26) / 33 + (24 * 4) / 5 + (16 * 3) / 5,
+      (35 * 26) / 33 + (21 * 4) / 5 + (14 * 3) / 5,
       10,
     );
   });
@@ -209,10 +209,10 @@ describe("the alcohol criterion", () => {
     const criterion = alcoholCriterion(MIXED_WEEKS, WINDOW, GOALS);
 
     expect(criterion.inputs.alcoholFreeDaysPerWeek).toBeGreaterThan(5);
-    expect(criterion.points).toBeCloseTo(40 + 19.2 + 9.6, 10);
+    expect(criterion.points).toBeCloseTo(35 + 16.8 + 8.4, 10);
   });
 
-  it("gives the full 40 points with a target of zero days", () => {
+  it("gives the full 35 points with a target of zero days", () => {
     const drinkingEveryDay = Object.fromEntries(
       everyDay(WEEK_41_MONDAY, FRIDAY).map((day) => [
         formatCalendarDate(day.date),
@@ -226,7 +226,7 @@ describe("the alcohol criterion", () => {
     );
 
     expect(criterion.inputs.alcoholFreeDays).toBe(0);
-    expect(criterion.points).toBeCloseTo(40 + 24 + 16, 10);
+    expect(criterion.points).toBeCloseTo(35 + 21 + 14, 10);
   });
 
   it("pools the alcohol-free days over the days elapsed, so a week in progress does not lower the score", () => {
@@ -256,7 +256,7 @@ describe("the alcohol criterion", () => {
       (26 * 7) / 36,
       10,
     );
-    expect(criterion.points).toBeCloseTo(80, 10);
+    expect(criterion.points).toBeCloseTo(70, 10);
   });
 
   it("does not count an unlogged day as alcohol-free", () => {
@@ -277,7 +277,7 @@ describe("the alcohol criterion", () => {
       alcoholFreeDays: 3,
       alcoholFreeDaysPerWeek: 3,
     });
-    expect(criterion.points).toBeCloseTo((40 * 3) / 5 + 24, 10);
+    expect(criterion.points).toBeCloseTo((35 * 3) / 5 + 21, 10);
   });
 
   it("keeps a week exactly at the limit within it, and a week just above out of it", () => {
@@ -294,7 +294,7 @@ describe("the alcohol criterion", () => {
 
     expect(atTheLimit.inputs.weeksWithinLimit).toBe(1);
     expect(above.inputs.weeksWithinLimit).toBe(0);
-    expect(atTheLimit.points - above.points).toBeCloseTo(24, 10);
+    expect(atTheLimit.points - above.points).toBeCloseTo(21, 10);
   });
 
   it("accepts a limit of zero drinks", () => {
@@ -335,7 +335,7 @@ describe("the alcohol criterion", () => {
       comparedWeeks: 1,
       weeksNotAbovePrevious: 0,
     });
-    expect(equal.points - oneMore.points).toBeCloseTo(16, 10);
+    expect(equal.points - oneMore.points).toBeCloseTo(14, 10);
   });
 
   it("compares the week in progress with the same days of the previous week", () => {
@@ -356,7 +356,7 @@ describe("the alcohol criterion", () => {
     });
   });
 
-  it("leaves a week out of the comparison when its previous week has no logged day, with 0 of the 16 points when none is comparable", () => {
+  it("leaves a week out of the comparison when its previous week has no logged day, with 0 of the 14 points when none is comparable", () => {
     const criterion = alcoholCriterion(
       [soberDay(WEEK_43_MONDAY), soberDay(FRIDAY)],
       WINDOW,
@@ -369,7 +369,7 @@ describe("the alcohol criterion", () => {
       comparedWeeks: 0,
       weeksNotAbovePrevious: 0,
     });
-    expect(criterion.points).toBeCloseTo((40 * (2 * 7)) / 12 / 5 + 24, 10);
+    expect(criterion.points).toBeCloseTo((35 * (2 * 7)) / 12 / 5 + 21, 10);
   });
 
   it("compares the first week of the window with the week before it", () => {
@@ -437,7 +437,7 @@ describe("the running criterion", () => {
     expect(runningCriterion([], WINDOW, 20)).toEqual({
       key: "running",
       points: 0,
-      maximum: 80,
+      maximum: 65,
       inputs: {
         distanceKm: 0,
         runs: 0,
@@ -462,7 +462,7 @@ describe("the running criterion", () => {
       21,
     );
 
-    expect(criterion.points).toBeCloseTo(40, 10);
+    expect(criterion.points).toBeCloseTo(32.5, 10);
     expect(criterion.inputs).toEqual({
       distanceKm: 45,
       runs: 2,
@@ -475,8 +475,8 @@ describe("the running criterion", () => {
     const atTarget = [testActivity(1, FRIDAY, { distanceM: 90000 })];
     const beyond = [testActivity(1, FRIDAY, { distanceM: 150000 })];
 
-    expect(runningCriterion(atTarget, WINDOW, 21).points).toBe(80);
-    expect(runningCriterion(beyond, WINDOW, 21).points).toBe(80);
+    expect(runningCriterion(atTarget, WINDOW, 21).points).toBe(65);
+    expect(runningCriterion(beyond, WINDOW, 21).points).toBe(65);
   });
 
   it("measures against 40 km without a goal", () => {
@@ -484,10 +484,10 @@ describe("the running criterion", () => {
     const fortyKilometres = [testActivity(1, FRIDAY, { distanceM: 40000 })];
 
     expect(runningCriterion(tenKilometres, WINDOW, null).points).toBeCloseTo(
-      20,
+      16.25,
       10,
     );
-    expect(runningCriterion(fortyKilometres, WINDOW, null).points).toBe(80);
+    expect(runningCriterion(fortyKilometres, WINDOW, null).points).toBe(65);
   });
 
   it("only counts the runs of the window", () => {
@@ -504,11 +504,11 @@ describe("the running criterion", () => {
 
     expect(criterion.inputs.distanceKm).toBe(4);
     expect(criterion.inputs.runs).toBe(1);
-    expect(criterion.points).toBeCloseTo(8, 10);
+    expect(criterion.points).toBeCloseTo(6.5, 10);
   });
 
   it("is complete with a goal of zero kilometres", () => {
-    expect(runningCriterion([], WINDOW, 0).points).toBe(80);
+    expect(runningCriterion([], WINDOW, 0).points).toBe(65);
   });
 });
 
@@ -535,13 +535,13 @@ describe("the weight criterion", () => {
   }
 
   it.each([
-    [90, -0.1, "on_track", 80],
-    [85, -0.05, "faster_than_planned", 64],
-    [96, -0.2, "catching_up", 56],
-    [90, -0.05, "slowing_down", 40],
-    [96, -0.05, "behind_plan", 24],
+    [90, -0.1, "on_track", 65],
+    [85, -0.05, "faster_than_planned", 52],
+    [96, -0.2, "catching_up", 45.5],
+    [90, -0.05, "slowing_down", 32.5],
+    [96, -0.05, "behind_plan", 19.5],
   ] as const)(
-    "reads %f kg changing by %f kg a day as %s and gives %i points",
+    "reads %f kg changing by %f kg a day as %s and gives %f points",
     (latestKg, kgPerDay, headline, points) => {
       const criterion = weightCriterion(
         weightsEndingAt(latestKg, kgPerDay),
@@ -552,7 +552,7 @@ describe("the weight criterion", () => {
       expect(criterion).toEqual({
         key: "weight",
         points,
-        maximum: 80,
+        maximum: 65,
         inputs: { headline, weightKg: latestKg, weightDate: FRIDAY },
       });
     },
@@ -590,7 +590,7 @@ describe("the weight criterion", () => {
     expect(criterion).toEqual({
       key: "weight",
       points: 0,
-      maximum: 80,
+      maximum: 65,
       inputs: { headline: null, weightKg: null, weightDate: null },
     });
   });
@@ -603,7 +603,7 @@ describe("the weight criterion", () => {
       targetDate: addDays(plan.targetDate, -29),
     });
 
-    expect(criterion.points).toBe(80);
+    expect(criterion.points).toBe(65);
     expect(criterion.inputs.weightDate).toEqual(FIRST_DAY);
     expect(formatCalendarDate(weightsFrom(WINDOW))).toBe(
       formatCalendarDate(addDays(FIRST_DAY, -27)),
@@ -620,7 +620,7 @@ describe("the weight criterion", () => {
       plan,
     );
 
-    expect(criterion.points).toBe(80);
+    expect(criterion.points).toBe(65);
     expect(criterion.inputs.weightKg).toBe(90);
   });
 });

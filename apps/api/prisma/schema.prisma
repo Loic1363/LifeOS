@@ -251,6 +251,7 @@ model Calendar {
   includesRuns            Boolean         @default(true) @map("includes_runs")
   includesOutings         Boolean         @default(true) @map("includes_outings")
   includesWorkouts        Boolean         @default(true) @map("includes_workouts")
+  includesPlans           Boolean         @default(true) @map("includes_plans")
   isDefault               Boolean?        @unique @map("is_default")
   createdAt               DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt               DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -331,6 +332,7 @@ model LearningSeries {
   updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
   cover       LearningCover?    @relation(fields: [coverId], references: [id], onDelete: SetNull)
   episodes    LearningEpisode[]
+  plans       Plan[]
 
   @@map("learning_series")
 }
@@ -382,6 +384,7 @@ model LearningBook {
   cover                 LearningCover?            @relation(fields: [coverId], references: [id], onDelete: SetNull)
   progress              LearningReadingProgress[]
   sightings             LearningSighting[]
+  plans                 Plan[]
 
   @@map("learning_book")
 }
@@ -524,6 +527,7 @@ model GymRoutine {
   updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   exercises   GymRoutineExercise[]
   workouts    GymWorkout[]
+  plans       Plan[]
 
   @@map("gym_routine")
 }
@@ -655,6 +659,8 @@ enum MilestoneCoinSource {
   achievement_tier
   mission
   mission_bonus
+  plan_occurrence
+  plan_period
 
   @@map("milestone_coin_source")
 }
@@ -815,4 +821,121 @@ model InstantCorrection {
   valuesChanged    Json     @map("values_changed") @db.JsonB
 
   @@map("instant_correction")
+}
+
+enum PlanCategory {
+  home
+  gym
+  running
+  reading
+  series
+
+  @@map("plan_category")
+}
+
+enum PlanRhythmKind {
+  weekdays
+  interval
+  monthly
+  goal
+
+  @@map("plan_rhythm_kind")
+}
+
+enum PlanIntervalUnit {
+  days
+  weeks
+
+  @@map("plan_interval_unit")
+}
+
+enum PlanGoalPeriod {
+  week
+  month
+
+  @@map("plan_goal_period")
+}
+
+enum PlanGoalUnit {
+  pages
+  episodes
+  books
+  runs
+  kilometres
+
+  @@map("plan_goal_unit")
+}
+
+enum PlanOccurrenceState {
+  done
+  declined
+  postponed
+  missed
+
+  @@map("plan_occurrence_state")
+}
+
+enum PlanResolver {
+  manual
+  automatic
+
+  @@map("plan_resolver")
+}
+
+model Plan {
+  id            Int               @id @default(autoincrement())
+  category      PlanCategory
+  name          String            @db.VarChar(60)
+  routineId     Int?              @map("routine_id")
+  seriesId      Int?              @map("series_id")
+  bookId        Int?              @map("book_id")
+  rhythmKind    PlanRhythmKind    @map("rhythm_kind")
+  weekdays      Int[]             @db.SmallInt
+  startMinute   Int?              @map("start_minute") @db.SmallInt
+  endMinute     Int?              @map("end_minute") @db.SmallInt
+  intervalCount Int?              @map("interval_count") @db.SmallInt
+  intervalUnit  PlanIntervalUnit? @map("interval_unit")
+  toleranceDays Int?              @map("tolerance_days") @db.SmallInt
+  dayOfMonth    Int?              @map("day_of_month") @db.SmallInt
+  goalPeriod    PlanGoalPeriod?   @map("goal_period")
+  goalUnit      PlanGoalUnit?     @map("goal_unit")
+  goalAmount    Decimal?          @map("goal_amount") @db.Decimal(7, 1)
+  targetKm      Decimal?          @map("target_km") @db.Decimal(5, 1)
+  activeFrom    DateTime          @map("active_from") @db.Date
+  pausedOn      DateTime?         @map("paused_on") @db.Date
+  archivedOn    DateTime?         @map("archived_on") @db.Date
+  routine       GymRoutine?       @relation(fields: [routineId], references: [id], onDelete: SetNull)
+  series        LearningSeries?   @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  book          LearningBook?     @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  occurrences   PlanOccurrence[]
+
+  @@index([routineId])
+  @@index([seriesId])
+  @@index([bookId])
+  @@map("plan")
+}
+
+model PlanOccurrence {
+  id          Int                 @id @default(autoincrement())
+  planId      Int                 @map("plan_id")
+  dueOn       DateTime            @map("due_on") @db.Date
+  plannedOn   DateTime            @map("planned_on") @db.Date
+  windowStart DateTime            @map("window_start") @db.Date
+  windowEnd   DateTime            @map("window_end") @db.Date
+  state       PlanOccurrenceState
+  doneOn      DateTime?           @map("done_on") @db.Date
+  resolvedBy  PlanResolver        @map("resolved_by")
+  title       String              @db.VarChar(60)
+  startMinute Int?                @map("start_minute") @db.SmallInt
+  endMinute   Int?                @map("end_minute") @db.SmallInt
+  targetKm    Decimal?            @map("target_km") @db.Decimal(5, 1)
+  goalPeriod  PlanGoalPeriod?     @map("goal_period")
+  goalUnit    PlanGoalUnit?       @map("goal_unit")
+  goalAmount  Decimal?            @map("goal_amount") @db.Decimal(7, 1)
+  amount      Decimal?            @db.Decimal(8, 1)
+  plan        Plan                @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, dueOn])
+  @@index([plannedOn])
+  @@map("plan_occurrence")
 }
