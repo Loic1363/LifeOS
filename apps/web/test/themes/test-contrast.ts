@@ -1,4 +1,4 @@
-import { hatchPatternsOf, tileTintsOf } from "../../src/style/color/derive";
+import { hatchPatternsOf } from "../../src/style/color/derive";
 import { mixColors } from "../../src/style/color/mix";
 import { areaNames, type AreaName } from "../../src/style/tokens/areas";
 import { defaultScale } from "../../src/style/tokens/scale";
@@ -87,7 +87,6 @@ export const theme: Theme = {
       holiday: "#ededed",
     },
     card: { neutral: { edge: "#4e4a40", tint: "#f0ebda" } },
-    tile: tileTintsOf(areaColors, "#f0ebda", sheet),
     scrim: "rgba(16, 24, 32, 0.5)",
     delta: {
       positive: { text: "#0f5a36", surface: "#dcefe3" },
@@ -106,7 +105,6 @@ export const theme: Theme = {
       edge: "#4e4a40",
       tint: "#f0ebda",
       tintLine: "#d0c8ae",
-      tile: tileTintsOf(areaColors, "#f0ebda", sheet).neutral,
     },
     pixel: {
       paper: sheet,

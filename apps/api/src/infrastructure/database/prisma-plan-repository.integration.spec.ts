@@ -203,6 +203,38 @@ describe("PrismaPlanRepository", () => {
     ]);
   });
 
+  it("stores the day an occurrence was declined, and forgets it with the decline", async () => {
+    const plan = await plans.add(TIDY, day("2026-12-01"));
+    const declined = storedOccurrence(plan, {
+      dueOn: "2026-12-11",
+      state: "declined",
+      declinedOn: "2026-12-07",
+    });
+
+    await plans.saveOccurrences([declined]);
+    expect(await plans.listOccurrences()).toEqual([declined]);
+
+    const doneInstead = storedOccurrence(plan, {
+      dueOn: "2026-12-11",
+      state: "done",
+      doneOn: "2026-12-11",
+    });
+    await plans.saveOccurrences([doneInstead]);
+    expect(await plans.listOccurrences()).toEqual([doneInstead]);
+  });
+
+  it("refuses a declined day on an occurrence that is not declined", async () => {
+    const plan = await plans.add(TIDY, day("2026-12-01"));
+    const missedWithADeclinedDay = {
+      ...storedOccurrence(plan, { dueOn: "2026-12-01", state: "missed" }),
+      declinedOn: day("2026-12-02"),
+    };
+
+    await expect(
+      plans.saveOccurrences([missedWithADeclinedDay]),
+    ).rejects.toThrow();
+  });
+
   it("refuses to store a planned occurrence", async () => {
     const plan = await plans.add(TIDY, day("2026-12-01"));
     const planned = {

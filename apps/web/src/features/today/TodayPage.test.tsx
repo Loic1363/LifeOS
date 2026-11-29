@@ -1,22 +1,12 @@
-import {
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
 import { garminNight, garminRun } from "../../../test/fake-garmin-api";
 import { SCORE, scoreHistory } from "../../../test/score-fixtures";
-import {
-  NARROW_VIEWPORT_WIDTH,
-  setViewportWidth,
-} from "../../../test/viewport";
 import { addDays } from "../../data";
 import {
-  dayCard,
-  findDayCards,
+  dayLine,
+  findDayList,
   kpi,
   milestone,
   progress,
@@ -90,7 +80,7 @@ describe("the Today header", () => {
 
   it("joins previous, today and next in one group and disables next on today", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     const group = screen.getByRole("group", { name: "Day" });
     expect(
@@ -106,7 +96,7 @@ describe("the Today header", () => {
   it("goes to the previous day, then forward, then back to today", async () => {
     api.setDay(YESTERDAY, { weightKg: 82.45 });
     renderToday();
-    await findDayCards();
+    await findDayList();
     const group = screen.getByRole("group", { name: "Day" });
 
     fireEvent.click(
@@ -116,7 +106,7 @@ describe("the Today header", () => {
       await screen.findByRole("heading", { level: 1, name: "Tue 10 Nov" }),
     ).toBeInTheDocument();
     await waitFor(() => {
-      expect(dayCard("Weight")).toHaveTextContent("82.45 kg");
+      expect(kpi("Weight")).toHaveTextContent("82.45");
     });
     expect(
       within(group).getByRole("button", { name: "Next day" }),
@@ -140,7 +130,7 @@ describe("the Today header", () => {
 
   it("jumps to a past day from the date field and refuses a future day", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
     const field = screen.getByLabelText("Jump to a day");
 
     fireEvent.change(field, { target: { value: "2026-03-05" } });
@@ -189,7 +179,7 @@ describe("the Garmin values of Today", () => {
   it("adds sleep score, steps and resting heart rate to the KPI row", async () => {
     fillGarmin();
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     await waitFor(() => {
       expect(kpi("Sleep score")).toHaveTextContent("786 vs 7-day average");
@@ -219,7 +209,7 @@ describe("the Garmin values of Today", () => {
   it("does not compare the steps of the current day and reads so far today", async () => {
     fillGarmin();
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     await waitFor(() => {
       expect(kpi("Steps")).toHaveTextContent(/^Steps9,842so far today$/);
@@ -234,7 +224,7 @@ describe("the Garmin values of Today", () => {
     fillGarmin();
     api.garmin.setDay({ date: YESTERDAY, steps: 9842 });
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     fireEvent.click(screen.getByRole("button", { name: "Previous day" }));
 
@@ -244,20 +234,19 @@ describe("the Garmin values of Today", () => {
     expect(within(kpi("Steps")).queryByText("so far today")).toBeNull();
   });
 
-  it("fills the Sleep, Activity and Heart cards", async () => {
+  it("shows the run of the day in the list, and no line for the night or the heart", async () => {
     fillGarmin();
     renderToday();
-    await findDayCards();
+    const day = await findDayList();
 
     await waitFor(() => {
-      expect(dayCard("Run")).toHaveTextContent(
-        "Run8.2 km · 5:22 /km18:30 to 19:14",
+      expect(dayLine("Run")).toHaveTextContent(
+        "RunActivity8.2 km · 5:22 /km18:30 to 19:14",
       );
     });
-    expect(dayCard("Sleep")).toHaveTextContent("Sleep7 h 12 min01:30 to 07:51");
-    expect(dayCard("Heart")).toHaveTextContent(
-      "Heart47 to 171 bpmlowest and highest",
-    );
+    expect(within(day).queryByRole("listitem", { name: "Sleep" })).toBeNull();
+    expect(within(day).queryByRole("listitem", { name: "Heart" })).toBeNull();
+    expect(day).not.toHaveTextContent(/7 h 12 min|bpm/);
   });
 
   it("shows the running of the week against the weekly goal", async () => {
@@ -339,7 +328,7 @@ describe("the hero row", () => {
   it("shows the evolution score out of 1000 with its change over 30 days", async () => {
     api.score = SCORE;
     renderToday();
-    await findDayCards();
+    await findDayList();
     const row = progress();
 
     await waitFor(() => {
@@ -360,7 +349,7 @@ describe("the hero row", () => {
   it("shows the three pillars as inline bars with their description and points", async () => {
     api.score = SCORE;
     renderToday();
-    await findDayCards();
+    await findDayList();
     const row = progress();
 
     const health = await within(row).findByRole("progressbar", {
@@ -389,7 +378,7 @@ describe("the hero row", () => {
   it("shows the Learning points over a measured track, never as not tracked", async () => {
     api.score = SCORE;
     renderToday();
-    await findDayCards();
+    await findDayList();
     const row = progress();
 
     const learning = await within(row).findByRole("progressbar", {
@@ -414,7 +403,7 @@ describe("the hero row", () => {
   it("shows the criteria of a pillar and their points on focus and on hover", async () => {
     api.score = SCORE;
     renderToday();
-    await findDayCards();
+    await findDayList();
     const row = progress();
     const health = await within(row).findByRole("group", { name: "Health" });
     expect(within(row).queryByRole("tooltip")).not.toBeInTheDocument();
@@ -487,7 +476,7 @@ describe("the hero row", () => {
       (index) => 386 + index * 2,
     );
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     const chart = await within(progress()).findByRole("img", {
       name: "Evolution score per week over 26 weeks: from 386 on Sun 24 May 2026 to 436 on Wed 11 Nov 2026.",
@@ -503,7 +492,7 @@ describe("the hero row", () => {
     fillJourney();
     api.score = SCORE;
     renderToday();
-    await findDayCards();
+    await findDayList();
     await within(progress()).findByRole("progressbar", { name: "Health" });
 
     for (const name of [
@@ -535,7 +524,7 @@ describe("the hero row", () => {
       longestStreak: { days: 39 },
     };
     renderToday();
-    await findDayCards();
+    await findDayList();
     const row = milestone();
 
     const bar = await within(row).findByRole("progressbar", {
@@ -570,7 +559,7 @@ describe("the hero row", () => {
       longestStreak: { days: 2 },
     };
     renderToday();
-    await findDayCards();
+    await findDayList();
     const row = milestone();
 
     const records = await within(row).findByRole("list", { name: "Records" });
@@ -587,7 +576,7 @@ describe("the hero row", () => {
     api.score = SCORE;
     api.setDay(YESTERDAY, { drinks: [{ type: "beer", quantity: 2 }] });
     renderToday();
-    await findDayCards();
+    await findDayList();
     await waitFor(() => {
       expect(progress()).toHaveTextContent("520/ 1000+38");
     });
@@ -617,7 +606,7 @@ describe("the hero row", () => {
 
   it("reads the score again after a day is saved", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
     await waitFor(() => {
       expect(progress()).toHaveTextContent("Evolution score0/ 1000");
     });
@@ -638,7 +627,7 @@ describe("the hero row", () => {
 
   it("says what is missing on a new installation, without invented figures", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
     const row = progress();
 
     await waitFor(() => {
@@ -663,7 +652,7 @@ describe("the hero row", () => {
 describe("the KPI row", () => {
   it("shows an empty day", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     await waitFor(() => {
       expect(kpi("Streak")).toHaveTextContent("0days0 days logged this week");
@@ -689,7 +678,7 @@ describe("the KPI row", () => {
     fillToday();
     api.setDay("2026-11-03", { drinks: [{ type: "beer", quantity: 5 }] });
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     await waitFor(() => {
       expect(kpi("Weight")).toHaveTextContent("82.1kg0.8 kg this week");
@@ -722,7 +711,7 @@ describe("the KPI row", () => {
     api.setDay("2026-11-03", { drinks: [{ type: "beer", quantity: 1 }] });
     api.setGoals({ weeklyDrinkLimit: 7 });
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     await waitFor(() => {
       expect(
@@ -734,187 +723,6 @@ describe("the KPI row", () => {
       "data-direction",
       "neutral",
     );
-  });
-});
-
-describe("the day tiles", () => {
-  it("shows hatched tiles for an empty day, and plain ones for no outing and no workout", async () => {
-    renderToday();
-    const section = await findDayCards();
-
-    const cards = within(section).getAllByRole("article");
-    expect(cards.map((card) => card.getAttribute("data-state"))).toEqual([
-      "empty",
-      "empty",
-      "empty",
-      "empty",
-      "empty",
-      "filled",
-      "empty",
-      "filled",
-      "empty",
-    ]);
-    expect(cards.map((card) => card.textContent)).toEqual([
-      "WeightNot logged",
-      "SleepNo Garmin data",
-      "ActivityNo Garmin data",
-      "HeartNo Garmin data",
-      "DrinksNot logged",
-      "SocialNo outing",
-      "LearningNot logged",
-      "GymNo workout",
-      "Mood and energyNot logged",
-    ]);
-  });
-
-  it("shows the values of a filled day as a title, a value and one detail line", async () => {
-    fillToday();
-    renderToday();
-    await findDayCards();
-
-    expect(dayCard("Weight")).toHaveTextContent("Weight82.1 kg");
-    expect(dayCard("Weight")).toHaveAttribute("data-area", "body");
-    expect(dayCard("Drinks")).toHaveTextContent(
-      "Drinks3 beers · 1.5 LWater 1.5 L · coffee 2 cups",
-    );
-    expect(dayCard("Social")).toHaveTextContent(
-      "Social2 outings13:00 to 02:30 · with Romain",
-    );
-    expect(
-      within(screen.getByRole("region", { name: "Day" }))
-        .getAllByRole("article")
-        .every((tile) => tile.querySelectorAll("p").length <= 2),
-    ).toBe(true);
-    expect(dayCard("Mood and energy")).toHaveTextContent(
-      "Mood 4/5 · Energy 2/5",
-    );
-    expect(dayCard("Mood and energy")).toHaveAttribute("data-area", "neutral");
-    expect(dayCard("Sleep")).toHaveAttribute("data-state", "empty");
-  });
-
-  it("keeps the Social tile on single lines, its whole text in the tooltip and in the name of its control", async () => {
-    fillToday();
-    renderToday();
-    await findDayCards();
-    const social = dayCard("Social");
-
-    expect(social).toHaveAttribute("data-lines", "single");
-    expect(social).toHaveAttribute(
-      "title",
-      "2 outings · 13:00 to 02:30 · with Romain",
-    );
-    expect(
-      within(social).getByRole("button", {
-        name: "Log outings: 2 outings · 13:00 to 02:30 · with Romain",
-      }),
-    ).toBeInTheDocument();
-    expect(social.closest("li")).toHaveAttribute("data-lines", "single");
-    expect(dayCard("Drinks")).toHaveAttribute("data-lines", "wrap");
-    expect(dayCard("Drinks").closest("li")).toHaveAttribute(
-      "data-lines",
-      "wrap",
-    );
-    expect(dayCard("Drinks")).not.toHaveAttribute("title");
-  });
-
-  it("lists the nine tiles in one list, each with a control that covers it", async () => {
-    renderToday({ onOpenArea: vi.fn() });
-    const section = await findDayCards();
-
-    const list = within(section).getByRole("list", { name: "Day tiles" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(9);
-    expect(
-      within(list)
-        .getAllByRole("button")
-        .map((button) => button.getAttribute("aria-label")),
-    ).toEqual([
-      "Log body",
-      "Open Sleep",
-      "Open Activity",
-      "Open Heart",
-      "Log drinks",
-      "Log outings",
-      "Log learning",
-      "Log workout",
-      "Log mood and energy",
-    ]);
-  });
-
-  it("opens the area page of Sleep, Activity and Heart from their tile", async () => {
-    const onOpenArea = vi.fn();
-    renderToday({ onOpenArea });
-    await findDayCards();
-
-    fireEvent.click(screen.getByRole("button", { name: "Open Sleep" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open Activity" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open Heart" }));
-
-    expect(onOpenArea.mock.calls).toEqual([["sleep"], ["activity"], ["heart"]]);
-    expect(screen.queryByRole("dialog", { name: "Log day" })).toBeNull();
-  });
-
-  it("follows the width: three columns by default, one row from 1800 px, two columns with Social across both on a phone", async () => {
-    renderToday();
-    const section = await findDayCards();
-    const list = within(section).getByRole("list", { name: "Day tiles" });
-    const titles = (): (string | null)[] =>
-      within(list)
-        .getAllByRole("heading")
-        .map((heading) => heading.textContent);
-
-    expect(list).toHaveAttribute("data-arrangement", "grid");
-    expect(titles().slice(4, 7)).toEqual(["Drinks", "Social", "Learning"]);
-    cleanup();
-
-    setViewportWidth(1920);
-    renderToday();
-    expect(
-      within(await findDayCards()).getByRole("list", { name: "Day tiles" }),
-    ).toHaveAttribute("data-arrangement", "row");
-    cleanup();
-
-    setViewportWidth(NARROW_VIEWPORT_WIDTH);
-    renderToday();
-    const phone = within(await findDayCards()).getByRole("list", {
-      name: "Day tiles",
-    });
-    expect(phone).toHaveAttribute("data-arrangement", "pairs");
-    expect(
-      within(phone)
-        .getAllByRole("heading")
-        .map((heading) => heading.textContent),
-    ).toEqual([
-      "Weight",
-      "Sleep",
-      "Activity",
-      "Heart",
-      "Drinks",
-      "Learning",
-      "Social",
-      "Gym",
-      "Mood and energy",
-    ]);
-    expect(
-      within(phone)
-        .getAllByRole("listitem")
-        .map((item) => item.getAttribute("data-span")),
-    ).toEqual(["one", "one", "one", "one", "one", "one", "full", "one", "one"]);
-  });
-
-  it("opens the panel on the section of a manual tile", async () => {
-    renderToday();
-    await findDayCards();
-
-    fireEvent.click(screen.getByRole("button", { name: "Log drinks" }));
-
-    const panel = screen.getByRole("dialog", { name: "Log day" });
-    expect(
-      within(panel).getByRole("button", { name: "Remove one Water" }),
-    ).toBeInTheDocument();
-    expect(panel).toContainElement(document.activeElement as HTMLElement);
-    expect(
-      within(panel).getByRole("region", { name: "Drinks" }),
-    ).toContainElement(document.activeElement as HTMLElement);
   });
 });
 
@@ -930,7 +738,7 @@ describe("a failed load", () => {
     api.offline = false;
     fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
 
-    await findDayCards();
+    await findDayList();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log day" })).toBeEnabled();
   });
@@ -962,7 +770,7 @@ describe("the week recap", () => {
   it("shows the weight journey and the alcohol of the week as progress bars, one figure and one line each", async () => {
     fillTwoWeeks();
     renderToday();
-    await findDayCards();
+    await findDayList();
     const recap = weekRecap();
 
     await waitFor(() => {
@@ -991,7 +799,7 @@ describe("the week recap", () => {
   it("never words the alcohol of the week as an allowance", async () => {
     fillTwoWeeks();
     renderToday();
-    await findDayCards();
+    await findDayList();
     const recap = weekRecap();
     const alcohol = await within(recap).findByRole("progressbar", {
       name: "Alcohol this week",
@@ -1018,7 +826,7 @@ describe("the week recap", () => {
     });
     api.setGoals({ weeklyDrinkLimit: 7, weeklyAlcoholFreeDays: 2 });
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     expect(
       await within(weekRecap()).findByText("2 of 2 alcohol-free days"),
@@ -1039,7 +847,7 @@ describe("the week recap", () => {
     api.setDay("2026-11-04", { weightKg: 103.6 });
     api.setGoals({ weeklyDrinkLimit: 7 });
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     fireEvent.change(screen.getByLabelText("Jump to a day"), {
       target: { value: "2026-11-04" },
@@ -1060,7 +868,7 @@ describe("the week recap", () => {
   it("holds four bars without a card around them and no longer the four-cell strip", async () => {
     fillTwoWeeks();
     renderToday();
-    await findDayCards();
+    await findDayList();
     const recap = weekRecap();
 
     await waitFor(() => {
@@ -1082,7 +890,7 @@ describe("the week recap", () => {
   it("fills the alcohol energy against the same days of last week, with its weight under the bar", async () => {
     fillTwoWeeks();
     renderToday();
-    await findDayCards();
+    await findDayList();
     const recap = weekRecap();
 
     const energy = await within(recap).findByRole("progressbar", {
@@ -1103,7 +911,7 @@ describe("the week recap", () => {
   it("covers Monday to the selected day and names that range alone", async () => {
     fillTwoWeeks();
     renderToday();
-    await findDayCards();
+    await findDayList();
     const recap = weekRecap();
 
     expect(await within(recap).findByText("Mon–Wed")).toBeInTheDocument();
@@ -1124,7 +932,7 @@ describe("the week recap", () => {
   it("follows the selected day inside the week", async () => {
     fillTwoWeeks();
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     fireEvent.click(screen.getByRole("button", { name: "Previous day" }));
 
@@ -1137,7 +945,7 @@ describe("the week recap", () => {
   it("shows a complete past week over its max with a red number and a bar in ink", async () => {
     fillTwoWeeks();
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     fireEvent.change(screen.getByLabelText("Jump to a day"), {
       target: { value: "2026-11-04" },
@@ -1164,7 +972,7 @@ describe("the week recap", () => {
   it("names the week everywhere when a past week is selected", async () => {
     fillTwoWeeks();
     renderToday();
-    await findDayCards();
+    await findDayList();
     await waitFor(() => {
       expect(kpi("Weight")).toHaveTextContent("103kg0.6 kg this week");
     });
@@ -1213,7 +1021,7 @@ describe("the week recap", () => {
     fillTwoWeeks();
     api.setDay(YESTERDAY, { drinks: [{ ...BEER, quantity: 3 }] });
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     const energy = await within(weekRecap()).findByRole("progressbar", {
       name: "Alcohol energy",
@@ -1226,7 +1034,7 @@ describe("the week recap", () => {
 
   it("says what is missing before any goal or weight", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
     const recap = weekRecap();
 
     expect(
@@ -1241,7 +1049,7 @@ describe("the week recap", () => {
 
   it("opens the goals panel from its link", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     fireEvent.click(
       within(weekRecap()).getByRole("button", { name: "Edit goals" }),

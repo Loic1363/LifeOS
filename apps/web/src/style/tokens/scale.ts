@@ -123,9 +123,6 @@ export const sizesPx = {
   vocabularyContextMin: 240,
   figureSm: 64,
   figureLg: 240,
-  dayTile: 94,
-  dayTileInset: 14,
-  dayTileTextMax: 280,
   themePreview: 240,
   themePreviewHeight: 144,
   themePreviewRail: 48,
@@ -150,7 +147,9 @@ export const sizesPx = {
   planName: 260,
   planNext: 220,
   planStreak: 148,
-  planTile: 220,
+  groupedListName: 200,
+  groupedListArea: 104,
+  groupedListAligned: 960,
 } as const;
 
 export const chartMetricsPx = {
@@ -257,7 +256,6 @@ export const breakpointsPx = {
   narrow: 768,
   split: 1280,
   wide: 1600,
-  dayRow: 1800,
 } as const;
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -313,7 +311,6 @@ export interface MediaQueries {
   readonly narrow: string;
   readonly belowSplit: string;
   readonly belowWide: string;
-  readonly belowDayRow: string;
   readonly reducedMotion: string;
 }
 
@@ -324,7 +321,6 @@ export function mediaQueriesOf(
     narrow: `(width < ${String(breakpoints.narrow)}px)`,
     belowSplit: `(width < ${String(breakpoints.split)}px)`,
     belowWide: `(width < ${String(breakpoints.wide)}px)`,
-    belowDayRow: `(width < ${String(breakpoints.dayRow)}px)`,
     reducedMotion: REDUCED_MOTION_QUERY,
   };
 }

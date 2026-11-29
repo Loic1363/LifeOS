@@ -91,6 +91,7 @@ export function toOccurrenceResponse(
     windowEnd: formatCalendarDate(occurrence.windowEnd),
     state: occurrence.state,
     doneOn: optionalDate(occurrence.doneOn),
+    declinedOn: optionalDate(occurrence.declinedOn),
     resolvedBy: occurrence.resolvedBy,
     postponedFrom: wasPostponed(occurrence)
       ? formatCalendarDate(occurrence.dueOn)

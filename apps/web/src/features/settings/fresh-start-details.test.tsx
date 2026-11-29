@@ -15,7 +15,7 @@ import {
 import { lineChartModel } from "../../ui/charts/line-chart-model";
 import { bodyChart, bodyHeader } from "../areas/body-view";
 import { draftOf, toSentDay, withTypedWeight } from "../daily-entry/day-draft";
-import { dayTiles } from "../today/day-tiles";
+import { ESTIMATED_WEIGHT, promptLines } from "../today/day-list-log";
 import { hero, scoreBuildUpLine } from "../today/hero";
 import { ReleaseNotes } from "../updates/ReleaseNotes";
 import {
@@ -407,14 +407,17 @@ describe("estimated weights", () => {
     expect(toSentDay(draft).input).not.toHaveProperty("weightEstimated");
   });
 
-  it("are labelled on the weight tile of the day", () => {
-    const [estimated] = dayTiles(
+  it("are still asked for in the list of the day, and say that they are estimated", () => {
+    const [estimated] = promptLines(
       dayResponse("2026-11-16", { weightKg: 100.8, weightEstimated: true }),
     );
-    const [real] = dayTiles(dayResponse("2026-11-15", { weightKg: 101 }));
+    const real = promptLines(dayResponse("2026-11-15", { weightKg: 101 }));
 
-    expect(estimated).toMatchObject({ value: "100.8 kg", detail: "Estimated" });
-    expect(real).not.toHaveProperty("detail");
+    expect(estimated).toMatchObject({
+      name: "Weight",
+      value: ESTIMATED_WEIGHT,
+    });
+    expect(real.map((line) => line.name)).not.toContain("Weight");
   });
 });
 

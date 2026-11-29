@@ -34,6 +34,7 @@ export function sameResolution(
     left.resolvedBy === right.resolvedBy &&
     left.amount === right.amount &&
     sameDate(left.doneOn, right.doneOn) &&
+    sameDate(left.declinedOn, right.declinedOn) &&
     sameDate(left.plannedOn, right.plannedOn) &&
     sameDate(left.windowEnd, right.windowEnd)
   );

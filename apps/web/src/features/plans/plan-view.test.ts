@@ -10,8 +10,8 @@ import {
   overdueTextOf,
   startsToday,
   stateLabelOf,
-  tileDetailOf,
-  tileValueOf,
+  lineContextOf,
+  lineValueOf,
   toneOf,
   whenTextOf,
 } from "./occurrence-view";
@@ -105,18 +105,18 @@ describe("an occurrence", () => {
         PLANS_TODAY,
       ),
     ).toBe("Overdue by 1 day");
-    expect(tileValueOf(OVERDUE, PLANS_TODAY)).toBe("Due since 2 days");
-    expect(tileValueOf(GYM, PLANS_TODAY)).toBe("18:30–19:30");
+    expect(lineValueOf(OVERDUE, PLANS_TODAY)).toBe("Due since 2 days");
+    expect(lineValueOf(GYM, PLANS_TODAY)).toBe("18:30–19:30");
   });
 
   it("details its state, its distance beside a time, and the last day of its window", () => {
-    expect(tileDetailOf(planOccurrence())).toBeUndefined();
-    expect(tileDetailOf(planOccurrence({ windowEnd: "2026-11-20" }))).toBe(
+    expect(lineContextOf(planOccurrence())).toBeUndefined();
+    expect(lineContextOf(planOccurrence({ windowEnd: "2026-11-20" }))).toBe(
       "By Fri 20 Nov at the latest",
     );
-    expect(tileDetailOf(OVERDUE)).toBeUndefined();
+    expect(lineContextOf(OVERDUE)).toBeUndefined();
     expect(
-      tileDetailOf(
+      lineContextOf(
         planOccurrence({
           state: "done",
           doneOn: PLANS_TODAY,

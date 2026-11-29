@@ -600,6 +600,93 @@ describe("GET /api/plans/day", () => {
   });
 });
 
+describe("a declined occurrence in the plans of a day", () => {
+  async function planDay(date?: string) {
+    return parseBody(
+      await request(api.server)
+        .get(
+          date === undefined ? "/api/plans/day" : `/api/plans/day?date=${date}`,
+        )
+        .expect(200),
+      planDayResponseSchema,
+    );
+  }
+
+  it("shows an overdue plan on the day it was declined, with Undo, and keeps it on its own date in the calendar", async () => {
+    const tidy = await addPlan(TIDY);
+    moveTo("2026-12-08");
+    const [overdue] = (await planDay()).items;
+    expect(overdue).toMatchObject({
+      title: "Tidy the room",
+      state: "planned",
+      dueOn: "2026-12-11",
+      overdueSince: "2026-12-05",
+    });
+
+    const declined = parseBody(
+      await act(tidy.id, "2026-12-11", { action: "decline" }),
+      planOccurrenceResponseSchema,
+    ).occurrence;
+    expect(declined).toMatchObject({
+      state: "declined",
+      plannedOn: "2026-12-11",
+      shownOn: "2026-12-11",
+      declinedOn: "2026-12-08",
+    });
+
+    const today = await planDay();
+    expect(
+      today.items.map((item) => [
+        item.title,
+        item.state,
+        item.declinedOn,
+        item.overdueSince,
+        item.actions,
+      ]),
+    ).toEqual([
+      ["Tidy the room", "declined", "2026-12-08", null, ["done", "reset"]],
+    ]);
+    expect((await planDay("2026-12-11")).items).toEqual([]);
+    expect(
+      (await planOccurrencesBetween("2026-12-08", "2026-12-12")).map(
+        (occurrence) => [occurrence.title, occurrence.startDate],
+      ),
+    ).toEqual([["Tidy the room", "2026-12-11"]]);
+
+    moveTo("2026-12-09");
+    expect((await planDay()).items).toEqual([]);
+    expect(
+      (await planDay("2026-12-08")).items.map((item) => item.state),
+    ).toEqual(["declined"]);
+  });
+
+  it("puts the plan back among what is overdue when the decline is undone", async () => {
+    const tidy = await addPlan(TIDY);
+    moveTo("2026-12-08");
+    await act(tidy.id, "2026-12-11", { action: "decline" });
+
+    await act(tidy.id, "2026-12-11", { action: "reset" });
+
+    expect(
+      (await planDay()).items.map((item) => [
+        item.state,
+        item.declinedOn,
+        item.overdueSince,
+      ]),
+    ).toEqual([["planned", null, "2026-12-05"]]);
+  });
+
+  it("shows a plan declined on its own day on that day, as before", async () => {
+    const gymPlan = await addPlan(GYM_ON_TUESDAY);
+
+    await act(gymPlan.id, "2026-12-01", { action: "decline" });
+
+    expect(
+      (await planDay()).items.map((item) => [item.state, item.declinedOn]),
+    ).toEqual([["declined", "2026-12-01"]]);
+  });
+});
+
 describe("GET /api/plans/statistics", () => {
   it("gives the rates, the weekdays and the weeks of the last 12 weeks", async () => {
     const plan = await addPlan(GYM_ON_TUESDAY);

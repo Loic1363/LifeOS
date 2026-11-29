@@ -1,13 +1,6 @@
-import type { PlanOccurrence } from "@lifeos/contracts";
 import type { ReactElement } from "react";
 import { PLAN_STATE_LABELS } from "../../style";
-import {
-  EmptySurface,
-  MARKED_STATES,
-  PlanTile,
-  StateMark,
-  StateMarks,
-} from "../../ui";
+import { EmptySurface, MARKED_STATES, StateMark, StateMarks } from "../../ui";
 import { OccurrenceActionButtons } from "../plans/OccurrenceActions";
 import { PlanSheet } from "../plans/PlanSheet";
 import { PlanStatisticsFigures } from "../plans/PlanStatistics";
@@ -17,18 +10,11 @@ import {
   longRunPlan,
   overdueSheetsPlan,
   plan,
-  planOccurrence,
   planStatistics,
   readingGoalPlan,
   vacuumPlan,
 } from "../plans/plan-samples";
 import { NO_PLAN_YET, planGroups } from "../plans/plan-view";
-import {
-  stateLabelOf,
-  tileDetailOf,
-  tileValueOf,
-  toneOf,
-} from "../plans/occurrence-view";
 import { NOTHING_SETTLED } from "../plans/statistics-view";
 import { GuideGroup, GuideSection } from "./guide-layout";
 import styles from "./style-guide.module.css";
@@ -53,56 +39,6 @@ const SAMPLE_PLANS = [
   gymPlan(),
   longRunPlan(),
   readingGoalPlan(),
-];
-
-const TILE_SAMPLES: readonly PlanOccurrence[] = [
-  planOccurrence({
-    windowEnd: "2026-11-20",
-    postponeWithin: { from: PLANS_TODAY, to: "2026-11-20" },
-  }),
-  overdueSheetsPlan().next ?? planOccurrence(),
-  planOccurrence({
-    planId: 3,
-    category: "gym",
-    title: "Home routine",
-    startTime: "18:30",
-    endTime: "19:30",
-    routineId: 4,
-  }),
-  planOccurrence({
-    planId: 4,
-    category: "running",
-    title: "Long run",
-    targetKm: 8,
-    state: "done",
-    doneOn: PLANS_TODAY,
-    resolvedBy: "automatic",
-    actions: ["miss"],
-  }),
-  planOccurrence({
-    planId: 8,
-    title: "Tidy the room",
-    state: "declined",
-    resolvedBy: "manual",
-    actions: ["reset"],
-  }),
-  planOccurrence({
-    planId: 9,
-    title: "Clean",
-    dueOn: "2026-11-16",
-    plannedOn: PLANS_TODAY,
-    state: "postponed",
-    postponedFrom: "2026-11-16",
-    resolvedBy: "manual",
-  }),
-  planOccurrence({
-    planId: 10,
-    title: "Water the plants",
-    state: "missed",
-    resolvedBy: "automatic",
-    actions: ["done"],
-  }),
-  readingGoalPlan().current ?? planOccurrence(),
 ];
 
 export function PlansSection(): ReactElement {
@@ -133,35 +69,6 @@ export function PlansSection(): ReactElement {
             }),
           )}
         />
-      </GuideGroup>
-      <GuideGroup label="PlanTile · due today, overdue, timed with a routine to start, done, declined, postponed, missed, period goal">
-        <div className={styles["cardGrid"]}>
-          {TILE_SAMPLES.map((occurrence) => (
-            <PlanTile
-              key={`${String(occurrence.planId)}@${occurrence.dueOn}`}
-              tone={toneOf(occurrence)}
-              title={occurrence.title}
-              value={tileValueOf(occurrence, PLANS_TODAY)}
-              {...(tileDetailOf(occurrence) === undefined
-                ? {}
-                : { detail: tileDetailOf(occurrence) ?? "" })}
-              state={occurrence.state}
-              stateLabel={stateLabelOf(occurrence)}
-              flagged={
-                occurrence.overdueSince !== null ||
-                occurrence.state === "missed"
-              }
-              actions={
-                <OccurrenceActionButtons
-                  occurrence={occurrence}
-                  today={PLANS_TODAY}
-                  onAct={saved}
-                  onStartRoutine={ignore}
-                />
-              }
-            />
-          ))}
-        </div>
       </GuideGroup>
       <GuideGroup label="Plan sheet · grouped by category, rule, next occurrence or progress, streak and last occurrences, actions">
         <PlanSheet

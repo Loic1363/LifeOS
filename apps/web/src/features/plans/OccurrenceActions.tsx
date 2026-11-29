@@ -5,7 +5,7 @@ import type {
 } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
 import { usePlanActions } from "../../data";
-import { Button, DateField, LinkButton } from "../../ui";
+import { Button, DateField, LinkButton, MoreMenu } from "../../ui";
 import {
   defaultDoneOn,
   defaultPostponeTo,
@@ -13,9 +13,12 @@ import {
 } from "./occurrence-view";
 import styles from "./plans.module.css";
 
+export type ActionsLayout = "full" | "compact";
+
 export interface OccurrenceActionsProps {
   occurrence: PlanOccurrence;
   today: CalendarDateText;
+  layout?: ActionsLayout | undefined;
   onStartRoutine?: ((routineId: number) => void) | undefined;
   onActed?: (() => void) | undefined;
 }
@@ -23,17 +26,66 @@ export interface OccurrenceActionsProps {
 export interface OccurrenceActionButtonsProps {
   occurrence: PlanOccurrence;
   today: CalendarDateText;
+  layout?: ActionsLayout | undefined;
   onAct: (action: PlanOccurrenceActionFields) => Promise<void>;
   onStartRoutine?: ((routineId: number) => void) | undefined;
 }
 
 export const ACTION_FAILED = "That couldn't be saved.";
+export const SHOWN_BESIDE_MORE = 2;
 
 type Picking = "done" | "postpone";
+
+type ActionKey =
+  "start" | "done" | "anotherDay" | "decline" | "postpone" | "miss" | "reset";
+
+interface OfferedAction {
+  readonly key: ActionKey;
+  readonly text: string;
+  readonly label?: string;
+  readonly emphasis: "button" | "link";
+  readonly run: () => void;
+}
+
+export function moreActionsLabel(title: string): string {
+  return `More actions for ${title}`;
+}
+
+function ActionControl({
+  action,
+  pending,
+}: {
+  action: OfferedAction;
+  pending: boolean;
+}): ReactElement {
+  return action.emphasis === "button" ? (
+    <Button disabled={pending && action.key !== "start"} onClick={action.run}>
+      {action.text}
+    </Button>
+  ) : (
+    <LinkButton
+      {...(action.label === undefined ? {} : { label: action.label })}
+      onClick={action.run}
+    >
+      {action.text}
+    </LinkButton>
+  );
+}
+
+function besideMore(
+  actions: readonly OfferedAction[],
+): readonly [OfferedAction | undefined, readonly OfferedAction[]] {
+  const lead =
+    actions.find((action) => action.key === "reset") ??
+    actions.find((action) => action.key === "done") ??
+    actions[0];
+  return [lead, actions.filter((action) => action !== lead)];
+}
 
 export function OccurrenceActions({
   occurrence,
   today,
+  layout,
   onStartRoutine,
   onActed,
 }: OccurrenceActionsProps): ReactElement | null {
@@ -42,6 +94,7 @@ export function OccurrenceActions({
     <OccurrenceActionButtons
       occurrence={occurrence}
       today={today}
+      layout={layout}
       onStartRoutine={onStartRoutine}
       onAct={async (action) => {
         await plans.act(occurrence.planId, occurrence.dueOn, action);
@@ -54,6 +107,7 @@ export function OccurrenceActions({
 export function OccurrenceActionButtons({
   occurrence,
   today,
+  layout = "full",
   onAct,
   onStartRoutine,
 }: OccurrenceActionButtonsProps): ReactElement | null {
@@ -93,82 +147,125 @@ export function OccurrenceActionButtons({
     return null;
   }
 
+  const offered: readonly OfferedAction[] = [
+    ...(startable && occurrence.routineId !== null
+      ? [
+          {
+            key: "start" as const,
+            text: "Start",
+            emphasis: "button" as const,
+            run: () => {
+              onStartRoutine(occurrence.routineId ?? 0);
+            },
+          },
+        ]
+      : []),
+    ...(can("done") && doneOn !== null
+      ? [
+          {
+            key: "done" as const,
+            text: "Done",
+            emphasis: "button" as const,
+            run: () => {
+              void act({ action: "done", doneOn });
+            },
+          },
+        ]
+      : []),
+    ...(can("done") &&
+    occurrence.doneWithin !== null &&
+    occurrence.doneWithin.from !== occurrence.doneWithin.to
+      ? [
+          {
+            key: "anotherDay" as const,
+            text: "Another day",
+            label: `Mark ${title} as done on another day`,
+            emphasis: "link" as const,
+            run: () => {
+              pick("done", doneOn);
+            },
+          },
+        ]
+      : []),
+    ...(can("decline")
+      ? [
+          {
+            key: "decline" as const,
+            text: "Decline",
+            label: `Decline ${title}`,
+            emphasis: "link" as const,
+            run: () => {
+              void act({ action: "decline" });
+            },
+          },
+        ]
+      : []),
+    ...(can("postpone")
+      ? [
+          {
+            key: "postpone" as const,
+            text: "Postpone",
+            label: `Postpone ${title}`,
+            emphasis: "link" as const,
+            run: () => {
+              pick("postpone", postponeTo);
+            },
+          },
+        ]
+      : []),
+    ...(can("miss")
+      ? [
+          {
+            key: "miss" as const,
+            text: "Not done",
+            label: `Mark ${title} as not done`,
+            emphasis: "link" as const,
+            run: () => {
+              void act({ action: "miss" });
+            },
+          },
+        ]
+      : []),
+    ...(can("reset")
+      ? [
+          {
+            key: "reset" as const,
+            text: "Undo",
+            label: `Undo for ${title}`,
+            emphasis: "link" as const,
+            run: () => {
+              void act({ action: "reset" });
+            },
+          },
+        ]
+      : []),
+  ];
+  const folds = layout === "compact" && offered.length > SHOWN_BESIDE_MORE;
+  const [lead, underMore] = folds ? besideMore(offered) : [undefined, []];
+
   return (
     <div className={styles["actions"]}>
       {picking === null || within === null || pickedDay === null ? (
-        <>
-          {startable && occurrence.routineId !== null && (
-            <Button
-              onClick={() => {
-                onStartRoutine(occurrence.routineId ?? 0);
+        folds && lead !== undefined ? (
+          <>
+            <ActionControl action={lead} pending={pending} />
+            <MoreMenu
+              label={moreActionsLabel(title)}
+              entries={underMore.map((action) => ({
+                kind: "action",
+                id: action.key,
+                label: action.text,
+              }))}
+              onChoose={(key) => {
+                underMore.find((action) => action.key === key)?.run();
               }}
-            >
-              Start
-            </Button>
-          )}
-          {can("done") && doneOn !== null && (
-            <Button
-              disabled={pending}
-              onClick={() => {
-                void act({ action: "done", doneOn });
-              }}
-            >
-              Done
-            </Button>
-          )}
-          {can("done") &&
-            occurrence.doneWithin !== null &&
-            occurrence.doneWithin.from !== occurrence.doneWithin.to && (
-              <LinkButton
-                label={`Mark ${title} as done on another day`}
-                onClick={() => {
-                  pick("done", doneOn);
-                }}
-              >
-                Another day
-              </LinkButton>
-            )}
-          {can("decline") && (
-            <LinkButton
-              label={`Decline ${title}`}
-              onClick={() => {
-                void act({ action: "decline" });
-              }}
-            >
-              Decline
-            </LinkButton>
-          )}
-          {can("postpone") && (
-            <LinkButton
-              label={`Postpone ${title}`}
-              onClick={() => {
-                pick("postpone", postponeTo);
-              }}
-            >
-              Postpone
-            </LinkButton>
-          )}
-          {can("miss") && (
-            <LinkButton
-              label={`Mark ${title} as not done`}
-              onClick={() => {
-                void act({ action: "miss" });
-              }}
-            >
-              Not done
-            </LinkButton>
-          )}
-          {can("reset") && (
-            <LinkButton
-              label={`Undo for ${title}`}
-              onClick={() => {
-                void act({ action: "reset" });
-              }}
-            >
-              Undo
-            </LinkButton>
-          )}
-        </>
+            />
+          </>
+        ) : (
+          offered.map((action) => (
+            <ActionControl key={action.key} action={action} pending={pending} />
+          ))
+        )
       ) : (
         <>
           <DateField

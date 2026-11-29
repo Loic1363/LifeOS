@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTER } from "../../test/character-fixtures";
 import { ACHIEVEMENTS, COINS } from "../../test/reward-fixtures";
 import { FakeApi } from "../../test/fake-api";
+import { garminRun } from "../../test/fake-garmin-api";
 import { NARROW_VIEWPORT_WIDTH, setViewportWidth } from "../../test/viewport";
 import { AppProviders } from "../../test/app-providers";
 import { createDataClient } from "../data";
@@ -111,15 +112,12 @@ describe('route "/"', () => {
     ).toBeTruthy();
   });
 
-  it("goes from a Garmin day tile to its area page", async () => {
+  it("goes from the gym week and from the run of the day to their area page", async () => {
+    api.garmin.addActivity(garminRun(1, TODAY, 5000));
     const router = renderAt("/");
 
-    fireEvent.click(await screen.findByRole("button", { name: "Open Sleep" }));
-    expect(router.state.location.pathname).toBe("/areas/sleep");
-
-    await router.navigate("/");
-    fireEvent.click(await screen.findByRole("button", { name: "Open Heart" }));
-    expect(router.state.location.pathname).toBe("/areas/heart");
+    fireEvent.click(await screen.findByRole("button", { name: "Open Gym" }));
+    expect(router.state.location.pathname).toBe("/areas/gym");
 
     await router.navigate("/");
     fireEvent.click(
@@ -273,34 +271,68 @@ describe('route "/style-guide"', () => {
     );
   });
 
-  it("shows a day tile for every area, a neutral one, a hatched one and one that opens", () => {
-    renderAt("/style-guide/day-tiles");
-    const group = within(
-      within(screen.getByRole("main")).getByRole("region", {
-        name: "Day tiles",
-      }),
-    )
-      .getByRole("heading", { name: /^DayTile/ })
-      .closest("div");
-    const tiles = [...(group?.querySelectorAll("article") ?? [])];
+  it("shows the day list: a busy day in three groups, a quiet day, an empty list, the area chips and the status chips", () => {
+    renderAt("/style-guide/day-list");
+    const section = within(screen.getByRole("main")).getByRole("region", {
+      name: "Day list",
+    });
+    const textsUnder = (heading: RegExp): (string | null)[] =>
+      [
+        ...(within(section)
+          .getByRole("heading", { name: heading })
+          .closest("div")
+          ?.querySelectorAll(":scope > div > span") ?? []),
+      ].map((chip) => chip.textContent);
+    const [busyToDo, quietToDo] = within(section).getAllByRole("region", {
+      name: "To do today",
+    });
+    const namesIn = (group: HTMLElement | undefined): (string | null)[] =>
+      group === undefined
+        ? []
+        : within(group)
+            .getAllByRole("listitem")
+            .map((line) => line.getAttribute("aria-label"));
 
-    expect(tiles.map((tile) => tile.getAttribute("data-area"))).toEqual([
-      ...areaNames,
-      "neutral",
-      "drinks",
+    expect(namesIn(busyToDo)).toEqual([
+      "Change the sheets",
+      "Tidy the room",
+      "Weight",
+      "Next: Home routine",
+    ]);
+    expect(namesIn(quietToDo)).toEqual([
+      "Weight",
+      "Drinks",
+      "Mood and energy",
+      "Next: Home routine",
     ]);
     expect(
-      tiles
-        .filter((tile) => tile.getAttribute("data-state") === "empty")
-        .map((tile) => tile.textContent),
-    ).toEqual(["LearningNot logged"]);
+      within(section).getAllByRole("region", { name: "To watch" }),
+    ).toHaveLength(1);
     expect(
-      tiles.flatMap((tile) =>
-        within(tile)
-          .queryAllByRole("button")
-          .map((button) => button.getAttribute("aria-label")),
-      ),
-    ).toEqual(["Sample: log drinks"]);
+      within(section).getAllByRole("region", { name: "Done" }),
+    ).toHaveLength(1);
+    expect(
+      within(section).getByText("Nothing to do, to watch or done today"),
+    ).toBeInTheDocument();
+    expect(textsUnder(/^AreaChip/)).toEqual([
+      "Body",
+      "Sleep",
+      "Activity",
+      "Heart",
+      "Drinks",
+      "Social",
+      "Learning",
+      "Gym",
+      "Home",
+      "Day",
+    ]);
+    expect(textsUnder(/^StatusChip/)).toEqual([
+      "Ends tomorrow",
+      "Goal reached",
+      "Ends today",
+      "Overdue",
+    ]);
+    expect(api.plans.requests).toEqual([]);
   });
 
   it("shows KPI cards with every badge color and every arrow", () => {
@@ -695,7 +727,7 @@ describe('route "/style-guide"', () => {
     ).toHaveValue("1-1");
   });
 
-  it("shows the plans: state marks, tiles in every state, the sheet, the empty states and the statistics", () => {
+  it("shows the plans: state marks, the sheet, the empty states and the statistics", () => {
     renderAt("/style-guide/plans");
     const plans = within(screen.getByRole("main")).getByRole("region", {
       name: "Plans",
@@ -712,22 +744,6 @@ describe('route "/style-guide"', () => {
         within(plans).getAllByRole("img", { name: state }).length,
       ).toBeGreaterThan(0);
     }
-    expect(
-      [...plans.querySelectorAll("article[data-state]")].map((tile) => [
-        tile.getAttribute("data-state"),
-        tile.getAttribute("data-tone"),
-        tile.getAttribute("data-flagged"),
-      ]),
-    ).toEqual([
-      ["planned", "home", "false"],
-      ["planned", "home", "true"],
-      ["planned", "gym", "false"],
-      ["done", "activity", "false"],
-      ["declined", "home", "false"],
-      ["postponed", "home", "false"],
-      ["missed", "home", "true"],
-      ["planned", "learning", "false"],
-    ]);
     expect(
       within(plans)
         .getAllByRole("heading", { level: 2 })
@@ -864,7 +880,7 @@ describe('route "/style-guide"', () => {
       ["Spacing and radii", "/style-guide/spacing-and-radii"],
       ["Controls", "/style-guide/controls"],
       ["Cards and sheets", "/style-guide/cards-and-sheets"],
-      ["Day tiles", "/style-guide/day-tiles"],
+      ["Day list", "/style-guide/day-list"],
       ["Charts and insights", "/style-guide/charts-and-insights"],
       ["Calendar", "/style-guide/calendar"],
       ["Plans", "/style-guide/plans"],
@@ -907,7 +923,7 @@ describe('route "/style-guide"', () => {
       "Entry controls",
       "Cards",
       "Sheet",
-      "Day tiles",
+      "Day list",
       "Charts",
       "Hatched surface and chart tokens",
       "Calendar",
@@ -930,8 +946,8 @@ describe('route "/style-guide"', () => {
     const router = renderAt(
       "/style-guide/colours?theme=default-dark&compare=default",
     );
-    fireEvent.click(screen.getByRole("link", { name: "Day tiles" }));
-    expect(router.state.location.pathname).toBe("/style-guide/day-tiles");
+    fireEvent.click(screen.getByRole("link", { name: "Day list" }));
+    expect(router.state.location.pathname).toBe("/style-guide/day-list");
     expect(router.state.location.search).toBe(
       "?theme=default-dark&compare=default",
     );

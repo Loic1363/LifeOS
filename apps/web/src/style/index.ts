@@ -1,12 +1,7 @@
 export { contrastRatio } from "./color/contrast";
 export { colorDistance } from "./color/distance";
 export { mixColors } from "./color/mix";
-export {
-  hatchPattern,
-  hatchPatternsOf,
-  TILE_TINT_SHARE,
-  tileTintsOf,
-} from "./color/derive";
+export { hatchPattern, hatchPatternsOf } from "./color/derive";
 export {
   applyTheme,
   themeAttributes,
@@ -221,7 +216,6 @@ export {
   type ChartCurveVariant,
   type DeltaColors,
   type HeadlineColors,
-  type HomeColors,
   type Theme,
   type ThemeChart,
   type ThemeColors,

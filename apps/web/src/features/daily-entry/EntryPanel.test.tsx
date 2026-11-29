@@ -1,7 +1,12 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
-import { dayCard, findDayCards, renderToday } from "../../../test/render-today";
+import {
+  dayLine,
+  findDayList,
+  kpi,
+  renderToday,
+} from "../../../test/render-today";
 
 const TODAY = "2026-11-11";
 const YESTERDAY = "2026-11-10";
@@ -24,7 +29,7 @@ let clock: Date;
 
 async function openPanel(): Promise<HTMLElement> {
   renderToday({ now: () => clock });
-  await findDayCards();
+  await findDayList();
   fireEvent.click(screen.getByRole("button", { name: "Log day" }));
   return screen.getByRole("dialog", { name: "Log day" });
 }
@@ -181,8 +186,12 @@ describe("autosave", () => {
 
     type(screen.getByRole("textbox", { name: "Weight" }), "82,1");
 
+    expect(dayLine("Weight")).toHaveTextContent("Not logged");
     await screen.findByText("Saved");
-    expect(dayCard("Weight")).toHaveTextContent("82.1 kg");
+    await waitFor(() => {
+      expect(kpi("Weight")).toHaveTextContent("82.1");
+    });
+    expect(screen.queryByRole("listitem", { name: "Weight" })).toBeNull();
   });
 
   it("shows the API's error under the field and no retry", async () => {
@@ -246,7 +255,7 @@ describe("autosave", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(dayCard("Drinks")).toHaveTextContent("Coffee 1 cup");
+      expect(dayLine("Drinks")).toHaveTextContent("Coffee 1 cup");
     });
     expect(api.requestsTo("PUT", TODAY_PATH)).toHaveLength(1);
   });
@@ -266,7 +275,7 @@ describe("autosave", () => {
     api.releaseAnswers();
 
     await waitFor(() => {
-      expect(dayCard("Drinks")).toHaveTextContent("Coffee 2 cups");
+      expect(dayLine("Drinks")).toHaveTextContent("Coffee 2 cups");
     });
     expect(api.day(TODAY).totals.coffeeCups).toBe(2);
   });
@@ -284,7 +293,7 @@ describe("autosave", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     await waitFor(() => {
-      expect(dayCard("Drinks")).toHaveTextContent("Coffee 1 cup");
+      expect(dayLine("Drinks")).toHaveTextContent("Coffee 1 cup");
     });
     expect(screen.queryByText("Couldn't save")).not.toBeInTheDocument();
 
@@ -452,7 +461,7 @@ describe("drinks", () => {
     api.setDay("2026-11-03", { drinks: [{ type: "beer", quantity: 2 }] });
     api.setGoals({ weeklyDrinkLimit: 7 });
     renderToday();
-    await findDayCards();
+    await findDayList();
     fireEvent.change(screen.getByLabelText("Jump to a day"), {
       target: { value: "2026-11-03" },
     });
@@ -1083,7 +1092,7 @@ describe("the panel", () => {
 
   it("closes with Escape and returns focus to Log day", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
     const trigger = screen.getByRole("button", { name: "Log day" });
     trigger.focus();
     fireEvent.click(trigger);
@@ -1108,7 +1117,7 @@ describe("the panel", () => {
 
   it("returns focus to the card it was opened from", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
     const trigger = screen.getByRole("button", { name: "Log mood and energy" });
     trigger.focus();
     fireEvent.click(trigger);

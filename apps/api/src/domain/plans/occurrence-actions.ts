@@ -260,6 +260,7 @@ function manual(
     occurrence: {
       ...occurrence,
       doneOn: null,
+      declinedOn: null,
       ...changes,
       resolvedBy: "manual",
       stored: true,
@@ -318,7 +319,9 @@ export function applyAction(
         manual(occurrence, { state: "done", doneOn: action.doneOn }),
       );
     case "decline":
-      return valid(manual(occurrence, { state: "declined" }));
+      return valid(
+        manual(occurrence, { state: "declined", declinedOn: context.today }),
+      );
     case "postpone":
       if (
         limits.postponeWithin === null ||

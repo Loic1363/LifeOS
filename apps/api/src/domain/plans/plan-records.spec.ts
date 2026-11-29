@@ -14,7 +14,13 @@ import {
 import { formatCalendarDate } from "../calendar/calendar-date.js";
 import { settledOccurrences } from "./occurrence.js";
 import type { Plan } from "./plan.js";
-import { dayItems, nextPlannedAfter, overdueSince } from "./plan-day.js";
+import {
+  dayItems,
+  nextPlannedAfter,
+  overdueSince,
+  shownInTheDayOn,
+  shownOn,
+} from "./plan-day.js";
 import {
   NO_EVIDENCE_SOURCES,
   evidenceFor,
@@ -371,6 +377,75 @@ describe("the plans of a day", () => {
       }),
     };
     expect(overdueSince(entry, day("2026-12-03"))).toBeNull();
+  });
+
+  it("shows a declined occurrence on the day it was declined, even when its own date is later", () => {
+    const declined = storedOccurrence(TIDY, {
+      dueOn: "2026-12-11",
+      state: "declined",
+      declinedOn: "2026-12-07",
+      windowStart: "2026-12-08",
+      windowEnd: "2026-12-14",
+    });
+    const timelines = [{ plan: TIDY, timeline: [declined] }];
+    const today = day("2026-12-07");
+
+    expect(
+      dayItems(timelines, today, today).map((item) => [
+        told(item.occurrence),
+        item.overdueSince,
+      ]),
+    ).toEqual([["2026-12-11 declined", null]]);
+    expect(dayItems(timelines, day("2026-12-11"), today)).toEqual([]);
+    expect(dayItems(timelines, today, day("2026-12-09"))).toHaveLength(1);
+    expect(shownInTheDayOn(declined)).toEqual(day("2026-12-07"));
+    expect(shownOn(declined)).toEqual(day("2026-12-11"));
+  });
+
+  it("shows a declined occurrence of an earlier date on the day it was declined too", () => {
+    const declined = storedOccurrence(TIDY, {
+      dueOn: "2026-12-01",
+      state: "declined",
+      declinedOn: "2026-12-07",
+      windowEnd: "2026-12-04",
+    });
+    const timelines = [{ plan: TIDY, timeline: [declined] }];
+
+    expect(
+      dayItems(timelines, day("2026-12-07"), day("2026-12-07")),
+    ).toHaveLength(1);
+    expect(dayItems(timelines, day("2026-12-01"), day("2026-12-07"))).toEqual(
+      [],
+    );
+  });
+
+  it("keeps a decline stored without its day on the date of its occurrence", () => {
+    const declined = storedOccurrence(TIDY, {
+      dueOn: "2026-12-11",
+      state: "declined",
+    });
+    const timelines = [{ plan: TIDY, timeline: [declined] }];
+
+    expect(shownInTheDayOn(declined)).toEqual(day("2026-12-11"));
+    expect(
+      dayItems(timelines, day("2026-12-11"), day("2026-12-12")),
+    ).toHaveLength(1);
+  });
+
+  it("keeps the day of a done or a missed occurrence as it was", () => {
+    const done = storedOccurrence(TIDY, {
+      dueOn: "2026-12-11",
+      state: "done",
+      doneOn: "2026-12-09",
+    });
+    const missed = storedOccurrence(TIDY, {
+      dueOn: "2026-12-01",
+      state: "missed",
+      windowEnd: "2026-12-04",
+    });
+
+    expect(shownInTheDayOn(done)).toEqual(day("2026-12-09"));
+    expect(shownInTheDayOn(missed)).toEqual(day("2026-12-01"));
   });
 
   it("shows an occurrence done early on the day it was done", () => {

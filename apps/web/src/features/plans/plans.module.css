@@ -365,65 +365,6 @@
   font: var(--text-caption);
 }
 
-.todaySection {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.todayHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-}
-
-.todayTitle {
-  color: var(--color-text-primary);
-  font: var(--text-heading-sm);
-}
-
-.todayLink {
-  display: flex;
-  flex: 1;
-  justify-content: flex-end;
-}
-
-.todayTiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.todayTiles[data-arrangement="row"] {
-  display: flex;
-}
-
-.todayTiles[data-arrangement="pairs"] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.todayTile {
-  display: grid;
-  min-width: 0;
-}
-
-.todayTiles[data-arrangement="row"] .todayTile {
-  flex: 1 1 var(--size-plan-tile);
-  max-width: calc(
-    var(--size-day-tile-text-max) + 2 * var(--size-day-tile-inset)
-  );
-}
-
-.todayNothing {
-  color: var(--color-text-muted);
-  font: var(--text-body-large);
-}
-
 .chartNote {
   color: var(--color-text-muted);
   font: var(--text-caption);

@@ -58,6 +58,10 @@ const FAILED: Answer = {
   },
 };
 
+function occurrenceKey(occurrence: PlanOccurrence): string {
+  return `${String(occurrence.planId)}@${occurrence.dueOn}`;
+}
+
 const SETTLING_STATES = {
   done: "done",
   decline: "declined",
@@ -71,6 +75,7 @@ export class FakePlansApi {
   statistics: PlanStatisticsResponse | null = null;
   failingRoutes: string[] = [];
   readonly requests: PlanRequest[] = [];
+  private readonly overdueBeforeSettling = new Map<string, PlanOccurrence>();
   private nextId = 100;
 
   constructor(private readonly today: () => CalendarDateText) {}
@@ -221,6 +226,9 @@ export class FakePlansApi {
     if (occurrence === null) {
       return NOT_FOUND;
     }
+    if (occurrence.overdueSince !== null) {
+      this.overdueBeforeSettling.set(occurrenceKey(occurrence), occurrence);
+    }
     const changed = this.changed(occurrence, parsed.data);
     const open = changed.state === "planned" || changed.state === "postponed";
     this.settled = [
@@ -263,6 +271,7 @@ export class FakePlansApi {
           ...occurrence,
           state: SETTLING_STATES[action.action],
           doneOn,
+          declinedOn: action.action === "decline" ? this.today() : null,
           shownOn: doneOn ?? occurrence.plannedOn,
           resolvedBy: "manual",
           overdueSince: null,
@@ -275,6 +284,7 @@ export class FakePlansApi {
         return {
           ...occurrence,
           state: "postponed",
+          declinedOn: null,
           plannedOn: to,
           shownOn: to,
           actions: reached ? OPEN_ACTIONS : occurrence.actions,
@@ -284,16 +294,19 @@ export class FakePlansApi {
         };
       }
       case "reset":
-        return {
-          ...occurrence,
-          state: "planned",
-          doneOn: null,
-          resolvedBy: null,
-          plannedOn: occurrence.dueOn,
-          shownOn: occurrence.dueOn,
-          postponedFrom: null,
-          actions: OPEN_ACTIONS,
-        };
+        return (
+          this.overdueBeforeSettling.get(occurrenceKey(occurrence)) ?? {
+            ...occurrence,
+            state: "planned",
+            doneOn: null,
+            declinedOn: null,
+            resolvedBy: null,
+            plannedOn: occurrence.dueOn,
+            shownOn: occurrence.dueOn,
+            postponedFrom: null,
+            actions: OPEN_ACTIONS,
+          }
+        );
     }
   }
 
@@ -309,7 +322,9 @@ export class FakePlansApi {
           occurrence.shownOn === date ||
           (date === today && occurrence.overdueSince !== null),
       ),
-      ...this.settled.filter((occurrence) => occurrence.shownOn === date),
+      ...this.settled.filter(
+        (occurrence) => (occurrence.declinedOn ?? occurrence.shownOn) === date,
+      ),
     ];
     const later = open
       .filter((occurrence) => occurrence.plannedOn > date)

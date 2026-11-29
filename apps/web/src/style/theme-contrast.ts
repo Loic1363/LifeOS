@@ -39,8 +39,9 @@ function textPairs(theme: Theme): ContrastPair[] {
   const areaTints: Named = areaNames.map(
     (area) => [`the ${area} tint`, color.area[area].tint] as const,
   );
-  const tileTints: Named = Object.entries(color.tile).map(
-    ([name, value]) => [`the ${name} tile`, value] as const,
+  const statusSurfaces: Named = Object.entries(color.status).map(
+    ([state, status]) =>
+      [`the ${state} status surface`, status.surface] as const,
   );
   const neutralTints: Named = [
     ["the neutral calendar tint", color.calendar.neutral.tint],
@@ -62,19 +63,16 @@ function textPairs(theme: Theme): ContrastPair[] {
     ...pairs("text", "primary text", color.text.primary, [
       ...surfaces,
       ...areaTints,
-      ...tileTints,
       ...neutralTints,
+      ...statusSurfaces,
     ]),
     ...pairs("text", "secondary text", color.text.secondary, [
       ...surfaces,
       ...areaTints,
       ...neutralTints,
+      ...statusSurfaces,
     ]),
-    ...pairs("text", "muted text", color.text.muted, [
-      ...surfaces,
-      ...tileTints,
-      ...hatched,
-    ]),
+    ...pairs("text", "muted text", color.text.muted, [...surfaces, ...hatched]),
     ...pairs("text", "text on the primary action", color.text.onPrimary, [
       ["the primary action", color.action.primary],
       ["the hovered primary action", color.action.primaryHover],
@@ -104,6 +102,9 @@ function textPairs(theme: Theme): ContrastPair[] {
     ]),
     ...pairs("text", "neutral card link", color.card.neutral.edge, [
       ["the neutral card tint", color.card.neutral.tint],
+    ]),
+    ...pairs("text", "home link text", color.home.edge, [
+      ["the home tint", color.home.tint],
     ]),
   ];
 }
@@ -140,12 +141,14 @@ function markPairs(theme: Theme): ContrastPair[] {
       pairs("mark", `${area} square`, color.area[area].accent, [
         ...everywhere,
         [`the ${area} tint`, color.area[area].tint],
-        [`the ${area} tile`, color.tile[area]],
       ]),
     ),
     ...pairs("mark", "neutral square", color.marker.neutral, [
       ...everywhere,
-      ["the neutral tile", color.tile.neutral],
+      ["the neutral card tint", color.card.neutral.tint],
+    ]),
+    ...pairs("mark", "home square", color.home.accent, [
+      ["the home tint", color.home.tint],
     ]),
     ...pairs("mark", "neutral calendar square", color.calendar.neutral.accent, [
       ...everywhere,

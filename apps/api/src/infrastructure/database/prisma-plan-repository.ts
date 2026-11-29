@@ -60,6 +60,7 @@ interface OccurrenceRow {
   readonly windowEnd: Date;
   readonly state: PlanOccurrenceState;
   readonly doneOn: Date | null;
+  readonly declinedOn: Date | null;
   readonly resolvedBy: PlanResolver;
   readonly title: string;
   readonly startMinute: number | null;
@@ -202,6 +203,7 @@ function toOccurrence(row: OccurrenceRow): PlanOccurrence {
     windowEnd: fromDateColumn(row.windowEnd),
     state: row.state,
     doneOn: row.doneOn === null ? null : fromDateColumn(row.doneOn),
+    declinedOn: row.declinedOn === null ? null : fromDateColumn(row.declinedOn),
     resolvedBy: row.resolvedBy,
     snapshot: {
       title: row.title,
@@ -230,6 +232,10 @@ function occurrenceColumns(occurrence: PlanOccurrence) {
     windowEnd: toDateColumn(occurrence.windowEnd),
     state: storedState(occurrence),
     doneOn: occurrence.doneOn === null ? null : toDateColumn(occurrence.doneOn),
+    declinedOn:
+      occurrence.declinedOn === null
+        ? null
+        : toDateColumn(occurrence.declinedOn),
     resolvedBy: occurrence.resolvedBy ?? "manual",
     title: snapshot.title,
     startMinute: snapshot.startMinute,

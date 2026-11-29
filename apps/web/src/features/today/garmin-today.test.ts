@@ -1,19 +1,12 @@
 import { goalsSchema, type GarminDay } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
-import { dayResponse } from "../../../test/fake-api";
 import {
   emptyGarminDay,
   garminNight,
   garminRun,
 } from "../../../test/fake-garmin-api";
 import { addDays } from "../../data";
-import {
-  dayTiles,
-  LOWEST_AND_HIGHEST,
-  NO_GARMIN_DATA,
-  runSummary,
-  runTimes,
-} from "./day-tiles";
+import { runSummary, runTexts, runTimes } from "./day-log-texts";
 import {
   garminHistoryRange,
   garminKpis,
@@ -169,73 +162,23 @@ describe("the Garmin KPIs", () => {
   });
 });
 
-describe("the Garmin day tiles", () => {
-  const garminTiles = (records: Parameters<typeof dayTiles>[1]) =>
-    dayTiles(dayResponse(DAY), records)
-      .slice(1, 4)
-      .map((tile) => [tile.title, tile.value, tile.detail, tile.empty]);
-
-  it("show the night with its bed and wake times, the run with its start and end, and the lowest and highest heart rate", () => {
-    expect(
-      garminTiles({
-        day: {
-          ...emptyGarminDay(DAY),
-          steps: 9842,
-          restingHeartRate: 58,
-          minHeartRate: 52,
-          maxHeartRate: 176,
-          sleep: garminNight({
-            score: 69,
-            totalSeconds: 6 * 3600 + 11 * 60,
-            startLocal: `${DAY}T01:30:00`,
-            endLocal: `${DAY}T07:51:00`,
-          }),
-        },
-        runs: [
-          garminRun(1, DAY, 10_000, {
-            startLocal: `${DAY}T09:00:00`,
-            durationSeconds: 3260,
-          }),
-        ],
-      }),
-    ).toEqual([
-      ["Sleep", "6 h 11 min", "01:30 to 07:51", undefined],
-      ["Run", "10 km · 5:26 /km", "09:00 to 09:54", undefined],
-      ["Heart", "52 to 176 bpm", LOWEST_AND_HIGHEST, undefined],
-    ]);
+describe("the run of a day", () => {
+  it("is nothing without a run", () => {
+    expect(runTexts([])).toBeNull();
   });
 
-  it("show the steps when there was no run, and say when there is no data", () => {
+  it("gives the distance and the pace, then the start and the end", () => {
     expect(
-      garminTiles({
-        day: { ...emptyGarminDay(DAY), steps: 4210 },
-        runs: [],
-      }),
-    ).toEqual([
-      ["Sleep", undefined, undefined, NO_GARMIN_DATA],
-      ["Activity", "4,210 steps", undefined, undefined],
-      ["Heart", undefined, undefined, NO_GARMIN_DATA],
-    ]);
+      runTexts([
+        garminRun(1, DAY, 10_000, {
+          startLocal: `${DAY}T09:00:00`,
+          durationSeconds: 3260,
+        }),
+      ]),
+    ).toEqual({ value: "10 km · 5:26 /km", detail: "09:00 to 09:54" });
   });
 
-  it("show a night without its times, and the resting heart rate without a lowest and a highest", () => {
-    expect(
-      garminTiles({
-        day: {
-          ...emptyGarminDay(DAY),
-          restingHeartRate: 52,
-          sleep: garminNight({ totalSeconds: 7 * 3600 + 12 * 60 }),
-        },
-        runs: undefined,
-      }),
-    ).toEqual([
-      ["Sleep", "7 h 12 min", undefined, undefined],
-      ["Activity", undefined, undefined, NO_GARMIN_DATA],
-      ["Heart", "Resting 52 bpm", undefined, undefined],
-    ]);
-  });
-
-  it("name several runs by their number, from the first start to the last end", () => {
+  it("covers several runs, from the first start to the last end", () => {
     const runs = [
       garminRun(2, DAY, 3000, {
         startLocal: `${DAY}T18:30:00`,
@@ -247,16 +190,14 @@ describe("the Garmin day tiles", () => {
       }),
     ];
 
-    expect(garminTiles({ day: undefined, runs })[1]).toEqual([
-      "2 runs",
-      "8 km · 5:00 /km",
-      "07:10 to 18:45",
-      undefined,
-    ]);
+    expect(runTexts(runs)).toEqual({
+      value: "8 km · 5:00 /km",
+      detail: "07:10 to 18:45",
+    });
     expect(runTimes(runs)).toBe("07:10 to 18:45");
   });
 
-  it("give only the start of a run without a duration, and wrap an end past midnight", () => {
+  it("gives only the start of a run without a duration, and wraps an end past midnight", () => {
     expect(
       runTimes([
         garminRun(1, DAY, 850, {
@@ -276,7 +217,7 @@ describe("the Garmin day tiles", () => {
     expect(runTimes([])).toBeUndefined();
   });
 
-  it("sum several runs and derive the pace from the timed ones", () => {
+  it("sums several runs and derives the pace from the timed ones", () => {
     expect(
       runSummary([
         garminRun(1, DAY, 5000, { durationSeconds: 1500 }),

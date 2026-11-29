@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
-import { findDayCards, renderToday } from "../../../test/render-today";
+import { findDayList, renderToday } from "../../../test/render-today";
 
 const TODAY = "2026-11-11";
 const YESTERDAY = "2026-11-10";
@@ -22,7 +22,7 @@ afterEach(() => {
 
 async function openPanel(): Promise<void> {
   renderToday({ now: () => clock });
-  await findDayCards();
+  await findDayList();
   fireEvent.click(screen.getByRole("button", { name: "Log day" }));
 }
 

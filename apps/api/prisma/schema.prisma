@@ -924,6 +924,7 @@ model PlanOccurrence {
   windowEnd   DateTime            @map("window_end") @db.Date
   state       PlanOccurrenceState
   doneOn      DateTime?           @map("done_on") @db.Date
+  declinedOn  DateTime?           @map("declined_on") @db.Date
   resolvedBy  PlanResolver        @map("resolved_by")
   title       String              @db.VarChar(60)
   startMinute Int?                @map("start_minute") @db.SmallInt

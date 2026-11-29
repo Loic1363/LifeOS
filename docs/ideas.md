@@ -21,6 +21,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - A fixed updater action that removes LifeOS images older than the previous version, by full name, after a successful update.
 - A marker for a first installation from a PC export: let data:import record that an export comes from a UTC database, or let development databases carry the decision row of instant_correction, so that the instants step of the first start keeps the exact values of the export; update "First install" of the runbook at the same time.
 - Show the decision row of instant_correction (when, corrected or not needed, the counts) in System status.
+- A route that measures the week's episodes, pages, outings and new words against the Goals panel targets, so Today can watch them.
 
 ## Confirmed modules (planned)
 
@@ -94,6 +95,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Plans: presets for gym, running and reading plans.
 - Plans: plan statistics on the Health page.
 - Plans: correcting a past occurrence from the statistics.
+- Today: optional lines for sleep times and heart range if they are missed.
 
 ### Home upkeep
 - Recurring home tasks: tidy the room about every 1.5 weeks, vacuum every 2 to 3 weeks, change the sheets monthly.

@@ -7,6 +7,7 @@ export interface ButtonProps {
   variant?: ButtonVariant;
   icon?: ReactNode;
   disabled?: boolean;
+  label?: string;
   onClick?: () => void;
   children: ReactNode;
 }
@@ -15,6 +16,7 @@ export function Button({
   variant = "secondary",
   icon,
   disabled = false,
+  label,
   onClick,
   children,
 }: ButtonProps): ReactElement {
@@ -24,6 +26,7 @@ export function Button({
       className={styles["button"]}
       data-variant={variant}
       disabled={disabled}
+      aria-label={label}
       onClick={onClick}
     >
       {icon}
