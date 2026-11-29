@@ -2,6 +2,12 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.3.1] — 2026-11-29
+
+- 0037 — Layout fixes: Files full page, style guide navigation, one spelling, plans in the month view ([report](docs/reports/0037-layout-fixes.md))
+- 0038 — Today page: content audit and seven design directions ([report](docs/reports/0038-today-exploration.md))
+- 0039 — Today: one grouped list replaces the day tiles and the plans card ([report](docs/reports/0039-today-list.md))
+
 ## [0.3.0] — 2026-11-29
 
 - 0036 — Plans: recurring commitments in the calendar, home upkeep, goals with progress ([report](docs/reports/0036-plans.md))
