@@ -1,0 +1,156 @@
+@font-face { font-family: Onest; font-style: normal; font-display: swap; font-weight: 400; src: url("__FONTS__/onest-latin-400-normal.woff2") format("woff2"), url("__FONTS__/onest-latin-400-normal.woff") format("woff"); }
+@font-face { font-family: Onest; font-style: normal; font-display: swap; font-weight: 500; src: url("__FONTS__/onest-latin-500-normal.woff2") format("woff2"), url("__FONTS__/onest-latin-500-normal.woff") format("woff"); }
+@font-face { font-family: Onest; font-style: normal; font-display: swap; font-weight: 600; src: url("__FONTS__/onest-latin-600-normal.woff2") format("woff2"), url("__FONTS__/onest-latin-600-normal.woff") format("woff"); }
+*, ::before, ::after { box-sizing: border-box; }
+html { text-size-adjust: 100%; }
+body { margin: 0px; background: var(--color-surface-canvas); color: var(--color-text-primary); font: var(--text-body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, dd { margin: 0px; padding: 0px; }
+button, input { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: var(--border-focus) solid var(--color-focus-ring); outline-offset: var(--border-focus); }
+@media (prefers-reduced-motion: reduce) {
+*, ::before, ::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }
+}
+._icon_ncl9h_1 { flex: 0 0 auto; width: var(--size-icon); height: var(--size-icon); }
+._icon_ncl9h_1[data-size="sm"] { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+._button_1f1s8_1 { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: var(--size-control); height: var(--size-control); padding: 0px; border: var(--border-hairline) solid var(--color-border-control); border-radius: var(--radius-lg); background: var(--color-surface-raised); color: var(--color-text-secondary); cursor: pointer; transition: background-color var(--motion-fast); }
+._button_1f1s8_1:hover { background: var(--color-surface-hover); }
+._button_1f1s8_1:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+._shell_1mycw_1 { display: flex; align-items: flex-start; min-height: 100dvh; background: var(--color-surface-canvas); }
+._rail_1mycw_8 { position: sticky; top: 0px; flex: 0 0 auto; width: var(--size-sidebar); height: 100dvh; border-right: var(--border-hairline) solid var(--color-hairline); }
+._main_1mycw_17 { display: flex; flex: 1 1 0%; flex-direction: column; min-width: 0px; min-height: 100dvh; }
+._topBar_1mycw_25 { position: sticky; top: 0px; z-index: 1; display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); height: var(--size-topbar); padding: 0 var(--gutter-regular); border-bottom: var(--border-hairline) solid var(--color-hairline); background: var(--color-surface-topbar); }
+._topBarStart_1mycw_39 { display: flex; flex: 1 1 0%; align-items: center; gap: var(--space-2); min-width: 0px; }
+._topBarEnd_1mycw_47 { display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); }
+._content_1mycw_54 { display: flex; flex: 1 1 0%; flex-direction: column; min-width: 0px; padding: var(--gutter-regular); }
+._frame_1mycw_62 { display: flex; flex: 1 1 0%; flex-direction: column; width: 100%; max-width: var(--size-content-max); margin: 0px auto; }
+._shell_1mycw_1[data-width="wide"] ._topBar_1mycw_25 { padding: 0 var(--gutter-wide); }
+._shell_1mycw_1[data-width="wide"] ._content_1mycw_54 { padding: var(--gutter-wide); }
+._marker_lfz3d_1 { --marker-color: var(--color-marker-neutral); display: inline-block; flex: 0 0 auto; width: var(--size-marker-sm); height: var(--size-marker-sm); border: var(--border-focus) solid var(--marker-color); border-radius: var(--radius-marker); background: var(--marker-color); }
+._marker_lfz3d_1[data-size="md"] { width: var(--size-marker-md); height: var(--size-marker-md); }
+._marker_lfz3d_1[data-area="body"] { --marker-color: var(--color-area-body-accent); }
+._marker_lfz3d_1[data-area="sleep"] { --marker-color: var(--color-area-sleep-accent); }
+._marker_lfz3d_1[data-area="activity"] { --marker-color: var(--color-area-activity-accent); }
+._marker_lfz3d_1[data-area="heart"] { --marker-color: var(--color-area-heart-accent); }
+._marker_lfz3d_1[data-area="drinks"] { --marker-color: var(--color-area-drinks-accent); }
+._marker_lfz3d_1[data-area="social"] { --marker-color: var(--color-area-social-accent); }
+._marker_lfz3d_1[data-area="learning"] { --marker-color: var(--color-area-learning-accent); }
+._marker_lfz3d_1[data-area="gym"] { --marker-color: var(--color-area-gym-accent); }
+._brand_v64x6_1 { display: inline-flex; align-items: center; gap: var(--space-2); border-radius: var(--radius-md); text-decoration: none; }
+._mark_v64x6_9 { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: var(--size-mark); height: var(--size-mark); border-radius: var(--radius-md); background: var(--color-action-primary); color: var(--color-text-on-primary); }
+._name_v64x6_21 { color: var(--color-text-primary); font: var(--text-title); }
+._button_fy6hv_1 { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: var(--space-2); height: var(--size-control); padding: 0 var(--space-3); border: var(--border-hairline) solid var(--color-border-control); border-radius: var(--radius-lg); background: var(--color-surface-raised); color: var(--color-text-primary); font: var(--text-body-strong); white-space: nowrap; cursor: pointer; transition: background-color var(--motion-fast); }
+._button_fy6hv_1:hover { background: var(--color-surface-hover); }
+._button_fy6hv_1[data-variant="primary"] { border-color: var(--color-action-primary); background: var(--color-action-primary); color: var(--color-text-on-primary); }
+._button_fy6hv_1[data-variant="primary"]:hover { border-color: var(--color-action-primary-hover); background: var(--color-action-primary-hover); }
+._button_fy6hv_1:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+._field_17q1e_1 { flex: 0 0 auto; height: var(--size-control); padding: 0 var(--space-3); border: var(--border-hairline) solid var(--color-border-control); border-radius: var(--radius-lg); background: var(--color-surface-raised); color: var(--color-text-primary); font-style: ; font-variant-ligatures: ; font-variant-caps: ; font-variant-east-asian: ; font-variant-alternates: ; font-variant-position: ; font-variant-emoji: ; font-weight: ; font-stretch: ; font-size: ; line-height: ; font-family: ; font-optical-sizing: ; font-size-adjust: ; font-kerning: ; font-feature-settings: ; font-variation-settings: ; font-language-override: ; font-variant-numeric: tabular-nums; cursor: pointer; }
+._field_17q1e_1:hover { background: var(--color-surface-hover); }
+._pill_tfcpz_1 { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0px; height: var(--size-control); padding: 0 var(--space-3); border: var(--border-hairline) solid var(--color-border-control); border-radius: var(--radius-lg); background: var(--color-surface-raised); color: var(--color-text-primary); font: var(--text-body); cursor: pointer; transition: background-color var(--motion-fast); }
+._pill_tfcpz_1:hover { background: var(--color-surface-hover); }
+._lead_tfcpz_21, ._chevron_tfcpz_22 { display: inline-flex; flex: 0 0 auto; color: var(--color-text-muted); }
+._value_tfcpz_28 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+._group_tfcpz_34 { display: inline-flex; max-width: 100%; overflow: hidden; border: var(--border-hairline) solid var(--color-border-control); border-radius: var(--radius-lg); }
+._group_tfcpz_34 > * { border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: 0px; }
+._group_tfcpz_34 > button:focus-visible { outline-offset: calc(var(--border-focus) * -1); }
+._pill_tfcpz_1:disabled { color: var(--color-text-muted); cursor: not-allowed; }
+._pill_tfcpz_1:disabled:hover { background: var(--color-surface-raised); }
+._pill_tfcpz_1:disabled > * { opacity: var(--opacity-disabled); }
+._plain_tfcpz_68 { justify-content: center; color: var(--color-text-secondary); font: var(--text-body-strong); }
+._field_1czx8_1 { display: flex; flex: 0 1 var(--size-search); align-items: center; gap: var(--space-2); min-width: 0px; height: var(--size-control); padding: 0 var(--space-3); border: var(--border-hairline) solid var(--color-border-control); border-radius: var(--radius-lg); background: var(--color-surface-raised); cursor: text; }
+._field_1czx8_1:focus-within { outline: var(--border-focus) solid var(--color-focus-ring); outline-offset: var(--border-focus); }
+._lead_1czx8_20 { display: inline-flex; flex: 0 0 auto; color: var(--color-text-muted); }
+._input_1czx8_26 { flex: 1 1 0%; min-width: 0px; padding: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; outline: none; background: transparent; color: var(--color-text-primary); font: var(--text-body); appearance: none; }
+._input_1czx8_26::placeholder { color: var(--color-text-muted); opacity: 1; }
+._input_1czx8_26::-webkit-search-cancel-button { appearance: none; }
+._sidebar_9by6a_1 { display: flex; flex-direction: column; height: 100%; overflow-y: auto; background: var(--color-surface-sidebar); }
+._header_9by6a_9 { display: flex; flex: 0 0 auto; align-items: center; height: var(--size-topbar); padding: 0 var(--space-4); }
+._sections_9by6a_17 { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-3) var(--space-2) var(--space-4); }
+._sectionHead_9by6a_24 { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-1) var(--space-2) var(--space-2); }
+._sectionLabel_9by6a_32 { color: var(--color-text-muted); font: var(--text-label); }
+._sectionAction_9by6a_37 { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: var(--size-control-sm); height: var(--size-control-sm); margin: calc(var(--space-1) * -1) 0; padding: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: var(--radius-md); background: transparent; color: var(--color-text-muted); cursor: pointer; transition: background-color var(--motion-fast); }
+._sectionAction_9by6a_37:hover { background: var(--color-surface-hover); color: var(--color-text-primary); }
+._items_9by6a_59 { display: flex; flex-direction: column; gap: var(--border-hairline); list-style: none; }
+._entry_9by6a_66 { display: block; }
+._row_9by6a_70 { display: flex; align-items: center; gap: var(--space-2); width: 100%; height: var(--size-row); padding: 0 var(--space-2); border: var(--border-hairline) solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--color-text-secondary); font: var(--text-body); text-align: left; text-decoration: none; cursor: pointer; transition: background-color var(--motion-fast); }
+._row_9by6a_70:hover { background: var(--color-surface-hover); color: var(--color-text-primary); }
+._row_9by6a_70[aria-current="page"] { border-color: var(--color-hairline); background: var(--color-surface-raised); color: var(--color-text-primary); font: var(--text-body-strong); }
+._row_9by6a_70[data-muted="true"] { color: var(--color-text-muted); }
+._lead_9by6a_104 { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: var(--size-icon); height: var(--size-icon); }
+._label_9by6a_113 { flex: 1 1 0%; min-width: 0px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+._splitRow_9by6a_128 { display: flex; align-items: center; width: 100%; height: var(--size-row); border: var(--border-hairline) solid transparent; border-radius: var(--radius-md); color: var(--color-text-secondary); transition: background-color var(--motion-fast); }
+._splitRow_9by6a_128:hover, ._splitRow_9by6a_128:focus-within { background: var(--color-surface-hover); color: var(--color-text-primary); }
+._toggle_9by6a_149, ._rowAction_9by6a_150 { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: var(--size-row); height: 100%; padding: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: var(--radius-md); background: transparent; color: inherit; cursor: pointer; }
+._splitLink_9by6a_165 { display: flex; flex: 1 1 0%; align-items: center; min-width: 0px; height: 100%; color: inherit; font: var(--text-body); text-decoration: none; }
+._rowAction_9by6a_150 { color: var(--color-text-muted); opacity: 0; }
+._splitRow_9by6a_128:hover ._rowAction_9by6a_150, ._splitRow_9by6a_128:focus-within ._rowAction_9by6a_150, [data-layout="narrow"] ._rowAction_9by6a_150 { opacity: 1; }
+._rowAction_9by6a_150:hover { color: var(--color-text-primary); }
+@media (hover: none) {
+._rowAction_9by6a_150 { opacity: 1; }
+}
+._control_11mi7_1 { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); min-width: 0px; }
+._status_11mi7_9 { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-muted); font: var(--text-caption); white-space: nowrap; }
+._glyph_11mi7_22 { display: inline-flex; flex: 0 0 auto; }
+._action_11mi7_27 { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); height: var(--size-control); padding: 0 var(--space-3); border: var(--border-hairline) solid var(--color-border-control); border-radius: var(--radius-lg); background: var(--color-surface-raised); color: var(--color-text-primary); font: var(--text-body-strong); white-space: nowrap; cursor: pointer; transition: background-color var(--motion-fast); }
+._action_11mi7_27:hover, ._compact_11mi7_28:hover { background: var(--color-surface-hover); }
+._action_11mi7_27:disabled, ._compact_11mi7_28:disabled { cursor: progress; }
+._chip_1g00i_1 { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); height: var(--size-control); padding: 0 var(--space-2); border: var(--border-hairline) solid var(--color-border-control); border-radius: var(--radius-lg); background: var(--color-surface-raised); color: var(--color-text-primary); font: var(--text-body); cursor: pointer; transition: background-color var(--motion-fast); }
+._chip_1g00i_1:hover { background: var(--color-surface-hover); }
+._avatar_1g00i_21 { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: var(--size-avatar); height: var(--size-avatar); border-radius: var(--radius-full); background: var(--color-surface-hover); color: var(--color-text-secondary); font: var(--text-caption-strong); }
+._name_1g00i_42 { white-space: nowrap; }
+._chevron_1g00i_46 { display: inline-flex; flex: 0 0 auto; color: var(--color-text-muted); }
+._menu_1n05q_1 { position: relative; display: inline-flex; flex: 0 0 auto; }
+@media (prefers-reduced-motion: no-preference) {
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-hip { animation: 2s linear 0s infinite normal none running gf-push-up-hip; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-pelvis { animation: 2s linear 0s infinite normal none running gf-push-up-pelvis; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-head { animation: 2s linear 0s infinite normal none running gf-push-up-head; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-eye { animation: 2s linear 0s infinite normal none running gf-push-up-eye; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-thigh { animation: 2s linear 0s infinite normal none running gf-push-up-thigh; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-foot { animation: 2s linear 0s infinite normal none running gf-push-up-foot; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-shoulder { animation: 2s linear 0s infinite normal none running gf-push-up-shoulder; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-upper-arm { animation: 2s linear 0s infinite normal none running gf-push-up-upper-arm; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-push-up .gfj-forearm { animation: 2s linear 0s infinite normal none running gf-push-up-forearm; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-hip { animation: 2s linear 0s infinite normal none running gf-elevated-push-up-hip; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-pelvis { animation: 2s linear 0s infinite normal none running gf-elevated-push-up-pelvis; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-head { animation: 2s linear 0s infinite normal none running gf-elevated-push-up-head; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-eye { animation: 2s linear 0s infinite normal none running gf-elevated-push-up-eye; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-thigh { animation: 2s linear 0s infinite normal none running gf-elevated-push-up-thigh; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-foot { animation: 2s linear 0s infinite normal none running gf-elevated-push-up-foot; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-shoulder { animation: 2s linear 0s infinite normal none running gf-elevated-push-up-shoulder; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-upper-arm { animation: 2s linear 0s infinite normal none running gf-elevated-push-up-upper-arm; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-elevated-push-up .gfj-forearm { animation: 2s linear 0s infinite normal none running gf-elevated-push-up-forearm; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-hip { animation: 2.2s linear 0s infinite normal none running gf-squat-hip; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-pelvis { animation: 2.2s linear 0s infinite normal none running gf-squat-pelvis; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-chest { animation: 2.2s linear 0s infinite normal none running gf-squat-chest; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-head { animation: 2.2s linear 0s infinite normal none running gf-squat-head; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-eye { animation: 2.2s linear 0s infinite normal none running gf-squat-eye; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-thigh { animation: 2.2s linear 0s infinite normal none running gf-squat-thigh; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-knee { animation: 2.2s linear 0s infinite normal none running gf-squat-knee; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-foot { animation: 2.2s linear 0s infinite normal none running gf-squat-foot; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-shoulder { animation: 2.2s linear 0s infinite normal none running gf-squat-shoulder; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-upper-arm { animation: 2.2s linear 0s infinite normal none running gf-squat-upper-arm; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-squat .gfj-forearm { animation: 2.2s linear 0s infinite normal none running gf-squat-forearm; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-pelvis { animation: 2s linear 0s infinite normal none running gf-curl-pelvis; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-chest { animation: 2s linear 0s infinite normal none running gf-curl-chest; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-head { animation: 2s linear 0s infinite normal none running gf-curl-head; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-eye { animation: 2s linear 0s infinite normal none running gf-curl-eye; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-shoulder { animation: 2s linear 0s infinite normal none running gf-curl-shoulder; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-upper-arm { animation: 2s linear 0s infinite normal none running gf-curl-upper-arm; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-curl .gfj-forearm { animation: 2s linear 0s infinite normal none running gf-curl-forearm; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-hip { animation: 2.4s linear 0s infinite normal none running gf-plank-hip; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-pelvis { animation: 2.4s linear 0s infinite normal none running gf-plank-pelvis; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-breath { animation: 2.4s linear 0s infinite normal none running gf-plank-breath; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-head { animation: 2.4s linear 0s infinite normal none running gf-plank-head; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-thigh { animation: 2.4s linear 0s infinite normal none running gf-plank-thigh; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-plank .gfj-foot { animation: 2.4s linear 0s infinite normal none running gf-plank-foot; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-pelvis { animation: 1.8s linear 0s infinite normal none running gf-crunch-pelvis; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-chest { animation: 1.8s linear 0s infinite normal none running gf-crunch-chest; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-head { animation: 1.8s linear 0s infinite normal none running gf-crunch-head; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-eye { animation: 1.8s linear 0s infinite normal none running gf-crunch-eye; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-shoulder { animation: 1.8s linear 0s infinite normal none running gf-crunch-shoulder; }
+:is(.gf-always, .gf-on-hover:hover, [data-figure-host]:is(:hover, :focus-visible, :has(:focus-visible)) .gf-on-hover).gf-crunch .gfj-upper-arm { animation: 1.8s linear 0s infinite normal none running gf-crunch-upper-arm; }
+}
+._page_12odx_1 { display: flex; flex-direction: column; gap: var(--space-5); }
+._header_12odx_7 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+._date_12odx_14 { margin-right: var(--space-2); color: var(--color-text-primary); font: var(--text-heading); white-space: nowrap; }
+._actions_12odx_21 { display: flex; flex: 1 1 0%; align-items: center; justify-content: flex-end; gap: var(--space-3); }

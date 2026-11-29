@@ -4,7 +4,7 @@ import { CardSection } from "./CardSection";
 import { ChartSection } from "./ChartSection";
 import { ColorSection } from "./ColorSection";
 import { ComponentSection } from "./ComponentSection";
-import { DayTileSection } from "./DayTileSection";
+import { DayListSection } from "./DayListSection";
 import { EntrySection } from "./EntrySection";
 import { FilesSection } from "./FilesSection";
 import { FreshStartGuideSection } from "./FreshStartSection";
@@ -62,7 +62,7 @@ export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
       </>
     ),
   },
-  { slug: "day-tiles", label: "Day tiles", render: () => <DayTileSection /> },
+  { slug: "day-list", label: "Day list", render: () => <DayListSection /> },
   {
     slug: "charts-and-insights",
     label: "Charts and insights",

@@ -1,0 +1,80 @@
+.chip {
+  --chip-tint: var(--color-card-neutral-tint);
+  --chip-text: var(--color-card-neutral-edge);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  height: var(--size-mark);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--chip-tint);
+  color: var(--chip-text);
+  font: var(--text-caption-strong);
+  white-space: nowrap;
+}
+
+.label {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.chip[data-area="body"] {
+  --chip-tint: var(--color-area-body-tint);
+  --chip-text: var(--color-area-body-edge);
+}
+
+.chip[data-area="sleep"] {
+  --chip-tint: var(--color-area-sleep-tint);
+  --chip-text: var(--color-area-sleep-edge);
+}
+
+.chip[data-area="activity"] {
+  --chip-tint: var(--color-area-activity-tint);
+  --chip-text: var(--color-area-activity-edge);
+}
+
+.chip[data-area="heart"] {
+  --chip-tint: var(--color-area-heart-tint);
+  --chip-text: var(--color-area-heart-edge);
+}
+
+.chip[data-area="drinks"] {
+  --chip-tint: var(--color-area-drinks-tint);
+  --chip-text: var(--color-area-drinks-edge);
+}
+
+.chip[data-area="social"] {
+  --chip-tint: var(--color-area-social-tint);
+  --chip-text: var(--color-area-social-edge);
+}
+
+.chip[data-area="learning"] {
+  --chip-tint: var(--color-area-learning-tint);
+  --chip-text: var(--color-area-learning-edge);
+}
+
+.chip[data-area="gym"] {
+  --chip-tint: var(--color-area-gym-tint);
+  --chip-text: var(--color-area-gym-edge);
+}
+
+.chip[data-area="home"] {
+  --chip-tint: var(--color-home-tint);
+  --chip-text: var(--color-home-edge);
+}
+
+[data-layout="narrow"] .chip[data-narrow="square"] {
+  padding: 0;
+  background: none;
+}
+
+[data-layout="narrow"] .chip[data-narrow="square"] .label {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  clip-path: inset(50%);
+}

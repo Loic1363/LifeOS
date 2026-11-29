@@ -100,6 +100,7 @@ function planned(
     windowEnd: window.windowEnd,
     state: "planned",
     doneOn: null,
+    declinedOn: null,
     resolvedBy: null,
     snapshot,
     amount: null,

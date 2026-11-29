@@ -79,6 +79,7 @@ export interface StoredSample {
   readonly dueOn: string;
   readonly state: Exclude<OccurrenceState, "planned">;
   readonly doneOn?: string;
+  readonly declinedOn?: string;
   readonly plannedOn?: string;
   readonly windowStart?: string;
   readonly windowEnd?: string;
@@ -103,6 +104,7 @@ export function storedOccurrence(
       sample.windowEnd === undefined ? plannedOn : day(sample.windowEnd),
     state: sample.state,
     doneOn: sample.doneOn === undefined ? null : day(sample.doneOn),
+    declinedOn: sample.declinedOn === undefined ? null : day(sample.declinedOn),
     resolvedBy: sample.resolvedBy ?? "manual",
     snapshot: snapshotOf(plan),
     amount: sample.amount ?? null,

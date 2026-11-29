@@ -123,14 +123,14 @@ export function whenTextOf(occurrence: PlanOccurrence): string {
   );
 }
 
-export function tileValueOf(
+export function lineValueOf(
   occurrence: PlanOccurrence,
   today: CalendarDateText,
 ): string {
   return overdueTextOf(occurrence, today) ?? whenTextOf(occurrence);
 }
 
-export function tileDetailOf(occurrence: PlanOccurrence): string | undefined {
+export function lineContextOf(occurrence: PlanOccurrence): string | undefined {
   const parts = [
     ...(occurrence.state === "planned" ? [] : [stateLabelOf(occurrence)]),
     ...(occurrence.targetKm !== null && occurrence.startTime !== null

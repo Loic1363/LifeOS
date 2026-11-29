@@ -77,6 +77,7 @@ export function judgedAgain(
     ...row,
     state: verdict.state,
     doneOn: verdict.doneOn,
+    declinedOn: null,
     amount: verdict.amount,
     resolvedBy: "automatic",
   };

@@ -7,7 +7,12 @@ import {
   readingBook,
   watchedTheOffice,
 } from "../../../test/render-learning";
-import { dayCard, findDayCards, renderToday } from "../../../test/render-today";
+import {
+  dayGroup,
+  dayLine,
+  findDayList,
+  renderToday,
+} from "../../../test/render-today";
 import { NOTHING_IN_PROGRESS } from "./LearningEntrySection";
 
 const TODAY = "2026-11-14";
@@ -17,7 +22,7 @@ let api: FakeApi;
 
 async function openPanel(): Promise<HTMLElement> {
   renderToday();
-  await findDayCards();
+  await findDayList();
   fireEvent.click(screen.getByRole("button", { name: "Log day" }));
   const panel = screen.getByRole("dialog", { name: "Log day" });
   await within(panel).findByRole("heading", { name: "Learning" });
@@ -265,7 +270,7 @@ describe("the Learning card of the entry panel", () => {
   });
 });
 
-describe("the Learning day card of Today", () => {
+describe("the Learning line of Today", () => {
   it("shows the episodes with their language and the pages of the day", async () => {
     const seriesId = watchedTheOffice(api);
     api.learning.watch(seriesId, 1, 3, TODAY);
@@ -275,34 +280,34 @@ describe("the Learning day card of Today", () => {
       { [YESTERDAY]: 142, [TODAY]: 172 },
     );
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     await waitFor(() => {
-      expect(dayCard("Learning")).toHaveTextContent(
+      expect(dayLine("Learning")).toHaveTextContent(
         "Learning2 episodes in English30 pages",
       );
     });
-    expect(dayCard("Learning")).toHaveAttribute("data-area", "learning");
-    expect(dayCard("Learning")).toHaveAttribute("data-state", "filled");
+    expect(
+      within(dayGroup("Done")).getByRole("listitem", { name: "Learning" }),
+    ).toBeInTheDocument();
   });
 
-  it("is hatched and not logged on a day without learning", async () => {
+  it("has no line on a day without learning, and is never asked for", async () => {
     watchedTheOffice(api);
     renderToday();
-    await findDayCards();
+    const day = await findDayList();
 
-    expect(dayCard("Learning")).toHaveTextContent("Not logged");
-    expect(dayCard("Learning")).toHaveAttribute("data-state", "empty");
+    expect(
+      within(day).queryByRole("listitem", { name: "Learning" }),
+    ).toBeNull();
   });
 
-  it("opens the entry panel on its Learning card and follows what is added there", async () => {
+  it("follows what is added in the entry panel, then offers to edit it", async () => {
     watchedTheOffice(api);
     renderToday();
-    await findDayCards();
+    await findDayList();
 
-    fireEvent.click(
-      within(dayCard("Learning")).getByRole("button", { name: "Log learning" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Log day" }));
     const panel = screen.getByRole("dialog", { name: "Log day" });
     fireEvent.click(
       await within(panel).findByRole("button", {
@@ -311,13 +316,18 @@ describe("the Learning day card of Today", () => {
     );
 
     await waitFor(() => {
-      expect(dayCard("Learning")).toHaveTextContent("1 episode in English");
+      expect(dayLine("Learning")).toHaveTextContent("1 episode in English");
     });
+    expect(
+      within(dayLine("Learning")).getByRole("button", {
+        name: "Edit learning",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("shows the Learning pillar with its points, described as English, reading and vocabulary", async () => {
     renderToday();
-    await findDayCards();
+    await findDayList();
     const progress = screen.getByRole("region", { name: "Progress" });
 
     expect(

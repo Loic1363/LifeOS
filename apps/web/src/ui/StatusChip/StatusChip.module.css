@@ -1,0 +1,27 @@
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--size-mark);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-status-unknown-surface);
+  color: var(--color-status-unknown-text);
+  font: var(--text-caption-strong);
+  white-space: nowrap;
+}
+
+.chip[data-tone="ok"] {
+  background: var(--color-status-ok-surface);
+  color: var(--color-status-ok-text);
+}
+
+.chip[data-tone="warning"] {
+  background: var(--color-status-warning-surface);
+  color: var(--color-status-warning-text);
+}
+
+.chip[data-tone="problem"] {
+  background: var(--color-status-problem-surface);
+  color: var(--color-status-problem-text);
+}

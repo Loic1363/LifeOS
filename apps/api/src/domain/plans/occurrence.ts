@@ -46,6 +46,7 @@ export interface PlanOccurrence {
   readonly windowEnd: CalendarDate;
   readonly state: OccurrenceState;
   readonly doneOn: CalendarDate | null;
+  readonly declinedOn: CalendarDate | null;
   readonly resolvedBy: Resolver | null;
   readonly snapshot: OccurrenceSnapshot;
   readonly amount: number | null;

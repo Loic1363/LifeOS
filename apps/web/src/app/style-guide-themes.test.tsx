@@ -202,7 +202,7 @@ describe("the Compare mode of the style guide", () => {
 
   it("shows the section menu and the selector on a narrow screen", () => {
     setViewportWidth(NARROW_VIEWPORT_WIDTH);
-    renderAt("/style-guide/day-tiles");
+    renderAt("/style-guide/day-list");
 
     expect(
       within(

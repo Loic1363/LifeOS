@@ -20,8 +20,8 @@ import {
   type Theme,
 } from "../src/style";
 import {
+  AreaChip,
   BarChart,
-  DayTile,
   GymFigure,
   LineChart,
   PixelBadge,
@@ -320,17 +320,15 @@ describe("components under the test theme, with no change of their own", () => {
   });
 
   it("switch its component variants on the page, where the stylesheets read them", () => {
-    render(
-      inTheme(
-        testTheme,
-        <DayTile area="sleep" title="Sleep" value="7 h 09 min" />,
-      ),
-    );
+    render(inTheme(testTheme, <AreaChip area="sleep" label="Sleep" />));
     const root = document.documentElement;
 
     expect(root.getAttribute("data-card-surface")).toBe("plain");
     expect(root.getAttribute("data-chart-curve")).toBe("straight");
     expect(root.style.colorScheme).toBe("light");
-    expect(screen.getByRole("article")).toHaveAttribute("data-area", "sleep");
+    expect(screen.getByText("Sleep").parentElement).toHaveAttribute(
+      "data-area",
+      "sleep",
+    );
   });
 });

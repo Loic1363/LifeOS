@@ -31,6 +31,7 @@ export function planOccurrence(
     windowEnd: dueOn,
     state: "planned",
     doneOn: null,
+    declinedOn: null,
     resolvedBy: null,
     postponedFrom: null,
     overdueSince: null,

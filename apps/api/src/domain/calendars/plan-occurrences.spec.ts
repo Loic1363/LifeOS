@@ -28,6 +28,19 @@ function standing(plan: Plan, occurrence: PlanOccurrence): OccurrenceStanding {
 }
 
 describe("a plan occurrence in the calendar", () => {
+  it("keeps a declined occurrence on its own date, whatever the day it was declined", () => {
+    const declined = storedOccurrence(GYM, {
+      dueOn: "2026-12-15",
+      state: "declined",
+      declinedOn: "2026-12-02",
+    });
+
+    expect(planCalendarOccurrence(standing(GYM, declined))).toMatchObject({
+      startDate: { year: 2026, month: 12, day: 15 },
+      endDate: { year: 2026, month: 12, day: 15 },
+    });
+  });
+
   it("is an item of the Plans source on its time window", () => {
     const occurrence = storedOccurrence(GYM, {
       dueOn: "2026-12-01",

@@ -1,4 +1,4 @@
-import { hatchPatternsOf, tileTintsOf } from "../color/derive";
+import { hatchPatternsOf } from "../color/derive";
 import { mixColors } from "../color/mix";
 import { areaNames, type AreaName } from "../tokens/areas";
 import { defaultScale } from "../tokens/scale";
@@ -83,8 +83,6 @@ const hatch: ThemeHatch = {
 
 const hatchPatterns = hatchPatternsOf(hatch);
 
-const tileTints = tileTintsOf(areaColors, neutralCardTint, sheet);
-
 const neutralTone: AreaColors = {
   accent: neutralMarker,
   edge: neutralEdge,
@@ -141,7 +139,6 @@ export const theme: Theme = {
         tint: neutralCardTint,
       },
     },
-    tile: tileTints,
     scrim: "rgba(0, 0, 0, 0.6)",
     delta: {
       positive: { text: softGreen, surface: "#17301f" },
@@ -155,7 +152,7 @@ export const theme: Theme = {
       unknown: { text: secondaryGray, surface: hoverGray },
     },
     area: areaColors,
-    home: { ...neutralTone, tile: tileTints.neutral },
+    home: neutralTone,
     pixel: {
       paper: sheet,
       ink: illustration.detail,

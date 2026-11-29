@@ -33,6 +33,12 @@ export function shownOn(occurrence: PlanOccurrence): CalendarDate {
     : occurrence.plannedOn;
 }
 
+export function shownInTheDayOn(occurrence: PlanOccurrence): CalendarDate {
+  return occurrence.state === "declined" && occurrence.declinedOn !== null
+    ? occurrence.declinedOn
+    : shownOn(occurrence);
+}
+
 export function overdueSince(
   { plan, timeline }: PlanTimeline,
   today: CalendarDate,
@@ -81,7 +87,9 @@ export function dayItems(
 ): readonly DayItem[] {
   const onTheDay = timelines.flatMap(({ plan, timeline }) =>
     timeline
-      .filter((occurrence) => calendarDatesEqual(shownOn(occurrence), day))
+      .filter((occurrence) =>
+        calendarDatesEqual(shownInTheDayOn(occurrence), day),
+      )
       .map((occurrence): DayItem => ({ plan, occurrence, overdueSince: null })),
   );
   const overdue = calendarDatesEqual(day, today)

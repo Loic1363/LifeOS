@@ -85,3 +85,7 @@
   margin: var(--space-1) 0;
   background: var(--color-hairline);
 }
+
+[data-layout="narrow"] .item {
+  height: var(--size-control-lg);
+}

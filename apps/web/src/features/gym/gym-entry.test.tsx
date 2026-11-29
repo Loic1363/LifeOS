@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
 import { CRUNCH, CURL, PLANK, PUSH_UP } from "../../../test/gym-fixtures";
-import { dayCard, findDayCards, renderToday } from "../../../test/render-today";
+import { dayLine, findDayList, renderToday } from "../../../test/render-today";
 import { NO_ROUTINE_TO_START } from "./GymEntrySection";
 
 const TODAY = "2026-11-15";
@@ -31,7 +31,7 @@ async function openPanel(): Promise<HTMLElement> {
       started.push(routineId);
     },
   });
-  await findDayCards();
+  await findDayList();
   fireEvent.click(screen.getByRole("button", { name: "Log day" }));
   return screen.getByRole("dialog", { name: "Log day" });
 }
@@ -200,27 +200,27 @@ describe("the Gym card of the entry panel", () => {
   });
 });
 
-describe("the Gym day card of Today", () => {
-  it('reads "No workout" on a day without one', async () => {
+describe("the workout line of Today", () => {
+  it("has no line on a day without a workout, and is never asked for", async () => {
     renderToday();
-    await findDayCards();
+    const day = await findDayList();
 
     await waitFor(() => {
-      expect(dayCard("Gym")).toHaveTextContent("GymNo workout");
+      expect(dayLine("Gym this week")).toHaveTextContent("3 sessions to go");
     });
-    expect(dayCard("Gym")).toHaveAttribute("data-area", "gym");
+    expect(within(day).queryByRole("listitem", { name: "Workout" })).toBeNull();
   });
 
   it("reads the workout of the day and its sets, and opens the Gym card of the panel", async () => {
     api.gym.addWorkout({ sets: TYPICAL_SETS });
     renderToday();
-    await findDayCards();
+    await findDayList();
 
     await waitFor(() => {
-      expect(dayCard("Gym")).toHaveTextContent("GymWorkout9 sets");
+      expect(dayLine("Workout")).toHaveTextContent("WorkoutGymWorkout9 sets");
     });
     fireEvent.click(
-      within(dayCard("Gym")).getByRole("button", { name: "Log workout" }),
+      within(dayLine("Workout")).getByRole("button", { name: "Edit workouts" }),
     );
 
     const card = await gymCard(screen.getByRole("dialog", { name: "Log day" }));
@@ -229,24 +229,15 @@ describe("the Gym day card of Today", () => {
     });
   });
 
-  it("is the eighth of nine day tiles", async () => {
+  it("counts as a session of the gym week that the list watches", async () => {
+    api.gym.addWorkout({ sets: TYPICAL_SETS });
     renderToday();
-    const section = await findDayCards();
+    await findDayList();
 
-    expect(
-      within(section)
-        .getAllByRole("article")
-        .map((card) => within(card).getByRole("heading").textContent),
-    ).toEqual([
-      "Weight",
-      "Sleep",
-      "Activity",
-      "Heart",
-      "Drinks",
-      "Social",
-      "Learning",
-      "Gym",
-      "Mood and energy",
-    ]);
+    await waitFor(() => {
+      expect(dayLine("Gym this week")).toHaveTextContent(
+        "2 sessions to goEnds today1 of 3 sessions",
+      );
+    });
   });
 });

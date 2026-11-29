@@ -19,8 +19,11 @@ import {
   useGarminDays,
   useGoals,
   useGymDay,
+  useGymOverview,
   useLearningDay,
   useOccurrences,
+  usePlanDay,
+  usePlans,
   useRecords,
   useRunningWeeks,
   useScore,
@@ -37,7 +40,6 @@ import {
   AlertBanner,
   Button,
   DateField,
-  DayTile,
   HeroCard,
   Icon,
   KpiCard,
@@ -57,14 +59,13 @@ import { useOpenGoals } from "../goals/GoalsPanelProvider";
 import { AlcoholFreeTimer } from "./AlcoholFreeTimer";
 import { dayAgenda } from "./day-agenda";
 import { dayKpis } from "./day-kpis";
-import { arrangedTiles, dayTiles, type DayTileView } from "./day-tiles";
+import { dayList } from "./day-list";
+import { DayList } from "./DayList";
 import { useEntrance } from "./entrance";
 import { garminHistoryRange, garminKpis, withGarminKpis } from "./garmin-kpis";
 import { hero, SCORE_HISTORY_WEEKS } from "./hero";
 import { milestoneCard } from "./milestone";
 import styles from "./today.module.css";
-import { TodayPlans } from "./TodayPlans";
-import { useDayRowArrangement } from "./use-day-row-arrangement";
 import { RUNNING_CHART_WEEKS, weekRecap } from "./week-recap";
 import { WeekRecap } from "./WeekRecap";
 
@@ -74,53 +75,6 @@ interface OpenPanel {
 }
 
 const LAST_DRINK_PANEL: OpenPanel = { section: "drinks", focus: "lastDrink" };
-
-interface DayTileItemProps {
-  tile: DayTileView;
-  onOpenSection: (section: EntrySection) => void;
-  onOpenArea: ((area: AreaName) => void) | undefined;
-}
-
-function opening({
-  tile,
-  onOpenSection,
-  onOpenArea,
-}: DayTileItemProps): (() => void) | undefined {
-  const { opens } = tile;
-  if (opens.kind === "section") {
-    return () => {
-      onOpenSection(opens.section);
-    };
-  }
-  return onOpenArea === undefined
-    ? undefined
-    : () => {
-        onOpenArea(opens.area);
-      };
-}
-
-function DayTileItem(props: DayTileItemProps): ReactElement {
-  const { tile } = props;
-  const onOpen = opening(props);
-  return (
-    <li
-      className={styles["tileSlot"]}
-      data-span={tile.acrossColumns === true ? "full" : "one"}
-      data-lines={tile.singleLines === true ? "single" : "wrap"}
-    >
-      <DayTile
-        title={tile.title}
-        {...(tile.area === undefined ? {} : { area: tile.area })}
-        {...(tile.value === undefined ? {} : { value: tile.value })}
-        {...(tile.detail === undefined ? {} : { detail: tile.detail })}
-        {...(tile.empty === undefined ? {} : { empty: tile.empty })}
-        {...(tile.singleLines === true ? { lines: "single" as const } : {})}
-        {...(tile.fullText === undefined ? {} : { tooltip: tile.fullText })}
-        {...(onOpen === undefined ? {} : { openLabel: tile.openLabel, onOpen })}
-      />
-    </li>
-  );
-}
 
 export interface TodayPageProps {
   autosaveDelayMilliseconds?: number;
@@ -147,7 +101,6 @@ export function TodayPage({
   const [panel, setPanel] = useState<OpenPanel | null>(
     editLastDrinkOn === null ? null : LAST_DRINK_PANEL,
   );
-  const arrangement = useDayRowArrangement();
 
   const defaultDay = useDefaultDay();
   const latestDay = defaultDay.data?.date;
@@ -159,6 +112,9 @@ export function TodayPage({
   const day = useDay(selectedDay);
   const learningDay = useLearningDay(selectedDay);
   const gymDay = useGymDay(selectedDay);
+  const gymOverview = useGymOverview();
+  const planDay = usePlanDay(selectedDay);
+  const plans = usePlans();
   const summaries = useDaySummaries(
     selectedDay === undefined || latestDay === undefined
       ? undefined
@@ -290,9 +246,23 @@ export function TodayPage({
     records: records.data,
     today: latestDay,
   });
-  const garminDay = garminDays.data?.days.find(
-    (candidate) => candidate.date === selectedDay,
-  );
+  const shownDay = day.data?.date;
+  const list = dayList({
+    day: day.data,
+    today: latestDay,
+    planDay: planDay.data,
+    plans: plans.data,
+    gymWeek: gymOverview.data?.week,
+    runningWeek: runningWeeks.data?.weeks.at(-1),
+    goals: goals.data,
+    runs: dayRuns.data?.activities.filter(
+      (activity) => activity.date === shownDay,
+    ),
+    learning:
+      learningDay.data?.date === shownDay ? learningDay.data : undefined,
+    gym: gymDay.data?.date === shownDay ? gymDay.data : undefined,
+    records: records.data,
+  });
 
   return (
     <div className={styles["page"]}>
@@ -405,12 +375,6 @@ export function TodayPage({
           </section>
         </div>
 
-        <TodayPlans
-          day={selectedDay}
-          onOpenPlans={onOpenPlans}
-          onStartRoutine={onStartRoutine}
-        />
-
         <WeekRecap
           recap={weekRecap({
             week: week.data,
@@ -424,11 +388,11 @@ export function TodayPage({
 
         <section
           className={styles["section"]}
-          aria-labelledby="day-cards-label"
+          aria-labelledby="day-list-label"
           data-surface="plain"
         >
           <div className={styles["sectionHead"]}>
-            <h2 id="day-cards-label" className={styles["sectionLabel"]}>
+            <h2 id="day-list-label" className={styles["sectionLabel"]}>
               Day
             </h2>
             {agenda !== null && (
@@ -437,36 +401,17 @@ export function TodayPage({
               </p>
             )}
           </div>
-          {day.data !== undefined && (
-            <ul
-              className={styles["tiles"]}
-              data-arrangement={arrangement}
-              aria-label="Day tiles"
-            >
-              {arrangedTiles(
-                dayTiles(
-                  day.data,
-                  {
-                    day: garminDay,
-                    runs: dayRuns.data?.activities,
-                  },
-                  learningDay.data?.date === selectedDay
-                    ? learningDay.data
-                    : undefined,
-                  gymDay.data?.date === selectedDay ? gymDay.data : undefined,
-                ),
-                arrangement,
-              ).map((tile) => (
-                <DayTileItem
-                  key={tile.id}
-                  tile={tile}
-                  onOpenSection={(section) => {
-                    setPanel({ section });
-                  }}
-                  onOpenArea={onOpenArea}
-                />
-              ))}
-            </ul>
+          {list !== null && latestDay !== undefined && (
+            <DayList
+              list={list}
+              today={latestDay}
+              onOpenSection={(section) => {
+                setPanel({ section });
+              }}
+              onOpenArea={onOpenArea}
+              onOpenPlans={onOpenPlans}
+              onStartRoutine={onStartRoutine}
+            />
           )}
         </section>
       </div>

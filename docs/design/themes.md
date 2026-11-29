@@ -25,7 +25,7 @@ That is all. The file is found by its place in the folder: no list to edit, no c
 | Part | Content | Custom properties |
 |---|---|---|
 | `id`, `label`, `scheme` | The identifier stored by the API, the name shown, and `light` or `dark`, which sets `color-scheme` so that date fields, selects and scrollbars follow | `data-theme` on the page |
-| `color` | Surfaces, hairlines, text, actions, focus, feedback, delta badges, headline tones, the neutral marker, the calendar set, the home set of the plans, the neutral card, the nine tile tints, the scrim, the eight areas (accent, edge, tint, tint line), the illustration greys and the pixel palette | `--color-*` |
+| `color` | Surfaces, hairlines, text, actions, focus, feedback, delta badges, headline tones, the neutral marker, the calendar set, the home set of the plans, the neutral card, the scrim, the eight areas (accent, edge, tint, tint line), the illustration greys and the pixel palette | `--color-*` |
 | `hatch` and `surface` | The ground and the two lines of the hatching, and the pattern made of them | `--hatch-*`, `--surface-hatched` |
 | `chart` | Lines, bars, stack segments, markers, gridlines, the corridor band, reference and projection lines, progress tracks and fills | `--chart-*` |
 | `figure` | The outline, the fills, the headband and the three line widths of the gym figures | `--figure-*` |
@@ -52,7 +52,7 @@ A theme may switch three things that tokens cannot express.
 
 | Variant | Values | Effect |
 |---|---|---|
-| `cardSurface` | `tinted` (both shipped themes), `plain` | Day tiles, entry cards and calendar events take the tint of their area, or sit on the raised surface with only their accent line or edge |
+| `cardSurface` | `tinted` (both shipped themes), `plain` | Entry cards and calendar events take the tint of their area, or sit on the raised surface with only their accent line or edge |
 | `chartCurve` | `smooth` (both shipped themes), `straight` | Lines and the corridor band are drawn as curves through the points, or as straight segments |
 | `figureRim` | `none` (Default), `rim` (Default Dark) | The generated character is drawn as it is, or with a rim of one cell in the fill colour of its palette around its silhouette, which keeps a dark outline and dark hair visible on a dark page |
 

@@ -198,6 +198,7 @@ export const planOccurrenceSchema = z.strictObject({
   windowEnd: calendarDateSchema,
   state: planOccurrenceStateSchema,
   doneOn: calendarDateSchema.nullable(),
+  declinedOn: calendarDateSchema.nullable(),
   resolvedBy: planResolverSchema.nullable(),
   postponedFrom: calendarDateSchema.nullable(),
   overdueSince: calendarDateSchema.nullable(),

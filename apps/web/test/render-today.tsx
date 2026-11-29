@@ -43,9 +43,9 @@ export function renderToday({
   render(strict ? <StrictMode>{page}</StrictMode> : page);
 }
 
-export async function findDayCards(): Promise<HTMLElement> {
+export async function findDayList(): Promise<HTMLElement> {
   const section = await screen.findByRole("region", { name: "Day" });
-  await within(section).findAllByRole("article");
+  await within(section).findAllByRole("listitem");
   return section;
 }
 
@@ -60,15 +60,20 @@ export function kpi(label: string): HTMLElement {
   return card;
 }
 
-export function dayCard(title: string): HTMLElement {
+export function dayLine(name: string): HTMLElement {
   const section = screen.getByRole("region", { name: "Day" });
-  const card = within(section)
-    .getAllByRole("article")
-    .find((article) => within(article).queryByRole("heading", { name: title }));
-  if (card === undefined) {
-    throw new Error(`No day card is titled ${title}`);
-  }
-  return card;
+  return within(section).getByRole("listitem", { name });
+}
+
+export function dayGroup(title: string): HTMLElement {
+  const section = screen.getByRole("region", { name: "Day" });
+  return within(section).getByRole("region", { name: title });
+}
+
+export function dayGroupLines(title: string): readonly string[] {
+  return within(dayGroup(title))
+    .getAllByRole("listitem")
+    .map((line) => line.getAttribute("aria-label") ?? "");
 }
 
 export function progress(): HTMLElement {

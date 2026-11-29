@@ -23,6 +23,14 @@ describe("Button", () => {
     expect(button).toContainElement(screen.getByTestId("icon"));
   });
 
+  it("takes a longer accessible name than its short text when one is given", () => {
+    render(<Button label="Log weight">Log</Button>);
+    const button = screen.getByRole("button", { name: "Log weight" });
+
+    expect(button).toHaveTextContent("Log");
+    expect(screen.queryByRole("button", { name: "Log" })).toBeNull();
+  });
+
   it("renders the danger variant for a removal", () => {
     render(<Button variant="danger">Delete</Button>);
     expect(screen.getByRole("button", { name: "Delete" })).toHaveAttribute(

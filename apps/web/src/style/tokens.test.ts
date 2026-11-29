@@ -8,7 +8,6 @@ import {
   defaultTheme,
   mixColors,
   spacingSteps,
-  TILE_TINT_SHARE,
   toCustomProperties,
 } from ".";
 
@@ -592,63 +591,28 @@ describe("mixColors", () => {
   });
 });
 
-describe("the day tile tokens", () => {
+describe("the grouped list tokens", () => {
   const properties = toCustomProperties(defaultTheme);
-  const tintedAreas = [...areaNames, "neutral"] as const;
 
-  it("mixes the tint of each area at 62 % with white", () => {
-    expect(TILE_TINT_SHARE).toBe(0.62);
-    for (const area of areaNames) {
-      expect(color.tile[area]).toBe(
-        mixColors(color.area[area].tint, color.surface.raised, 0.62),
-      );
-      expect(properties[`--color-tile-${area}`]).toBe(color.tile[area]);
-    }
-    expect(color.tile.neutral).toBe(
-      mixColors(color.card.neutral.tint, color.surface.raised, 0.62),
+  it("sizes the name and the area columns, so that lines align across groups", () => {
+    expect(properties["--size-grouped-list-name"]).toBe("200px");
+    expect(properties["--size-grouped-list-area"]).toBe("104px");
+  });
+
+  it("aligns the columns from a sheet of 960 px", () => {
+    expect(sizesPx.groupedListAligned).toBe(960);
+  });
+
+  it("no longer holds the tokens of the day tiles", () => {
+    const removed = Object.keys(properties).filter((name) =>
+      [
+        "--color-tile-",
+        "--color-home-tile",
+        "--size-day-tile",
+        "--size-plan-tile",
+      ].some((prefix) => name.startsWith(prefix)),
     );
-    expect(properties["--color-tile-body"]).toBe("#fef9f4");
-  });
 
-  it("keeps a tile tint paler than the tint it comes from, and apart from white", () => {
-    for (const area of areaNames) {
-      expect(color.tile[area]).not.toBe(color.area[area].tint);
-      expect(color.tile[area]).not.toBe(color.surface.raised);
-      expect(
-        contrastRatio(color.tile[area], color.surface.raised),
-      ).toBeLessThan(
-        contrastRatio(color.area[area].tint, color.surface.raised),
-      );
-    }
-  });
-
-  it("keeps the title, the value and the detail readable on every tile tint", () => {
-    for (const area of tintedAreas) {
-      for (const text of [color.text.primary, color.text.muted]) {
-        expect(
-          contrastRatio(text, color.tile[area]),
-          `${text} on the ${area} tile`,
-        ).toBeGreaterThanOrEqual(AA_TEXT_CONTRAST);
-      }
-    }
-  });
-
-  it("keeps the top line of each area visible at 3:1 on its tile tint, the neutral one included", () => {
-    for (const area of areaNames) {
-      expect(
-        contrastRatio(color.area[area].accent, color.tile[area]),
-        area,
-      ).toBeGreaterThanOrEqual(NON_TEXT_CONTRAST - 0.2);
-    }
-    expect(
-      contrastRatio(color.marker.neutral, color.tile.neutral),
-    ).toBeGreaterThanOrEqual(NON_TEXT_CONTRAST);
-  });
-
-  it("draws the top line at 2 px and sizes the tile as drawn", () => {
-    expect(properties["--border-tile-line"]).toBe("2px");
-    expect(properties["--size-day-tile"]).toBe("94px");
-    expect(properties["--size-day-tile-inset"]).toBe("14px");
-    expect(properties["--size-day-tile-text-max"]).toBe("280px");
+    expect(removed).toEqual([]);
   });
 });

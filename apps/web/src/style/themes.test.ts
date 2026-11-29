@@ -43,6 +43,22 @@ const NEW_TOKEN_GROUPS = [
   "--color-home-",
   "--size-plan-",
   "--chart-tick-",
+  "--size-grouped-list-",
+];
+
+const REMOVED_WITH_THE_DAY_TILES = [
+  "--size-day-tile",
+  "--size-day-tile-inset",
+  "--size-day-tile-text-max",
+  "--color-tile-body",
+  "--color-tile-sleep",
+  "--color-tile-activity",
+  "--color-tile-heart",
+  "--color-tile-drinks",
+  "--color-tile-social",
+  "--color-tile-learning",
+  "--color-tile-gym",
+  "--color-tile-neutral",
 ];
 
 const DEFAULT_MARKS_BELOW_THREE_TO_ONE = [
@@ -168,10 +184,22 @@ describe("the Default theme", () => {
   const properties = toCustomProperties(defaultTheme);
   const reference: Record<string, string> = defaultReference;
 
-  it("keeps every custom property it had before themes existed, with the same value", () => {
+  it("keeps every custom property it had before themes existed, with the same value, except those of the day tiles", () => {
+    const kept = Object.entries(reference).filter(
+      ([name]) => !REMOVED_WITH_THE_DAY_TILES.includes(name),
+    );
+
     expect(Object.keys(reference)).toHaveLength(262);
-    for (const [name, value] of Object.entries(reference)) {
+    expect(kept).toHaveLength(262 - REMOVED_WITH_THE_DAY_TILES.length);
+    for (const [name, value] of kept) {
       expect(properties[name as keyof typeof properties], name).toBe(value);
+    }
+  });
+
+  it("no longer defines the properties of the day tiles", () => {
+    for (const name of REMOVED_WITH_THE_DAY_TILES) {
+      expect(reference[name], name).toBeDefined();
+      expect(properties[name as keyof typeof properties], name).toBeUndefined();
     }
   });
 
@@ -244,7 +272,6 @@ describe.each(themes)("the $id theme", ({ id, theme }) => {
     expect(Object.keys(theme.color.pixel)).toEqual([...pixelColorNames]);
     expect(Object.keys(theme.color.pixelFigure)).toEqual([...pixelColorNames]);
     expect(Object.keys(theme.color.area)).toEqual([...areaNames]);
-    expect(Object.keys(theme.color.tile)).toEqual([...areaNames, "neutral"]);
   });
 
   it("keeps every text at 4.5 : 1 or more on the surfaces it is used on", () => {
@@ -315,13 +342,6 @@ describe.each(themes)("the $id theme", ({ id, theme }) => {
     expect(color.calendar.holiday).toMatch(/^#([0-9a-f]{2})\1\1$/);
     for (const other of others) {
       expect(color.calendar.holiday).not.toBe(other);
-    }
-  });
-
-  it("keeps a tile tint apart from the tint it comes from and from the raised surface", () => {
-    for (const area of areaNames) {
-      expect(theme.color.tile[area]).not.toBe(theme.color.area[area].tint);
-      expect(theme.color.tile[area]).not.toBe(theme.color.surface.raised);
     }
   });
 

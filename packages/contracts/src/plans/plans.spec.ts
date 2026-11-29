@@ -37,6 +37,7 @@ const OCCURRENCE = {
   windowEnd: "2026-12-03",
   state: "postponed",
   doneOn: null,
+  declinedOn: null,
   resolvedBy: "manual",
   postponedFrom: "2026-12-01",
   overdueSince: null,
@@ -253,6 +254,27 @@ describe("the answers", () => {
         },
       }).goal?.percent,
     ).toBe(62);
+  });
+
+  it("carry the day an occurrence was declined, or nothing", () => {
+    const declined = {
+      ...OCCURRENCE,
+      state: "declined",
+      plannedOn: "2026-12-11",
+      shownOn: "2026-12-11",
+      declinedOn: "2026-12-07",
+    };
+    const withoutTheDay = Object.fromEntries(
+      Object.entries(OCCURRENCE).filter(([field]) => field !== "declinedOn"),
+    );
+
+    expect(planOccurrenceSchema.parse(declined)).toEqual(declined);
+    expect(
+      issuePaths(planOccurrenceSchema, { ...declined, declinedOn: "today" }),
+    ).toEqual(["declinedOn"]);
+    expect(issuePaths(planOccurrenceSchema, withoutTheDay)).toEqual([
+      "declinedOn",
+    ]);
   });
 
   it("describe a plan with its next occurrence, its streak and its last occurrences", () => {

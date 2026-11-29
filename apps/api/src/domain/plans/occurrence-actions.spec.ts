@@ -324,6 +324,84 @@ describe("declining an occurrence", () => {
   });
 });
 
+describe("the day an occurrence was declined", () => {
+  function saved(
+    context: ActionContext,
+    dueOn: string,
+    action: OccurrenceAction,
+  ) {
+    const result = applyAction(context, day(dueOn), action);
+    if (!result.ok || result.value.kind !== "save") {
+      throw new Error(`Nothing was saved for ${dueOn}`);
+    }
+    return result.value.occurrence;
+  }
+
+  it("is the day of the decline, whatever the date of the occurrence", () => {
+    const ahead = saved(contextOf(GYM, "2026-12-02"), "2026-12-15", {
+      kind: "decline",
+    });
+    const overdue = saved(contextOf(TIDY, "2026-12-07"), "2026-12-11", {
+      kind: "decline",
+    });
+
+    expect(ahead).toMatchObject({
+      state: "declined",
+      plannedOn: day("2026-12-15"),
+      declinedOn: day("2026-12-02"),
+      doneOn: null,
+    });
+    expect(overdue).toMatchObject({
+      state: "declined",
+      plannedOn: day("2026-12-11"),
+      declinedOn: day("2026-12-07"),
+    });
+  });
+
+  it("is forgotten when the occurrence is marked done, not done or handed back to the data", () => {
+    const declined = [
+      {
+        dueOn: "2026-12-01",
+        state: "declined",
+        declinedOn: "2026-12-01",
+      },
+    ] as const;
+    const sessions = { sessionDays: onDays("2026-12-01") };
+
+    expect(
+      saved(contextOf(GYM, "2026-12-03", declined), "2026-12-01", {
+        kind: "done",
+        doneOn: day("2026-12-01"),
+      }),
+    ).toMatchObject({ state: "done", declinedOn: null });
+    expect(
+      saved(contextOf(GYM, "2026-12-03", declined), "2026-12-01", {
+        kind: "miss",
+      }),
+    ).toMatchObject({ state: "missed", declinedOn: null });
+    expect(
+      saved(contextOf(GYM, "2026-12-03", declined, sessions), "2026-12-01", {
+        kind: "reset",
+      }),
+    ).toMatchObject({
+      state: "done",
+      resolvedBy: "automatic",
+      declinedOn: null,
+    });
+  });
+
+  it("is kept by an occurrence that was stored before the day was recorded", () => {
+    const context = contextOf(GYM, "2026-12-03", [
+      { dueOn: "2026-12-01", state: "declined" },
+    ]);
+
+    expect(
+      occurrenceDueOn(context.timeline, day("2026-12-01"))?.declinedOn,
+    ).toBeNull();
+    expect(limitsOf(context, "2026-12-01").actions).toContain("reset");
+  });
+});
+
 describe("postponing an occurrence", () => {
   it("moves it to a day from today to the eve of the next occurrence", () => {
     const context = contextOf(GYM, "2026-12-01");

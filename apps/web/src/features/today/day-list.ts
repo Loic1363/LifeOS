@@ -1,0 +1,158 @@
+import type {
+  CalendarDateText,
+  DayResponse,
+  GarminActivity,
+  GoalsResponse,
+  GymDayResponse,
+  GymWeek,
+  LearningDayResponse,
+  PlanDayResponse,
+  PlanOccurrence,
+  PlansResponse,
+  RecordsResponse,
+  RunningWeek,
+} from "@lifeos/contracts";
+import type { ListGroupTone } from "../../ui";
+import { goalLines } from "./day-list-goals";
+import { loggedLines, promptLines } from "./day-list-log";
+import type { DayLine, DayListGroup } from "./day-list-model";
+import {
+  nextPlanLine,
+  occurrenceKey,
+  planLines,
+  type DayRun,
+} from "./day-list-plans";
+import { runTexts } from "./day-log-texts";
+
+export const TO_DO_TODAY = "To do today";
+export const TO_DO = "To do";
+export const TO_WATCH = "To watch";
+export const DONE = "Done";
+export const NOTHING_TODAY = "Nothing to do, to watch or done today";
+export const NOTHING_THAT_DAY = "Nothing was planned or logged that day";
+
+export interface DayListSources {
+  readonly day: DayResponse | undefined;
+  readonly today: CalendarDateText | undefined;
+  readonly planDay?: PlanDayResponse | undefined;
+  readonly plans?: PlansResponse | undefined;
+  readonly gymWeek?: GymWeek | undefined;
+  readonly runningWeek?: RunningWeek | undefined;
+  readonly goals?: GoalsResponse | undefined;
+  readonly runs?: readonly GarminActivity[] | undefined;
+  readonly learning?: LearningDayResponse | undefined;
+  readonly gym?: GymDayResponse | undefined;
+  readonly records?: RecordsResponse | undefined;
+}
+
+export interface DayList {
+  readonly groups: readonly DayListGroup[];
+  readonly emptyNote: string;
+}
+
+function runOfTheDay(
+  runs: readonly GarminActivity[],
+  day: CalendarDateText,
+  records: RecordsResponse | undefined,
+): DayRun | null {
+  const texts = runTexts(runs);
+  const longest = records?.longestRun ?? null;
+  return texts === null
+    ? null
+    : {
+        texts,
+        isLongest:
+          longest !== null &&
+          longest.date === day &&
+          runs.some((run) => run.activityId === longest.activityId),
+      };
+}
+
+function currentGoals(plans: PlansResponse | undefined): PlanOccurrence[] {
+  return (plans?.plans ?? []).flatMap((plan) =>
+    plan.status === "active" && plan.current !== null ? [plan.current] : [],
+  );
+}
+
+function withoutRepeats(
+  occurrences: readonly PlanOccurrence[],
+): readonly PlanOccurrence[] {
+  const seen = new Set<string>();
+  return occurrences.filter((occurrence) => {
+    const key = occurrenceKey(occurrence);
+    const isNew = !seen.has(key);
+    seen.add(key);
+    return isNew;
+  });
+}
+
+function group(
+  key: ListGroupTone,
+  title: string,
+  lines: readonly DayLine[],
+): readonly DayListGroup[] {
+  return lines.length === 0
+    ? []
+    : [
+        {
+          key,
+          title,
+          count: lines.filter((line) => line.uncounted !== true).length,
+          lines,
+        },
+      ];
+}
+
+export function dayList(sources: DayListSources): DayList | null {
+  const { day, today } = sources;
+  if (day === undefined || today === undefined) {
+    return null;
+  }
+  const onToday = day.date === today;
+  const planDay =
+    sources.planDay?.date === day.date ? sources.planDay : undefined;
+  const occurrences = planDay?.items ?? [];
+  const runs = sources.runs ?? [];
+  const run = runOfTheDay(runs, day.date, sources.records);
+  const plans = planLines(
+    occurrences.filter((occurrence) => occurrence.goal === null),
+    today,
+    day.date,
+    run,
+  );
+  const goals = goalLines({
+    today,
+    onToday,
+    goalOccurrences: withoutRepeats([
+      ...occurrences.filter((occurrence) => occurrence.goal !== null),
+      ...(onToday ? currentGoals(sources.plans) : []),
+    ]),
+    gymWeek: sources.gymWeek,
+    runningWeek: sources.runningWeek,
+    weeklyRunningKm: sources.goals?.weeklyRunningKm ?? null,
+  });
+  const next = onToday ? (planDay?.next ?? null) : null;
+  return {
+    groups: [
+      ...group("todo", onToday ? TO_DO_TODAY : TO_DO, [
+        ...plans.todo,
+        ...goals.todo,
+        ...promptLines(day),
+        ...(next === null ? [] : [nextPlanLine(next, today)]),
+      ]),
+      ...group("watch", TO_WATCH, goals.watch),
+      ...group("done", DONE, [
+        ...plans.done,
+        ...goals.done,
+        ...loggedLines({
+          day,
+          learning: sources.learning,
+          gym: sources.gym,
+          run: plans.carryTheRun ? null : run,
+          runCount: runs.length,
+        }),
+      ]),
+    ],
+    emptyNote: onToday ? NOTHING_TODAY : NOTHING_THAT_DAY,
+  };
+}

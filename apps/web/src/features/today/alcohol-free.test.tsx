@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
 import {
-  findDayCards,
+  findDayList,
   kpi,
   renderToday,
   stretch,
@@ -324,7 +324,7 @@ describe("the alcohol-free timer on Today", () => {
 
   async function open(): Promise<void> {
     renderToday({ now: () => clock });
-    await findDayCards();
+    await findDayList();
   }
 
   function timer(): HTMLElement {
@@ -450,7 +450,7 @@ describe("the alcohol-free timer on Today", () => {
       drinkTimes: { beer: ["2026-11-13T07:30:00.000Z"] },
     });
     renderToday({ now: () => clock, strict: true });
-    await findDayCards();
+    await findDayList();
 
     fireEvent.click(
       await within(stretch()).findByRole("button", { name: EDIT_LAST_DRINK }),
@@ -602,7 +602,7 @@ describe("the sheet of Today", () => {
 
   it("holds the score, the timer, the six KPIs, the milestone and the records, in that order", async () => {
     renderToday({ now: () => NOW });
-    await findDayCards();
+    await findDayList();
 
     expect(
       [...sheet().children].map((part) => part.getAttribute("aria-label")),
@@ -621,7 +621,7 @@ describe("the sheet of Today", () => {
 
   it("sets every card of the sheet on a plain surface", async () => {
     renderToday({ now: () => NOW });
-    await findDayCards();
+    await findDayList();
 
     expect(
       within(sheet())
@@ -644,7 +644,7 @@ describe("the sheet of Today", () => {
     });
     api.setGoals({ weeklyDrinkLimit: 7, weeklyAlcoholFreeDays: 5 });
     renderToday({ now: () => NOW });
-    await findDayCards();
+    await findDayList();
 
     await waitFor(() => {
       expect(kpi("Weight").querySelector('[data-delta="text"]')).not.toBeNull();
@@ -658,7 +658,7 @@ describe("the sheet of Today", () => {
   it("uses proportional figures on its content and tabular figures in the timer only", async () => {
     api.alcoholFreeStretch = COUNTING;
     renderToday({ now: () => NOW });
-    await findDayCards();
+    await findDayList();
     await within(stretch()).findByRole("timer");
 
     expect(content()).toHaveAttribute("data-figures", "proportional");
@@ -677,14 +677,14 @@ describe("the sheet of Today", () => {
 
   it("plays its entrance on the first visit of the day and rests on the next one", async () => {
     const first = renderTodayOnce();
-    await findDayCards();
+    await findDayList();
     await waitFor(() => {
       expect(content()).toHaveAttribute("data-entrance", "play");
     });
     first();
 
     renderToday({ now: () => NOW });
-    await findDayCards();
+    await findDayList();
 
     expect(content()).toHaveAttribute("data-entrance", "rest");
   });
