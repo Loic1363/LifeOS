@@ -85,7 +85,7 @@ describe("the calendar queries", () => {
     ).toEqual([true, false]);
     expect(
       result.current.calendars.data?.sources.map((source) => source.name),
-    ).toEqual(["Belgian holidays", "Runs", "Outings", "Workouts"]);
+    ).toEqual(["Belgian holidays", "Runs", "Outings", "Workouts", "Plans"]);
   });
 
   it("load the occurrences of a range, and nothing without a range", async () => {
@@ -209,6 +209,7 @@ describe("the calendar actions", () => {
         runs: true,
         outings: true,
         workouts: true,
+        plans: true,
       },
     });
   });
@@ -219,6 +220,7 @@ describe("the calendar actions", () => {
       runs: false,
       outings: true,
       workouts: true,
+      plans: true,
     };
     api.calendar.calendars = api.calendar.calendars.map((calendar) =>
       calendar.isDefault ? calendar : { ...calendar, sources: withoutRuns },
@@ -251,6 +253,7 @@ describe("the calendar actions", () => {
       runs: true,
       outings: true,
       workouts: true,
+      plans: true,
     };
 
     for (const calendar of rendered.result.current.calendars.data?.calendars ??

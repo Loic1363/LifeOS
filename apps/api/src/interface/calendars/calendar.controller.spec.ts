@@ -44,12 +44,14 @@ const EVERY_SOURCE = {
   runs: true,
   outings: true,
   workouts: true,
+  plans: true,
 };
 const NO_SOURCE = {
   belgianHolidays: false,
   runs: false,
   outings: false,
   workouts: false,
+  plans: false,
 };
 
 const SOURCES = [
@@ -57,6 +59,7 @@ const SOURCES = [
   { key: "runs", name: "Runs", color: "activity" },
   { key: "outings", name: "Outings", color: "social" },
   { key: "workouts", name: "Workouts", color: "gym" },
+  { key: "plans", name: "Plans", color: "neutral" },
 ];
 
 const WORK: CalendarDetails = {
@@ -206,6 +209,7 @@ describe("POST /api/calendar/calendars", () => {
       runs: false,
       outings: false,
       workouts: true,
+      plans: false,
     };
 
     const response = await request(api.server)
@@ -254,7 +258,11 @@ describe("POST /api/calendar/calendars", () => {
       .send({ name: "Family", color: "heart", isDefault: true })
       .expect(400);
 
-    expect(pathsOf(missing)).toEqual(["sources.outings", "sources.workouts"]);
+    expect(pathsOf(missing)).toEqual([
+      "sources.outings",
+      "sources.workouts",
+      "sources.plans",
+    ]);
     expect(pathsOf(unknown)).toEqual(["sources"]);
     expect(pathsOf(asDefault)).toEqual([""]);
   });

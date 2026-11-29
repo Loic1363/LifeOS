@@ -58,32 +58,36 @@ describe("the rules of the evolution score", () => {
     },
   );
 
-  it("give health five criteria of 80 points, gym last", () => {
+  it("give health six criteria, sleep and alcohol of 70 points and the others of 65, home upkeep last", () => {
     expect(SCORE_PILLAR_CRITERIA.health).toEqual([
       "sleep",
       "alcohol",
       "running",
       "weight",
       "gym",
+      "homeUpkeep",
     ]);
     expect(
       SCORE_PILLAR_CRITERIA.health.map(
         (criterion) => SCORE_CRITERION_MAXIMUM[criterion],
       ),
-    ).toEqual([80, 80, 80, 80, 80]);
+    ).toEqual([70, 70, 65, 65, 65, 65]);
   });
 
-  it("scale the four earlier health criteria from 100 to 80 by the same factor", () => {
-    const factor = SCORE_CRITERION_MAXIMUM.sleep / 100;
-
-    expect(factor).toBe(0.8);
+  it("scale the alcohol and weight points to their maximum, with the shares they had out of 100", () => {
     expect([
       ALCOHOL_FREE_DAYS_POINTS,
       ALCOHOL_LIMIT_WEEKS_POINTS,
       ALCOHOL_FEWER_WEEKS_POINTS,
-    ]).toEqual([50, 30, 20].map((points) => points * factor));
+    ]).toEqual(
+      [50, 30, 20].map(
+        (points) => (points * SCORE_CRITERION_MAXIMUM.alcohol) / 100,
+      ),
+    );
     expect(Object.values(WEIGHT_HEADLINE_POINTS)).toEqual(
-      [100, 80, 70, 50, 30, 0].map((points) => points * factor),
+      [100, 80, 70, 50, 30, 0].map(
+        (points) => (points * SCORE_CRITERION_MAXIMUM.weight) / 100,
+      ),
     );
   });
 
@@ -106,9 +110,9 @@ describe("the rules of the evolution score", () => {
   });
 
   it("split the alcohol points between free days, weeks within the limit and weeks with fewer drinks", () => {
-    expect(ALCOHOL_FREE_DAYS_POINTS).toBe(40);
-    expect(ALCOHOL_LIMIT_WEEKS_POINTS).toBe(24);
-    expect(ALCOHOL_FEWER_WEEKS_POINTS).toBe(16);
+    expect(ALCOHOL_FREE_DAYS_POINTS).toBe(35);
+    expect(ALCOHOL_LIMIT_WEEKS_POINTS).toBe(21);
+    expect(ALCOHOL_FEWER_WEEKS_POINTS).toBe(14);
     expect(
       ALCOHOL_FREE_DAYS_POINTS +
         ALCOHOL_LIMIT_WEEKS_POINTS +
@@ -123,11 +127,11 @@ describe("the rules of the evolution score", () => {
 
   it("give points to every plan headline, none without a headline", () => {
     expect(WEIGHT_HEADLINE_POINTS).toEqual({
-      on_track: 80,
-      faster_than_planned: 64,
-      catching_up: 56,
-      slowing_down: 40,
-      behind_plan: 24,
+      on_track: 65,
+      faster_than_planned: 52,
+      catching_up: 45.5,
+      slowing_down: 32.5,
+      behind_plan: 19.5,
       not_enough_data: 0,
     });
     expect(Object.keys(WEIGHT_HEADLINE_POINTS)).toEqual([...PLAN_HEADLINES]);

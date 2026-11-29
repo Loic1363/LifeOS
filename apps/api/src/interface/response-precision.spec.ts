@@ -1,3 +1,4 @@
+import { FakePlanRepository } from "../../test/fake-plan-repository.js";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -129,6 +130,7 @@ beforeAll(async () => {
     new FakeRewardsRepository(),
     new FakeSettingsRepository(),
     new FakeProfileRepository(),
+    new FakePlanRepository(),
   ).replaceEverythingWith(generateDemoData(TODAY));
   api = await startTestApi({
     dayLogs,

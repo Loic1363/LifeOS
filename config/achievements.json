@@ -1058,5 +1058,51 @@
     "description": "A complete day with an evolution score of 900 or more.",
     "tiers": [900],
     "tier": "platinum"
+  },
+  {
+    "id": "plans-kept",
+    "family": "plan-occurrences-done",
+    "category": "plans",
+    "name": "Plans kept",
+    "description": "Planned occurrences done on time, in total.",
+    "tiers": [10, 50, 150, 400, 1000]
+  },
+  {
+    "id": "plan-streak",
+    "family": "plan-occurrences-in-a-row",
+    "category": "plans",
+    "name": "Plan streak",
+    "description": "One plan kept on time, times in a row.",
+    "tiers": [5, 10, 20, 40, 80]
+  },
+  {
+    "id": "home-tasks-done",
+    "family": "plan-occurrences-done",
+    "category": "plans",
+    "name": "Home tasks done",
+    "description": "Home tasks done on time, in total.",
+    "tiers": [5, 25, 75, 200, 500],
+    "parameters": {
+      "planCategory": "home"
+    }
+  },
+  {
+    "id": "home-task-streak",
+    "family": "plan-occurrences-in-a-row",
+    "category": "plans",
+    "name": "Home task streak",
+    "description": "One home task kept on time, times in a row.",
+    "tiers": [3, 6, 12, 25, 50],
+    "parameters": {
+      "planCategory": "home"
+    }
+  },
+  {
+    "id": "period-goals-reached",
+    "family": "plan-goals-reached",
+    "category": "plans",
+    "name": "Period goals reached",
+    "description": "Weekly and monthly goals reached, in total.",
+    "tiers": [1, 5, 15, 40, 100]
   }
 ]

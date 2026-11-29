@@ -26,6 +26,7 @@ function occurrenceStartingOn(
     endMinute: event.endMinute,
     recurring: event.recurrence !== null,
     run: null,
+    plan: null,
   };
 }
 

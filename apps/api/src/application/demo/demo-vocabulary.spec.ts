@@ -1,3 +1,4 @@
+import { FakePlanRepository } from "../../../test/fake-plan-repository.js";
 import { describe, expect, it } from "vitest";
 import { createFakeLearningStore } from "../../../test/fake-learning-repositories.js";
 import { FakeCalendarEventRepository } from "../../../test/fake-calendar-repositories.js";
@@ -114,6 +115,7 @@ describe("DemoDataSeeding and vocabulary", () => {
         new FakeRewardsRepository(),
         new FakeSettingsRepository(),
         new FakeProfileRepository(),
+        new FakePlanRepository(),
       ),
     };
   }

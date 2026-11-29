@@ -147,6 +147,10 @@ export const sizesPx = {
   fileMenu: 224,
   filePathField: 320,
   uploadPanel: 360,
+  planName: 260,
+  planNext: 220,
+  planStreak: 148,
+  planTile: 220,
 } as const;
 
 export const chartMetricsPx = {
@@ -174,6 +178,8 @@ export const chartMetricsPx = {
   insightTick: 6,
   insightTickGap: 3,
   insightRing: 7,
+  tickCharacter: 7,
+  tickHeight: 12,
 } as const;
 
 export const calendarMetricsPx = {

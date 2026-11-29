@@ -42,6 +42,7 @@ const HOLIDAY = {
   endTime: null,
   recurring: false,
   run: null,
+  plan: null,
 };
 
 function issuePaths(
@@ -72,6 +73,7 @@ describe("calendarInputSchema", () => {
         runs: true,
         outings: true,
         workouts: true,
+        plans: true,
       },
     });
     expect(
@@ -108,6 +110,7 @@ describe("calendarInputSchema", () => {
       runs: false,
       outings: true,
       workouts: false,
+      plans: false,
     };
 
     expect(
@@ -120,7 +123,7 @@ describe("calendarInputSchema", () => {
         color: "drinks",
         sources: { belgianHolidays: true, runs: false },
       }),
-    ).toEqual(["sources.outings", "sources.workouts"]);
+    ).toEqual(["sources.outings", "sources.workouts", "sources.plans"]);
     expect(
       issuePaths(calendarInputSchema, {
         name: "Work",
@@ -143,6 +146,7 @@ describe("calendarsResponseSchema", () => {
       runs: true,
       outings: false,
       workouts: true,
+      plans: true,
     },
     eventCount: 3,
   };
@@ -297,6 +301,7 @@ describe("occurrences", () => {
       allDay: false,
       startTime: "07:10",
       run: { distanceM: 8200, durationSeconds: 2640, paceSecondsPerKm: 322 },
+      plan: null,
     };
 
     expect(occurrenceSchema.parse(run)).toEqual(run);

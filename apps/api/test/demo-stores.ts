@@ -1,5 +1,6 @@
 import { DemoDataSeeding } from "../src/application/demo/demo-data-seeding.js";
 import { generateDemoData } from "../src/application/demo/generate-demo-data.js";
+import { NO_PLANS } from "../src/application/plans/current-plan-timelines.js";
 import type { ScoreRepositories } from "../src/application/score/score-sources.js";
 import type { CalendarDate } from "../src/domain/calendar/calendar-date.js";
 import {
@@ -16,6 +17,7 @@ import {
   createFakeLearningStore,
 } from "./fake-learning-repositories.js";
 import { FakeMilestonesRepository } from "./fake-milestones-repository.js";
+import { FakePlanRepository } from "./fake-plan-repository.js";
 import { FakeProfileRepository } from "./fake-profile-repository.js";
 import { FakeRewardsRepository } from "./fake-rewards-repository.js";
 import { FakeSettingsRepository } from "./fake-settings-repository.js";
@@ -31,6 +33,7 @@ export interface DemoStores {
   readonly rewards: FakeRewardsRepository;
   readonly settings: FakeSettingsRepository;
   readonly profile: FakeProfileRepository;
+  readonly plans: FakePlanRepository;
 }
 
 export async function demoStores(
@@ -47,6 +50,7 @@ export async function demoStores(
     rewards: new FakeRewardsRepository(),
     settings: new FakeSettingsRepository(),
     profile: new FakeProfileRepository(),
+    plans: new FakePlanRepository(),
   };
   const calendarEvents = new FakeCalendarEventRepository();
   await new DemoDataSeeding(
@@ -65,6 +69,7 @@ export async function demoStores(
     stores.rewards,
     stores.settings,
     stores.profile,
+    stores.plans,
   ).replaceEverythingWith(generateDemoData(today));
   return stores;
 }
@@ -78,5 +83,6 @@ export function scoreRepositoriesOf(stores: DemoStores): ScoreRepositories {
     series: stores.learning.series,
     books: stores.learning.books,
     vocabulary: stores.learning.vocabulary,
+    plans: NO_PLANS,
   };
 }

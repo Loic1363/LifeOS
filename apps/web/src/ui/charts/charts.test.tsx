@@ -336,6 +336,37 @@ describe("BarChart", () => {
     }
   });
 
+  it("draws the limit label above the last bar when that bar passes the limit, never over it", () => {
+    const figure = renderWeeks(
+      WEEKS.map((week, index) =>
+        index === WEEKS.length - 1 ? { ...week, value: 19 } : week,
+      ),
+    );
+    const last = [...figure.querySelectorAll('[data-part="bar"]')].at(-1);
+    const label = within(figure).getByText("Limit 14 units");
+    const line = figure.querySelector('[data-part="reference"] line');
+
+    expect(Number(last?.getAttribute("y"))).toBeLessThan(
+      Number(line?.getAttribute("y1")),
+    );
+    expect(Number(label.getAttribute("y"))).toBeLessThan(
+      Number(last?.getAttribute("y")),
+    );
+  });
+
+  it("keeps the limit label on its line when the last bar stays below", () => {
+    const figure = renderWeeks();
+    const label = within(figure).getByText("Limit 14 units");
+    const line = figure.querySelector('[data-part="reference"] line');
+
+    expect(Number(label.getAttribute("y"))).toBeLessThan(
+      Number(line?.getAttribute("y1")),
+    );
+    expect(
+      Number(line?.getAttribute("y1")) - Number(label.getAttribute("y")),
+    ).toBeLessThanOrEqual(chartMetricsPx.labelGap);
+  });
+
   it("has a title, a summary and bars reachable with the keyboard", () => {
     const figure = renderWeeks();
     const reader = within(figure).getByRole("slider", {

@@ -2,11 +2,9 @@ import { type CalendarDate, addDays } from "../../calendar/calendar-date.js";
 import { activityDate } from "../../garmin/running-distance.js";
 import { isRun } from "../../garmin/runs.js";
 import { sightingsOf } from "../../learning/vocabulary.js";
-import {
-  ACHIEVEMENT_CATEGORIES,
-  type AchievementCategory,
-} from "../achievements/achievement.js";
+import type { AchievementCategory } from "../achievements/achievement.js";
 import type { LifeHistory } from "../life-history.js";
+import { MISSION_CATEGORIES } from "./mission.js";
 import { type DateWindow, isWithin } from "./mission-period.js";
 
 export const ELIGIBILITY_DAYS = 30;
@@ -74,6 +72,8 @@ function isInUse(
       );
     case "logging":
       return true;
+    case "plans":
+      return false;
   }
 }
 
@@ -82,7 +82,7 @@ export function eligibleCategories(
   periodStart: CalendarDate,
 ): readonly AchievementCategory[] {
   const window = eligibilityWindow(periodStart);
-  return ACHIEVEMENT_CATEGORIES.filter((category) =>
+  return MISSION_CATEGORIES.filter((category) =>
     isInUse(category, history, window),
   );
 }

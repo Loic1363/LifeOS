@@ -13,6 +13,7 @@ import { LearningSection } from "./LearningSection";
 import { PixelBadgeSection } from "./PixelBadgeSection";
 import { PixelCharacterSection } from "./PixelCharacterSection";
 import { PixelChestSection } from "./PixelChestSection";
+import { PlansSection } from "./PlansSection";
 import { SpacingSection, TypographySection } from "./ScaleSections";
 import { SheetSection } from "./SheetSection";
 import { UpdatesSection } from "./UpdatesSection";
@@ -73,6 +74,7 @@ export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
     ),
   },
   { slug: "calendar", label: "Calendar", render: () => <CalendarSection /> },
+  { slug: "plans", label: "Plans", render: () => <PlansSection /> },
   { slug: "learning", label: "Learning", render: () => <LearningSection /> },
   {
     slug: "gym-figures",

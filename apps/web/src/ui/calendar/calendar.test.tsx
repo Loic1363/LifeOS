@@ -122,6 +122,109 @@ describe("TimeGrid", () => {
     expect(screen.getByText("Tue 17")).not.toHaveAttribute("aria-current");
   });
 
+  it("gives a block and a bar the mark of their state, and none without one", () => {
+    render(
+      <TimeGrid
+        days={[
+          day({
+            blocks: [
+              block({
+                key: "gym",
+                tone: "gym",
+                title: "Home routine",
+                label: "Home routine, 18:30–19:30, Plans, Done on Mon 16 Nov",
+                mark: "done",
+                markLabel: "Done on Mon 16 Nov",
+              }),
+              block(),
+            ],
+          }),
+        ]}
+        bars={[
+          bar({
+            key: "vacuum",
+            tone: "home",
+            title: "Vacuum",
+            label: "Vacuum, all day, Plans, Missed",
+            span: 1,
+            mark: "missed",
+            markLabel: "Missed",
+          }),
+        ]}
+        barLanes={1}
+        onCreate={vi.fn()}
+      />,
+    );
+    const done = screen.getByRole("button", {
+      name: "Home routine, 18:30–19:30, Plans, Done on Mon 16 Nov",
+    });
+    const missed = screen.getByRole("button", {
+      name: "Vacuum, all day, Plans, Missed",
+    });
+    const plain = screen.getByRole("button", {
+      name: "Team meeting, 10:00–11:00, Professional",
+    });
+
+    expect(done).toHaveAttribute("data-mark", "done");
+    expect(done).toHaveAttribute("data-tone", "gym");
+    expect(
+      within(done).getByRole("img", { name: "Done on Mon 16 Nov" }),
+    ).toHaveAttribute("data-state", "done");
+    expect(missed).toHaveAttribute("data-mark", "missed");
+    expect(missed).toHaveAttribute("data-tone", "home");
+    expect(within(missed).getByRole("img", { name: "Missed" })).toBeDefined();
+    expect(plain).not.toHaveAttribute("data-mark");
+    expect(within(plain).queryByRole("img")).toBeNull();
+  });
+
+  it("draws the marks of a folded line of plans, read through its name only", () => {
+    const onOpen = vi.fn();
+    render(
+      <TimeGrid
+        days={TWO_DAYS}
+        bars={[
+          bar({
+            key: "plans@2026-11-16",
+            tone: "home",
+            title: "Plans · 3",
+            label:
+              "3 plans on Mon 16 Nov: Long run, Planned; Vacuum, Postponed; Weekly reading, Done",
+            span: 1,
+            marks: [
+              { key: "run", state: "planned" },
+              { key: "vacuum", state: "postponed" },
+              { key: "reading", state: "done" },
+            ],
+            onOpen,
+          }),
+        ]}
+        barLanes={1}
+        onCreate={vi.fn()}
+      />,
+    );
+    const line = screen.getByRole("button", { name: /^3 plans on Mon 16 Nov/ });
+
+    expect(line).toHaveTextContent("Plans · 3");
+    expect(
+      [...line.querySelectorAll("[data-state]")].map((mark) =>
+        mark.getAttribute("data-state"),
+      ),
+    ).toEqual(["planned", "postponed", "done"]);
+    expect(within(line).queryByRole("img")).toBeNull();
+    expect(line.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    fireEvent.click(line);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("strikes a declined item through and edges a missed one, beyond its mark", () => {
+    expect(ruleOf('.toned[data-mark="declined"] .itemTitle')).toContain(
+      "line-through",
+    );
+    expect(ruleOf('.toned[data-mark="missed"]')).toContain(
+      "var(--color-status-problem-",
+    );
+  });
+
   it("marks the column of a holiday and keeps its events in it", () => {
     render(
       <TimeGrid
@@ -442,6 +545,56 @@ function lines(count: number): readonly MonthLine[] {
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 describe("MonthGrid", () => {
+  it("gives a line and a bar the mark of their state", () => {
+    render(
+      <MonthGrid
+        weekdays={WEEKDAYS}
+        weeks={[
+          week(
+            [
+              cell({
+                lines: [
+                  line({
+                    key: "gym",
+                    tone: "gym",
+                    title: "Home routine",
+                    label: "Home routine, 18:30, Plans, Declined",
+                    mark: "declined",
+                    markLabel: "Declined",
+                  }),
+                ],
+              }),
+            ],
+            [
+              monthBar({
+                key: "clean",
+                tone: "home",
+                title: "Clean",
+                label: "Clean, all day, Plans, Postponed from Mon 16 Nov",
+                span: 1,
+                mark: "postponed",
+                markLabel: "Postponed from Mon 16 Nov",
+              }),
+            ],
+          ),
+        ]}
+      />,
+    );
+    const declined = screen.getByRole("button", {
+      name: "Home routine, 18:30, Plans, Declined",
+    });
+    const postponed = screen.getByRole("button", {
+      name: "Clean, all day, Plans, Postponed from Mon 16 Nov",
+    });
+
+    expect(declined).toHaveAttribute("data-mark", "declined");
+    expect(
+      within(declined).getByRole("img", { name: "Declined" }),
+    ).toBeDefined();
+    expect(postponed).toHaveAttribute("data-mark", "postponed");
+    expect(postponed).toHaveAttribute("data-tone", "home");
+  });
+
   it("heads the columns with the weekdays and numbers the days", () => {
     render(<MonthGrid weekdays={WEEKDAYS} weeks={[week([cell()])]} />);
 
@@ -856,6 +1009,27 @@ describe("EventDetailCard", () => {
     expect(card).toHaveTextContent("Thu 12 Nov · 18:30–19:14");
     expect(card).toHaveTextContent("8.2 km · 5:22 /km");
     expect(card).toHaveFocus();
+  });
+
+  it("shows the state of a plan with its mark, and its actions", () => {
+    render(
+      <EventDetailCard
+        anchor={ANCHOR}
+        tone="home"
+        calendar="Plans"
+        title="Vacuum"
+        lines={["Wed 18 Nov · All day"]}
+        state={{ mark: "postponed", label: "Postponed from Mon 16 Nov" }}
+        actions={<button type="button">Done</button>}
+        onClose={vi.fn()}
+      />,
+    );
+    const card = screen.getByRole("dialog", { name: "Vacuum" });
+
+    expect(card).toHaveAttribute("data-tone", "home");
+    expect(card).toHaveTextContent("Postponed from Mon 16 Nov");
+    expect(card.querySelector('[data-state="postponed"]')).not.toBeNull();
+    expect(within(card).getByRole("button", { name: "Done" })).toBeDefined();
   });
 
   it("closes with its button, with Escape and with a press outside", () => {

@@ -400,34 +400,37 @@ describe("the constants of the score", () => {
     expect(SCORE_CRITERION_MAXIMUM.outings).toBe(SCORE_PILLAR_MAXIMUM.social);
   });
 
-  it("give Health five criteria of 80 points", () => {
+  it("give Health six criteria: sleep and alcohol of 70 points, the four others of 65", () => {
     expect(SCORE_PILLAR_CRITERIA.health).toEqual([
       "sleep",
       "alcohol",
       "running",
       "weight",
       "gym",
+      "homeUpkeep",
     ]);
-    for (const criterion of SCORE_PILLAR_CRITERIA.health) {
-      expect(SCORE_CRITERION_MAXIMUM[criterion]).toBe(80);
-    }
+    expect(
+      SCORE_PILLAR_CRITERIA.health.map(
+        (criterion) => SCORE_CRITERION_MAXIMUM[criterion],
+      ),
+    ).toEqual([70, 70, 65, 65, 65, 65]);
   });
 
-  it("scale the alcohol parts and the weight plan points to 80", () => {
-    expect(SCORE_ALCOHOL_FREE_DAYS_POINTS).toBe(40);
-    expect(SCORE_ALCOHOL_LIMIT_WEEKS_POINTS).toBe(24);
-    expect(SCORE_ALCOHOL_FEWER_WEEKS_POINTS).toBe(16);
+  it("scale the alcohol parts to 70 points and the weight plan points to 65", () => {
+    expect(SCORE_ALCOHOL_FREE_DAYS_POINTS).toBe(35);
+    expect(SCORE_ALCOHOL_LIMIT_WEEKS_POINTS).toBe(21);
+    expect(SCORE_ALCOHOL_FEWER_WEEKS_POINTS).toBe(14);
     expect(
       SCORE_ALCOHOL_FREE_DAYS_POINTS +
         SCORE_ALCOHOL_LIMIT_WEEKS_POINTS +
         SCORE_ALCOHOL_FEWER_WEEKS_POINTS,
     ).toBe(SCORE_CRITERION_MAXIMUM.alcohol);
     expect(SCORE_WEIGHT_HEADLINE_POINTS).toEqual({
-      on_track: 80,
-      faster_than_planned: 64,
-      catching_up: 56,
-      slowing_down: 40,
-      behind_plan: 24,
+      on_track: 65,
+      faster_than_planned: 52,
+      catching_up: 45.5,
+      slowing_down: 32.5,
+      behind_plan: 19.5,
       not_enough_data: 0,
     });
   });
@@ -441,6 +444,7 @@ describe("the constants of the score", () => {
       "running",
       "weight",
       "gym",
+      "homeUpkeep",
       "englishEpisodes",
       "reading",
       "vocabulary",

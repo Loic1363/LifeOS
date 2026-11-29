@@ -7,6 +7,8 @@ export const COIN_SOURCE_KINDS = [
   "achievement-tier",
   "mission",
   "mission-bonus",
+  "plan-occurrence",
+  "plan-period",
 ] as const;
 
 export type CoinSourceKind = (typeof COIN_SOURCE_KINDS)[number];

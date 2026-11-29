@@ -94,6 +94,10 @@ export function cardOverline(card: RewardCard): string | null {
         : `${PERIOD_WORDS[gain.period]} mission complete`;
     case "mission-bonus":
       return "Bonus";
+    case "plan-occurrence":
+      return "Plan kept";
+    case "plan-period":
+      return "Goal reached";
   }
 }
 

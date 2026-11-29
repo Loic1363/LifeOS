@@ -144,6 +144,7 @@ describe("holidayOccurrence", () => {
       endMinute: null,
       recurring: false,
       run: null,
+      plan: null,
     });
   });
 });

@@ -9,6 +9,7 @@ export const RESET_CATEGORIES = [
   "gym",
   "daily",
   "milestones",
+  "plans",
 ] as const;
 
 export type ResetCategory = (typeof RESET_CATEGORIES)[number];
@@ -50,6 +51,7 @@ export function categoryStarts(
     gym: null,
     daily: null,
     milestones: null,
+    plans: null,
   };
   for (const reset of resets) {
     for (const category of reset.categories) {

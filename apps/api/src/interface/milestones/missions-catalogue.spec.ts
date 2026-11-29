@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ACHIEVEMENT_CATEGORIES } from "../../domain/milestones/achievements/achievement.js";
 import {
+  MISSION_CATEGORIES,
   MISSION_FAMILIES,
   MISSION_PERIODS,
 } from "../../domain/milestones/missions/mission.js";
@@ -37,7 +37,7 @@ describe("config/missions.json", () => {
           .filter((mission) => mission.period === "week")
           .map((mission) => mission.category),
       ),
-    ).toEqual(new Set(ACHIEVEMENT_CATEGORIES));
+    ).toEqual(new Set(MISSION_CATEGORIES));
   });
 
   it("pays about 10 coins a day mission and 40 a week mission", () => {

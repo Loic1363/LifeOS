@@ -16,7 +16,12 @@ import {
 } from "../../domain/calendars/occurrence.js";
 import { outingOccurrences } from "../../domain/calendars/outing-occurrences.js";
 import { runOccurrence } from "../../domain/calendars/run-occurrences.js";
+import { planCalendarOccurrence } from "../../domain/calendars/plan-occurrences.js";
 import { workoutOccurrence } from "../../domain/calendars/workout-occurrences.js";
+import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
+import { statusOf } from "../../domain/plans/plan.js";
+import { laterOf } from "../../domain/plans/rhythm-dates.js";
+import type { Clock } from "../clock.js";
 import { requireCalendarDate } from "../day-log/day-date.js";
 import type { DayLogRepository } from "../day-log/day-log-repository.js";
 import type { GarminRecordRepository } from "../garmin/garmin-record-repository.js";
@@ -24,6 +29,8 @@ import type { GymRepository } from "../gym/gym-repository.js";
 import { routineNamesOf, workoutViews } from "../gym/gym-views.js";
 import { invalidInput } from "../invalid-input-error.js";
 import type { CalendarEventRepository } from "./calendar-event-repository.js";
+import { type PlanTimelines } from "../plans/plan-timelines.js";
+import { occurrenceView } from "../plans/plan-views.js";
 import type { CalendarRepository } from "./calendar-repository.js";
 
 export const OCCURRENCE_RANGE_MAX_DAYS = 400;
@@ -63,7 +70,21 @@ export class ListOccurrences {
     private readonly dayLogs: DayLogRepository,
     private readonly garminRecords: GarminRecordRepository,
     private readonly gym: GymRepository,
+    private readonly plans: PlanTimelines,
+    private readonly clock: Clock,
   ) {}
+
+  private async planOccurrences(to: CalendarDate): Promise<Occurrence[]> {
+    const today = defaultEntryDate(this.clock.now());
+    const loaded = await this.plans.load(today, laterOf(today, to));
+    return loaded.states
+      .filter(({ plan }) => statusOf(plan) !== "archived")
+      .flatMap((state) =>
+        state.timeline.map((occurrence) =>
+          planCalendarOccurrence(occurrenceView(state, occurrence, today)),
+        ),
+      );
+  }
 
   async execute(fromText: string, toText: string): Promise<OccurrenceList> {
     const { from, to } = requireOccurrenceRange(fromText, toText);
@@ -73,13 +94,15 @@ export class ListOccurrences {
       .filter((calendar) => calendar.visible)
       .map((calendar) => calendar.id);
     const dayBefore = previousDay(from);
-    const [events, days, activities, workouts, routines] = await Promise.all([
-      this.events.findPossiblyBetween(from, to, visibleCalendarIds),
-      shown.outings ? this.dayLogs.findRange(dayBefore, to) : [],
-      shown.runs ? this.garminRecords.findActivities(dayBefore, to) : [],
-      shown.workouts ? this.gym.findWorkoutsBetween(dayBefore, to) : [],
-      shown.workouts ? this.gym.listRoutines() : [],
-    ]);
+    const [events, days, activities, workouts, routines, planned] =
+      await Promise.all([
+        this.events.findPossiblyBetween(from, to, visibleCalendarIds),
+        shown.outings ? this.dayLogs.findRange(dayBefore, to) : [],
+        shown.runs ? this.garminRecords.findActivities(dayBefore, to) : [],
+        shown.workouts ? this.gym.findWorkoutsBetween(dayBefore, to) : [],
+        shown.workouts ? this.gym.listRoutines() : [],
+        shown.plans ? this.planOccurrences(to) : [],
+      ]);
     const holidays = shown.belgianHolidays
       ? belgianHolidaysBetween(from, to)
       : [];
@@ -96,6 +119,7 @@ export class ListOccurrences {
             ({ workout, routineName }) =>
               workoutOccurrence(workout, routineName),
           ),
+          ...planned,
         ],
         from,
         to,

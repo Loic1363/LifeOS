@@ -16,6 +16,7 @@ import { SERIES_REPOSITORY } from "../../application/learning/series-repository.
 import { VOCABULARY_REPOSITORY } from "../../application/learning/vocabulary-repository.js";
 import { MILESTONES_REPOSITORY } from "../../application/milestones/milestones-repository.js";
 import { REWARDS_REPOSITORY } from "../../application/milestones/rewards-repository.js";
+import { PLAN_REPOSITORY } from "../../application/plans/plan-repository.js";
 import { PEOPLE_REPOSITORY } from "../../application/people/people-repository.js";
 import { PROFILE_REPOSITORY } from "../../application/profile/profile-repository.js";
 import { SETTINGS_REPOSITORY } from "../../application/settings/settings-repository.js";
@@ -34,6 +35,7 @@ import { PrismaGymRepository } from "../../infrastructure/database/prisma-gym-re
 import { PrismaMilestonesRepository } from "../../infrastructure/database/prisma-milestones-repository.js";
 import { PrismaRewardsRepository } from "../../infrastructure/database/prisma-rewards-repository.js";
 import { PrismaPeopleRepository } from "../../infrastructure/database/prisma-people-repository.js";
+import { PrismaPlanRepository } from "../../infrastructure/database/prisma-plan-repository.js";
 import { PrismaProfileRepository } from "../../infrastructure/database/prisma-profile-repository.js";
 import { PrismaQuickAccessRepository } from "../../infrastructure/database/prisma-quick-access-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
@@ -144,6 +146,11 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
       inject: [PRISMA_CLIENT],
     },
     {
+      provide: PLAN_REPOSITORY,
+      useFactory: (prisma: PrismaClient) => new PrismaPlanRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
+    {
       provide: QUICK_ACCESS_REPOSITORY,
       useFactory: (prisma: PrismaClient) =>
         new PrismaQuickAccessRepository(prisma),
@@ -171,6 +178,7 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
     PROFILE_REPOSITORY,
     FILES_LOCK_REPOSITORY,
     QUICK_ACCESS_REPOSITORY,
+    PLAN_REPOSITORY,
   ],
 })
 export class RepositoryModule {}

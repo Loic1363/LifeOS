@@ -38,6 +38,10 @@ export interface DemoDataSummary {
     readonly workouts: number;
     readonly sets: number;
   };
+  readonly plans: {
+    readonly plans: number;
+    readonly occurrences: number;
+  };
 }
 
 function weightsOf(demo: DemoData): readonly DatedWeight[] {
@@ -88,6 +92,13 @@ export function summarizeDemoData(demo: DemoData): DemoDataSummary {
       workouts: demo.gym.workouts.length,
       sets: demo.gym.workouts.reduce(
         (sum, workout) => sum + workout.sets.length,
+        0,
+      ),
+    },
+    plans: {
+      plans: demo.plans.length,
+      occurrences: demo.plans.reduce(
+        (sum, plan) => sum + plan.occurrences.length,
         0,
       ),
     },

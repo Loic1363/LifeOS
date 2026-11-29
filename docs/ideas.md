@@ -91,6 +91,9 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Sleep: a bedtime plan.
 - Reminders and notifications for plans ("X pages left to read this week").
 - Plans as score targets: let the user's plans set the weekly targets of the score (requires an ADR).
+- Plans: presets for gym, running and reading plans.
+- Plans: plan statistics on the Health page.
+- Plans: correcting a past occurrence from the statistics.
 
 ### Home upkeep
 - Recurring home tasks: tidy the room about every 1.5 weeks, vacuum every 2 to 3 weeks, change the sheets monthly.

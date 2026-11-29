@@ -100,7 +100,12 @@ function BarPlot({
           ),
         )}
         {model.limitY !== null && limit !== undefined && (
-          <ReferenceLine box={box} y={model.limitY} label={limit.label} />
+          <ReferenceLine
+            box={box}
+            y={model.limitY}
+            label={limit.label}
+            labelY={model.limitLabelY ?? undefined}
+          />
         )}
         {marked !== undefined && (
           <line

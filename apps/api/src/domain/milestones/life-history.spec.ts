@@ -34,6 +34,7 @@ const NOTHING: LifeHistory = {
   series: [],
   books: [],
   words: [],
+  plans: [],
   goals: EMPTY_GOALS,
   birthday: null,
 };

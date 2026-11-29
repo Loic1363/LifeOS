@@ -16,6 +16,14 @@ import type { RunAdditions } from "./milestones-runner.js";
 import type { MissionCatalogue } from "./mission-catalogue.js";
 import type { RewardsRepository } from "./rewards-repository.js";
 
+export interface PlanSettlement {
+  execute(): Promise<unknown>;
+}
+
+export const NOTHING_TO_SETTLE: PlanSettlement = {
+  execute: () => Promise.resolve(),
+};
+
 export class RunMilestones {
   constructor(
     private readonly repositories: ScoreRepositories,
@@ -26,11 +34,13 @@ export class RunMilestones {
     private readonly missions: MissionCatalogue,
     private readonly profile: ProfileReader,
     private readonly trackingStart: TrackingStartReader = NEVER_RESET,
+    private readonly plans: PlanSettlement = NOTHING_TO_SETTLE,
   ) {}
 
   async execute(): Promise<RunAdditions> {
     const now = this.clock.now();
     const today = defaultEntryDate(now);
+    await this.plans.execute();
     const [loaded, records, rewardRecords, start] = await Promise.all([
       loadLifeHistory(this.repositories, this.profile, today),
       this.milestones.load(),

@@ -28,6 +28,7 @@ import { demoDrinks } from "./demo-drinks.js";
 import { generateDemoGarmin } from "./demo-garmin.js";
 import { type DemoGym, generateDemoGym } from "./demo-gym.js";
 import { type DemoLearning, generateDemoLearning } from "./demo-learning.js";
+import { type DemoPlan, generateDemoPlans } from "./demo-plans.js";
 import {
   demoDaytimeOuting,
   demoEvening,
@@ -63,6 +64,7 @@ export interface DemoData {
   readonly learning: DemoLearning;
   readonly vocabulary: readonly DemoWord[];
   readonly gym: DemoGym;
+  readonly plans: readonly DemoPlan[];
 }
 
 function unitsOf(drinks: readonly DrinkServingDraft[]): number {
@@ -164,5 +166,6 @@ export function generateDemoData(today: CalendarDate): DemoData {
     learning,
     vocabulary: generateDemoVocabulary(learning, today),
     gym: generateDemoGym(today),
+    plans: generateDemoPlans(today, learning.series.name),
   };
 }

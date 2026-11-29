@@ -58,6 +58,8 @@ export const TABLE_FATES: Readonly<Record<string, TableFate>> = {
   outing: emptiedBy("outings"),
   outing_person: emptiedBy("outings"),
   person: KEPT,
+  plan: KEPT,
+  plan_occurrence: emptiedBy("plans"),
   profile: KEPT,
   profile_photo: KEPT,
   tracking_start: { kind: "written" },

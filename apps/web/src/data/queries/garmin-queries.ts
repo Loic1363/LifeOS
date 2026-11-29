@@ -111,6 +111,7 @@ export function useGarminSync(): GarminSyncControl {
       void client.invalidateQueries({ queryKey: queryKeys.allMilestones });
       void client.invalidateQueries({ queryKey: queryKeys.allOccurrences });
       void client.invalidateQueries({ queryKey: queryKeys.allInsights });
+      void client.invalidateQueries({ queryKey: queryKeys.allPlans });
     }
   }, [client, finishedId, status.data]);
 

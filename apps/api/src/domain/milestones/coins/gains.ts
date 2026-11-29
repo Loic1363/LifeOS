@@ -97,6 +97,9 @@ function gainSourceOf(
         category: null,
         period: periodOfKey(entry.sourceId),
       };
+    case "plan-occurrence":
+    case "plan-period":
+      return { badge: null, category: "plans", period: null };
   }
 }
 

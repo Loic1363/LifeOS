@@ -102,6 +102,11 @@ export const queryKeys = {
   ],
   gymDay: (date: CalendarDateText) => ["gym", "day", date],
   gymOverview: ["gym", "overview"],
+  allPlans: ["plans"],
+  plans: ["plans", "list"],
+  planPresets: ["plan-presets"],
+  planDay: (date: CalendarDateText) => ["plans", "day", date],
+  planStatistics: (weeks: number) => ["plans", "statistics", weeks],
   allInsights: ["insights"],
   insights: (area: InsightArea, date: CalendarDateText) => [
     "insights",

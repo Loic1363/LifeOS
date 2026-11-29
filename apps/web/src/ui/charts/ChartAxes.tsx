@@ -65,6 +65,7 @@ export interface ReferenceLineProps {
   box: PlotBox;
   y: number;
   label: string;
+  labelY?: number | undefined;
   align?: ReferenceLabelAlign;
 }
 
@@ -72,6 +73,7 @@ export function ReferenceLine({
   box,
   y,
   label,
+  labelY,
   align = "end",
 }: ReferenceLineProps): ReactElement {
   const { metrics: chartMetricsPx } = useChartStyle();
@@ -88,7 +90,7 @@ export function ReferenceLine({
         className={styles["referenceLabel"]}
         data-align={align}
         x={align === "start" ? box.left + chartMetricsPx.labelGap : box.right}
-        y={y - chartMetricsPx.labelGap}
+        y={labelY ?? y - chartMetricsPx.labelGap}
       >
         {label}
       </text>

@@ -14,6 +14,7 @@ import {
   formatCountChange,
   formatLongDate,
   formatPointsOutOf,
+  formatHomeUpkeep,
   formatWeeklyHabit,
   pointsOutOfParts,
 } from "../../style";
@@ -70,7 +71,7 @@ const PILLAR_ORDER: readonly ScorePillarKey[] = [
 const PILLAR_TEXT: Readonly<Record<ScorePillarKey, PillarText>> = {
   health: {
     label: "Health",
-    description: "Sleep, alcohol, running, weight, gym",
+    description: "Sleep, alcohol, running, weight, gym, home",
   },
   learning: {
     label: "Learning",
@@ -85,6 +86,7 @@ const CRITERION_LABELS: Readonly<Record<ScoreCriterionKey, string>> = {
   running: "Running",
   weight: "Weight plan",
   gym: "Gym",
+  homeUpkeep: "Home upkeep",
   englishEpisodes: "English episodes",
   reading: "Reading",
   vocabulary: "Vocabulary",
@@ -111,6 +113,10 @@ function criterionRow(criterion: ScoreCriterion): ProgressBreakdownRow {
           SCORE_WINDOW_DAYS,
         ),
       };
+    case "homeUpkeep":
+      return criterion.inputs.tracked
+        ? { ...row, detail: formatHomeUpkeep(criterion.inputs) }
+        : { ...row, value: NOT_TRACKED };
     default:
       return row;
   }

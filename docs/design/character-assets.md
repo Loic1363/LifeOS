@@ -93,7 +93,7 @@ Every file is drawn on a pixel grid and shown at whole-number scales (2×, 3×, 
 | Name part | Values |
 |---|---|
 | `<trait>-<state>` | `sleep-heavy`, `sleep-light`, `sleep-rested`, `weight-heavier`, `weight-middle`, `weight-lean`, `social-hunched`, `social-neutral`, `social-upright`, `gym-soft`, `gym-middle`, `gym-defined`, `learning-glasses` |
-| `<category>` | `running`, `sleep`, `weight`, `gym`, `learning`, `social`, `drinks`, `logging` |
+| `<category>` | `running`, `sleep`, `weight`, `gym`, `learning`, `social`, `drinks`, `logging`, `plans` |
 | `<tier>` | `bronze`, `silver`, `gold`, `platinum`, `diamond` |
 | `<family>` | The family of the achievement in `config/achievements.json`, for example `longest-run` |
 
@@ -167,6 +167,7 @@ A badge is two parts, each replaceable alone: the frame of its category and tier
 | social | diamond | Social |
 | drinks | bottle cap | Drinks |
 | logging | rounded square | ink |
+| plans | shield | ink |
 
 The generated tiers add one thing each: bronze a plain outline, silver an inner line, gold a grey rim and a ribbon end, platinum a laurel sprig on each side, diamond a solid rim and a gem on top. A family without a pictogram, drawn or generated, shows a plain disc.
 

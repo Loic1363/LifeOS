@@ -17,6 +17,7 @@ import { createDataClient } from "../data";
 import { areaNames, defaultTheme, toCustomProperties } from "../style";
 import { AppLayout } from "./AppLayout";
 import { RouteError } from "./RouteError";
+import { gymPlan, vacuumPlan } from "../features/plans/plan-samples";
 import { GUIDE_SECTIONS } from "../features/style-guide/guide-sections";
 import { appRoutes } from "./routes";
 
@@ -31,6 +32,8 @@ const AREA_LABELS = [
   "Gym",
 ];
 
+const TODAY = "2026-11-11";
+
 let api: FakeApi;
 
 function renderAt(path: string): ReturnType<typeof createMemoryRouter> {
@@ -44,7 +47,7 @@ function renderAt(path: string): ReturnType<typeof createMemoryRouter> {
 }
 
 beforeEach(() => {
-  api = new FakeApi("2026-11-11");
+  api = new FakeApi(TODAY);
   api.install();
 });
 
@@ -692,6 +695,58 @@ describe('route "/style-guide"', () => {
     ).toHaveValue("1-1");
   });
 
+  it("shows the plans: state marks, tiles in every state, the sheet, the empty states and the statistics", () => {
+    renderAt("/style-guide/plans");
+    const plans = within(screen.getByRole("main")).getByRole("region", {
+      name: "Plans",
+    });
+
+    for (const state of [
+      "Planned",
+      "Done",
+      "Declined",
+      "Postponed",
+      "Missed",
+    ]) {
+      expect(
+        within(plans).getAllByRole("img", { name: state }).length,
+      ).toBeGreaterThan(0);
+    }
+    expect(
+      [...plans.querySelectorAll("article[data-state]")].map((tile) => [
+        tile.getAttribute("data-state"),
+        tile.getAttribute("data-tone"),
+        tile.getAttribute("data-flagged"),
+      ]),
+    ).toEqual([
+      ["planned", "home", "false"],
+      ["planned", "home", "true"],
+      ["planned", "gym", "false"],
+      ["done", "activity", "false"],
+      ["declined", "home", "false"],
+      ["postponed", "home", "false"],
+      ["missed", "home", "true"],
+      ["planned", "learning", "false"],
+    ]);
+    expect(
+      within(plans)
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      "Plans",
+      "Home3",
+      "Gym1",
+      "Running1",
+      "Reading1",
+      "Period goals",
+      "Per plan",
+    ]);
+    expect(within(plans).getByText(/^No plan yet\./)).toBeInTheDocument();
+    expect(within(plans).getByLabelText("Plans kept")).toBeInTheDocument();
+    expect(within(plans).getByRole("table")).toBeInTheDocument();
+    expect(api.plans.requests).toEqual([]);
+  });
+
   it("shows the calendar components: view menu, swatches, rows, switches, time fields, time grid and month grid", () => {
     renderAt("/style-guide/calendar");
     const calendar = within(screen.getByRole("main")).getByRole("region", {
@@ -812,6 +867,7 @@ describe('route "/style-guide"', () => {
       ["Day tiles", "/style-guide/day-tiles"],
       ["Charts and insights", "/style-guide/charts-and-insights"],
       ["Calendar", "/style-guide/calendar"],
+      ["Plans", "/style-guide/plans"],
       ["Learning", "/style-guide/learning"],
       ["Gym figures", "/style-guide/gym-figures"],
       ["Pixel character", "/style-guide/pixel-character"],
@@ -855,6 +911,7 @@ describe('route "/style-guide"', () => {
       "Charts",
       "Hatched surface and chart tokens",
       "Calendar",
+      "Plans",
       "Learning",
       "Gym figures",
       "Pixel character",
@@ -1237,6 +1294,117 @@ describe('the "Calendars" section of the sidebar', () => {
     expect(
       screen.getByRole("dialog", { name: "New calendar" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('route "/plans"', () => {
+  it('opens from "Plans" in the sidebar, under "Today", and marks it as the current page', async () => {
+    const router = renderAt("/");
+    const navigation = screen.getByRole("navigation", { name: "Main" });
+    const links = within(navigation).getAllByRole("link");
+    const plans = within(navigation).getByRole("link", { name: "Plans" });
+
+    expect(plans).toHaveAttribute("href", "/plans");
+    expect(links.indexOf(plans)).toBe(
+      links.indexOf(within(navigation).getByRole("link", { name: "Today" })) +
+        1,
+    );
+    fireEvent.click(plans);
+
+    expect(router.state.location.pathname).toBe("/plans");
+    expect(
+      await within(screen.getByRole("main")).findByRole("heading", {
+        level: 1,
+        name: "Plans",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("navigation", { name: "Main" })).getByRole(
+        "link",
+        { name: "Plans" },
+      ),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      within(screen.getByRole("navigation", { name: "Main" })).getByRole(
+        "link",
+        { name: "Today" },
+      ),
+    ).not.toHaveAttribute("aria-current");
+  });
+
+  it("keeps the view and the open panel in the address", async () => {
+    api.plans.plans = [vacuumPlan()];
+    const router = renderAt("/plans");
+
+    fireEvent.click(await screen.findByRole("link", { name: "Statistics" }));
+    expect(router.state.location.search).toBe("?view=statistics");
+
+    await router.navigate("/plans");
+    const add = await screen.findByRole("button", { name: "New plan" });
+    await waitFor(() => {
+      expect(add).toBeEnabled();
+      expect(
+        screen.getByRole("link", { name: "Statistics" }),
+      ).not.toHaveAttribute("aria-current");
+    });
+    fireEvent.click(add);
+    expect(router.state.location.search).toBe("?plan=new");
+    expect(
+      await screen.findByRole("dialog", { name: "New plan" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Close the plan panel" }),
+    );
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("opens the panel of a plan from its address, and the statistics from theirs", async () => {
+    api.plans.plans = [vacuumPlan()];
+    renderAt("/plans?plan=1");
+
+    const panel = await screen.findByRole("dialog", { name: "Edit plan" });
+    expect(within(panel).getByLabelText("Name")).toHaveValue("Vacuum");
+    cleanup();
+
+    renderAt("/plans?view=statistics");
+    expect(
+      await screen.findByRole("radiogroup", { name: "Statistics over" }),
+    ).toBeInTheDocument();
+  });
+
+  it("ignores a view and a plan it does not know", async () => {
+    renderAt("/plans?view=wallpapers&plan=abc");
+
+    expect(await screen.findByText(/^No plan yet\./)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("goes from the plans of Today to the Plans page", async () => {
+    api.plans.plans = [vacuumPlan()];
+    const router = renderAt("/");
+
+    fireEvent.click(await screen.findByRole("button", { name: "All plans" }));
+
+    expect(router.state.location.pathname).toBe("/plans");
+  });
+
+  it("starts the guided routine of a gym plan", async () => {
+    const plan = gymPlan();
+    api.plans.plans = [
+      {
+        ...plan,
+        next:
+          plan.next === null
+            ? null
+            : { ...plan.next, dueOn: TODAY, plannedOn: TODAY, shownOn: TODAY },
+      },
+    ];
+    const router = renderAt("/plans");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Start" }));
+
+    expect(router.state.location.pathname).toBe("/areas/gym/guided/4");
   });
 });
 

@@ -353,6 +353,33 @@ const PICTOGRAMS = {
     ".X....X...",
     "..XXXX....",
   ],
+  "plan-occurrences-done": [
+    "XXXXXXXXX",
+    "X.......X",
+    "X.....o.X",
+    "X....o..X",
+    "X.o.o...X",
+    "X..o....X",
+    "X.......X",
+    "XXXXXXXXX",
+  ],
+  "plan-occurrences-in-a-row": [
+    "XXX.XXX.XXX",
+    "X.X.X.X.X.X",
+    "XoX.XoX.XoX",
+    "XXX.XXX.XXX",
+    "...........",
+    "KKKKKKKKKKK",
+  ],
+  "plan-goals-reached": [
+    "KKKKKKKKKKK",
+    "........XXX",
+    "........XXX",
+    "....XXX.XXX",
+    "....XXX.XXX",
+    "XXX.XXX.XXX",
+    "XXX.XXX.XXX",
+  ],
 } as const satisfies Record<string, Pictogram>;
 
 export type PictogramFamily = keyof typeof PICTOGRAMS;

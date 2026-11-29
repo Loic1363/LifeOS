@@ -373,7 +373,7 @@ describe("the hero row", () => {
       within(row).getByRole("progressbar", { name: "Social" }),
     ).toHaveAttribute("aria-valuetext", "200 / 300");
     expect(
-      within(row).getByText("Sleep, alcohol, running, weight, gym"),
+      within(row).getByText("Sleep, alcohol, running, weight, gym, home"),
     ).toBeInTheDocument();
     expect(
       within(row).getByRole("progressbar", { name: "Learning" }),
@@ -426,18 +426,27 @@ describe("the hero row", () => {
       within(criteria)
         .getAllByRole("term")
         .map((term) => term.textContent),
-    ).toEqual(["Sleep", "Alcohol", "Running", "Weight plan", "Gym"]);
+    ).toEqual([
+      "Sleep",
+      "Alcohol",
+      "Running",
+      "Weight plan",
+      "Gym",
+      "Home upkeep",
+    ]);
     expect(
       within(criteria)
         .getAllByRole("definition")
         .map((definition) => definition.textContent),
     ).toEqual([
-      "63 / 80",
-      "54 / 80",
-      "32 / 80",
-      "40 / 80",
-      "47 / 80",
+      "54 / 70",
+      "47 / 70",
+      "26 / 65",
+      "33 / 65",
+      "38 / 65",
       "8 sessions in 30 days · 3 a week",
+      "38 / 65",
+      "13 done · 4 declined · 9 missed in 30 days",
     ]);
 
     fireEvent.blur(health);

@@ -49,6 +49,7 @@ import { VOCABULARY_REPOSITORY } from "../src/application/learning/vocabulary-re
 import { MILESTONES_REPOSITORY } from "../src/application/milestones/milestones-repository.js";
 import { REWARDS_REPOSITORY } from "../src/application/milestones/rewards-repository.js";
 import { PEOPLE_REPOSITORY } from "../src/application/people/people-repository.js";
+import { PLAN_REPOSITORY } from "../src/application/plans/plan-repository.js";
 import { PROFILE_REPOSITORY } from "../src/application/profile/profile-repository.js";
 import { SETTINGS_REPOSITORY } from "../src/application/settings/settings-repository.js";
 import { ScryptPasswordHasher } from "../src/infrastructure/files/scrypt-password-hasher.js";
@@ -94,6 +95,7 @@ import { FakeGarminSyncLog } from "./fake-garmin-sync-log.js";
 import { FakeGoalsRepository } from "./fake-goals-repository.js";
 import { FakeGymRepository } from "./fake-gym-repository.js";
 import { FakeMilestonesRepository } from "./fake-milestones-repository.js";
+import { FakePlanRepository } from "./fake-plan-repository.js";
 import { FakeProfileRepository } from "./fake-profile-repository.js";
 import { FakeRewardsRepository } from "./fake-rewards-repository.js";
 import { FakeSettingsRepository } from "./fake-settings-repository.js";
@@ -192,6 +194,7 @@ export async function startTestApi(parts: {
   readonly backups?: BackupCatalog;
   readonly updates?: TestUpdates;
   readonly freshStart?: FakeFreshStartRepository;
+  readonly plans?: FakePlanRepository;
 }): Promise<TestApi> {
   const calendarEvents =
     parts.calendarEvents ?? new FakeCalendarEventRepository();
@@ -220,6 +223,8 @@ export async function startTestApi(parts: {
     .useValue(parts.dayLogs)
     .overrideProvider(FRESH_START_REPOSITORY)
     .useValue(parts.freshStart ?? new FakeFreshStartRepository())
+    .overrideProvider(PLAN_REPOSITORY)
+    .useValue(parts.plans ?? new FakePlanRepository())
     .overrideProvider(GOALS_REPOSITORY)
     .useValue(parts.goals)
     .overrideProvider(GYM_REPOSITORY)

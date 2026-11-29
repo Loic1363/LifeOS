@@ -39,6 +39,7 @@ const NO_STARTS = {
   gym: null,
   daily: null,
   milestones: null,
+  plans: null,
 };
 
 describe("resetInputSchema", () => {

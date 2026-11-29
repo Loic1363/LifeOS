@@ -33,12 +33,14 @@ const EVERY_SOURCE = {
   runs: true,
   outings: true,
   workouts: true,
+  plans: true,
 };
 const NO_SOURCE = {
   belgianHolidays: false,
   runs: false,
   outings: false,
   workouts: false,
+  plans: false,
 };
 
 const WORK: Calendar = {
@@ -111,7 +113,7 @@ describe("the calendar form", () => {
     expect(sourcesSummary(EVERY_SOURCE, known)).toBe("Everything");
     expect(sourcesSummary(NO_SOURCE, known)).toBe("Nothing automatic");
     expect(sourcesSummary({ ...EVERY_SOURCE, runs: false }, known)).toBe(
-      "Belgian holidays, Outings, Workouts",
+      "Belgian holidays, Outings, Workouts, Plans",
     );
   });
 
@@ -212,7 +214,13 @@ describe("the calendars of the sidebar", () => {
     renderSection();
     const region = await section();
 
-    for (const name of ["Belgian holidays", "Runs", "Outings", "Workouts"]) {
+    for (const name of [
+      "Belgian holidays",
+      "Runs",
+      "Outings",
+      "Workouts",
+      "Plans",
+    ]) {
       expect(within(region).queryByText(name)).not.toBeInTheDocument();
     }
   });
@@ -270,6 +278,7 @@ describe("the calendars of the sidebar", () => {
       ["Runs", "true"],
       ["Outings", "true"],
       ["Workouts", "true"],
+      ["Plans", "true"],
     ]);
 
     fireEvent.change(within(panel).getByLabelText("Calendar name"), {
@@ -301,7 +310,13 @@ describe("the calendars of the sidebar", () => {
 
     expect(within(shows).getByText("Everything")).toBeInTheDocument();
 
-    for (const name of ["Belgian holidays", "Runs", "Outings", "Workouts"]) {
+    for (const name of [
+      "Belgian holidays",
+      "Runs",
+      "Outings",
+      "Workouts",
+      "Plans",
+    ]) {
       fireEvent.click(within(shows).getByRole("switch", { name }));
       expect(within(shows).getByRole("switch", { name })).not.toBeChecked();
     }
@@ -318,6 +333,7 @@ describe("the calendars of the sidebar", () => {
         runs: true,
         outings: false,
         workouts: false,
+        plans: false,
       });
     });
     expect(api.calendar.calendars[0]?.sources).toEqual(EVERY_SOURCE);

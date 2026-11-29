@@ -89,6 +89,17 @@ The exercise figures follow style B, "Print", of design exploration 02 (`explora
 - **Corrections.** In the push-ups the elbows stay below the line of the trunk and point toward the feet. In the curl the dumbbell is never hidden behind the leg.
 - **Neutral figure.** A custom exercise shows the character standing still.
 
+## Plans
+The Plans page follows the sheet of Today (ADR-0035): a header with the summary and "New plan", two tabs, "Plans" and "Statistics", then one white sheet where the plans are grouped by category under a tinted heading.
+
+- **Row.** The name with its rule in a sentence, what comes next (or the progress of a period goal on a track), the streak with the marks of the last occurrences, the actions, then the pen that opens the panel. On a phone the same parts stack in one column.
+- **State marks.** Planned is an empty ring, done a check, declined a cross, postponed an arrow, missed a flag. A state is never told by colour alone. An overdue occurrence is written in the problem colour.
+- **Home colour.** Home tasks take the neutral set under its own token group, `color.home`, so that a theme can give them a colour; gym, running, reading and series take the colour of their area.
+- **Panel.** Creation and editing happen in the side panel: presets for the home tasks, the category, the name, the rhythm, and the rule read back in one sentence with the next date.
+- **Today.** "Today's plans" is a section of its own between the sheet and "This week": one tile per occurrence of the day and per overdue one, with its mark, its time or its progress, and its actions. With plans but nothing planned it is one line naming the next occurrence; with no plan it is absent.
+- **Calendar.** A plan is an item in the colour of its category with its mark; a declined one is struck through and a missed one has a red edge. A period goal is one all-day item on the last day of its period, with its percentage. In the week views the all-day plans of a day have a line of their own under the other all-day items: one plan under its name, several as "Plans · 3" with one mark per plan, which opens the day.
+- **Statistics.** Five figures (success, declined, missed, best streak, best weekday), occurrences per week stacked by outcome, what was kept by weekday, one chart per period goal against its target, and a table with one row per plan.
+
 ## Files explorer
 The Files page looks and works like the default Windows file explorer, drawn with the LifeOS tokens: no chart, no dashboard element, nothing beyond an explorer except the search of the whole drive. `docs/reports/0031-files-explorer/explorer-1920.png` shows it, with `explorer-dark-1920.png` in Default Dark and `explorer-390.png` on a phone.
 

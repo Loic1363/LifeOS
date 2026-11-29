@@ -20,6 +20,7 @@ export function workoutOccurrence(
     title: routineName ?? WORKOUT_TITLE,
     recurring: false,
     run: null,
+    plan: null,
   } as const;
   if (startMinute === null) {
     return {

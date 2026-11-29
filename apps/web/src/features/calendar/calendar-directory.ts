@@ -1,5 +1,6 @@
 import type { CalendarsResponse, Occurrence } from "@lifeos/contracts";
 import type { CalendarTone } from "../../ui";
+import { toneOf } from "../plans/occurrence-view";
 
 export interface OccurrenceCalendar {
   readonly name: string;
@@ -23,8 +24,12 @@ export function directoryOf(
             (calendar) => calendar.id === occurrence.calendarId,
           )
         : calendars?.sources.find((source) => source.key === occurrence.source);
-    return found === undefined
-      ? UNKNOWN_CALENDAR
-      : { name: found.name, tone: found.color };
+    const calendar: OccurrenceCalendar =
+      found === undefined
+        ? UNKNOWN_CALENDAR
+        : { name: found.name, tone: found.color };
+    return occurrence.plan === null
+      ? calendar
+      : { ...calendar, tone: toneOf(occurrence.plan) };
   };
 }

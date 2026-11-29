@@ -90,8 +90,16 @@ const SAMPLE_DAYS: readonly TimeGridDay[] = [
       block("run", "activity", "Run", "08:30–09:14", 8.5, 0.73, {
         density: "line",
       }),
+      block("plan-done", "gym", "Home routine", "10:00–11:00", 10, 1, {
+        mark: "done",
+        markLabel: "Done",
+      }),
+      block("plan-declined", "home", "Vacuum", "11:30–12:30", 11.5, 1, {
+        mark: "declined",
+        markLabel: "Declined",
+      }),
     ],
-    busyHours: new Set([7, 8, 9]),
+    busyHours: new Set([7, 8, 9, 10, 11, 12]),
   },
   {
     key: "2026-11-12",
@@ -115,6 +123,34 @@ const SAMPLE_DAYS: readonly TimeGridDay[] = [
 ];
 
 const SAMPLE_BARS: readonly TimeGridBar[] = [
+  {
+    key: "plan-missed",
+    tone: "home",
+    mark: "missed",
+    markLabel: "Missed",
+    title: "Change the sheets",
+    label: "Change the sheets, all day, missed",
+    column: 0,
+    span: 1,
+    lane: 1,
+    continuesBefore: false,
+    continuesAfter: false,
+    onOpen: ignore,
+  },
+  {
+    key: "plan-postponed",
+    tone: "home",
+    mark: "postponed",
+    markLabel: "Postponed",
+    title: "Clean",
+    label: "Clean, all day, postponed",
+    column: 1,
+    span: 1,
+    lane: 1,
+    continuesBefore: false,
+    continuesAfter: false,
+    onOpen: ignore,
+  },
   {
     key: "holiday",
     tone: "neutral",
@@ -324,12 +360,12 @@ export function CalendarSection(): ReactElement {
           />
         </div>
       </GuideGroup>
-      <GuideGroup label="Time grid · overlap, all-day bars, current time">
+      <GuideGroup label="Time grid · overlap, all-day bars, current time, plans with the mark of their state: done, declined, missed, postponed">
         <div className={styles["calendarSample"]}>
           <TimeGrid
             days={SAMPLE_DAYS}
             bars={SAMPLE_BARS}
-            barLanes={1}
+            barLanes={2}
             nowLabel="08:42"
             onCreate={ignore}
           />

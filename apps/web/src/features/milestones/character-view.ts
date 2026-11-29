@@ -69,6 +69,7 @@ export const CATEGORY_LABELS: Readonly<Record<AchievementCategory, string>> = {
   social: "Social",
   drinks: "Drinks",
   logging: "Logging",
+  plans: "Plans",
 };
 
 export interface TraitRow {
@@ -234,6 +235,7 @@ export const CATEGORY_AREAS: Readonly<Record<AchievementCategory, MarkerArea>> =
     social: "social",
     drinks: "drinks",
     logging: "neutral",
+    plans: "home",
   };
 
 export const PERIOD_TITLES: Readonly<Record<MissionPeriod, string>> = {

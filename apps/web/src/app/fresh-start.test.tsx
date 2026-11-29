@@ -70,7 +70,7 @@ afterEach(() => {
 });
 
 describe("Settings, the Fresh start section", () => {
-  it("comes last, as a danger zone, with the five categories checked and what each deletes and keeps", async () => {
+  it("comes last, as a danger zone, with the six categories checked and what each deletes and keeps", async () => {
     renderAt("/settings");
     const region = await zone();
 
@@ -91,6 +91,7 @@ describe("Settings, the Fresh start section", () => {
       ["Gym sessions", true],
       ["Other daily entries", true],
       ["Milestones", true],
+      ["Plans history", true],
     ]);
     expect(
       within(options).getByText(
@@ -159,6 +160,7 @@ describe("Settings, the Fresh start section", () => {
       "Outings",
       "Other daily entries",
       "Milestones",
+      "Plans history",
     ]);
     expect(
       within(dialog).getByText(
@@ -220,7 +222,14 @@ describe("Settings, the Fresh start section", () => {
     ).toBeInTheDocument();
     expect(resetRequests()).toEqual([
       {
-        categories: ["drinks", "outings", "gym", "daily", "milestones"],
+        categories: [
+          "drinks",
+          "outings",
+          "gym",
+          "daily",
+          "milestones",
+          "plans",
+        ],
         todayWeightKg: 99.4,
         confirmation: "RESET",
         password: FILES_PASSWORD,

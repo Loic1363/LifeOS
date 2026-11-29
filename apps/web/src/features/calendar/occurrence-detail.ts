@@ -8,7 +8,13 @@ import {
   formatPace,
   formatTimeRange,
 } from "../../style";
-import type { CalendarTone } from "../../ui";
+import type { CalendarMark, CalendarTone, MarkedState } from "../../ui";
+import {
+  calendarTitleOf,
+  detailLinesOf,
+  markOf,
+  stateLabelOf,
+} from "../plans/occurrence-view";
 import type { CalendarDirectory } from "./calendar-directory";
 import { lastDayOf } from "./event-layout";
 
@@ -63,11 +69,45 @@ export interface OccurrenceDetail {
   readonly calendar: string;
   readonly title: string;
   readonly lines: readonly string[];
+  readonly state?: { readonly mark: MarkedState; readonly label: string };
+}
+
+export function occurrenceTitle(occurrence: Occurrence): string {
+  return occurrence.plan === null
+    ? occurrence.title
+    : calendarTitleOf(occurrence.plan);
+}
+
+export function occurrenceMark(occurrence: Occurrence): {
+  readonly mark?: CalendarMark;
+  readonly markLabel?: string;
+} {
+  const mark = occurrence.plan === null ? undefined : markOf(occurrence.plan);
+  return mark === undefined || occurrence.plan === null
+    ? {}
+    : { mark, markLabel: stateLabelOf(occurrence.plan) };
+}
+
+export function occurrenceLabel(
+  occurrence: Occurrence,
+  time: string,
+  calendarName: string,
+): string {
+  const { markLabel } = occurrenceMark(occurrence);
+  return [
+    occurrenceTitle(occurrence),
+    time,
+    calendarName,
+    ...(markLabel === undefined ? [] : [markLabel]),
+  ].join(", ");
 }
 
 function extraLines(occurrence: Occurrence): readonly string[] {
   if (occurrence.kind === "holiday") {
     return [HOLIDAY_NOTE];
+  }
+  if (occurrence.plan !== null) {
+    return detailLinesOf(occurrence.plan);
   }
   const figures = runFiguresText(occurrence);
   const duration = occurrence.run?.durationSeconds ?? null;
@@ -88,5 +128,13 @@ export function occurrenceDetail(
     calendar: calendar.name,
     title: occurrence.title,
     lines: [occurrenceWhenText(occurrence), ...extraLines(occurrence)],
+    ...(occurrence.plan === null
+      ? {}
+      : {
+          state: {
+            mark: occurrence.plan.state,
+            label: stateLabelOf(occurrence.plan),
+          },
+        }),
   };
 }

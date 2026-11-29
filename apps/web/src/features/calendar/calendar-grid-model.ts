@@ -13,6 +13,7 @@ import type {
   TimeGridMore,
   TimeGridProps,
 } from "../../ui";
+import { stateLabelOf } from "../plans/occurrence-view";
 import type { CalendarDirectory } from "./calendar-directory";
 import { weeksOf } from "./calendar-view";
 import {
@@ -27,7 +28,13 @@ import {
   type PlacedBar,
   type PlacedSegment,
 } from "./event-layout";
-import { occurrenceTimeText, runFiguresText } from "./occurrence-detail";
+import {
+  occurrenceMark,
+  occurrenceTimeText,
+  occurrenceLabel,
+  occurrenceTitle,
+  runFiguresText,
+} from "./occurrence-detail";
 
 export type OpenOccurrence = (
   occurrence: Occurrence,
@@ -35,6 +42,9 @@ export type OpenOccurrence = (
 ) => void;
 
 const DETAIL_FROM_MINUTES = 75;
+const PLANS_LINE_TITLE = "Plans";
+const PLANS_LINE_TONE = "home";
+const SEPARATOR = " · ";
 
 function dayLabel(day: CalendarDateText): string {
   return formatDate(toLocalDate(day));
@@ -75,12 +85,13 @@ function blockOf(
   return {
     key: `${occurrence.key}#${day}`,
     tone: calendar.tone,
-    title: occurrence.title,
+    ...occurrenceMark(occurrence),
+    title: occurrenceTitle(occurrence),
     time,
     ...(detail !== undefined && minutes >= DETAIL_FROM_MINUTES
       ? { detail }
       : {}),
-    label: `${occurrence.title}, ${time}, ${calendar.name}`,
+    label: occurrenceLabel(occurrence, time, calendar.name),
     startHours: hoursOfMinute(segment.startMinute),
     lengthHours: hoursOfMinute(minutes),
     lane: segment.lane,
@@ -106,6 +117,106 @@ export type TimeGridModel = Pick<
   "days" | "bars" | "more" | "barLanes"
 > & { readonly nowLabel?: string };
 
+function isAllDayPlan(occurrence: Occurrence): boolean {
+  return occurrence.plan !== null && !isShownInTimeGrid(occurrence);
+}
+
+function timeGridBarOf(
+  bar: PlacedBar,
+  directory: CalendarDirectory,
+  onOpen: OpenOccurrence,
+): TimeGridBar {
+  const calendar = directory(bar.occurrence);
+  return {
+    key: bar.occurrence.key,
+    tone: calendar.tone,
+    ...occurrenceMark(bar.occurrence),
+    title: occurrenceTitle(bar.occurrence),
+    label: occurrenceLabel(
+      bar.occurrence,
+      occurrenceTimeText(bar.occurrence).toLowerCase(),
+      calendar.name,
+    ),
+    column: bar.column,
+    span: bar.span,
+    lane: bar.lane,
+    continuesBefore: bar.continuesBefore,
+    continuesAfter: bar.continuesAfter,
+    onOpen: (anchor) => {
+      onOpen(bar.occurrence, anchor);
+    },
+  };
+}
+
+function foldedPlansBar(
+  plans: readonly Occurrence[],
+  day: CalendarDateText,
+  column: number,
+  lane: number,
+  onOpenDay: (day: CalendarDateText) => void,
+): TimeGridBar {
+  const count = String(plans.length);
+  const told = plans.map((occurrence) =>
+    occurrence.plan === null
+      ? occurrence.title
+      : `${occurrenceTitle(occurrence)}, ${stateLabelOf(occurrence.plan)}`,
+  );
+  return {
+    key: `plans@${day}`,
+    tone: PLANS_LINE_TONE,
+    marks: plans.flatMap((occurrence) =>
+      occurrence.plan === null
+        ? []
+        : [{ key: occurrence.key, state: occurrence.plan.state }],
+    ),
+    title: `${PLANS_LINE_TITLE}${SEPARATOR}${count}`,
+    label: `${count} plans on ${dayLabel(day)}: ${told.join("; ")}`,
+    column,
+    span: 1,
+    lane,
+    continuesBefore: false,
+    continuesAfter: false,
+    onOpen: () => {
+      onOpenDay(day);
+    },
+  };
+}
+
+function planBarsOf(
+  plans: readonly Occurrence[],
+  days: readonly CalendarDateText[],
+  lane: number,
+  directory: CalendarDirectory,
+  onOpen: OpenOccurrence,
+  onOpenDay: (day: CalendarDateText) => void,
+): readonly TimeGridBar[] {
+  return days.flatMap((day, column) => {
+    const ofTheDay = plans
+      .filter((occurrence) => occurrence.startDate === day)
+      .sort((left, right) => left.title.localeCompare(right.title, "en"));
+    const [only] = ofTheDay;
+    if (only === undefined) {
+      return [];
+    }
+    return ofTheDay.length === 1
+      ? [
+          timeGridBarOf(
+            {
+              occurrence: only,
+              column,
+              span: 1,
+              lane,
+              continuesBefore: false,
+              continuesAfter: false,
+            },
+            directory,
+            onOpen,
+          ),
+        ]
+      : [foldedPlansBar(ofTheDay, day, column, lane, onOpenDay)];
+  });
+}
+
 export function timeGridModel(sources: TimeGridSources): TimeGridModel {
   const { days, occurrences, directory, now, onOpen, onOpenDay } = sources;
   const gridDays: TimeGridDay[] = days.map((day) => {
@@ -124,24 +235,29 @@ export function timeGridModel(sources: TimeGridSources): TimeGridModel {
       ...(today ? { nowHours: hoursOfMinute(now.minute) } : {}),
     };
   });
-  const limited = limitBars(allDayBars(occurrences, days), days.length);
-  const bars: TimeGridBar[] = limited.bars.map((bar) => {
-    const calendar = directory(bar.occurrence);
-    return {
-      key: bar.occurrence.key,
-      tone: calendar.tone,
-      title: bar.occurrence.title,
-      label: `${bar.occurrence.title}, ${occurrenceTimeText(bar.occurrence).toLowerCase()}, ${calendar.name}`,
-      column: bar.column,
-      span: bar.span,
-      lane: bar.lane,
-      continuesBefore: bar.continuesBefore,
-      continuesAfter: bar.continuesAfter,
-      onOpen: (anchor) => {
-        onOpen(bar.occurrence, anchor);
-      },
-    };
-  });
+  const severalDays = days.length > 1;
+  const plans = severalDays ? occurrences.filter(isAllDayPlan) : [];
+  const limited = limitBars(
+    allDayBars(
+      severalDays
+        ? occurrences.filter((occurrence) => !isAllDayPlan(occurrence))
+        : occurrences,
+      days,
+    ),
+    days.length,
+  );
+  const planBars = planBarsOf(
+    plans,
+    days,
+    limited.lanes,
+    directory,
+    onOpen,
+    onOpenDay,
+  );
+  const bars: TimeGridBar[] = [
+    ...limited.bars.map((bar) => timeGridBarOf(bar, directory, onOpen)),
+    ...planBars,
+  ];
   const more: TimeGridMore[] = limited.hidden.flatMap(({ column, count }) => {
     const day = days[column];
     return day === undefined
@@ -161,7 +277,7 @@ export function timeGridModel(sources: TimeGridSources): TimeGridModel {
     days: gridDays,
     bars,
     more,
-    barLanes: limited.lanes,
+    barLanes: limited.lanes + (planBars.length > 0 ? 1 : 0),
     ...(days.includes(now.date) ? { nowLabel: timeOfMinute(now.minute) } : {}),
   };
 }
@@ -195,9 +311,10 @@ function lineOf(
   return {
     key: `${occurrence.key}#${day}`,
     tone: calendar.tone,
-    title: occurrence.title,
+    ...occurrenceMark(occurrence),
+    title: occurrenceTitle(occurrence),
     time,
-    label: `${occurrence.title}, ${time}, ${calendar.name}`,
+    label: occurrenceLabel(occurrence, time, calendar.name),
     onOpen: (anchor) => {
       onOpen(occurrence, anchor);
     },
@@ -215,8 +332,13 @@ function monthBarOf(
   return {
     key: `${occurrence.key}#${week}`,
     tone: calendar.tone,
-    title: occurrence.title,
-    label: `${occurrence.title}, ${occurrenceTimeText(occurrence).toLowerCase()}, ${calendar.name}`,
+    ...occurrenceMark(occurrence),
+    title: occurrenceTitle(occurrence),
+    label: occurrenceLabel(
+      occurrence,
+      occurrenceTimeText(occurrence).toLowerCase(),
+      calendar.name,
+    ),
     column: bar.column,
     span: bar.span,
     lane: bar.lane,

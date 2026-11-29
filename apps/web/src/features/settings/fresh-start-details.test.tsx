@@ -66,7 +66,7 @@ import {
 const BASE = "https://github.com/owner/lifeos/blob/v0.2.1/";
 
 describe("the view of the Fresh start section", () => {
-  it("offers the five categories, all checked at first", () => {
+  it("offers the six categories, all checked at first", () => {
     expect(
       categoryOptions(EVERY_CATEGORY).map((option) => option.title),
     ).toEqual([
@@ -75,12 +75,14 @@ describe("the view of the Fresh start section", () => {
       "Gym sessions",
       "Other daily entries",
       "Milestones",
+      "Plans history",
     ]);
     expect(chosenCategories({ ...EVERY_CATEGORY, gym: false })).toEqual([
       "drinks",
       "outings",
       "daily",
       "milestones",
+      "plans",
     ]);
   });
 

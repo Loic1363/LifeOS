@@ -63,6 +63,7 @@ import { garminHistoryRange, garminKpis, withGarminKpis } from "./garmin-kpis";
 import { hero, SCORE_HISTORY_WEEKS } from "./hero";
 import { milestoneCard } from "./milestone";
 import styles from "./today.module.css";
+import { TodayPlans } from "./TodayPlans";
 import { useDayRowArrangement } from "./use-day-row-arrangement";
 import { RUNNING_CHART_WEEKS, weekRecap } from "./week-recap";
 import { WeekRecap } from "./WeekRecap";
@@ -126,6 +127,7 @@ export interface TodayPageProps {
   now?: () => Date;
   onStartRoutine?: (routineId: number) => void;
   onOpenArea?: (area: AreaName) => void;
+  onOpenPlans?: () => void;
   editLastDrinkOn?: CalendarDateText | null;
 }
 
@@ -136,6 +138,7 @@ export function TodayPage({
   now = currentTime,
   onStartRoutine,
   onOpenArea,
+  onOpenPlans,
   editLastDrinkOn = null,
 }: TodayPageProps = {}): ReactElement {
   const [chosenDay, setChosenDay] = useState<CalendarDateText | null>(
@@ -401,6 +404,12 @@ export function TodayPage({
             <MilestoneCard {...milestone} surface="plain" />
           </section>
         </div>
+
+        <TodayPlans
+          day={selectedDay}
+          onOpenPlans={onOpenPlans}
+          onStartRoutine={onStartRoutine}
+        />
 
         <WeekRecap
           recap={weekRecap({

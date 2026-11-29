@@ -46,6 +46,18 @@
   --tone-tint: var(--color-area-gym-tint);
 }
 
+.toned[data-tone="learning"] {
+  --tone-accent: var(--color-area-learning-accent);
+  --tone-edge: var(--color-area-learning-edge);
+  --tone-tint: var(--color-area-learning-tint);
+}
+
+.toned[data-tone="home"] {
+  --tone-accent: var(--color-home-accent);
+  --tone-edge: var(--color-home-edge);
+  --tone-tint: var(--color-home-tint);
+}
+
 .timeGrid {
   --day-count: 7;
   --bar-lanes: 1;
@@ -754,6 +766,51 @@
   color: var(--color-text-secondary);
   font: var(--text-body);
   font-variant-numeric: tabular-nums;
+}
+
+.itemMark {
+  display: inline-flex;
+  flex: none;
+  margin-right: var(--space-1);
+  vertical-align: text-bottom;
+}
+
+.barMarks {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  vertical-align: text-bottom;
+}
+
+.toned[data-mark="declined"] {
+  --tone-tint: var(--color-surface-hover);
+  --tone-edge: var(--color-border-control);
+}
+
+.toned[data-mark="declined"] .itemTitle {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.toned[data-mark="missed"] {
+  --tone-edge: var(--color-status-problem-text);
+}
+
+.detailState {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font: var(--text-body-strong);
+}
+
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 [data-card-surface="plain"] .toned {

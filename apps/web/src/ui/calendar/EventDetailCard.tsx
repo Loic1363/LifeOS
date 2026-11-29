@@ -4,11 +4,13 @@ import {
   useRef,
   type CSSProperties,
   type ReactElement,
+  type ReactNode,
 } from "react";
 import { defaultScale, type ThemeScale } from "../../style";
 import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
 import { AreaMarker } from "../AreaMarker/AreaMarker";
 import { Icon } from "../Icon/Icon";
+import { type MarkedState, StateMark } from "../StateMark/StateMark";
 import { useTheme } from "../theme/ThemeProvider";
 import styles from "./calendar.module.css";
 import type { CalendarTone } from "./calendar-types";
@@ -25,6 +27,8 @@ export interface EventDetailCardProps {
   calendar: string;
   title: string;
   lines: readonly string[];
+  state?: { readonly mark: MarkedState; readonly label: string };
+  actions?: ReactNode;
   onClose: () => void;
 }
 
@@ -54,6 +58,8 @@ export function EventDetailCard({
   calendar,
   title,
   lines,
+  state,
+  actions,
   onClose,
 }: EventDetailCardProps): ReactElement {
   const narrow = useNarrowViewport();
@@ -118,11 +124,20 @@ export function EventDetailCard({
         </button>
       </div>
       <h3 className={styles["detailTitle"]}>{title}</h3>
+      {state !== undefined && (
+        <p className={styles["detailState"]}>
+          <StateMark state={state.mark} />
+          {state.label}
+        </p>
+      )}
       {lines.map((line) => (
         <p key={line} className={styles["detailLine"]}>
           {line}
         </p>
       ))}
+      {actions !== undefined && (
+        <div className={styles["detailActions"]}>{actions}</div>
+      )}
     </div>
   );
 }

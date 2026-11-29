@@ -81,6 +81,7 @@ describe("GET /api/fresh-start", () => {
         gym: null,
         daily: null,
         milestones: null,
+        plans: null,
       },
       lastWeight: { date: "2026-11-20", weightKg: 101 },
       todayWeightKg: null,

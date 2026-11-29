@@ -62,6 +62,11 @@ export const CATEGORY_WORDS: Readonly<Record<ResetCategory, CategoryWords>> = {
     description:
       "Restarts at level 1 with no achievement and no coin. Experience, achievements and missions count again from tomorrow.",
   },
+  plans: {
+    title: "Plans history",
+    description:
+      "Deletes what was done, declined, postponed and missed. Keeps your plans, which count again from today.",
+  },
 };
 
 export type CategoryChoice = Readonly<Record<ResetCategory, boolean>>;
@@ -72,6 +77,7 @@ export const EVERY_CATEGORY: CategoryChoice = {
   gym: true,
   daily: true,
   milestones: true,
+  plans: true,
 };
 
 export function categoryOptions(choice: CategoryChoice): OptionItem[] {

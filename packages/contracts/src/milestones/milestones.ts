@@ -29,6 +29,8 @@ export const COIN_SOURCE_KINDS = [
   "achievement-tier",
   "mission",
   "mission-bonus",
+  "plan-occurrence",
+  "plan-period",
 ] as const;
 
 export const MISSION_PERIODS = ["day", "week"] as const;
@@ -44,6 +46,7 @@ export const ACHIEVEMENT_CATEGORIES = [
   "social",
   "drinks",
   "logging",
+  "plans",
 ] as const;
 
 export const ACHIEVEMENT_FAMILIES = [
@@ -83,6 +86,9 @@ export const ACHIEVEMENT_FAMILIES = [
   "best-evolution-score",
   "weeks-at-target",
   "weeks-at-target-in-a-row",
+  "plan-occurrences-done",
+  "plan-occurrences-in-a-row",
+  "plan-goals-reached",
 ] as const;
 
 export const CHARACTER_TRAITS = [

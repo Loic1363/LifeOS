@@ -234,6 +234,7 @@ describe("the header", () => {
       ["social", "Social", 0],
       ["drinks", "Drinks", 0],
       ["logging", "Logging", 0],
+      ["plans", "Plans", 0],
     ]);
   });
 });

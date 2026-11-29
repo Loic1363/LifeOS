@@ -1,3 +1,4 @@
+import { FakePlanRepository } from "../../../test/fake-plan-repository.js";
 import {
   apiErrorResponseSchema,
   scoreHistoryResponseSchema,
@@ -243,6 +244,7 @@ async function startWithDemoData(): Promise<TestApi> {
     new FakeRewardsRepository(),
     new FakeSettingsRepository(),
     new FakeProfileRepository(),
+    new FakePlanRepository(),
   ).replaceEverythingWith(generateDemoData(TODAY));
   return start({ dayLogs, goals, clock, garminRecords, learning, gym });
 }
@@ -352,14 +354,14 @@ describe("GET /api/score", () => {
     expect(body.pillars[0]?.criteria).toEqual([
       {
         key: "sleep",
-        points: 60,
-        maximum: 80,
+        points: 53,
+        maximum: 70,
         inputs: { nights: 2, averageScore: 75.5 },
       },
       {
         key: "alcohol",
-        points: 38,
-        maximum: 80,
+        points: 33,
+        maximum: 70,
         inputs: {
           weeks: 2,
           daysElapsed: 12,
@@ -374,26 +376,32 @@ describe("GET /api/score", () => {
       },
       {
         key: "running",
-        points: 27,
-        maximum: 80,
+        points: 22,
+        maximum: 65,
         inputs: { distanceKm: 30, runs: 1, weeklyGoalKm: 21, targetKm: 90 },
       },
       {
         key: "weight",
         points: 0,
-        maximum: 80,
+        maximum: 65,
         inputs: { headline: null, weightKg: null, weightDate: null },
       },
       {
         key: "gym",
-        points: 12,
-        maximum: 80,
+        points: 10,
+        maximum: 65,
         inputs: {
           count: 2,
           weeklyTarget: 3,
           cappedCount: 2,
           windowTarget: 12.857143,
         },
+      },
+      {
+        key: "homeUpkeep",
+        points: 0,
+        maximum: 65,
+        inputs: { done: 0, declined: 0, missed: 0, tracked: false },
       },
     ]);
     expect(body.pillars[1]?.criteria).toEqual([
@@ -444,8 +452,8 @@ describe("GET /api/score", () => {
         },
       },
     ]);
-    expect(body.pillars.map((pillar) => pillar.points)).toEqual([137, 46, 70]);
-    expect(body.total).toBe(253);
+    expect(body.pillars.map((pillar) => pillar.points)).toEqual([118, 46, 70]);
+    expect(body.total).toBe(234);
   });
 
   it("follows the weekly targets set in the goals", async () => {
@@ -519,18 +527,19 @@ describe("GET /api/score", () => {
     const body = await score(testApi);
 
     expect(pointsByCriterion(body)).toEqual({
-      sleep: 56,
-      alcohol: 46,
-      running: 27,
+      sleep: 49,
+      alcohol: 41,
+      running: 22,
       weight: 0,
       gym: 0,
+      homeUpkeep: 0,
       englishEpisodes: 0,
       reading: 0,
       vocabulary: 0,
       outings: 0,
     });
-    expect(body.pillars[0]?.points).toBe(129);
-    expect(body.total).toBe(129);
+    expect(body.pillars[0]?.points).toBe(112);
+    expect(body.total).toBe(112);
   });
 
   it("gives the change against the score 30 days earlier", async () => {
@@ -547,16 +556,16 @@ describe("GET /api/score", () => {
     const before = await score(testApi, "?date=2026-10-14");
 
     expect(pointsByCriterion(before)).toMatchObject({
-      alcohol: 48,
+      alcohol: 42,
       outings: 70,
     });
     expect(pointsByCriterion(now)).toMatchObject({
-      alcohol: 35,
+      alcohol: 31,
       outings: 35,
     });
-    expect(before.total).toBe(118);
-    expect(now.total).toBe(70);
-    expect(now.change).toBe(-48);
+    expect(before.total).toBe(112);
+    expect(now.total).toBe(66);
+    expect(now.change).toBe(-46);
     expect(now.changeSince).toBe(before.date);
   });
 
@@ -639,19 +648,20 @@ describe("GET /api/score", () => {
 });
 
 describe("gym in GET /api/score", () => {
-  it("lists five health criteria of 80 points, gym last, with three sessions a week by default", async () => {
+  it("lists six health criteria, gym before home upkeep, with three sessions a week by default", async () => {
     const body = await score(await start());
 
     expect(
       body.pillars[0]?.criteria.map(({ key, maximum }) => [key, maximum]),
     ).toEqual([
-      ["sleep", 80],
-      ["alcohol", 80],
-      ["running", 80],
-      ["weight", 80],
-      ["gym", 80],
+      ["sleep", 70],
+      ["alcohol", 70],
+      ["running", 65],
+      ["weight", 65],
+      ["gym", 65],
+      ["homeUpkeep", 65],
     ]);
-    expect(body.pillars[0]?.criteria.at(-1)?.inputs).toMatchObject({
+    expect(body.pillars[0]?.criteria.at(-2)?.inputs).toMatchObject({
       count: 0,
       weeklyTarget: 3,
     });
@@ -660,8 +670,8 @@ describe("gym in GET /api/score", () => {
   it("counts a day as a session from three sets, over all its workouts", async () => {
     const body = await score(await start({ gym: await gymOfTheLastWeeks() }));
 
-    expect(pointsByCriterion(body)["gym"]).toBe(12);
-    expect(body.total).toBe(12);
+    expect(pointsByCriterion(body)["gym"]).toBe(10);
+    expect(body.total).toBe(10);
   });
 
   it("follows the gym target set in the goals", async () => {
@@ -675,9 +685,9 @@ describe("gym in GET /api/score", () => {
       }),
     );
 
-    expect(body.pillars[0]?.criteria.at(-1)).toMatchObject({
+    expect(body.pillars[0]?.criteria.at(-2)).toMatchObject({
       key: "gym",
-      points: 32,
+      points: 26,
       inputs: { count: 2, weeklyTarget: 1, cappedCount: 1.714286 },
     });
   });
@@ -688,8 +698,8 @@ describe("gym in GET /api/score", () => {
     expect(await history(testApi, "2026-10-26", "2026-11-13")).toEqual({
       weeks: [
         { week: "2026-W44", date: "2026-11-01", total: 0 },
-        { week: "2026-W45", date: "2026-11-08", total: 6 },
-        { week: "2026-W46", date: "2026-11-13", total: 12 },
+        { week: "2026-W45", date: "2026-11-08", total: 5 },
+        { week: "2026-W46", date: "2026-11-13", total: 10 },
       ],
     });
   });
@@ -708,9 +718,9 @@ describe("GET /api/score/history", () => {
 
     expect(await history(testApi, "2026-10-26", "2026-11-12")).toEqual({
       weeks: [
-        { week: "2026-W44", date: "2026-11-01", total: 67 },
-        { week: "2026-W45", date: "2026-11-08", total: 118 },
-        { week: "2026-W46", date: "2026-11-12", total: 154 },
+        { week: "2026-W44", date: "2026-11-01", total: 63 },
+        { week: "2026-W45", date: "2026-11-08", total: 112 },
+        { week: "2026-W46", date: "2026-11-12", total: 148 },
       ],
     });
   });

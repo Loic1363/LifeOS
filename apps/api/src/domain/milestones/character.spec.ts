@@ -34,6 +34,7 @@ const HISTORY: LifeHistory = {
   series: [],
   books: [],
   words: [],
+  plans: [],
   goals: EMPTY_GOALS,
   birthday: null,
 };
@@ -239,7 +240,7 @@ describe("characterOf", () => {
 
   it("counts the badges and gives each category its highest tier", () => {
     expect(character.badges).toEqual({ unlocked: 4, total: 5 });
-    expect(character.categories).toHaveLength(8);
+    expect(character.categories).toHaveLength(9);
     expect(character.categories[0]).toEqual({
       category: "running",
       family: "longest-run",

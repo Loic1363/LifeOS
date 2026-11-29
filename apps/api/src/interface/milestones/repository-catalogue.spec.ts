@@ -14,8 +14,8 @@ describe("the catalogue of the repository", () => {
   it("is valid and holds about 100 achievements, about 60 with five tiers", () => {
     const fiveTiers = catalogue.filter((entry) => entry.tiers.length === 5);
 
-    expect(catalogue).toHaveLength(102);
-    expect(fiveTiers).toHaveLength(62);
+    expect(catalogue).toHaveLength(107);
+    expect(fiveTiers).toHaveLength(67);
     expect(catalogue.length - fiveTiers.length).toBe(40);
   });
 

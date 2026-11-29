@@ -11,6 +11,7 @@ export interface RenderTodayOptions {
   readonly now?: () => Date;
   readonly onStartRoutine?: (routineId: number) => void;
   readonly onOpenArea?: (area: AreaName) => void;
+  readonly onOpenPlans?: () => void;
   readonly editLastDrinkOn?: string;
   readonly strict?: boolean;
 }
@@ -19,6 +20,7 @@ export function renderToday({
   now,
   onStartRoutine,
   onOpenArea,
+  onOpenPlans,
   editLastDrinkOn,
   strict = false,
 }: RenderTodayOptions = {}): void {
@@ -32,6 +34,7 @@ export function renderToday({
           {...(now === undefined ? {} : { now })}
           {...(onStartRoutine === undefined ? {} : { onStartRoutine })}
           {...(onOpenArea === undefined ? {} : { onOpenArea })}
+          {...(onOpenPlans === undefined ? {} : { onOpenPlans })}
           {...(editLastDrinkOn === undefined ? {} : { editLastDrinkOn })}
         />
       </GoalsPanelProvider>

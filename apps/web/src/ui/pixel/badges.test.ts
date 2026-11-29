@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BADGE_CATEGORIES,
+  EXPLORED_BADGE_CATEGORIES,
   BADGE_CELL,
   BADGE_LOOKS,
   BADGE_TIERS,
@@ -57,6 +58,9 @@ const FAMILIES = [
   "best-evolution-score",
   "weeks-at-target",
   "weeks-at-target-in-a-row",
+  "plan-occurrences-done",
+  "plan-occurrences-in-a-row",
+  "plan-goals-reached",
 ];
 
 const picture = (grid: PixelGrid): string => JSON.stringify(grid.rows());
@@ -68,11 +72,11 @@ function colorsOf(grid: PixelGrid): Set<PixelColor> {
 }
 
 describe("badge frames", () => {
-  it("give each of the eight categories its own shape", () => {
+  it("give each of the nine categories its own shape", () => {
     const frames = BADGE_CATEGORIES.map((category) =>
       picture(drawBadgeFrame(category, "bronze")),
     );
-    expect(new Set(frames).size).toBe(8);
+    expect(new Set(frames).size).toBe(9);
     expect(
       BADGE_CATEGORIES.map((category) => BADGE_LOOKS[category].shape),
     ).toEqual([
@@ -84,6 +88,7 @@ describe("badge frames", () => {
       "diamond",
       "cap",
       "square",
+      "shield",
     ]);
   });
 
@@ -176,6 +181,11 @@ describe("pictograms", () => {
     expect(colored("weight")).toEqual(["body"]);
     expect(colored("drinks")).toEqual(["drinks"]);
     expect(colored("logging")).toEqual(["ink"]);
+    expect(
+      [
+        ...colorsOf(drawPictogram("plans", pictogramOf("plan-goals-reached"))),
+      ].sort(),
+    ).toEqual(["dark", "ink"]);
   });
 
   it("stay inside the body of the shapes they are drawn for", () => {
@@ -202,6 +212,9 @@ describe("pictograms", () => {
         (family) => FAMILY_CATEGORIES[family].length > 0,
       ),
     ).toBe(true);
-    expect(FAMILY_CATEGORIES["weeks-at-target"]).toEqual(BADGE_CATEGORIES);
+    expect(FAMILY_CATEGORIES["weeks-at-target"]).toEqual(
+      EXPLORED_BADGE_CATEGORIES,
+    );
+    expect(FAMILY_CATEGORIES["plan-occurrences-done"]).toEqual(["plans"]);
   });
 });

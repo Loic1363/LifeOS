@@ -60,6 +60,7 @@ import {
 } from "./fake-files-api";
 import { FakeGarminApi } from "./fake-garmin-api";
 import { FakeGymApi } from "./fake-gym-api";
+import { FakePlansApi } from "./fake-plans-api";
 import { FakeUpdatesApi } from "./fake-updates-api";
 import { FakeLearningApi } from "./fake-learning-api";
 import { NEW_CHARACTER, NO_ARTWORK_MANIFEST } from "./character-fixtures";
@@ -324,6 +325,7 @@ export class FakeApi {
   readonly calendar = new FakeCalendarApi();
   readonly learning = new FakeLearningApi(() => this.defaultDay);
   readonly gym = new FakeGymApi(() => this.defaultDay);
+  readonly plans = new FakePlansApi(() => this.defaultDay);
   readonly files = new FakeFilesApi();
   readonly updates = new FakeUpdatesApi();
   readonly uploads = new FakeUploads();
@@ -431,6 +433,10 @@ export class FakeApi {
       return gymAnswer.status === NO_CONTENT_STATUS
         ? new Response(null, { status: NO_CONTENT_STATUS })
         : json(gymAnswer.status, gymAnswer.body);
+    }
+    const plansAnswer = this.plans.route(method, path, query, body);
+    if (plansAnswer !== null) {
+      return json(plansAnswer.status, plansAnswer.body);
     }
     const learningAnswer = this.learning.route(method, path, query, body);
     if (learningAnswer !== null) {

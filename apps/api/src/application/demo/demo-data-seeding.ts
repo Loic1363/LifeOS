@@ -13,6 +13,7 @@ import {
 } from "../fresh-start/fresh-start-repository.js";
 import type { MilestonesRepository } from "../milestones/milestones-repository.js";
 import type { RewardsRepository } from "../milestones/rewards-repository.js";
+import type { PlanRepository } from "../plans/plan-repository.js";
 import type { ProfileRepository } from "../profile/profile-repository.js";
 import type { SettingsRepository } from "../settings/settings-repository.js";
 import { ClearDay } from "../day-log/clear-day.js";
@@ -37,10 +38,12 @@ import type {
   VocabularyRepository,
 } from "../learning/vocabulary-repository.js";
 import { normalizeTerm } from "../../domain/learning/vocabulary-term.js";
+import type { PlanLink } from "../../domain/plans/plan.js";
 import { formatMinuteOfDay } from "../../domain/calendar/time-of-day.js";
 import type { DemoCalendar } from "./demo-calendar.js";
 import type { DemoGym, DemoGymSet } from "./demo-gym.js";
 import type { DemoBook, DemoSeries } from "./demo-learning.js";
+import type { DemoPlan } from "./demo-plans.js";
 import type {
   DemoSighting,
   DemoSightingPlace,
@@ -102,6 +105,7 @@ export class DemoDataSeeding {
     private readonly rewards: Pick<RewardsRepository, "startOver">,
     private readonly settings: Pick<SettingsRepository, "save">,
     private readonly profile: Pick<ProfileRepository, "save" | "removePhoto">,
+    private readonly plans: PlanRepository,
     private readonly freshStart: FreshStartEraser = NOTHING_TO_FORGET,
   ) {
     this.clock = clock;
@@ -126,7 +130,8 @@ export class DemoDataSeeding {
       (await this.series.list()).length > 0 ||
       (await this.books.list()).length > 0 ||
       (await this.vocabulary.list()).length > 0 ||
-      (await this.gym.holdsRecords())
+      (await this.gym.holdsRecords()) ||
+      (await this.plans.list()).length > 0
     );
   }
 
@@ -159,11 +164,50 @@ export class DemoDataSeeding {
       await this.addWord(word, series, bookIds);
     }
     await this.replaceGymWith(demo.gym);
+    await this.replacePlansWith(demo.plans, series);
     await this.milestones.removeAll();
     await this.rewards.startOver(defaultEntryDate(this.clock.now()));
     await this.settings.save(DEFAULT_SETTINGS);
     await this.profile.save(INITIAL_PROFILE);
     await this.profile.removePhoto();
+  }
+
+  private async linkOf(
+    plan: DemoPlan,
+    series: SeriesRecord,
+  ): Promise<PlanLink | null> {
+    if (plan.linkName === null) {
+      return null;
+    }
+    if (plan.details.category === "series" && series.name === plan.linkName) {
+      return { kind: "series", id: series.id };
+    }
+    const routine = (await this.gym.listRoutines()).find(
+      (candidate) => candidate.name === plan.linkName,
+    );
+    if (plan.details.category !== "gym" || routine === undefined) {
+      throw new Error(`The demo plans name an unknown link: ${plan.linkName}`);
+    }
+    return { kind: "routine", id: routine.id };
+  }
+
+  private async replacePlansWith(
+    demo: readonly DemoPlan[],
+    series: SeriesRecord,
+  ): Promise<void> {
+    await this.plans.removeAll();
+    for (const plan of demo) {
+      const added = await this.plans.add(
+        { ...plan.details, link: await this.linkOf(plan, series) },
+        plan.activeFrom,
+      );
+      await this.plans.saveOccurrences(
+        plan.occurrences.map((occurrence) => ({
+          ...occurrence,
+          planId: added.id,
+        })),
+      );
+    }
   }
 
   private async replaceGymWith(demo: DemoGym): Promise<void> {

@@ -119,12 +119,17 @@ async function restartMilestones(
   });
 }
 
+async function deletePlanHistory(transaction: Transaction): Promise<void> {
+  await transaction.planOccurrence.deleteMany();
+}
+
 const CATEGORY_DELETIONS: Readonly<Record<ResetCategory, CategoryDeletion>> = {
   drinks: deleteDrinks,
   outings: deleteOutings,
   gym: deleteGymSessions,
   daily: clearDailyEntries,
   milestones: restartMilestones,
+  plans: deletePlanHistory,
 };
 
 async function writeTodayWeight(

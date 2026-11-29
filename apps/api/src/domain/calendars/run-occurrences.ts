@@ -55,5 +55,6 @@ export function runOccurrence(activity: GarminActivity): Occurrence | null {
       durationSeconds: activity.durationSeconds,
       paceSecondsPerKm: paceSecondsPerKm(activity.averageSpeedMps),
     },
+    plan: null,
   };
 }

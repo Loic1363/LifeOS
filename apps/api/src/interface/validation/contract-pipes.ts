@@ -43,6 +43,13 @@ import {
   type NewWordInput,
   type NextViewingInput,
   type OccurrencesQuery,
+  type NewPlanInput,
+  type PlanDayQuery,
+  type PlanInput,
+  type PlanOccurrenceActionInput,
+  type PlanOccurrencePath,
+  type PlanStatisticsQuery,
+  type PlanStatusInput,
   type ReadingProgressInput,
   type ReadingProgressPath,
   type RecordIdPath,
@@ -110,6 +117,13 @@ import {
   newWordInputSchema,
   nextViewingInputSchema,
   occurrencesQuerySchema,
+  newPlanInputSchema,
+  planDayQuerySchema,
+  planInputSchema,
+  planOccurrenceActionInputSchema,
+  planOccurrencePathSchema,
+  planStatisticsQuerySchema,
+  planStatusInputSchema,
   readingProgressInputSchema,
   readingProgressPathSchema,
   recordIdPathSchema,
@@ -445,3 +459,29 @@ export const resetInputPipe = new ZodValidationPipe<ResetInput>(
 export const undoResetInputPipe = new ZodValidationPipe<UndoResetInput>(
   undoResetInputSchema,
 );
+
+export const newPlanInputPipe = new ZodValidationPipe<NewPlanInput>(
+  newPlanInputSchema,
+);
+
+export const planInputPipe = new ZodValidationPipe<PlanInput>(planInputSchema);
+
+export const planStatusInputPipe = new ZodValidationPipe<PlanStatusInput>(
+  planStatusInputSchema,
+);
+
+export const planDayQueryPipe = new ZodValidationPipe<PlanDayQuery>(
+  planDayQuerySchema,
+);
+
+export const planStatisticsQueryPipe =
+  new ZodValidationPipe<PlanStatisticsQuery>(planStatisticsQuerySchema);
+
+export const planOccurrencePathPipe = new ZodValidationPipe<PlanOccurrencePath>(
+  planOccurrencePathSchema,
+);
+
+export const planOccurrenceActionInputPipe =
+  new ZodValidationPipe<PlanOccurrenceActionInput>(
+    planOccurrenceActionInputSchema,
+  );

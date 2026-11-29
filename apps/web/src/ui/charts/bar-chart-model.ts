@@ -64,6 +64,7 @@ export interface BarChartModel {
   readonly valueTicks: readonly ValueTick[];
   readonly bars: readonly PlottedBar[];
   readonly limitY: number | null;
+  readonly limitLabelY: number | null;
 }
 
 export const MINIMUM_BARS = 2;
@@ -71,6 +72,33 @@ export const MINIMUM_BARS = 2;
 function labelStep(count: number, box: PlotBox, style: ChartStyle): number {
   const room = Math.floor(box.width / (style.metrics.tickSpacing / 2));
   return Math.max(1, Math.ceil(count / Math.max(1, room)));
+}
+
+function tallestUnderTheLabel(
+  bars: readonly ChartBar[],
+  rightEdges: readonly number[],
+  limit: ChartLimit,
+  box: PlotBox,
+  style: ChartStyle,
+): number {
+  const labelLeft =
+    box.right - limit.label.length * style.metrics.tickCharacter;
+  return bars.reduce(
+    (tallest, bar, index) =>
+      (rightEdges[index] ?? box.left) > labelLeft
+        ? Math.max(tallest, bar.value)
+        : tallest,
+    0,
+  );
+}
+
+function valueLeavingRoomAbove(
+  value: number,
+  box: PlotBox,
+  style: ChartStyle,
+): number {
+  const labelRoom = style.metrics.labelGap + style.metrics.tickHeight;
+  return value / (1 - Math.min(labelRoom, box.height / 2) / box.height);
 }
 
 export function barChartModel(input: BarChartInput): BarChartModel | null {
@@ -85,20 +113,44 @@ export function barChartModel(input: BarChartInput): BarChartModel | null {
     box,
     style,
   );
+  const width = Math.min(x.bandwidth(), style.metrics.barMax);
+  const centers = bars.map(
+    (bar) => (x(bar.key) ?? box.left) + x.bandwidth() / 2,
+  );
+  const passingUnderTheLabel =
+    limit === undefined
+      ? 0
+      : Math.max(
+          0,
+          tallestUnderTheLabel(
+            bars,
+            centers.map((center) => center + width / 2),
+            limit,
+            box,
+            style,
+          ),
+        );
+  const labelSits =
+    limit === undefined ? 0 : Math.max(limit.value, passingUnderTheLabel);
   const y = valueScaleOf(
-    [...bars.map((bar) => bar.value), ...(limit ? [limit.value] : [])],
+    [
+      ...bars.map((bar) => bar.value),
+      ...(limit === undefined ? [] : [limit.value]),
+      ...(limit !== undefined && passingUnderTheLabel > limit.value
+        ? [valueLeavingRoomAbove(passingUnderTheLabel, box, style)]
+        : []),
+    ],
     box,
     true,
     style,
   );
-  const width = Math.min(x.bandwidth(), style.metrics.barMax);
   const step = labelStep(bars.length, box, style);
   const lastIndex = bars.length - 1;
   return {
     box,
     valueTicks: valueTicksOf(y, box, style),
     bars: bars.map((bar, index) => {
-      const center = (x(bar.key) ?? box.left) + x.bandwidth() / 2;
+      const center = centers[index] ?? box.left;
       const top = y(Math.max(0, bar.value));
       const bottom =
         bar.low === undefined ? box.bottom : y(Math.max(0, bar.low));
@@ -127,5 +179,7 @@ export function barChartModel(input: BarChartInput): BarChartModel | null {
       };
     }),
     limitY: limit === undefined ? null : y(limit.value),
+    limitLabelY:
+      limit === undefined ? null : y(labelSits) - style.metrics.labelGap,
   };
 }

@@ -15,6 +15,8 @@ import { setsPerDay } from "../gym/gym-session.js";
 import type { Workout } from "../gym/workout.js";
 import { newSenseDays } from "../learning/new-senses.js";
 import type { Word } from "../learning/vocabulary.js";
+import { settledHomeOccurrences } from "../plans/home-upkeep.js";
+import type { PlanTimeline } from "../plans/plan-day.js";
 import type { Birthday } from "../profile/birthday.js";
 import type { ScoreSources } from "../score/evolution-score.js";
 import type { LoggedWeight } from "../weight/logged-weight.js";
@@ -37,6 +39,7 @@ export interface LifeHistory {
   readonly series: readonly WatchedSeries[];
   readonly books: readonly ReadBook[];
   readonly words: readonly Word[];
+  readonly plans: readonly PlanTimeline[];
   readonly goals: Goals;
   readonly birthday: Birthday | null;
   readonly countedFrom?: CalendarDate | null;
@@ -84,6 +87,7 @@ export function scoreSourcesOf(history: LifeHistory): ScoreSources {
     sleeps: history.sleeps,
     activities: history.activities,
     gymDays: setsPerDay(history.workouts),
+    homeOccurrences: settledHomeOccurrences(history.plans),
     learning: {
       viewings: history.series.flatMap((series) => series.viewings),
       books: history.books.map((book) => book.marks),
@@ -126,6 +130,7 @@ export function achievementHistoryOf(
     series: history.series,
     books: history.books,
     words: history.words,
+    plans: history.plans,
     goals: history.goals,
     scores:
       countedFrom == null

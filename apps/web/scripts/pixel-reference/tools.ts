@@ -1,6 +1,6 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { BadgeCategory } from "../../src/ui/pixel/badges.ts";
+import type { ExploredBadgeCategory } from "../../src/ui/pixel/badges.ts";
 import type { PictogramFamily } from "../../src/ui/pixel/pictograms.ts";
 import {
   DRAFT_FAMILIES,
@@ -92,7 +92,7 @@ function rowsOf(grid: ToolGrid): PixelRows {
 
 function toolCategory(
   tools: ExplorationTools,
-  category: BadgeCategory,
+  category: ExploredBadgeCategory,
 ): ToolCategory {
   const drafted = tools.badges.CATEGORIES.find(({ key }) => key === category);
   if (drafted === undefined) {

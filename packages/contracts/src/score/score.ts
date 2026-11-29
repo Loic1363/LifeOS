@@ -17,6 +17,7 @@ export const SCORE_CRITERIA = [
   "running",
   "weight",
   "gym",
+  "homeUpkeep",
   "englishEpisodes",
   "reading",
   "vocabulary",
@@ -30,17 +31,18 @@ export const SCORE_PILLAR_MAXIMUM = {
 } as const;
 
 export const SCORE_PILLAR_CRITERIA = {
-  health: ["sleep", "alcohol", "running", "weight", "gym"],
+  health: ["sleep", "alcohol", "running", "weight", "gym", "homeUpkeep"],
   learning: ["englishEpisodes", "reading", "vocabulary"],
   social: ["outings"],
 } as const;
 
 export const SCORE_CRITERION_MAXIMUM = {
-  sleep: 80,
-  alcohol: 80,
-  running: 80,
-  weight: 80,
-  gym: 80,
+  sleep: 70,
+  alcohol: 70,
+  running: 65,
+  weight: 65,
+  gym: 65,
+  homeUpkeep: 65,
   englishEpisodes: 120,
   reading: 120,
   vocabulary: 60,
@@ -48,17 +50,17 @@ export const SCORE_CRITERION_MAXIMUM = {
 } as const;
 
 export const SCORE_SLEEP_SCORE_FULL = 100;
-export const SCORE_ALCOHOL_FREE_DAYS_POINTS = 40;
-export const SCORE_ALCOHOL_LIMIT_WEEKS_POINTS = 24;
-export const SCORE_ALCOHOL_FEWER_WEEKS_POINTS = 16;
+export const SCORE_ALCOHOL_FREE_DAYS_POINTS = 35;
+export const SCORE_ALCOHOL_LIMIT_WEEKS_POINTS = 21;
+export const SCORE_ALCOHOL_FEWER_WEEKS_POINTS = 14;
 export const SCORE_RUNNING_KM_WITHOUT_GOAL = 40;
 
 export const SCORE_WEIGHT_HEADLINE_POINTS = {
-  on_track: 80,
-  faster_than_planned: 64,
-  catching_up: 56,
-  slowing_down: 40,
-  behind_plan: 24,
+  on_track: 65,
+  faster_than_planned: 52,
+  catching_up: 45.5,
+  slowing_down: 32.5,
+  behind_plan: 19.5,
   not_enough_data: 0,
 } as const;
 
@@ -145,6 +147,18 @@ function weeklyCappedCriterionSchema<Key extends string>(key: Key) {
   });
 }
 
+export const homeUpkeepCriterionSchema = z.strictObject({
+  key: z.literal("homeUpkeep"),
+  points: pointsSchema,
+  maximum: maximumSchema,
+  inputs: z.strictObject({
+    done: countSchema,
+    declined: countSchema,
+    missed: countSchema,
+    tracked: z.boolean(),
+  }),
+});
+
 export const gymCriterionSchema = weeklyCappedCriterionSchema("gym");
 export const englishEpisodesCriterionSchema =
   weeklyCappedCriterionSchema("englishEpisodes");
@@ -159,6 +173,7 @@ export const scoreCriterionSchema = z.discriminatedUnion("key", [
   runningCriterionSchema,
   weightCriterionSchema,
   gymCriterionSchema,
+  homeUpkeepCriterionSchema,
   englishEpisodesCriterionSchema,
   readingCriterionSchema,
   vocabularyCriterionSchema,
@@ -204,6 +219,7 @@ export type RunningCriterion = z.infer<typeof runningCriterionSchema>;
 export type WeightCriterion = z.infer<typeof weightCriterionSchema>;
 export type WeeklyCappedInputs = z.infer<typeof weeklyCappedInputsSchema>;
 export type GymCriterion = z.infer<typeof gymCriterionSchema>;
+export type HomeUpkeepCriterion = z.infer<typeof homeUpkeepCriterionSchema>;
 export type EnglishEpisodesCriterion = z.infer<
   typeof englishEpisodesCriterionSchema
 >;

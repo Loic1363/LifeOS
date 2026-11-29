@@ -3,6 +3,7 @@ import type { DayLog } from "../day/day-log.js";
 import type { GarminActivity, GarminSleep } from "../garmin/garmin-records.js";
 import type { Goals } from "../goals/goals.js";
 import type { DaySets } from "../gym/gym-session.js";
+import type { SettledOccurrence } from "../plans/occurrence.js";
 import type { LoggedWeight } from "../weight/logged-weight.js";
 import { weightPlanOf } from "../weight/weight-plan.js";
 import {
@@ -16,6 +17,10 @@ import {
   englishEpisodesCriterion,
 } from "./english-episodes-criterion.js";
 import { type GymCriterion, gymCriterion } from "./gym-criterion.js";
+import {
+  type HomeUpkeepCriterion,
+  homeUpkeepCriterion,
+} from "./home-upkeep-criterion.js";
 import {
   type OutingsCriterion,
   outingsCriterion,
@@ -53,6 +58,7 @@ export type ScoreCriterion =
   | RunningCriterion
   | WeightCriterion
   | GymCriterion
+  | HomeUpkeepCriterion
   | EnglishEpisodesCriterion
   | ReadingCriterion
   | VocabularyCriterion
@@ -92,6 +98,7 @@ export interface ScoreSources {
   readonly sleeps: readonly GarminSleep[];
   readonly activities: readonly GarminActivity[];
   readonly gymDays: readonly DaySets[];
+  readonly homeOccurrences: readonly SettledOccurrence[];
   readonly learning: LearningSources;
   readonly goals: Goals;
   readonly weightCountedFrom?: CalendarDate | null;
@@ -159,6 +166,7 @@ export function evolutionScore(
         sources.weightCountedFrom ?? null,
       ),
       gymCriterion(sources.gymDays, window, goals.weeklyGymSessions),
+      homeUpkeepCriterion(sources.homeOccurrences, window),
     ]),
     trackedPillar("learning", [
       englishEpisodesCriterion(

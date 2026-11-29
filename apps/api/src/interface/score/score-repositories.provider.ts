@@ -26,6 +26,9 @@ import {
   VOCABULARY_REPOSITORY,
   type VocabularyRepository,
 } from "../../application/learning/vocabulary-repository.js";
+import { CLOCK, type Clock } from "../../application/clock.js";
+import { CurrentPlanTimelines } from "../../application/plans/current-plan-timelines.js";
+import { PlanTimelines } from "../../application/plans/plan-timelines.js";
 import type { ScoreRepositories } from "../../application/score/score-sources.js";
 
 export const SCORE_REPOSITORIES = Symbol("ScoreRepositories");
@@ -40,6 +43,8 @@ export const scoreRepositoriesProvider = {
     series: SeriesRepository,
     books: BookRepository,
     vocabulary: VocabularyRepository,
+    plans: PlanTimelines,
+    clock: Clock,
   ): ScoreRepositories => ({
     dayLogs,
     garminRecords,
@@ -48,6 +53,7 @@ export const scoreRepositoriesProvider = {
     series,
     books,
     vocabulary,
+    plans: new CurrentPlanTimelines(plans, clock),
   }),
   inject: [
     DAY_LOG_REPOSITORY,
@@ -57,5 +63,7 @@ export const scoreRepositoriesProvider = {
     SERIES_REPOSITORY,
     BOOK_REPOSITORY,
     VOCABULARY_REPOSITORY,
+    PlanTimelines,
+    CLOCK,
   ],
 };

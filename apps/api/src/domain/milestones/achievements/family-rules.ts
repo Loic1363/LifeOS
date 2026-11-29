@@ -33,6 +33,11 @@ import {
   runs,
 } from "./families/running.js";
 import {
+  planGoalsReached,
+  planOccurrencesDone,
+  planOccurrencesInARow,
+} from "./families/plans.js";
+import {
   bestSleepScore,
   deepSleep,
   nights,
@@ -88,4 +93,7 @@ export const FAMILY_RULES: Readonly<Record<AchievementFamily, FamilyRule>> = {
   "best-evolution-score": bestEvolutionScore,
   "weeks-at-target": weeksAtTarget,
   "weeks-at-target-in-a-row": weeksAtTargetInARow,
+  "plan-occurrences-done": planOccurrencesDone,
+  "plan-occurrences-in-a-row": planOccurrencesInARow,
+  "plan-goals-reached": planGoalsReached,
 };

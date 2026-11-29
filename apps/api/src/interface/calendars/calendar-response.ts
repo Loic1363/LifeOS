@@ -24,6 +24,7 @@ import type {
 } from "../../domain/calendars/event.js";
 import type { Occurrence } from "../../domain/calendars/occurrence.js";
 import type { CalendarDraft } from "../../domain/calendars/user-calendar.js";
+import { toOccurrenceResponse } from "../plans/plans-response.js";
 import { optionalQuantityValue } from "../precision/response-precision.js";
 
 function optionalTime(minute: number | null): string | null {
@@ -130,6 +131,8 @@ function occurrenceFields(occurrence: Occurrence): unknown {
               occurrence.run.paceSecondsPerKm,
             ),
           },
+    plan:
+      occurrence.plan === null ? null : toOccurrenceResponse(occurrence.plan),
   };
 }
 

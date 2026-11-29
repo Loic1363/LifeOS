@@ -4,6 +4,7 @@ import {
 } from "../calendar/calendar-date.js";
 import { activityDate } from "../garmin/running-distance.js";
 import { firstMetOn } from "../learning/new-senses.js";
+import { settledOn } from "../plans/occurrence.js";
 import { type ReadingMark, inDayOrder } from "../learning/reading-progress.js";
 import type { Word } from "../learning/vocabulary.js";
 import type { ReadBook } from "../milestones/achievements/history.js";
@@ -74,6 +75,11 @@ export function scoreSourcesCountedFrom(
     sleeps: countedBy(sources.sleeps, (sleep) => sleep.date, start),
     activities: countedBy(sources.activities, activityDate, start),
     gymDays: countedBy(sources.gymDays, (day) => day.date, start),
+    homeOccurrences: countedBy(
+      sources.homeOccurrences,
+      (occurrence) => occurrence.settledOn,
+      start,
+    ),
     learning: {
       viewings: countedBy(
         sources.learning.viewings,
@@ -110,6 +116,13 @@ export function lifeHistoryCountedFrom(
     })),
     books: history.books.map((book) => bookCountedFrom(book, start)),
     words: wordsCountedFrom(history.words, start),
+    plans: history.plans.map((entry) => ({
+      ...entry,
+      timeline: entry.timeline.filter((occurrence) => {
+        const settled = settledOn(occurrence);
+        return settled === null || isCounted(settled, start);
+      }),
+    })),
     goals: history.goals,
     birthday: history.birthday,
     countedFrom: start,

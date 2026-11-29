@@ -37,6 +37,7 @@ const NO_HISTORY: LifeHistory = {
   series: [],
   books: [],
   words: [],
+  plans: [],
   goals: EMPTY_GOALS,
   birthday: null,
 };

@@ -51,6 +51,7 @@ const EVERY_SOURCE = {
   runs: true,
   outings: true,
   workouts: true,
+  plans: true,
 };
 
 export function defaultCalendars(): Calendar[] {
@@ -82,6 +83,7 @@ export function automaticSources(): AutomaticSource[] {
     { key: "runs", name: "Runs", color: "activity" },
     { key: "outings", name: "Outings", color: "social" },
     { key: "workouts", name: "Workouts", color: "gym" },
+    { key: "plans", name: "Plans", color: "neutral" },
   ];
 }
 
@@ -96,6 +98,7 @@ export function automaticOccurrence(
     runs: "run",
     outings: "outing",
     workouts: "workout",
+    plans: "plan",
   } as const;
   return {
     key: `${source}-${startDate}-${title}`,
@@ -111,6 +114,7 @@ export function automaticOccurrence(
     endTime: null,
     recurring: false,
     run: null,
+    plan: null,
     ...overrides,
   };
 }
@@ -173,6 +177,7 @@ function occurrencesOf(
     endTime: event.endTime,
     recurring: event.recurrence !== null,
     run: null,
+    plan: null,
   }));
 }
 

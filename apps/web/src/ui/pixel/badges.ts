@@ -7,7 +7,7 @@ import {
 
 export const BADGE_CELL = 32;
 
-export const BADGE_CATEGORIES = [
+export const EXPLORED_BADGE_CATEGORIES = [
   "running",
   "sleep",
   "weight",
@@ -16,6 +16,13 @@ export const BADGE_CATEGORIES = [
   "social",
   "drinks",
   "logging",
+] as const;
+
+export type ExploredBadgeCategory = (typeof EXPLORED_BADGE_CATEGORIES)[number];
+
+export const BADGE_CATEGORIES = [
+  ...EXPLORED_BADGE_CATEGORIES,
+  "plans",
 ] as const;
 
 export type BadgeCategory = (typeof BADGE_CATEGORIES)[number];
@@ -38,7 +45,8 @@ export type BadgeShape =
   | "bookmark"
   | "diamond"
   | "cap"
-  | "square";
+  | "square"
+  | "shield";
 
 interface CategoryLook {
   readonly shape: BadgeShape;
@@ -54,6 +62,7 @@ export const BADGE_LOOKS: Readonly<Record<BadgeCategory, CategoryLook>> = {
   social: { shape: "diamond", color: "social" },
   drinks: { shape: "cap", color: "drinks" },
   logging: { shape: "square", color: "ink" },
+  plans: { shape: "shield", color: "dark" },
 };
 
 export const FAMILY_CATEGORIES: Readonly<
@@ -93,8 +102,11 @@ export const FAMILY_CATEGORIES: Readonly<
   "days-logged": ["logging"],
   "days-logged-in-a-row": ["logging"],
   "best-evolution-score": ["logging"],
-  "weeks-at-target": BADGE_CATEGORIES,
-  "weeks-at-target-in-a-row": BADGE_CATEGORIES,
+  "weeks-at-target": EXPLORED_BADGE_CATEGORIES,
+  "weeks-at-target-in-a-row": EXPLORED_BADGE_CATEGORIES,
+  "plan-occurrences-done": ["plans"],
+  "plan-occurrences-in-a-row": ["plans"],
+  "plan-goals-reached": ["plans"],
 };
 
 const CENTER = 15.5;
@@ -102,6 +114,8 @@ const CAP_TEETH = 12;
 const GOLD_RANK = 2;
 const PLATINUM_RANK = 3;
 const DIAMOND_RANK = 4;
+const SHIELD_SHOULDER = 17;
+const SHIELD_TAPER = 1.05;
 
 const SHAPES: Readonly<Record<BadgeShape, (x: number, y: number) => boolean>> =
   {
@@ -154,6 +168,12 @@ const SHAPES: Readonly<Record<BadgeShape, (x: number, y: number) => boolean>> =
         (y < 8 || y > 23) &&
         Math.abs(x - CENTER) + Math.abs(y - CENTER) > 17.5
       ),
+    shield: (x, y) =>
+      y >= 6 &&
+      y <= 26 &&
+      Math.abs(x - CENTER) <=
+        9.5 - Math.max(0, y - SHIELD_SHOULDER) * SHIELD_TAPER &&
+      !(y === 6 && Math.abs(x - CENTER) > 8.5),
   };
 
 const RIBBON_NOTCH: readonly (readonly [number, number])[] = [
@@ -288,7 +308,7 @@ export function drawBadgeFrame(
 }
 
 function pictogramRow(shape: BadgeShape): number {
-  if (shape === "bookmark") {
+  if (shape === "bookmark" || shape === "shield") {
     return -2;
   }
   return shape === "trapezoid" ? 1 : 0;

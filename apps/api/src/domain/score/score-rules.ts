@@ -19,6 +19,7 @@ export const SCORE_CRITERIA = [
   "running",
   "weight",
   "gym",
+  "homeUpkeep",
   "englishEpisodes",
   "reading",
   "vocabulary",
@@ -36,7 +37,7 @@ export const SCORE_PILLAR_MAXIMUM: Readonly<Record<ScorePillarKey, number>> = {
 export const SCORE_PILLAR_CRITERIA: Readonly<
   Record<ScorePillarKey, readonly ScoreCriterionKey[]>
 > = {
-  health: ["sleep", "alcohol", "running", "weight", "gym"],
+  health: ["sleep", "alcohol", "running", "weight", "gym", "homeUpkeep"],
   learning: ["englishEpisodes", "reading", "vocabulary"],
   social: ["outings"],
 };
@@ -44,11 +45,12 @@ export const SCORE_PILLAR_CRITERIA: Readonly<
 export const SCORE_CRITERION_MAXIMUM: Readonly<
   Record<ScoreCriterionKey, number>
 > = {
-  sleep: 80,
-  alcohol: 80,
-  running: 80,
-  weight: 80,
-  gym: 80,
+  sleep: 70,
+  alcohol: 70,
+  running: 65,
+  weight: 65,
+  gym: 65,
+  homeUpkeep: 65,
   englishEpisodes: 120,
   reading: 120,
   vocabulary: 60,
@@ -56,19 +58,19 @@ export const SCORE_CRITERION_MAXIMUM: Readonly<
 };
 
 export const SLEEP_SCORE_FULL = 100;
-export const ALCOHOL_FREE_DAYS_POINTS = 40;
-export const ALCOHOL_LIMIT_WEEKS_POINTS = 24;
-export const ALCOHOL_FEWER_WEEKS_POINTS = 16;
+export const ALCOHOL_FREE_DAYS_POINTS = 35;
+export const ALCOHOL_LIMIT_WEEKS_POINTS = 21;
+export const ALCOHOL_FEWER_WEEKS_POINTS = 14;
 export const RUNNING_KM_WITHOUT_GOAL = 40;
 
 export const WEIGHT_HEADLINE_POINTS: Readonly<
   Record<PlanHeadlineCode, number>
 > = {
-  on_track: 80,
-  faster_than_planned: 64,
-  catching_up: 56,
-  slowing_down: 40,
-  behind_plan: 24,
+  on_track: 65,
+  faster_than_planned: 52,
+  catching_up: 45.5,
+  slowing_down: 32.5,
+  behind_plan: 19.5,
   not_enough_data: 0,
 };
 

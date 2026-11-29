@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { settledHomeOccurrence } from "../../../test/plan-samples.js";
 import { testActivity, testSleep } from "../../../test/garmin-records.js";
 import { drinkingDay, outingDay, soberDay } from "../../../test/score-days.js";
 import {
@@ -37,6 +38,7 @@ const NOTHING: ScoreSources = {
   sleeps: [],
   activities: [],
   gymDays: [],
+  homeOccurrences: [],
   learning: NO_LEARNING,
   goals: EMPTY_GOALS,
 };
@@ -61,6 +63,7 @@ const BEST_HABITS: ScoreSources = {
     testSleep(addDays(FRIDAY, offset), { score: 100 }),
   ),
   activities: [testActivity(1, FRIDAY, { distanceM: 120000 })],
+  homeOccurrences: [settledHomeOccurrence("done", FRIDAY)],
   gymDays: everyDayOfTheWindow((offset) => ({
     date: addDays(FRIDAY, offset),
     sets: 9,
@@ -122,7 +125,7 @@ describe("evolutionScore", () => {
         pillar.criteria.map((criterion) => criterion.key),
       ),
     ).toEqual([
-      ["sleep", "alcohol", "running", "weight", "gym"],
+      ["sleep", "alcohol", "running", "weight", "gym", "homeUpkeep"],
       ["englishEpisodes", "reading", "vocabulary"],
       ["outings"],
     ]);
@@ -200,6 +203,7 @@ describe("evolutionScore", () => {
         sleeps: [testSleep(FRIDAY, { score: 77 })],
         activities: [testActivity(1, FRIDAY, { distanceM: 12345 })],
         gymDays: [{ date: FRIDAY, sets: 4 }],
+        homeOccurrences: [],
         learning: {
           viewings: [{ day: FRIDAY, audioLanguage: "english" }],
           books: [[{ day: FRIDAY, page: 12 }]],
@@ -234,6 +238,10 @@ describe("evolutionScore", () => {
         testActivity(2, tomorrow, { distanceM: 5000 }),
       ],
       gymDays: [...BEST_HABITS.gymDays, { date: tomorrow, sets: 30 }],
+      homeOccurrences: [
+        ...BEST_HABITS.homeOccurrences,
+        settledHomeOccurrence("missed", tomorrow),
+      ],
       learning: {
         viewings: [
           ...BEST_HABITS.learning.viewings,
@@ -258,12 +266,14 @@ describe("evolutionScore", () => {
     const health = withoutGoals.pillars[0];
 
     expect(health?.criteria.map((criterion) => criterion.points)).toEqual([
-      80, 80, 80, 0, 80,
+      70, 70, 65, 0, 65, 65,
     ]);
   });
 
   it("uses the default weekly target of 3 gym sessions without goals", () => {
-    const gym = evolutionScore(NOTHING, FRIDAY).pillars[0]?.criteria.at(-1);
+    const gym = evolutionScore(NOTHING, FRIDAY).pillars[0]?.criteria.find(
+      (criterion) => criterion.key === "gym",
+    );
 
     expect(gym?.key).toBe("gym");
     expect(gym === undefined ? null : weeklyTargetOf(gym)).toBe(3);
@@ -325,14 +335,14 @@ describe("gym in the health pillar", () => {
     );
   }
 
-  it("is worth 80 points, like each of the four earlier criteria", () => {
+  it("is worth 65 points, in a health pillar of six criteria that add up to 400", () => {
     const health = evolutionScore(BEST_HABITS, FRIDAY).pillars[0];
 
     expect(health?.criteria.map((criterion) => criterion.maximum)).toEqual([
-      80, 80, 80, 80, 80,
+      70, 70, 65, 65, 65, 65,
     ]);
     expect(health?.criteria.map((criterion) => criterion.points)).toEqual([
-      80, 80, 80, 80, 80,
+      70, 70, 65, 65, 65, 65,
     ]);
     expect(health?.points).toBe(400);
   });
@@ -354,7 +364,7 @@ describe("gym in the health pillar", () => {
     });
 
     expect(countOf(gym ?? fail())).toBe(3);
-    expect(gym?.points).toBeCloseTo((80 * 3) / WINDOW_TARGET, 10);
+    expect(gym?.points).toBeCloseTo((65 * 3) / WINDOW_TARGET, 10);
   });
 
   it("caps a week at its target, so seven sessions in one week count as three", () => {
@@ -365,7 +375,7 @@ describe("gym in the health pillar", () => {
     const gym = gymOf({ ...NOTHING, gymDays: everyDayOfWeek45 });
 
     expect(countOf(gym ?? fail())).toBe(7);
-    expect(gym?.points).toBeCloseTo((80 * 3) / WINDOW_TARGET, 10);
+    expect(gym?.points).toBeCloseTo((65 * 3) / WINDOW_TARGET, 10);
   });
 
   it("follows the weekly target edited in the goals", () => {
@@ -382,11 +392,11 @@ describe("gym in the health pillar", () => {
     });
 
     expect(weeklyTargetOf(once ?? fail())).toBe(1);
-    expect(once?.points).toBeCloseTo((80 * 1) / (30 / 7), 10);
-    expect(sixTimes?.points).toBeCloseTo((80 * 3) / (180 / 7), 10);
+    expect(once?.points).toBeCloseTo((65 * 1) / (30 / 7), 10);
+    expect(sixTimes?.points).toBeCloseTo((65 * 3) / (180 / 7), 10);
   });
 
-  it("leaves the four earlier criteria at eight tenths of their former points", () => {
+  it("leaves the four earlier criteria at the share of their new maximum they had out of 100", () => {
     const score = evolutionScore(
       {
         ...NOTHING,
@@ -403,9 +413,9 @@ describe("gym in the health pillar", () => {
       ]),
     );
 
-    expect(points["sleep"]).toBeCloseTo(0.8 * 50, 10);
-    expect(points["running"]).toBeCloseTo(0.8 * 50, 10);
-    expect(points["alcohol"]).toBeCloseTo(0.8 * ((50 * (7 / 5)) / 5 + 30), 10);
+    expect(points["sleep"]).toBeCloseTo(0.7 * 50, 10);
+    expect(points["running"]).toBeCloseTo(0.65 * 50, 10);
+    expect(points["alcohol"]).toBeCloseTo(0.7 * ((50 * (7 / 5)) / 5 + 30), 10);
     expect(points["weight"]).toBe(0);
     expect(points["gym"]).toBe(0);
   });
@@ -432,8 +442,8 @@ describe("the weekly history of the score", () => {
   it("counts the gym sessions of each ISO week in the health pillar", () => {
     expect(healthHistory(gymWeek)).toEqual([
       ["2026-11-01", 0],
-      ["2026-11-08", 19],
-      ["2026-11-13", 19],
+      ["2026-11-08", 15],
+      ["2026-11-13", 15],
     ]);
   });
 
@@ -445,8 +455,8 @@ describe("the weekly history of the score", () => {
       }),
     ).toEqual([
       ["2026-11-01", 0],
-      ["2026-11-08", 9],
-      ["2026-11-13", 9],
+      ["2026-11-08", 8],
+      ["2026-11-13", 8],
     ]);
   });
 
@@ -459,9 +469,9 @@ describe("the weekly history of the score", () => {
     };
 
     expect(healthHistory(sleeping)).toEqual([
-      ["2026-11-01", 80],
-      ["2026-11-08", 80],
-      ["2026-11-13", 80],
+      ["2026-11-01", 70],
+      ["2026-11-08", 70],
+      ["2026-11-13", 70],
     ]);
   });
 

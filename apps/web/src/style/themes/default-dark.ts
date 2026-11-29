@@ -83,6 +83,15 @@ const hatch: ThemeHatch = {
 
 const hatchPatterns = hatchPatternsOf(hatch);
 
+const tileTints = tileTintsOf(areaColors, neutralCardTint, sheet);
+
+const neutralTone: AreaColors = {
+  accent: neutralMarker,
+  edge: neutralEdge,
+  tint: neutralCardTint,
+  tintLine: "#444444",
+};
+
 export const theme: Theme = {
   id: "default-dark",
   label: "Default Dark",
@@ -122,12 +131,7 @@ export const theme: Theme = {
       neutral: ink,
     },
     calendar: {
-      neutral: {
-        accent: neutralMarker,
-        edge: neutralEdge,
-        tint: neutralCardTint,
-        tintLine: "#444444",
-      },
+      neutral: neutralTone,
       now: ink,
       holiday: "#232323",
     },
@@ -137,7 +141,7 @@ export const theme: Theme = {
         tint: neutralCardTint,
       },
     },
-    tile: tileTintsOf(areaColors, neutralCardTint, sheet),
+    tile: tileTints,
     scrim: "rgba(0, 0, 0, 0.6)",
     delta: {
       positive: { text: softGreen, surface: "#17301f" },
@@ -151,6 +155,7 @@ export const theme: Theme = {
       unknown: { text: secondaryGray, surface: hoverGray },
     },
     area: areaColors,
+    home: { ...neutralTone, tile: tileTints.neutral },
     pixel: {
       paper: sheet,
       ink: illustration.detail,
