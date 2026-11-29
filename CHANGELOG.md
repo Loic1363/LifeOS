@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.3.0] — 2026-11-29
+
+- 0036 — Plans: recurring commitments in the calendar, home upkeep, goals with progress ([report](docs/reports/0036-plans.md))
+
 ## [0.2.2] — 2026-11-28
 
 - 0035 — Instants in UTC: the database session time zone and a one-time correction ([report](docs/reports/0035-utc-instants.md))
