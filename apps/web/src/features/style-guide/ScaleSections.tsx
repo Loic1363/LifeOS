@@ -31,7 +31,7 @@ export function TypographySection(): ReactElement {
   return (
     <GuideSection
       title="Typography"
-      description="Onest for all text. Small section labels use Onest at weight 500 in the muted colour. Numbers in KPIs, charts and tables use the tabular figures of Onest."
+      description="Onest for all text. Small section labels use Onest at weight 500 in the muted color. Numbers in KPIs, charts and tables use the tabular figures of Onest."
     >
       <GuideGroup label="Type scale">
         <ul className={styles["stack"]}>
@@ -67,11 +67,11 @@ export function SpacingSection(): ReactElement {
   return (
     <GuideSection
       title="Spacing, layout and radii"
-      description="Spacing follows a 4 px grid. Content fills the width beside the sidebar between two gutters, up to the widest content size, and is centered beyond. Radii stay small, and cards use hairlines instead of shadows."
+      description="Spacing follows a 4 px grid. Content fills the width beside the sidebar between two gutters, up to the widest content size, and is centered beyond. What sticks while the page scrolls stays one gutter below the top bar. Radii stay small, and cards use hairlines instead of shadows."
     >
       <GuideGroup label="Layout">
         <ul className={styles["tokenGrid"]}>
-          {tokensStartingWith("--gutter-").map((token) => (
+          {tokensStartingWith("--gutter-", "--sticky-top-").map((token) => (
             <li key={token.name} className={styles["token"]}>
               <TokenCaption token={token} />
             </li>

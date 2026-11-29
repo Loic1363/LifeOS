@@ -6,6 +6,7 @@ import {
   toCustomProperties,
 } from "../src/style";
 import {
+  definedCustomProperties,
   findColorLiterals,
   findNamedColors,
   findStyleLiterals,
@@ -26,6 +27,12 @@ const sources = import.meta.glob<string>("../src/**/*.{ts,tsx}", {
 });
 
 const STYLE_LAYER = "../src/style/";
+
+const SHELL_STYLESHEET = "../src/ui/AppShell/AppShell.module.css";
+
+const pagePropertiesOfTheShell = definedCustomProperties(
+  stylesheets[SHELL_STYLESHEET] ?? "",
+);
 
 const pageHtml = readFileSync("index.html", "utf8");
 
@@ -53,11 +60,42 @@ describe("stylesheets outside the style layer", () => {
   });
 });
 
+describe("the shell", () => {
+  it("gives the pages only their gutter and the offset of what sticks below the top bar, from theme tokens", () => {
+    expect(pagePropertiesOfTheShell.sort()).toEqual([
+      "--page-gutter",
+      "--sticky-top",
+    ]);
+    const chosen = [
+      ...(stylesheets[SHELL_STYLESHEET] ?? "").matchAll(
+        /--(?:page-gutter|sticky-top):\s*var\((--[a-z0-9-]+)\)/g,
+      ),
+    ].map(([, token = ""]) => token);
+
+    expect(chosen).toEqual([
+      "--gutter-regular",
+      "--sticky-top-regular",
+      "--gutter-wide",
+      "--sticky-top-wide",
+      "--gutter-narrow",
+      "--sticky-top-narrow",
+    ]);
+    for (const theme of themeRegistry.themes) {
+      expect(Object.keys(toCustomProperties(theme))).toEqual(
+        expect.arrayContaining(chosen),
+      );
+    }
+  });
+});
+
 describe("every stylesheet", () => {
   it.each(themeRegistry.themes.map((theme) => ({ id: theme.id, theme })))(
-    "references only custom properties that the $id theme defines",
+    "references only custom properties that the $id theme defines, or the shell gives the pages",
     ({ theme }) => {
-      const knownTokens = new Set(Object.keys(toCustomProperties(theme)));
+      const knownTokens = new Set([
+        ...Object.keys(toCustomProperties(theme)),
+        ...pagePropertiesOfTheShell,
+      ]);
       const unknown = Object.entries(stylesheets).flatMap(([path, css]) =>
         findUnknownTokens(css, knownTokens).map((name) => `${path}: ${name}`),
       );

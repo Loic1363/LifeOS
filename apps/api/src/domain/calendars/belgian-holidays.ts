@@ -52,7 +52,7 @@ export function belgianHolidays(year: number): readonly Holiday[] {
       name: "Easter Monday",
       date: addDays(easter, EASTER_MONDAY_OFFSET_DAYS),
     },
-    { key: "labour-day", name: "Labour Day", date: fixed(5, 1) },
+    { key: "labour-day", name: "Labor Day", date: fixed(5, 1) },
     {
       key: "ascension-day",
       name: "Ascension Day",

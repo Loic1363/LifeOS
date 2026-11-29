@@ -307,6 +307,19 @@ export interface ThemeScale {
   readonly chestMilliseconds: Numbers<typeof chestMilliseconds>;
 }
 
+export type StickyTopsPx = Numbers<typeof gutterPx>;
+
+export function stickyTopsPx({
+  sizesPx,
+  gutterPx,
+}: Pick<ThemeScale, "sizesPx" | "gutterPx">): StickyTopsPx {
+  return {
+    narrow: sizesPx.topbar + gutterPx.narrow,
+    regular: sizesPx.topbar + gutterPx.regular,
+    wide: sizesPx.topbar + gutterPx.wide,
+  };
+}
+
 export interface MediaQueries {
   readonly narrow: string;
   readonly belowSplit: string;

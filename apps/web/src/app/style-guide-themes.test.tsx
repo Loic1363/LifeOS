@@ -57,7 +57,7 @@ afterEach(() => {
 
 describe("the theme selector of the style guide", () => {
   it("shows the section in the theme of the application at first", () => {
-    renderAt("/style-guide/colours", "default-dark");
+    renderAt("/style-guide/colors", "default-dark");
 
     expect(
       screen.getByRole("button", { name: "Theme: Default Dark" }),
@@ -76,7 +76,7 @@ describe("the theme selector of the style guide", () => {
   });
 
   it("previews another theme inside the style guide only, and stores nothing", () => {
-    const router = renderAt("/style-guide/colours");
+    const router = renderAt("/style-guide/colors");
     fireEvent.click(screen.getByRole("button", { name: "Theme: Default" }));
 
     fireEvent.click(screen.getByRole("option", { name: "Default Dark" }));
@@ -144,7 +144,7 @@ describe("the Compare mode of the style guide", () => {
   });
 
   it("gives the same token two values, one per theme", () => {
-    renderAt("/style-guide/colours?theme=default&compare=default-dark");
+    renderAt("/style-guide/colors?theme=default&compare=default-dark");
 
     expect(tokenValue("default", "--color-area-sleep-accent")).toContain(
       defaultTheme.color.area.sleep.accent,
@@ -155,7 +155,7 @@ describe("the Compare mode of the style guide", () => {
   });
 
   it("keeps both sides at the same sideways scroll position", () => {
-    renderAt("/style-guide/colours?compare=default-dark");
+    renderAt("/style-guide/colors?compare=default-dark");
     const first = pane("default");
     const second = pane("default-dark");
 
@@ -169,7 +169,7 @@ describe("the Compare mode of the style guide", () => {
   });
 
   it("lays both sides in one page flow, so that they scroll down together", () => {
-    renderAt("/style-guide/colours?compare=default-dark");
+    renderAt("/style-guide/colors?compare=default-dark");
     const panes = screen.getByTestId("guide-panes");
 
     expect(pane("default").parentElement).toBe(panes);
@@ -181,7 +181,7 @@ describe("the Compare mode of the style guide", () => {
 
   it("drops the comparison when the theme shown becomes the compared one, and when it is switched off", () => {
     const router = renderAt(
-      "/style-guide/colours?theme=default&compare=default-dark",
+      "/style-guide/colors?theme=default&compare=default-dark",
     );
     fireEvent.click(screen.getByRole("button", { name: "Theme: Default" }));
     fireEvent.click(screen.getByRole("option", { name: "Default Dark" }));

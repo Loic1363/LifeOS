@@ -4,7 +4,7 @@
     "family": "running-distance",
     "category": "running",
     "name": "Distance run",
-    "description": "Kilometres run in total.",
+    "description": "Kilometers run in total.",
     "tiers": [25, 100, 300, 1000, 2500]
   },
   {
@@ -41,8 +41,8 @@
     "id": "best-running-week",
     "family": "running-best-period",
     "category": "running",
-    "name": "Kilometres in one week",
-    "description": "The most kilometres run in one week.",
+    "name": "Kilometers in one week",
+    "description": "The most kilometers run in one week.",
     "tiers": [10, 20, 30, 45, 60],
     "parameters": {
       "period": "week",
@@ -53,8 +53,8 @@
     "id": "best-running-month",
     "family": "running-best-period",
     "category": "running",
-    "name": "Kilometres in one month",
-    "description": "The most kilometres run in one calendar month.",
+    "name": "Kilometers in one month",
+    "description": "The most kilometers run in one calendar month.",
     "tiers": [40, 80, 120, 180, 250],
     "parameters": {
       "period": "month",
@@ -77,7 +77,7 @@
     "id": "running-climb",
     "family": "running-climb",
     "category": "running",
-    "name": "Metres climbed",
+    "name": "Meters climbed",
     "description": "Elevation gained while running, in total.",
     "tiers": [500, 2000, 5000, 15000, 40000]
   },
@@ -176,8 +176,8 @@
     "id": "run-on-labour-day",
     "family": "runs",
     "category": "running",
-    "name": "Labour Day run",
-    "description": "A run on Labour Day.",
+    "name": "Labor Day run",
+    "description": "A run on Labor Day.",
     "tiers": [1],
     "parameters": {
       "holiday": "labour-day"
@@ -891,8 +891,8 @@
     "id": "water-days",
     "family": "water-days",
     "category": "drinks",
-    "name": "Days with 2 litres of water",
-    "description": "Days with at least 2 litres of water.",
+    "name": "Days with 2 liters of water",
+    "description": "Days with at least 2 liters of water.",
     "tiers": [5, 25, 75, 200, 400],
     "parameters": {
       "minLitres": 2

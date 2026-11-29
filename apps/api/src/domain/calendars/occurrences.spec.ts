@@ -654,7 +654,7 @@ describe("createCalendarDetails", () => {
 
     expect(result.ok ? [] : result.issues).toEqual([
       { path: ["name"], message: "must be between 1 and 40 characters" },
-      { path: ["color"], message: "must be one of the calendar colours" },
+      { path: ["color"], message: "must be one of the calendar colors" },
     ]);
     expect(
       createCalendarDetails({

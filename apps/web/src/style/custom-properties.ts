@@ -1,4 +1,4 @@
-import { spacingSteps, type TextStyle } from "./tokens/scale";
+import { spacingSteps, stickyTopsPx, type TextStyle } from "./tokens/scale";
 import type { Theme } from "./tokens/theme";
 
 export type CustomPropertyName = `--${string}`;
@@ -58,6 +58,7 @@ export function toCustomProperties(theme: Theme): CustomProperties {
     ...flatten("border", mapValues(scale.borderWidthsPx, px)),
     ...flatten("size", mapValues(scale.sizesPx, px)),
     ...flatten("gutter", mapValues(scale.gutterPx, px)),
+    ...flatten("sticky-top", mapValues(stickyTopsPx(scale), px)),
     ...flatten("motion", mapValues(scale.motionMilliseconds, milliseconds)),
     ...flatten("opacity", scale.opacities),
     ...flatten("proportion", scale.proportions),

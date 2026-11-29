@@ -7,6 +7,7 @@ beforeEach(() => {
   setViewportWidth(WIDE_VIEWPORT_WIDTH);
   HTMLCanvasElement.prototype.getContext = (() =>
     null) as HTMLCanvasElement["getContext"];
+  Element.prototype.scrollIntoView = () => undefined;
 });
 
 afterEach(() => {

@@ -188,7 +188,7 @@
       "id": "water-2-litres",
       "period": "day",
       "category": "drinks",
-      "name": "{n} litres of water",
+      "name": "{n} liters of water",
       "family": "water-litres",
       "amount": 2,
       "coins": 10
@@ -374,7 +374,7 @@
       "id": "water-days-5",
       "period": "week",
       "category": "drinks",
-      "name": "{n} days with 2 litres of water",
+      "name": "{n} days with 2 liters of water",
       "family": "water-days",
       "parameters": {
         "minLitres": 2

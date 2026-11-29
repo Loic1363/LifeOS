@@ -25,7 +25,7 @@ export function PixelChestSection(): ReactElement {
   return (
     <GuideSection
       title="Pixel chest"
-      description="The chest that reveals coins is a 32 by 32 cell in five frames: closed, three opening frames and open. The coin is a 16 by 16 cell. Both use ink and the illustration greys only, and can be replaced by files of the artwork folder."
+      description="The chest that reveals coins is a 32 by 32 cell in five frames: closed, three opening frames and open. The coin is a 16 by 16 cell. Both use ink and the illustration grays only, and can be replaced by files of the artwork folder."
     >
       <GuideGroup label="The five frames, at 4×">
         <ul className={styles["pixelGrid"]}>

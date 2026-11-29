@@ -661,6 +661,13 @@
   white-space: nowrap;
 }
 
+.lineMarks {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .monthMore {
   position: relative;
   height: var(--calendar-month-line);

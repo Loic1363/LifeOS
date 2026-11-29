@@ -35,11 +35,11 @@ const NEUTRAL_GROUPS: readonly ColorGroup[] = [
   { label: "Neutral area marker", prefixes: ["--color-marker-"] },
   { label: "Neutral day card", prefixes: ["--color-card-"] },
   {
-    label: "Calendar · neutral colour set and current time",
+    label: "Calendar · neutral color set and current time",
     prefixes: ["--color-calendar-"],
   },
   {
-    label: "Home · neutral colour of the home plans",
+    label: "Home · neutral color of the home plans",
     prefixes: ["--color-home-"],
   },
   { label: "Illustration", prefixes: ["--color-illustration-"] },

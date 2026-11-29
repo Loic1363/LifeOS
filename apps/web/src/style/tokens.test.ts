@@ -366,6 +366,13 @@ describe("toCustomProperties", () => {
     expect(properties["--size-content-max"]).toBe("1760px");
   });
 
+  it("places what sticks to the top of the page one gutter below the top bar", () => {
+    expect(properties["--size-topbar"]).toBe("56px");
+    expect(properties["--sticky-top-narrow"]).toBe("72px");
+    expect(properties["--sticky-top-regular"]).toBe("80px");
+    expect(properties["--sticky-top-wide"]).toBe("88px");
+  });
+
   it("exposes the projection, outside-corridor and illustration colors", () => {
     expect(properties["--chart-projection-dash"]).toBe("6 4");
     expect(properties["--chart-outside-corridor"]).toBe(

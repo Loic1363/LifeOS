@@ -127,11 +127,11 @@ describe("the calendar form", () => {
     expect(
       toCalendarFormErrors([
         { path: "name", message: "must be between 1 and 40 characters" },
-        { path: "color", message: "must be one of the calendar colours" },
+        { path: "color", message: "must be one of the calendar colors" },
       ]),
     ).toEqual({
       name: "must be between 1 and 40 characters",
-      form: "must be one of the calendar colours",
+      form: "must be one of the calendar colors",
     });
   });
 

@@ -174,12 +174,12 @@ export function FormatSection(): ReactElement {
 
 const QUANTITY_SAMPLES = [
   {
-    label: "Volume under a litre",
+    label: "Volume under a liter",
     name: "formatVolume",
     text: formatVolume(830),
   },
   {
-    label: "Volume from a litre",
+    label: "Volume from a liter",
     name: "formatVolume",
     text: formatVolume(1330),
   },
@@ -218,12 +218,12 @@ const QUANTITY_SAMPLES = [
   },
   { label: "Pace", name: "formatPace", text: formatPace(322) },
   {
-    label: "Distance from a kilometre",
+    label: "Distance from a kilometer",
     name: "formatDistance",
     text: formatDistance(8200),
   },
   {
-    label: "Distance under a kilometre",
+    label: "Distance under a kilometer",
     name: "formatDistance",
     text: formatDistance(850),
   },
@@ -235,7 +235,7 @@ export function QuantityFormatSection(): ReactElement {
   return (
     <GuideSection
       title="Quantity formats"
-      description="Volumes read in centilitres under a litre and in litres from it, distances in metres under a kilometre and in kilometres from it. Steps group thousands. Numbers never carry trailing zeros."
+      description="Volumes read in centiliters under a liter and in liters from it, distances in meters under a kilometer and in kilometers from it. Steps group thousands. Numbers never carry trailing zeros."
     >
       <dl className={styles["tokenGrid"]}>
         {QUANTITY_SAMPLES.map((sample) => (

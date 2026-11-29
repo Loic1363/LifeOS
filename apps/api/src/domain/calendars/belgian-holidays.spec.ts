@@ -22,7 +22,7 @@ function datesByName(year: number): Record<string, string> {
 function fixedHolidays(year: number): Record<string, string> {
   return {
     "New Year's Day": `${String(year)}-01-01`,
-    "Labour Day": `${String(year)}-05-01`,
+    "Labor Day": `${String(year)}-05-01`,
     "National Day": `${String(year)}-07-21`,
     Assumption: `${String(year)}-08-15`,
     "All Saints' Day": `${String(year)}-11-01`,
@@ -74,7 +74,7 @@ describe("belgianHolidays", () => {
     expect(belgianHolidays(2026).map((holiday) => holiday.name)).toEqual([
       "New Year's Day",
       "Easter Monday",
-      "Labour Day",
+      "Labor Day",
       "Ascension Day",
       "Whit Monday",
       "National Day",
@@ -85,14 +85,14 @@ describe("belgianHolidays", () => {
     ]);
   });
 
-  it("keeps both holidays when Ascension Day falls on Labour Day", () => {
+  it("keeps both holidays when Ascension Day falls on Labor Day", () => {
     const firstOfMay = belgianHolidays(2008).filter(
       (holiday) => formatCalendarDate(holiday.date) === "2008-05-01",
     );
 
     expect(firstOfMay.map((holiday) => holiday.name).sort()).toEqual([
       "Ascension Day",
-      "Labour Day",
+      "Labor Day",
     ]);
     expect(belgianHolidays(2008)).toHaveLength(10);
   });

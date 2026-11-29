@@ -823,7 +823,7 @@ describe("timeGridModel", () => {
 });
 
 describe("monthGridModel", () => {
-  function model(occurrences: readonly Occurrence[]) {
+  function model(occurrences: readonly Occurrence[], foldPlans = true) {
     const handlers = { onOpen: vi.fn(), onOpenDay: vi.fn(), onCreate: vi.fn() };
     return {
       handlers,
@@ -833,9 +833,29 @@ describe("monthGridModel", () => {
         occurrences,
         directory,
         today: "2026-11-14",
+        foldPlans,
         ...handlers,
       }),
     };
+  }
+
+  function monthPlan(
+    title: string,
+    startDate: string,
+    state: "planned" | "done" | "declined" | "postponed" | "missed",
+    startTime?: string,
+  ): Occurrence {
+    return automaticOccurrence("plans", title, startDate, {
+      ...(startTime === undefined
+        ? {}
+        : { allDay: false, startTime, endTime: "19:30" }),
+      plan: planOccurrence({
+        title,
+        dueOn: startDate,
+        state,
+        ...(startTime === undefined ? {} : { startTime, endTime: "19:30" }),
+      }),
+    });
   }
 
   function cells(grid: ReturnType<typeof model>["grid"]) {
@@ -1030,5 +1050,105 @@ describe("monthGridModel", () => {
     expect(handlers.onOpen).toHaveBeenNthCalledWith(2, trip, anchor);
     expect(handlers.onOpenDay).toHaveBeenCalledWith("2026-11-09");
     expect(handlers.onCreate).toHaveBeenCalledWith("2026-11-09");
+  });
+
+  it("folds the plans of a day into one line with their marks, first of its lines, which opens the day", () => {
+    const sunday = "2026-11-15";
+    const { grid, handlers } = model([
+      timed("Brunch", sunday, "11:00", "13:00"),
+      allDay("Weekend away", "2026-11-14", sunday),
+      monthPlan("Vacuum", sunday, "postponed"),
+      monthPlan("Weekly reading", sunday, "done"),
+      monthPlan("Home routine", sunday, "planned", "18:30"),
+    ]);
+    const cell = cells(grid).find((day) => day.key === sunday);
+    const [line, ...others] = cell?.lines ?? [];
+
+    expect(line).toMatchObject({
+      key: `plans@${sunday}`,
+      tone: "home",
+      title: "Plans · 3",
+      time: "",
+      label:
+        "3 plans on Sun 15 Nov: Home routine, Planned; Vacuum, Postponed; Weekly reading, Done",
+    });
+    expect(line?.marks?.map((mark) => mark.state)).toEqual([
+      "planned",
+      "postponed",
+      "done",
+    ]);
+    expect(line).not.toHaveProperty("mark");
+    expect(others.map((other) => other.title)).toEqual(["Brunch"]);
+    expect(bars(grid)).toEqual([
+      ["2026-11-09", "Weekend away", 5, 2, 0, false, false],
+    ]);
+
+    line?.onOpen(document.createElement("button"));
+    expect(handlers.onOpenDay).toHaveBeenCalledWith(sunday);
+    expect(handlers.onOpen).not.toHaveBeenCalled();
+  });
+
+  it("keeps a single plan under its own name: a bar all day, a line at its hour", () => {
+    const vacuum = monthPlan("Vacuum", "2026-11-10", "declined");
+    const routine = monthPlan("Home routine", "2026-11-12", "done", "18:30");
+    const { grid, handlers } = model([vacuum, routine]);
+    const line = cells(grid).find((day) => day.key === "2026-11-12")?.lines[0];
+    const anchor = document.createElement("button");
+
+    expect(bars(grid)).toEqual([
+      ["2026-11-09", "Vacuum", 1, 1, 0, false, false],
+    ]);
+    expect(grid.weeks[2]?.bars[0]).toMatchObject({
+      tone: "home",
+      mark: "declined",
+    });
+    expect(line).toMatchObject({ title: "Home routine", time: "18:30" });
+    expect(line).not.toHaveProperty("marks");
+    line?.onOpen(anchor);
+    expect(handlers.onOpen).toHaveBeenCalledWith(routine, anchor);
+  });
+
+  it("folds each day apart and leaves the other days alone", () => {
+    const { grid } = model([
+      monthPlan("Vacuum", "2026-11-09", "planned"),
+      monthPlan("Laundry", "2026-11-09", "missed"),
+      monthPlan("Long run", "2026-11-10", "planned"),
+      monthPlan("Clean", "2026-11-11", "planned"),
+      monthPlan("Shopping", "2026-11-11", "planned"),
+      monthPlan("Water plants", "2026-11-11", "done"),
+    ]);
+    const titlesOn = (key: string) =>
+      cells(grid)
+        .find((day) => day.key === key)
+        ?.lines.map((line) => line.title);
+
+    expect(titlesOn("2026-11-09")).toEqual(["Plans · 2"]);
+    expect(titlesOn("2026-11-10")).toEqual([]);
+    expect(titlesOn("2026-11-11")).toEqual(["Plans · 3"]);
+    expect(bars(grid)).toEqual([
+      ["2026-11-09", "Long run", 1, 1, 0, false, false],
+    ]);
+  });
+
+  it("keeps every plan apart when the days are shown as dots, on a phone", () => {
+    const sunday = "2026-11-15";
+    const { grid } = model(
+      [
+        monthPlan("Vacuum", sunday, "planned"),
+        monthPlan("Weekly reading", sunday, "planned"),
+        monthPlan("Home routine", sunday, "planned", "18:30"),
+      ],
+      false,
+    );
+
+    expect(bars(grid).map(([, title]) => title)).toEqual([
+      "Vacuum",
+      "Weekly reading",
+    ]);
+    expect(
+      cells(grid)
+        .find((day) => day.key === sunday)
+        ?.lines.map((line) => line.title),
+    ).toEqual(["Home routine"]);
   });
 });

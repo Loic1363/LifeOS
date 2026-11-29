@@ -418,7 +418,7 @@ export function FilesSection(): ReactElement {
           <PathSample refused />
         </div>
       </GuideGroup>
-      <GuideGroup label="Toolbar · labelled and icon buttons, disabled, danger, a menu, two switched buttons">
+      <GuideGroup label="Toolbar · labeled and icon buttons, disabled, danger, a menu, two switched buttons">
         <ToolbarSample />
       </GuideGroup>
       <GuideGroup label="Checkbox · checked, unchecked, partial, disabled">
