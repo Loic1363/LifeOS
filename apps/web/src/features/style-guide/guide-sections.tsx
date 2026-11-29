@@ -31,7 +31,7 @@ export interface GuideSectionEntry {
 }
 
 export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
-  { slug: "colours", label: "Colours", render: () => <ColorSection /> },
+  { slug: "colors", label: "Colors", render: () => <ColorSection /> },
   {
     slug: "typography",
     label: "Typography",
@@ -116,10 +116,20 @@ export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
   },
 ];
 
-export const FIRST_GUIDE_SECTION = "colours";
+export const FIRST_GUIDE_SECTION = "colors";
+
+const MOVED_GUIDE_SECTIONS: Readonly<Record<string, string>> = {
+  colours: "colors",
+};
 
 export function guideSectionNamed(
   slug: string | undefined,
 ): GuideSectionEntry | null {
   return GUIDE_SECTIONS.find((section) => section.slug === slug) ?? null;
+}
+
+export function movedGuideSection(slug: string | undefined): string | null {
+  return slug !== undefined && Object.hasOwn(MOVED_GUIDE_SECTIONS, slug)
+    ? (MOVED_GUIDE_SECTIONS[slug] ?? null)
+    : null;
 }

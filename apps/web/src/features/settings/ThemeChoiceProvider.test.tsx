@@ -162,12 +162,20 @@ describe("ThemeChoiceProvider", () => {
     expect(shown("theme")).toBe("default-dark");
 
     await waitFor(() => {
-      expect(shown("error")).toBe(THEME_SAVE_FAILED);
+      expect({
+        error: shown("error"),
+        theme: shown("theme"),
+        applied: document.documentElement.dataset["theme"],
+        firstPaint: readFirstPaint(storage)?.themeId,
+        stored: api.settings,
+      }).toEqual({
+        error: THEME_SAVE_FAILED,
+        theme: "default",
+        applied: "default",
+        firstPaint: "default",
+        stored: { themeId: "default" },
+      });
     });
-    expect(shown("theme")).toBe("default");
-    expect(document.documentElement.dataset["theme"]).toBe("default");
-    expect(readFirstPaint(storage)?.themeId).toBe("default");
-    expect(api.settings).toEqual({ themeId: "default" });
 
     api.settingsSaveFails = false;
     fireEvent.click(screen.getByRole("button", { name: "Default Dark" }));

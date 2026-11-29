@@ -124,13 +124,19 @@ export function findNamedColors(source: string): string[] {
 const TOKEN_USE = /var\((--[a-z0-9-]+)/gi;
 const LOCAL_DEFINITION = /(--[a-z0-9-]+)\s*:/gi;
 
+export function definedCustomProperties(css: string): string[] {
+  return [
+    ...new Set(
+      [...css.matchAll(LOCAL_DEFINITION)].map(([, name = ""]) => name),
+    ),
+  ];
+}
+
 export function findUnknownTokens(
   css: string,
   knownTokens: ReadonlySet<string>,
 ): string[] {
-  const locallyDefined = new Set(
-    [...css.matchAll(LOCAL_DEFINITION)].map(([, name]) => name),
-  );
+  const locallyDefined = new Set(definedCustomProperties(css));
   return [...css.matchAll(TOKEN_USE)]
     .map(([, name = ""]) => name)
     .filter((name) => !knownTokens.has(name) && !locallyDefined.has(name));

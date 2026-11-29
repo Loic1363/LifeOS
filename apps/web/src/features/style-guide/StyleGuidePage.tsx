@@ -1,4 +1,5 @@
 import {
+  useLayoutEffect,
   useRef,
   type MouseEvent,
   type ReactElement,
@@ -13,6 +14,7 @@ import {
   useThemeRegistry,
 } from "../../ui";
 import { GUIDE_SECTIONS, type GuideSectionEntry } from "./guide-sections";
+import { bringSectionToTop } from "./section-top";
 import styles from "./style-guide.module.css";
 
 export interface StyleGuideView {
@@ -80,6 +82,24 @@ export function StyleGuidePage({
   const applicationTheme = useTheme();
   const registry = useThemeRegistry();
   const panes = useRef(new Map<string, HTMLDivElement>());
+  const shownSection = useRef<HTMLDivElement>(null);
+  const chosenFromTheList = useRef(false);
+
+  useLayoutEffect(() => {
+    if (chosenFromTheList.current) {
+      chosenFromTheList.current = false;
+      bringSectionToTop(shownSection.current);
+    }
+  }, [section.slug]);
+
+  const openFromTheList = (slug: string): void => {
+    if (slug === section.slug) {
+      bringSectionToTop(shownSection.current);
+    } else {
+      chosenFromTheList.current = true;
+    }
+    onOpenSection(slug);
+  };
   const shown =
     (view.themeId === null ? null : registry.find(view.themeId)) ??
     applicationTheme;
@@ -183,7 +203,7 @@ export function StyleGuidePage({
                   onClick={(event) => {
                     if (isPlainClick(event)) {
                       event.preventDefault();
-                      onOpenSection(entry.slug);
+                      openFromTheList(entry.slug);
                     }
                   }}
                 >
@@ -194,6 +214,7 @@ export function StyleGuidePage({
           </ul>
         </nav>
         <div
+          ref={shownSection}
           className={styles["panes"]}
           data-compared={compared !== null}
           data-testid="guide-panes"

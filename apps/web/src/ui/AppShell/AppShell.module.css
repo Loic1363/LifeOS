@@ -1,4 +1,7 @@
 .shell {
+  --page-gutter: var(--gutter-regular);
+  --sticky-top: var(--sticky-top-regular);
+
   display: flex;
   align-items: flex-start;
   min-height: 100dvh;
@@ -31,7 +34,7 @@
   align-items: center;
   gap: var(--space-2);
   height: var(--size-topbar);
-  padding: 0 var(--gutter-regular);
+  padding: 0 var(--page-gutter);
   border-bottom: var(--border-hairline) solid var(--color-hairline);
   background: var(--color-surface-topbar);
 }
@@ -56,7 +59,7 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: var(--gutter-regular);
+  padding: var(--page-gutter);
 }
 
 .frame {
@@ -68,20 +71,14 @@
   margin: 0 auto;
 }
 
-.shell[data-width="wide"] .topBar {
-  padding: 0 var(--gutter-wide);
+.shell[data-width="wide"] {
+  --page-gutter: var(--gutter-wide);
+  --sticky-top: var(--sticky-top-wide);
 }
 
-.shell[data-width="wide"] .content {
-  padding: var(--gutter-wide);
-}
-
-.shell[data-layout="narrow"] .topBar {
-  padding: 0 var(--gutter-narrow);
-}
-
-.shell[data-layout="narrow"] .content {
-  padding: var(--gutter-narrow);
+.shell[data-layout="narrow"] {
+  --page-gutter: var(--gutter-narrow);
+  --sticky-top: var(--sticky-top-narrow);
 }
 
 .scrim {

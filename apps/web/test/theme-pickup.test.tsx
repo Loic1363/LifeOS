@@ -168,7 +168,7 @@ describe("a theme file added outside the shipped themes", () => {
   });
 
   it("appears in the theme selector of the style guide", async () => {
-    renderAppAt("/style-guide/colours");
+    renderAppAt("/style-guide/colors");
     fireEvent.click(
       await screen.findByRole("button", { name: "Theme: Default" }),
     );

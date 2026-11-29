@@ -121,7 +121,7 @@ export function PixelCharacterSection(): ReactElement {
   return (
     <GuideSection
       title="Pixel character"
-      description="One character in seven stages, drawn to a canvas at whole-number scales. Each trait has its place and its area colour. It idles by itself and walks on hover, keyboard focus or tap; with reduced motion it rests on one frame. Any part can be replaced by a file of the artwork folder."
+      description="One character in seven stages, drawn to a canvas at whole-number scales. Each trait has its place and its area color. It idles by itself and walks on hover, keyboard focus or tap; with reduced motion it rests on one frame. Any part can be replaced by a file of the artwork folder."
     >
       <GuideGroup label="The seven stages in their scenes, at 3×">
         <ul className={styles["pixelGrid"]}>
@@ -175,7 +175,7 @@ export function PixelCharacterSection(): ReactElement {
           ))}
         </ul>
       </GuideGroup>
-      <GuideGroup label="The next stage as a grey outline, still, at 3×">
+      <GuideGroup label="The next stage as a gray outline, still, at 3×">
         <ul className={styles["pixelGrid"]}>
           {STAGE_NUMBERS.map((stage) => (
             <li key={stage} className={styles["figureCell"]}>

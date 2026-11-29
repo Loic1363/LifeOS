@@ -44,6 +44,7 @@ const NEW_TOKEN_GROUPS = [
   "--size-plan-",
   "--chart-tick-",
   "--size-grouped-list-",
+  "--sticky-top-",
 ];
 
 const REMOVED_WITH_THE_DAY_TILES = [

@@ -595,6 +595,64 @@ describe("MonthGrid", () => {
     expect(postponed).toHaveAttribute("data-tone", "home");
   });
 
+  it("draws a folded line of plans with its marks, read through its name only, as one of the lines of the day", () => {
+    const onOpen = vi.fn();
+    render(
+      <MonthGrid
+        weekdays={WEEKDAYS}
+        weeks={[
+          week([
+            cell({
+              lines: [
+                line({
+                  key: "plans@2026-11-16",
+                  tone: "home",
+                  title: "Plans · 3",
+                  time: "",
+                  label:
+                    "3 plans on Mon 16 Nov: Long run, Planned; Vacuum, Postponed; Weekly reading, Done",
+                  marks: [
+                    { key: "run", state: "planned" },
+                    { key: "vacuum", state: "postponed" },
+                    { key: "reading", state: "done" },
+                  ],
+                  onOpen,
+                }),
+                ...lines(FALLBACK_MONTH_CAPACITY),
+              ],
+            }),
+          ]),
+        ]}
+      />,
+    );
+    const folded = screen.getByRole("button", {
+      name: /^3 plans on Mon 16 Nov/,
+    });
+
+    expect(folded).toHaveTextContent(/^Plans · 3$/);
+    expect(
+      [...folded.querySelectorAll("[data-state]")].map((mark) =>
+        mark.getAttribute("data-state"),
+      ),
+    ).toEqual(["planned", "postponed", "done"]);
+    expect(within(folded).queryByRole("img")).toBeNull();
+    expect(folded.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    expect(folded.parentElement?.style.getPropertyValue("--month-slot")).toBe(
+      "1",
+    );
+    expect(screen.getAllByRole("button", { name: /^Event / })).toHaveLength(
+      FALLBACK_MONTH_CAPACITY - 2,
+    );
+    expect(
+      screen.getByRole("button", {
+        name: `${String(FALLBACK_MONTH_CAPACITY - 1)} more on Mon 16 Nov`,
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(folded);
+    expect(onOpen).toHaveBeenCalledWith(folded);
+  });
+
   it("heads the columns with the weekdays and numbers the days", () => {
     render(<MonthGrid weekdays={WEEKDAYS} weeks={[week([cell()])]} />);
 

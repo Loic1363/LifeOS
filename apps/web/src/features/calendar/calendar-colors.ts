@@ -12,7 +12,7 @@ export const CALENDAR_COLOR_OPTIONS: readonly CalendarColorOption[] = [
   { value: "body", label: "Orange" },
   { value: "social", label: "Pink" },
   { value: "heart", label: "Purple" },
-  { value: "neutral", label: "Grey" },
+  { value: "neutral", label: "Gray" },
 ];
 
 export const NEW_CALENDAR_COLOR: CalendarColor = "sleep";

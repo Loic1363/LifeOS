@@ -103,7 +103,7 @@ function Photo({ entry, squareImage }: PhotoProps): ReactElement {
           )}
         </span>
         <span className={styles["note"]}>
-          Cropped to a square from its centre.
+          Cropped to a square from its center.
         </span>
         {problem !== null && (
           <p className={styles["formError"]} role="alert">

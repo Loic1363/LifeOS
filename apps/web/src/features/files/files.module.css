@@ -30,8 +30,7 @@
   overflow-y: auto;
 }
 
-[data-width="wide"] .pageFrame,
-[data-width="wide"] .explorer {
+[data-width="wide"] .pageFrame {
   padding: var(--gutter-wide);
 }
 
@@ -42,7 +41,6 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding: var(--gutter-regular);
 }
 
 .explorer[data-dropping="true"] .mainView {
@@ -57,8 +55,6 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: var(--border-hairline) solid var(--color-hairline);
-  border-radius: var(--radius-sheet);
   background: var(--color-surface-raised);
 }
 
@@ -701,6 +697,24 @@ thead .fillerCell {
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
   list-style: none;
+}
+
+.browser .narrowList {
+  margin-inline: calc(-1 * var(--page-gutter));
+  border-inline: none;
+  border-radius: 0;
+}
+
+.browser .narrowRow {
+  padding-right: var(--page-gutter);
+}
+
+.browser .narrowCheck {
+  padding-left: var(--page-gutter);
+}
+
+.browser .trashCard {
+  padding-inline: var(--page-gutter);
 }
 
 .narrowRow {

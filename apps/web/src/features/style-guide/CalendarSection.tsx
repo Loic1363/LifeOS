@@ -51,7 +51,7 @@ const COLORS: readonly { value: CalendarTone; label: string }[] = [
   { value: "heart", label: "Purple" },
   { value: "drinks", label: "Blue" },
   { value: "social", label: "Pink" },
-  { value: "neutral", label: "Grey" },
+  { value: "neutral", label: "Gray" },
 ];
 
 function block(
@@ -272,9 +272,9 @@ export function CalendarSection(): ReactElement {
   return (
     <GuideSection
       title="Calendar"
-      description="The week grid of the primary reference: 80 px hours on 24 hours, hatched free hours, tinted cards with a coloured edge and a square, all-day bars, a line for the current time. Calendars use the six area colour sets and a neutral one."
+      description="The week grid of the primary reference: 80 px hours on 24 hours, hatched free hours, tinted cards with a colored edge and a square, all-day bars, a line for the current time. Calendars use the six area color sets and a neutral one."
     >
-      <GuideGroup label="View menu · colour swatches · calendars of the sidebar, with the add action beside the heading and a pen on each row">
+      <GuideGroup label="View menu · color swatches · calendars of the sidebar, with the add action beside the heading and a pen on each row">
         <div className={styles["row"]}>
           <PillMenu
             label="View"
@@ -284,7 +284,7 @@ export function CalendarSection(): ReactElement {
             onChange={setView}
           />
           <ColorSwatches
-            label="Sample colour"
+            label="Sample color"
             options={COLORS}
             value={color}
             onChange={setColor}
@@ -328,7 +328,7 @@ export function CalendarSection(): ReactElement {
           </SidebarSection>
         </div>
       </GuideGroup>
-      <GuideGroup label="Switch · what a calendar shows, each with the colour square of its source">
+      <GuideGroup label="Switch · what a calendar shows, each with the color square of its source">
         <div className={styles["switchSample"]}>
           {SAMPLE_SOURCES.map((source) => (
             <Switch

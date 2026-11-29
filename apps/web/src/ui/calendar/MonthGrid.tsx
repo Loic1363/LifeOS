@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactElement } from "react";
 import { AreaMarker } from "../AreaMarker/AreaMarker";
+import { StateMark } from "../StateMark/StateMark";
 import styles from "./calendar.module.css";
 import { ItemMark } from "./ItemMark";
 import type { MonthCell, MonthWeek } from "./calendar-types";
@@ -44,13 +45,22 @@ function Line({ placed }: { placed: PlacedLine }): ReactElement {
         }}
       >
         <AreaMarker area={line.tone} />
-        <span className={styles["monthLineTime"]}>{line.time}</span>
+        {line.time !== "" && (
+          <span className={styles["monthLineTime"]}>{line.time}</span>
+        )}
         <ItemMark mark={line.mark} label={line.markLabel} />
         <span
           className={`${styles["monthLineTitle"] ?? ""} ${styles["itemTitle"] ?? ""}`}
         >
           {line.title}
         </span>
+        {line.marks !== undefined && (
+          <span className={styles["lineMarks"]} aria-hidden="true">
+            {line.marks.map((mark) => (
+              <StateMark key={mark.key} state={mark.state} size="sm" />
+            ))}
+          </span>
+        )}
       </button>
     </li>
   );

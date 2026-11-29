@@ -148,13 +148,24 @@ function timeGridBarOf(
   };
 }
 
-function foldedPlansBar(
+type FoldedPlans = Pick<
+  TimeGridBar & MonthLine,
+  "key" | "tone" | "marks" | "title" | "label"
+>;
+
+function plansOfTheDay(
   plans: readonly Occurrence[],
   day: CalendarDateText,
-  column: number,
-  lane: number,
-  onOpenDay: (day: CalendarDateText) => void,
-): TimeGridBar {
+): Occurrence[] {
+  return plans
+    .filter((occurrence) => occurrence.startDate === day)
+    .sort((left, right) => left.title.localeCompare(right.title, "en"));
+}
+
+function foldedPlans(
+  plans: readonly Occurrence[],
+  day: CalendarDateText,
+): FoldedPlans {
   const count = String(plans.length);
   const told = plans.map((occurrence) =>
     occurrence.plan === null
@@ -171,6 +182,18 @@ function foldedPlansBar(
     ),
     title: `${PLANS_LINE_TITLE}${SEPARATOR}${count}`,
     label: `${count} plans on ${dayLabel(day)}: ${told.join("; ")}`,
+  };
+}
+
+function foldedPlansBar(
+  plans: readonly Occurrence[],
+  day: CalendarDateText,
+  column: number,
+  lane: number,
+  onOpenDay: (day: CalendarDateText) => void,
+): TimeGridBar {
+  return {
+    ...foldedPlans(plans, day),
     column,
     span: 1,
     lane,
@@ -191,9 +214,7 @@ function planBarsOf(
   onOpenDay: (day: CalendarDateText) => void,
 ): readonly TimeGridBar[] {
   return days.flatMap((day, column) => {
-    const ofTheDay = plans
-      .filter((occurrence) => occurrence.startDate === day)
-      .sort((left, right) => left.title.localeCompare(right.title, "en"));
+    const ofTheDay = plansOfTheDay(plans, day);
     const [only] = ofTheDay;
     if (only === undefined) {
       return [];
@@ -291,7 +312,10 @@ export interface MonthGridSources {
   readonly onOpen: OpenOccurrence;
   readonly onOpenDay: (day: CalendarDateText) => void;
   readonly onCreate: (day: CalendarDateText) => void;
+  readonly foldPlans: boolean;
 }
+
+const FOLDED_FROM_PLANS = 2;
 
 function byStartTime(left: Occurrence, right: Occurrence): number {
   return (
@@ -354,12 +378,52 @@ function sameMonth(day: CalendarDateText, date: CalendarDateText): boolean {
   return day.slice(0, "YYYY-MM".length) === date.slice(0, "YYYY-MM".length);
 }
 
+function foldedPlansByDay(
+  occurrences: readonly Occurrence[],
+  days: readonly CalendarDateText[],
+): ReadonlyMap<CalendarDateText, readonly Occurrence[]> {
+  const plans = occurrences.filter((occurrence) => occurrence.plan !== null);
+  return new Map(
+    days.flatMap((day): [CalendarDateText, readonly Occurrence[]][] => {
+      const ofTheDay = plansOfTheDay(plans, day);
+      return ofTheDay.length >= FOLDED_FROM_PLANS ? [[day, ofTheDay]] : [];
+    }),
+  );
+}
+
+function foldedPlansLine(
+  plans: readonly Occurrence[],
+  day: CalendarDateText,
+  onOpenDay: (day: CalendarDateText) => void,
+): MonthLine {
+  return {
+    ...foldedPlans(plans, day),
+    time: "",
+    onOpen: () => {
+      onOpenDay(day);
+    },
+  };
+}
+
 export function monthGridModel(
   sources: MonthGridSources,
 ): Pick<MonthGridProps, "weekdays" | "weeks"> {
   const { date, days, occurrences, directory, today } = sources;
   const weeks = weeksOf(days);
-  const timed = occurrences.filter(isShownInTimeGrid);
+  const folded = sources.foldPlans
+    ? foldedPlansByDay(occurrences, days)
+    : new Map<CalendarDateText, readonly Occurrence[]>();
+  const shown = occurrences.filter(
+    (occurrence) =>
+      occurrence.plan === null || !folded.has(occurrence.startDate),
+  );
+  const timed = shown.filter(isShownInTimeGrid);
+  const foldedLinesOf = (day: CalendarDateText): MonthLine[] => {
+    const plans = folded.get(day);
+    return plans === undefined
+      ? []
+      : [foldedPlansLine(plans, day, sources.onOpenDay)];
+  };
   const cellOf = (day: CalendarDateText): MonthCell => ({
     key: day,
     dayNumber: String(toLocalDate(day).getDate()),
@@ -367,10 +431,15 @@ export function monthGridModel(
     outside: !sameMonth(day, date),
     today: day === today,
     holiday: isHoliday(occurrences, day),
-    lines: timed
-      .filter((occurrence) => occurrence.startDate === day)
-      .sort(byStartTime)
-      .map((occurrence) => lineOf(occurrence, day, directory, sources.onOpen)),
+    lines: [
+      ...foldedLinesOf(day),
+      ...timed
+        .filter((occurrence) => occurrence.startDate === day)
+        .sort(byStartTime)
+        .map((occurrence) =>
+          lineOf(occurrence, day, directory, sources.onOpen),
+        ),
+    ],
     onOpenDay: () => {
       sources.onOpenDay(day);
     },
@@ -383,7 +452,7 @@ export function monthGridModel(
     return {
       key,
       cells: week.map(cellOf),
-      bars: allDayBars(occurrences, week).map((bar) =>
+      bars: allDayBars(shown, week).map((bar) =>
         monthBarOf(bar, key, directory, sources.onOpen),
       ),
     };

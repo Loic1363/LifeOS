@@ -51,7 +51,7 @@ export function createCalendarDetails(
     );
   }
   if (!isCalendarColor(draft.color)) {
-    collector.add(["color"], "must be one of the calendar colours");
+    collector.add(["color"], "must be one of the calendar colors");
   }
   return collector.result(() => ({
     name,

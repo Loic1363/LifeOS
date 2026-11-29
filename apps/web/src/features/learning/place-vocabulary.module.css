@@ -187,7 +187,7 @@
 .episode {
   display: flex;
   flex-direction: column;
-  scroll-margin-top: calc(var(--size-topbar) + var(--space-4));
+  scroll-margin-top: var(--sticky-top);
   border-top: var(--border-hairline) solid var(--color-hairline-soft);
 }
 

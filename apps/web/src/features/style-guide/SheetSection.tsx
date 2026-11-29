@@ -265,7 +265,7 @@ export function SheetSection(): ReactElement {
   return (
     <GuideSection
       title="Sheet"
-      description="Today sets its cards on one white sheet divided by hairlines. A change is plain text whose number alone takes a colour, missing data is hatched, and only the timer keeps tabular figures."
+      description="Today sets its cards on one white sheet divided by hairlines. A change is plain text whose number alone takes a color, missing data is hatched, and only the timer keeps tabular figures."
     >
       <GuideGroup label="Plain surface · HeroCard with the tall trend, KpiCard and MilestoneCard without their own border, on one sheet">
         <div className={styles["sheetSample"]}>
@@ -317,7 +317,7 @@ export function SheetSection(): ReactElement {
           <StretchTimer {...COMPACT_TIMER_SAMPLE} size="compact" />
         </div>
       </GuideGroup>
-      <GuideGroup label="DeltaText · plain text, only the number is coloured: good, bad, neutral, alone">
+      <GuideGroup label="DeltaText · plain text, only the number is colored: good, bad, neutral, alone">
         <div className={styles["column"]}>
           {DELTA_SAMPLES.map(({ delta, rest }) => (
             <p key={delta.label} className={styles["sampleNote"]}>
@@ -341,7 +341,7 @@ export function SheetSection(): ReactElement {
       <GuideGroup label="TimeField · 24-hour time typed as HH:MM, refused after 21:40 · empty until a time is typed">
         <TimeFieldSamples />
       </GuideGroup>
-      <GuideGroup label="ProgressBar on a plain surface · figure and rest, number in the negative colour over the max, hatched track for missing data">
+      <GuideGroup label="ProgressBar on a plain surface · figure and rest, number in the negative color over the max, hatched track for missing data">
         <div className={styles["controlSample"]} data-surface="plain">
           <ProgressBar
             label="Sample running this week"

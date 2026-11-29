@@ -75,7 +75,7 @@ export function PixelBadgeSection(): ReactElement {
   return (
     <GuideSection
       title="Pixel badges"
-      description="A badge is a 32 by 32 cell: one shape per category, one pictogram per achievement family in the area colour, and a frame that gains one thing per tier. A locked badge shows its frame in grey. Frames and pictograms can be replaced by files of the artwork folder."
+      description="A badge is a 32 by 32 cell: one shape per category, one pictogram per achievement family in the area color, and a frame that gains one thing per tier. A locked badge shows its frame in gray. Frames and pictograms can be replaced by files of the artwork folder."
     >
       <GuideGroup label="One shape per category, at 3×">
         <ul className={styles["pixelGrid"]}>

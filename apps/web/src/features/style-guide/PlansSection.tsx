@@ -45,7 +45,7 @@ export function PlansSection(): ReactElement {
   return (
     <GuideSection
       title="Plans"
-      description="Recurring commitments and period goals. A state always has a mark of its own, never a colour alone; home tasks take the neutral home colour, the other plans the colour of their area."
+      description="Recurring commitments and period goals. A state always has a mark of its own, never a color alone; home tasks take the neutral home color, the other plans the color of their area."
     >
       <GuideGroup label="StateMark · planned, done, declined, postponed, missed · medium and small">
         <ul className={styles["row"]}>

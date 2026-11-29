@@ -26,7 +26,7 @@ function stateText(item: UploadItem): string {
     case "done":
       return `Uploaded · ${formatBytes(item.totalBytes)}`;
     case "cancelled":
-      return "Cancelled";
+      return "Canceled";
     case "failed":
       return item.error ?? "Failed";
   }

@@ -202,7 +202,7 @@ export function ChartSection(): ReactElement {
       title="Charts"
       description="Thin neutral lines, neutral bars with the most recent one dark, a dashed marker on the current point and light gridlines. Every chart has a title, a summary for screen readers and points reachable with the arrow keys."
     >
-      <GuideGroup label="LineChart · hatched corridor, weight outside it in the negative colour, dashed projection, target line, annotation, last point">
+      <GuideGroup label="LineChart · hatched corridor, weight outside it in the negative color, dashed projection, target line, annotation, last point">
         <LineChart
           title="Sample weight"
           summary="Sample weights over twelve weeks around a corridor from 101 kg towards 92 kg, leaving it twice, with the projection of the last four weeks."
@@ -282,7 +282,7 @@ export function ChartSection(): ReactElement {
           limit={{ value: 7, label: "Max 7" }}
         />
       </GuideGroup>
-      <GuideGroup label="Insight · one sentence in the caption, only its number coloured · tick above the bar, ring on the point">
+      <GuideGroup label="Insight · one sentence in the caption, only its number colored · tick above the bar, ring on the point">
         <div className={styles["chartPair"]}>
           <BarChart
             title="Sample alcoholic drinks per week"

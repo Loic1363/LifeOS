@@ -197,9 +197,9 @@ export function CalendarPanel({
             />
           </div>
         </PanelSection>
-        <PanelSection marker={form.color} title="Colour" summary={colorName}>
+        <PanelSection marker={form.color} title="Color" summary={colorName}>
           <ColorSwatches
-            label="Calendar colour"
+            label="Calendar color"
             options={CALENDAR_COLOR_OPTIONS}
             value={form.color}
             onChange={(color) => {

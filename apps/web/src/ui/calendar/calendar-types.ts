@@ -70,6 +70,7 @@ export interface MonthLine {
   readonly tone: CalendarTone;
   readonly mark?: CalendarMark;
   readonly markLabel?: string;
+  readonly marks?: readonly BarStateMark[];
   readonly title: string;
   readonly time: string;
   readonly label: string;

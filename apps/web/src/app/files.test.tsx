@@ -2149,7 +2149,7 @@ describe("Files, uploads", () => {
     );
 
     await waitFor(() => {
-      expect(within(uploads).getAllByText("Cancelled")).toHaveLength(2);
+      expect(within(uploads).getAllByText("Canceled")).toHaveLength(2);
     });
     expect(api.uploads.held).toHaveLength(1);
     expect(api.files.uploaded).toEqual([]);

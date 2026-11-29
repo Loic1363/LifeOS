@@ -8,6 +8,7 @@ import {
 import {
   FIRST_GUIDE_SECTION,
   guideSectionNamed,
+  movedGuideSection,
 } from "../features/style-guide/guide-sections";
 import {
   StyleGuidePage,
@@ -57,7 +58,7 @@ export function StyleGuideSectionRoute(): ReactElement {
   if (section === null) {
     return (
       <Navigate
-        to={`${styleGuideSectionPath(FIRST_GUIDE_SECTION)}${styleGuideSearchOf(view)}`}
+        to={`${styleGuideSectionPath(movedGuideSection(slug) ?? FIRST_GUIDE_SECTION)}${styleGuideSearchOf(view)}`}
         replace
       />
     );

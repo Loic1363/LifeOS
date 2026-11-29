@@ -210,6 +210,7 @@ export function CalendarPage({
             onCreate: (day) => {
               create({ date: day, minute: null });
             },
+            foldPlans: !narrow,
           })}
           compact={narrow}
         />

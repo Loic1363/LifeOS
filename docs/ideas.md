@@ -87,7 +87,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Files: folder sizes view.
 - Files: recognise study folders (projects, construction sites, internships) and surface them.
 - Files: a name index if search becomes slow on the drive.
-- Files on desktop: bring it to the quality of the phone layout (for example the free space shown at the bottom).
+- Files on desktop: bring it to the quality of the phone layout (for example the free space shown at the bottom). Task 0037 made the explorer fill the whole content area, like a native file explorer: no outer margin, border or rounded corner, only its panes scroll, and the status bar with the free space is the last line of the window; on a phone the list now runs from one edge of the screen to the other. What remains: the project lead's comparison of the desktop and phone layouts after some use, to name what still falls short. The checks of Task 0037 at 1366 and 1920 px found nothing more.
 - Today page redesign: room for a plans card next to the existing cards (eight cards are too many in one row; consider two rows or a different arrangement).
 - Sleep: a bedtime plan.
 - Reminders and notifications for plans ("X pages left to read this week").

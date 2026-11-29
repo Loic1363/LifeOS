@@ -33,12 +33,17 @@
 
 .menu {
   position: sticky;
-  top: var(--space-4);
+  top: var(--sticky-top);
   min-width: 0;
+  max-height: calc(100dvh - var(--sticky-top) - var(--page-gutter));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 [data-layout="narrow"] .menu {
   position: static;
+  max-height: none;
+  overflow-y: visible;
 }
 
 .menuList {
@@ -65,6 +70,10 @@
   white-space: nowrap;
 }
 
+.menuLink:focus-visible {
+  outline-offset: calc(-1 * var(--border-focus));
+}
+
 .menuLink:hover {
   background: var(--color-surface-hover);
   color: var(--color-text-primary);
@@ -86,6 +95,7 @@
   align-items: start;
   gap: var(--space-4);
   min-width: 0;
+  scroll-margin-top: var(--sticky-top);
 }
 
 .panes[data-compared="true"] {

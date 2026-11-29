@@ -20,6 +20,7 @@ import { AppLayout } from "./AppLayout";
 import { RouteError } from "./RouteError";
 import { gymPlan, vacuumPlan } from "../features/plans/plan-samples";
 import { GUIDE_SECTIONS } from "../features/style-guide/guide-sections";
+import guideStyles from "../features/style-guide/style-guide.module.css?raw";
 import { appRoutes } from "./routes";
 
 const AREA_LABELS = [
@@ -221,9 +222,9 @@ describe('route "/style-guide"', () => {
 
   it("opens on the first section and keeps the theme shown in the address", () => {
     const router = renderAt("/style-guide?theme=default-dark");
-    expect(router.state.location.pathname).toBe("/style-guide/colours");
+    expect(router.state.location.pathname).toBe("/style-guide/colors");
     expect(router.state.location.search).toBe("?theme=default-dark");
-    expect(screen.getByRole("link", { name: "Colours" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Colors" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -231,7 +232,145 @@ describe('route "/style-guide"', () => {
 
   it("opens the first section for a section it does not know", () => {
     const router = renderAt("/style-guide/wallpapers");
-    expect(router.state.location.pathname).toBe("/style-guide/colours");
+    expect(router.state.location.pathname).toBe("/style-guide/colors");
+  });
+
+  it("shows the colors at /style-guide/colors", () => {
+    const router = renderAt("/style-guide/colors");
+    expect(router.state.location.pathname).toBe("/style-guide/colors");
+    expect(screen.getByRole("link", { name: "Colors" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Colors" })).toHaveAttribute(
+      "href",
+      "/style-guide/colors",
+    );
+  });
+
+  describe("a section chosen from the list", () => {
+    const scrollIntoView = vi.fn();
+
+    function sectionTopAt(top: number): void {
+      vi.spyOn(
+        HTMLElement.prototype,
+        "getBoundingClientRect",
+      ).mockImplementation(function boxOf(this: HTMLElement): DOMRect {
+        const y = this.dataset["testid"] === "guide-panes" ? top : 0;
+        return {
+          x: 0,
+          y,
+          top: y,
+          left: 0,
+          right: 0,
+          bottom: y,
+          width: 0,
+          height: 0,
+          toJSON: () => ({}),
+        };
+      });
+    }
+
+    const menuLink = (name: string): HTMLElement =>
+      within(
+        screen.getByRole("navigation", { name: "Style guide sections" }),
+      ).getByRole("link", { name });
+
+    beforeEach(() => {
+      scrollIntoView.mockReset();
+      Element.prototype.scrollIntoView = scrollIntoView;
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("opens at its top when the page was scrolled past the top of the section", () => {
+      sectionTopAt(-2000);
+      const router = renderAt("/style-guide/charts-and-insights");
+
+      fireEvent.click(menuLink("Colors"));
+
+      expect(router.state.location.pathname).toBe("/style-guide/colors");
+      expect(scrollIntoView).toHaveBeenCalledOnce();
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+      expect(scrollIntoView.mock.contexts[0]).toBe(
+        screen.getByTestId("guide-panes"),
+      );
+    });
+
+    it("leaves the page where it is when the top of the section is in view", () => {
+      sectionTopAt(216);
+      const router = renderAt("/style-guide/charts-and-insights");
+
+      fireEvent.click(menuLink("Colors"));
+
+      expect(router.state.location.pathname).toBe("/style-guide/colors");
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it("brings the section shown back to its top when it is chosen again", () => {
+      sectionTopAt(-2000);
+      renderAt("/style-guide/charts-and-insights");
+
+      fireEvent.click(menuLink("Charts and insights"));
+
+      expect(scrollIntoView).toHaveBeenCalledOnce();
+    });
+
+    it("does not move the page on a section reached otherwise, such as Back", async () => {
+      sectionTopAt(-2000);
+      const router = renderAt("/style-guide/charts-and-insights");
+      fireEvent.click(menuLink("Colors"));
+      scrollIntoView.mockClear();
+
+      await router.navigate(-1);
+
+      await waitFor(() => {
+        expect(router.state.location.pathname).toBe(
+          "/style-guide/charts-and-insights",
+        );
+      });
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it("keeps a click with a modifier for the browser", () => {
+      sectionTopAt(-2000);
+      const router = renderAt("/style-guide/charts-and-insights");
+      const leaveToTheBrowser = (event: Event): void => {
+        event.preventDefault();
+      };
+      window.addEventListener("click", leaveToTheBrowser);
+
+      fireEvent.click(menuLink("Colors"), { ctrlKey: true });
+      window.removeEventListener("click", leaveToTheBrowser);
+
+      expect(router.state.location.pathname).toBe(
+        "/style-guide/charts-and-insights",
+      );
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it("stops the section one gutter below the top bar", () => {
+      expect(guideStyles).toMatch(
+        /\.panes \{[^}]*scroll-margin-top: var\(--sticky-top\);/,
+      );
+    });
+  });
+
+  it("sends the former address /style-guide/colours to /style-guide/colors, keeping the themes shown", () => {
+    const router = renderAt(
+      "/style-guide/colours?theme=default-dark&compare=default",
+    );
+    expect(router.state.location.pathname).toBe("/style-guide/colors");
+    expect(router.state.location.search).toBe(
+      "?theme=default-dark&compare=default",
+    );
+    expect(router.state.historyAction).toBe("REPLACE");
+    expect(screen.getByRole("link", { name: "Colors" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   it("shows every token with its name and value, over its sections", () => {
@@ -773,7 +912,7 @@ describe('route "/style-guide"', () => {
       within(calendar).getByRole("button", { name: "View: Week" }),
     ).toBeInTheDocument();
     expect(
-      within(calendar).getByRole("radiogroup", { name: "Sample colour" }),
+      within(calendar).getByRole("radiogroup", { name: "Sample color" }),
     ).toBeInTheDocument();
     expect(
       within(calendar).getByRole("switch", { name: "Show My calendar" }),
@@ -875,7 +1014,7 @@ describe('route "/style-guide"', () => {
         .getAllByRole("link")
         .map((link) => [link.textContent, link.getAttribute("href")]),
     ).toEqual([
-      ["Colours", "/style-guide/colours"],
+      ["Colors", "/style-guide/colors"],
       ["Typography", "/style-guide/typography"],
       ["Spacing and radii", "/style-guide/spacing-and-radii"],
       ["Controls", "/style-guide/controls"],
@@ -899,7 +1038,7 @@ describe('route "/style-guide"', () => {
       within(menu).getByRole("link", { name: "Charts and insights" }),
     ).toHaveAttribute("aria-current", "page");
     expect(
-      within(menu).getByRole("link", { name: "Colours" }),
+      within(menu).getByRole("link", { name: "Colors" }),
     ).not.toHaveAttribute("aria-current");
   });
 
@@ -944,7 +1083,7 @@ describe('route "/style-guide"', () => {
 
   it("follows the section menu and keeps the theme and the comparison in the address", () => {
     const router = renderAt(
-      "/style-guide/colours?theme=default-dark&compare=default",
+      "/style-guide/colors?theme=default-dark&compare=default",
     );
     fireEvent.click(screen.getByRole("link", { name: "Day list" }));
     expect(router.state.location.pathname).toBe("/style-guide/day-list");

@@ -1087,6 +1087,50 @@ describe("the month view", () => {
 
     expect(period()).toHaveTextContent("December 2026");
   });
+
+  it("folds the plans of a day into one line, which opens the day with each plan", async () => {
+    api.calendar.automaticOccurrences = [
+      planItem(planOccurrence({ dueOn: "2026-11-11", state: "declined" })),
+      planItem(
+        planOccurrence({
+          planId: 2,
+          title: "Clean",
+          dueOn: "2026-11-11",
+          state: "missed",
+        }),
+      ),
+      planItem(
+        planOccurrence({ planId: 3, title: "Long run", dueOn: "2026-11-12" }),
+      ),
+    ];
+    renderPage("month");
+
+    const line = await findEvent(
+      "2 plans on Wed 11 Nov: Clean, Missed; Vacuum, Declined",
+    );
+    expect(line).toHaveTextContent("Plans · 2");
+    expect(
+      [...line.querySelectorAll("[data-state]")].map((mark) =>
+        mark.getAttribute("data-state"),
+      ),
+    ).toEqual(["missed", "declined"]);
+    expect(
+      screen.queryByRole("button", { name: /^Vacuum, all day/ }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Long run, all day, Plans" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(line);
+
+    expect(period()).toHaveTextContent("Wed 11 Nov 2026");
+    expect(
+      await findEvent("Vacuum, all day, Plans, Declined"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Clean, all day, Plans, Missed" }),
+    ).toBeInTheDocument();
+  });
 });
 
 describe("on a narrow screen", () => {
@@ -1116,5 +1160,21 @@ describe("on a narrow screen", () => {
 
     expect(period()).toHaveTextContent("Mon 16 Nov 2026");
     expect(await findEvent(/^Team meeting, 10:00–11:00/)).toBeInTheDocument();
+  });
+
+  it("keeps one dot per plan in the month", async () => {
+    api.calendar.automaticOccurrences = [
+      planItem(planOccurrence({ dueOn: "2026-11-11" })),
+      planItem(
+        planOccurrence({ planId: 2, title: "Clean", dueOn: "2026-11-11" }),
+      ),
+      planItem(
+        planOccurrence({ planId: 3, title: "Laundry", dueOn: "2026-11-11" }),
+      ),
+    ];
+    renderPage("month");
+
+    expect(await findEvent("Wed 11 Nov, 3 events")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /plans on/ })).toBeNull();
   });
 });
