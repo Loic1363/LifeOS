@@ -104,8 +104,16 @@ function totalOf(pillars: readonly WholePillar[]): number {
   return pillars.reduce((total, pillar) => total + pillar.points, 0);
 }
 
+function earlierPoints(
+  earlier: readonly WholePillar[],
+  key: ScorePillar["key"],
+): number {
+  return earlier.find((pillar) => pillar.key === key)?.points ?? 0;
+}
+
 export function toScoreResponse({ score, earlier }: ScoreView): ScoreResponse {
   const pillars = score.pillars.map(wholePillar);
+  const earlierPillars = earlier.pillars.map(wholePillar);
   const total = totalOf(pillars);
   return scoreResponseSchema.parse({
     date: formatCalendarDate(score.date),
@@ -114,7 +122,10 @@ export function toScoreResponse({ score, earlier }: ScoreView): ScoreResponse {
     maximum: score.maximum,
     change: total - wholeTotal(earlier),
     changeSince: formatCalendarDate(earlier.date),
-    pillars,
+    pillars: pillars.map((pillar) => ({
+      ...pillar,
+      change: pillar.points - earlierPoints(earlierPillars, pillar.key),
+    })),
   });
 }
 
@@ -126,6 +137,9 @@ export function toScoreHistoryResponse(
       week: formatIsoWeek(week),
       date: formatCalendarDate(date),
       total: wholeTotal(score),
+      pillars: score.pillars
+        .map(wholePillar)
+        .map(({ key, points }) => ({ key, points })),
     })),
   });
 }

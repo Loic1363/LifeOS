@@ -96,7 +96,10 @@ describe("the theme selector of the style guide", () => {
       defaultTheme.color.text.primary,
     );
     expect(api.requestsTo("PUT", "/api/settings")).toHaveLength(0);
-    expect(api.settings).toEqual({ themeId: "default" });
+    expect(api.settings).toEqual({
+      themeId: "default",
+      styleId: "classic",
+    });
   });
 
   it("reads the previewed theme from the address and ignores one it does not know", () => {
@@ -208,10 +211,45 @@ describe("the Compare mode of the style guide", () => {
       within(
         screen.getByRole("navigation", { name: "Style guide sections" }),
       ).getAllByRole("link"),
-    ).toHaveLength(19);
+    ).toHaveLength(20);
     expect(
       screen.getByRole("group", { name: "Theme shown in the style guide" }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("the Today hero of the style guide", () => {
+  it("shows the Classic hero and the Source hero from the same sample day", () => {
+    renderAt("/style-guide/today-hero");
+    const section = screen.getByRole("region", { name: "Today hero" });
+    const [classic, source] = within(section).getAllByRole("region", {
+      name: "Progress",
+    });
+
+    expect(
+      within(classic ?? section).getAllByRole("progressbar").length,
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      within(source ?? section).getByRole("figure", {
+        name: "Evolution score per week by pillar",
+      }),
+    ).toBeInTheDocument();
+    expect(source?.parentElement).toHaveAttribute("data-style", "source");
+    expect(
+      within(section).getAllByRole("region", { name: "Key figures" }),
+    ).toHaveLength(2);
+  });
+
+  it("shows both heroes in two themes side by side with Compare", () => {
+    renderAt("/style-guide/today-hero?theme=default&compare=default-dark");
+
+    for (const themeId of ["default", "default-dark"]) {
+      const scope = scopeOf(themeId);
+      expect(scope.querySelectorAll('[data-style="source"]')).toHaveLength(1);
+      expect(
+        within(scope).getAllByRole("region", { name: "Progress" }),
+      ).toHaveLength(2);
+    }
   });
 });
 

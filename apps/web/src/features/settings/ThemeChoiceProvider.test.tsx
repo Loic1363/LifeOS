@@ -90,7 +90,7 @@ afterEach(() => {
 
 describe("ThemeChoiceProvider", () => {
   it("starts on the theme it is given and keeps it when the API agrees", async () => {
-    api.settings = { themeId: "default-dark" };
+    api.settings = { themeId: "default-dark", styleId: "classic" };
     renderChoice("default-dark");
 
     expect(shown("theme")).toBe("default-dark");
@@ -105,7 +105,7 @@ describe("ThemeChoiceProvider", () => {
   });
 
   it("follows the API when it disagrees with the local copy, and corrects the local copy", async () => {
-    api.settings = { themeId: "default-dark" };
+    api.settings = { themeId: "default-dark", styleId: "classic" };
     renderChoice("default");
 
     expect(shown("theme")).toBe("default");
@@ -145,7 +145,10 @@ describe("ThemeChoiceProvider", () => {
       expect(shown("saving")).toBe("false");
     });
     expect(settingsSaves()).toEqual([{ themeId: "default-dark" }]);
-    expect(api.settings).toEqual({ themeId: "default-dark" });
+    expect(api.settings).toEqual({
+      themeId: "default-dark",
+      styleId: "classic",
+    });
     expect(shown("theme")).toBe("default-dark");
     expect(shown("error")).toBe("none");
   });
@@ -173,14 +176,17 @@ describe("ThemeChoiceProvider", () => {
         theme: "default",
         applied: "default",
         firstPaint: "default",
-        stored: { themeId: "default" },
+        stored: { themeId: "default", styleId: "classic" },
       });
     });
 
     api.settingsSaveFails = false;
     fireEvent.click(screen.getByRole("button", { name: "Default Dark" }));
     await waitFor(() => {
-      expect(api.settings).toEqual({ themeId: "default-dark" });
+      expect(api.settings).toEqual({
+        themeId: "default-dark",
+        styleId: "classic",
+      });
     });
     expect(shown("error")).toBe("none");
   });
@@ -198,7 +204,7 @@ describe("ThemeChoiceProvider", () => {
   });
 
   it("shows the default theme and names the stored one when it is not installed", async () => {
-    api.settings = { themeId: "pixel-art" };
+    api.settings = { themeId: "pixel-art", styleId: "classic" };
     renderChoice();
 
     await waitFor(() => {

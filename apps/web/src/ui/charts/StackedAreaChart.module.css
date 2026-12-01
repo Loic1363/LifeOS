@@ -1,0 +1,208 @@
+.chart {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+.summary {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.plot {
+  position: relative;
+  width: 100%;
+  height: var(--chart-stacked-height);
+}
+
+.canvas,
+.guideLayer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.guideLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gridline {
+  stroke: var(--chart-gridline);
+  stroke-dasharray: var(--chart-reference-dash);
+  stroke-width: var(--border-hairline);
+  shape-rendering: crispEdges;
+}
+
+.valueTick,
+.monthTick {
+  fill: var(--color-text-muted);
+  font: var(--text-tick);
+  font-variant-numeric: tabular-nums;
+  dominant-baseline: middle;
+}
+
+.monthTick {
+  text-anchor: middle;
+}
+
+.layer {
+  --layer-color: var(--chart-line-color);
+
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+.layer[data-dimmed="true"] {
+  opacity: var(--opacity-layer-dimmed);
+}
+
+.fill {
+  fill: var(--layer-color);
+  fill-opacity: var(--opacity-layer-fill);
+}
+
+.line {
+  fill: none;
+  stroke: var(--layer-color);
+  stroke-width: var(--chart-line-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.layer[data-area="body"] {
+  --layer-color: var(--color-area-body-accent);
+}
+
+.layer[data-area="sleep"] {
+  --layer-color: var(--color-area-sleep-accent);
+}
+
+.layer[data-area="activity"] {
+  --layer-color: var(--color-area-activity-accent);
+}
+
+.layer[data-area="heart"] {
+  --layer-color: var(--color-area-heart-accent);
+}
+
+.layer[data-area="drinks"] {
+  --layer-color: var(--color-area-drinks-accent);
+}
+
+.layer[data-area="social"] {
+  --layer-color: var(--color-area-social-accent);
+}
+
+.layer[data-area="learning"] {
+  --layer-color: var(--color-area-learning-accent);
+}
+
+.layer[data-area="gym"] {
+  --layer-color: var(--color-area-gym-accent);
+}
+
+.endDot {
+  fill: var(--color-text-primary);
+}
+
+.endLabel {
+  fill: var(--color-text-primary);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+
+.chart[data-isolated="true"] .endDot,
+.chart[data-isolated="true"] .endLabel {
+  opacity: var(--opacity-layer-dimmed);
+}
+
+.guide {
+  stroke: var(--chart-marker-color);
+  stroke-dasharray: var(--chart-marker-dash);
+  stroke-width: var(--border-hairline);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.reader:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--space-1);
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: var(--size-card-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(var(--space-3));
+}
+
+.tooltip[data-align="end"] {
+  transform: translateX(calc(-100% - var(--space-3)));
+}
+
+.tooltipLead {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.tooltipTotal {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tooltipRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.tooltipName {
+  flex: 1;
+}
+
+.tooltipPoints {
+  color: var(--color-text-primary);
+  font: var(--text-caption-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}

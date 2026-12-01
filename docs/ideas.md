@@ -96,6 +96,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Plans: plan statistics on the Health page.
 - Plans: correcting a past occurrence from the statistics.
 - Today: optional lines for sleep times and heart range if they are missed.
+- Garmin smart scale: import weight and body composition from Garmin when available (check that the personal API exposes them), while manual weight entry stays possible at any time as a fallback; define which value wins when both exist for a day.
 
 ### Home upkeep
 - Recurring home tasks: tidy the room about every 1.5 weeks, vacuum every 2 to 3 weeks, change the sheets monthly.

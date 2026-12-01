@@ -40,13 +40,9 @@ import {
   AlertBanner,
   Button,
   DateField,
-  HeroCard,
   Icon,
-  KpiCard,
-  MilestoneCard,
   PillButton,
   PillGroup,
-  TrendChart,
 } from "../../ui";
 import {
   EntryPanel,
@@ -56,16 +52,15 @@ import {
 import { SaveStatusNote } from "../autosave/SaveStatusNote";
 import { useDayEntry } from "../daily-entry/use-day-entry";
 import { useOpenGoals } from "../goals/GoalsPanelProvider";
-import { AlcoholFreeTimer } from "./AlcoholFreeTimer";
 import { dayAgenda } from "./day-agenda";
 import { dayKpis } from "./day-kpis";
 import { dayList } from "./day-list";
 import { DayList } from "./DayList";
 import { useEntrance } from "./entrance";
 import { garminHistoryRange, garminKpis, withGarminKpis } from "./garmin-kpis";
-import { hero, SCORE_HISTORY_WEEKS } from "./hero";
-import { milestoneCard } from "./milestone";
+import { SCORE_HISTORY_WEEKS } from "./hero";
 import styles from "./today.module.css";
+import { TodayHero } from "./TodayHero";
 import { RUNNING_CHART_WEEKS, weekRecap } from "./week-recap";
 import { WeekRecap } from "./WeekRecap";
 
@@ -236,16 +231,6 @@ export function TodayPage({
       today: latestDay,
     }),
   );
-  const evolution = hero({
-    score: score.data,
-    history: scoreHistory.data,
-    buildUp: freshStart.data?.scoreBuildUp,
-  });
-  const milestone = milestoneCard({
-    plan: plan.data,
-    records: records.data,
-    today: latestDay,
-  });
   const shownDay = day.data?.date;
   const list = dayList({
     day: day.data,
@@ -341,39 +326,20 @@ export function TodayPage({
         data-figures="proportional"
         data-entrance={entrance}
       >
-        <div className={styles["sheet"]}>
-          <section className={styles["hero"]} aria-label="Progress">
-            <HeroCard {...evolution.card} surface="plain">
-              <TrendChart {...evolution.chart} size="tall" />
-            </HeroCard>
-          </section>
-
-          <section
-            className={styles["timer"]}
-            aria-label="Alcohol-free stretch"
-          >
-            <AlcoholFreeTimer
-              stretch={stretch.data}
-              now={now}
-              onEditLastDrink={editLastDrink}
-            />
-          </section>
-
-          <section className={styles["kpis"]} aria-label="Key figures">
-            {kpis.map((kpi) => (
-              <div key={kpi.label} className={styles["kpi"]}>
-                <KpiCard {...kpi} surface="plain" />
-              </div>
-            ))}
-          </section>
-
-          <section
-            className={styles["aside"]}
-            aria-label="Milestone and records"
-          >
-            <MilestoneCard {...milestone} surface="plain" />
-          </section>
-        </div>
+        <TodayHero
+          score={score.data}
+          history={scoreHistory.data}
+          buildUp={freshStart.data?.scoreBuildUp}
+          stretch={stretch.data}
+          plan={plan.data}
+          records={records.data}
+          today={latestDay}
+          kpis={kpis}
+          entrance={entrance}
+          now={now}
+          onEditLastDrink={editLastDrink}
+          onOpenArea={onOpenArea}
+        />
 
         <WeekRecap
           recap={weekRecap({

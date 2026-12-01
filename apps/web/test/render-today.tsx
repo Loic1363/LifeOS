@@ -1,8 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
+import { STYLE_OVERRIDES } from "../src/app/style-overrides";
 import { createDataClient, DataProvider } from "../src/data";
 import { GoalsPanelProvider } from "../src/features/goals/GoalsPanelProvider";
-import type { AreaName } from "../src/style";
+import { DEFAULT_STYLE_ID, type AreaName } from "../src/style";
+import { InterfaceStyleProvider } from "../src/ui";
 import { TodayPage } from "../src/features/today/TodayPage";
 
 export const TEST_AUTOSAVE_DELAY_MILLISECONDS = 20;
@@ -14,6 +16,7 @@ export interface RenderTodayOptions {
   readonly onOpenPlans?: () => void;
   readonly editLastDrinkOn?: string;
   readonly strict?: boolean;
+  readonly styleId?: string;
 }
 
 export function renderToday({
@@ -23,22 +26,25 @@ export function renderToday({
   onOpenPlans,
   editLastDrinkOn,
   strict = false,
+  styleId = DEFAULT_STYLE_ID,
 }: RenderTodayOptions = {}): void {
   const page = (
-    <DataProvider client={createDataClient({ retries: 0 })}>
-      <GoalsPanelProvider
-        autosaveDelayMilliseconds={TEST_AUTOSAVE_DELAY_MILLISECONDS}
-      >
-        <TodayPage
+    <InterfaceStyleProvider styleId={styleId} overrides={STYLE_OVERRIDES}>
+      <DataProvider client={createDataClient({ retries: 0 })}>
+        <GoalsPanelProvider
           autosaveDelayMilliseconds={TEST_AUTOSAVE_DELAY_MILLISECONDS}
-          {...(now === undefined ? {} : { now })}
-          {...(onStartRoutine === undefined ? {} : { onStartRoutine })}
-          {...(onOpenArea === undefined ? {} : { onOpenArea })}
-          {...(onOpenPlans === undefined ? {} : { onOpenPlans })}
-          {...(editLastDrinkOn === undefined ? {} : { editLastDrinkOn })}
-        />
-      </GoalsPanelProvider>
-    </DataProvider>
+        >
+          <TodayPage
+            autosaveDelayMilliseconds={TEST_AUTOSAVE_DELAY_MILLISECONDS}
+            {...(now === undefined ? {} : { now })}
+            {...(onStartRoutine === undefined ? {} : { onStartRoutine })}
+            {...(onOpenArea === undefined ? {} : { onOpenArea })}
+            {...(onOpenPlans === undefined ? {} : { onOpenPlans })}
+            {...(editLastDrinkOn === undefined ? {} : { editLastDrinkOn })}
+          />
+        </GoalsPanelProvider>
+      </DataProvider>
+    </InterfaceStyleProvider>
   );
   render(strict ? <StrictMode>{page}</StrictMode> : page);
 }

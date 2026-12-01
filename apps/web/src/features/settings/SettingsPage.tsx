@@ -6,7 +6,7 @@ import {
   useGoals,
   useProfile,
 } from "../../data";
-import { AlertBanner, Button, PageHeader } from "../../ui";
+import { AlertBanner, Button, ChoiceCards, PageHeader } from "../../ui";
 import { syncView } from "../garmin/sync-view";
 import { useNow } from "../garmin/use-now";
 import { draftOfGoals } from "../goals/goals-draft";
@@ -25,8 +25,9 @@ import {
 } from "./garmin-settings-view";
 import styles from "./settings.module.css";
 import { SettingsTabs, type SettingsTabKey } from "./SettingsTabs";
+import { useAppearanceChoosers } from "./appearance-choosers";
+import { useStyleChoice } from "./StyleChoiceProvider";
 import { useThemeChoice } from "./ThemeChoiceProvider";
-import { ThemePreview } from "./ThemePreview";
 
 export interface SettingsPageProps {
   onEditGoals: () => void;
@@ -91,45 +92,48 @@ function Rows({ rows }: { rows: readonly Row[] }): ReactElement {
 }
 
 function Appearance(): ReactElement {
-  const { theme, themes, missingThemeId, error, choose } = useThemeChoice();
-  const groupName = useId();
+  const { theme, missingThemeId, error: themeError } = useThemeChoice();
+  const {
+    interfaceStyle,
+    missingStyleId,
+    error: styleError,
+  } = useStyleChoice();
+  const choosers = useAppearanceChoosers();
   return (
     <Section
       title="Appearance"
-      description="The theme changes the whole look of LifeOS, on every device."
+      description="The theme changes the colors and the style changes the arrangement of the interface, on every device."
     >
-      <div className={styles["themes"]} role="radiogroup" aria-label="Theme">
-        {themes.map((option) => (
-          <label
-            key={option.id}
-            className={styles["themeOption"]}
-            data-selected={option.id === theme.id}
-          >
-            <input
-              className={styles["themeInput"]}
-              type="radio"
-              name={groupName}
-              value={option.id}
-              checked={option.id === theme.id}
-              onChange={() => {
-                choose(option.id);
-              }}
-            />
-            <ThemePreview theme={option} />
-            <span className={styles["themeLabel"]}>{option.label}</span>
-          </label>
-        ))}
-      </div>
+      {[choosers.theme, choosers.style].map((chooser) => (
+        <div key={chooser.key} className={styles["choice"]}>
+          <h3 className={styles["choiceTitle"]}>{chooser.label}</h3>
+          <ChoiceCards
+            label={chooser.label}
+            options={chooser.options}
+            value={chooser.value}
+            onChoose={chooser.onChoose}
+          />
+        </div>
+      ))}
       {missingThemeId !== null && (
         <p className={styles["note"]}>
           The stored theme “{missingThemeId}” is not installed here, so{" "}
           {theme.label} is shown.
         </p>
       )}
-      {error !== null && (
-        <p className={styles["error"]} role="alert">
-          {error}
+      {missingStyleId !== null && (
+        <p className={styles["note"]}>
+          The stored style “{missingStyleId}” is not installed here, so{" "}
+          {interfaceStyle.label} is shown.
         </p>
+      )}
+      {[themeError, styleError].map(
+        (error) =>
+          error !== null && (
+            <p key={error} className={styles["error"]} role="alert">
+              {error}
+            </p>
+          ),
       )}
     </Section>
   );

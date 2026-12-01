@@ -45,6 +45,17 @@ const NEW_TOKEN_GROUPS = [
   "--chart-tick-",
   "--size-grouped-list-",
   "--sticky-top-",
+  "--motion-count-up",
+  "--motion-ring-fill",
+  "--ease-",
+  "--opacity-layer-",
+  "--color-surface-band",
+  "--chart-progress-height-thick",
+  "--chart-ring-",
+  "--chart-stacked-",
+  "--chart-end-",
+  "--proportion-choice-compact",
+  "--size-hero-",
 ];
 
 const REMOVED_WITH_THE_DAY_TILES = [
@@ -373,6 +384,16 @@ describe("the Default Dark theme", () => {
     expect(
       contrastRatio(color.text.primary, color.surface.raised),
     ).toBeGreaterThan(14);
+  });
+
+  it("sets the band of the key figures halfway between the sheet and the page", () => {
+    expect(color.surface.band).toBe("#1a1a1a");
+    expect(contrastRatio(color.surface.raised, "#000000")).toBeGreaterThan(
+      contrastRatio(color.surface.band, "#000000"),
+    );
+    expect(contrastRatio(color.surface.band, "#000000")).toBeGreaterThan(
+      contrastRatio(color.surface.canvas, "#000000"),
+    );
   });
 
   it("opens the three close pairs of exploration 03 to 40 or more", () => {

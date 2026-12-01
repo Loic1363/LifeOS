@@ -135,7 +135,7 @@ import {
   seriesSearchQuerySchema,
   senseUpdateInputSchema,
   seriesUpdateInputSchema,
-  settingsSchema,
+  settingsInputSchema,
   sightingInputSchema,
   sightingUpdateInputSchema,
   vocabularyLookupQuerySchema,
@@ -181,7 +181,7 @@ export const dayInputPipe = new ZodValidationPipe<DayFields>(dayInputSchema);
 export const goalsPipe = new ZodValidationPipe<GoalsResponse>(goalsSchema);
 
 export const settingsPipe = new ZodValidationPipe<SettingsInput>(
-  settingsSchema,
+  settingsInputSchema,
 );
 
 export const profileInputPipe = new ZodValidationPipe<ProfileInput>(

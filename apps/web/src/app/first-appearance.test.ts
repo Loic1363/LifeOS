@@ -6,9 +6,13 @@ import {
   defaultTheme,
   themeRegistry,
   writeFirstPaint,
+  writeFirstStyle,
   type FirstPaintStorage,
 } from "../style";
-import { FIRST_SETTINGS_WAIT_MILLISECONDS, firstThemeId } from "./first-theme";
+import {
+  FIRST_SETTINGS_WAIT_MILLISECONDS,
+  firstAppearance,
+} from "./first-appearance";
 
 let api: FakeApi;
 
@@ -36,37 +40,50 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("firstThemeId", () => {
-  it("is the theme of the local copy, without waiting for the API", async () => {
+describe("firstAppearance", () => {
+  it("is the theme and the style of the local copies, without waiting for the API", async () => {
     const storage = memoryStorage();
     writeFirstPaint(storage, themeRegistry.resolve("default-dark"));
-    api.settings = { themeId: "default" };
+    writeFirstStyle(storage, "source");
+    api.settings = { themeId: "default", styleId: "classic" };
     api.holdAnswers();
 
     await expect(
-      firstThemeId({ storage, client: createDataClient({ retries: 0 }) }),
-    ).resolves.toBe("default-dark");
+      firstAppearance({ storage, client: createDataClient({ retries: 0 }) }),
+    ).resolves.toEqual({ themeId: "default-dark", styleId: "source" });
     expect(settingsRequests()).toBe(0);
   });
 
-  it("waits for the stored theme when the browser holds no local copy, and keeps the answer for the page", async () => {
-    api.settings = { themeId: "default-dark" };
+  it("waits for the stored settings when the browser holds no local copy, and keeps the answer for the page", async () => {
+    api.settings = { themeId: "default-dark", styleId: "source" };
     const client = createDataClient({ retries: 0 });
 
     await expect(
-      firstThemeId({ storage: memoryStorage(), client }),
-    ).resolves.toBe("default-dark");
+      firstAppearance({ storage: memoryStorage(), client }),
+    ).resolves.toEqual({ themeId: "default-dark", styleId: "source" });
     expect(settingsRequests()).toBe(1);
     expect(client.getQueryData(queryKeys.settings)).toEqual({
       themeId: "default-dark",
+      styleId: "source",
     });
   });
 
-  it("gives up after a second and a half and starts on the default theme", async () => {
+  it("asks for the style when only the theme was kept, as after an update from a version without styles, and keeps the local theme", async () => {
+    const storage = memoryStorage();
+    writeFirstPaint(storage, themeRegistry.resolve("default-dark"));
+    api.settings = { themeId: "default", styleId: "source" };
+
+    await expect(
+      firstAppearance({ storage, client: createDataClient({ retries: 0 }) }),
+    ).resolves.toEqual({ themeId: "default-dark", styleId: "source" });
+    expect(settingsRequests()).toBe(1);
+  });
+
+  it("gives up after a second and a half and starts on the default theme and Classic", async () => {
     vi.useFakeTimers();
-    api.settings = { themeId: "default-dark" };
+    api.settings = { themeId: "default-dark", styleId: "source" };
     api.holdAnswers();
-    const answer = firstThemeId({
+    const answer = firstAppearance({
       storage: memoryStorage(),
       client: createDataClient({ retries: 0 }),
     });
@@ -80,20 +97,23 @@ describe("firstThemeId", () => {
     expect(settled).toBe(false);
 
     await vi.advanceTimersByTimeAsync(1);
-    await expect(answer).resolves.toBe(defaultTheme.id);
+    await expect(answer).resolves.toEqual({
+      themeId: defaultTheme.id,
+      styleId: "classic",
+    });
     expect(FIRST_SETTINGS_WAIT_MILLISECONDS).toBe(1500);
     api.releaseAnswers();
   });
 
-  it("starts on the default theme when the API cannot be reached", async () => {
+  it("starts on the default theme and Classic when the API cannot be reached", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     api.offline = true;
 
     await expect(
-      firstThemeId({
+      firstAppearance({
         storage: memoryStorage(),
         client: createDataClient({ retries: 0 }),
       }),
-    ).resolves.toBe(defaultTheme.id);
+    ).resolves.toEqual({ themeId: defaultTheme.id, styleId: "classic" });
   });
 });

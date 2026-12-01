@@ -1,10 +1,35 @@
-import type { ReactElement } from "react";
+import {
+  createContext,
+  useContext,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import type { AreaName } from "../../style";
 import styles from "./AreaMarker.module.css";
 
 export type MarkerArea = AreaName | "neutral" | "home";
 
 export type MarkerSize = "sm" | "md";
+
+export type MarkerShape = "square" | "dot";
+
+const MarkerShapeContext = createContext<MarkerShape>("square");
+
+export interface MarkerShapeProviderProps {
+  shape: MarkerShape;
+  children: ReactNode;
+}
+
+export function MarkerShapeProvider({
+  shape,
+  children,
+}: MarkerShapeProviderProps): ReactElement {
+  return (
+    <MarkerShapeContext.Provider value={shape}>
+      {children}
+    </MarkerShapeContext.Provider>
+  );
+}
 
 export interface AreaMarkerProps {
   area: MarkerArea;
@@ -19,9 +44,11 @@ export function AreaMarker({
   label,
   outlined = false,
 }: AreaMarkerProps): ReactElement {
+  const shape = useContext(MarkerShapeContext);
   const shared = {
     className: styles["marker"],
     "data-area": area,
+    "data-shape": shape,
     "data-size": size,
     "data-outlined": outlined,
   };

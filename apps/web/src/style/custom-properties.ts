@@ -1,3 +1,4 @@
+import { cubicBezierCss } from "./motion/cubic-bezier";
 import { spacingSteps, stickyTopsPx, type TextStyle } from "./tokens/scale";
 import type { Theme } from "./tokens/theme";
 
@@ -60,6 +61,7 @@ export function toCustomProperties(theme: Theme): CustomProperties {
     ...flatten("gutter", mapValues(scale.gutterPx, px)),
     ...flatten("sticky-top", mapValues(stickyTopsPx(scale), px)),
     ...flatten("motion", mapValues(scale.motionMilliseconds, milliseconds)),
+    ...flatten("ease", mapValues(scale.easings, cubicBezierCss)),
     ...flatten("opacity", scale.opacities),
     ...flatten("proportion", scale.proportions),
     ...flatten("color", theme.color),

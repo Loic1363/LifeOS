@@ -133,7 +133,10 @@ describe("a theme file added outside the shipped themes", () => {
     expect(root.dataset["cardSurface"]).toBe("plain");
     expect(root.dataset["chartCurve"]).toBe("straight");
     await waitFor(() => {
-      expect(api.settings).toEqual({ themeId: TEST_THEME_ID });
+      expect(api.settings).toEqual({
+        themeId: TEST_THEME_ID,
+        styleId: "classic",
+      });
     });
     expect(
       JSON.parse(window.localStorage.getItem(FIRST_PAINT_STORAGE_KEY) ?? "{}"),
@@ -144,23 +147,32 @@ describe("a theme file added outside the shipped themes", () => {
     });
   });
 
-  it("is offered as a quick switch in the account menu", async () => {
+  it("is offered in the theme chooser of the account menu", async () => {
     renderAppAt("/");
     fireEvent.click(await screen.findByRole("button", { name: /^Account/ }));
-    const menu = screen.getByRole("menu", { name: "Account" });
+    fireEvent.click(
+      within(screen.getByRole("menu", { name: "Account" })).getByRole(
+        "menuitem",
+        { name: "Theme: Default" },
+      ),
+    );
+    const themes = screen.getByRole("radiogroup", { name: "Theme" });
 
     expect(
-      within(menu)
-        .getAllByRole("menuitemradio")
-        .map((item) => [item.textContent, item.getAttribute("aria-checked")]),
+      within(themes)
+        .getAllByRole("radio")
+        .map((radio) => [
+          radio.getAttribute("value"),
+          (radio as HTMLInputElement).checked,
+        ]),
     ).toEqual([
-      ["Default", "true"],
-      ["Default Dark", "false"],
-      ["Test Contrast", "false"],
+      ["default", true],
+      ["default-dark", false],
+      [TEST_THEME_ID, false],
     ]);
 
     fireEvent.click(
-      within(menu).getByRole("menuitemradio", { name: "Test Contrast" }),
+      within(themes).getByRole("radio", { name: "Test Contrast" }),
     );
     await waitFor(() => {
       expect(document.documentElement.dataset["theme"]).toBe(TEST_THEME_ID);

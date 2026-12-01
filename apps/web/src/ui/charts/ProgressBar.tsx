@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type ReactElement,
 } from "react";
+import type { MarkerArea } from "../AreaMarker/AreaMarker";
 import { CrossFade } from "../CrossFade/CrossFade";
 import { DeltaBadge, type KpiDelta } from "../DeltaBadge/DeltaBadge";
 import styles from "./charts.module.css";
@@ -15,6 +16,8 @@ export type ProgressLayout = "stacked" | "inline";
 
 export type ProgressValueTone = "default" | "negative";
 
+export type ProgressThickness = "regular" | "thick";
+
 export interface ProgressTrackProps {
   fraction: number | null;
   valueText: string;
@@ -22,6 +25,8 @@ export interface ProgressTrackProps {
   missing?: boolean;
   labelledBy?: string;
   label?: string;
+  thickness?: ProgressThickness;
+  area?: MarkerArea | undefined;
 }
 
 export interface ProgressBreakdownRow {
@@ -68,12 +73,15 @@ export function ProgressTrack({
   missing = false,
   labelledBy,
   label,
+  thickness = "regular",
+  area,
 }: ProgressTrackProps): ReactElement {
   const percent = filledPercent(fraction);
   return (
     <div
       className={styles["progressTrack"]}
       data-state={missing ? "missing" : "measured"}
+      data-thickness={thickness}
       role="progressbar"
       aria-labelledby={labelledBy}
       aria-label={label}
@@ -85,13 +93,14 @@ export function ProgressTrack({
       <span
         className={styles["progressFill"]}
         data-tone={tone}
+        data-area={area}
         style={{ width: `${String(percent)}%` }}
       />
     </div>
   );
 }
 
-function BreakdownPanel({
+export function ProgressBreakdownPanel({
   id,
   breakdown,
   open,
@@ -226,7 +235,7 @@ export function ProgressBar({
         </div>
       )}
       {breakdown !== undefined && (
-        <BreakdownPanel
+        <ProgressBreakdownPanel
           id={breakdownId}
           breakdown={breakdown}
           open={breakdownOpen}

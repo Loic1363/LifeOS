@@ -150,6 +150,8 @@ export const sizesPx = {
   groupedListName: 200,
   groupedListArea: 104,
   groupedListAligned: 960,
+  heroWide: 1200,
+  heroNarrow: 640,
 } as const;
 
 export const chartMetricsPx = {
@@ -179,6 +181,11 @@ export const chartMetricsPx = {
   insightRing: 7,
   tickCharacter: 7,
   tickHeight: 12,
+  progressHeightThick: 6,
+  ringDiameter: 80,
+  ringStroke: 8,
+  stackedHeight: 200,
+  endDotRadius: 4,
 } as const;
 
 export const calendarMetricsPx = {
@@ -214,6 +221,7 @@ export const chartProportions = {
 
 export const proportions = {
   cover: "2 / 3",
+  choiceCompact: "0.6",
 } as const;
 
 export const motionMilliseconds = {
@@ -224,9 +232,20 @@ export const motionMilliseconds = {
   stagger: 60,
   draw: 600,
   spin: 900,
+  countUp: 700,
+  ringFill: 700,
 } as const;
 
 export type MotionName = keyof typeof motionMilliseconds;
+
+export type CubicBezierPoints = readonly [number, number, number, number];
+
+export const easings = {
+  decelerate: [0.16, 1, 0.3, 1],
+  standard: [0.4, 0, 0.2, 1],
+} as const satisfies Readonly<Record<string, CubicBezierPoints>>;
+
+export type EasingName = keyof typeof easings;
 
 export const spriteMilliseconds = {
   idleFrame: 400,
@@ -244,6 +263,8 @@ export const chestMilliseconds = {
 export const opacities = {
   disabled: "0.45",
   chartActive: "0.7",
+  layerFill: "0.22",
+  layerDimmed: "0.2",
 } as const;
 
 export const gutterPx = {
@@ -276,6 +297,7 @@ export const defaultScale = {
   opacities,
   breakpointsPx,
   motionMilliseconds,
+  easings,
   spriteMilliseconds,
   chestMilliseconds,
 } as const;
@@ -300,6 +322,7 @@ export interface ThemeScale {
   readonly opacities: Texts<typeof opacities>;
   readonly breakpointsPx: Numbers<typeof breakpointsPx>;
   readonly motionMilliseconds: Numbers<typeof motionMilliseconds>;
+  readonly easings: Readonly<Record<EasingName, CubicBezierPoints>>;
   readonly spriteMilliseconds: {
     readonly idleFrame: number;
     readonly walkFrame: readonly number[];

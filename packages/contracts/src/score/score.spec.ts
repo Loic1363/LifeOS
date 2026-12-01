@@ -19,6 +19,7 @@ import {
 } from "./score.js";
 
 const HEALTH = {
+  change: 18,
   key: "health",
   points: 236,
   maximum: 400,
@@ -82,6 +83,7 @@ const HEALTH = {
 };
 
 const LEARNING = {
+  change: -6,
   key: "learning",
   points: 172,
   maximum: 300,
@@ -124,6 +126,7 @@ const LEARNING = {
 };
 
 const UNTRACKED = {
+  change: 0,
   key: "learning",
   points: 0,
   maximum: 300,
@@ -132,6 +135,7 @@ const UNTRACKED = {
 };
 
 const SOCIAL = {
+  change: 0,
   key: "social",
   points: 200,
   maximum: 300,
@@ -303,6 +307,28 @@ describe("scoreResponseSchema", () => {
     expect(
       scoreResponseSchema.safeParse({ ...SCORE, change: 1.5 }).success,
     ).toBe(false);
+    expect(
+      scoreResponseSchema.safeParse({
+        ...SCORE,
+        pillars: [{ ...HEALTH, change: 2.5 }, LEARNING, SOCIAL],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("gives each pillar its change, which may be negative, and requires it", () => {
+    const withoutChange = Object.fromEntries(
+      Object.entries(HEALTH).filter(([key]) => key !== "change"),
+    );
+
+    expect(
+      scoreResponseSchema.parse(SCORE).pillars.map((pillar) => pillar.change),
+    ).toEqual([18, -6, 0]);
+    expect(
+      scoreResponseSchema.safeParse({
+        ...SCORE,
+        pillars: [withoutChange, LEARNING, SOCIAL],
+      }).success,
+    ).toBe(false);
   });
 
   it("refuses a pillar, a state, a criterion or an input it does not know", () => {
@@ -348,11 +374,29 @@ describe("scoreResponseSchema", () => {
 });
 
 describe("scoreHistoryResponseSchema", () => {
-  it("accepts one whole total per ISO week", () => {
+  it("accepts one whole total per ISO week with the points of each pillar", () => {
     const history = {
       weeks: [
-        { week: "2026-W45", date: "2026-11-08", total: 421 },
-        { week: "2026-W46", date: "2026-11-13", total: 436 },
+        {
+          week: "2026-W45",
+          date: "2026-11-08",
+          total: 421,
+          pillars: [
+            { key: "health", points: 201 },
+            { key: "learning", points: 100 },
+            { key: "social", points: 120 },
+          ],
+        },
+        {
+          week: "2026-W46",
+          date: "2026-11-13",
+          total: 436,
+          pillars: [
+            { key: "health", points: 216 },
+            { key: "learning", points: 100 },
+            { key: "social", points: 120 },
+          ],
+        },
       ],
     };
 
@@ -362,15 +406,35 @@ describe("scoreHistoryResponseSchema", () => {
     });
   });
 
-  it("refuses a week without its date and a total that is not whole", () => {
+  it("refuses a week without its date or its pillars, a total that is not whole and an unknown pillar", () => {
+    const pillars = [{ key: "health", points: 436 }];
     expect(
       scoreHistoryResponseSchema.safeParse({
-        weeks: [{ week: "2026-W46", total: 436 }],
+        weeks: [{ week: "2026-W46", total: 436, pillars }],
       }).success,
     ).toBe(false);
     expect(
       scoreHistoryResponseSchema.safeParse({
-        weeks: [{ week: "2026-W46", date: "2026-11-13", total: 436.2 }],
+        weeks: [{ week: "2026-W46", date: "2026-11-13", total: 436 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      scoreHistoryResponseSchema.safeParse({
+        weeks: [
+          { week: "2026-W46", date: "2026-11-13", total: 436.2, pillars },
+        ],
+      }).success,
+    ).toBe(false);
+    expect(
+      scoreHistoryResponseSchema.safeParse({
+        weeks: [
+          {
+            week: "2026-W46",
+            date: "2026-11-13",
+            total: 436,
+            pillars: [{ key: "money", points: 436 }],
+          },
+        ],
       }).success,
     ).toBe(false);
   });

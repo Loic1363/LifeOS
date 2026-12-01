@@ -18,6 +18,7 @@ import { SpacingSection, TypographySection } from "./ScaleSections";
 import { SheetSection } from "./SheetSection";
 import { UpdatesSection } from "./UpdatesSection";
 import { StateSection } from "./StateSection";
+import { TodayHeroSection } from "./TodayHeroSection";
 import {
   FormatSection,
   QuantityFormatSection,
@@ -61,6 +62,11 @@ export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
         <SheetSection />
       </>
     ),
+  },
+  {
+    slug: "today-hero",
+    label: "Today hero",
+    render: () => <TodayHeroSection />,
   },
   { slug: "day-list", label: "Day list", render: () => <DayListSection /> },
   {

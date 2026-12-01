@@ -1,6 +1,7 @@
 import {
   type Settings,
-  createSettings,
+  type SettingsChange,
+  changedSettings,
 } from "../../domain/settings/settings.js";
 import { InvalidInputError } from "../invalid-input-error.js";
 import type { SettingsRepository } from "./settings-repository.js";
@@ -8,12 +9,12 @@ import type { SettingsRepository } from "./settings-repository.js";
 export class ChangeSettings {
   constructor(private readonly settings: SettingsRepository) {}
 
-  async execute(draft: Settings): Promise<Settings> {
-    const created = createSettings(draft);
-    if (!created.ok) {
-      throw new InvalidInputError(created.issues);
+  async execute(change: SettingsChange): Promise<Settings> {
+    const changed = changedSettings(await this.settings.load(), change);
+    if (!changed.ok) {
+      throw new InvalidInputError(changed.issues);
     }
-    await this.settings.save(created.value);
-    return created.value;
+    await this.settings.save(changed.value);
+    return changed.value;
   }
 }

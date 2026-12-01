@@ -6,6 +6,8 @@ import type {
 import { addDays, isoWeekOf } from "../src/data";
 
 const DAYS_PER_WEEK = 7;
+const HEALTH_SHARE = 0.5;
+const SOCIAL_SHARE = 0.3;
 
 export const SCORE: ScoreResponse = {
   date: "2026-11-13",
@@ -17,6 +19,7 @@ export const SCORE: ScoreResponse = {
   pillars: [
     {
       key: "health",
+      change: 20,
       points: 236,
       maximum: 400,
       state: "tracked",
@@ -85,6 +88,7 @@ export const SCORE: ScoreResponse = {
     },
     {
       key: "learning",
+      change: 12,
       points: 84,
       maximum: 300,
       state: "tracked",
@@ -126,6 +130,7 @@ export const SCORE: ScoreResponse = {
     },
     {
       key: "social",
+      change: 6,
       points: 200,
       maximum: 300,
       state: "tracked",
@@ -156,6 +161,7 @@ export const EMPTY_SCORE: ScoreResponse = {
   pillars: [
     {
       key: "health",
+      change: 0,
       points: 0,
       maximum: 400,
       state: "tracked",
@@ -198,6 +204,7 @@ export const EMPTY_SCORE: ScoreResponse = {
     },
     {
       key: "learning",
+      change: 0,
       points: 0,
       maximum: 300,
       state: "tracked",
@@ -239,6 +246,7 @@ export const EMPTY_SCORE: ScoreResponse = {
     },
     {
       key: "social",
+      change: 0,
       points: 0,
       maximum: 300,
       state: "tracked",
@@ -264,6 +272,18 @@ function sundayOf(day: CalendarDateText): CalendarDateText {
   return addDays(day, (DAYS_PER_WEEK - weekday) % DAYS_PER_WEEK);
 }
 
+export function pillarsOf(
+  total: number,
+): ScoreHistoryResponse["weeks"][number]["pillars"] {
+  const health = Math.round(total * HEALTH_SHARE);
+  const social = Math.round(total * SOCIAL_SHARE);
+  return [
+    { key: "health", points: health },
+    { key: "learning", points: total - health - social },
+    { key: "social", points: social },
+  ];
+}
+
 export function scoreHistory(
   from: CalendarDateText,
   to: CalendarDateText,
@@ -276,7 +296,13 @@ export function scoreHistory(
     sunday = addDays(sunday, DAYS_PER_WEEK)
   ) {
     const date = sunday <= to ? sunday : to;
-    weeks.push({ week: isoWeekOf(date), date, total: totalOf(weeks.length) });
+    const total = totalOf(weeks.length);
+    weeks.push({
+      week: isoWeekOf(date),
+      date,
+      total,
+      pillars: pillarsOf(total),
+    });
   }
   return { weeks };
 }

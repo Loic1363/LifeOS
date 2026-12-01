@@ -15,6 +15,10 @@
   height: var(--size-marker-md);
 }
 
+.marker[data-shape="dot"] {
+  border-radius: var(--radius-full);
+}
+
 .marker[data-outlined="true"] {
   background: transparent;
 }

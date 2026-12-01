@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_SETTINGS,
+  STYLE_ID_MAX_LENGTH,
+  STYLE_ID_MESSAGE,
   THEME_ID_MAX_LENGTH,
   THEME_ID_MESSAGE,
+  changedSettings,
   createSettings,
+  isStyleId,
   isThemeId,
 } from "./settings.js";
 
@@ -35,22 +39,81 @@ describe("a theme identifier", () => {
   });
 });
 
+describe("a style identifier", () => {
+  it("follows the rule of a theme identifier, at most 40 characters", () => {
+    expect(["classic", "source", "source-2"].map(isStyleId)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(["Classic", "source two", "", "-source"].map(isStyleId)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(isStyleId("a".repeat(STYLE_ID_MAX_LENGTH))).toBe(true);
+    expect(isStyleId("a".repeat(STYLE_ID_MAX_LENGTH + 1))).toBe(false);
+  });
+});
+
 describe("createSettings", () => {
-  it("accepts a theme the API has never heard of", () => {
-    expect(createSettings({ themeId: "pixel-art" })).toEqual({
-      ok: true,
-      value: { themeId: "pixel-art" },
-    });
+  it("accepts a theme and a style the API has never heard of", () => {
+    expect(createSettings({ themeId: "pixel-art", styleId: "studio" })).toEqual(
+      {
+        ok: true,
+        value: { themeId: "pixel-art", styleId: "studio" },
+      },
+    );
   });
 
-  it("refuses a theme identifier that is not a slug", () => {
-    expect(createSettings({ themeId: "Default Dark" })).toEqual({
+  it("refuses identifiers that are not slugs, naming each of them", () => {
+    expect(
+      createSettings({ themeId: "Default Dark", styleId: "Source" }),
+    ).toEqual({
       ok: false,
-      issues: [{ path: ["themeId"], message: THEME_ID_MESSAGE }],
+      issues: [
+        { path: ["themeId"], message: THEME_ID_MESSAGE },
+        { path: ["styleId"], message: STYLE_ID_MESSAGE },
+      ],
     });
   });
 
-  it("starts on the default theme", () => {
-    expect(DEFAULT_SETTINGS).toEqual({ themeId: "default" });
+  it("starts on the default theme and the Classic style", () => {
+    expect(DEFAULT_SETTINGS).toEqual({
+      themeId: "default",
+      styleId: "classic",
+    });
+  });
+});
+
+describe("changedSettings", () => {
+  const current = { themeId: "default-dark", styleId: "classic" };
+
+  it("changes the theme only and keeps the style", () => {
+    expect(changedSettings(current, { themeId: "default" })).toEqual({
+      ok: true,
+      value: { themeId: "default", styleId: "classic" },
+    });
+  });
+
+  it("changes the style only and keeps the theme", () => {
+    expect(changedSettings(current, { styleId: "source" })).toEqual({
+      ok: true,
+      value: { themeId: "default-dark", styleId: "source" },
+    });
+  });
+
+  it("changes both, or refuses the change that is not a slug", () => {
+    expect(
+      changedSettings(current, { themeId: "default", styleId: "source" }),
+    ).toEqual({
+      ok: true,
+      value: { themeId: "default", styleId: "source" },
+    });
+    expect(changedSettings(current, { styleId: "Source" })).toEqual({
+      ok: false,
+      issues: [{ path: ["styleId"], message: STYLE_ID_MESSAGE }],
+    });
   });
 });

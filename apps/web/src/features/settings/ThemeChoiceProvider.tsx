@@ -1,14 +1,11 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
-  useState,
   type ReactElement,
   type ReactNode,
 } from "react";
-import { useSaveSettings, useSettings } from "../../data";
 import {
   browserFirstPaintStorage,
   themeRegistry,
@@ -18,6 +15,7 @@ import {
   type ThemeRegistry,
 } from "../../style";
 import { ThemeProvider } from "../../ui";
+import { useSettingChoice } from "./use-setting-choice";
 
 export const THEME_SAVE_FAILED = "Couldn't save the theme. It was put back.";
 
@@ -45,51 +43,16 @@ export function ThemeChoiceProvider({
   storage,
   children,
 }: ThemeChoiceProviderProps): ReactElement {
-  const stored = useSettings().data?.themeId;
-  const save = useSaveSettings();
-  const [chosenId, setChosenId] = useState(initialThemeId);
-  const [reconciledWith, setReconciledWith] = useState<string | undefined>(
-    undefined,
+  const { chosenId, saving, error, choose } = useSettingChoice(
+    "themeId",
+    initialThemeId,
+    THEME_SAVE_FAILED,
   );
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  if (stored !== undefined && stored !== reconciledWith && !saving) {
-    setReconciledWith(stored);
-    setChosenId(stored);
-  }
-
   const theme = registry.resolve(chosenId);
 
   useEffect(() => {
     writeFirstPaint(storage ?? browserFirstPaintStorage(), theme);
   }, [storage, theme]);
-
-  const choose = useCallback(
-    (themeId: string): void => {
-      const previous = chosenId;
-      if (themeId === previous) {
-        return;
-      }
-      setChosenId(themeId);
-      setError(null);
-      setSaving(true);
-      save({ themeId })
-        .then((saved) => {
-          setReconciledWith(saved.themeId);
-          setChosenId(saved.themeId);
-        })
-        .catch((failure: unknown) => {
-          console.warn("The theme could not be saved", failure);
-          setChosenId(previous);
-          setError(THEME_SAVE_FAILED);
-        })
-        .finally(() => {
-          setSaving(false);
-        });
-    },
-    [chosenId, save],
-  );
 
   const choice = useMemo<ThemeChoice>(
     () => ({

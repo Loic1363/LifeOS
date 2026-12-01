@@ -185,6 +185,7 @@ export const scorePillarSchema = z.strictObject({
   points: pointsSchema,
   maximum: maximumSchema,
   state: scorePillarStateSchema,
+  change: z.int(),
   criteria: z.array(scoreCriterionSchema),
 });
 
@@ -198,10 +199,16 @@ export const scoreResponseSchema = z.strictObject({
   pillars: z.array(scorePillarSchema),
 });
 
+export const scoreWeekPillarSchema = z.strictObject({
+  key: scorePillarKeySchema,
+  points: pointsSchema,
+});
+
 export const scoreWeekSchema = z.strictObject({
   week: isoWeekSchema,
   date: calendarDateSchema,
   total: pointsSchema,
+  pillars: z.array(scoreWeekPillarSchema),
 });
 
 export const scoreHistoryResponseSchema = z.strictObject({
@@ -235,5 +242,6 @@ export type WeeklyCappedCriterion =
 export type ScoreCriterion = z.infer<typeof scoreCriterionSchema>;
 export type ScorePillar = z.infer<typeof scorePillarSchema>;
 export type ScoreResponse = z.infer<typeof scoreResponseSchema>;
+export type ScoreWeekPillar = z.infer<typeof scoreWeekPillarSchema>;
 export type ScoreWeek = z.infer<typeof scoreWeekSchema>;
 export type ScoreHistoryResponse = z.infer<typeof scoreHistoryResponseSchema>;

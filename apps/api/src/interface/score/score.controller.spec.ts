@@ -269,6 +269,10 @@ async function history(testApi: TestApi, from: string, to: string) {
   );
 }
 
+function totalsOf(body: Awaited<ReturnType<typeof history>>) {
+  return body.weeks.map(({ week, date, total }) => ({ week, date, total }));
+}
+
 async function issues(testApi: TestApi, path: string) {
   const response = await request(testApi.server).get(path).expect(400);
   return parseBody(response, apiErrorResponseSchema).error.issues;
@@ -567,6 +571,16 @@ describe("GET /api/score", () => {
     expect(now.total).toBe(66);
     expect(now.change).toBe(-46);
     expect(now.changeSince).toBe(before.date);
+    expect(
+      now.pillars.map((pillar) => [pillar.key, pillar.points, pillar.change]),
+    ).toEqual([
+      ["health", 31, -11],
+      ["learning", 0, 0],
+      ["social", 35, -35],
+    ]);
+    expect(
+      now.pillars.reduce((total, pillar) => total + pillar.change, 0),
+    ).toBe(now.change);
   });
 
   it("defaults to the API default day, the previous day before five in the morning", async () => {
@@ -695,13 +709,13 @@ describe("gym in GET /api/score", () => {
   it("puts the sessions of each week in the history", async () => {
     const testApi = await start({ gym: await gymOfTheLastWeeks() });
 
-    expect(await history(testApi, "2026-10-26", "2026-11-13")).toEqual({
-      weeks: [
-        { week: "2026-W44", date: "2026-11-01", total: 0 },
-        { week: "2026-W45", date: "2026-11-08", total: 5 },
-        { week: "2026-W46", date: "2026-11-13", total: 10 },
-      ],
-    });
+    expect(
+      totalsOf(await history(testApi, "2026-10-26", "2026-11-13")),
+    ).toEqual([
+      { week: "2026-W44", date: "2026-11-01", total: 0 },
+      { week: "2026-W45", date: "2026-11-08", total: 5 },
+      { week: "2026-W46", date: "2026-11-13", total: 10 },
+    ]);
   });
 });
 
@@ -716,13 +730,51 @@ describe("GET /api/score/history", () => {
       ]),
     });
 
-    expect(await history(testApi, "2026-10-26", "2026-11-12")).toEqual({
-      weeks: [
-        { week: "2026-W44", date: "2026-11-01", total: 63 },
-        { week: "2026-W45", date: "2026-11-08", total: 112 },
-        { week: "2026-W46", date: "2026-11-12", total: 148 },
+    const weeks = await history(testApi, "2026-10-26", "2026-11-12");
+
+    expect(totalsOf(weeks)).toEqual([
+      { week: "2026-W44", date: "2026-11-01", total: 63 },
+      { week: "2026-W45", date: "2026-11-08", total: 112 },
+      { week: "2026-W46", date: "2026-11-12", total: 148 },
+    ]);
+    expect(
+      weeks.weeks.map((week) =>
+        week.pillars.map((pillar) => [pillar.key, pillar.points]),
+      ),
+    ).toEqual([
+      [
+        ["health", 28],
+        ["learning", 0],
+        ["social", 35],
       ],
-    });
+      [
+        ["health", 42],
+        ["learning", 0],
+        ["social", 70],
+      ],
+      [
+        ["health", 43],
+        ["learning", 0],
+        ["social", 105],
+      ],
+    ]);
+  });
+
+  it("gives the points of each pillar of a week, which add up to its total", async () => {
+    const testApi = await startWithDemoData();
+    const weeks = await history(testApi, "2026-05-01", "2026-11-13");
+
+    expect(weeks.weeks.length).toBeGreaterThan(20);
+    for (const week of weeks.weeks) {
+      expect(week.pillars.map((pillar) => pillar.key)).toEqual([
+        "health",
+        "learning",
+        "social",
+      ]);
+      expect(
+        week.pillars.reduce((total, pillar) => total + pillar.points, 0),
+      ).toBe(week.total);
+    }
   });
 
   it("recomputes the history with the weekly targets of the goals", async () => {

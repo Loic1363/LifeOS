@@ -57,7 +57,7 @@ export interface Hero {
   readonly chart: HeroChart;
 }
 
-interface PillarText {
+export interface PillarText {
   readonly label: string;
   readonly description: string;
 }
@@ -68,7 +68,7 @@ const PILLAR_ORDER: readonly ScorePillarKey[] = [
   "social",
 ];
 
-const PILLAR_TEXT: Readonly<Record<ScorePillarKey, PillarText>> = {
+export const PILLAR_TEXT: Readonly<Record<ScorePillarKey, PillarText>> = {
   health: {
     label: "Health",
     description: "Sleep, alcohol, running, weight, gym, home",
@@ -122,7 +122,7 @@ function criterionRow(criterion: ScoreCriterion): ProgressBreakdownRow {
   }
 }
 
-function changeDelta(change: number): KpiDelta {
+export function changeDelta(change: number): KpiDelta {
   if (change === 0) {
     return { direction: "neutral", trend: "flat", label: formatCountChange(0) };
   }
@@ -135,7 +135,10 @@ function changeDelta(change: number): KpiDelta {
       };
 }
 
-function breakdownOf(pillar: ScorePillar, label: string): ProgressBreakdown {
+export function breakdownOf(
+  pillar: ScorePillar,
+  label: string,
+): ProgressBreakdown {
   if (pillar.state === "not_tracked") {
     return { title: label, rows: [], note: NO_DATA_SOURCE };
   }

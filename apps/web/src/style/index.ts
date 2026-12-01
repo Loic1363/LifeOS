@@ -14,12 +14,30 @@ export {
 export {
   browserFirstPaintStorage,
   FIRST_PAINT_STORAGE_KEY,
+  FIRST_STYLE_STORAGE_KEY,
   firstPaintOf,
   readFirstPaint,
+  readFirstStyle,
   writeFirstPaint,
+  writeFirstStyle,
   type FirstPaint,
   type FirstPaintStorage,
 } from "./first-paint";
+export {
+  DEFAULT_STYLE_ID,
+  interfaceStyleRegistryOf,
+  STYLE_ID_MAX_LENGTH,
+  STYLE_ID_PATTERN,
+  type InterfaceStyle,
+  type InterfaceStyleModule,
+  type InterfaceStyleModules,
+  type InterfaceStyleRegistry,
+} from "./interface-style-registry";
+export {
+  defaultInterfaceStyle,
+  interfaceStyleRegistry,
+} from "./registered-interface-styles";
+export { cubicBezierCss, easingOf, type Easing } from "./motion/cubic-bezier";
 export {
   formatCalendarRange,
   formatDate,
@@ -197,6 +215,8 @@ export {
   mediaQueriesOf,
   REDUCED_MOTION_QUERY,
   spacingSteps,
+  type CubicBezierPoints,
+  type EasingName,
   type FontFamilyName,
   type MediaQueries,
   type MotionName,

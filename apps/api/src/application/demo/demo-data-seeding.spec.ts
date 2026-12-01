@@ -233,9 +233,9 @@ describe("DemoDataSeeding.replaceEverythingWith", () => {
 });
 
 describe("DemoDataSeeding, the settings and the profile", () => {
-  it("goes back to the default theme and to the initial profile, without a photo", async () => {
+  it("goes back to the default theme, the Classic style and the initial profile, without a photo", async () => {
     const { settings, profile, seeding } = seedingWith();
-    await settings.save({ themeId: "default-dark" });
+    await settings.save({ themeId: "default-dark", styleId: "source" });
     await profile.save({
       displayName: "Somebody else",
       birthDate: unsafeCalendarDate(1990, 6, 15),
@@ -248,7 +248,10 @@ describe("DemoDataSeeding, the settings and the profile", () => {
 
     await seeding.replaceEverythingWith(generateDemoData(TODAY));
 
-    expect(await settings.load()).toEqual({ themeId: "default" });
+    expect(await settings.load()).toEqual({
+      themeId: "default",
+      styleId: "classic",
+    });
     expect(await profile.load()).toEqual({
       displayName: "Loïc",
       birthDate: null,
