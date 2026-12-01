@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.4.0] — 2026-12-01
+
+- 0040 — Styles: a "Style" setting beside the theme, and the "Source" style with a new Today hero ([report](docs/reports/0040-styles-source.md))
+
 ## [0.3.1] — 2026-11-29
 
 - 0037 — Layout fixes: Files full page, style guide navigation, one spelling, plans in the month view ([report](docs/reports/0037-layout-fixes.md))
