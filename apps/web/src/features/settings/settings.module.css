@@ -51,51 +51,15 @@
   flex: none;
 }
 
-.themes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
-.themeOption {
-  position: relative;
+.choice {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border: var(--border-hairline) solid var(--color-border-control);
-  border-radius: var(--radius-xl);
-  cursor: pointer;
+  gap: var(--space-3);
 }
 
-.themeOption:hover {
-  background: var(--color-surface-hover);
-}
-
-.themeOption[data-selected="true"] {
-  border-color: var(--color-text-primary);
-  outline: var(--border-hairline) solid var(--color-text-primary);
-}
-
-.themeOption:has(:focus-visible) {
-  outline: var(--border-focus) solid var(--color-focus-ring);
-  outline-offset: var(--border-focus);
-}
-
-.themeInput {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.themeLabel {
-  padding: 0 var(--space-1);
-  color: var(--color-text-secondary);
-  font: var(--text-body-strong);
-}
-
-.themeOption[data-selected="true"] .themeLabel {
+.choiceTitle {
   color: var(--color-text-primary);
+  font: var(--text-body-strong);
 }
 
 .preview {
@@ -182,6 +146,71 @@
 
 .previewColumn[data-emphasized="true"] {
   background: var(--chart-bar-emphasis);
+}
+
+.previewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.previewRings {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.previewRing {
+  --ring-color: var(--color-marker-neutral);
+
+  width: var(--space-4);
+  height: var(--space-4);
+  border: var(--border-focus) solid var(--ring-color);
+  border-radius: var(--radius-full);
+}
+
+.previewLayers {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  margin-top: var(--space-2);
+}
+
+.previewLayer {
+  --layer-share: 0;
+  --layer-color: var(--color-marker-neutral);
+
+  position: relative;
+  flex: var(--layer-share) 0 0;
+  border-top: var(--border-focus) solid var(--layer-color);
+}
+
+.previewLayer::before {
+  position: absolute;
+  inset: 0;
+  background: var(--layer-color);
+  content: "";
+  opacity: var(--opacity-layer-fill);
+}
+
+.previewRing[data-area="body"],
+.previewLayer[data-area="body"] {
+  --ring-color: var(--color-area-body-accent);
+  --layer-color: var(--color-area-body-accent);
+}
+
+.previewRing[data-area="social"],
+.previewLayer[data-area="social"] {
+  --ring-color: var(--color-area-social-accent);
+  --layer-color: var(--color-area-social-accent);
+}
+
+.previewRing[data-area="learning"],
+.previewLayer[data-area="learning"] {
+  --ring-color: var(--color-area-learning-accent);
+  --layer-color: var(--color-area-learning-accent);
 }
 
 .rows {

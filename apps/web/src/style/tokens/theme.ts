@@ -32,6 +32,7 @@ export interface ThemeColors {
     readonly canvas: string;
     readonly raised: string;
     readonly hover: string;
+    readonly band: string;
   };
   readonly hairline: string;
   readonly hairlineSoft: string;

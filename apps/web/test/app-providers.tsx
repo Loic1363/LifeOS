@@ -1,7 +1,10 @@
 import type { ReactElement, ReactNode } from "react";
+import { STYLE_OVERRIDES } from "../src/app/style-overrides";
 import { type DataClient, DataProvider } from "../src/data";
+import { StyleChoiceProvider } from "../src/features/settings/StyleChoiceProvider";
 import { ThemeChoiceProvider } from "../src/features/settings/ThemeChoiceProvider";
 import {
+  DEFAULT_STYLE_ID,
   defaultTheme,
   type FirstPaintStorage,
   type ThemeRegistry,
@@ -10,6 +13,7 @@ import {
 export interface AppProvidersProps {
   client: DataClient;
   initialThemeId?: string;
+  initialStyleId?: string;
   registry?: ThemeRegistry;
   storage?: FirstPaintStorage;
   children: ReactNode;
@@ -18,6 +22,7 @@ export interface AppProvidersProps {
 export function AppProviders({
   client,
   initialThemeId = defaultTheme.id,
+  initialStyleId = DEFAULT_STYLE_ID,
   registry,
   storage,
   children,
@@ -29,7 +34,13 @@ export function AppProviders({
         {...(registry === undefined ? {} : { registry })}
         {...(storage === undefined ? {} : { storage })}
       >
-        {children}
+        <StyleChoiceProvider
+          initialStyleId={initialStyleId}
+          overrides={STYLE_OVERRIDES}
+          {...(storage === undefined ? {} : { storage })}
+        >
+          {children}
+        </StyleChoiceProvider>
       </ThemeChoiceProvider>
     </DataProvider>
   );

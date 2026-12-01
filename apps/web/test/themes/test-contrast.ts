@@ -53,6 +53,7 @@ export const theme: Theme = {
       canvas: paper,
       raised: sheet,
       hover: "#ece6d2",
+      band: "#f8f4e6",
     },
     hairline: "#d8d0b8",
     hairlineSoft: "#e8e2cf",

@@ -25,6 +25,7 @@ const strongMark = "#d0d0d0";
 const TINT_SHARE = 0.14;
 const TINT_LINE_SHARE = 0.34;
 const EDGE_SHARE = 0.7;
+const BAND_SHARE = 0.5;
 
 const accents: Readonly<Record<AreaName, string>> = {
   body: "#d86e41",
@@ -101,6 +102,7 @@ export const theme: Theme = {
       canvas,
       raised: sheet,
       hover: hoverGray,
+      band: mixColors(canvas, sheet, BAND_SHARE),
     },
     hairline: "#2c2c2c",
     hairlineSoft: "#252525",

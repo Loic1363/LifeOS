@@ -25,12 +25,12 @@ That is all. The file is found by its place in the folder: no list to edit, no c
 | Part | Content | Custom properties |
 |---|---|---|
 | `id`, `label`, `scheme` | The identifier stored by the API, the name shown, and `light` or `dark`, which sets `color-scheme` so that date fields, selects and scrollbars follow | `data-theme` on the page |
-| `color` | Surfaces, hairlines, text, actions, focus, feedback, delta badges, headline tones, the neutral marker, the calendar set, the home set of the plans, the neutral card, the scrim, the eight areas (accent, edge, tint, tint line), the illustration greys and the pixel palette | `--color-*` |
+| `color` | Surfaces (the band of the Source key figures among them), hairlines, text, actions, focus, feedback, delta badges, headline tones, the neutral marker, the calendar set, the home set of the plans, the neutral card, the scrim, the eight areas (accent, edge, tint, tint line), the illustration greys and the pixel palette | `--color-*` |
 | `hatch` and `surface` | The ground and the two lines of the hatching, and the pattern made of them | `--hatch-*`, `--surface-hatched` |
 | `chart` | Lines, bars, stack segments, markers, gridlines, the corridor band, reference and projection lines, progress tracks and fills | `--chart-*` |
 | `figure` | The outline, the fills, the headband and the three line widths of the gym figures | `--figure-*` |
 | `shadow` | `raised` for sheets and `overlay` for menus, panels, tooltips and the chest dialog | `--shadow-*` |
-| `scale` | Font families, text styles, the spacing unit, radii, border widths, sizes, gutters, chart and calendar metrics, breakpoints, proportions, opacities, motion durations, sprite and chest timings | `--font-*`, `--text-*`, `--space-*`, `--radius-*`, `--border-*`, `--size-*`, `--gutter-*`, `--chart-*`, `--calendar-*`, `--motion-*`, `--opacity-*`, `--proportion-*` |
+| `scale` | Font families, text styles, the spacing unit, radii, border widths, sizes, gutters, chart and calendar metrics, breakpoints, proportions, opacities, motion durations, easings, sprite and chest timings | `--font-*`, `--text-*`, `--space-*`, `--radius-*`, `--border-*`, `--size-*`, `--gutter-*`, `--chart-*`, `--calendar-*`, `--motion-*`, `--ease-*`, `--opacity-*`, `--proportion-*` |
 | `variants` | The component variants below | `data-card-surface`, `data-chart-curve` on the page; `figureRim` is read by the canvas |
 
 Both shipped themes use `defaultScale` from `apps/web/src/style/tokens/scale.ts`. A theme that wants other sizes spreads it and replaces what it changes:
@@ -83,7 +83,7 @@ A file of the theme wins whatever its format: `artwork/default-dark/chest/coin.s
 | The choice is one value for the installation, stored by the API | `GET` and `PUT /api/settings`, table `app_settings` |
 | A local copy (the id, the scheme and the page colour) is kept in the browser | `apps/web/src/style/first-paint.ts`, key `lifeos.first-paint` |
 | Before the bundle loads, a script of the page sets the background from that copy | `apps/web/index.html` |
-| Before the first render, the theme of the copy is applied whole; without a copy the page waits for the settings answer, 1.5 s at most, then starts on Default | `apps/web/src/app/first-theme.ts`, `main.tsx` |
+| Before the first render, the theme of the copy is applied whole; without a copy the page waits for the settings answer, 1.5 s at most, then starts on Default. The style is chosen the same way (ADR-0036, `docs/architecture.md`, "Styles") | `apps/web/src/app/first-appearance.ts`, `main.tsx` |
 | The API answer then wins over the copy; a choice is applied at once, saved, and put back if the save fails | `apps/web/src/features/settings/ThemeChoiceProvider.tsx` |
 | Components read the theme | CSS custom properties; `useTheme()` of `apps/web/src/ui/theme` for what TypeScript computes (chart geometry, calendar grid, breakpoints, timings, the canvas palette) |
 

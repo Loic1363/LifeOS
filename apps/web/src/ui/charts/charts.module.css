@@ -494,6 +494,46 @@
   background: var(--chart-progress-muted);
 }
 
+.progressTrack[data-thickness="thick"] {
+  height: var(--chart-progress-height-thick);
+}
+
+.progressFill[data-area="body"] {
+  background: var(--color-area-body-accent);
+}
+
+.progressFill[data-area="sleep"] {
+  background: var(--color-area-sleep-accent);
+}
+
+.progressFill[data-area="activity"] {
+  background: var(--color-area-activity-accent);
+}
+
+.progressFill[data-area="heart"] {
+  background: var(--color-area-heart-accent);
+}
+
+.progressFill[data-area="drinks"] {
+  background: var(--color-area-drinks-accent);
+}
+
+.progressFill[data-area="social"] {
+  background: var(--color-area-social-accent);
+}
+
+.progressFill[data-area="learning"] {
+  background: var(--color-area-learning-accent);
+}
+
+.progressFill[data-area="gym"] {
+  background: var(--color-area-gym-accent);
+}
+
+.progressFill[data-area="home"] {
+  background: var(--color-home-accent);
+}
+
 .progressFoot {
   display: flex;
   flex-wrap: wrap;

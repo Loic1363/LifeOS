@@ -112,7 +112,7 @@ export function SpacingSection(): ReactElement {
           ))}
         </ul>
       </GuideGroup>
-      <GuideGroup label="Borders, sizes, shadows, motion and opacity">
+      <GuideGroup label="Borders, sizes, shadows, motion, easings and opacity">
         <ul className={styles["tokenGrid"]}>
           {tokensStartingWith(
             "--border-",
@@ -120,6 +120,7 @@ export function SpacingSection(): ReactElement {
             "--shadow-",
             "--proportion-",
             "--motion-",
+            "--ease-",
             "--opacity-",
           ).map((token) => (
             <li key={token.name} className={styles["token"]}>

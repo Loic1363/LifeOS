@@ -6,8 +6,11 @@ export { useWidthClass, type WidthClass } from "./AppShell/use-width-class";
 export { areaLabels } from "./area-labels";
 export {
   AreaMarker,
+  MarkerShapeProvider,
   type AreaMarkerProps,
   type MarkerArea,
+  type MarkerShape,
+  type MarkerShapeProviderProps,
   type MarkerSize,
 } from "./AreaMarker/AreaMarker";
 export { Brand, type BrandProps } from "./Brand/Brand";
@@ -46,8 +49,10 @@ export type {
 } from "./charts/line-chart-model";
 export {
   ProgressBar,
+  ProgressBreakdownPanel,
   ProgressTrack,
   type ProgressBarProps,
+  type ProgressThickness,
   type ProgressBreakdown,
   type ProgressBreakdownRow,
   type ProgressLayout,
@@ -56,6 +61,17 @@ export {
   type ProgressValueTone,
 } from "./charts/ProgressBar";
 export { TrendChart, type TrendChartProps } from "./charts/TrendChart";
+export {
+  StackedAreaChart,
+  type StackedAreaChartProps,
+} from "./charts/StackedAreaChart";
+export type {
+  StackedAreaLayer,
+  StackedAreaWeek,
+} from "./charts/stacked-area-model";
+export { RingGauge, type RingGaugeProps } from "./RingGauge/RingGauge";
+export { useCountUp } from "./motion/use-count-up";
+export { useElementWidth } from "./GroupedList/use-element-width";
 export type { CardSurface } from "./card-surface";
 export {
   CrossFade,
@@ -214,9 +230,15 @@ export {
 export { UserChip, type UserChipProps } from "./UserChip/UserChip";
 export {
   UserMenu,
+  type UserMenuChooser,
   type UserMenuProps,
-  type UserMenuTheme,
 } from "./UserMenu/UserMenu";
+export {
+  ChoiceCards,
+  type ChoiceCardOption,
+  type ChoiceCardsProps,
+  type ChoiceCardsSize,
+} from "./ChoiceCards/ChoiceCards";
 export {
   ColorSwatches,
   type ColorSwatchesProps,
@@ -346,6 +368,16 @@ export {
   type ThemeProviderProps,
   type ThemeScopeProps,
 } from "./theme/ThemeProvider";
+export {
+  InterfaceStyleProvider,
+  defineOverridable,
+  overrideOf,
+  useInterfaceStyleId,
+  type InterfaceStyleProviderProps,
+  type OverridableComponent,
+  type StyleOverride,
+  type StyleOverrides,
+} from "./interface-style/InterfaceStyleProvider";
 export { BottomSheet, type BottomSheetProps } from "./BottomSheet/BottomSheet";
 export {
   Breadcrumb,

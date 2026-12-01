@@ -450,6 +450,30 @@ describe("the tokens of the Today sheet", () => {
     );
   });
 
+  it("times the count-up and the ring fill of the Source hero briefly, with their easings", () => {
+    expect(properties["--motion-count-up"]).toBe("700ms");
+    expect(properties["--motion-ring-fill"]).toBe("700ms");
+    expect(properties["--ease-decelerate"]).toBe(
+      "cubic-bezier(0.16, 1, 0.3, 1)",
+    );
+    expect(properties["--ease-standard"]).toBe("cubic-bezier(0.4, 0, 0.2, 1)");
+    expect(properties["--opacity-layer-fill"]).toBe("0.22");
+    expect(properties["--opacity-layer-dimmed"]).toBe("0.2");
+  });
+
+  it("sizes the rings, the stacked chart and the thick progress track of the Source hero", () => {
+    expect(properties["--chart-ring-diameter"]).toBe("80px");
+    expect(properties["--chart-ring-stroke"]).toBe("8px");
+    expect(properties["--chart-stacked-height"]).toBe("200px");
+    expect(properties["--chart-end-dot-radius"]).toBe("4px");
+    expect(properties["--chart-progress-height-thick"]).toBe("6px");
+    expect(
+      Number.parseInt(properties["--chart-progress-height-thick"] ?? "", 10),
+    ).toBeGreaterThan(
+      Number.parseInt(properties["--chart-progress-height"] ?? "", 10),
+    );
+  });
+
   it("reveals a gain in under two and a half seconds", () => {
     const { closed, frame, count, hold } = chestMilliseconds;
 

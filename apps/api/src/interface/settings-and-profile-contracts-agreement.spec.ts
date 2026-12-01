@@ -1,6 +1,7 @@
 import {
   BIRTH_DATE_EARLIEST as CONTRACT_BIRTH_DATE_EARLIEST,
   COVER_UPLOAD_MEDIA_TYPES,
+  DEFAULT_STYLE_ID as CONTRACT_DEFAULT_STYLE_ID,
   DEFAULT_THEME_ID as CONTRACT_DEFAULT_THEME_ID,
   DISPLAY_NAME_MAX_LENGTH as CONTRACT_DISPLAY_NAME_MAX_LENGTH,
   HEIGHT_CM_MAX as CONTRACT_HEIGHT_CM_MAX,
@@ -10,7 +11,9 @@ import {
   THEME_ID_MAX_LENGTH as CONTRACT_THEME_ID_MAX_LENGTH,
   THEME_ID_PATTERN as CONTRACT_THEME_ID_PATTERN,
   profileInputSchema,
+  STYLE_ID_MAX_LENGTH as CONTRACT_STYLE_ID_MAX_LENGTH,
   profileResponseSchema,
+  styleIdSchema,
   themeIdSchema,
 } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
@@ -31,9 +34,12 @@ import {
   createProfile,
 } from "../domain/profile/profile.js";
 import {
+  DEFAULT_STYLE_ID,
   DEFAULT_THEME_ID,
+  STYLE_ID_MAX_LENGTH,
   THEME_ID_MAX_LENGTH,
   THEME_ID_PATTERN,
+  isStyleId,
   isThemeId,
 } from "../domain/settings/settings.js";
 import { UPLOAD_BODY_MAX_BYTES } from "./configure-app.js";
@@ -61,6 +67,30 @@ describe("settings contracts and the API", () => {
     ]) {
       expect(isThemeId(candidate)).toBe(
         themeIdSchema.safeParse(candidate).success,
+      );
+    }
+  });
+});
+
+describe("style contracts and the API", () => {
+  it("start on Classic", () => {
+    expect(DEFAULT_STYLE_ID).toBe(CONTRACT_DEFAULT_STYLE_ID);
+    expect(isStyleId(CONTRACT_DEFAULT_STYLE_ID)).toBe(true);
+  });
+
+  it("have the same rule for a style identifier", () => {
+    expect(STYLE_ID_MAX_LENGTH).toBe(CONTRACT_STYLE_ID_MAX_LENGTH);
+    for (const candidate of [
+      "classic",
+      "source",
+      "Source",
+      "a--b",
+      "",
+      "a".repeat(40),
+      "a".repeat(41),
+    ]) {
+      expect(isStyleId(candidate)).toBe(
+        styleIdSchema.safeParse(candidate).success,
       );
     }
   });

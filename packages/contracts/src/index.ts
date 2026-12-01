@@ -425,6 +425,7 @@ export {
   scorePillarStateSchema,
   scoreQuerySchema,
   scoreResponseSchema,
+  scoreWeekPillarSchema,
   scoreWeekSchema,
   sleepCriterionSchema,
   vocabularyCriterionSchema,
@@ -449,6 +450,7 @@ export type {
   ScoreQuery,
   ScoreResponse,
   ScoreWeek,
+  ScoreWeekPillar,
   SleepCriterion,
   VocabularyCriterion,
   WeeklyCappedCriterion,
@@ -988,15 +990,21 @@ export type {
 } from "./milestones/milestones.js";
 
 export {
+  DEFAULT_STYLE_ID,
   DEFAULT_THEME_ID,
+  STYLE_ID_MAX_LENGTH,
+  STYLE_ID_PATTERN,
   THEME_ID_MAX_LENGTH,
   THEME_ID_PATTERN,
+  settingsInputSchema,
   settingsSchema,
+  styleIdSchema,
   themeIdSchema,
 } from "./settings/settings.js";
 export type {
   SettingsInput,
   SettingsResponse,
+  StyleId,
   ThemeId,
 } from "./settings/settings.js";
 

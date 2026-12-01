@@ -21,6 +21,10 @@
   border-top: var(--border-hairline) solid var(--color-hairline);
 }
 
+.card[data-separated="false"] .block + .block {
+  border-top: none;
+}
+
 .label {
   color: var(--color-text-muted);
   font: var(--text-label);

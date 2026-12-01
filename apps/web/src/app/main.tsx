@@ -5,7 +5,7 @@ import "../style/global.css";
 import { createDataClient } from "../data";
 import { applyTheme, browserFirstPaintStorage, themeRegistry } from "../style";
 import { App } from "./App";
-import { firstThemeId } from "./first-theme";
+import { firstAppearance } from "./first-appearance";
 
 const rootElement = document.getElementById("root");
 
@@ -15,12 +15,12 @@ if (!rootElement) {
 
 const client = createDataClient();
 const storage = browserFirstPaintStorage();
-const themeId = await firstThemeId({ storage, client });
+const { themeId, styleId } = await firstAppearance({ storage, client });
 
 applyTheme(themeRegistry.resolve(themeId), document.documentElement);
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App client={client} initialThemeId={themeId} />
+    <App client={client} initialThemeId={themeId} initialStyleId={styleId} />
   </StrictMode>,
 );

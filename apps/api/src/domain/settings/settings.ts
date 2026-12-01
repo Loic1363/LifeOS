@@ -1,25 +1,62 @@
-import { type Validated, invalidField, valid } from "../validation/issue.js";
+import { IssueCollector, type Validated } from "../validation/issue.js";
 
 export const DEFAULT_THEME_ID = "default";
 export const THEME_ID_MAX_LENGTH = 40;
 export const THEME_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
+export const DEFAULT_STYLE_ID = "classic";
+export const STYLE_ID_MAX_LENGTH = THEME_ID_MAX_LENGTH;
+
 export const THEME_ID_MESSAGE = `must be lower-case words joined by hyphens, at most ${String(THEME_ID_MAX_LENGTH)} characters`;
+export const STYLE_ID_MESSAGE = `must be lower-case words joined by hyphens, at most ${String(STYLE_ID_MAX_LENGTH)} characters`;
 
 export interface Settings {
   readonly themeId: string;
+  readonly styleId: string;
 }
 
-export const DEFAULT_SETTINGS: Settings = { themeId: DEFAULT_THEME_ID };
+export type SettingsChange = Partial<Settings>;
+
+export const DEFAULT_SETTINGS: Settings = {
+  themeId: DEFAULT_THEME_ID,
+  styleId: DEFAULT_STYLE_ID,
+};
 
 const THEME_ID_PATH = ["themeId"];
+const STYLE_ID_PATH = ["styleId"];
+
+function isSlug(text: string, maxLength: number): boolean {
+  return text.length <= maxLength && THEME_ID_PATTERN.test(text);
+}
 
 export function isThemeId(text: string): boolean {
-  return text.length <= THEME_ID_MAX_LENGTH && THEME_ID_PATTERN.test(text);
+  return isSlug(text, THEME_ID_MAX_LENGTH);
+}
+
+export function isStyleId(text: string): boolean {
+  return isSlug(text, STYLE_ID_MAX_LENGTH);
 }
 
 export function createSettings(draft: Settings): Validated<Settings> {
-  return isThemeId(draft.themeId)
-    ? valid({ themeId: draft.themeId })
-    : invalidField(THEME_ID_PATH, THEME_ID_MESSAGE);
+  const issues = new IssueCollector();
+  if (!isThemeId(draft.themeId)) {
+    issues.add(THEME_ID_PATH, THEME_ID_MESSAGE);
+  }
+  if (!isStyleId(draft.styleId)) {
+    issues.add(STYLE_ID_PATH, STYLE_ID_MESSAGE);
+  }
+  return issues.result(() => ({
+    themeId: draft.themeId,
+    styleId: draft.styleId,
+  }));
+}
+
+export function changedSettings(
+  current: Settings,
+  change: SettingsChange,
+): Validated<Settings> {
+  return createSettings({
+    themeId: change.themeId ?? current.themeId,
+    styleId: change.styleId ?? current.styleId,
+  });
 }

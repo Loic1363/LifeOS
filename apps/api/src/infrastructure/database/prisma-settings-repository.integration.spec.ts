@@ -19,30 +19,40 @@ afterAll(async () => {
 });
 
 describe("PrismaSettingsRepository", () => {
-  it("answers with the default theme of the initial row", async () => {
+  it("answers with the default theme and Classic from the initial row", async () => {
     expect(await repository.load()).toEqual(DEFAULT_SETTINGS);
+    expect(DEFAULT_SETTINGS).toEqual({
+      themeId: "default",
+      styleId: "classic",
+    });
     expect(await prisma.appSettings.count()).toBe(1);
   });
 
-  it("round trips the theme and keeps a single row", async () => {
-    await repository.save({ themeId: "default-dark" });
-    await repository.save({ themeId: "pixel-art" });
+  it("round trips the theme and the style and keeps a single row", async () => {
+    await repository.save({ themeId: "default-dark", styleId: "source" });
+    await repository.save({ themeId: "pixel-art", styleId: "source" });
 
-    expect(await repository.load()).toEqual({ themeId: "pixel-art" });
+    expect(await repository.load()).toEqual({
+      themeId: "pixel-art",
+      styleId: "source",
+    });
     expect(await prisma.appSettings.count()).toBe(1);
   });
 
-  it("answers with the default theme and writes the row again when the row is missing", async () => {
+  it("answers with the defaults and writes the row again when the row is missing", async () => {
     await prisma.appSettings.deleteMany();
 
     expect(await repository.load()).toEqual(DEFAULT_SETTINGS);
-    await repository.save({ themeId: "default-dark" });
+    await repository.save({ themeId: "default-dark", styleId: "source" });
 
-    expect(await repository.load()).toEqual({ themeId: "default-dark" });
+    expect(await repository.load()).toEqual({
+      themeId: "default-dark",
+      styleId: "source",
+    });
   });
 
-  it("is back on the default theme once the test database is emptied", async () => {
-    await repository.save({ themeId: "default-dark" });
+  it("is back on the default theme and Classic once the test database is emptied", async () => {
+    await repository.save({ themeId: "default-dark", styleId: "source" });
 
     await truncateAll(prisma);
 

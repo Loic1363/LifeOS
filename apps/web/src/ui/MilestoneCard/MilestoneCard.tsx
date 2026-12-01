@@ -1,7 +1,7 @@
 import { useId, type ReactElement } from "react";
 import { AreaMarker, type MarkerArea } from "../AreaMarker/AreaMarker";
 import type { CardSurface } from "../card-surface";
-import { ProgressTrack } from "../charts/ProgressBar";
+import { ProgressTrack, type ProgressThickness } from "../charts/ProgressBar";
 import {
   HighlightList,
   type HighlightItem,
@@ -30,6 +30,8 @@ export interface MilestoneCardProps {
   highlights: readonly HighlightItem[];
   empty: string;
   surface?: CardSurface;
+  track?: ProgressThickness;
+  separated?: boolean;
 }
 
 function RemainingLine({
@@ -58,10 +60,12 @@ function MilestoneBlock({
   label,
   milestone,
   surface,
+  track,
 }: {
   label: string;
   milestone: Milestone;
   surface: CardSurface;
+  track: ProgressThickness;
 }): ReactElement {
   const titleId = useId();
   const { remaining } = milestone;
@@ -76,6 +80,8 @@ function MilestoneBlock({
         fraction={milestone.fraction}
         valueText={milestone.valueText}
         labelledBy={titleId}
+        thickness={track}
+        area={track === "thick" ? milestone.marker : undefined}
       />
       {surface === "plain" && remaining !== undefined ? (
         <RemainingLine remaining={remaining} />
@@ -93,12 +99,23 @@ export function MilestoneCard({
   highlights,
   empty,
   surface = "card",
+  track = "regular",
+  separated = true,
 }: MilestoneCardProps): ReactElement {
   const hasHighlights = highlights.length > 0;
   return (
-    <article className={styles["card"]} data-surface={surface}>
+    <article
+      className={styles["card"]}
+      data-surface={surface}
+      data-separated={separated}
+    >
       {milestone !== undefined && (
-        <MilestoneBlock label={label} milestone={milestone} surface={surface} />
+        <MilestoneBlock
+          label={label}
+          milestone={milestone}
+          surface={surface}
+          track={track}
+        />
       )}
       {hasHighlights && (
         <div className={styles["block"]}>

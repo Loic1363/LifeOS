@@ -1,0 +1,224 @@
+.sheet {
+  display: grid;
+  grid-template-areas:
+    "main"
+    "aside"
+    "band";
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-sheet);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.sheet[data-span="wide"] {
+  grid-template-areas:
+    "main aside"
+    "band band";
+  grid-template-columns: minmax(0, 1fr) var(--size-sheet-aside);
+}
+
+.main {
+  display: flex;
+  grid-area: main;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: var(--space-10);
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.sheet[data-span="wide"] .top {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.scoreLabel {
+  color: var(--color-text-muted);
+  font: var(--text-body-large);
+}
+
+.scoreFigure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.scoreValue {
+  color: var(--color-text-primary);
+  font: var(--text-score);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet[data-span="narrow"] .scoreValue {
+  font: var(--text-score-narrow);
+}
+
+.scoreMaximum {
+  color: var(--color-text-muted);
+  font: var(--text-score-unit);
+  white-space: nowrap;
+}
+
+.spoken {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.change {
+  margin: 0;
+}
+
+.gain[data-direction="positive"] {
+  color: var(--color-delta-positive-text);
+}
+
+.note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.rings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  border-radius: var(--radius-md);
+  outline-offset: var(--space-1);
+  cursor: default;
+}
+
+.ring:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+}
+
+.ringText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ringName {
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+}
+
+.ringPoints {
+  color: var(--color-text-secondary);
+  font: var(--text-body-large);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sheet[data-span="narrow"] .rings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.sheet[data-span="narrow"] .ring {
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sheet[data-span="narrow"] .ringText {
+  align-items: center;
+}
+
+.aside {
+  display: flex;
+  grid-area: aside;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+  padding: var(--space-10);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+.sheet[data-span="wide"] .aside {
+  border-top: none;
+  border-left: var(--border-hairline) solid var(--color-hairline);
+}
+
+.band {
+  display: grid;
+  grid-area: band;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  border-top: var(--border-hairline) solid var(--color-hairline);
+  border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+  background: var(--color-surface-band);
+}
+
+.sheet[data-span="wide"] .band {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.sheet[data-span="narrow"] .band {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.figure {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-8) var(--space-4) var(--space-8) var(--space-10);
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+.sheet[data-span="narrow"] .main,
+.sheet[data-span="narrow"] .aside {
+  padding: var(--space-5);
+}
+
+.sheet[data-span="narrow"] .figure {
+  padding: var(--space-5) var(--space-2) var(--space-5) var(--space-5);
+}
+
+.figure[data-linked="true"]:hover,
+.figure[data-linked="true"]:has(:focus-visible) {
+  background: var(--color-surface-raised);
+}
+
+.figure:has(:focus-visible) {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: calc(var(--border-focus) * -1);
+}
+
+.figureLink {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.figureLink:focus-visible {
+  outline: none;
+}

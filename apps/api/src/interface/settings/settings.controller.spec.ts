@@ -38,38 +38,73 @@ async function storedSettings() {
   );
 }
 
+const CLASSIC = "classic";
+
 describe("GET /api/settings", () => {
-  it("answers with the default theme while none was chosen", async () => {
+  it("answers with the default theme and Classic while nothing was chosen", async () => {
     const response = await request(api.server)
       .get("/api/settings")
       .expect(200)
       .expect("Content-Type", /json/);
 
-    expect(parseBody(response, settingsSchema)).toEqual({ themeId: "default" });
+    expect(parseBody(response, settingsSchema)).toEqual({
+      themeId: "default",
+      styleId: CLASSIC,
+    });
   });
 });
 
 describe("PUT /api/settings", () => {
-  it("stores the theme and answers with it", async () => {
+  it("stores the theme alone, keeps the style and answers with both", async () => {
+    await settings.save({ themeId: "default", styleId: "source" });
+
     const response = await request(api.server)
       .put("/api/settings")
       .send({ themeId: "default-dark" })
       .expect(200);
 
-    expect(parseBody(response, settingsSchema)).toEqual({
-      themeId: "default-dark",
-    });
-    expect(await storedSettings()).toEqual({ themeId: "default-dark" });
-    expect(await settings.load()).toEqual({ themeId: "default-dark" });
+    const expected = { themeId: "default-dark", styleId: "source" };
+    expect(parseBody(response, settingsSchema)).toEqual(expected);
+    expect(await storedSettings()).toEqual(expected);
+    expect(await settings.load()).toEqual(expected);
   });
 
-  it("accepts a theme it has never heard of, as long as it is a slug", async () => {
-    await request(api.server)
+  it("stores the style alone and keeps the theme", async () => {
+    await settings.save({ themeId: "default-dark", styleId: CLASSIC });
+
+    const response = await request(api.server)
       .put("/api/settings")
-      .send({ themeId: "pixel-art-2" })
+      .send({ styleId: "source" })
       .expect(200);
 
-    expect(await storedSettings()).toEqual({ themeId: "pixel-art-2" });
+    expect(parseBody(response, settingsSchema)).toEqual({
+      themeId: "default-dark",
+      styleId: "source",
+    });
+  });
+
+  it("stores the theme and the style together", async () => {
+    await request(api.server)
+      .put("/api/settings")
+      .send({ themeId: "default-dark", styleId: "source" })
+      .expect(200);
+
+    expect(await storedSettings()).toEqual({
+      themeId: "default-dark",
+      styleId: "source",
+    });
+  });
+
+  it("accepts a theme and a style it has never heard of, as long as they are slugs", async () => {
+    await request(api.server)
+      .put("/api/settings")
+      .send({ themeId: "pixel-art-2", styleId: "studio" })
+      .expect(200);
+
+    expect(await storedSettings()).toEqual({
+      themeId: "pixel-art-2",
+      styleId: "studio",
+    });
   });
 
   it("accepts a theme of 40 characters and refuses one of 41", async () => {
@@ -83,7 +118,10 @@ describe("PUT /api/settings", () => {
       .expect(400);
 
     expect(issuesOf(refused).map((issue) => issue.path)).toEqual(["themeId"]);
-    expect(await storedSettings()).toEqual({ themeId: "a".repeat(40) });
+    expect(await storedSettings()).toEqual({
+      themeId: "a".repeat(40),
+      styleId: CLASSIC,
+    });
   });
 
   it.each(["Default Dark", "default_dark", "-dark", "dark-", "a--b", ""])(
@@ -100,12 +138,33 @@ describe("PUT /api/settings", () => {
           message: "must be lower-case words joined by hyphens",
         },
       ]);
-      expect(await storedSettings()).toEqual({ themeId: "default" });
+      expect(await storedSettings()).toEqual({
+        themeId: "default",
+        styleId: CLASSIC,
+      });
     },
   );
 
-  it("refuses a body without a theme, with a theme that is not a text, or with another field", async () => {
-    const missing = await request(api.server)
+  it.each(["Source", "source two", "", "a".repeat(41)])(
+    "refuses the style %j and keeps the current settings",
+    async (styleId) => {
+      const response = await request(api.server)
+        .put("/api/settings")
+        .send({ themeId: "default-dark", styleId })
+        .expect(400);
+
+      expect(issuesOf(response).map((issue) => issue.path)).toEqual([
+        "styleId",
+      ]);
+      expect(await storedSettings()).toEqual({
+        themeId: "default",
+        styleId: CLASSIC,
+      });
+    },
+  );
+
+  it("refuses an empty body, a theme that is not a text, and another field", async () => {
+    const empty = await request(api.server)
       .put("/api/settings")
       .send({})
       .expect(400);
@@ -118,8 +177,13 @@ describe("PUT /api/settings", () => {
       .send({ themeId: "default-dark", accent: "red" })
       .expect(400);
 
-    expect(issuesOf(missing).map((issue) => issue.path)).toEqual(["themeId"]);
+    expect(issuesOf(empty).map((issue) => issue.message)).toEqual([
+      "must hold a theme, a style or both",
+    ]);
     expect(issuesOf(number).map((issue) => issue.path)).toEqual(["themeId"]);
-    expect(await storedSettings()).toEqual({ themeId: "default" });
+    expect(await storedSettings()).toEqual({
+      themeId: "default",
+      styleId: CLASSIC,
+    });
   });
 });

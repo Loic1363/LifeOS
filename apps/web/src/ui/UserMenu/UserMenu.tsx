@@ -1,4 +1,5 @@
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import {
   useEffect,
   useId,
@@ -7,48 +8,69 @@ import {
   type KeyboardEvent,
   type ReactElement,
 } from "react";
+import { ChoiceCards, type ChoiceCardOption } from "../ChoiceCards/ChoiceCards";
 import { Icon } from "../Icon/Icon";
 import { UserChip } from "../UserChip/UserChip";
 import styles from "./UserMenu.module.css";
 
-export interface UserMenuTheme {
-  id: string;
+export interface UserMenuChooser {
+  key: string;
   label: string;
+  options: readonly ChoiceCardOption[];
+  value: string;
+  onChoose: (id: string) => void;
 }
 
 export interface UserMenuProps {
   name: string;
   photoUrl?: string | null;
-  themes: readonly UserMenuTheme[];
-  themeId: string;
+  choosers: readonly UserMenuChooser[];
   onEditProfile: () => void;
   onOpenSettings: () => void;
-  onChooseTheme: (themeId: string) => void;
 }
 
-const ITEM = '[role="menuitem"], [role="menuitemradio"]';
+const ITEM = '[role="menuitem"]';
+
+type MenuView =
+  | { readonly kind: "menu"; readonly focus: string | null }
+  | {
+      readonly kind: "chooser";
+      readonly key: string;
+    };
+
+const CLOSED_MENU: MenuView = { kind: "menu", focus: null };
+
+function chosenLabel(chooser: UserMenuChooser): string {
+  return (
+    chooser.options.find((option) => option.id === chooser.value)?.label ??
+    chooser.value
+  );
+}
 
 export function UserMenu({
   name,
   photoUrl = null,
-  themes,
-  themeId,
+  choosers,
   onEditProfile,
   onOpenSettings,
-  onChooseTheme,
 }: UserMenuProps): ReactElement {
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState<MenuView>(CLOSED_MENU);
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const checked = useRef<HTMLInputElement>(null);
   const menuId = useId();
-  const themeLabelId = useId();
+  const chooserLabelId = useId();
+  const chooser =
+    view.kind === "chooser"
+      ? (choosers.find((candidate) => candidate.key === view.key) ?? null)
+      : null;
 
   useEffect(() => {
     if (!open) {
       return undefined;
     }
     const menu = container.current;
-    menu?.querySelector<HTMLElement>(ITEM)?.focus();
     const closeOnOutsidePress = (event: PointerEvent): void => {
       if (event.target instanceof Node && !menu?.contains(event.target)) {
         setOpen(false);
@@ -60,14 +82,35 @@ export function UserMenu({
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    if (view.kind === "chooser") {
+      checked.current?.focus();
+      return;
+    }
+    const items = [
+      ...(container.current?.querySelectorAll<HTMLElement>(ITEM) ?? []),
+    ];
+    const target =
+      items.find((item) => item.dataset["chooser"] === view.focus) ?? items[0];
+    target?.focus();
+  }, [open, view]);
+
   const close = (): void => {
     setOpen(false);
+    setView(CLOSED_MENU);
     trigger.current?.focus();
   };
 
   const run = (action: () => void): void => {
     close();
     action();
+  };
+
+  const backToMenu = (key: string): void => {
+    setView({ kind: "menu", focus: key });
   };
 
   const moveFocus = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -90,6 +133,20 @@ export function UserMenu({
       items.at(-1)?.focus();
     } else if (event.key === "Tab") {
       setOpen(false);
+      setView(CLOSED_MENU);
+    }
+  };
+
+  const leaveChooser = (
+    event: KeyboardEvent<HTMLDivElement>,
+    key: string,
+  ): void => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      backToMenu(key);
+    } else if (event.key === "Tab") {
+      setOpen(false);
+      setView(CLOSED_MENU);
     }
   };
 
@@ -101,10 +158,11 @@ export function UserMenu({
         buttonRef={trigger}
         menu={{ expanded: open, menuId: open ? menuId : undefined }}
         onClick={() => {
+          setView(CLOSED_MENU);
           setOpen((shown) => !shown);
         }}
       />
-      {open && (
+      {open && chooser === null && (
         <div
           id={menuId}
           className={styles["list"]}
@@ -133,34 +191,55 @@ export function UserMenu({
             Settings
           </button>
           <div className={styles["separator"]} role="separator" />
-          <div role="group" aria-labelledby={themeLabelId}>
-            <p id={themeLabelId} className={styles["groupLabel"]}>
-              Theme
-            </p>
-            {themes.map((theme) => (
-              <button
-                key={theme.id}
-                type="button"
-                role="menuitemradio"
-                aria-checked={theme.id === themeId}
-                className={styles["item"]}
-                onClick={() => {
-                  run(() => {
-                    if (theme.id !== themeId) {
-                      onChooseTheme(theme.id);
-                    }
-                  });
-                }}
-              >
-                <span className={styles["itemLabel"]}>{theme.label}</span>
-                {theme.id === themeId && (
-                  <span className={styles["check"]}>
-                    <Icon glyph={CheckCircleIcon} size="sm" />
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+          {choosers.map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              role="menuitem"
+              aria-haspopup="true"
+              aria-label={`${option.label}: ${chosenLabel(option)}`}
+              data-chooser={option.key}
+              className={styles["item"]}
+              onClick={() => {
+                setView({ kind: "chooser", key: option.key });
+              }}
+            >
+              <span className={styles["itemLabel"]}>{option.label}</span>
+              <span className={styles["itemValue"]}>{chosenLabel(option)}</span>
+              <Icon glyph={AltArrowRightIcon} size="sm" />
+            </button>
+          ))}
+        </div>
+      )}
+      {open && chooser !== null && (
+        <div
+          id={menuId}
+          className={styles["chooser"]}
+          role="group"
+          aria-labelledby={chooserLabelId}
+          onKeyDown={(event) => {
+            leaveChooser(event, chooser.key);
+          }}
+        >
+          <button
+            type="button"
+            className={styles["back"]}
+            aria-label={`Back to the account menu from ${chooser.label}`}
+            onClick={() => {
+              backToMenu(chooser.key);
+            }}
+          >
+            <Icon glyph={AltArrowLeftIcon} size="sm" />
+            <span id={chooserLabelId}>{chooser.label}</span>
+          </button>
+          <ChoiceCards
+            label={chooser.label}
+            options={chooser.options}
+            value={chooser.value}
+            size="compact"
+            checkedRef={checked}
+            onChoose={chooser.onChoose}
+          />
         </div>
       )}
     </div>

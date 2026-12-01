@@ -47,7 +47,7 @@ ADR-0030. How to add a theme is in `docs/design/themes.md`.
 
 | Layer | Content |
 |---|---|
-| Database | `app_settings` (one row: the id of the theme of the installation, `default` at first), `profile` (one row: display name, birth date, height in centimetres between 50 and 260, the photo) and `profile_photo` (media type and bytes, as `learning_cover`). Check constraints keep one row in each of the two first tables. The migration writes both rows; `db:seed` puts them back to their first state. |
+| Database | `app_settings` (one row: the id of the theme of the installation, `default` at first, and the id of its style, `classic` at first), `profile` (one row: display name, birth date, height in centimetres between 50 and 260, the photo) and `profile_photo` (media type and bytes, as `learning_cover`). Check constraints keep one row in each of the two first tables. The migration writes both rows; `db:seed` puts them back to their first state. |
 | Domain | `apps/api/src/domain/settings` (a theme id is a slug of at most 40 characters; the API does not know the list of themes), `domain/profile` (`profile`: the rules of the name, the birth date between 1900 and today and the height; `birthday`: the month and day of a birth date, a 29 February counting as 28 February in a year without it, and the age in whole years; `profile-photo`) and `domain/pictures/picture-file` (the signature check of an uploaded picture and its 2 MB limit, shared with the book covers). |
 | Application | `application/settings` (`GetSettings`, `ChangeSettings`, the port `SettingsRepository`) and `application/profile` (`GetProfile`, `ChangeProfile`, `ChangeProfilePhoto`, `RemoveProfilePhoto`, `GetProfilePhoto`, the port `ProfileRepository`). `loadLifeHistory` reads the birthday for the achievements. |
 | Infrastructure | `prisma-settings-repository`, `prisma-profile-repository`. `milestones/folder-artwork-store` also lists the five contract folders inside each folder named after a theme id. |
@@ -61,12 +61,30 @@ ADR-0030. How to add a theme is in `docs/design/themes.md`.
 
 | Route | Purpose |
 |---|---|
-| `GET`, `PUT /api/settings` | The theme of the installation, `{ themeId }` |
+| `GET`, `PUT /api/settings` | The theme and the style of the installation, `{ themeId, styleId }`; `PUT` takes either or both and keeps the other |
 | `GET`, `PUT /api/profile` | Display name, birth date, height; the answer adds the age and the address of the photo |
 | `PUT`, `DELETE /api/profile/photo` | Replace the photo with an uploaded picture, or remove it; both answer the profile |
 | `GET /api/profile/photos/:id` | A stored photo; a new upload has a new address |
 
 The achievement parameter `around` of the family `alcohol-free-periods` accepts `"birthday"`: the week is then the one that holds the birthday of the profile, and the achievement stays locked while no birth date is set.
+
+## Styles
+ADR-0036. A theme changes the colors; a style changes the arrangement of the interface. Classic is the default style and the reference of every component; Source overrides the top block of Today only. Theme and style are chosen independently.
+
+| Layer | Content |
+|---|---|
+| Database | `app_settings.style_id` (40 characters at most, `classic` by default; the migration `interface_style` puts every existing installation on Classic). |
+| Domain and application | `domain/settings`: a style id follows the rule of a theme id, and the API does not know the list of styles; `changedSettings` merges a change of the theme, of the style or of both into the stored settings. `ChangeSettings` loads, merges, validates and saves. |
+| Contracts | `settingsSchema` answers `{ themeId, styleId }`; `settingsInputSchema` takes either or both and refuses an empty change. |
+| Web, style | `style/interface-styles/*.ts`, one file per style (`{ id, label }`), registered by a glob in `registered-interface-styles.ts` and validated by `interface-style-registry.ts` (Classic first and the fallback for an unknown id). `first-paint.ts` keeps the style under its own key, `lifeos.first-style`, next to the theme. |
+| Web, ui | `ui/interface-style`: `InterfaceStyleProvider` (the active style and the overrides of every style), `useInterfaceStyleId`, `defineOverridable(name, Classic)` (a component that renders the override of the active style, otherwise its Classic version) and `overrideOf(slot, component)`, typed so that an override takes exactly the props of its Classic version. `ui/ChoiceCards` (the cards of Settings → Appearance, `compact` in the profile menu). `UserMenu` has the rows "Theme" and "Style", each opening its chooser in place. |
+| Web, features | `features/settings`: `use-setting-choice` (the choice, its save, the API winning over the local copy, the earlier value put back when a save fails), shared by `ThemeChoiceProvider` and `StyleChoiceProvider`; `StylePreview`; `appearance-choosers` (the theme and style choosers of the menu and of Settings). `features/today/TodayHero` is the overridable top block of Today (`ClassicTodayHero`); `features/today/source` holds its Source version. |
+| Web, app | `first-appearance.ts` chooses the theme and the style before the first render (the local copies, otherwise the settings answer within 1.5 s, otherwise Default and Classic); `style-overrides.ts` lists the overrides of each style. |
+
+To add a style: add a file to `apps/web/src/style/interface-styles/` exporting `interfaceStyle` with an id and a label, then list its overrides in `apps/web/src/app/style-overrides.ts` with `overrideOf(<overridable component>, <its version>)`. A component becomes overridable with `defineOverridable` in the layer that owns it; every component a style does not override stays Classic.
+
+### The Source hero
+`features/today/source`: `source-hero` (the view: the score with its change and the pillar that rose the most, the rings in the order Health, Social, Learning, the layers of the weekly history, the key figures of an area, the records without the logging streak, and `heroSpanAt`, the layout from the hero's own width: `--size-hero-wide` and `--size-hero-narrow`), `PillarRings` (focus or hover isolates the pillar in the chart and opens its criteria), `SourceTodayHero`. It uses `ui/RingGauge`, `ui/charts/StackedAreaChart` with its model `stacked-area-model` (round steps of at most three gridlines, month labels, the current total at the end, a reader week by week for the pointer and the keyboard), `ui/motion/use-count-up` (the theme's `--motion-count-up` and `--ease-decelerate`, nothing under reduced motion), `MarkerShapeProvider` (round markers) and the `thick` track of `MilestoneCard`. The count-up and the ring fill play with the entrance of Today, on the first display of the day. The style guide shows both heroes at `/style-guide/today-hero`.
 
 ## Production, versions and backups
 ADR-0032. How to release and operate is in `docs/operations/`.
@@ -311,7 +329,7 @@ ADR-0016, ADR-0017, ADR-0023 and ADR-0025. The rules live in `apps/api/src/domai
 | Learning, 300 | English episodes (120, viewings with English audio), reading (120, pages derived as ADR-0021) and vocabulary (60, senses counted on the log day of their first sighting) |
 | Social, 300 | Outings |
 
-Gym, Learning and Social are weekly-capped (`weekly-capped`): over the thirty days ending on a date, each ISO week counts at most its weekly target, an edge week having its target prorated by its days in the window, and a criterion earns its maximum times the capped total over the total target. Gym counts sessions. Home upkeep (`home-upkeep-criterion`) reads the home occurrences settled in the window: 65 × (1 − (missed + half the declined) ÷ settled), and 0 with `tracked: false` while none is settled, so creating a plan never raises the score. The alcohol parts are 35, 21 and 14 points and the weight headlines 65, 52, 45.5, 32.5, 19.5 and 0. The five weekly targets are goals with the defaults 3 sessions, 5 episodes, 100 pages, 30 senses and 2 outings. `GET /api/score` rounds each criterion, then adds; `GET /api/score/history` computes one total per ISO week with the current rules and targets.
+Gym, Learning and Social are weekly-capped (`weekly-capped`): over the thirty days ending on a date, each ISO week counts at most its weekly target, an edge week having its target prorated by its days in the window, and a criterion earns its maximum times the capped total over the total target. Gym counts sessions. Home upkeep (`home-upkeep-criterion`) reads the home occurrences settled in the window: 65 × (1 − (missed + half the declined) ÷ settled), and 0 with `tracked: false` while none is settled, so creating a plan never raises the score. The alcohol parts are 35, 21 and 14 points and the weight headlines 65, 52, 45.5, 32.5, 19.5 and 0. The five weekly targets are goals with the defaults 3 sessions, 5 episodes, 100 pages, 30 senses and 2 outings. `GET /api/score` rounds each criterion, then adds, and gives each pillar its `change` against the score 30 days earlier; `GET /api/score/history` computes one total per ISO week with the current rules and targets, with the points of each pillar, which add up to the total.
 
 ## Plans
 ADR-0035. Recurring commitments and period goals, validated by the data where it exists.

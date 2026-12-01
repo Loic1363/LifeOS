@@ -22,7 +22,14 @@ export class SettingsController {
     @Body(settingsPipe) settings: SettingsInput,
   ): Promise<SettingsResponse> {
     return toSettingsResponse(
-      await this.changeSettings.execute({ themeId: settings.themeId }),
+      await this.changeSettings.execute({
+        ...(settings.themeId === undefined
+          ? {}
+          : { themeId: settings.themeId }),
+        ...(settings.styleId === undefined
+          ? {}
+          : { styleId: settings.styleId }),
+      }),
     );
   }
 }

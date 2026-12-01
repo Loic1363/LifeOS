@@ -136,7 +136,10 @@ describe('route "/settings"', () => {
       expect(root.style.getPropertyValue(name), name).toBe(value);
     }
     await waitFor(() => {
-      expect(api.settings).toEqual({ themeId: "default-dark" });
+      expect(api.settings).toEqual({
+        themeId: "default-dark",
+        styleId: "classic",
+      });
     });
     expect(
       within(themes).getByRole<HTMLInputElement>("radio", {
@@ -150,7 +153,7 @@ describe('route "/settings"', () => {
   });
 
   it("opens in the stored theme, as another browser would", async () => {
-    api.settings = { themeId: "default-dark" };
+    api.settings = { themeId: "default-dark", styleId: "classic" };
     renderAt("/settings");
 
     await waitFor(() => {
@@ -186,12 +189,97 @@ describe('route "/settings"', () => {
   });
 
   it("names a stored theme that is not installed", async () => {
-    api.settings = { themeId: "pixel-art" };
+    api.settings = { themeId: "pixel-art", styleId: "classic" };
     renderAt("/settings");
 
     expect(
       await within(await section("Appearance")).findByText(
         /The stored theme “pixel-art” is not installed here, so Default is shown\./,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("offers each style with a preview of its arrangement, Classic chosen by default", async () => {
+    renderAt("/settings");
+    const appearance = await section("Appearance");
+    const styleCards = within(appearance).getByRole("radiogroup", {
+      name: "Style",
+    });
+
+    expect(
+      within(appearance)
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["Theme", "Style"]);
+    expect(
+      within(styleCards)
+        .getAllByRole("radio")
+        .map((radio) => [
+          radio.getAttribute("value"),
+          (radio as HTMLInputElement).checked,
+        ]),
+    ).toEqual([
+      ["classic", true],
+      ["source", false],
+    ]);
+    expect(
+      [...styleCards.querySelectorAll("[data-style-preview]")].map((preview) =>
+        preview.getAttribute("data-style-preview"),
+      ),
+    ).toEqual(["classic", "source"]);
+  });
+
+  it("switches the style and stores it alone through the API, keeping the theme", async () => {
+    renderAt("/settings");
+    const styleCards = within(await section("Appearance")).getByRole(
+      "radiogroup",
+      { name: "Style" },
+    );
+    await waitFor(() => {
+      expect(api.requestsTo("GET", "/api/settings").length).toBeGreaterThan(0);
+    });
+
+    fireEvent.click(within(styleCards).getByRole("radio", { name: "Source" }));
+
+    await waitFor(() => {
+      expect(api.settings).toEqual({ themeId: "default", styleId: "source" });
+    });
+    expect(
+      within(styleCards).getByRole<HTMLInputElement>("radio", {
+        name: "Source",
+      }).checked,
+    ).toBe(true);
+    expect(window.localStorage.getItem("lifeos.first-style")).toBe("source");
+  });
+
+  it("says when the style could not be saved, back on the earlier one", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    renderAt("/settings");
+    const appearance = await section("Appearance");
+    await waitFor(() => {
+      expect(api.requestsTo("GET", "/api/settings").length).toBeGreaterThan(0);
+    });
+    api.settingsSaveFails = true;
+
+    fireEvent.click(within(appearance).getByRole("radio", { name: "Source" }));
+
+    expect(await within(appearance).findByRole("alert")).toHaveTextContent(
+      "Couldn't save the style. It was put back.",
+    );
+    expect(
+      within(appearance).getByRole<HTMLInputElement>("radio", {
+        name: "Classic",
+      }).checked,
+    ).toBe(true);
+  });
+
+  it("names a stored style that is not installed", async () => {
+    api.settings = { themeId: "default", styleId: "studio" };
+    renderAt("/settings");
+
+    expect(
+      await within(await section("Appearance")).findByText(
+        /The stored style “studio” is not installed here, so Classic is shown\./,
       ),
     ).toBeInTheDocument();
   });
@@ -412,26 +500,57 @@ describe("the account menu of the top bar", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("switches the theme from any page and stores it", async () => {
+  it("switches the theme from any page through its chooser and stores it", async () => {
     renderAt("/areas/sleep");
     fireEvent.click(await accountChip());
     const menu = screen.getByRole("menu", { name: "Account" });
-    expect(
-      within(menu).getByRole("menuitemradio", { name: "Default" }),
-    ).toHaveAttribute("aria-checked", "true");
 
     fireEvent.click(
-      within(menu).getByRole("menuitemradio", { name: "Default Dark" }),
+      within(menu).getByRole("menuitem", { name: "Theme: Default" }),
+    );
+    const themes = screen.getByRole("radiogroup", { name: "Theme" });
+    expect(
+      within(themes).getByRole("radio", { name: /^Default$/ }),
+    ).toBeChecked();
+    fireEvent.click(
+      within(themes).getByRole("radio", { name: /Default Dark/ }),
     );
 
     expect(document.documentElement.dataset["theme"]).toBe("default-dark");
     await waitFor(() => {
-      expect(api.settings).toEqual({ themeId: "default-dark" });
+      expect(api.settings).toEqual({
+        themeId: "default-dark",
+        styleId: "classic",
+      });
     });
-    fireEvent.click(await accountChip());
+    fireEvent.keyDown(screen.getByRole("group", { name: "Theme" }), {
+      key: "Escape",
+    });
     expect(
-      screen.getByRole("menuitemradio", { name: "Default Dark" }),
-    ).toHaveAttribute("aria-checked", "true");
+      screen.getByRole("menuitem", { name: "Theme: Default Dark" }),
+    ).toBeInTheDocument();
+  });
+
+  it("switches the style from any page through its chooser, stores it alone and keeps the theme", async () => {
+    api.settings = { themeId: "default-dark", styleId: "classic" };
+    renderAt("/areas/sleep");
+    fireEvent.click(await accountChip());
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Style: Classic" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Source/ }));
+
+    await waitFor(() => {
+      expect(api.settings).toEqual({
+        themeId: "default-dark",
+        styleId: "source",
+      });
+    });
+    expect(
+      api.requests
+        .filter((request) => request.method === "PUT")
+        .map((request) => request.body),
+    ).toEqual([{ styleId: "source" }]);
+    expect(document.documentElement.dataset["theme"]).toBe("default-dark");
   });
 
   it("stays on the avatar alone on a narrow screen, and still opens", async () => {

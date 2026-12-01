@@ -11,6 +11,7 @@ const dangerRed = "#b42318";
 const positiveGreen = "#177245";
 const neutralMarker = "#8a8a8a";
 const raisedSurface = "#ffffff";
+const bandSurface = "#fafafa";
 const neutralCardTint = "#f5f5f5";
 
 const illustration = {
@@ -116,6 +117,7 @@ export const theme: Theme = {
       canvas,
       raised: raisedSurface,
       hover: hoverGray,
+      band: bandSurface,
     },
     hairline: "#eeeeee",
     hairlineSoft: "#f4f4f4",

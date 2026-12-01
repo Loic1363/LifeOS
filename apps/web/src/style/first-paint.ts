@@ -1,3 +1,7 @@
+import {
+  STYLE_ID_MAX_LENGTH,
+  STYLE_ID_PATTERN,
+} from "./interface-style-registry";
 import { THEME_SCHEMES, type Theme, type ThemeScheme } from "./tokens/theme";
 
 export const FIRST_PAINT_STORAGE_KEY = "lifeos.first-paint";
@@ -52,6 +56,32 @@ export function writeFirstPaint(
     );
   } catch (error) {
     console.warn("The theme could not be kept for the next first paint", error);
+  }
+}
+
+export const FIRST_STYLE_STORAGE_KEY = "lifeos.first-style";
+
+export function readFirstStyle(storage: FirstPaintStorage): string | null {
+  try {
+    const stored = storage.getItem(FIRST_STYLE_STORAGE_KEY);
+    return stored !== null &&
+      stored.length <= STYLE_ID_MAX_LENGTH &&
+      STYLE_ID_PATTERN.test(stored)
+      ? stored
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeFirstStyle(
+  storage: FirstPaintStorage,
+  styleId: string,
+): void {
+  try {
+    storage.setItem(FIRST_STYLE_STORAGE_KEY, styleId);
+  } catch (error) {
+    console.warn("The style could not be kept for the next first paint", error);
   }
 }
 

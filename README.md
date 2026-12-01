@@ -97,12 +97,12 @@ Only user calendars exist. Each has one switch per automatic source (`belgianHol
 
 A log day holds any number of outings (ADR-0024). They travel with the day: `PUT /api/days/:date` takes `outings`, each with a description, optional `start` and `end` times and optional `people`; an end earlier than the start is on the next day. An outing or a workout that starts before 05:00 on a log day falls on the next calendar date in the calendar and in every time computation (ADR-0026). Names are matched without case or accents, and a person named on no outing any more is forgotten.
 
-| Route                        | Purpose                                                                                       |
-| ---------------------------- | --------------------------------------------------------------------------------------------- |
-| `GET /api/people`            | The known names, for the suggestions of the entry panel                                       |
-| `GET /api/people/seen?date=` | Each person with a number of outings over the 30 days ending on that day, most seen first     |
-| `GET /api/score?date=`       | The evolution score out of 1000 with its pillars and criteria (ADR-0016, ADR-0023)            |
-| `GET /api/score/history`     | One total per ISO week between `from` and `to`, recomputed with the current rules and targets |
+| Route                        | Purpose                                                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/people`            | The known names, for the suggestions of the entry panel                                                                      |
+| `GET /api/people/seen?date=` | Each person with a number of outings over the 30 days ending on that day, most seen first                                    |
+| `GET /api/score?date=`       | The evolution score out of 1000 with its pillars, their change in 30 days and their criteria (ADR-0016, ADR-0023)            |
+| `GET /api/score/history`     | One total per ISO week between `from` and `to` with the points of each pillar, recomputed with the current rules and targets |
 
 Health has six criteria (ADR-0025, ADR-0035): sleep and alcohol, 70 points each, then running, weight plan, gym and home upkeep, 65 each. Home upkeep comes from the home plans settled over the last 30 days: a missed occurrence costs its whole share, a declined one half, a postponed one done in time nothing; while no home occurrence is settled it is worth 0 and shown as "Not tracked yet". Gym, Learning and Social use weekly targets, which are goals: `weeklyGymSessions`, `weeklyEnglishEpisodes`, `weeklyPagesRead`, `weeklyNewSenses` and `weeklyOutings` on `GET` and `PUT /api/goals`. Left empty, they default to 3, 5, 100, 30 and 2.
 

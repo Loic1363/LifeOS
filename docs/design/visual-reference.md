@@ -70,6 +70,17 @@ The Today page follows direction A, "One sheet", of design exploration 01. `expl
 - **Figures.** Numbers in text use proportional figures. Tabular figures remain only where digits change in place: the alcohol-free timer, whose units each keep a fixed-width slot.
 - **Motion.** Nothing moves while the page is idle except the timer. The other pages keep the delta badge and tabular figures until they are redesigned.
 
+## Today, Source style
+The Source style (ADR-0036) redraws the top sheet of Today after `references/0040-today-hero-source.png`; everything else on the page is Classic.
+
+- **One sheet, two columns.** A main column and the right column of Classic's width, separated by one vertical hairline; the right column (timer, next milestone, records) has no other line, its blocks separated by space. The key figures sit on a band of `--color-surface-band` (halfway between the sheet and the page in Default Dark, `#1a1a1a`) with a hairline on its top edge and no line between the figures. Margins are 40 px on every side and the first figure starts under the score.
+- **Score.** Same size as Classic, "/ 1000" beside it, then "+141 in 30 days · biggest gain Health +63"; the gain is left out when no pillar rose.
+- **Rings.** Health, Social, Learning to the right of the score, 80 px with an 8 px stroke, each in its area color with its share inside and "points / maximum" beside it. Hover or focus isolates the pillar in the chart (the other layers at `--opacity-layer-dimmed`) and opens its criteria, as the pillars of Classic.
+- **History.** The weekly points of the three pillars stacked, Health at the bottom, each layer filled at `--opacity-layer-fill` with a solid line; at most three dotted gridlines on round values, month labels under the axis, a dot and the current total at the end. A vertical line and a tooltip (the week, its total, each pillar) follow the pointer; the keyboard reads it week by week.
+- **Right column and figures.** The milestone track is 6 px in its area color; the records leave out the logging streak; the five key figures (no streak) take the hover surface and open their area page. Markers are round dots.
+- **Motion.** On the first display of the day the score counts up (`--motion-count-up`, `--ease-decelerate`) and the rings fill (`--motion-ring-fill`); nothing moves under reduced motion.
+- **Narrower.** The hero lays itself out from its own width: below 1200 px one column (the right column under the main one, with a horizontal hairline), rings under the score, three figures a row; below 640 px 20 px margins and two figures a row.
+
 ## Day list
 The "Day" section of Today, after "This week", is the grouped list of direction 7 of design exploration 06 (`explorations/06-today-redesign/direction-7-light.png`). Only its structure is taken: it is drawn with the tokens of the active theme, as the rest of Today. It replaces the row of day tiles of exploration 03 and the "Today's plans" section. `docs/reports/0039-today-list/` shows it in both themes at 1920 and 390 px.
 

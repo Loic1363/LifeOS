@@ -6,7 +6,7 @@ import {
   dayInputSchema,
   goalsSchema,
   profileInputSchema,
-  settingsSchema,
+  settingsInputSchema,
   type AlcoholFreeStretchResponse,
   type ArtworkManifestResponse,
   type CharacterResponse,
@@ -309,7 +309,7 @@ export class FakeApi {
     backupStale: false,
   };
   aboutUnavailable = false;
-  settings: SettingsResponse = { themeId: "default" };
+  settings: SettingsResponse = { themeId: "default", styleId: "classic" };
   settingsSaveFails = false;
   settingsSaves = 0;
   profile: ProfileResponse = {
@@ -708,7 +708,7 @@ export class FakeApi {
 
   private replaceSettings(body: unknown): Response {
     this.settingsSaves += 1;
-    const parsed = settingsSchema.safeParse(body);
+    const parsed = settingsInputSchema.safeParse(body);
     if (this.settingsSaveFails || !parsed.success) {
       return this.settingsSaveFails
         ? json(500, INTERNAL_ERROR)
@@ -719,7 +719,10 @@ export class FakeApi {
             ]),
           );
     }
-    this.settings = parsed.data;
+    this.settings = {
+      themeId: parsed.data.themeId ?? this.settings.themeId,
+      styleId: parsed.data.styleId ?? this.settings.styleId,
+    };
     return json(200, this.settings);
   }
 

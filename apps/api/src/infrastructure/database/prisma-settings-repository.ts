@@ -14,11 +14,13 @@ export class PrismaSettingsRepository implements SettingsRepository {
     const row = await this.prisma.appSettings.findUnique({
       where: { id: SETTINGS_ROW_ID },
     });
-    return row === null ? DEFAULT_SETTINGS : { themeId: row.themeId };
+    return row === null
+      ? DEFAULT_SETTINGS
+      : { themeId: row.themeId, styleId: row.styleId };
   }
 
   async save(settings: Settings): Promise<void> {
-    const columns = { themeId: settings.themeId };
+    const columns = { themeId: settings.themeId, styleId: settings.styleId };
     await this.prisma.appSettings.upsert({
       where: { id: SETTINGS_ROW_ID },
       create: { id: SETTINGS_ROW_ID, ...columns },
