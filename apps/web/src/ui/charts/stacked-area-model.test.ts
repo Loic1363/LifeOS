@@ -49,14 +49,21 @@ describe("stackedAreaModel", () => {
     throw new Error("the model should be drawn");
   }
 
-  it("keeps the height of its token and leaves room above the plot for the total", () => {
+  it("keeps the height of its token and leaves room above the plot for the total only", () => {
     const box = stackedBoxOf(WIDTH);
     const { metrics } = DEFAULT_CHART_STYLE;
 
     expect(box.outerHeight).toBe(metrics.stackedHeight);
     expect(box.left).toBe(metrics.axisWidth);
-    expect(box.top).toBe(metrics.inset + metrics.tickHeight + metrics.labelGap);
+    expect(box.top).toBe(
+      metrics.tickHeight + metrics.labelGap + metrics.endDotRadius,
+    );
     expect(box.bottom).toBe(metrics.stackedHeight - metrics.axisHeight);
+  });
+
+  it("leaves no empty band above the highest total: it touches the top of the plot", () => {
+    expect(Math.max(...model.totals)).toBe(model.end.total);
+    expect(model.end.y).toBe(model.box.top);
   });
 
   it("stacks one layer per pillar, in the order given, the first at the bottom", () => {

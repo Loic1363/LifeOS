@@ -14,7 +14,7 @@ import {
   weekRecap,
 } from "../../../../test/render-today";
 import { SCORE, scoreHistory } from "../../../../test/score-fixtures";
-import { LAST_VISIT_DAY_KEY } from "../entrance";
+import { ENTRANCE_MILLISECONDS, LAST_VISIT_DAY_KEY } from "../entrance";
 
 const TODAY = "2026-11-11";
 const NOON_ON_TODAY = (): Date => new Date("2026-11-11T11:00:00.000Z");
@@ -213,6 +213,38 @@ describe("Today in the Source style", () => {
     expect(onOpenArea.mock.calls).toEqual([["sleep"], ["drinks"]]);
   });
 
+  it("draws the key figures compact, each lit and opened through a surface that hugs its content", async () => {
+    const onOpenArea = vi.fn();
+    await openSource({ onOpenArea });
+    const figures = screen.getByRole("region", { name: "Key figures" });
+    const cells = [...figures.children];
+
+    expect(cells).toHaveLength(5);
+    for (const cell of cells) {
+      const body = cell.firstElementChild;
+      expect(cell.children).toHaveLength(1);
+      expect(body).toHaveAttribute("data-linked", "true");
+      expect(body?.querySelector("article")).toHaveAttribute(
+        "data-density",
+        "compact",
+      );
+      expect(body?.querySelector("button")).not.toBeNull();
+    }
+  });
+
+  it("keeps the key figures of Classic at their regular density", async () => {
+    renderToday({ now: NOON_ON_TODAY });
+    await findDayList();
+
+    const articles = [...sheet().querySelectorAll("article")].filter(
+      (article) => article.hasAttribute("data-surface"),
+    );
+    expect(articles.length).toBeGreaterThan(0);
+    expect(
+      articles.filter((article) => article.hasAttribute("data-density")),
+    ).toEqual([]);
+  });
+
   it("draws the markers of the hero as round dots, and leaves those of the day list square", async () => {
     await openSource();
 
@@ -232,6 +264,10 @@ describe("Today in the Source style", () => {
       longestRun: { activityId: 1, date: "2026-11-01", distanceM: 10000 },
       bestSleep: { date: "2026-11-03", score: 87 },
       longestStreak: { days: 55 },
+      lowestWeight: null,
+      mostSteps: null,
+      bestRunningWeek: null,
+      mostGymSessions: null,
     };
     await openSource();
     const records = screen.getByRole("region", {
@@ -240,6 +276,77 @@ describe("Today in the Source style", () => {
 
     await within(records).findByText("Longest run");
     expect(within(records).queryByText("Longest logging streak")).toBeNull();
+  });
+});
+
+describe("the records of the Source hero", () => {
+  const RECORDS = {
+    longestRun: { activityId: 1, date: "2026-11-01", distanceM: 10000 },
+    bestSleep: { date: "2026-11-03", score: 87 },
+    longestStreak: { days: 55 },
+    lowestWeight: { date: TODAY, weightKg: 81.6 },
+    mostSteps: { date: "2026-10-30", steps: 23180 },
+    bestRunningWeek: { date: "2026-11-08", distanceM: 26100 },
+    mostGymSessions: { date: "2026-10-25", sessions: 4 },
+  };
+
+  it("shows the most recent records first, two in one column", async () => {
+    api.records = {
+      ...RECORDS,
+      lowestWeight: { date: "2026-11-10", weightKg: 81.6 },
+    };
+    await openSource();
+    const section = screen.getByRole("region", {
+      name: "Milestone and records",
+    });
+
+    await within(section).findByText("Lowest weight");
+    expect(
+      within(section)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "Lowest weight 81.6 kgTue 10 Nov",
+      "Best running week 26.1 kmSun 8 Nov",
+    ]);
+  });
+
+  it("leaves out a lowest weight set today, the next record in its place", async () => {
+    api.records = RECORDS;
+    await openSource();
+    const section = screen.getByRole("region", {
+      name: "Milestone and records",
+    });
+
+    await within(section).findByText("Best running week");
+    expect(within(section).queryByText("Lowest weight")).toBeNull();
+    expect(
+      within(section)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "Best running week 26.1 kmSun 8 Nov",
+      "Best sleep, 30 nights 87Tue 3 Nov",
+    ]);
+  });
+
+  it("leaves the records of Classic as they were", async () => {
+    api.records = RECORDS;
+    renderToday({ now: NOON_ON_TODAY });
+    await findDayList();
+
+    const records = await within(sheet()).findByRole("list", {
+      name: "Records",
+    });
+    expect(
+      within(records)
+        .getAllByRole("listitem")
+        .map((row) => row.firstElementChild?.nextElementSibling?.textContent),
+    ).toEqual([
+      "Longest run 10 km",
+      "Best sleep score in 30 nights 87",
+      "Longest logging streak 55 days",
+    ]);
   });
 });
 
@@ -280,5 +387,97 @@ describe("the motion of the Source hero", () => {
       "rest",
     );
     expect(screen.getByTestId("score-shown")).toHaveTextContent("520");
+  });
+});
+
+describe("the rings of the Source hero", () => {
+  const PI_POINTS: Readonly<Record<string, number>> = {
+    health: 136,
+    social: 141,
+    learning: 9,
+  };
+  const DRAWN_OFFSETS = { health: "66", social: "53", learning: "97" };
+
+  function scoreOfThePi(): void {
+    api.score = {
+      ...SCORE,
+      pillars: SCORE.pillars.map((pillar) => ({
+        ...pillar,
+        points: PI_POINTS[pillar.key] ?? pillar.points,
+      })),
+    };
+  }
+
+  async function openWithShares(): Promise<void> {
+    scoreOfThePi();
+    renderToday({ now: NOON_ON_TODAY, styleId: "source" });
+    await findDayList();
+    await within(progress()).findByRole("group", { name: /^Health, 136/ });
+  }
+
+  function drawnOffsets(): Record<string, string | null> {
+    return Object.fromEntries(
+      [...progress().querySelectorAll<HTMLElement>("[data-pillar]")].map(
+        (ring) => [
+          ring.dataset["pillar"] ?? "",
+          ring
+            .querySelectorAll("circle")[1]
+            ?.getAttribute("stroke-dashoffset") ?? null,
+        ],
+      ),
+    );
+  }
+
+  function readShares(): readonly string[] {
+    return [...progress().querySelectorAll("[data-pillar]")].map(
+      (ring) => /\d+%/.exec(ring.textContent)?.[0] ?? "",
+    );
+  }
+
+  it("draws each ring at its own share on a later display the same day", async () => {
+    await openWithShares();
+
+    expect(sheet().closest("[data-entrance]")).toHaveAttribute(
+      "data-entrance",
+      "rest",
+    );
+    expect(readShares()).toEqual(["34%", "47%", "3%"]);
+    expect(drawnOffsets()).toEqual(DRAWN_OFFSETS);
+  });
+
+  it("draws each ring at its own share while the first display of the day fills them, and after", async () => {
+    window.localStorage.clear();
+    await openWithShares();
+
+    await waitFor(() => {
+      expect(sheet().closest("[data-entrance]")).toHaveAttribute(
+        "data-entrance",
+        "play",
+      );
+    });
+    expect(drawnOffsets()).toEqual(DRAWN_OFFSETS);
+
+    await waitFor(
+      () => {
+        expect(sheet().closest("[data-entrance]")).toHaveAttribute(
+          "data-entrance",
+          "rest",
+        );
+      },
+      { timeout: ENTRANCE_MILLISECONDS * 3 },
+    );
+    expect(drawnOffsets()).toEqual(DRAWN_OFFSETS);
+  });
+
+  it("draws each ring at its own share under reduced motion", async () => {
+    window.localStorage.clear();
+    preferReducedMotion();
+    await openWithShares();
+
+    expect(sheet().closest("[data-entrance]")).toHaveAttribute(
+      "data-entrance",
+      "rest",
+    );
+    expect(drawnOffsets()).toEqual(DRAWN_OFFSETS);
   });
 });

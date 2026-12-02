@@ -522,6 +522,10 @@ describe("the hero row", () => {
       longestRun: { activityId: 9001, date: "2026-11-08", distanceM: 12_350.4 },
       bestSleep: { date: "2026-11-03", score: 91 },
       longestStreak: { days: 39 },
+      lowestWeight: null,
+      mostSteps: null,
+      bestRunningWeek: null,
+      mostGymSessions: null,
     };
     renderToday();
     await findDayList();
@@ -557,6 +561,10 @@ describe("the hero row", () => {
       longestRun: null,
       bestSleep: null,
       longestStreak: { days: 2 },
+      lowestWeight: null,
+      mostSteps: null,
+      bestRunningWeek: null,
+      mostGymSessions: null,
     };
     renderToday();
     await findDayList();

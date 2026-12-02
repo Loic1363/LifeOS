@@ -102,7 +102,7 @@ export function stackedBoxOf(
   const outerHeight = metrics.stackedHeight;
   const left = metrics.axisWidth;
   const right = Math.max(left + 1, outerWidth - metrics.trendInset);
-  const top = metrics.inset + metrics.tickHeight + metrics.labelGap;
+  const top = metrics.tickHeight + metrics.labelGap + metrics.endDotRadius;
   const bottom = outerHeight - metrics.axisHeight;
   return {
     outerWidth,
@@ -161,9 +161,7 @@ export function stackedAreaModel({
   const highest = Math.max(...totals);
   const ticks = roundValueTicks(highest);
   const top = Math.max(highest, ticks.at(-1) ?? 0);
-  const y = scaleLinear()
-    .domain([0, top * (1 + style.proportions.valuePadding)])
-    .range([box.bottom, box.top]);
+  const y = scaleLinear().domain([0, top]).range([box.bottom, box.top]);
   const curve = CURVES[style.curve];
   const fill = area<StackedPoint>()
     .x((point) => x(point.date))

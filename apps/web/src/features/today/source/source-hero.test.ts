@@ -200,21 +200,32 @@ describe("sourceMilestoneCard", () => {
     longestRun: { activityId: 9001, distanceM: 10000, date: "2026-05-01" },
     bestSleep: { score: 87, date: "2026-11-27" },
     longestStreak: { days: 55 },
+    lowestWeight: null,
+    mostSteps: null,
+    bestRunningWeek: null,
+    mostGymSessions: null,
   };
 
-  it("leaves the longest logging streak out of the records, with a thick track and no separating line", () => {
-    const card = sourceMilestoneCard({
-      plan: undefined,
-      records,
-      today: "2026-11-29",
-    });
+  it("leaves the longest logging streak out of the records, the most recent first, with a thick track and no separating line", () => {
+    const card = sourceMilestoneCard(
+      { plan: undefined, records, today: "2026-11-29" },
+      "wide",
+    );
 
     expect(card.highlights.map((highlight) => highlight.title)).toEqual([
+      "Best sleep, 30 nights",
       "Longest run",
-      "Best sleep score in 30 nights",
     ]);
+    expect(card.highlightsFit).toBe("space");
     expect(card.track).toBe("thick");
     expect(card.separated).toBe(false);
+  });
+
+  it("shows every record in the free space of the wide layout, and two in one column", () => {
+    const sources = { plan: undefined, records, today: "2026-11-29" };
+
+    expect(sourceMilestoneCard(sources, "regular").highlightsFit).toBe("all");
+    expect(sourceMilestoneCard(sources, "narrow").highlightsFit).toBe("all");
   });
 });
 

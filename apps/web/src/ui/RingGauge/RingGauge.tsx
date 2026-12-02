@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { MarkerArea } from "../AreaMarker/AreaMarker";
 import styles from "./RingGauge.module.css";
 
@@ -24,15 +24,14 @@ export function RingGauge({
 }: RingGaugeProps): ReactElement {
   const share = ringShare(fraction);
   return (
-    <span
-      className={styles["ring"]}
-      data-area={area}
-      data-empty={share === 0}
-      style={{ "--ring-share": String(share) } as CSSProperties}
-    >
+    <span className={styles["ring"]} data-area={area} data-empty={share === 0}>
       <svg className={styles["drawing"]} aria-hidden="true">
         <circle className={styles["track"]} pathLength={FULL} />
-        <circle className={styles["value"]} pathLength={FULL} />
+        <circle
+          className={styles["value"]}
+          pathLength={FULL}
+          strokeDashoffset={FULL - share}
+        />
       </svg>
       <span className={styles["text"]}>{text}</span>
     </span>

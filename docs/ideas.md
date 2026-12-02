@@ -22,6 +22,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - A marker for a first installation from a PC export: let data:import record that an export comes from a UTC database, or let development databases carry the decision row of instant_correction, so that the instants step of the first start keeps the exact values of the export; update "First install" of the runbook at the same time.
 - Show the decision row of instant_correction (when, corrected or not needed, the counts) in System status.
 - A route that measures the week's episodes, pages, outings and new words against the Goals panel targets, so Today can watch them.
+- Classic progress bars on the first display of the day: check whether they fill once while Today waits for its data (`data-entrance="wait"`) and again when the entrance plays, as the Source rings did before Task 0041 held their fill at its start during the wait (Report 0041, Proposal 3).
 
 ## Confirmed modules (planned)
 

@@ -238,6 +238,10 @@ describe("saving a day", () => {
       longestRun: { activityId: 9001, date: "2026-11-08", distanceM: 12_350.4 },
       bestSleep: { date: "2026-11-03", score: 91 },
       longestStreak: { days: 4 },
+      lowestWeight: null,
+      mostSteps: null,
+      bestRunningWeek: null,
+      mostGymSessions: null,
     };
     const { result } = renderHook(
       () => ({ records: useRecords(), save: useSaveDay() }),

@@ -6,7 +6,12 @@ import {
   HighlightList,
   type HighlightItem,
 } from "../HighlightList/HighlightList";
+import { useFittingRows } from "../fitting/use-fitting-rows";
 import styles from "./MilestoneCard.module.css";
+
+export type HighlightsFit = "all" | "space";
+
+const HIGHLIGHT_ROW = "li";
 
 export interface MilestoneRemaining {
   figure?: string;
@@ -32,6 +37,7 @@ export interface MilestoneCardProps {
   surface?: CardSurface;
   track?: ProgressThickness;
   separated?: boolean;
+  highlightsFit?: HighlightsFit;
 }
 
 function RemainingLine({
@@ -92,6 +98,47 @@ function MilestoneBlock({
   );
 }
 
+function highlightsSignature(items: readonly HighlightItem[]): string {
+  return items
+    .map((item) =>
+      [item.key, item.title, item.value ?? "", item.detail ?? ""].join(" "),
+    )
+    .join("|");
+}
+
+function Highlights({
+  label,
+  items,
+  fit,
+}: {
+  label: string;
+  items: readonly HighlightItem[];
+  fit: HighlightsFit;
+}): ReactElement {
+  const fitting = fit === "space";
+  const { region, shown } = useFittingRows<HTMLDivElement>(
+    fitting,
+    HIGHLIGHT_ROW,
+    highlightsSignature(items),
+    items.length,
+  );
+  return (
+    <div
+      ref={region}
+      className={styles["block"]}
+      data-fit={fitting ? "space" : undefined}
+      data-empty={fitting ? shown === 0 : undefined}
+    >
+      <h3 className={styles["label"]}>{label}</h3>
+      <HighlightList
+        label={label}
+        items={items}
+        {...(fitting ? { shown } : {})}
+      />
+    </div>
+  );
+}
+
 export function MilestoneCard({
   label,
   milestone,
@@ -101,6 +148,7 @@ export function MilestoneCard({
   surface = "card",
   track = "regular",
   separated = true,
+  highlightsFit = "all",
 }: MilestoneCardProps): ReactElement {
   const hasHighlights = highlights.length > 0;
   return (
@@ -108,6 +156,7 @@ export function MilestoneCard({
       className={styles["card"]}
       data-surface={surface}
       data-separated={separated}
+      data-highlights-fit={highlightsFit === "space" ? "space" : undefined}
     >
       {milestone !== undefined && (
         <MilestoneBlock
@@ -118,10 +167,11 @@ export function MilestoneCard({
         />
       )}
       {hasHighlights && (
-        <div className={styles["block"]}>
-          <h3 className={styles["label"]}>{highlightsLabel}</h3>
-          <HighlightList label={highlightsLabel} items={highlights} />
-        </div>
+        <Highlights
+          label={highlightsLabel}
+          items={highlights}
+          fit={highlightsFit}
+        />
       )}
       {milestone === undefined && !hasHighlights && (
         <p className={styles["empty"]}>{empty}</p>

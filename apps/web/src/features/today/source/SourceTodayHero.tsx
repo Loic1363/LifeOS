@@ -103,6 +103,7 @@ export function SourceTodayHero({
   const [isolated, setIsolated] = useState<ScorePillarKey | null>(null);
   const [sheet, width] = useElementWidth();
   const { sizesPx } = useTheme().scale;
+  const span = heroSpanAt(width, sizesPx);
   const layers = scoreLayers(history);
   return (
     <MarkerShapeProvider shape="dot">
@@ -110,7 +111,7 @@ export function SourceTodayHero({
         ref={sheet}
         className={styles["sheet"]}
         data-style="source"
-        data-span={heroSpanAt(width, sizesPx)}
+        data-span={span}
       >
         <section className={styles["main"]} aria-label="Progress">
           <div className={styles["top"]}>
@@ -139,9 +140,12 @@ export function SourceTodayHero({
               onEditLastDrink={onEditLastDrink}
             />
           </section>
-          <section aria-label="Milestone and records">
+          <section
+            className={styles["records"]}
+            aria-label="Milestone and records"
+          >
             <MilestoneCard
-              {...sourceMilestoneCard({ plan, records, today })}
+              {...sourceMilestoneCard({ plan, records, today }, span)}
               surface="plain"
             />
           </section>
@@ -149,22 +153,23 @@ export function SourceTodayHero({
 
         <section className={styles["band"]} aria-label="Key figures">
           {keyFigures(kpis).map(({ area, kpi }) => (
-            <div
-              key={kpi.label}
-              className={styles["figure"]}
-              data-linked={onOpenArea !== undefined}
-            >
-              <KpiCard {...kpi} surface="plain" />
-              {onOpenArea !== undefined && (
-                <button
-                  type="button"
-                  className={styles["figureLink"]}
-                  aria-label={`${kpi.label}: open ${areaLabels[area]}`}
-                  onClick={() => {
-                    onOpenArea(area);
-                  }}
-                />
-              )}
+            <div key={kpi.label} className={styles["figure"]}>
+              <div
+                className={styles["figureBody"]}
+                data-linked={onOpenArea !== undefined}
+              >
+                <KpiCard {...kpi} surface="plain" density="compact" />
+                {onOpenArea !== undefined && (
+                  <button
+                    type="button"
+                    className={styles["figureLink"]}
+                    aria-label={`${kpi.label}: open ${areaLabels[area]}`}
+                    onClick={() => {
+                      onOpenArea(area);
+                    }}
+                  />
+                )}
+              </div>
             </div>
           ))}
         </section>

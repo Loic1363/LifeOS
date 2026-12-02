@@ -8,6 +8,10 @@ import {
   GARMIN_RECORD_REPOSITORY,
   type GarminRecordRepository,
 } from "../../application/garmin/garmin-record-repository.js";
+import {
+  GYM_REPOSITORY,
+  type GymRepository,
+} from "../../application/gym/gym-repository.js";
 import { GetRecords } from "../../application/records/get-records.js";
 import { ClockModule } from "../clock/clock.module.js";
 import { RepositoryModule } from "../repository/repository.module.js";
@@ -27,12 +31,14 @@ import {
       useFactory: (
         dayLogs: DayLogRepository,
         garminRecords: GarminRecordRepository,
+        gym: GymRepository,
         clock: Clock,
         trackingStart: TrackingStartReader,
-      ) => new GetRecords(dayLogs, garminRecords, clock, trackingStart),
+      ) => new GetRecords(dayLogs, garminRecords, gym, clock, trackingStart),
       inject: [
         DAY_LOG_REPOSITORY,
         GARMIN_RECORD_REPOSITORY,
+        GYM_REPOSITORY,
         CLOCK,
         TRACKING_START_READER,
       ],

@@ -32,3 +32,11 @@
 .delta[data-size="sm"] .figure {
   font: var(--text-caption-strong);
 }
+
+.delta[data-size="body"] {
+  font: var(--text-body);
+}
+
+.delta[data-size="body"] .figure {
+  font: var(--text-body-strong);
+}

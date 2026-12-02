@@ -7,7 +7,31 @@ import type {
   StackedAreaWeek,
 } from "./charts/stacked-area-model";
 import { MilestoneCard } from "./MilestoneCard/MilestoneCard";
+import { KpiCard } from "./KpiCard/KpiCard";
 import { RingGauge, ringShare } from "./RingGauge/RingGauge";
+
+const ringStylesheets = import.meta.glob<string>(
+  "./RingGauge/RingGauge.module.css",
+  { query: "?raw", import: "default", eager: true },
+);
+
+function ringStylesheet(): string {
+  const [stylesheet] = Object.values(ringStylesheets);
+  if (stylesheet === undefined) {
+    throw new Error("the ring stylesheet is missing");
+  }
+  return stylesheet;
+}
+
+const KEYFRAMES = /@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g;
+
+function arcOf(container: HTMLElement): Element {
+  const arc = container.querySelectorAll("circle")[1];
+  if (arc === undefined) {
+    throw new Error("the ring has no arc");
+  }
+  return arc;
+}
 
 const LAYERS: readonly StackedAreaLayer[] = [
   { key: "health", label: "Health", area: "body" },
@@ -157,8 +181,40 @@ describe("RingGauge", () => {
 
     expect(ring).toHaveAttribute("data-area", "body");
     expect(ring).toHaveAttribute("data-empty", "false");
-    expect(ring.style.getPropertyValue("--ring-share")).toBe("40");
+    expect(arcOf(container)).toHaveAttribute("pathLength", "100");
+    expect(arcOf(container)).toHaveAttribute("stroke-dashoffset", "60");
     expect(ring).toHaveTextContent("40%");
+  });
+
+  it.each([
+    [0.34, "66"],
+    [0.47, "53"],
+    [0.03, "97"],
+    [1, "0"],
+    [null, "100"],
+  ])("draws an arc of its share for %s", (fraction, offset) => {
+    const { container } = render(
+      <RingGauge fraction={fraction} area="social" text="" />,
+    );
+
+    expect(arcOf(container)).toHaveAttribute("stroke-dashoffset", offset);
+  });
+
+  it("leaves the arc length to the drawing: the stylesheet only animates from an empty ring", () => {
+    const stylesheet = ringStylesheet();
+    const outsideKeyframes = stylesheet.replaceAll(KEYFRAMES, "");
+
+    expect(outsideKeyframes).not.toMatch(/stroke-dashoffset\s*:/);
+    expect(stylesheet).toMatch(
+      /@keyframes ring-fill\s*\{\s*from\s*\{\s*stroke-dashoffset:\s*100;\s*\}\s*\}/,
+    );
+    expect(stylesheet).not.toMatch(/stroke-dash[a-z]*:[^;]*var\(/);
+  });
+
+  it("holds the arc at the start of its fill while the first display of the day waits for its data, so it fills once", () => {
+    expect(ringStylesheet()).toMatch(
+      /\[data-entrance="wait"\] \.value\s*\{\s*transition: none;\s*animation: ring-fill[^;]*paused;/,
+    );
   });
 
   it("keeps the share between 0 and 100 and is empty without a value", () => {
@@ -243,6 +299,49 @@ describe("MilestoneCard options", () => {
     expect(container.firstElementChild).toHaveAttribute(
       "data-separated",
       "false",
+    );
+  });
+});
+
+describe("the compact density of a key figure", () => {
+  const FIGURE = {
+    label: "Weight",
+    marker: "body" as const,
+    value: "101",
+    unit: "kg",
+    delta: {
+      label: "0.4 kg",
+      direction: "positive" as const,
+      trend: "down" as const,
+    },
+    comparison: "this week",
+    note: "1 of 5 alcohol-free days",
+    surface: "plain" as const,
+  };
+
+  it("sets the change at the small body size inside a compact figure", () => {
+    const { container } = render(<KpiCard {...FIGURE} density="compact" />);
+
+    expect(container.querySelector("article")).toHaveAttribute(
+      "data-density",
+      "compact",
+    );
+    expect(container.querySelector('[data-delta="text"]')).toHaveAttribute(
+      "data-size",
+      "body",
+    );
+    expect(screen.getByText("1 of 5 alcohol-free days")).toBeInTheDocument();
+  });
+
+  it("leaves a plain figure as it was when no density is given", () => {
+    const { container } = render(<KpiCard {...FIGURE} />);
+
+    expect(container.querySelector("article")).not.toHaveAttribute(
+      "data-density",
+    );
+    expect(container.querySelector('[data-delta="text"]')).toHaveAttribute(
+      "data-size",
+      "md",
     );
   });
 });

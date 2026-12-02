@@ -464,7 +464,7 @@ describe("the tokens of the Today sheet", () => {
   it("sizes the rings, the stacked chart and the thick progress track of the Source hero", () => {
     expect(properties["--chart-ring-diameter"]).toBe("80px");
     expect(properties["--chart-ring-stroke"]).toBe("8px");
-    expect(properties["--chart-stacked-height"]).toBe("200px");
+    expect(properties["--chart-stacked-height"]).toBe("224px");
     expect(properties["--chart-end-dot-radius"]).toBe("4px");
     expect(properties["--chart-progress-height-thick"]).toBe("6px");
     expect(

@@ -5,7 +5,7 @@ import type { DeltaTrend, KpiDelta } from "../DeltaBadge/DeltaBadge";
 import { Icon, type IconGlyph } from "../Icon/Icon";
 import styles from "./DeltaText.module.css";
 
-export type DeltaTextSize = "md" | "sm";
+export type DeltaTextSize = "md" | "body" | "sm";
 
 export interface DeltaTextProps {
   delta: KpiDelta;

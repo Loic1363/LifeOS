@@ -1095,6 +1095,10 @@ describe("Done", () => {
       longestRun: { activityId: 71, date: TODAY, distanceM: 10_000 },
       bestSleep: { date: TODAY, score: 91 },
       longestStreak: { days: 40 },
+      lowestWeight: null,
+      mostSteps: null,
+      bestRunningWeek: null,
+      mostGymSessions: null,
     };
 
     expect(
@@ -1117,6 +1121,10 @@ describe("Done", () => {
       longestRun: { activityId: 12, date: "2026-10-04", distanceM: 15_000 },
       bestSleep: null,
       longestStreak: null,
+      lowestWeight: null,
+      mostSteps: null,
+      bestRunningWeek: null,
+      mostGymSessions: null,
     };
     const otherRun = {
       ...earlier,
@@ -1157,6 +1165,10 @@ describe("what the top of Today and This week already show", () => {
       longestRun: { activityId: 71, date: TODAY, distanceM: 10_000 },
       bestSleep: { date: TODAY, score: 91 },
       longestStreak: { days: 40 },
+      lowestWeight: null,
+      mostSteps: null,
+      bestRunningWeek: null,
+      mostGymSessions: null,
     },
   });
   const texts = textsOf(groups).join(" | ");

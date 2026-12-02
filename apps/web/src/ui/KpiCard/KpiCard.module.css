@@ -106,3 +106,18 @@
 .card[data-surface="plain"] .note {
   font: var(--text-body-large);
 }
+
+.card[data-density="compact"] {
+  gap: 0;
+}
+
+.card[data-density="compact"] .label,
+.card[data-density="compact"] .unit,
+.card[data-density="compact"] .comparison,
+.card[data-density="compact"] .note {
+  font: var(--text-body);
+}
+
+.card[data-density="compact"] .value {
+  font: var(--text-term);
+}
