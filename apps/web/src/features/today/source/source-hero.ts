@@ -35,6 +35,7 @@ import {
   scoreBuildUpLine,
 } from "../hero";
 import { milestoneCard } from "../milestone";
+import { sourceRecords } from "./source-records";
 
 export const SOURCE_PILLAR_ORDER: readonly ScorePillarKey[] = [
   "health",
@@ -51,7 +52,6 @@ export const PILLAR_AREAS: Readonly<Record<ScorePillarKey, AreaName>> = {
 export const HISTORY_TITLE = "Evolution score per week by pillar";
 export const TOTAL_LABEL = "Total";
 export const BIGGEST_GAIN = "biggest gain";
-export const LONGEST_STREAK_RECORD = "longest-streak";
 
 const PERCENT = 100;
 
@@ -260,13 +260,17 @@ export function keyFigures(
 
 export function sourceMilestoneCard(
   sources: SourceMilestoneSources,
+  span: HeroSpan,
 ): MilestoneCardProps {
-  const card = milestoneCard(sources);
+  const { highlights, fit } = sourceRecords(
+    sources.records,
+    sources.today,
+    span,
+  );
   return {
-    ...card,
-    highlights: card.highlights.filter(
-      (highlight) => highlight.key !== LONGEST_STREAK_RECORD,
-    ),
+    ...milestoneCard(sources),
+    highlights,
+    highlightsFit: fit,
     track: "thick",
     separated: false,
   };

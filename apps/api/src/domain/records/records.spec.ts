@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { testActivity, testSleep } from "../../../test/garmin-records.js";
+import {
+  testActivity,
+  testDailySummary,
+  testSleep,
+} from "../../../test/garmin-records.js";
+import { testWorkout } from "../../../test/gym-records.js";
 import {
   type CalendarDate,
   addDays,
@@ -8,10 +13,14 @@ import {
 } from "../calendar/calendar-date.js";
 import {
   BEST_SLEEP_NIGHTS,
+  bestRunningWeek,
   bestSleep,
   bestSleepWindow,
   longestRun,
   longestStreak,
+  lowestWeight,
+  mostGymSessions,
+  mostSteps,
 } from "./records.js";
 
 const TODAY = unsafeCalendarDate(2026, 11, 13);
@@ -129,5 +138,148 @@ describe("longestStreak", () => {
 
   it("is absent before any logged day", () => {
     expect(longestStreak({ current: 0, longest: 0 })).toBeNull();
+  });
+});
+
+describe("lowestWeight", () => {
+  it("is the lowest weighed-in weight, with its day", () => {
+    expect(
+      lowestWeight([
+        { date: addDays(TODAY, -30), weightKg: 101.4 },
+        { date: addDays(TODAY, -9), weightKg: 99.2 },
+        { date: TODAY, weightKg: 99.6 },
+      ]),
+    ).toEqual({ date: addDays(TODAY, -9), weightKg: 99.2 });
+  });
+
+  it("leaves out estimated weights", () => {
+    expect(
+      lowestWeight([
+        { date: addDays(TODAY, -5), weightKg: 97, estimated: true },
+        { date: addDays(TODAY, -3), weightKg: 99.8 },
+      ]),
+    ).toEqual({ date: addDays(TODAY, -3), weightKg: 99.8 });
+  });
+
+  it("goes to the most recent of two equal weights, today included", () => {
+    expect(
+      lowestWeight([
+        { date: addDays(TODAY, -20), weightKg: 99 },
+        { date: TODAY, weightKg: 99 },
+      ]),
+    ).toEqual({ date: TODAY, weightKg: 99 });
+  });
+
+  it("is absent without a weigh-in", () => {
+    expect(lowestWeight([])).toBeNull();
+    expect(
+      lowestWeight([{ date: TODAY, weightKg: 98, estimated: true }]),
+    ).toBeNull();
+  });
+});
+
+describe("mostSteps", () => {
+  it("is the day with the most steps, today counted so far", () => {
+    expect(
+      mostSteps([
+        testDailySummary(addDays(TODAY, -400), { steps: 21000 }),
+        testDailySummary(addDays(TODAY, -2), { steps: 18000 }),
+        testDailySummary(TODAY, { steps: 24512 }),
+      ]),
+    ).toEqual({ date: TODAY, steps: 24512 });
+  });
+
+  it("goes to the most recent of two equal days", () => {
+    expect(
+      mostSteps([
+        testDailySummary(addDays(TODAY, -8), { steps: 15000 }),
+        testDailySummary(addDays(TODAY, -1), { steps: 15000 }),
+      ]),
+    ).toEqual({ date: addDays(TODAY, -1), steps: 15000 });
+  });
+
+  it("is absent without a day that has steps", () => {
+    expect(mostSteps([])).toBeNull();
+    expect(
+      mostSteps([
+        testDailySummary(TODAY, { steps: null }),
+        testDailySummary(addDays(TODAY, -1), { steps: 0 }),
+      ]),
+    ).toBeNull();
+  });
+});
+
+describe("bestRunningWeek", () => {
+  const MONDAY = unsafeCalendarDate(2026, 11, 9);
+  const SUNDAY_BEFORE = addDays(MONDAY, -1);
+
+  it("adds the runs of each ISO week and is dated on the last run of the best week", () => {
+    const record = bestRunningWeek([
+      testActivity(1, addDays(SUNDAY_BEFORE, -6), { distanceM: 8000 }),
+      testActivity(2, SUNDAY_BEFORE, { distanceM: 9000 }),
+      testActivity(3, MONDAY, { distanceM: 5000 }),
+      testActivity(4, addDays(MONDAY, 2), { distanceM: 6000.04 }),
+      testActivity(5, addDays(MONDAY, 3), {
+        typeKey: "cycling",
+        distanceM: 40000,
+      }),
+    ]);
+
+    expect(record).toEqual({ date: SUNDAY_BEFORE, distanceM: 17000 });
+  });
+
+  it("rounds the distance of the week to a tenth of a metre", () => {
+    expect(
+      bestRunningWeek([
+        testActivity(1, MONDAY, { distanceM: 5000.04 }),
+        testActivity(2, addDays(MONDAY, 1), { distanceM: 5000.03 }),
+      ]),
+    ).toEqual({ date: addDays(MONDAY, 1), distanceM: 10000.1 });
+  });
+
+  it("goes to the most recent of two equal weeks", () => {
+    expect(
+      bestRunningWeek([
+        testActivity(1, addDays(MONDAY, -10), { distanceM: 10000 }),
+        testActivity(2, MONDAY, { distanceM: 10000 }),
+      ]),
+    ).toEqual({ date: MONDAY, distanceM: 10000 });
+  });
+
+  it("is absent without a run that has a distance", () => {
+    expect(bestRunningWeek([])).toBeNull();
+    expect(
+      bestRunningWeek([testActivity(1, MONDAY, { distanceM: null })]),
+    ).toBeNull();
+  });
+});
+
+describe("mostGymSessions", () => {
+  const MONDAY = unsafeCalendarDate(2026, 11, 9);
+
+  it("counts the workouts of each ISO week and is dated on the last workout of the best week", () => {
+    expect(
+      mostGymSessions([
+        testWorkout(addDays(MONDAY, -7)),
+        testWorkout(addDays(MONDAY, -5)),
+        testWorkout(addDays(MONDAY, -5)),
+        testWorkout(addDays(MONDAY, -1)),
+        testWorkout(MONDAY),
+        testWorkout(addDays(MONDAY, 2)),
+      ]),
+    ).toEqual({ date: addDays(MONDAY, -1), sessions: 4 });
+  });
+
+  it("goes to the most recent of two equal weeks", () => {
+    expect(
+      mostGymSessions([
+        testWorkout(addDays(MONDAY, -14)),
+        testWorkout(addDays(MONDAY, 4)),
+      ]),
+    ).toEqual({ date: addDays(MONDAY, 4), sessions: 1 });
+  });
+
+  it("is absent without a workout", () => {
+    expect(mostGymSessions([])).toBeNull();
   });
 });

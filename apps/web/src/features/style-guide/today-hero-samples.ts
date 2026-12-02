@@ -111,6 +111,10 @@ export const HERO_SAMPLE_RECORDS: RecordsResponse = {
   longestRun: { activityId: 1, date: "2026-05-01", distanceM: 10000 },
   bestSleep: { date: "2026-11-27", score: 87 },
   longestStreak: { days: 55 },
+  lowestWeight: { date: "2026-11-24", weightKg: 99.4 },
+  mostSteps: { date: "2026-10-18", steps: 21430 },
+  bestRunningWeek: { date: "2026-11-15", distanceM: 24600 },
+  mostGymSessions: { date: "2026-11-08", sessions: 4 },
 };
 
 export const HERO_SAMPLE_KPIS: readonly KpiCardProps[] = [

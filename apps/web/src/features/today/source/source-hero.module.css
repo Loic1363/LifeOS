@@ -23,7 +23,7 @@
   display: flex;
   grid-area: main;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-4);
   min-width: 0;
   padding: var(--space-10);
 }
@@ -166,6 +166,13 @@
   border-left: var(--border-hairline) solid var(--color-hairline);
 }
 
+.sheet[data-span="wide"] .records {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .band {
   display: grid;
   grid-area: band;
@@ -185,9 +192,20 @@
 }
 
 .figure {
-  position: relative;
   min-width: 0;
-  padding: var(--space-8) var(--space-4) var(--space-8) var(--space-10);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-10);
+}
+
+.figureBody {
+  --hug-x: var(--space-3);
+  --hug-y: var(--space-1);
+
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% + var(--hug-x));
+  margin: calc(var(--hug-y) * -1) calc(var(--hug-x) * -1);
+  padding: var(--hug-y) var(--hug-x);
+  border-radius: var(--radius-lg);
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
 
@@ -197,17 +215,20 @@
 }
 
 .sheet[data-span="narrow"] .figure {
-  padding: var(--space-5) var(--space-2) var(--space-5) var(--space-5);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
 }
 
-.figure[data-linked="true"]:hover,
-.figure[data-linked="true"]:has(:focus-visible) {
+.sheet[data-span="narrow"] .figureBody {
+  --hug-x: var(--space-2);
+}
+
+.figureBody[data-linked="true"]:hover,
+.figureBody[data-linked="true"]:has(:focus-visible) {
   background: var(--color-surface-raised);
 }
 
-.figure:has(:focus-visible) {
+.figureBody:has(:focus-visible) {
   outline: var(--border-focus) solid var(--color-focus-ring);
-  outline-offset: calc(var(--border-focus) * -1);
 }
 
 .figureLink {

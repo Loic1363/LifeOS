@@ -25,6 +25,22 @@
   border-top: none;
 }
 
+.card[data-highlights-fit="space"] {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.block[data-fit="space"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  contain: size;
+}
+
+.block[data-fit="space"][data-empty="true"] {
+  visibility: hidden;
+}
+
 .label {
   color: var(--color-text-muted);
   font: var(--text-label);

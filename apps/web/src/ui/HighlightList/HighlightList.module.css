@@ -13,6 +13,10 @@
   min-width: 0;
 }
 
+.row[data-shown="false"] {
+  visibility: hidden;
+}
+
 .title {
   flex: 1;
   min-width: 0;

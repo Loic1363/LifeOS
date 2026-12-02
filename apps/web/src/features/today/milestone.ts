@@ -86,7 +86,7 @@ export function nextMilestone(
   };
 }
 
-function recordDate(
+export function recordDate(
   date: CalendarDateText,
   today: CalendarDateText | undefined,
 ): string {

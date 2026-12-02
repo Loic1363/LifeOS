@@ -276,6 +276,10 @@ export class FakeApi {
     longestRun: null,
     bestSleep: null,
     longestStreak: null,
+    lowestWeight: null,
+    mostSteps: null,
+    bestRunningWeek: null,
+    mostGymSessions: null,
   };
   score: ScoreResponse = EMPTY_SCORE;
   scoreHistory: ScoreHistoryResponse = { weeks: [] };

@@ -22,12 +22,20 @@ const NO_RECORDS: RecordsResponse = {
   longestRun: null,
   bestSleep: null,
   longestStreak: null,
+  lowestWeight: null,
+  mostSteps: null,
+  bestRunningWeek: null,
+  mostGymSessions: null,
 };
 
 const RECORDS: RecordsResponse = {
   longestRun: { activityId: 9001, date: "2026-11-08", distanceM: 12_350.4 },
   bestSleep: { date: "2026-11-03", score: 91 },
   longestStreak: { days: 39 },
+  lowestWeight: null,
+  mostSteps: null,
+  bestRunningWeek: null,
+  mostGymSessions: null,
 };
 
 function planWith(nextThreshold: NextThreshold | null) {

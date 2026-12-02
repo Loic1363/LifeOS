@@ -3,7 +3,7 @@ import { AreaMarker, type MarkerArea } from "../AreaMarker/AreaMarker";
 import type { CardSurface } from "../card-surface";
 import { CrossFade } from "../CrossFade/CrossFade";
 import { DeltaBadge, type KpiDelta } from "../DeltaBadge/DeltaBadge";
-import { DeltaText } from "../DeltaText/DeltaText";
+import { DeltaText, type DeltaTextSize } from "../DeltaText/DeltaText";
 import styles from "./KpiCard.module.css";
 
 export interface KpiFigure {
@@ -12,6 +12,8 @@ export interface KpiFigure {
 }
 
 export type KpiDeltaStyle = "badge" | "text";
+
+export type KpiDensity = "regular" | "compact";
 
 export interface KpiCardProps {
   label: string;
@@ -25,6 +27,7 @@ export interface KpiCardProps {
   comparison?: string;
   note?: string;
   surface?: CardSurface;
+  density?: KpiDensity;
 }
 
 function Figure({ value, unit }: KpiFigure): ReactElement {
@@ -38,19 +41,30 @@ function Figure({ value, unit }: KpiFigure): ReactElement {
   );
 }
 
+function deltaTextSize(
+  surface: CardSurface | undefined,
+  density: KpiDensity | undefined,
+): DeltaTextSize {
+  if (density === "compact") {
+    return "body";
+  }
+  return surface === "plain" ? "md" : "sm";
+}
+
 function Footer({
   delta,
   deltaStyle,
   comparison,
   surface,
+  density,
 }: Pick<
   KpiCardProps,
-  "delta" | "deltaStyle" | "comparison" | "surface"
+  "delta" | "deltaStyle" | "comparison" | "surface" | "density"
 >): ReactElement {
   if (delta !== undefined && (surface === "plain" || deltaStyle === "text")) {
     return (
       <p className={styles["footer"]}>
-        <DeltaText delta={delta} size={surface === "plain" ? "md" : "sm"}>
+        <DeltaText delta={delta} size={deltaTextSize(surface, density)}>
           {comparison}
         </DeltaText>
       </p>
@@ -78,10 +92,15 @@ export function KpiCard({
   comparison,
   note,
   surface = "card",
+  density = "regular",
 }: KpiCardProps): ReactElement {
   const hasFooter = delta !== undefined || comparison !== undefined;
   return (
-    <article className={styles["card"]} data-surface={surface}>
+    <article
+      className={styles["card"]}
+      data-surface={surface}
+      data-density={density === "compact" ? density : undefined}
+    >
       <h3 className={styles["label"]}>
         {marker !== undefined && <AreaMarker area={marker} />}
         {label}
@@ -99,6 +118,7 @@ export function KpiCard({
           {hasFooter && (
             <Footer
               surface={surface}
+              density={density}
               deltaStyle={deltaStyle}
               {...(delta === undefined ? {} : { delta })}
               {...(comparison === undefined ? {} : { comparison })}

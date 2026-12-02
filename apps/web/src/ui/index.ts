@@ -140,6 +140,7 @@ export {
   KpiCard,
   type KpiCardProps,
   type KpiDeltaStyle,
+  type KpiDensity,
   type KpiFigure,
 } from "./KpiCard/KpiCard";
 export {
@@ -151,6 +152,7 @@ export {
 export { LinkButton, type LinkButtonProps } from "./LinkButton/LinkButton";
 export {
   MilestoneCard,
+  type HighlightsFit,
   type Milestone,
   type MilestoneCardProps,
   type MilestoneRemaining,

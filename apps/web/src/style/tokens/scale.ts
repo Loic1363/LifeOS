@@ -184,7 +184,7 @@ export const chartMetricsPx = {
   progressHeightThick: 6,
   ringDiameter: 80,
   ringStroke: 8,
-  stackedHeight: 200,
+  stackedHeight: 224,
   endDotRadius: 4,
 } as const;
 

@@ -1,5 +1,4 @@
 .ring {
-  --ring-share: 0;
   --ring-color: var(--color-marker-neutral);
 
   position: relative;
@@ -35,7 +34,6 @@
 .value {
   stroke: var(--ring-color);
   stroke-dasharray: 100;
-  stroke-dashoffset: calc(100 - var(--ring-share));
   stroke-linecap: round;
   transform: rotate(-90deg);
   transform-origin: center;
@@ -44,6 +42,12 @@
 
 .ring[data-empty="true"] .value {
   stroke-opacity: 0;
+}
+
+[data-entrance="wait"] .value {
+  transition: none;
+  animation: ring-fill var(--motion-ring-fill) var(--ease-decelerate) both
+    paused;
 }
 
 [data-entrance="play"] .value {

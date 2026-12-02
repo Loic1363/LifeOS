@@ -4,8 +4,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { FakeDayLogRepository } from "../../../test/fake-day-log-repository.js";
 import { FakeGarminRecordRepository } from "../../../test/fake-garmin-records.js";
 import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
+import { FakeGymRepository } from "../../../test/fake-gym-repository.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
-import { testActivity, testSleep } from "../../../test/garmin-records.js";
+import {
+  testActivity,
+  testDailySummary,
+  testSleep,
+} from "../../../test/garmin-records.js";
+import { testWorkout } from "../../../test/gym-records.js";
 import { parseBody } from "../../../test/response-body.js";
 import { type TestApi, startTestApi } from "../../../test/start-test-api.js";
 import {
@@ -25,12 +31,14 @@ afterEach(async () => {
 
 async function start(
   garminRecords = new FakeGarminRecordRepository(),
+  gym = new FakeGymRepository(),
 ): Promise<TestApi> {
   api = await startTestApi({
     dayLogs: new FakeDayLogRepository(),
     goals: new FakeGoalsRepository(),
     clock: new FixedClock(NOON_ON_THE_THIRTEENTH),
     garminRecords,
+    gym,
   });
   return api;
 }
@@ -58,6 +66,10 @@ describe("GET /api/records", () => {
       longestRun: null,
       bestSleep: null,
       longestStreak: null,
+      lowestWeight: null,
+      mostSteps: null,
+      bestRunningWeek: null,
+      mostGymSessions: null,
     });
   });
 
@@ -115,5 +127,60 @@ describe("GET /api/records", () => {
     }
 
     expect((await records(testApi)).longestStreak).toEqual({ days: 3 });
+  });
+
+  it("gives the lowest weight, the day with the most steps, the best running week and the week with the most gym sessions, each with its day", async () => {
+    const gym = new FakeGymRepository();
+    for (const day of [
+      unsafeCalendarDate(2026, 10, 19),
+      unsafeCalendarDate(2026, 10, 21),
+      unsafeCalendarDate(2026, 10, 23),
+      TODAY,
+    ]) {
+      await gym.addWorkout(testWorkout(day));
+    }
+    const testApi = await start(
+      new FakeGarminRecordRepository({
+        dailySummaries: [
+          testDailySummary(addDays(TODAY, -100), { steps: 22014 }),
+          testDailySummary(TODAY, { steps: 9000 }),
+        ],
+        activities: [
+          testActivity(1, unsafeCalendarDate(2026, 11, 2), {
+            distanceM: 7000,
+          }),
+          testActivity(2, unsafeCalendarDate(2026, 11, 5), {
+            distanceM: 8123.456789,
+          }),
+          testActivity(3, unsafeCalendarDate(2026, 11, 10), {
+            distanceM: 12000,
+          }),
+        ],
+      }),
+      gym,
+    );
+    for (const [date, weightKg] of [
+      ["2026-11-01", 101.2],
+      ["2026-11-08", 99.4],
+      ["2026-11-13", 99.6],
+    ] as const) {
+      await request(testApi.server)
+        .put(`/api/days/${date}`)
+        .send({ weightKg })
+        .expect(200);
+    }
+
+    const answer = await records(testApi);
+
+    expect(answer.lowestWeight).toEqual({ date: "2026-11-08", weightKg: 99.4 });
+    expect(answer.mostSteps).toEqual({ date: "2026-08-05", steps: 22014 });
+    expect(answer.bestRunningWeek).toEqual({
+      date: "2026-11-05",
+      distanceM: 15123.5,
+    });
+    expect(answer.mostGymSessions).toEqual({
+      date: "2026-10-23",
+      sessions: 3,
+    });
   });
 });

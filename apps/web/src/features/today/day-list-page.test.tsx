@@ -529,6 +529,10 @@ describe("the run in the list of Today", () => {
       longestRun: { activityId: 71, date: TODAY, distanceM: 10_000 },
       bestSleep: null,
       longestStreak: null,
+      lowestWeight: null,
+      mostSteps: null,
+      bestRunningWeek: null,
+      mostGymSessions: null,
     };
     renderToday();
     await shownGroup(DONE);

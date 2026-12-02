@@ -380,15 +380,23 @@ export type {
 
 export {
   BEST_SLEEP_NIGHTS,
+  bestRunningWeekRecordSchema,
   bestSleepRecordSchema,
   longestRunRecordSchema,
   longestStreakRecordSchema,
+  lowestWeightRecordSchema,
+  mostGymSessionsRecordSchema,
+  mostStepsRecordSchema,
   recordsResponseSchema,
 } from "./records/records.js";
 export type {
+  BestRunningWeekRecord,
   BestSleepRecord,
   LongestRunRecord,
   LongestStreakRecord,
+  LowestWeightRecord,
+  MostGymSessionsRecord,
+  MostStepsRecord,
   RecordsResponse,
 } from "./records/records.js";
 

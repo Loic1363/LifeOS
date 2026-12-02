@@ -298,11 +298,13 @@ describe("the streaks with a tracking start date", () => {
     const whole = await new GetRecords(
       dayLogs,
       stores.garminRecords,
+      stores.gym,
       clock,
     ).execute();
     const counted = await new GetRecords(
       dayLogs,
       stores.garminRecords,
+      stores.gym,
       clock,
       startedOn(START),
     ).execute();
@@ -310,6 +312,39 @@ describe("the streaks with a tracking start date", () => {
     expect(counted.longestStreak).not.toEqual(whole.longestStreak);
     expect(counted.longestRun).toEqual(whole.longestRun);
     expect(counted.bestSleep).toEqual(whole.bestSleep);
+  });
+
+  it("give the lowest weight since the start, and keep the records of steps, running weeks and gym sessions", async () => {
+    const dayLogs = new FakeDayLogRepository([
+      { ...emptyDayLog(addDays(START, -2)), weightKg: 95 },
+      { ...emptyDayLog(START), weightKg: 99.5 },
+      { ...emptyDayLog(TODAY), weightKg: 98.7 },
+    ]);
+    const whole = await new GetRecords(
+      dayLogs,
+      stores.garminRecords,
+      stores.gym,
+      clock,
+    ).execute();
+    const counted = await new GetRecords(
+      dayLogs,
+      stores.garminRecords,
+      stores.gym,
+      clock,
+      startedOn(START),
+    ).execute();
+
+    expect(whole.lowestWeight).toEqual({
+      date: addDays(START, -2),
+      weightKg: 95,
+    });
+    expect(counted.lowestWeight).toEqual({ date: TODAY, weightKg: 98.7 });
+    expect(counted.mostSteps).not.toBeNull();
+    expect(counted.bestRunningWeek).not.toBeNull();
+    expect(counted.mostGymSessions).not.toBeNull();
+    expect(counted.mostSteps).toEqual(whole.mostSteps);
+    expect(counted.bestRunningWeek).toEqual(whole.bestRunningWeek);
+    expect(counted.mostGymSessions).toEqual(whole.mostGymSessions);
   });
 
   it("do not count a day that only holds an estimated weight", async () => {
