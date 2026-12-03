@@ -12,3 +12,7 @@
 /docs
 /infra/data
 /apps/api/src/infrastructure/database/generated
+/local.cmd
+/local-reset.cmd
+/tools/local
+/apps/api/scripts/preview
