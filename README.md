@@ -57,6 +57,15 @@ The data is the same for the same day. The script never writes to the developmen
 
 Adminer login: system PostgreSQL, server `postgres`, and the user, password and database from `.env`.
 
+## Local preview
+
+Two files at the repository root show the app on this computer with fictional demo data, without any command:
+
+- `local.cmd` starts Docker Desktop if needed, starts the database container, creates the database `lifeos_preview` when it is missing, installs the dependencies when they are missing or `package-lock.json` changed, applies the migrations to `lifeos_preview`, loads the demo data when it is empty, then starts the API and the web app in watch mode and opens http://localhost:5173. If port 5173 or the API port of `.env` is busy, it names the port and stops. Ctrl+C stops the API and the web app; the database keeps running. The window stays open on any error with what to do.
+- `local-reset.cmd` asks you to type `lifeos_preview`, then drops and recreates that database, applies the migrations and loads fresh demo data.
+
+You need Docker Desktop, Node.js 26 and a `.env` made from `.env.example` (see "Setup"). The data covers the last 120 days and is fictional; it lives only in `lifeos_preview`. The preview never reads, writes, migrates or drops `lifeos` or `lifeos_test`, refuses any database that is not `lifeos_preview` on this computer, and keeps Garmin and every other outbound call switched off. These files are development tools only: they are excluded from every image.
+
 ## Garmin
 
 LifeOS reads Garmin data through the Garmin Connect Personal API (ADR-0015). The key lives only in the root `.env`:

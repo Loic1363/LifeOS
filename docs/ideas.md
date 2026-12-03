@@ -23,6 +23,9 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Show the decision row of instant_correction (when, corrected or not needed, the counts) in System status.
 - A route that measures the week's episodes, pages, outings and new words against the Goals panel targets, so Today can watch them.
 - Classic progress bars on the first display of the day: check whether they fill once while Today waits for its data (`data-entrance="wait"`) and again when the entrance plays, as the Source rings did before Task 0041 held their fill at its start during the wait (Report 0041, Proposal 3).
+- Local preview: import a backup of the Raspberry Pi into `lifeos_preview`, to look at real data on the PC without touching `lifeos`.
+- Local preview: extend the demo data with calendar days (events in the current week) when the calendar work starts.
+- A CI status badge at the top of `README.md`.
 
 ## Confirmed modules (planned)
 
