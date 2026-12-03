@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../../test/fake-api";
 import {
   findDayList,
+  kpi,
   progress,
   renderToday,
   weekRecap,
@@ -71,6 +72,28 @@ const sheet = (): HTMLElement => {
 
 const layer = (key: string): Element | null =>
   progress().querySelector(`[data-layer="${key}"]`);
+
+const BEER = { type: "beer", quantity: 1 } as const;
+const WATER = { type: "water", quantity: 4 } as const;
+
+function drinkEveryDayOneMoreThanLastWeek(): void {
+  api.setDay("2026-11-02", { drinks: [{ ...BEER, quantity: 2 }] });
+  api.setDay("2026-11-09", { drinks: [BEER] });
+  api.setDay("2026-11-10", { drinks: [BEER] });
+  api.setDay(TODAY, { drinks: [BEER] });
+  api.setGoals({ weeklyAlcoholFreeDays: 5 });
+}
+
+function drinkOnMondayOnlyFewerThanLastWeek(): void {
+  api.setDay("2026-11-02", { drinks: [{ ...BEER, quantity: 4 }] });
+  api.setDay("2026-11-09", { drinks: [{ ...BEER, quantity: 2 }] });
+  api.setDay("2026-11-10", { drinks: [WATER] });
+  api.setDay(TODAY, { drinks: [WATER] });
+  api.setGoals({ weeklyAlcoholFreeDays: 5 });
+}
+
+const contextLines = (figure: HTMLElement): readonly string[] =>
+  [...figure.querySelectorAll("p")].slice(1).map((line) => line.textContent);
 
 beforeEach(() => {
   api = new FakeApi(TODAY);
@@ -230,6 +253,49 @@ describe("Today in the Source style", () => {
       );
       expect(body?.querySelector("button")).not.toBeNull();
     }
+  });
+
+  it("gives the alcohol figure one context line, its alcohol-free days, when no day was alcohol-free", async () => {
+    drinkEveryDayOneMoreThanLastWeek();
+    await openSource();
+
+    const alcohol = kpi("Alcohol this week");
+    await waitFor(() => {
+      expect(alcohol).toHaveTextContent(
+        /^Alcohol this week3drinks0 of 5 alcohol-free days$/,
+      );
+    });
+    expect(contextLines(alcohol)).toEqual(["0 of 5 alcohol-free days"]);
+  });
+
+  it("gives the alcohol figure one context line, its alcohol-free days, when some days were alcohol-free", async () => {
+    drinkOnMondayOnlyFewerThanLastWeek();
+    await openSource();
+
+    const alcohol = kpi("Alcohol this week");
+    await waitFor(() => {
+      expect(alcohol).toHaveTextContent(
+        /^Alcohol this week2drinks2 of 5 alcohol-free days$/,
+      );
+    });
+    expect(contextLines(alcohol)).toEqual(["2 of 5 alcohol-free days"]);
+  });
+
+  it("keeps the change against last week and the alcohol-free days on two lines in Classic", async () => {
+    drinkEveryDayOneMoreThanLastWeek();
+    renderToday({ now: NOON_ON_TODAY });
+    await findDayList();
+
+    const alcohol = kpi("Alcohol this week");
+    await waitFor(() => {
+      expect(alcohol).toHaveTextContent(
+        "3drinks1 more than last week0 of 5 alcohol-free days",
+      );
+    });
+    expect(contextLines(alcohol)).toEqual([
+      "1 more than last week",
+      "0 of 5 alcohol-free days",
+    ]);
   });
 
   it("keeps the key figures of Classic at their regular density", async () => {
