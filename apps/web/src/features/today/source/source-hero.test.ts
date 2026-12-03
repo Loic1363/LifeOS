@@ -13,6 +13,7 @@ import {
   scoreLayers,
   scoreSummary,
   sourceMilestoneCard,
+  withOneContextLine,
 } from "./source-hero";
 
 function withChanges(health: number, learning: number, social: number) {
@@ -192,6 +193,54 @@ describe("keyFigures", () => {
       ["Sleep score", "sleep"],
       ["Alcohol this week", "drinks"],
     ]);
+  });
+
+  it("keeps the note as the one context line of a figure that has one", () => {
+    const [alcohol] = keyFigures([
+      {
+        label: "Alcohol this week",
+        value: "3",
+        marker: "drinks",
+        delta: { direction: "negative", trend: "up", label: "1 more" },
+        comparison: "than last week",
+        note: "0 of 5 alcohol-free days",
+      },
+    ]);
+
+    expect(alcohol?.kpi).toEqual({
+      label: "Alcohol this week",
+      value: "3",
+      marker: "drinks",
+      note: "0 of 5 alcohol-free days",
+    });
+  });
+
+  it("leaves a figure without a note as it is", () => {
+    const weight = {
+      label: "Weight",
+      value: "101",
+      marker: "body",
+      comparison: "this week",
+    } as const;
+
+    expect(keyFigures([weight])[0]?.kpi).toBe(weight);
+  });
+});
+
+describe("withOneContextLine", () => {
+  it("drops the change against last week of an alcohol-free week so far, keeping its alcohol-free days", () => {
+    expect(
+      withOneContextLine({
+        label: "Alcohol this week",
+        value: "0",
+        comparison: "Alcohol-free so far",
+        note: "2 of 5 alcohol-free days",
+      }),
+    ).toEqual({
+      label: "Alcohol this week",
+      value: "0",
+      note: "2 of 5 alcohol-free days",
+    });
   });
 });
 

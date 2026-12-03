@@ -250,11 +250,23 @@ function isAreaName(marker: KpiCardProps["marker"]): marker is AreaName {
   return areaNames.some((area) => area === marker);
 }
 
+export function withOneContextLine(kpi: KpiCardProps): KpiCardProps {
+  if (kpi.note === undefined) {
+    return kpi;
+  }
+  const figure = { ...kpi };
+  delete figure.delta;
+  delete figure.comparison;
+  return figure;
+}
+
 export function keyFigures(
   kpis: readonly KpiCardProps[],
 ): readonly KeyFigure[] {
   return kpis.flatMap((kpi) =>
-    isAreaName(kpi.marker) ? [{ area: kpi.marker, kpi }] : [],
+    isAreaName(kpi.marker)
+      ? [{ area: kpi.marker, kpi: withOneContextLine(kpi) }]
+      : [],
   );
 }
 
