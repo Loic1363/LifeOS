@@ -2,6 +2,11 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.4.2] — 2026-12-03
+
+- 0042 — Local preview launcher with demo data ([report](docs/reports/0042-local-preview.md))
+- 0043 — Source key figures: alcohol figure on two lines ([report](docs/reports/0043-alcohol-figure-two-lines.md))
+
 ## [0.4.1] — 2026-12-02
 
 - 0041 — Source hero polish: rings, vertical space, compact key figures, more records ([report](docs/reports/0041-source-hero-polish.md))
