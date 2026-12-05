@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.5.0] — 2026-12-05
+
+- 0044 — Learning: YouTube videos ([report](docs/reports/0044-youtube-videos.md))
+
 ## [0.4.2] — 2026-12-03
 
 - 0042 — Local preview launcher with demo data ([report](docs/reports/0042-local-preview.md))
