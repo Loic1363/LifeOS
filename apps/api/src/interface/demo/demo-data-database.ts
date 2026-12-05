@@ -17,6 +17,7 @@ import { PrismaProfileRepository } from "../../infrastructure/database/prisma-pr
 import { PrismaRewardsRepository } from "../../infrastructure/database/prisma-rewards-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaSettingsRepository } from "../../infrastructure/database/prisma-settings-repository.js";
+import { PrismaVideoRepository } from "../../infrastructure/database/prisma-video-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
 
 export { summarizeDemoData } from "../../application/demo/demo-data-summary.js";
@@ -44,6 +45,7 @@ export function openDemoDataDatabase(databaseUrl: string): DemoDataDatabase {
       new PrismaCalendarEventRepository(prisma),
       new PrismaSeriesRepository(prisma),
       new PrismaBookRepository(prisma),
+      new PrismaVideoRepository(prisma),
       new PrismaVocabularyRepository(prisma),
       new PrismaGymRepository(prisma),
       new PrismaMilestonesRepository(prisma),

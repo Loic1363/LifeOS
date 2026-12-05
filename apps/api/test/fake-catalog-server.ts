@@ -13,6 +13,7 @@ export interface CatalogRequest {
   readonly accept: string | null;
   readonly method: string;
   readonly authorization: string | null;
+  readonly headers: Readonly<Record<string, string>>;
   readonly body: string | null;
 }
 
@@ -97,6 +98,7 @@ export class FakeCatalogServer {
       accept: headers.get("accept"),
       method: init.method ?? "GET",
       authorization: headers.get("authorization"),
+      headers: Object.fromEntries(headers.entries()),
       body: typeof init.body === "string" ? init.body : null,
     });
     const route =

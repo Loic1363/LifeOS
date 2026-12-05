@@ -6,6 +6,7 @@ import {
   WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
   WEEKLY_DRINK_LIMIT_DEFAULT,
   WEEKLY_ENGLISH_EPISODES_DEFAULT,
+  WEEKLY_ENGLISH_HOURS_DEFAULT,
   WEEKLY_GYM_SESSIONS_DEFAULT,
   WEEKLY_NEW_SENSES_DEFAULT,
   WEEKLY_OUTINGS_DEFAULT,
@@ -19,6 +20,7 @@ function draft(overrides: Partial<GoalsDraft> = {}): GoalsDraft {
     weeklyAlcoholFreeDays: null,
     weeklyRunningKm: null,
     weeklyEnglishEpisodes: null,
+    weeklyEnglishHours: null,
     weeklyPagesRead: null,
     weeklyNewSenses: null,
     weeklyOutings: null,
@@ -65,6 +67,7 @@ describe("createGoals", () => {
           weeklyAlcoholFreeDays: 5,
           weeklyRunningKm: 25.5,
           weeklyEnglishEpisodes: 4,
+          weeklyEnglishHours: 6.5,
           weeklyPagesRead: 150,
           weeklyNewSenses: 20,
           weeklyOutings: 3,
@@ -83,6 +86,7 @@ describe("createGoals", () => {
         weeklyAlcoholFreeDays: 5,
         weeklyRunningKm: 25.5,
         weeklyEnglishEpisodes: 4,
+        weeklyEnglishHours: 6.5,
         weeklyPagesRead: 150,
         weeklyNewSenses: 20,
         weeklyOutings: 3,
@@ -150,6 +154,24 @@ describe("the weekly targets of learning and social", () => {
       [field],
     ]);
     expect(paths(createGoals(draft({ [field]: 1.5 })))).toEqual([[field]]);
+  });
+
+  it("default to 5 hours of English a week", () => {
+    expect(WEEKLY_ENGLISH_HOURS_DEFAULT).toBe(5);
+  });
+
+  it("accept the English time from half an hour to 100 hours, to the tenth of an hour", () => {
+    for (const hours of [0.5, 5, 7.5, 12.3, 100]) {
+      expect(createGoals(draft({ weeklyEnglishHours: hours }))).toMatchObject({
+        ok: true,
+        value: { weeklyEnglishHours: hours },
+      });
+    }
+    for (const hours of [0, 0.4, 100.1, 5.25]) {
+      expect(paths(createGoals(draft({ weeklyEnglishHours: hours })))).toEqual([
+        ["weeklyEnglishHours"],
+      ]);
+    }
   });
 });
 
@@ -266,6 +288,7 @@ describe("reporting broken goals", () => {
             weeklyAlcoholFreeDays: 8,
             weeklyRunningKm: 301,
             weeklyEnglishEpisodes: 0,
+            weeklyEnglishHours: 100.5,
             weeklyPagesRead: 2001,
             weeklyNewSenses: 0.5,
             weeklyOutings: 15,
@@ -283,6 +306,7 @@ describe("reporting broken goals", () => {
       ["weeklyAlcoholFreeDays"],
       ["weeklyRunningKm"],
       ["weeklyEnglishEpisodes"],
+      ["weeklyEnglishHours"],
       ["weeklyPagesRead"],
       ["weeklyNewSenses"],
       ["weeklyOutings"],

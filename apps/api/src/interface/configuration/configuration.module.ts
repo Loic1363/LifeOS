@@ -33,6 +33,10 @@ import {
   loadUpdatesConfiguration,
 } from "./updates-configuration.js";
 import {
+  VIDEO_CONFIGURATION,
+  loadVideoConfiguration,
+} from "./video-configuration.js";
+import {
   MILESTONES_CONFIGURATION,
   type MilestonesConfiguration,
   loadMilestonesConfiguration,
@@ -66,6 +70,10 @@ function milestonesConfigurationWithOverridesLogged(): MilestonesConfiguration {
       useFactory: () => loadDictionaryConfiguration(process.env),
     },
     {
+      provide: VIDEO_CONFIGURATION,
+      useFactory: () => loadVideoConfiguration(process.env),
+    },
+    {
       provide: MILESTONES_CONFIGURATION,
       useFactory: milestonesConfigurationWithOverridesLogged,
     },
@@ -91,6 +99,7 @@ function milestonesConfigurationWithOverridesLogged(): MilestonesConfiguration {
     GARMIN_CONFIGURATION,
     CATALOG_CONFIGURATION,
     DICTIONARY_CONFIGURATION,
+    VIDEO_CONFIGURATION,
     MILESTONES_CONFIGURATION,
     FILES_CONFIGURATION,
     BUILD_CONFIGURATION,

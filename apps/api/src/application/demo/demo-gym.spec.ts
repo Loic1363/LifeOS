@@ -51,6 +51,7 @@ function seedingWith(gym: FakeGymRepository): DemoDataSeeding {
     calendarEvents,
     learning.series,
     learning.books,
+    learning.videos,
     learning.vocabulary,
     gym,
     new FakeMilestonesRepository(),

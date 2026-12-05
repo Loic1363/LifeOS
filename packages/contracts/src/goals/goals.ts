@@ -17,6 +17,10 @@ export const WEEKLY_WEIGHT_CHANGE_KG_STEP = 0.01;
 export const WEEKLY_ENGLISH_EPISODES_MIN = 1;
 export const WEEKLY_ENGLISH_EPISODES_MAX = 50;
 export const WEEKLY_ENGLISH_EPISODES_DEFAULT = 5;
+export const WEEKLY_ENGLISH_HOURS_MIN = 0.5;
+export const WEEKLY_ENGLISH_HOURS_MAX = 100;
+export const WEEKLY_ENGLISH_HOURS_STEP = 0.1;
+export const WEEKLY_ENGLISH_HOURS_DEFAULT = 5;
 export const WEEKLY_PAGES_READ_MIN = 1;
 export const WEEKLY_PAGES_READ_MAX = 2000;
 export const WEEKLY_PAGES_READ_DEFAULT = 100;
@@ -67,6 +71,12 @@ export const weeklyEnglishEpisodesSchema = z
   .min(WEEKLY_ENGLISH_EPISODES_MIN)
   .max(WEEKLY_ENGLISH_EPISODES_MAX);
 
+export const weeklyEnglishHoursSchema = z
+  .number()
+  .min(WEEKLY_ENGLISH_HOURS_MIN)
+  .max(WEEKLY_ENGLISH_HOURS_MAX)
+  .multipleOf(WEEKLY_ENGLISH_HOURS_STEP);
+
 export const weeklyPagesReadSchema = z
   .int()
   .min(WEEKLY_PAGES_READ_MIN)
@@ -92,6 +102,7 @@ export const goalsSchema = z.strictObject({
   weeklyAlcoholFreeDays: weeklyAlcoholFreeDaysSchema.nullable().default(null),
   weeklyRunningKm: weeklyRunningKmSchema.nullable().default(null),
   weeklyEnglishEpisodes: weeklyEnglishEpisodesSchema.nullable().default(null),
+  weeklyEnglishHours: weeklyEnglishHoursSchema.nullable().default(null),
   weeklyPagesRead: weeklyPagesReadSchema.nullable().default(null),
   weeklyNewSenses: weeklyNewSensesSchema.nullable().default(null),
   weeklyOutings: weeklyOutingsSchema.nullable().default(null),

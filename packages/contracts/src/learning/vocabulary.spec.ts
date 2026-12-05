@@ -384,6 +384,7 @@ describe("stored words", () => {
           },
         ],
         books: [{ bookId: 2, title: "Bird Box" }],
+        videos: [{ videoId: 7, title: "Why harbours silt up" }],
       },
     };
 

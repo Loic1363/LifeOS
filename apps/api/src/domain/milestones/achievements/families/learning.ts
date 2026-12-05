@@ -124,6 +124,9 @@ function firstWordsPerSource(
   const firstMet = new Map<string, GroupedAmount>();
   for (const word of history.words) {
     for (const { place, day } of sightingsOf(word)) {
+      if (place.kind === "video") {
+        continue;
+      }
       const kind = place.kind === "episode" ? "series" : "book";
       if (source !== null && kind !== source) {
         continue;

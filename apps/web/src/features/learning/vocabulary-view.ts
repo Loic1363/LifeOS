@@ -71,6 +71,9 @@ export function placeLabel(place: SightingPlace): string {
   if (place.kind === "episode") {
     return `${place.seriesName} ${formatEpisodeCode(place.season, place.number)}`;
   }
+  if (place.kind === "video") {
+    return place.title;
+  }
   return place.page === null
     ? place.title
     : `${place.title}, ${formatPageReference(place.page)}`;
@@ -79,6 +82,9 @@ export function placeLabel(place: SightingPlace): string {
 export function placeTitle(place: SightingPlace): string {
   if (place.kind === "book") {
     return placeLabel(place);
+  }
+  if (place.kind === "video") {
+    return `${place.title}${SEPARATOR}${place.channel}`;
   }
   return [
     place.seriesName,
@@ -92,6 +98,9 @@ export function placeTitle(place: SightingPlace): string {
 function samePlace(left: SightingPlace, right: SightingPlace): boolean {
   if (left.kind === "episode" && right.kind === "episode") {
     return left.episodeId === right.episodeId;
+  }
+  if (left.kind === "video" && right.kind === "video") {
+    return left.videoId === right.videoId;
   }
   return (
     left.kind === "book" &&
@@ -169,6 +178,7 @@ export interface FilterOption {
 
 const SERIES_PREFIX = "series:";
 const BOOK_PREFIX = "book:";
+const VIDEO_PREFIX = "video:";
 
 function seriesIdOf(where: string): number | undefined {
   return where.startsWith(SERIES_PREFIX)
@@ -179,6 +189,12 @@ function seriesIdOf(where: string): number | undefined {
 function bookIdOf(where: string): number | undefined {
   return where.startsWith(BOOK_PREFIX)
     ? Number(where.slice(BOOK_PREFIX.length))
+    : undefined;
+}
+
+function videoIdOf(where: string): number | undefined {
+  return where.startsWith(VIDEO_PREFIX)
+    ? Number(where.slice(VIDEO_PREFIX.length))
     : undefined;
 }
 
@@ -194,6 +210,10 @@ export function whereOptions(
     ...filters.books.map((book) => ({
       value: `${BOOK_PREFIX}${String(book.bookId)}`,
       label: book.title,
+    })),
+    ...filters.videos.map((video) => ({
+      value: `${VIDEO_PREFIX}${String(video.videoId)}`,
+      label: video.title,
     })),
   ];
 }
@@ -245,6 +265,7 @@ export function vocabularyQueryOf(
     text,
     seriesId,
     bookId: bookIdOf(choice.where),
+    videoId: videoIdOf(choice.where),
     season: inSeason ? Number(choice.season) : undefined,
     episodeId:
       inSeason && choice.episode !== EVERYWHERE

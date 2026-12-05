@@ -83,7 +83,7 @@ export function formatDemoSummary(
     `  Weight plan: ${orNone(goals.planStartWeightKg, " kg")} on ${orNone(goals.planStartDate)} to ${orNone(goals.targetWeightKg, " kg")} on ${orNone(goals.targetWeightDate)}`,
     `  Garmin: ${String(summary.garmin.dailySummaries)} daily summaries, ${String(summary.garmin.nights)} nights, ${String(summary.garmin.runs)} runs`,
     `  Calendar: "${summary.calendar.name}" alone, with ${String(summary.calendar.events)} events`,
-    `  Learning: ${summary.learning.series} with ${String(summary.learning.episodes)} episodes and ${String(summary.learning.viewings)} viewings, ${String(summary.learning.books)} books`,
+    `  Learning: ${summary.learning.series} with ${String(summary.learning.episodes)} episodes and ${String(summary.learning.viewings)} viewings, ${String(summary.learning.books)} books, ${String(summary.learning.videos)} videos`,
     `  Vocabulary: ${String(summary.vocabulary.words)} words with ${String(summary.vocabulary.senses)} senses and ${String(summary.vocabulary.sightings)} sightings`,
     `  Gym: ${String(summary.gym.routines)} routines, ${String(summary.gym.workouts)} workouts with ${String(summary.gym.sets)} sets`,
     `  Plans: ${String(summary.plans.plans)} plans with ${String(summary.plans.occurrences)} occurrences done, declined, postponed or missed`,

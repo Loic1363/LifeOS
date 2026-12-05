@@ -86,6 +86,7 @@ export function scoreSourcesCountedFrom(
         (viewing) => viewing.day,
         start,
       ),
+      videos: countedBy(sources.learning.videos, (video) => video.day, start),
       books: sources.learning.books.map((marks) =>
         marksCountedFrom(marks, start),
       ),
@@ -114,6 +115,7 @@ export function lifeHistoryCountedFrom(
       ...series,
       viewings: countedBy(series.viewings, (viewing) => viewing.day, start),
     })),
+    videos: countedBy(history.videos, (video) => video.day, start),
     books: history.books.map((book) => bookCountedFrom(book, start)),
     words: wordsCountedFrom(history.words, start),
     plans: history.plans.map((entry) => ({

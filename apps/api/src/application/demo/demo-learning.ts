@@ -34,9 +34,19 @@ export interface DemoBook extends BookDescription, BookState {
   readonly marks: readonly ReadingMark[];
 }
 
+export interface DemoVideo {
+  readonly youtubeId: string;
+  readonly title: string;
+  readonly channel: string;
+  readonly channelId: string | null;
+  readonly durationSeconds: number;
+  readonly day: CalendarDate;
+}
+
 export interface DemoLearning {
   readonly series: DemoSeries;
   readonly books: readonly DemoBook[];
+  readonly videos: readonly DemoVideo[];
 }
 
 export const DEMO_VIEWING_DAYS = 35;
@@ -180,6 +190,54 @@ function demoBooks(today: CalendarDate): readonly DemoBook[] {
   ];
 }
 
+interface DemoVideoSeed extends Omit<DemoVideo, "day"> {
+  readonly daysAgo: number;
+}
+
+const ENGLISH_LESSONS_CHANNEL = {
+  channel: "Brackenmoor English",
+  channelId: "UClifeosdemochannel00001",
+};
+
+export const DEMO_VIDEOS: readonly DemoVideoSeed[] = [
+  {
+    ...ENGLISH_LESSONS_CHANNEL,
+    youtubeId: "LfOSdemo101",
+    title: "Small talk at the coffee machine",
+    durationSeconds: 642,
+    daysAgo: 9,
+  },
+  {
+    ...ENGLISH_LESSONS_CHANNEL,
+    youtubeId: "LfOSdemo102",
+    title: "Ten office idioms, explained slowly",
+    durationSeconds: 815,
+    daysAgo: 4,
+  },
+  {
+    youtubeId: "LfOSdemo103",
+    title: "How paper is made, from pulp to ream",
+    channel: "Quillfeather History",
+    channelId: null,
+    durationSeconds: 1338,
+    daysAgo: 1,
+  },
+];
+
+export function demoVideosFrom(
+  seeds: readonly DemoVideoSeed[],
+  today: CalendarDate,
+): readonly DemoVideo[] {
+  return seeds.map(({ daysAgo, ...video }) => ({
+    ...video,
+    day: addDays(today, -daysAgo),
+  }));
+}
+
 export function generateDemoLearning(today: CalendarDate): DemoLearning {
-  return { series: demoSeries(today), books: demoBooks(today) };
+  return {
+    series: demoSeries(today),
+    books: demoBooks(today),
+    videos: demoVideosFrom(DEMO_VIDEOS, today),
+  };
 }

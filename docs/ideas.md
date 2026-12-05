@@ -73,6 +73,8 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 ## Later
 
 - Achievements and milestones page (badges in the gym figure style, experience bar, levels, history and recap, not on Today).
+- Learning videos: add a video by sharing it from the phone to LifeOS, without opening the Learning page.
+- Learning videos: recognise a pasted YouTube link outside the Learning page and offer to add the video.
 - Customisable Today (edit mode, show, hide and reorder blocks by drag and drop).
 - Home renovation section (rooms, progress, budget, photos, isometric view of the house).
 - Ambient display mode for a screen running all day.

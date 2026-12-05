@@ -19,6 +19,10 @@ export type DemoSightingPlace =
       readonly kind: "book";
       readonly title: string;
       readonly page: number;
+    }
+  | {
+      readonly kind: "video";
+      readonly youtubeId: string;
     };
 
 export interface DemoSighting {

@@ -124,6 +124,7 @@ beforeAll(async () => {
     calendarEvents,
     learning.series,
     learning.books,
+    learning.videos,
     learning.vocabulary,
     gym,
     new FakeMilestonesRepository(),

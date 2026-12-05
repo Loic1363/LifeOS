@@ -9,6 +9,7 @@ import {
   type GoalsDraft,
   WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
   WEEKLY_DRINK_LIMIT_DEFAULT,
+  WEEKLY_ENGLISH_HOURS_DEFAULT,
   WEEKLY_NEW_SENSES_DEFAULT,
   WEEKLY_OUTINGS_DEFAULT,
 } from "../../../src/domain/goals/goals.ts";
@@ -38,6 +39,7 @@ export function previewGoals(today: CalendarDate): GoalsDraft {
     weeklyAlcoholFreeDays: WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
     weeklyRunningKm: PREVIEW_WEEKLY_RUNNING_KM,
     weeklyEnglishEpisodes: PREVIEW_WEEKLY_EPISODES,
+    weeklyEnglishHours: WEEKLY_ENGLISH_HOURS_DEFAULT,
     weeklyPagesRead: PREVIEW_WEEKLY_PAGES,
     weeklyNewSenses: WEEKLY_NEW_SENSES_DEFAULT,
     weeklyOutings: WEEKLY_OUTINGS_DEFAULT,

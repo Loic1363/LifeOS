@@ -3,6 +3,7 @@ import { DemoDataSeeding } from "../../../src/application/demo/demo-data-seeding
 import {
   addDays,
   calendarDatesEqual,
+  daysBetween,
   formatCalendarDate,
   unsafeCalendarDate,
 } from "../../../src/domain/calendar/calendar-date.ts";
@@ -29,7 +30,12 @@ import { FakeProfileRepository } from "../../../test/fake-profile-repository.ts"
 import { FakeRewardsRepository } from "../../../test/fake-rewards-repository.ts";
 import { FakeSettingsRepository } from "../../../test/fake-settings-repository.ts";
 import { FixedClock } from "../../../test/fixed-clock.ts";
+import {
+  thumbnailUrlOf,
+  validateVideo,
+} from "../../../src/domain/learning/video.ts";
 import { generatePreviewData } from "./preview-demo-data.ts";
+import { REWATCHED_VIDEO } from "./preview-learning.ts";
 import {
   LAST_DRINK_DAYS_AGO,
   START_WEIGHT_KG,
@@ -169,6 +175,59 @@ describe("the preview demo data", () => {
     expect(PREVIEW.vocabulary.length).toBeGreaterThan(10);
   });
 
+  it("watches ten fictional videos of four fictional channels over the 120 days, one of them twice", () => {
+    const { videos } = PREVIEW.learning;
+
+    expect(videos).toHaveLength(10);
+    expect(new Set(videos.map((video) => video.channel)).size).toBe(4);
+    expect(new Set(videos.map((video) => video.youtubeId)).size).toBe(9);
+    expect(
+      videos.filter((video) => video.youtubeId === REWATCHED_VIDEO),
+    ).toHaveLength(2);
+    for (const video of videos) {
+      expect(video.youtubeId).toMatch(/^LfOSprev\d{3}$/);
+      expect(
+        validateVideo({
+          ...video,
+          thumbnailUrl: thumbnailUrlOf(video.youtubeId),
+        }).ok,
+      ).toBe(true);
+      expect(daysBetween(video.day, TODAY)).toBeGreaterThanOrEqual(0);
+      expect(daysBetween(video.day, TODAY)).toBeLessThan(PREVIEW_DAYS);
+    }
+    expect(calendarDatesEqual(videos.at(-1)?.day ?? TODAY, TODAY)).toBe(true);
+    expect(videos.some((video) => video.channelId === null)).toBe(true);
+  });
+
+  it("sights words in three of the videos, on the day each was watched", () => {
+    const inVideos = PREVIEW.vocabulary.flatMap((word) =>
+      word.senses.flatMap((sense) =>
+        sense.sightings.flatMap((sighting) =>
+          sighting.place.kind === "video" ? [sighting] : [],
+        ),
+      ),
+    );
+
+    expect(inVideos).toHaveLength(5);
+    expect(
+      new Set(
+        inVideos.map((sighting) =>
+          sighting.place.kind === "video" ? sighting.place.youtubeId : "",
+        ),
+      ).size,
+    ).toBe(3);
+    for (const sighting of inVideos) {
+      expect(
+        PREVIEW.learning.videos.some(
+          (video) =>
+            sighting.place.kind === "video" &&
+            video.youtubeId === sighting.place.youtubeId &&
+            calendarDatesEqual(video.day, sighting.day),
+        ),
+      ).toBe(true);
+    }
+  });
+
   it("has valid goals with a weight plan that started 120 days ago", () => {
     const goals = createGoals(PREVIEW.goals);
     expect(goals.ok).toBe(true);
@@ -232,6 +291,7 @@ describe("the preview demo data", () => {
       calendarEvents,
       learning.series,
       learning.books,
+      learning.videos,
       learning.vocabulary,
       new FakeGymRepository(),
       new FakeMilestonesRepository(),
@@ -243,5 +303,15 @@ describe("the preview demo data", () => {
     await seeding.replaceEverythingWith(PREVIEW);
     expect(await seeding.holdsData()).toBe(true);
     expect(await dayLogs.listLoggedDates()).toHaveLength(PREVIEW.days.length);
+    expect(await learning.videos.list()).toHaveLength(10);
+    const words = await learning.vocabulary.list();
+    expect(words).toHaveLength(PREVIEW.vocabulary.length);
+    expect(
+      words.flatMap((word) =>
+        word.senses.flatMap((sense) =>
+          sense.sightings.filter((sighting) => sighting.place.kind === "video"),
+        ),
+      ),
+    ).toHaveLength(5);
   });
 });

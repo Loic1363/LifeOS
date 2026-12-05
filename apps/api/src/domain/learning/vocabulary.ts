@@ -58,7 +58,14 @@ export interface BookPlace {
   readonly page: number | null;
 }
 
-export type SightingPlace = EpisodePlace | BookPlace;
+export interface VideoPlace {
+  readonly kind: "video";
+  readonly videoId: number;
+  readonly title: string;
+  readonly channel: string;
+}
+
+export type SightingPlace = EpisodePlace | BookPlace | VideoPlace;
 
 export interface Sighting {
   readonly id: number;
@@ -125,7 +132,7 @@ export function validateSightingEdit(
   path: readonly string[] = [],
 ): Validated<SightingEdit> {
   const issues = new IssueCollector();
-  if (place.kind === "episode" && edit.page !== null) {
+  if (place.kind !== "book" && edit.page !== null) {
     issues.add([...path, "page"], PAGE_ONLY_IN_A_BOOK_MESSAGE);
   }
   return issues.result(() => ({

@@ -72,7 +72,7 @@ function inputFields(criterion: ScoreCriterion): unknown {
     case "vocabulary":
     case "outings":
       return {
-        count: criterion.inputs.count,
+        count: Math.round(criterion.inputs.count),
         weeklyTarget: criterion.inputs.weeklyTarget,
         cappedCount: quantityValue(criterion.inputs.cappedCount),
         windowTarget: quantityValue(criterion.inputs.windowTarget),

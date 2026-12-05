@@ -49,11 +49,12 @@ LifeOS is a personal dashboard that tracks daily habits and Garmin data on the l
 - Garmin data for every day: sleep with its score and stages, steps, heart rate, stress and Body Battery, and three to four runs a week over the last five weeks, the long run reaching 10 km. It is written through the same use case as the Garmin sync and replaces any Garmin record and sync log;
 - "My calendar" alone, with every automatic source switched on and 16 events around the current week: meetings, a yearly birthday, overlapping events and a weekend trip. Every other calendar and event is removed;
 - learning data, written without any network access: The Office with its first four seasons and five weeks of viewings up to season 3 episode 12, a few rewatches, and one finished and one current book in French and in English. Covers are placeholders. Every other series and book is removed;
+- three fictional videos of two fictional channels over the last nine days, with placeholder thumbnails. Every other video is removed;
 - vocabulary: 26 words met in the watched episodes and in the English book being read, one of them with two meanings, without pronunciation. Every other word is removed;
 - gym: the routines "Home routine" and "Core and legs" and twelve weeks of workouts, about three a week, the curls going from 8 kg to 10 kg. Every other routine, workout and custom exercise is removed;
 - plans: the four home tasks with twelve weeks of history (done, declined, postponed and missed), "Home routine" on Monday, Wednesday and Friday evening, a long run of 8 km on Sunday, 100 pages a week and 5 episodes a week. Every other plan is removed.
 
-The data is the same for the same day. The script never writes to the development database: it refuses any database whose name does not end with `_test`, so plain `npm run db:seed` refuses `lifeos` and names the command to use. It also refuses to run when `NODE_ENV` is `production`. If the database already holds a logged day, a goal, Garmin data, a calendar event, a series, a book, a word, a routine, a workout, a custom exercise or a plan, it asks you to type the database name before replacing everything; any other answer changes nothing. `npm run test:integration` empties the same test database when it runs. To look at the demo data, start the API and the web app with `DATABASE_URL` pointing to the test database. `npm run db:migrate` only applies pending migrations.
+The data is the same for the same day. The script never writes to the development database: it refuses any database whose name does not end with `_test`, so plain `npm run db:seed` refuses `lifeos` and names the command to use. It also refuses to run when `NODE_ENV` is `production`. If the database already holds a logged day, a goal, Garmin data, a calendar event, a series, a book, a video, a word, a routine, a workout, a custom exercise or a plan, it asks you to type the database name before replacing everything; any other answer changes nothing. `npm run test:integration` empties the same test database when it runs. To look at the demo data, start the API and the web app with `DATABASE_URL` pointing to the test database. `npm run db:migrate` only applies pending migrations.
 
 Adminer login: system PostgreSQL, server `postgres`, and the user, password and database from `.env`.
 
@@ -64,7 +65,7 @@ Two files at the repository root show the app on this computer with fictional de
 - `local.cmd` starts Docker Desktop if needed, starts the database container, creates the database `lifeos_preview` when it is missing, installs the dependencies when they are missing or `package-lock.json` changed, applies the migrations to `lifeos_preview`, loads the demo data when it is empty, then starts the API and the web app in watch mode and opens http://localhost:5173. If port 5173 or the API port of `.env` is busy, it names the port and stops. Ctrl+C stops the API and the web app; the database keeps running. The window stays open on any error with what to do.
 - `local-reset.cmd` asks you to type `lifeos_preview`, then drops and recreates that database, applies the migrations and loads fresh demo data.
 
-You need Docker Desktop, Node.js 26 and a `.env` made from `.env.example` (see "Setup"). The data covers the last 120 days and is fictional; it lives only in `lifeos_preview`. The preview never reads, writes, migrates or drops `lifeos` or `lifeos_test`, refuses any database that is not `lifeos_preview` on this computer, and keeps Garmin and every other outbound call switched off. These files are development tools only: they are excluded from every image.
+You need Docker Desktop, Node.js 26 and a `.env` made from `.env.example` (see "Setup"). The data covers the last 120 days and is fictional; it lives only in `lifeos_preview`. The preview never reads, writes, migrates or drops `lifeos` or `lifeos_test`, refuses any database that is not `lifeos_preview` on this computer, and keeps Garmin and every other outbound call switched off, with one exception: so that adding a video can be tried, the preview API may reach `www.googleapis.com` and `www.youtube.com`, by these exact names and no other host, and keeps `YOUTUBE_API_KEY` when `.env` holds one. These files are development tools only: they are excluded from every image.
 
 ## Garmin
 
@@ -113,7 +114,7 @@ A log day holds any number of outings (ADR-0024). They travel with the day: `PUT
 | `GET /api/score?date=`       | The evolution score out of 1000 with its pillars, their change in 30 days and their criteria (ADR-0016, ADR-0023)            |
 | `GET /api/score/history`     | One total per ISO week between `from` and `to` with the points of each pillar, recomputed with the current rules and targets |
 
-Health has six criteria (ADR-0025, ADR-0035): sleep and alcohol, 70 points each, then running, weight plan, gym and home upkeep, 65 each. Home upkeep comes from the home plans settled over the last 30 days: a missed occurrence costs its whole share, a declined one half, a postponed one done in time nothing; while no home occurrence is settled it is worth 0 and shown as "Not tracked yet". Gym, Learning and Social use weekly targets, which are goals: `weeklyGymSessions`, `weeklyEnglishEpisodes`, `weeklyPagesRead`, `weeklyNewSenses` and `weeklyOutings` on `GET` and `PUT /api/goals`. Left empty, they default to 3, 5, 100, 30 and 2.
+Health has six criteria (ADR-0025, ADR-0035): sleep and alcohol, 70 points each, then running, weight plan, gym and home upkeep, 65 each. Home upkeep comes from the home plans settled over the last 30 days: a missed occurrence costs its whole share, a declined one half, a postponed one done in time nothing; while no home occurrence is settled it is worth 0 and shown as "Not tracked yet". Gym, Learning and Social use weekly targets, which are goals: `weeklyGymSessions`, `weeklyEnglishEpisodes`, `weeklyPagesRead`, `weeklyNewSenses` and `weeklyOutings` on `GET` and `PUT /api/goals`. Left empty, they default to 3, 5, 100, 30 and 2. A YouTube video counts in the English episodes criterion by its duration, 40 minutes of video for one episode (ADR-0037).
 
 ## Gym
 
@@ -184,28 +185,53 @@ The Learning page at `/areas/learning` (ADR-0021) tracks series and books. Serie
 
 A series stores the larger TVmaze poster, and the 210 × 295 one only when the larger cannot be fetched; refreshing a series replaces its poster. A book whose edition has no cover takes the cover of another edition of the same work. "Change cover" in the book panel uploads an image, shrunk in the browser to 1200 pixels on its longest side.
 
+### Videos
+
+A YouTube video watched in full is one entry of the "Videos" view (ADR-0037). Pasting a link shows a preview with an Add button; `youtube.com/watch?v=`, `youtu.be/`, `youtube.com/shorts/` and `m.youtube.com` are accepted, extra parameters are ignored, and anything else is refused with its reason. Only the API asks YouTube, and only for that preview:
+
+| Level                               | When                                                                                          | What is typed                           |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------- |
+| YouTube Data API v3 (`videos.list`) | `YOUTUBE_API_KEY` is set and YouTube accepts it                                               | Nothing                                 |
+| YouTube's public oEmbed endpoint    | No key, a refused key, a used-up quota, no answer in 5 seconds, or a video without a duration | The duration                            |
+| Neither answers                     | No network, or details YouTube does not share                                                 | The title, the channel and the duration |
+
+The preview says which case applies. The key travels in a request header, never in an address, and is never sent to the browser or written to a log. Thumbnails are loaded by the browser from `i.ytimg.com`. A video watched again is another entry. Entries are listed by date or grouped by channel (by the channel identifier when the Data API gave it, by name otherwise), and an entry opens a panel where its day and duration are edited, words are added and "Open on YouTube" opens the video in a new tab.
+
+The weekly English total adds the video time of the ISO week to its series time, each viewing with English audio counting 40 minutes, against the goal `weeklyEnglishHours` (5 hours when empty, half an hour to 100 hours).
+
+| Variable          | Purpose                                                                                                          |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `YOUTUBE_API_KEY` | Optional YouTube Data API v3 key. When set, the duration of a video is filled in automatically. Empty by default |
+
+| Route                                           | Purpose                                                                                                                                                         |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/learning/videos/preview?url=`         | The video of a pasted link with what YouTube gave and why something is to be typed, or why the link is refused, or that YouTube does not know the video         |
+| `GET`, `POST /api/learning/videos`              | The entries, most recent first, with their channel key and number of words, and the channels with their number of videos, total time and last day; add an entry |
+| `GET`, `PUT`, `DELETE /api/learning/videos/:id` | An entry with its words and its address on YouTube; edit its day and duration; remove it with the sightings of its words                                        |
+| `GET /api/learning/english-week?date=`          | The series time, the video time, their total and the goal of the ISO week of a day                                                                              |
+
 ### Vocabulary
 
-Words and expressions met in an episode or a book are kept with the meaning that fitted the scene (ADR-0022). Typing a word looks it up: senses, examples and phonetics come from FreeDictionaryAPI.com (Wiktionary), the French of a sense from Wiktionary when it has one and otherwise from a machine translation of its definition, and the pronunciation from Wikimedia Commons. Only the API calls these services. A word is stored with its chosen sense, its phonetics and its pronunciation file, so the vocabulary works without network access, and every meaning can be written by hand. The findings on the services are in [docs/learning/dictionary-services.md](docs/learning/dictionary-services.md).
+Words and expressions met in an episode, a book or a video are kept with the meaning that fitted the scene (ADR-0022). Typing a word looks it up: senses, examples and phonetics come from FreeDictionaryAPI.com (Wiktionary), the French of a sense from Wiktionary when it has one and otherwise from a machine translation of its definition, and the pronunciation from Wikimedia Commons. Only the API calls these services. A word is stored with its chosen sense, its phonetics and its pronunciation file, so the vocabulary works without network access, and every meaning can be written by hand. The findings on the services are in [docs/learning/dictionary-services.md](docs/learning/dictionary-services.md).
 
 | Variable           | Purpose                                                                                                                                        |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DEEPL_API_KEY`    | Optional DeepL API key. When set, DeepL translates the definitions instead of MyMemory, in one request per lookup. Empty by default.           |
 | `MYMEMORY_CONTACT` | Optional email address sent to MyMemory, which raises its allowance from 5000 to 50,000 characters a day. Empty by default; unused with DeepL. |
 
-| Route                                                  | Purpose                                                                                      |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| `GET /api/learning/vocabulary/lookup?term=`            | Senses with their French, phonetics and pronunciation address; 503 `dictionary_unavailable`  |
-| `GET /api/learning/vocabulary/words/match?term=`       | The stored word with that term, whatever its case, spaces and apostrophes, or none           |
-| `GET`, `POST /api/learning/vocabulary/words`           | Words, filtered by `q`, `seriesId`, `season`, `episodeId` or `bookId` and sorted; add a word |
-| `GET`, `DELETE /api/learning/vocabulary/words/:id`     | A word with its senses and sightings; removal with everything                                |
-| `POST /api/learning/vocabulary/words/:id/senses`       | Another meaning of a stored word, with where it was met                                      |
-| `PUT`, `DELETE /api/learning/vocabulary/senses/:id`    | Edit a sense; remove it with its sightings, and the word with its last sense                 |
-| `POST /api/learning/vocabulary/senses/:id/sightings`   | The same meaning met again                                                                   |
-| `PUT`, `DELETE /api/learning/vocabulary/sightings/:id` | Edit the day, line, context note and page of a sighting; delete a sighting                   |
-| `GET /api/learning/pronunciations/:id`                 | A stored pronunciation file                                                                  |
-| `GET /api/learning/series/:id/vocabulary`              | The words of a series by season and episode: each sighting with its word and sense           |
-| `GET /api/learning/books/:id/vocabulary`               | The words of a book by page, those without a page last                                       |
+| Route                                                  | Purpose                                                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `GET /api/learning/vocabulary/lookup?term=`            | Senses with their French, phonetics and pronunciation address; 503 `dictionary_unavailable`             |
+| `GET /api/learning/vocabulary/words/match?term=`       | The stored word with that term, whatever its case, spaces and apostrophes, or none                      |
+| `GET`, `POST /api/learning/vocabulary/words`           | Words, filtered by `q`, `seriesId`, `season`, `episodeId`, `bookId` or `videoId` and sorted; add a word |
+| `GET`, `DELETE /api/learning/vocabulary/words/:id`     | A word with its senses and sightings; removal with everything                                           |
+| `POST /api/learning/vocabulary/words/:id/senses`       | Another meaning of a stored word, with where it was met                                                 |
+| `PUT`, `DELETE /api/learning/vocabulary/senses/:id`    | Edit a sense; remove it with its sightings, and the word with its last sense                            |
+| `POST /api/learning/vocabulary/senses/:id/sightings`   | The same meaning met again                                                                              |
+| `PUT`, `DELETE /api/learning/vocabulary/sightings/:id` | Edit the day, line, context note and page of a sighting; delete a sighting                              |
+| `GET /api/learning/pronunciations/:id`                 | A stored pronunciation file                                                                             |
+| `GET /api/learning/series/:id/vocabulary`              | The words of a series by season and episode: each sighting with its word and sense                      |
+| `GET /api/learning/books/:id/vocabulary`               | The words of a book by page, those without a page last                                                  |
 
 Each series and each book has its own vocabulary page, at `/areas/learning/series/:id/vocabulary` and `/areas/learning/books/:id/vocabulary`. `?episode=` opens the series page on an episode.
 

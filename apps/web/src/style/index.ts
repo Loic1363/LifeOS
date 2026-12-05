@@ -151,6 +151,16 @@ export {
   formatWordCount,
 } from "./format/learning";
 export {
+  formatChannelSummary,
+  formatEnglishWeekParts,
+  formatEnglishWeekTotal,
+  formatEpisodeEquivalence,
+  formatHours,
+  formatVideoCount,
+  formatVideoLength,
+  formatWeeklyEnglishGoal,
+} from "./format/videos";
+export {
   NO_WORKOUT,
   formatExerciseCount,
   formatGymDay,

@@ -25,6 +25,7 @@ import { PrismaProfileRepository } from "../../infrastructure/database/prisma-pr
 import { PrismaRewardsRepository } from "../../infrastructure/database/prisma-rewards-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaSettingsRepository } from "../../infrastructure/database/prisma-settings-repository.js";
+import { PrismaVideoRepository } from "../../infrastructure/database/prisma-video-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
 
 const prisma = createTestPrismaClient();
@@ -56,6 +57,7 @@ describe("the records of the demo year in the database", () => {
       new PrismaCalendarEventRepository(prisma),
       new PrismaSeriesRepository(prisma),
       new PrismaBookRepository(prisma),
+      new PrismaVideoRepository(prisma),
       new PrismaVocabularyRepository(prisma),
       gym,
       new PrismaMilestonesRepository(prisma),

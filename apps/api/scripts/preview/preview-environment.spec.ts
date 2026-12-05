@@ -3,8 +3,12 @@ import { PreviewDatabaseRefusal } from "./preview-database.ts";
 import {
   CLOSED_PROXY,
   DEFAULT_API_PORT,
+  HOSTS_NOT_PROXIED,
+  LOCAL_ADDRESSES,
   OUTBOUND_VARIABLES_CLEARED,
   WEB_PORT,
+  YOUTUBE_API_KEY_VARIABLE,
+  YOUTUBE_HOSTS_LET_THROUGH,
   apiEnvironment,
   previewSettingsFrom,
   webEnvironment,
@@ -73,6 +77,57 @@ describe("the environment of the preview API", () => {
     expect(environment["HTTP_PROXY"]).toBe(CLOSED_PROXY);
     expect(environment["HTTPS_PROXY"]).toBe(CLOSED_PROXY);
     expect(environment["NO_PROXY"]).toContain("localhost");
+  });
+
+  it("lets the two hosts of YouTube metadata through, by their exact names and no other host", () => {
+    expect(YOUTUBE_HOSTS_LET_THROUGH).toEqual([
+      "www.googleapis.com",
+      "www.youtube.com",
+    ]);
+    expect(environment["NO_PROXY"]).toBe(HOSTS_NOT_PROXIED);
+    expect(environment["NO_PROXY"]?.split(",")).toEqual([
+      ...LOCAL_ADDRESSES.split(","),
+      "www.googleapis.com",
+      "www.youtube.com",
+    ]);
+    for (const host of environment["NO_PROXY"]?.split(",") ?? []) {
+      expect(host).not.toMatch(/^[.*]/);
+    }
+  });
+
+  it("keeps the YouTube key of .env when there is one, and sets none otherwise", () => {
+    expect(OUTBOUND_VARIABLES_CLEARED).not.toContain(YOUTUBE_API_KEY_VARIABLE);
+    expect(
+      apiEnvironment(
+        { ...DEVELOPMENT, [YOUTUBE_API_KEY_VARIABLE]: "real-youtube" },
+        settings,
+      )[YOUTUBE_API_KEY_VARIABLE],
+    ).toBe("real-youtube");
+    expect(YOUTUBE_API_KEY_VARIABLE in environment).toBe(false);
+  });
+
+  it("still clears every other outbound setting when a YouTube key is set", () => {
+    const withKey = apiEnvironment(
+      { ...DEVELOPMENT, [YOUTUBE_API_KEY_VARIABLE]: "real-youtube" },
+      settings,
+    );
+
+    for (const name of OUTBOUND_VARIABLES_CLEARED) {
+      expect(withKey[name]).toBe("");
+    }
+    expect(OUTBOUND_VARIABLES_CLEARED).toEqual([
+      "GARMIN_PERSONAL_API_KEY",
+      "GARMIN_PERSONAL_API_KEY_EXPIRES",
+      "GARMIN_API_BASE_URL",
+      "DEEPL_API_KEY",
+      "MYMEMORY_CONTACT",
+      "OPEN_LIBRARY_CONTACT",
+      "LIFEOS_RELEASES_REPOSITORY",
+      "LIFEOS_RELEASES_API_URL",
+      "UPDATER_URL",
+      "UPDATER_SECRET_FILE",
+      "FILES_ROOT",
+    ]);
   });
 
   it("keeps the other settings of .env", () => {

@@ -29,6 +29,7 @@ const PLAN = {
   weeklyAlcoholFreeDays: 5,
   weeklyRunningKm: 25.5,
   weeklyEnglishEpisodes: 4,
+  weeklyEnglishHours: 6.5,
   weeklyPagesRead: 120,
   weeklyNewSenses: 25,
   weeklyOutings: 3,
@@ -47,6 +48,7 @@ describe("goals draft", () => {
       weeklyAlcoholFreeDays: "5",
       weeklyRunningKm: "25.5",
       weeklyEnglishEpisodes: "4",
+      weeklyEnglishHours: "6.5",
       weeklyPagesRead: "120",
       weeklyNewSenses: "25",
       weeklyOutings: "3",
@@ -231,6 +233,9 @@ describe("goals panel", () => {
     expect(within(panel).getByLabelText("English episodes a week")).toHaveValue(
       "4",
     );
+    expect(within(panel).getByLabelText("English time a week")).toHaveValue(
+      "6.5",
+    );
     expect(within(panel).getByLabelText("Pages read a week")).toHaveValue(
       "120",
     );
@@ -281,6 +286,30 @@ describe("goals panel", () => {
     type(panel, "Weekly drink max", "");
 
     expect(drinkMax).toHaveAccessibleDescription("Suggested: 7");
+  });
+
+  it("asks for the English time of a week in hours, series and videos together, 5 suggested", async () => {
+    renderPanel();
+    const panel = await openPanel();
+    const field = within(panel).getByLabelText("English time a week");
+
+    expect(field).toHaveAccessibleDescription(
+      "Series and videos together. Suggested: 5",
+    );
+
+    type(panel, "English time a week", "7,5");
+
+    expect(field).toHaveValue("7,5");
+    expect(field).toHaveAccessibleDescription("Series and videos together");
+    await waitFor(() => {
+      expect(api.lastSavedBody()).toMatchObject({ weeklyEnglishHours: 7.5 });
+    });
+
+    type(panel, "English time a week", "7,55");
+
+    expect(field).toHaveValue("7,5");
+    expect(isGoalText("weeklyEnglishHours", "100.5")).toBe(true);
+    expect(isGoalText("weeklyEnglishHours", "5 h")).toBe(false);
   });
 
   it("suggests the default weekly targets of Learning and Social while they are empty", async () => {
@@ -482,7 +511,7 @@ describe("goals panel", () => {
     );
     expect(summaryOf("Running")).toBe("Running25.5 km a week");
     expect(summaryOf("Learning")).toBe(
-      "Learning4 episodes a week · 120 pages a week · 25 meanings a week",
+      "Learning4 episodes a week · 6 h 30 min of English a week · 120 pages a week · 25 meanings a week",
     );
     expect(summaryOf("Social")).toBe("Social3 outings a week");
     expect(summaryOf("Weight plan")).toBe("Weight plan101 → 80 kg by Jun 2027");
@@ -553,6 +582,22 @@ describe("goal summaries", () => {
       learning: "5 episodes a week · 30 meanings a week",
       social: "1 outing a week",
     });
+  });
+
+  it("gives the weekly English time among the targets of Learning", () => {
+    expect(
+      goalSummaries({
+        ...empty,
+        weeklyEnglishEpisodes: "5",
+        weeklyEnglishHours: "7,5",
+        weeklyNewSenses: "30",
+      }).learning,
+    ).toBe(
+      "5 episodes a week · 7 h 30 min of English a week · 30 meanings a week",
+    );
+    expect(goalSummaries({ ...empty, weeklyEnglishHours: "5" }).learning).toBe(
+      "5 h of English a week",
+    );
   });
 
   it("gives the gym sessions a week", () => {

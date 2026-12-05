@@ -48,6 +48,7 @@ function sourcesOver(from: CalendarDate, to: CalendarDate): ScoreSources {
     homeOccurrences: [],
     learning: {
       viewings: dates.map((day) => ({ day, audioLanguage: "english" })),
+      videos: dates.map((day) => ({ day, durationSeconds: 1200 })),
       books: [dates.map((day, index) => ({ day, page: (index + 1) * 10 }))],
       senseDays: dates,
     },
@@ -214,6 +215,7 @@ const NO_HISTORY: LifeHistory = {
   workouts: [],
   exercises: BUILT_IN_ROWS,
   series: [],
+  videos: [],
   books: [],
   words: [],
   plans: [],

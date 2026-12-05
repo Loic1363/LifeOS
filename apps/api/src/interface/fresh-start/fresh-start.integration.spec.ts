@@ -41,6 +41,7 @@ import { PrismaProfileRepository } from "../../infrastructure/database/prisma-pr
 import { PrismaRewardsRepository } from "../../infrastructure/database/prisma-rewards-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaSettingsRepository } from "../../infrastructure/database/prisma-settings-repository.js";
+import { PrismaVideoRepository } from "../../infrastructure/database/prisma-video-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
 import { loadCatalogueFile } from "../../infrastructure/milestones/catalogue-file.js";
 import { loadMissionCatalogueFile } from "../../infrastructure/milestones/mission-catalogue-file.js";
@@ -143,6 +144,7 @@ async function seedRealisticData(): Promise<void> {
     gym: new PrismaGymRepository(prisma),
     series: new PrismaSeriesRepository(prisma),
     books: new PrismaBookRepository(prisma),
+    videos: new PrismaVideoRepository(prisma),
     vocabulary: new PrismaVocabularyRepository(prisma),
     plans: NO_PLANS,
   };
@@ -156,6 +158,7 @@ async function seedRealisticData(): Promise<void> {
     new PrismaCalendarEventRepository(prisma),
     repositories.series,
     repositories.books,
+    repositories.videos,
     repositories.vocabulary,
     repositories.gym,
     milestones,
@@ -293,7 +296,7 @@ describe("a reset of every category", () => {
     const after = await fingerprints();
     const kept = tablesWithFate("kept");
 
-    expect(kept).toHaveLength(31);
+    expect(kept).toHaveLength(32);
     expectUnchanged(after, before, kept);
   });
 

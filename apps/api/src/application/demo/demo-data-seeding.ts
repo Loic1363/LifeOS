@@ -32,17 +32,19 @@ import type {
   SeriesRecord,
   SeriesRepository,
 } from "../learning/series-repository.js";
+import type { VideoRepository } from "../learning/video-repository.js";
 import type {
   NewSighting,
   PlaceReference,
   VocabularyRepository,
 } from "../learning/vocabulary-repository.js";
+import { thumbnailUrlOf } from "../../domain/learning/video.js";
 import { normalizeTerm } from "../../domain/learning/vocabulary-term.js";
 import type { PlanLink } from "../../domain/plans/plan.js";
 import { formatMinuteOfDay } from "../../domain/calendar/time-of-day.js";
 import type { DemoCalendar } from "./demo-calendar.js";
 import type { DemoGym, DemoGymSet } from "./demo-gym.js";
-import type { DemoBook, DemoSeries } from "./demo-learning.js";
+import type { DemoBook, DemoSeries, DemoVideo } from "./demo-learning.js";
 import type { DemoPlan } from "./demo-plans.js";
 import type {
   DemoSighting,
@@ -55,11 +57,25 @@ function hasAnyGoal(goals: Goals): boolean {
   return Object.values(goals).some((value) => value !== null);
 }
 
+interface DemoLibrary {
+  readonly series: SeriesRecord;
+  readonly bookIds: ReadonlyMap<string, number>;
+  readonly videoIds: ReadonlyMap<string, number>;
+}
+
 function placeOf(
   place: DemoSightingPlace,
-  series: SeriesRecord,
-  bookIds: ReadonlyMap<string, number>,
+  { series, bookIds, videoIds }: DemoLibrary,
 ): PlaceReference {
+  if (place.kind === "video") {
+    const videoId = videoIds.get(place.youtubeId);
+    if (videoId === undefined) {
+      throw new Error(
+        `The demo vocabulary names an unknown video: ${place.youtubeId}`,
+      );
+    }
+    return { kind: "video", videoId };
+  }
   if (place.kind === "book") {
     const bookId = bookIds.get(place.title);
     if (bookId === undefined) {
@@ -99,6 +115,7 @@ export class DemoDataSeeding {
     private readonly calendarEvents: CalendarEventRepository,
     private readonly series: SeriesRepository,
     private readonly books: BookRepository,
+    private readonly videos: VideoRepository,
     private readonly vocabulary: VocabularyRepository,
     private readonly gym: GymRepository,
     private readonly milestones: Pick<MilestonesRepository, "removeAll">,
@@ -129,6 +146,7 @@ export class DemoDataSeeding {
       (await this.calendarEvents.count()) > 0 ||
       (await this.series.list()).length > 0 ||
       (await this.books.list()).length > 0 ||
+      (await this.videos.list()).length > 0 ||
       (await this.vocabulary.list()).length > 0 ||
       (await this.gym.holdsRecords()) ||
       (await this.plans.list()).length > 0
@@ -155,13 +173,18 @@ export class DemoDataSeeding {
     await this.vocabulary.removeAll();
     await this.series.removeAll();
     await this.books.removeAll();
+    await this.videos.removeAll();
     const series = await this.addSeries(demo.learning.series);
     const bookIds = new Map<string, number>();
     for (const book of demo.learning.books) {
       bookIds.set(book.title, await this.addBook(book));
     }
+    const videoIds = new Map<string, number>();
+    for (const video of demo.learning.videos) {
+      videoIds.set(video.youtubeId, await this.addVideo(video));
+    }
     for (const word of demo.vocabulary) {
-      await this.addWord(word, series, bookIds);
+      await this.addWord(word, { series, bookIds, videoIds });
     }
     await this.replaceGymWith(demo.gym);
     await this.replacePlansWith(demo.plans, series);
@@ -259,13 +282,9 @@ export class DemoDataSeeding {
     }
   }
 
-  private async addWord(
-    demo: DemoWord,
-    series: SeriesRecord,
-    bookIds: ReadonlyMap<string, number>,
-  ): Promise<void> {
+  private async addWord(demo: DemoWord, library: DemoLibrary): Promise<void> {
     const sightingOf = (sighting: DemoSighting): NewSighting => ({
-      place: placeOf(sighting.place, series, bookIds),
+      place: placeOf(sighting.place, library),
       day: sighting.day,
       line: sighting.line,
       contextNote: sighting.contextNote,
@@ -353,6 +372,19 @@ export class DemoDataSeeding {
       });
     }
     return added;
+  }
+
+  private async addVideo(demo: DemoVideo): Promise<number> {
+    const added = await this.videos.add({
+      youtubeId: demo.youtubeId,
+      title: demo.title,
+      channel: demo.channel,
+      channelId: demo.channelId,
+      durationSeconds: demo.durationSeconds,
+      thumbnailUrl: thumbnailUrlOf(demo.youtubeId),
+      day: demo.day,
+    });
+    return added.id;
   }
 
   private async addBook(demo: DemoBook): Promise<number> {

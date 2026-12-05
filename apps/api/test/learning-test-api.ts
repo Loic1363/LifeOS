@@ -200,22 +200,33 @@ export interface LearningTestApi {
   readonly clock: FixedClock;
   readonly catalogs: FakeCatalogServer;
   readonly store: FakeLearningStore;
+  readonly goals: FakeGoalsRepository;
+  readonly metadataWarnings: string[];
+}
+
+export interface LearningTestSettings {
+  readonly youtubeApiKey?: string | null;
 }
 
 export async function startLearningTestApi(
   now: Date,
+  settings: LearningTestSettings = {},
 ): Promise<LearningTestApi> {
   const clock = new FixedClock(now);
   const catalogs = withRecordedDictionary(recordedCatalogs());
   const store = createFakeLearningStore();
+  const goals = new FakeGoalsRepository();
+  const metadataWarnings: string[] = [];
   const api = await startTestApi({
     dayLogs: new FakeDayLogRepository(),
-    goals: new FakeGoalsRepository(),
+    goals,
     clock,
     learning: store,
     catalogServer: catalogs,
+    youtubeApiKey: settings.youtubeApiKey ?? null,
+    metadataWarnings,
   });
-  return { api, clock, catalogs, store };
+  return { api, clock, catalogs, store, goals, metadataWarnings };
 }
 
 export function errorOf(response: Response) {

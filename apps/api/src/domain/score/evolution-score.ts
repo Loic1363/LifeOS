@@ -14,6 +14,7 @@ import {
 import {
   type EnglishEpisodesCriterion,
   type EpisodeViewing,
+  type WatchedVideo,
   englishEpisodesCriterion,
 } from "./english-episodes-criterion.js";
 import { type GymCriterion, gymCriterion } from "./gym-criterion.js";
@@ -82,12 +83,14 @@ export interface EvolutionScore {
 
 export interface LearningSources {
   readonly viewings: readonly EpisodeViewing[];
+  readonly videos: readonly WatchedVideo[];
   readonly books: readonly BookMarks[];
   readonly senseDays: readonly CalendarDate[];
 }
 
 export const NO_LEARNING: LearningSources = {
   viewings: [],
+  videos: [],
   books: [],
   senseDays: [],
 };
@@ -171,6 +174,7 @@ export function evolutionScore(
     trackedPillar("learning", [
       englishEpisodesCriterion(
         learning.viewings,
+        learning.videos,
         window,
         goals.weeklyEnglishEpisodes,
       ),

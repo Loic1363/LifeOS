@@ -13,6 +13,7 @@ import { GYM_REPOSITORY } from "../../application/gym/gym-repository.js";
 import { BOOK_REPOSITORY } from "../../application/learning/book-repository.js";
 import { COVER_REPOSITORY } from "../../application/learning/cover-image.js";
 import { SERIES_REPOSITORY } from "../../application/learning/series-repository.js";
+import { VIDEO_REPOSITORY } from "../../application/learning/video-repository.js";
 import { VOCABULARY_REPOSITORY } from "../../application/learning/vocabulary-repository.js";
 import { MILESTONES_REPOSITORY } from "../../application/milestones/milestones-repository.js";
 import { REWARDS_REPOSITORY } from "../../application/milestones/rewards-repository.js";
@@ -40,6 +41,7 @@ import { PrismaProfileRepository } from "../../infrastructure/database/prisma-pr
 import { PrismaQuickAccessRepository } from "../../infrastructure/database/prisma-quick-access-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaSettingsRepository } from "../../infrastructure/database/prisma-settings-repository.js";
+import { PrismaVideoRepository } from "../../infrastructure/database/prisma-video-repository.js";
 import { PrismaVocabularyRepository } from "../../infrastructure/database/prisma-vocabulary-repository.js";
 import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
 
@@ -113,6 +115,11 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
       inject: [PRISMA_CLIENT],
     },
     {
+      provide: VIDEO_REPOSITORY,
+      useFactory: (prisma: PrismaClient) => new PrismaVideoRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
+    {
       provide: VOCABULARY_REPOSITORY,
       useFactory: (prisma: PrismaClient) =>
         new PrismaVocabularyRepository(prisma),
@@ -170,6 +177,7 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
     SERIES_REPOSITORY,
     BOOK_REPOSITORY,
     COVER_REPOSITORY,
+    VIDEO_REPOSITORY,
     VOCABULARY_REPOSITORY,
     GYM_REPOSITORY,
     MILESTONES_REPOSITORY,

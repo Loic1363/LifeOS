@@ -1100,6 +1100,7 @@ describe("GET /api/learning/vocabulary/words", () => {
         },
       ],
       books: [{ bookId: book.id, title: "Bird Box" }],
+      videos: [],
     });
   });
 

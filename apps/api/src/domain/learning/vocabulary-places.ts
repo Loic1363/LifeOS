@@ -39,9 +39,15 @@ export interface BookFilterOption {
   readonly title: string;
 }
 
+export interface VideoFilterOption {
+  readonly videoId: number;
+  readonly title: string;
+}
+
 export interface VocabularyFilterOptions {
   readonly series: readonly SeriesFilterOption[];
   readonly books: readonly BookFilterOption[];
+  readonly videos: readonly VideoFilterOption[];
 }
 
 export function wordsByEpisode(
@@ -103,6 +109,41 @@ export function wordsOfBook(
   return met.sort(byPageThenTerm);
 }
 
+export function wordsByVideo(
+  words: readonly Word[],
+): ReadonlyMap<number, readonly PlaceWord[]> {
+  const byVideo = new Map<number, PlaceWord[]>();
+  for (const word of sortWords(words, "alphabetical")) {
+    for (const sense of word.senses) {
+      for (const { place } of sense.sightings) {
+        if (place.kind !== "video") {
+          continue;
+        }
+        const met = byVideo.get(place.videoId) ?? [];
+        if (!met.some((other) => other.wordId === word.id)) {
+          met.push({
+            wordId: word.id,
+            term: word.term,
+            meaning: meaningOf(sense),
+          });
+        }
+        byVideo.set(place.videoId, met);
+      }
+    }
+  }
+  return byVideo;
+}
+
+export function sightingsInVideo(
+  words: readonly Word[],
+  videoId: number,
+): number {
+  return words
+    .flatMap(sightingsOf)
+    .filter(({ place }) => place.kind === "video" && place.videoId === videoId)
+    .length;
+}
+
 export function sightingsInSeries(
   words: readonly Word[],
   seriesId: number,
@@ -154,9 +195,12 @@ export function filterOptionsOf(
   const places = words.flatMap(sightingsOf).map((sighting) => sighting.place);
   const series = new Map<number, EpisodePlace[]>();
   const books = new Map<number, BookFilterOption>();
+  const videos = new Map<number, VideoFilterOption>();
   for (const place of places) {
     if (place.kind === "book") {
       books.set(place.bookId, { bookId: place.bookId, title: place.title });
+    } else if (place.kind === "video") {
+      videos.set(place.videoId, { videoId: place.videoId, title: place.title });
     } else {
       series.set(place.seriesId, [
         ...(series.get(place.seriesId) ?? []),
@@ -174,6 +218,11 @@ export function filterOptionsOf(
       .sort((left, right) => left.name.localeCompare(right.name, "en")),
     books: [...books.values()].sort((left, right) =>
       left.title.localeCompare(right.title, "en"),
+    ),
+    videos: [...videos.values()].sort(
+      (left, right) =>
+        left.title.localeCompare(right.title, "en") ||
+        left.videoId - right.videoId,
     ),
   };
 }

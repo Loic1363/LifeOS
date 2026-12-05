@@ -44,6 +44,7 @@ export const TABLE_FATES: Readonly<Record<string, TableFate>> = {
   learning_sense: KEPT,
   learning_series: KEPT,
   learning_sighting: KEPT,
+  learning_video: KEPT,
   learning_viewing: KEPT,
   learning_word: KEPT,
   learning_word_audio: KEPT,

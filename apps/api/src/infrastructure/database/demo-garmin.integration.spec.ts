@@ -21,6 +21,7 @@ import { PrismaProfileRepository } from "./prisma-profile-repository.js";
 import { PrismaRewardsRepository } from "./prisma-rewards-repository.js";
 import { PrismaSeriesRepository } from "./prisma-series-repository.js";
 import { PrismaSettingsRepository } from "./prisma-settings-repository.js";
+import { PrismaVideoRepository } from "./prisma-video-repository.js";
 import { PrismaVocabularyRepository } from "./prisma-vocabulary-repository.js";
 
 const prisma = createTestPrismaClient();
@@ -49,6 +50,7 @@ describe("the demo Garmin data in the database", () => {
       new PrismaCalendarEventRepository(prisma),
       new PrismaSeriesRepository(prisma),
       new PrismaBookRepository(prisma),
+      new PrismaVideoRepository(prisma),
       new PrismaVocabularyRepository(prisma),
       new PrismaGymRepository(prisma),
       new PrismaMilestonesRepository(prisma),

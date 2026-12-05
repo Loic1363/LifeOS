@@ -1,8 +1,10 @@
-import type {
-  DemoBook,
-  DemoLearning,
-  DemoSeries,
-  DemoViewing,
+import {
+  type DemoBook,
+  type DemoLearning,
+  type DemoSeries,
+  type DemoVideo,
+  type DemoViewing,
+  demoVideosFrom,
 } from "../../../src/application/demo/demo-learning.ts";
 import type {
   DemoSighting,
@@ -180,8 +182,106 @@ function previewBooks(today: CalendarDate): readonly DemoBook[] {
   ];
 }
 
+const ENGLISH_LESSONS = {
+  channel: "Brackenmoor English",
+  channelId: "UClifeospreviewchannel01",
+};
+const WORKSHOP = {
+  channel: "Saltmarsh Workshop",
+  channelId: "UClifeospreviewchannel02",
+};
+const HISTORY = {
+  channel: "Quillfeather History",
+  channelId: "UClifeospreviewchannel03",
+};
+const KITCHEN = { channel: "Northwind Kitchen", channelId: null };
+
+export const DINGHY_VIDEO = "LfOSprev004";
+export const PHRASAL_VERBS_VIDEO = "LfOSprev001";
+export const LIGHTHOUSE_VIDEO = "LfOSprev006";
+export const REWATCHED_VIDEO = "LfOSprev003";
+
+export const PREVIEW_VIDEOS: readonly (Omit<DemoVideo, "day"> & {
+  readonly daysAgo: number;
+})[] = [
+  {
+    ...ENGLISH_LESSONS,
+    youtubeId: PHRASAL_VERBS_VIDEO,
+    title: "Ten phrasal verbs you hear at the harbour",
+    durationSeconds: 702,
+    daysAgo: 112,
+  },
+  {
+    ...KITCHEN,
+    youtubeId: "LfOSprev002",
+    title: "A week of soups from one pot",
+    durationSeconds: 774,
+    daysAgo: 96,
+  },
+  {
+    ...ENGLISH_LESSONS,
+    youtubeId: REWATCHED_VIDEO,
+    title: "How to sound polite when you disagree",
+    durationSeconds: 495,
+    daysAgo: 81,
+  },
+  {
+    ...WORKSHOP,
+    youtubeId: DINGHY_VIDEO,
+    title: "Restoring a clinker dinghy, part 1",
+    durationSeconds: 1650,
+    daysAgo: 67,
+  },
+  {
+    ...WORKSHOP,
+    youtubeId: "LfOSprev005",
+    title: "Restoring a clinker dinghy, part 2",
+    durationSeconds: 1872,
+    daysAgo: 52,
+  },
+  {
+    ...HISTORY,
+    youtubeId: LIGHTHOUSE_VIDEO,
+    title: "Why lighthouses needed keepers",
+    durationSeconds: 1325,
+    daysAgo: 38,
+  },
+  {
+    ...KITCHEN,
+    youtubeId: "LfOSprev007",
+    title: "Bread without a recipe",
+    durationSeconds: 566,
+    daysAgo: 24,
+  },
+  {
+    ...HISTORY,
+    youtubeId: "LfOSprev008",
+    title: "The short life of the pneumatic post",
+    durationSeconds: 998,
+    daysAgo: 11,
+  },
+  {
+    ...ENGLISH_LESSONS,
+    youtubeId: REWATCHED_VIDEO,
+    title: "How to sound polite when you disagree",
+    durationSeconds: 495,
+    daysAgo: 4,
+  },
+  {
+    ...WORKSHOP,
+    youtubeId: "LfOSprev009",
+    title: "Sharpening a hand plane the slow way",
+    durationSeconds: 1127,
+    daysAgo: 0,
+  },
+];
+
 export function generatePreviewLearning(today: CalendarDate): DemoLearning {
-  return { series: previewSeries(today), books: previewBooks(today) };
+  return {
+    series: previewSeries(today),
+    books: previewBooks(today),
+    videos: demoVideosFrom(PREVIEW_VIDEOS, today),
+  };
 }
 
 interface WordSeed {
@@ -307,6 +407,53 @@ const PREVIEW_WORDS: readonly WordSeed[] = [
   },
 ];
 
+interface VideoWordSeed extends WordSeed {
+  readonly video: string;
+}
+
+const PREVIEW_VIDEO_WORDS: readonly VideoWordSeed[] = [
+  {
+    video: PHRASAL_VERBS_VIDEO,
+    term: "cast off",
+    partOfSpeech: "verb",
+    definition: "To untie a boat so that it can leave.",
+    translation: "larguer les amarres",
+    example: "We cast off before the tide turned.",
+  },
+  {
+    video: PHRASAL_VERBS_VIDEO,
+    term: "haul in",
+    partOfSpeech: "verb",
+    definition: "To pull something heavy towards you with effort.",
+    translation: "remonter",
+    example: "They hauled in the nets at dawn.",
+  },
+  {
+    video: DINGHY_VIDEO,
+    term: "clinker",
+    partOfSpeech: "adjective",
+    definition: "Built with planks that overlap along their edges.",
+    translation: "à clin",
+    example: "A clinker hull is strong and light.",
+  },
+  {
+    video: DINGHY_VIDEO,
+    term: "caulk",
+    partOfSpeech: "verb",
+    definition: "To fill the gaps between planks so that no water comes in.",
+    translation: "calfater",
+    example: "He caulked the seams with cotton.",
+  },
+  {
+    video: LIGHTHOUSE_VIDEO,
+    term: "wick",
+    partOfSpeech: "noun",
+    definition: "The string in a lamp or a candle that burns.",
+    translation: "mèche",
+    example: "The keeper trimmed the wick every night.",
+  },
+];
+
 const BOOK_WORD_EVERY = 4;
 
 function sightingOf(index: number, learning: DemoLearning): DemoSighting {
@@ -351,10 +498,26 @@ function sightingOf(index: number, learning: DemoLearning): DemoSighting {
   };
 }
 
-export function generatePreviewVocabulary(
+function videoSightingOf(
+  youtubeId: string,
   learning: DemoLearning,
-): readonly DemoWord[] {
-  return PREVIEW_WORDS.map((word, index) => ({
+): DemoSighting {
+  const video = learning.videos.find(
+    (candidate) => candidate.youtubeId === youtubeId,
+  );
+  if (video === undefined) {
+    throw new Error(`The preview has no video ${youtubeId} to sight a word in`);
+  }
+  return {
+    place: { kind: "video", youtubeId },
+    day: video.day,
+    line: null,
+    contextNote: null,
+  };
+}
+
+function wordOf(word: WordSeed, sighting: DemoSighting): DemoWord {
+  return {
     term: word.term,
     phonetic: null,
     senses: [
@@ -365,8 +528,21 @@ export function generatePreviewVocabulary(
         example: word.example,
         ownNote: null,
         source: "dictionary",
-        sightings: [sightingOf(index, learning)],
+        sightings: [sighting],
       },
     ],
-  }));
+  };
+}
+
+export function generatePreviewVocabulary(
+  learning: DemoLearning,
+): readonly DemoWord[] {
+  return [
+    ...PREVIEW_WORDS.map((word, index) =>
+      wordOf(word, sightingOf(index, learning)),
+    ),
+    ...PREVIEW_VIDEO_WORDS.map((word) =>
+      wordOf(word, videoSightingOf(word.video, learning)),
+    ),
+  ];
 }

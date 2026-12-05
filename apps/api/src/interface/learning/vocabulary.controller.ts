@@ -67,6 +67,7 @@ function filterOf(query: WordListQuery): VocabularyFilter {
     season: optionalNumber(query.season),
     episodeId: optionalNumber(query.episodeId),
     bookId: optionalNumber(query.bookId),
+    videoId: optionalNumber(query.videoId),
   };
 }
 

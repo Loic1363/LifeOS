@@ -35,6 +35,7 @@ import {
   lastSenseRemovalQuestion,
   senseRemovalQuestion,
   vocabularyQueryOf,
+  vocabularyTargetOf,
   whereOptions,
   wordRemovalQuestion,
 } from "./vocabulary-view";
@@ -115,6 +116,7 @@ const FILTERS: VocabularyFilters = {
     },
   ],
   books: [{ bookId: 7, title: "Bird Box" }],
+  videos: [{ videoId: 12, title: "Why harbours silt up" }],
 };
 
 describe("a place where a word was met", () => {
@@ -130,6 +132,28 @@ describe("a place where a word was met", () => {
     );
     expect(placeTitle(FRIENDS)).toBe("Friends · S2 E3");
     expect(placeTitle(BIRD_BOX)).toBe("Bird Box, p. 54");
+  });
+
+  it("is named by its title when it is a video, with its channel in the long form", () => {
+    const video = {
+      kind: "video",
+      videoId: 12,
+      title: "Why harbours silt up",
+      channel: "Tidewater Notes",
+    } as const;
+
+    expect(placeLabel(video)).toBe("Why harbours silt up");
+    expect(placeTitle(video)).toBe("Why harbours silt up · Tidewater Notes");
+    expect(
+      placesMet(
+        wordMetIn([
+          [1, video, "2026-11-09"],
+          [2, { ...video }, "2026-11-12"],
+          [3, { ...video, videoId: 13 }, "2026-11-10"],
+          [4, SALESMEN, "2026-11-08"],
+        ]),
+      ),
+    ).toEqual([video, { ...video, videoId: 13 }, SALESMEN]);
   });
 
   it("is listed once per word, the most recent first", () => {
@@ -185,12 +209,26 @@ describe("removal questions", () => {
 });
 
 describe("the filters of the Vocabulary view", () => {
-  it("offer everywhere, each series and each book", () => {
+  it("offer everywhere, each series, each book and each video", () => {
     expect(whereOptions(FILTERS)).toEqual([
       { value: EVERYWHERE, label: "Everywhere" },
       { value: "series:1", label: "The Office" },
       { value: "book:7", label: "Bird Box" },
+      { value: "video:12", label: "Why harbours silt up" },
     ]);
+  });
+
+  it("ask for the words of the chosen video, which has no vocabulary page of its own", () => {
+    const inVideo = { ...NO_FILTER, where: "video:12" };
+
+    expect(vocabularyQueryOf("", inVideo, "recent")).toMatchObject({
+      videoId: 12,
+      seriesId: undefined,
+      bookId: undefined,
+    });
+    expect(seasonOptions(FILTERS, inVideo)).toEqual([]);
+    expect(vocabularyTargetOf(inVideo)).toBeNull();
+    expect(isFiltered("", inVideo)).toBe(true);
   });
 
   it("offer the seasons of the chosen series, then the episodes of the chosen season", () => {

@@ -27,6 +27,7 @@ export interface DemoDataSummary {
     readonly episodes: number;
     readonly viewings: number;
     readonly books: number;
+    readonly videos: number;
   };
   readonly vocabulary: {
     readonly words: number;
@@ -81,6 +82,7 @@ export function summarizeDemoData(demo: DemoData): DemoDataSummary {
       episodes: demo.learning.series.episodes.length,
       viewings: demo.learning.series.viewings.length,
       books: demo.learning.books.length,
+      videos: demo.learning.videos.length,
     },
     vocabulary: {
       words: demo.vocabulary.length,

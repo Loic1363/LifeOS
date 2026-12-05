@@ -26,11 +26,13 @@ export type PlaceReference =
       readonly kind: "book";
       readonly bookId: number;
       readonly page: number | null;
-    };
+    }
+  | { readonly kind: "video"; readonly videoId: number };
 
 export interface PlaceResolver {
   readonly episode: (episodeId: number) => SightingPlace | null;
   readonly book: (bookId: number, page: number | null) => SightingPlace | null;
+  readonly video: (videoId: number) => SightingPlace | null;
 }
 
 interface StoredSighting {
@@ -657,7 +659,7 @@ export class FakeVocabularyApi {
         if (stored === undefined) {
           continue;
         }
-        if (stored.place.kind === "episode" && page !== null) {
+        if (stored.place.kind !== "book" && page !== null) {
           return invalid("page", "only a sighting in a book has a page");
         }
         const day = fields["day"] as CalendarDateText;
@@ -699,6 +701,9 @@ export class FakeVocabularyApi {
   }
 
   private resolve(place: PlaceReference): SightingPlace | null {
+    if (place.kind === "video") {
+      return this.places.video(place.videoId);
+    }
     return place.kind === "episode"
       ? this.places.episode(place.episodeId)
       : this.places.book(place.bookId, place.page);
@@ -784,18 +789,30 @@ export class FakeVocabularyApi {
     const season = numberOf("season");
     const episodeId = numberOf("episodeId");
     const bookId = numberOf("bookId");
+    const videoId = numberOf("videoId");
     const filtersPlace =
       seriesId !== null ||
       season !== null ||
       episodeId !== null ||
-      bookId !== null;
-    const metIn = (place: SightingPlace): boolean =>
-      place.kind === "book"
-        ? bookId === place.bookId && seriesId === null
-        : bookId === null &&
-          (seriesId === null || seriesId === place.seriesId) &&
-          (season === null || season === place.season) &&
-          (episodeId === null || episodeId === place.episodeId);
+      bookId !== null ||
+      videoId !== null;
+    const metIn = (place: SightingPlace): boolean => {
+      if (place.kind === "video") {
+        return (
+          videoId === place.videoId && bookId === null && seriesId === null
+        );
+      }
+      if (place.kind === "book") {
+        return bookId === place.bookId && seriesId === null && videoId === null;
+      }
+      return (
+        bookId === null &&
+        videoId === null &&
+        (seriesId === null || seriesId === place.seriesId) &&
+        (season === null || season === place.season) &&
+        (episodeId === null || episodeId === place.episodeId)
+      );
+    };
     const summaries = all
       .filter(
         (word) =>
@@ -848,9 +865,14 @@ function filtersOf(
     WordListResponse["filters"]["series"][number]
   >();
   const books = new Map<number, { bookId: number; title: string }>();
+  const videos = new Map<number, { videoId: number; title: string }>();
   for (const place of places) {
     if (place.kind === "book") {
       books.set(place.bookId, { bookId: place.bookId, title: place.title });
+      continue;
+    }
+    if (place.kind === "video") {
+      videos.set(place.videoId, { videoId: place.videoId, title: place.title });
       continue;
     }
     const known = series.get(place.seriesId) ?? {
@@ -888,6 +910,9 @@ function filtersOf(
       left.name.localeCompare(right.name),
     ),
     books: [...books.values()].sort((left, right) =>
+      left.title.localeCompare(right.title),
+    ),
+    videos: [...videos.values()].sort((left, right) =>
       left.title.localeCompare(right.title),
     ),
   };

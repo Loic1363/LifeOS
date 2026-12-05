@@ -22,6 +22,7 @@ import type { Prisma, PrismaClient } from "./generated/prisma/client.js";
 const WITH_PLACE = {
   episode: { include: { series: { select: { id: true, name: true } } } },
   book: { select: { id: true, title: true } },
+  video: { select: { id: true, title: true, channel: true } },
 } as const;
 
 const WITH_SIGHTINGS = {
@@ -37,6 +38,7 @@ type SenseRow = WordRow["senses"][number];
 type SightingRow = SenseRow["sightings"][number];
 type EpisodeRow = NonNullable<SightingRow["episode"]>;
 type BookRow = NonNullable<SightingRow["book"]>;
+type VideoRow = NonNullable<SightingRow["video"]>;
 
 function episodePlace(episode: EpisodeRow): SightingPlace {
   return {
@@ -54,9 +56,21 @@ function bookPlace(book: BookRow, page: number | null): SightingPlace {
   return { kind: "book", bookId: book.id, title: book.title, page };
 }
 
+function videoPlace(video: VideoRow): SightingPlace {
+  return {
+    kind: "video",
+    videoId: video.id,
+    title: video.title,
+    channel: video.channel,
+  };
+}
+
 function placeOf(row: SightingRow): SightingPlace | null {
   if (row.episode !== null) {
     return episodePlace(row.episode);
+  }
+  if (row.video !== null) {
+    return videoPlace(row.video);
   }
   return row.book === null ? null : bookPlace(row.book, row.page);
 }
@@ -118,6 +132,7 @@ function sightingColumns(sighting: NewSighting) {
   return {
     episodeId: place.kind === "episode" ? place.episodeId : null,
     bookId: place.kind === "book" ? place.bookId : null,
+    videoId: place.kind === "video" ? place.videoId : null,
     page: place.kind === "book" ? place.page : null,
     logDay: toDateColumn(sighting.day),
     line: sighting.line,
@@ -133,6 +148,7 @@ function sightingsWithin(
       ? {}
       : { episode: { seriesId: scope.seriesId } }),
     ...(scope.bookId === undefined ? {} : { bookId: scope.bookId }),
+    ...(scope.videoId === undefined ? {} : { videoId: scope.videoId }),
     ...(scope.episodeIds === undefined
       ? {}
       : { episodeId: { in: [...scope.episodeIds] } }),
@@ -199,6 +215,13 @@ export class PrismaVocabularyRepository implements VocabularyRepository {
         include: WITH_PLACE.episode.include,
       });
       return episode === null ? null : episodePlace(episode);
+    }
+    if (place.kind === "video") {
+      const video = await this.prisma.learningVideo.findUnique({
+        where: { id: place.videoId },
+        select: WITH_PLACE.video.select,
+      });
+      return video === null ? null : videoPlace(video);
     }
     const book = await this.prisma.learningBook.findUnique({
       where: { id: place.bookId },

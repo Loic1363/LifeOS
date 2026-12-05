@@ -66,7 +66,7 @@ export interface VocabularyList {
 }
 
 export const UNKNOWN_PLACE_MESSAGE =
-  "must be an episode or a book of the library";
+  "must be an episode, a book or a video of the library";
 
 const SENSE_PATH = ["sense"];
 const EDITED_SENSE_PATH: readonly string[] = [];
@@ -110,6 +110,10 @@ export class ManageVocabulary {
 
   metInBook(bookId: number): Promise<readonly Word[]> {
     return this.vocabulary.list({ bookId });
+  }
+
+  metInVideo(videoId: number): Promise<readonly Word[]> {
+    return this.vocabulary.list({ videoId });
   }
 
   audio(audioId: number): Promise<WordAudio | null> {

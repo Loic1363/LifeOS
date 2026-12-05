@@ -36,7 +36,7 @@ export interface VocabularyViewProps {
 
 export const VOCABULARY_SEARCH = "Search a word or a meaning";
 export const NO_WORD_YET =
-  "No word yet. Add one with “+ Word” on an episode or in a book.";
+  "No word yet. Add one with “+ Word” on an episode, in a book or on a video.";
 export const NO_WORD_MATCHES = "No word matches.";
 
 const MEANING_SEPARATOR = " · ";
@@ -109,7 +109,7 @@ export function VocabularyView({
     vocabularyQueryOf(settledText, choice, sort),
   );
   const list = vocabulary.data;
-  const filters = list?.filters ?? { series: [], books: [] };
+  const filters = list?.filters ?? { series: [], books: [], videos: [] };
   const seasons = seasonOptions(filters, choice);
   const episodes = episodeOptions(filters, choice);
   const filtered = isFiltered(settledText, choice);

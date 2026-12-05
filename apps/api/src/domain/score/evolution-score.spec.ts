@@ -69,6 +69,7 @@ const BEST_HABITS: ScoreSources = {
     sets: 9,
   })),
   learning: {
+    videos: [],
     viewings: everyDayOfTheWindow((offset) => ({
       day: addDays(FRIDAY, offset),
       audioLanguage: "english" as const,
@@ -145,6 +146,7 @@ describe("evolutionScore", () => {
       {
         ...NOTHING,
         learning: {
+          videos: [],
           viewings: [
             { day: TUESDAY, audioLanguage: "english" },
             { day: TUESDAY, audioLanguage: "english" },
@@ -164,6 +166,47 @@ describe("evolutionScore", () => {
       10,
     );
     expect(score.total).toBeCloseTo(learning?.points ?? 0, 10);
+  });
+
+  it("counts the videos in the Learning pillar only, by their duration", () => {
+    const withoutVideos = evolutionScore(
+      { ...BEST_HABITS, learning: NO_LEARNING },
+      FRIDAY,
+    );
+    const withVideos = evolutionScore(
+      {
+        ...BEST_HABITS,
+        learning: {
+          ...NO_LEARNING,
+          videos: [
+            { day: FRIDAY, durationSeconds: 20 * 60 },
+            { day: addDays(FRIDAY, -8), durationSeconds: 80 * 60 },
+          ],
+        },
+      },
+      FRIDAY,
+    );
+    const pillarOf = (score: typeof withVideos, key: string) =>
+      score.pillars.find((pillar) => pillar.key === key) ?? fail();
+    const english =
+      pillarOf(withVideos, "learning").criteria.find(
+        (criterion) => criterion.key === "englishEpisodes",
+      ) ?? fail();
+
+    expect(countOf(english)).toBe(2.5);
+    expect(english.points).toBeCloseTo((120 * 2.5) / (150 / 7), 10);
+    expect(pillarOf(withoutVideos, "learning").points).toBe(0);
+    expect(pillarOf(withVideos, "learning").points).toBe(english.points);
+    expect(pillarOf(withVideos, "health")).toEqual(
+      pillarOf(withoutVideos, "health"),
+    );
+    expect(pillarOf(withVideos, "social")).toEqual(
+      pillarOf(withoutVideos, "social"),
+    );
+    expect(withVideos.total - withoutVideos.total).toBeCloseTo(
+      english.points,
+      10,
+    );
   });
 
   it("scores social from the outings, capped per week", () => {
@@ -205,6 +248,7 @@ describe("evolutionScore", () => {
         gymDays: [{ date: FRIDAY, sets: 4 }],
         homeOccurrences: [],
         learning: {
+          videos: [],
           viewings: [{ day: FRIDAY, audioLanguage: "english" }],
           books: [[{ day: FRIDAY, page: 12 }]],
           senseDays: [FRIDAY],
@@ -243,6 +287,7 @@ describe("evolutionScore", () => {
         settledHomeOccurrence("missed", tomorrow),
       ],
       learning: {
+        videos: [],
         viewings: [
           ...BEST_HABITS.learning.viewings,
           { day: tomorrow, audioLanguage: "english" },
@@ -294,6 +339,7 @@ describe("evolutionScore", () => {
       ...NOTHING,
       days: [outingDay(TUESDAY)],
       learning: {
+        videos: [],
         viewings: [{ day: TUESDAY, audioLanguage: "english" }],
         books: [[{ day: TUESDAY, page: 10 }]],
         senseDays: [TUESDAY],
@@ -479,6 +525,7 @@ describe("the weekly history of the score", () => {
     ...NOTHING,
     days: [outingDay(unsafeCalendarDate(2026, 11, 4), 2)],
     learning: {
+      videos: [],
       viewings: Array.from({ length: 9 }, () => ({
         day: unsafeCalendarDate(2026, 11, 5),
         audioLanguage: "english" as const,
