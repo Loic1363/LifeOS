@@ -6,6 +6,15 @@ export const WEB_PORT = 5173;
 export const DEFAULT_API_PORT = 3000;
 export const CLOSED_PROXY = "http://127.0.0.1:9";
 export const LOCAL_ADDRESSES = "localhost,127.0.0.1,::1";
+export const YOUTUBE_HOSTS_LET_THROUGH = [
+  "www.googleapis.com",
+  "www.youtube.com",
+] as const;
+export const HOSTS_NOT_PROXIED = [
+  LOCAL_ADDRESSES,
+  ...YOUTUBE_HOSTS_LET_THROUGH,
+].join(",");
+export const YOUTUBE_API_KEY_VARIABLE = "YOUTUBE_API_KEY";
 
 export const OUTBOUND_VARIABLES_CLEARED = [
   "GARMIN_PERSONAL_API_KEY",
@@ -76,7 +85,7 @@ export function apiEnvironment(
     NODE_USE_ENV_PROXY: "1",
     HTTP_PROXY: CLOSED_PROXY,
     HTTPS_PROXY: CLOSED_PROXY,
-    NO_PROXY: LOCAL_ADDRESSES,
+    NO_PROXY: HOSTS_NOT_PROXIED,
   };
 }
 

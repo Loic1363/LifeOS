@@ -114,6 +114,9 @@ export const sizesPx = {
   coverLg: 136,
   libraryRowMin: 320,
   episodeCode: 36,
+  videoThumbnailSm: 96,
+  videoThumbnailMd: 160,
+  videoThumbnailLg: 240,
   wordTerm: 240,
   wordPlace: 280,
   choiceMark: 16,
@@ -221,6 +224,7 @@ export const chartProportions = {
 
 export const proportions = {
   cover: "2 / 3",
+  video: "16 / 9",
   choiceCompact: "0.6",
 } as const;
 

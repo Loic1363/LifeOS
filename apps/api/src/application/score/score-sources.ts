@@ -13,6 +13,7 @@ import type { GoalsRepository } from "../goals/goals-repository.js";
 import type { GymRepository } from "../gym/gym-repository.js";
 import type { BookRepository } from "../learning/book-repository.js";
 import type { SeriesRepository } from "../learning/series-repository.js";
+import type { VideoRepository } from "../learning/video-repository.js";
 import type { VocabularyRepository } from "../learning/vocabulary-repository.js";
 import type { PlanTimelineSource } from "../plans/current-plan-timelines.js";
 
@@ -22,6 +23,7 @@ export interface ScoreRepositories {
   readonly goals: GoalsRepository;
   readonly gym: GymRepository;
   readonly series: SeriesRepository;
+  readonly videos: VideoRepository;
   readonly books: BookRepository;
   readonly vocabulary: VocabularyRepository;
   readonly plans: PlanTimelineSource;
@@ -31,16 +33,18 @@ async function loadLearningSources(
   repositories: ScoreRepositories,
   spans: ScoreSourceSpans,
 ): Promise<LearningSources> {
-  const [viewings, books, words] = await Promise.all([
+  const [viewings, videos, books, words] = await Promise.all([
     repositories.series.findViewingsBetween(
       spans.viewings.from,
       spans.viewings.to,
     ),
+    repositories.videos.findBetween(spans.viewings.from, spans.viewings.to),
     repositories.books.list(),
     repositories.vocabulary.list(),
   ]);
   return {
     viewings,
+    videos,
     books: books.map((book) => book.marks),
     senseDays: newSenseDays(words),
   };

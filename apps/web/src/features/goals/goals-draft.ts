@@ -10,6 +10,7 @@ export interface GoalsDraft {
   readonly weeklyAlcoholFreeDays: string;
   readonly weeklyRunningKm: string;
   readonly weeklyEnglishEpisodes: string;
+  readonly weeklyEnglishHours: string;
   readonly weeklyPagesRead: string;
   readonly weeklyNewSenses: string;
   readonly weeklyOutings: string;
@@ -39,6 +40,7 @@ const FIELD_PATTERNS: Readonly<Record<GoalField, RegExp>> = {
   weeklyAlcoholFreeDays: ONE_DIGIT,
   weeklyRunningKm: ONE_DECIMAL,
   weeklyEnglishEpisodes: WHOLE_UP_TO_99,
+  weeklyEnglishHours: ONE_DECIMAL,
   weeklyPagesRead: WHOLE_UP_TO_9999,
   weeklyNewSenses: WHOLE_UP_TO_999,
   weeklyOutings: WHOLE_UP_TO_99,
@@ -78,6 +80,7 @@ export function draftOfGoals(goals: GoalsResponse): GoalsDraft {
     weeklyAlcoholFreeDays: numberText(goals.weeklyAlcoholFreeDays),
     weeklyRunningKm: numberText(goals.weeklyRunningKm),
     weeklyEnglishEpisodes: numberText(goals.weeklyEnglishEpisodes),
+    weeklyEnglishHours: numberText(goals.weeklyEnglishHours),
     weeklyPagesRead: numberText(goals.weeklyPagesRead),
     weeklyNewSenses: numberText(goals.weeklyNewSenses),
     weeklyOutings: numberText(goals.weeklyOutings),
@@ -96,6 +99,7 @@ export function toGoalsInput(draft: GoalsDraft): GoalsInput {
     weeklyAlcoholFreeDays: parseNumber(draft.weeklyAlcoholFreeDays),
     weeklyRunningKm: parseNumber(draft.weeklyRunningKm),
     weeklyEnglishEpisodes: parseNumber(draft.weeklyEnglishEpisodes),
+    weeklyEnglishHours: parseNumber(draft.weeklyEnglishHours),
     weeklyPagesRead: parseNumber(draft.weeklyPagesRead),
     weeklyNewSenses: parseNumber(draft.weeklyNewSenses),
     weeklyOutings: parseNumber(draft.weeklyOutings),

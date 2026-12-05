@@ -22,6 +22,7 @@ describe("goalsSchema", () => {
       weeklyAlcoholFreeDays: null,
       weeklyRunningKm: null,
       weeklyEnglishEpisodes: null,
+      weeklyEnglishHours: null,
       weeklyPagesRead: null,
       weeklyNewSenses: null,
       weeklyOutings: null,
@@ -40,6 +41,7 @@ describe("goalsSchema", () => {
       weeklyAlcoholFreeDays: 5,
       weeklyRunningKm: 25.5,
       weeklyEnglishEpisodes: 5,
+      weeklyEnglishHours: 4.5,
       weeklyPagesRead: 100,
       weeklyNewSenses: 30,
       weeklyOutings: 2,
@@ -73,6 +75,27 @@ describe("goalsSchema", () => {
     expect(issuePaths({ [field]: 0 })).toEqual([field]);
     expect(issuePaths({ [field]: maximum + 1 })).toEqual([field]);
     expect(issuePaths({ [field]: 1.5 })).toEqual([field]);
+  });
+
+  it("accepts the weekly English time from half an hour to 100 hours, to the tenth of an hour", () => {
+    expect(
+      goalsSchema.parse({ weeklyEnglishHours: 0.5 }).weeklyEnglishHours,
+    ).toBe(0.5);
+    expect(
+      goalsSchema.parse({ weeklyEnglishHours: 100 }).weeklyEnglishHours,
+    ).toBe(100);
+    expect(
+      goalsSchema.parse({ weeklyEnglishHours: 7.5 }).weeklyEnglishHours,
+    ).toBe(7.5);
+    expect(issuePaths({ weeklyEnglishHours: 0.4 })).toEqual([
+      "weeklyEnglishHours",
+    ]);
+    expect(issuePaths({ weeklyEnglishHours: 100.1 })).toEqual([
+      "weeklyEnglishHours",
+    ]);
+    expect(issuePaths({ weeklyEnglishHours: 5.25 })).toEqual([
+      "weeklyEnglishHours",
+    ]);
   });
 
   it("accepts the bounds of the weekly drink limit, in whole drinks", () => {

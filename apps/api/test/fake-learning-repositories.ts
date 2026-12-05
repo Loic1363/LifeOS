@@ -31,6 +31,12 @@ import type {
   Viewing,
   ViewingDetails,
 } from "../src/domain/learning/viewings.js";
+import type { VideoRepository } from "../src/application/learning/video-repository.js";
+import type {
+  Video,
+  VideoDetails,
+  VideoEdit,
+} from "../src/domain/learning/video.js";
 import type {
   NewSighting,
   NewWord,
@@ -433,9 +439,66 @@ interface StoredWord {
   readonly audioId: number | null;
 }
 
+export class FakeVideoRepository implements VideoRepository {
+  private readonly stored = new Map<number, Video>();
+  private nextId = 1;
+
+  list(): Promise<readonly Video[]> {
+    return Promise.resolve([...this.stored.values()]);
+  }
+
+  find(id: number): Promise<Video | null> {
+    return Promise.resolve(this.stored.get(id) ?? null);
+  }
+
+  async findByYoutubeId(youtubeId: string): Promise<readonly Video[]> {
+    return (await this.list()).filter((video) => video.youtubeId === youtubeId);
+  }
+
+  async findBetween(
+    from: CalendarDate,
+    to: CalendarDate,
+  ): Promise<readonly Video[]> {
+    return (await this.list()).filter(
+      (video) =>
+        compareCalendarDates(video.day, from) >= 0 &&
+        compareCalendarDates(video.day, to) <= 0,
+    );
+  }
+
+  add(details: VideoDetails): Promise<Video> {
+    const video = { ...details, id: this.nextId };
+    this.nextId += 1;
+    this.stored.set(video.id, video);
+    return Promise.resolve(video);
+  }
+
+  update(id: number, edit: VideoEdit): Promise<Video | null> {
+    const video = this.stored.get(id);
+    if (video === undefined) {
+      return Promise.resolve(null);
+    }
+    const updated = { ...video, ...edit };
+    this.stored.set(id, updated);
+    return Promise.resolve(updated);
+  }
+
+  remove(id: number): Promise<boolean> {
+    return Promise.resolve(this.stored.delete(id));
+  }
+
+  removeAll(): Promise<void> {
+    this.stored.clear();
+    return Promise.resolve();
+  }
+}
+
 function isWithin(place: SightingPlace, scope: VocabularyScope): boolean {
   if (place.kind === "book") {
     return scope.bookId === place.bookId;
+  }
+  if (place.kind === "video") {
+    return scope.videoId === place.videoId;
   }
   return (
     scope.seriesId === place.seriesId ||
@@ -453,6 +516,7 @@ export class FakeVocabularyRepository implements VocabularyRepository {
   constructor(
     private readonly series: SeriesRepository,
     private readonly books: BookRepository,
+    private readonly videos: VideoRepository = new FakeVideoRepository(),
   ) {}
 
   async list(scope?: VocabularyScope): Promise<readonly Word[]> {
@@ -510,6 +574,17 @@ export class FakeVocabularyRepository implements VocabularyRepository {
             bookId: book.id,
             title: book.title,
             page: place.page,
+          };
+    }
+    if (place.kind === "video") {
+      const video = await this.videos.find(place.videoId);
+      return video === null
+        ? null
+        : {
+            kind: "video",
+            videoId: video.id,
+            title: video.title,
+            channel: video.channel,
           };
     }
     for (const series of await this.series.list()) {
@@ -715,6 +790,7 @@ export interface FakeLearningStore {
   readonly covers: FakeCoverRepository;
   readonly series: FakeSeriesRepository;
   readonly books: FakeBookRepository;
+  readonly videos: FakeVideoRepository;
   readonly vocabulary: FakeVocabularyRepository;
 }
 
@@ -722,10 +798,12 @@ export function createFakeLearningStore(): FakeLearningStore {
   const covers = new FakeCoverRepository();
   const series = new FakeSeriesRepository(covers);
   const books = new FakeBookRepository(covers);
+  const videos = new FakeVideoRepository();
   return {
     covers,
     series,
     books,
-    vocabulary: new FakeVocabularyRepository(series, books),
+    videos,
+    vocabulary: new FakeVocabularyRepository(series, books, videos),
   };
 }

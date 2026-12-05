@@ -107,6 +107,7 @@ model Goals {
   weeklyDrinkLimit      Int?      @map("weekly_drink_limit") @db.SmallInt
   weeklyAlcoholFreeDays Int?      @map("weekly_alcohol_free_days") @db.SmallInt
   weeklyEnglishEpisodes Int?      @map("weekly_english_episodes") @db.SmallInt
+  weeklyEnglishHours    Decimal?  @map("weekly_english_hours") @db.Decimal(4, 1)
   weeklyPagesRead       Int?      @map("weekly_pages_read") @db.SmallInt
   weeklyNewSenses       Int?      @map("weekly_new_senses") @db.SmallInt
   weeklyOutings         Int?      @map("weekly_outings") @db.SmallInt
@@ -368,6 +369,22 @@ model LearningViewing {
   @@map("learning_viewing")
 }
 
+model LearningVideo {
+  id              Int                @id @default(autoincrement())
+  youtubeId       String             @map("youtube_id") @db.VarChar(11)
+  title           String             @db.VarChar(200)
+  channel         String             @db.VarChar(120)
+  channelId       String?            @map("channel_id") @db.VarChar(40)
+  durationSeconds Int                @map("duration_seconds")
+  thumbnailUrl    String             @map("thumbnail_url") @db.VarChar(300)
+  logDay          DateTime           @map("log_day") @db.Date
+  sightings       LearningSighting[]
+
+  @@index([youtubeId])
+  @@index([logDay])
+  @@map("learning_video")
+}
+
 model LearningBook {
   id                    Int                       @id @default(autoincrement())
   openLibraryWorkKey    String?                   @map("open_library_work_key") @db.VarChar(20)
@@ -472,6 +489,7 @@ model LearningSighting {
   senseId     Int              @map("sense_id")
   episodeId   Int?             @map("episode_id")
   bookId      Int?             @map("book_id")
+  videoId     Int?             @map("video_id")
   page        Int?
   logDay      DateTime         @map("log_day") @db.Date
   line        String?          @db.VarChar(500)
@@ -480,10 +498,12 @@ model LearningSighting {
   sense       LearningSense    @relation(fields: [senseId], references: [id], onDelete: Cascade)
   episode     LearningEpisode? @relation(fields: [episodeId], references: [id], onDelete: Restrict)
   book        LearningBook?    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  video       LearningVideo?   @relation(fields: [videoId], references: [id], onDelete: Cascade)
 
   @@index([senseId])
   @@index([episodeId])
   @@index([bookId])
+  @@index([videoId])
   @@map("learning_sighting")
 }
 

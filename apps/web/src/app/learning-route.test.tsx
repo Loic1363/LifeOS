@@ -125,6 +125,31 @@ describe("the Learning location", () => {
     ).toEqual({ view: "vocabulary", word: "5" });
   });
 
+  it("reads the Videos view and an open video, and writes them back", () => {
+    expect(locationOf("view=videos")).toEqual({ view: "videos", panel: null });
+    expect(locationOf("view=videos&video=9")).toEqual({
+      view: "videos",
+      panel: { kind: "video", id: 9 },
+    });
+    expect(locationOf("video=9")).toEqual({
+      view: "videos",
+      panel: { kind: "video", id: 9 },
+    });
+    expect(locationOf("view=videos&video=x")).toEqual({
+      view: "videos",
+      panel: null,
+    });
+    expect(learningParametersOf({ view: "videos", panel: null })).toEqual({
+      view: "videos",
+    });
+    expect(
+      learningParametersOf({
+        view: "videos",
+        panel: { kind: "video", id: 9 },
+      }),
+    ).toEqual({ view: "videos", video: "9" });
+  });
+
   it("ignores an identifier that is not a record identifier", () => {
     expect(locationOf("series=abc")).toEqual({ view: "series", panel: null });
     expect(locationOf("view=books&book=0")).toEqual({
@@ -427,5 +452,62 @@ describe('route "/areas/learning/books/:id/vocabulary"', () => {
     renderAt("/areas/learning/books/0/vocabulary");
 
     expect(await screen.findByText("Page not found")).toBeInTheDocument();
+  });
+});
+
+describe("the Videos view in the address", () => {
+  it("opens on the videos, then on the panel of a video, and comes back to the list", async () => {
+    const id = api.learning.addVideo({ title: "Why harbours silt up" });
+    const router = renderAt("/areas/learning?view=videos");
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Why harbours silt up" }),
+    );
+
+    await waitFor(() => {
+      expect(router.state.location.search).toBe(
+        `?view=videos&video=${String(id)}`,
+      );
+    });
+    const panel = await screen.findByRole("dialog", {
+      name: "Why harbours silt up",
+    });
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Done" }));
+
+    await waitFor(() => {
+      expect(router.state.location.search).toBe("?view=videos");
+    });
+  });
+
+  it("opens the video of a word from the word panel", async () => {
+    const id = api.learning.addVideo({ title: "Why harbours silt up" });
+    const wordId = api.learning.vocabulary.addWord({
+      term: "silt",
+      senses: [
+        {
+          translation: "limon",
+          sightings: [
+            { place: { kind: "video", videoId: id }, day: "2026-11-10" },
+          ],
+        },
+      ],
+    });
+    const router = renderAt(
+      `/areas/learning?view=vocabulary&word=${String(wordId)}`,
+    );
+    const panel = await screen.findByRole("dialog", { name: "silt" });
+
+    fireEvent.click(
+      await within(panel).findByRole("button", {
+        name: "Why harbours silt up · Tidewater Notes",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(router.state.location.search).toBe(
+        `?view=videos&video=${String(id)}`,
+      );
+    });
   });
 });

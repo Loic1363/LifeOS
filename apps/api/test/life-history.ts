@@ -23,6 +23,7 @@ export function lifeHistoryWith(parts: Partial<LifeHistory> = {}): LifeHistory {
     workouts: [],
     exercises: BUILT_IN_ROWS,
     series: [],
+    videos: [],
     books: [],
     words: [],
     plans: [],

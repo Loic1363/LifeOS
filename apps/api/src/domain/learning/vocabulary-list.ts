@@ -21,6 +21,7 @@ export interface VocabularyFilter {
   readonly season?: number | undefined;
   readonly episodeId?: number | undefined;
   readonly bookId?: number | undefined;
+  readonly videoId?: number | undefined;
 }
 
 const DIACRITICS = /\p{Diacritic}/gu;
@@ -70,7 +71,16 @@ function isPlaceFilter(filter: VocabularyFilter): boolean {
     filter.seriesId !== undefined ||
     filter.season !== undefined ||
     filter.episodeId !== undefined ||
-    filter.bookId !== undefined
+    filter.bookId !== undefined ||
+    filter.videoId !== undefined
+  );
+}
+
+function isSeriesFilter(filter: VocabularyFilter): boolean {
+  return (
+    filter.seriesId !== undefined ||
+    filter.season !== undefined ||
+    filter.episodeId !== undefined
   );
 }
 
@@ -78,13 +88,20 @@ function metIn(place: SightingPlace, filter: VocabularyFilter): boolean {
   if (place.kind === "book") {
     return (
       filter.bookId === place.bookId &&
-      filter.seriesId === undefined &&
-      filter.season === undefined &&
-      filter.episodeId === undefined
+      filter.videoId === undefined &&
+      !isSeriesFilter(filter)
+    );
+  }
+  if (place.kind === "video") {
+    return (
+      filter.videoId === place.videoId &&
+      filter.bookId === undefined &&
+      !isSeriesFilter(filter)
     );
   }
   return (
     filter.bookId === undefined &&
+    filter.videoId === undefined &&
     (filter.seriesId === undefined || filter.seriesId === place.seriesId) &&
     (filter.season === undefined || filter.season === place.season) &&
     (filter.episodeId === undefined || filter.episodeId === place.episodeId)

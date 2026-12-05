@@ -103,6 +103,12 @@ import {
   type FakeLearningStore,
   createFakeLearningStore,
 } from "./fake-learning-repositories.js";
+import {
+  METADATA_LOG,
+  VIDEO_METADATA_SOURCES,
+} from "../src/application/learning/video-metadata.js";
+import { VIDEO_REPOSITORY } from "../src/application/learning/video-repository.js";
+import { createVideoSources } from "../src/infrastructure/youtube/create-video-sources.js";
 import { FixedClock } from "./fixed-clock.js";
 import {
   DISK_PROBE,
@@ -179,6 +185,8 @@ export async function startTestApi(parts: {
   readonly calendarEvents?: FakeCalendarEventRepository;
   readonly learning?: FakeLearningStore;
   readonly catalogServer?: FakeCatalogServer;
+  readonly youtubeApiKey?: string | null;
+  readonly metadataWarnings?: string[];
   readonly gym?: FakeGymRepository;
   readonly milestones?: FakeMilestonesRepository;
   readonly rewards?: FakeRewardsRepository;
@@ -288,6 +296,21 @@ export async function startTestApi(parts: {
     .useValue(createBookCatalog(catalogSettings))
     .overrideProvider(VOCABULARY_REPOSITORY)
     .useValue(learning.vocabulary)
+    .overrideProvider(VIDEO_REPOSITORY)
+    .useValue(learning.videos)
+    .overrideProvider(VIDEO_METADATA_SOURCES)
+    .useValue(
+      createVideoSources({
+        youtubeApiKey: parts.youtubeApiKey ?? null,
+        fetch: transport.fetch,
+      }),
+    )
+    .overrideProvider(METADATA_LOG)
+    .useValue({
+      warn: (message: string) => {
+        parts.metadataWarnings?.push(message);
+      },
+    })
     .overrideProvider(DICTIONARY_SERVICES)
     .useValue(
       createDictionaryServices({

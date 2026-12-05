@@ -8,6 +8,7 @@ import {
   type DayFields,
   type DayPath,
   type DayRangeQuery,
+  type EnglishWeekQuery,
   type FilesContentQuery,
   type FilesFolderInput,
   type FilesListQuery,
@@ -71,6 +72,9 @@ import {
   type WeekProgressQuery,
   type WeekRangeQuery,
   type WeightRangeQuery,
+  type VideoInput,
+  type VideoPreviewQuery,
+  type VideoUpdateInput,
   type WordListQuery,
   type WordMatchQuery,
   addBookInputSchema,
@@ -82,6 +86,7 @@ import {
   dayInputSchema,
   dayPathSchema,
   dayRangeQuerySchema,
+  englishWeekQuerySchema,
   filesContentQuerySchema,
   filesFolderInputSchema,
   filesListQuerySchema,
@@ -145,6 +150,9 @@ import {
   weekProgressQuerySchema,
   weekRangeQuerySchema,
   weightRangeQuerySchema,
+  videoInputSchema,
+  videoPreviewQuerySchema,
+  videoUpdateInputSchema,
   wordListQuerySchema,
   wordMatchQuerySchema,
   type InstallInput,
@@ -298,6 +306,22 @@ export const wordMatchQueryPipe = new ZodValidationPipe<WordMatchQuery>(
 
 export const wordListQueryPipe = new ZodValidationPipe<WordListQuery>(
   wordListQuerySchema,
+);
+
+export const videoPreviewQueryPipe = new ZodValidationPipe<VideoPreviewQuery>(
+  videoPreviewQuerySchema,
+);
+
+export const videoInputPipe = new ZodValidationPipe<VideoInput>(
+  videoInputSchema,
+);
+
+export const videoUpdateInputPipe = new ZodValidationPipe<VideoUpdateInput>(
+  videoUpdateInputSchema,
+);
+
+export const englishWeekQueryPipe = new ZodValidationPipe<EnglishWeekQuery>(
+  englishWeekQuerySchema,
 );
 
 export const newWordInputPipe = new ZodValidationPipe<NewWordInput>(

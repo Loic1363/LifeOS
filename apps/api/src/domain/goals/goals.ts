@@ -22,6 +22,10 @@ export const WEEKLY_RUNNING_KM_DECIMALS = 1;
 export const WEEKLY_ENGLISH_EPISODES_MIN = 1;
 export const WEEKLY_ENGLISH_EPISODES_MAX = 50;
 export const WEEKLY_ENGLISH_EPISODES_DEFAULT = 5;
+export const WEEKLY_ENGLISH_HOURS_MIN = 0.5;
+export const WEEKLY_ENGLISH_HOURS_MAX = 100;
+export const WEEKLY_ENGLISH_HOURS_DECIMALS = 1;
+export const WEEKLY_ENGLISH_HOURS_DEFAULT = 5;
 export const WEEKLY_PAGES_READ_MIN = 1;
 export const WEEKLY_PAGES_READ_MAX = 2000;
 export const WEEKLY_PAGES_READ_DEFAULT = 100;
@@ -65,6 +69,13 @@ export const WEEKLY_ENGLISH_EPISODES_BOUNDS: NumberBounds = {
   minimum: WEEKLY_ENGLISH_EPISODES_MIN,
   maximum: WEEKLY_ENGLISH_EPISODES_MAX,
   decimals: 0,
+};
+
+export const WEEKLY_ENGLISH_HOURS_BOUNDS: NumberBounds = {
+  name: "weeklyEnglishHours",
+  minimum: WEEKLY_ENGLISH_HOURS_MIN,
+  maximum: WEEKLY_ENGLISH_HOURS_MAX,
+  decimals: WEEKLY_ENGLISH_HOURS_DECIMALS,
 };
 
 export const WEEKLY_PAGES_READ_BOUNDS: NumberBounds = {
@@ -121,6 +132,7 @@ export interface Goals {
   readonly weeklyAlcoholFreeDays: number | null;
   readonly weeklyRunningKm: number | null;
   readonly weeklyEnglishEpisodes: number | null;
+  readonly weeklyEnglishHours: number | null;
   readonly weeklyPagesRead: number | null;
   readonly weeklyNewSenses: number | null;
   readonly weeklyOutings: number | null;
@@ -137,6 +149,7 @@ export interface GoalsDraft {
   readonly weeklyAlcoholFreeDays: number | null;
   readonly weeklyRunningKm: number | null;
   readonly weeklyEnglishEpisodes: number | null;
+  readonly weeklyEnglishHours: number | null;
   readonly weeklyPagesRead: number | null;
   readonly weeklyNewSenses: number | null;
   readonly weeklyOutings: number | null;
@@ -153,6 +166,7 @@ export const EMPTY_GOALS: Goals = {
   weeklyAlcoholFreeDays: null,
   weeklyRunningKm: null,
   weeklyEnglishEpisodes: null,
+  weeklyEnglishHours: null,
   weeklyPagesRead: null,
   weeklyNewSenses: null,
   weeklyOutings: null,
@@ -207,6 +221,11 @@ export function createGoals(draft: GoalsDraft): Validated<Goals> {
     draft.weeklyEnglishEpisodes,
     WEEKLY_ENGLISH_EPISODES_BOUNDS,
   );
+  const weeklyEnglishHours = optionalNumber(
+    collector,
+    draft.weeklyEnglishHours,
+    WEEKLY_ENGLISH_HOURS_BOUNDS,
+  );
   const weeklyPagesRead = optionalNumber(
     collector,
     draft.weeklyPagesRead,
@@ -260,6 +279,7 @@ export function createGoals(draft: GoalsDraft): Validated<Goals> {
     weeklyAlcoholFreeDays,
     weeklyRunningKm,
     weeklyEnglishEpisodes,
+    weeklyEnglishHours,
     weeklyPagesRead,
     weeklyNewSenses,
     weeklyOutings,

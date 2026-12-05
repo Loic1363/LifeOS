@@ -17,7 +17,12 @@ export type WordPlace =
       readonly episodeId: number;
       readonly title: string;
     }
-  | { readonly kind: "book"; readonly bookId: number; readonly title: string };
+  | { readonly kind: "book"; readonly bookId: number; readonly title: string }
+  | {
+      readonly kind: "video";
+      readonly videoId: number;
+      readonly title: string;
+    };
 
 export interface SenseDraft {
   readonly partOfSpeech: PartOfSpeech;
@@ -120,19 +125,26 @@ export function pageProblem(
     : PAGE_INVALID;
 }
 
+function placeInputOf(place: WordPlace, page: string): SightingInput["place"] {
+  if (place.kind === "episode") {
+    return { kind: "episode", episodeId: place.episodeId };
+  }
+  if (place.kind === "video") {
+    return { kind: "video", videoId: place.videoId };
+  }
+  return {
+    kind: "book",
+    bookId: place.bookId,
+    page: page.trim() === "" ? null : Number(page.trim()),
+  };
+}
+
 export function sightingInputOf(
   place: WordPlace,
   draft: SightingDraft,
 ): SightingInput {
   return {
-    place:
-      place.kind === "episode"
-        ? { kind: "episode", episodeId: place.episodeId }
-        : {
-            kind: "book",
-            bookId: place.bookId,
-            page: draft.page.trim() === "" ? null : Number(draft.page.trim()),
-          },
+    place: placeInputOf(place, draft.page),
     ...(draft.day === undefined ? {} : { day: draft.day }),
     line: textOrNull(draft.line),
     contextNote: textOrNull(draft.contextNote),

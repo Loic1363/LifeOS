@@ -238,6 +238,7 @@ async function startWithDemoData(): Promise<TestApi> {
     new FakeCalendarEventRepository(),
     learning.series,
     learning.books,
+    learning.videos,
     learning.vocabulary,
     gym,
     new FakeMilestonesRepository(),

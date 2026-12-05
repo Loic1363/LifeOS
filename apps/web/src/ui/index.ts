@@ -286,6 +286,13 @@ export {
 export { TimeGrid, type TimeGridProps } from "./calendar/TimeGrid";
 export { Cover, type CoverProps, type CoverSize } from "./Cover/Cover";
 export {
+  STAND_IN_IMAGE_MAX_WIDTH,
+  VideoThumbnail,
+  isStandInImage,
+  type VideoThumbnailProps,
+  type VideoThumbnailSize,
+} from "./VideoThumbnail/VideoThumbnail";
+export {
   MediaTile,
   type MediaTileLayout,
   type MediaTileProps,

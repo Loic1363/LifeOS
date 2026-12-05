@@ -32,6 +32,7 @@ const NOTHING: LifeHistory = {
   workouts: [],
   exercises: BUILT_IN_ROWS,
   series: [],
+  videos: [],
   books: [],
   words: [],
   plans: [],

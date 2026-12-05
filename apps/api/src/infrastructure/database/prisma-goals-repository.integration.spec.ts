@@ -15,6 +15,7 @@ const FULL_GOALS: Goals = {
   weeklyAlcoholFreeDays: 5,
   weeklyRunningKm: 25.5,
   weeklyEnglishEpisodes: 4,
+  weeklyEnglishHours: 6.5,
   weeklyPagesRead: 150,
   weeklyNewSenses: 20,
   weeklyOutings: 3,
@@ -158,6 +159,7 @@ describe("PrismaGoalsRepository", () => {
       "weekly_alcohol_free_days",
       "weekly_drink_limit",
       "weekly_english_episodes",
+      "weekly_english_hours",
       "weekly_gym_sessions",
       "weekly_new_senses",
       "weekly_outings",
@@ -165,6 +167,21 @@ describe("PrismaGoalsRepository", () => {
       "weekly_running_km",
       "weekly_weight_change_kg",
     ]);
+  });
+
+  it("stores the weekly English time to the tenth of an hour, between half an hour and 100 hours", async () => {
+    for (const weeklyEnglishHours of [0.5, 7.3, 100]) {
+      await repository.save({ ...EMPTY_GOALS, weeklyEnglishHours });
+
+      expect((await repository.load()).weeklyEnglishHours).toBe(
+        weeklyEnglishHours,
+      );
+    }
+    for (const weeklyEnglishHours of [0.4, 100.1]) {
+      await expect(
+        prisma.goals.update({ where: { id: 1 }, data: { weeklyEnglishHours } }),
+      ).rejects.toThrow();
+    }
   });
 
   it("refuses a target date that is not after the plan start date in the database itself", async () => {

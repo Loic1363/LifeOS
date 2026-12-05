@@ -14,9 +14,14 @@ import type {
   SeriesSummary,
   SeriesVocabulary,
   SubtitleChoice,
+  Video,
+  VideoChannel,
+  VideoDetail,
+  VideoPreviewResponse,
   VocabularyEntry,
   Viewing,
   ViewingLanguages,
+  EnglishWeek,
 } from "@lifeos/contracts";
 import {
   FakeVocabularyApi,
@@ -80,6 +85,48 @@ const FIRST_LANGUAGES: ViewingLanguages = {
   audioLanguage: "english",
   subtitles: "english",
 };
+
+interface StoredVideo {
+  id: number;
+  youtubeId: string;
+  title: string;
+  channel: string;
+  channelId: string | null;
+  durationSeconds: number;
+  thumbnailUrl: string;
+  day: CalendarDateText;
+}
+
+export type VideoSeed = Partial<Omit<StoredVideo, "id">> & {
+  readonly title: string;
+};
+
+export const EPISODE_MINUTES = 40;
+
+const SECONDS_PER_MINUTE = 60;
+const DAYS_PER_WEEK = 7;
+const MILLISECONDS_PER_DAY = 86_400_000;
+
+function channelKeyOf(video: Pick<StoredVideo, "channel" | "channelId">) {
+  return video.channelId === null
+    ? `name:${video.channel.trim().toLowerCase()}`
+    : `id:${video.channelId}`;
+}
+
+function weekOf(day: CalendarDateText): {
+  from: CalendarDateText;
+  to: CalendarDateText;
+} {
+  const date = new Date(`${day}T00:00:00Z`);
+  const sinceMonday = (date.getUTCDay() + DAYS_PER_WEEK - 1) % DAYS_PER_WEEK;
+  const monday = date.getTime() - sinceMonday * MILLISECONDS_PER_DAY;
+  const text = (time: number): CalendarDateText =>
+    new Date(time).toISOString().slice(0, 10);
+  return {
+    from: text(monday),
+    to: text(monday + (DAYS_PER_WEEK - 1) * MILLISECONDS_PER_DAY),
+  };
+}
 
 function refusal(
   status: number,
@@ -177,6 +224,11 @@ export class FakeLearningApi {
   private readonly series = new Map<number, StoredSeries>();
   private readonly viewings = new Map<number, StoredViewing>();
   private readonly books = new Map<number, StoredBook>();
+  private readonly videos = new Map<number, StoredVideo>();
+  readonly videoLookups = new Map<string, VideoPreviewResponse>();
+  readonly requestedVideoLinks: string[] = [];
+  englishGoalHours = 5;
+  videoLookupDown = false;
   private nextId = 1;
   readonly uploadedCovers: { bookId: number; type: string; size: number }[] =
     [];
@@ -209,6 +261,17 @@ export class FakeLearningApi {
           return book === undefined
             ? null
             : { kind: "book", bookId, title: book.title, page };
+        },
+        video: (videoId) => {
+          const video = this.videos.get(videoId);
+          return video === undefined
+            ? null
+            : {
+                kind: "video",
+                videoId,
+                title: video.title,
+                channel: video.channel,
+              };
         },
       },
       today,
@@ -301,6 +364,35 @@ export class FakeLearningApi {
     return id;
   }
 
+  addVideo(seed: VideoSeed): number {
+    const id = this.takeId();
+    const youtubeId =
+      seed.youtubeId ?? `fakeVideo${String(id).padStart(2, "0")}`;
+    this.videos.set(id, {
+      id,
+      youtubeId,
+      channel: "Tidewater Notes",
+      channelId: null,
+      durationSeconds: 600,
+      thumbnailUrl: `https://i.ytimg.com/vi/${youtubeId}/mqdefault.jpg`,
+      day: this.today(),
+      ...seed,
+    });
+    return id;
+  }
+
+  videoDetail(id: number): VideoDetail {
+    const video = this.videos.get(id);
+    if (video === undefined) {
+      throw new Error(`No fake video ${String(id)}`);
+    }
+    return this.videoDetailOf(video);
+  }
+
+  videoCount(): number {
+    return this.videos.size;
+  }
+
   seriesDetail(id: number): SeriesDetail {
     const series = this.series.get(id);
     if (series === undefined) {
@@ -352,7 +444,190 @@ export class FakeLearningApi {
     if (resource === "vocabulary") {
       return this.vocabulary.route(method, parts.slice(1), query, body);
     }
+    if (resource === "videos") {
+      return this.videoRoute(method, second, id, query, body);
+    }
+    if (resource === "english-week" && method === "GET") {
+      return { status: 200, body: this.englishWeek() };
+    }
     return NOT_FOUND;
+  }
+
+  private videosNewestFirst(): StoredVideo[] {
+    return [...this.videos.values()].sort(
+      (left, right) => right.day.localeCompare(left.day) || right.id - left.id,
+    );
+  }
+
+  private videoOf(video: StoredVideo): Video {
+    return {
+      id: video.id,
+      youtubeId: video.youtubeId,
+      title: video.title,
+      channel: video.channel,
+      channelKey: channelKeyOf(video),
+      durationSeconds: video.durationSeconds,
+      thumbnailUrl: video.thumbnailUrl,
+      day: video.day,
+      wordCount: distinctWords(
+        this.videoEntries(video.id).map(({ entry }) => entry),
+      ),
+    };
+  }
+
+  private videoEntries(videoId: number): PlacedEntry[] {
+    return this.vocabulary.entriesWhere(
+      (place) => place.kind === "video" && place.videoId === videoId,
+    );
+  }
+
+  private videoDetailOf(video: StoredVideo): VideoDetail {
+    const words = new Map<number, VideoDetail["words"][number]>();
+    for (const { entry } of this.videoEntries(video.id)) {
+      words.set(entry.word.id, {
+        wordId: entry.word.id,
+        term: entry.word.term,
+        meaning: entry.sense.translation ?? entry.sense.ownNote,
+      });
+    }
+    return {
+      ...this.videoOf(video),
+      watchUrl: `https://www.youtube.com/watch?v=${video.youtubeId}`,
+      words: [...words.values()].sort((left, right) =>
+        left.term.localeCompare(right.term),
+      ),
+      sightingCount: this.vocabulary.sightingsWhere(
+        (place) => place.kind === "video" && place.videoId === video.id,
+      ),
+    };
+  }
+
+  private channels(): VideoChannel[] {
+    const channels = new Map<string, VideoChannel>();
+    for (const video of this.videosNewestFirst()) {
+      const key = channelKeyOf(video);
+      const known = channels.get(key);
+      channels.set(
+        key,
+        known === undefined
+          ? {
+              key,
+              name: video.channel,
+              videoCount: 1,
+              totalSeconds: video.durationSeconds,
+              lastWatchedOn: video.day,
+            }
+          : {
+              ...known,
+              videoCount: known.videoCount + 1,
+              totalSeconds: known.totalSeconds + video.durationSeconds,
+            },
+      );
+    }
+    return [...channels.values()];
+  }
+
+  private englishWeek(): EnglishWeek {
+    const { from, to } = weekOf(this.today());
+    const inWeek = (day: CalendarDateText): boolean => day >= from && day <= to;
+    const episodeCount = [...this.viewings.values()].filter(
+      (viewing) => viewing.audioLanguage === "english" && inWeek(viewing.day),
+    ).length;
+    const watched = [...this.videos.values()].filter((video) =>
+      inWeek(video.day),
+    );
+    const seriesSeconds = episodeCount * EPISODE_MINUTES * SECONDS_PER_MINUTE;
+    const videoSeconds = watched.reduce(
+      (total, video) => total + video.durationSeconds,
+      0,
+    );
+    return {
+      weekStart: from,
+      weekEnd: to,
+      episodeCount,
+      episodeMinutes: EPISODE_MINUTES,
+      seriesSeconds,
+      videoCount: watched.length,
+      videoSeconds,
+      totalSeconds: seriesSeconds + videoSeconds,
+      goalHours: this.englishGoalHours,
+    };
+  }
+
+  private previewOf(link: string): Answer {
+    this.requestedVideoLinks.push(link);
+    if (this.videoLookupDown) {
+      return refusal(500, "internal_error", "The lookup failed");
+    }
+    const answer = this.videoLookups.get(link) ?? {
+      outcome: "refused",
+      reason: "not_a_link",
+    };
+    if (answer.outcome !== "preview") {
+      return { status: 200, body: answer };
+    }
+    const [latest] = this.videosNewestFirst().filter(
+      (video) => video.youtubeId === answer.youtubeId,
+    );
+    return {
+      status: 200,
+      body: { ...answer, alreadyWatchedOn: latest?.day ?? null },
+    };
+  }
+
+  private videoRoute(
+    method: string,
+    second: string | undefined,
+    id: number,
+    query: URLSearchParams,
+    body: unknown,
+  ): Answer {
+    if (second === undefined) {
+      if (method === "POST") {
+        const fields = fieldsOf(body);
+        const day =
+          (fields["day"] as CalendarDateText | undefined) ?? this.today();
+        if (day > this.today()) {
+          return invalid("day", "must not be in the future");
+        }
+        const added = this.addVideo({
+          ...(fields as unknown as Omit<StoredVideo, "id" | "day">),
+          day,
+        });
+        return { status: 201, body: this.videoDetail(added) };
+      }
+      return {
+        status: 200,
+        body: {
+          videos: this.videosNewestFirst().map((video) => this.videoOf(video)),
+          channels: this.channels(),
+        },
+      };
+    }
+    if (second === "preview") {
+      return this.previewOf(query.get("url") ?? "");
+    }
+    const video = this.videos.get(id);
+    if (video === undefined) {
+      return NOT_FOUND;
+    }
+    if (method === "DELETE") {
+      this.videos.delete(id);
+      this.vocabulary.forgetPlace(
+        (place) => place.kind === "video" && place.videoId === id,
+      );
+      return { status: 204, body: null };
+    }
+    if (method === "PUT") {
+      const fields = fieldsOf(body);
+      const day = fields["day"] as CalendarDateText;
+      if (day > this.today()) {
+        return invalid("day", "must not be in the future");
+      }
+      video.day = day;
+      video.durationSeconds = fields["durationSeconds"] as number;
+    }
+    return { status: 200, body: this.videoDetailOf(video) };
   }
 
   private takeId(): number {

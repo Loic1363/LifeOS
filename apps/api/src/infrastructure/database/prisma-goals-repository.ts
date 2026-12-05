@@ -17,6 +17,7 @@ interface GoalsRow {
   readonly weeklyAlcoholFreeDays: number | null;
   readonly weeklyRunningKm: DecimalColumn;
   readonly weeklyEnglishEpisodes: number | null;
+  readonly weeklyEnglishHours: DecimalColumn;
   readonly weeklyPagesRead: number | null;
   readonly weeklyNewSenses: number | null;
   readonly weeklyOutings: number | null;
@@ -42,6 +43,7 @@ function toGoals(row: GoalsRow): Goals {
     weeklyAlcoholFreeDays: row.weeklyAlcoholFreeDays,
     weeklyRunningKm: fromDecimalColumn(row.weeklyRunningKm),
     weeklyEnglishEpisodes: row.weeklyEnglishEpisodes,
+    weeklyEnglishHours: fromDecimalColumn(row.weeklyEnglishHours),
     weeklyPagesRead: row.weeklyPagesRead,
     weeklyNewSenses: row.weeklyNewSenses,
     weeklyOutings: row.weeklyOutings,
@@ -60,6 +62,7 @@ function goalsColumns(goals: Goals) {
     weeklyAlcoholFreeDays: goals.weeklyAlcoholFreeDays,
     weeklyRunningKm: goals.weeklyRunningKm,
     weeklyEnglishEpisodes: goals.weeklyEnglishEpisodes,
+    weeklyEnglishHours: goals.weeklyEnglishHours,
     weeklyPagesRead: goals.weeklyPagesRead,
     weeklyNewSenses: goals.weeklyNewSenses,
     weeklyOutings: goals.weeklyOutings,

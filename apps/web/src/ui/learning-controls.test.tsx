@@ -7,6 +7,7 @@ import {
   type SearchComboboxProps,
 } from "./SearchCombobox/SearchCombobox";
 import { SelectField } from "./SelectField/SelectField";
+import { VideoThumbnail } from "./VideoThumbnail/VideoThumbnail";
 
 const OPTIONS = [
   { key: "526", title: "The Office", detail: "2005–2013 · NBC" },
@@ -71,6 +72,83 @@ describe("Cover", () => {
     fireEvent.error(screen.getByRole("img", { name: "Cover of The Office" }));
     expect(
       screen.getByRole("img", { name: "No cover for The Office" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("VideoThumbnail", () => {
+  const SOURCE = "https://i.ytimg.com/vi/aB3_dE-9xYz/mqdefault.jpg";
+
+  function loadWithWidth(image: HTMLElement, naturalWidth: number): void {
+    Object.defineProperty(image, "naturalWidth", { value: naturalWidth });
+    fireEvent.load(image);
+  }
+
+  it("shows the image of YouTube with the title as its description, without sending a referrer", () => {
+    render(<VideoThumbnail title="Why harbours silt up" src={SOURCE} />);
+    const image = screen.getByRole("img", {
+      name: "Thumbnail of Why harbours silt up",
+    });
+
+    expect(image).toHaveAttribute("src", SOURCE);
+    expect(image).toHaveAttribute("referrerpolicy", "no-referrer");
+    expect(image.parentElement).toHaveAttribute("data-state", "image");
+    expect(image.parentElement).toHaveAttribute("data-size", "md");
+  });
+
+  it("keeps a real image once it is loaded", () => {
+    render(<VideoThumbnail title="Why harbours silt up" src={SOURCE} />);
+    loadWithWidth(
+      screen.getByRole("img", { name: "Thumbnail of Why harbours silt up" }),
+      320,
+    );
+
+    expect(
+      screen.getByRole("img", { name: "Thumbnail of Why harbours silt up" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a neutral placeholder without a source, when the image fails, and for the stand-in image of an unknown video", () => {
+    const { unmount } = render(
+      <VideoThumbnail title="A sample" src={null} size="sm" />,
+    );
+    const placeholder = screen.getByRole("img", {
+      name: "No thumbnail for A sample",
+    });
+    expect(placeholder.parentElement).toHaveAttribute(
+      "data-state",
+      "placeholder",
+    );
+    expect(placeholder.parentElement).toHaveAttribute("data-size", "sm");
+    unmount();
+
+    const failing = render(<VideoThumbnail title="A sample" src={SOURCE} />);
+    fireEvent.error(screen.getByRole("img", { name: "Thumbnail of A sample" }));
+    expect(
+      screen.getByRole("img", { name: "No thumbnail for A sample" }),
+    ).toBeInTheDocument();
+    failing.unmount();
+
+    render(<VideoThumbnail title="A sample" src={SOURCE} />);
+    loadWithWidth(
+      screen.getByRole("img", { name: "Thumbnail of A sample" }),
+      120,
+    );
+    expect(
+      screen.getByRole("img", { name: "No thumbnail for A sample" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the smallest real thumbnail of YouTube, which has the size of the stand-in", () => {
+    const smallest = "https://i.ytimg.com/vi/aB3_dE-9xYz/default.jpg";
+    render(<VideoThumbnail title="A sample" src={smallest} />);
+    loadWithWidth(
+      screen.getByRole("img", { name: "Thumbnail of A sample" }),
+      120,
+    );
+
+    expect(
+      screen.getByRole("img", { name: "Thumbnail of A sample" }),
     ).toBeInTheDocument();
   });
 });

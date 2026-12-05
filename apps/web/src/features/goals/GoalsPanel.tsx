@@ -2,6 +2,7 @@ import {
   WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
   WEEKLY_DRINK_LIMIT_DEFAULT,
   WEEKLY_ENGLISH_EPISODES_DEFAULT,
+  WEEKLY_ENGLISH_HOURS_DEFAULT,
   WEEKLY_GYM_SESSIONS_DEFAULT,
   WEEKLY_NEW_SENSES_DEFAULT,
   WEEKLY_OUTINGS_DEFAULT,
@@ -177,6 +178,17 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
               WEEKLY_ENGLISH_EPISODES_DEFAULT,
             )}
             whole
+          />
+          <GoalInput
+            {...shared}
+            field="weeklyEnglishHours"
+            label="English time a week"
+            suffix="h"
+            {...(draft.weeklyEnglishHours.trim() === ""
+              ? {
+                  hint: `Series and videos together. Suggested: ${String(WEEKLY_ENGLISH_HOURS_DEFAULT)}`,
+                }
+              : { hint: "Series and videos together" })}
           />
           <GoalInput
             {...shared}

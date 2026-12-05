@@ -109,6 +109,7 @@ describe("DemoDataSeeding and vocabulary", () => {
         calendarEvents,
         store.series,
         store.books,
+        store.videos,
         store.vocabulary,
         new FakeGymRepository(),
         new FakeMilestonesRepository(),

@@ -4,6 +4,7 @@ import {
   formatDrinks,
   formatKilometres,
   formatMonthYear,
+  formatWeeklyEnglishGoal,
   formatWeeklyTarget,
   formatWeeklyWeightChange,
   formatWeightPath,
@@ -59,6 +60,7 @@ function alcoholSummary(
 
 function learningSummary(
   episodes: number | null,
+  englishHours: number | null,
   pages: number | null,
   senses: number | null,
 ): string {
@@ -66,6 +68,7 @@ function learningSummary(
     ...(episodes === null
       ? []
       : [formatWeeklyTarget("englishEpisodes", episodes)]),
+    ...(englishHours === null ? [] : [formatWeeklyEnglishGoal(englishHours)]),
     ...(pages === null ? [] : [formatWeeklyTarget("reading", pages)]),
     ...(senses === null ? [] : [formatWeeklyTarget("vocabulary", senses)]),
   ];
@@ -91,6 +94,7 @@ export function goalSummaries(draft: GoalsDraft): GoalSummaries {
         : formatWeeklyTarget("gym", weeklyGymSessions),
     learning: learningSummary(
       goals.weeklyEnglishEpisodes ?? null,
+      goals.weeklyEnglishHours ?? null,
       goals.weeklyPagesRead ?? null,
       goals.weeklyNewSenses ?? null,
     ),

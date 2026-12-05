@@ -42,7 +42,7 @@ function mark(day: CalendarDate, page: number): ReadingMark {
 
 describe("the English episodes criterion", () => {
   it("scores nothing without a viewing and asks for 5 a week by default", () => {
-    const criterion = englishEpisodesCriterion([], WINDOW, null);
+    const criterion = englishEpisodesCriterion([], [], WINDOW, null);
 
     expect(criterion).toMatchObject({
       key: "englishEpisodes",
@@ -61,6 +61,7 @@ describe("the English episodes criterion", () => {
         viewing(addDays(FOURTH_MONDAY, 2), "french"),
         viewing(addDays(FOURTH_MONDAY, 3), "french"),
       ],
+      [],
       WINDOW,
       null,
     );
@@ -76,6 +77,7 @@ describe("the English episodes criterion", () => {
         viewing(THIRD_MONDAY),
         viewing(addDays(THIRD_MONDAY, 4)),
       ],
+      [],
       WINDOW,
       null,
     );
@@ -87,6 +89,7 @@ describe("the English episodes criterion", () => {
   it("caps a week of binge watching at the weekly target", () => {
     const criterion = englishEpisodesCriterion(
       times(12, () => viewing(SECOND_MONDAY)),
+      [],
       WINDOW,
       null,
     );
@@ -104,6 +107,7 @@ describe("the English episodes criterion", () => {
           times(5, (index) => viewing(addDays(monday, index))),
         ),
       ],
+      [],
       WINDOW,
       null,
     );
@@ -114,6 +118,7 @@ describe("the English episodes criterion", () => {
   it("ignores the viewings before the window and after its end", () => {
     const criterion = englishEpisodesCriterion(
       [viewing(BEFORE_WINDOW), viewing(addDays(SUNDAY, 1))],
+      [],
       WINDOW,
       null,
     );
@@ -121,12 +126,98 @@ describe("the English episodes criterion", () => {
     expect(criterion.inputs.count).toBe(0);
   });
 
+  it("adds a video as its duration over 40 minutes, on its day", () => {
+    const criterion = englishEpisodesCriterion(
+      [],
+      [{ day: FOURTH_MONDAY, durationSeconds: 1200 }],
+      WINDOW,
+      null,
+    );
+
+    expect(criterion.inputs.count).toBe(0.5);
+    expect(criterion.inputs.cappedCount).toBe(0.5);
+    expect(criterion.points).toBeCloseTo((120 * 0.5) / (150 / 7), 10);
+  });
+
+  it("gives 40 minutes of video the points of one episode", () => {
+    const episode = englishEpisodesCriterion(
+      [viewing(THIRD_MONDAY)],
+      [],
+      WINDOW,
+      null,
+    );
+    const video = englishEpisodesCriterion(
+      [],
+      [{ day: THIRD_MONDAY, durationSeconds: 40 * 60 }],
+      WINDOW,
+      null,
+    );
+    const twoShortVideos = englishEpisodesCriterion(
+      [],
+      [
+        { day: THIRD_MONDAY, durationSeconds: 25 * 60 },
+        { day: addDays(THIRD_MONDAY, 2), durationSeconds: 15 * 60 },
+      ],
+      WINDOW,
+      null,
+    );
+
+    expect(video.points).toBe(episode.points);
+    expect(twoShortVideos.points).toBeCloseTo(episode.points, 10);
+  });
+
+  it("caps the episodes and the videos of a week together", () => {
+    const criterion = englishEpisodesCriterion(
+      times(4, () => viewing(SECOND_MONDAY)),
+      [{ day: addDays(SECOND_MONDAY, 3), durationSeconds: 2 * 60 * 60 }],
+      WINDOW,
+      null,
+    );
+
+    expect(criterion.inputs.count).toBe(7);
+    expect(criterion.inputs.cappedCount).toBe(5);
+  });
+
+  it("only adds the time of the videos to the weeks that hold them", () => {
+    const viewings = FULL_MONDAYS.flatMap((monday) =>
+      times(2, () => viewing(monday)),
+    );
+    const before = englishEpisodesCriterion(viewings, [], WINDOW, null);
+    const after = englishEpisodesCriterion(
+      viewings,
+      [{ day: addDays(FOURTH_MONDAY, 1), durationSeconds: 60 * 60 }],
+      WINDOW,
+      null,
+    );
+
+    expect(before.inputs.cappedCount).toBe(8);
+    expect(after.inputs.cappedCount).toBe(9.5);
+    expect(after.inputs.windowTarget).toBe(before.inputs.windowTarget);
+    expect(after.inputs.weeklyTarget).toBe(before.inputs.weeklyTarget);
+    expect(after.maximum).toBe(before.maximum);
+  });
+
+  it("counts a video watched twice twice, and leaves out one before the window", () => {
+    const criterion = englishEpisodesCriterion(
+      [],
+      [
+        { day: FIRST_MONDAY, durationSeconds: 1200 },
+        { day: SECOND_MONDAY, durationSeconds: 1200 },
+        { day: BEFORE_WINDOW, durationSeconds: 1200 },
+      ],
+      WINDOW,
+      null,
+    );
+
+    expect(criterion.inputs.count).toBe(1);
+  });
+
   it("follows an edited weekly target", () => {
     const viewings = FULL_MONDAYS.flatMap((monday) =>
       times(3, () => viewing(monday)),
     );
-    const three = englishEpisodesCriterion(viewings, WINDOW, 3);
-    const six = englishEpisodesCriterion(viewings, WINDOW, 6);
+    const three = englishEpisodesCriterion(viewings, [], WINDOW, 3);
+    const six = englishEpisodesCriterion(viewings, [], WINDOW, 6);
 
     expect(three.points).toBeCloseTo((120 * 12) / (90 / 7), 10);
     expect(six.points).toBeCloseTo((120 * 12) / (180 / 7), 10);

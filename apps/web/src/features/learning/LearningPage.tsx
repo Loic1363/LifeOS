@@ -3,10 +3,13 @@ import type { ReactElement } from "react";
 import { AreaMarker, areaLabels, PageHeader, SegmentedControl } from "../../ui";
 import { BookPanel } from "./BookPanel";
 import { BooksLibrary } from "./BooksLibrary";
+import { EnglishWeekBand } from "./EnglishWeekBand";
 import styles from "./learning.module.css";
 import { ManualBookPanel } from "./ManualBookPanel";
 import { SeriesLibrary } from "./SeriesLibrary";
 import { SeriesPanel } from "./SeriesPanel";
+import { VideoPanel } from "./VideoPanel";
+import { VideosLibrary } from "./VideosLibrary";
 import {
   bookVocabularyTarget,
   seriesVocabularyTarget,
@@ -15,11 +18,12 @@ import {
 import { VocabularyView } from "./VocabularyView";
 import { WordPanel } from "./WordPanel";
 
-export type LearningView = "series" | "books" | "vocabulary";
+export type LearningView = "series" | "videos" | "books" | "vocabulary";
 
 export type LearningPanel =
   | { readonly kind: "series"; readonly id: number }
   | { readonly kind: "book"; readonly id: number }
+  | { readonly kind: "video"; readonly id: number }
   | { readonly kind: "word"; readonly id: number }
   | { readonly kind: "new-book" };
 
@@ -29,6 +33,7 @@ export interface LearningLocation {
 }
 
 export interface LearningPageProps {
+  debounceMilliseconds?: number;
   location: LearningLocation;
   onNavigate: (location: LearningLocation) => void;
   onOpenVocabulary: (target: VocabularyTarget) => void;
@@ -36,17 +41,27 @@ export interface LearningPageProps {
 
 const VIEW_OPTIONS = [
   { value: "series", label: "Series" },
+  { value: "videos", label: "Videos" },
   { value: "books", label: "Books" },
   { value: "vocabulary", label: "Vocabulary" },
 ] as const;
 
+const VIEWS_WITH_THE_ENGLISH_WEEK: readonly LearningView[] = [
+  "series",
+  "videos",
+];
+
 export function locationOfPlace(place: SightingPlace): LearningLocation {
+  if (place.kind === "video") {
+    return { view: "videos", panel: { kind: "video", id: place.videoId } };
+  }
   return place.kind === "episode"
     ? { view: "series", panel: { kind: "series", id: place.seriesId } }
     : { view: "books", panel: { kind: "book", id: place.bookId } };
 }
 
 export function LearningPage({
+  debounceMilliseconds,
   location,
   onNavigate,
   onOpenVocabulary,
@@ -74,6 +89,17 @@ export function LearningPage({
           }}
         />
       </PageHeader>
+      {VIEWS_WITH_THE_ENGLISH_WEEK.includes(view) && <EnglishWeekBand />}
+      {view === "videos" && (
+        <VideosLibrary
+          {...(debounceMilliseconds === undefined
+            ? {}
+            : { debounceMilliseconds })}
+          onOpen={(id) => {
+            onNavigate({ view, panel: { kind: "video", id } });
+          }}
+        />
+      )}
       {view === "series" && (
         <SeriesLibrary
           onOpen={(id) => {
@@ -115,6 +141,14 @@ export function LearningPage({
           onOpenVocabulary={() => {
             onOpenVocabulary(bookVocabularyTarget(panel.id));
           }}
+          onClose={closePanel}
+        />
+      )}
+      {panel?.kind === "video" && (
+        <VideoPanel
+          key={panel.id}
+          videoId={panel.id}
+          onOpenWord={openWord}
           onClose={closePanel}
         />
       )}

@@ -63,6 +63,7 @@ export async function demoStores(
     calendarEvents,
     stores.learning.series,
     stores.learning.books,
+    stores.learning.videos,
     stores.learning.vocabulary,
     stores.gym,
     stores.milestones,
@@ -82,6 +83,7 @@ export function scoreRepositoriesOf(stores: DemoStores): ScoreRepositories {
     gym: stores.gym,
     series: stores.learning.series,
     books: stores.learning.books,
+    videos: stores.learning.videos,
     vocabulary: stores.learning.vocabulary,
     plans: NO_PLANS,
   };

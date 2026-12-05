@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from "react";
 import {
   Cover,
+  VideoThumbnail,
   LinkButton,
   MediaTile,
   SearchCombobox,
@@ -58,6 +59,13 @@ export function LearningSection(): ReactElement {
           <Cover title="Sample cover large" src={null} size="lg" />
           <Cover title="Sample cover medium" src={null} size="md" />
           <Cover title="Sample cover small" src={null} size="sm" />
+        </div>
+      </GuideGroup>
+      <GuideGroup label="Video thumbnail, in its three sizes">
+        <div className={styles["row"]}>
+          <VideoThumbnail title="Sample video large" src={null} size="lg" />
+          <VideoThumbnail title="Sample video medium" src={null} size="md" />
+          <VideoThumbnail title="Sample video small" src={null} size="sm" />
         </div>
       </GuideGroup>
       <GuideGroup label="Media tile: shelf, feature and row">

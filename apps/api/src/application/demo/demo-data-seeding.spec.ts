@@ -65,6 +65,7 @@ function seedingWith(
       calendarEvents,
       learning.series,
       learning.books,
+      learning.videos,
       learning.vocabulary,
       gym,
       new FakeMilestonesRepository(),
@@ -182,6 +183,7 @@ describe("DemoDataSeeding.replaceEverythingWith", () => {
       weeklyAlcoholFreeDays: 5,
       weeklyRunningKm: 20,
       weeklyEnglishEpisodes: 5,
+      weeklyEnglishHours: 5,
       weeklyPagesRead: 100,
       weeklyNewSenses: 30,
       weeklyOutings: 2,
@@ -393,6 +395,29 @@ describe("DemoDataSeeding and learning", () => {
     });
     expect(series?.episodes).toHaveLength(72);
     expect(series?.viewings).toHaveLength(43);
+    expect(
+      (await learning.videos.list()).map((video) => [
+        video.title,
+        video.channel,
+        video.thumbnailUrl,
+      ]),
+    ).toEqual([
+      [
+        "Small talk at the coffee machine",
+        "Brackenmoor English",
+        "https://i.ytimg.com/vi/LfOSdemo101/mqdefault.jpg",
+      ],
+      [
+        "Ten office idioms, explained slowly",
+        "Brackenmoor English",
+        "https://i.ytimg.com/vi/LfOSdemo102/mqdefault.jpg",
+      ],
+      [
+        "How paper is made, from pulp to ream",
+        "Quillfeather History",
+        "https://i.ytimg.com/vi/LfOSdemo103/mqdefault.jpg",
+      ],
+    ]);
     expect(books.map((book) => book.title)).toEqual([
       "L'Étranger",
       "La plus secrète mémoire des hommes",

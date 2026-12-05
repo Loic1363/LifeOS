@@ -32,6 +32,7 @@ export interface VocabularyQuery {
   readonly season?: number | undefined;
   readonly episodeId?: number | undefined;
   readonly bookId?: number | undefined;
+  readonly videoId?: number | undefined;
   readonly sort: VocabularySort;
 }
 
@@ -50,6 +51,7 @@ export function vocabularyParameters(query: VocabularyQuery): URLSearchParams {
     ...numberParameter("season", query.season),
     ...numberParameter("episodeId", query.episodeId),
     ...numberParameter("bookId", query.bookId),
+    ...numberParameter("videoId", query.videoId),
     sort: query.sort,
   });
 }

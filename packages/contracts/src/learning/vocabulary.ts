@@ -113,6 +113,7 @@ export const sightingPlaceInputSchema = z.discriminatedUnion("kind", [
     bookId: learningIdSchema,
     page: bookPageSchema.nullable(),
   }),
+  z.strictObject({ kind: z.literal("video"), videoId: learningIdSchema }),
 ]);
 
 export const sightingInputSchema = z.strictObject({
@@ -159,6 +160,12 @@ export const sightingPlaceSchema = z.discriminatedUnion("kind", [
     title: z.string().min(1),
     page: bookPageSchema.nullable(),
   }),
+  z.strictObject({
+    kind: z.literal("video"),
+    videoId: learningIdSchema,
+    title: z.string().min(1),
+    channel: z.string().min(1),
+  }),
 ]);
 
 export const sightingSchema = z.strictObject({
@@ -204,6 +211,7 @@ export const wordListQuerySchema = z.strictObject({
   season: seasonTextSchema.optional(),
   episodeId: idTextSchema.optional(),
   bookId: idTextSchema.optional(),
+  videoId: idTextSchema.optional(),
   sort: vocabularySortSchema.optional(),
 });
 
@@ -244,9 +252,15 @@ export const vocabularyBookFilterSchema = z.strictObject({
   title: z.string().min(1),
 });
 
+export const vocabularyVideoFilterSchema = z.strictObject({
+  videoId: learningIdSchema,
+  title: z.string().min(1),
+});
+
 export const vocabularyFiltersSchema = z.strictObject({
   series: z.array(vocabularySeriesFilterSchema),
   books: z.array(vocabularyBookFilterSchema),
+  videos: z.array(vocabularyVideoFilterSchema),
 });
 
 export const wordListResponseSchema = z.strictObject({
@@ -286,4 +300,5 @@ export type VocabularySeriesFilter = z.infer<
   typeof vocabularySeriesFilterSchema
 >;
 export type VocabularyBookFilter = z.infer<typeof vocabularyBookFilterSchema>;
+export type VocabularyVideoFilter = z.infer<typeof vocabularyVideoFilterSchema>;
 export type WordListResponse = z.infer<typeof wordListResponseSchema>;

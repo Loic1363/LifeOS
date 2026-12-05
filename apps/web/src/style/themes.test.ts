@@ -56,6 +56,8 @@ const NEW_TOKEN_GROUPS = [
   "--chart-end-",
   "--proportion-choice-compact",
   "--size-hero-",
+  "--size-video-thumbnail-",
+  "--proportion-video",
 ];
 
 const REMOVED_WITH_THE_DAY_TILES = [

@@ -26,6 +26,7 @@ import {
   type WatchedSeries,
   earliestOf,
 } from "./achievements/history.js";
+import type { WatchedVideo } from "../learning/english-time.js";
 import type { DailyXp } from "./experience.js";
 import type { TraitSources } from "./traits/trait-weeks.js";
 
@@ -37,6 +38,7 @@ export interface LifeHistory {
   readonly workouts: readonly Workout[];
   readonly exercises: readonly Exercise[];
   readonly series: readonly WatchedSeries[];
+  readonly videos: readonly WatchedVideo[];
   readonly books: readonly ReadBook[];
   readonly words: readonly Word[];
   readonly plans: readonly PlanTimeline[];
@@ -90,6 +92,7 @@ export function scoreSourcesOf(history: LifeHistory): ScoreSources {
     homeOccurrences: settledHomeOccurrences(history.plans),
     learning: {
       viewings: history.series.flatMap((series) => series.viewings),
+      videos: history.videos,
       books: history.books.map((book) => book.marks),
       senseDays: newSenseDays(history.words),
     },

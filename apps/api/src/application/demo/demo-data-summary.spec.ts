@@ -54,6 +54,7 @@ describe("summarizeDemoData", () => {
         episodes: 72,
         viewings: 43,
         books: 4,
+        videos: 3,
       },
       vocabulary: { words: 0, senses: 0, sightings: 0 },
       gym: { routines: 0, workouts: 0, sets: 0 },

@@ -55,6 +55,15 @@ export {
   useSeriesVocabulary,
   type LearningActions,
 } from "./queries/learning-queries";
+export {
+  isLinkToPreview,
+  useEnglishWeek,
+  useVideoActions,
+  useVideoDetail,
+  useVideoLibrary,
+  useVideoPreview,
+  type VideoActions,
+} from "./queries/video-queries";
 export { useAreaInsights } from "./queries/insights-queries";
 export {
   artworkFilesOf,

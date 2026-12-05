@@ -19,7 +19,8 @@ export type PlaceReference =
       readonly kind: "book";
       readonly bookId: number;
       readonly page: number | null;
-    };
+    }
+  | { readonly kind: "video"; readonly videoId: number };
 
 export interface NewSighting {
   readonly place: PlaceReference;
@@ -41,6 +42,7 @@ export interface NewWord {
 export interface VocabularyScope {
   readonly seriesId?: number;
   readonly bookId?: number;
+  readonly videoId?: number;
   readonly episodeIds?: readonly number[];
 }
 

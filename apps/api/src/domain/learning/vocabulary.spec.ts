@@ -4,7 +4,9 @@ import {
   filterOptionsOf,
   sightingsInBook,
   sightingsInSeries,
+  sightingsInVideo,
   wordsByEpisode,
+  wordsByVideo,
   wordsOfBook,
 } from "./vocabulary-places.js";
 import {
@@ -28,6 +30,7 @@ import {
   type SenseDetails,
   type Sighting,
   type SightingPlace,
+  type VideoPlace,
   type Word,
   PAGE_ONLY_IN_A_BOOK_MESSAGE,
   isLastSense,
@@ -479,7 +482,102 @@ describe("words of a place", () => {
         },
       ],
       books: [{ bookId: 7, title: "Bird Box" }],
+      videos: [],
     });
-    expect(filterOptionsOf([NEVERTHELESS])).toEqual({ series: [], books: [] });
+    expect(filterOptionsOf([NEVERTHELESS])).toEqual({
+      series: [],
+      books: [],
+      videos: [],
+    });
+  });
+});
+
+describe("a word met in a video", () => {
+  const HARBOUR_VIDEO: VideoPlace = {
+    kind: "video",
+    videoId: 5,
+    title: "Why harbours silt up",
+    channel: "Tidewater Notes",
+  };
+  const DINGHY_VIDEO: VideoPlace = {
+    kind: "video",
+    videoId: 6,
+    title: "A clinker dinghy",
+    channel: "Saltmarsh Workshop",
+  };
+  const SILT = word(5, "silt", [
+    sense(51, "limon", [
+      sighting(106, HARBOUR_VIDEO, 15),
+      sighting(107, HARBOUR_VIDEO, 16),
+    ]),
+  ]);
+  const DREDGE = word(6, "dredge", [
+    sense(61, "draguer", [sighting(108, HARBOUR_VIDEO, 15)]),
+    sense(62, "racler", [sighting(109, DINGHY_VIDEO, 17)]),
+  ]);
+  const EVERY_WORD = [...WORDS, SILT, DREDGE];
+  const select = (filter: Parameters<typeof matchesFilter>[1]) =>
+    termsOf(selectWords(EVERY_WORD, filter, "alphabetical"));
+
+  it("is found by the filter of its video", () => {
+    expect(select({ videoId: 5 })).toEqual(["dredge", "silt"]);
+    expect(select({ videoId: 6 })).toEqual(["dredge"]);
+    expect(select({ videoId: 7 })).toEqual([]);
+  });
+
+  it("is found by no filter of a series or of a book, and a video filter finds no other word", () => {
+    expect(select({ seriesId: 1 })).toEqual(["Awkward", "work out"]);
+    expect(select({ bookId: 7 })).toEqual(["bummer"]);
+    expect(select({ videoId: 5, bookId: 7 })).toEqual([]);
+    expect(select({ videoId: 5, seriesId: 1 })).toEqual([]);
+  });
+
+  it("is listed once per video, alphabetically, with the meaning met there", () => {
+    const met = wordsByVideo(EVERY_WORD);
+
+    expect(met.get(5)).toEqual([
+      { wordId: 6, term: "dredge", meaning: "draguer" },
+      { wordId: 5, term: "silt", meaning: "limon" },
+    ]);
+    expect(met.get(6)).toEqual([
+      { wordId: 6, term: "dredge", meaning: "racler" },
+    ]);
+    expect(met.size).toBe(2);
+    expect(wordsByEpisode(EVERY_WORD).size).toBe(wordsByEpisode(WORDS).size);
+  });
+
+  it("counts the sightings its video would take with it", () => {
+    expect(sightingsInVideo(EVERY_WORD, 5)).toBe(3);
+    expect(sightingsInVideo(EVERY_WORD, 6)).toBe(1);
+    expect(sightingsInVideo(EVERY_WORD, 7)).toBe(0);
+    expect(sightingsInSeries(EVERY_WORD, 1)).toBe(sightingsInSeries(WORDS, 1));
+    expect(sightingsInBook(EVERY_WORD, 7)).toBe(sightingsInBook(WORDS, 7));
+  });
+
+  it("puts its video among the filters, by title, beside the series and the books", () => {
+    const filters = filterOptionsOf(EVERY_WORD);
+
+    expect(filters.videos).toEqual([
+      { videoId: 6, title: "A clinker dinghy" },
+      { videoId: 5, title: "Why harbours silt up" },
+    ]);
+    expect(filters.series).toEqual(filterOptionsOf(WORDS).series);
+    expect(filters.books).toEqual(filterOptionsOf(WORDS).books);
+  });
+
+  it("has no page", () => {
+    const edit = {
+      day: unsafeCalendarDate(2026, 11, 2),
+      line: null,
+      contextNote: null,
+    };
+
+    expect(
+      validateSightingEdit(HARBOUR_VIDEO, { ...edit, page: null }).ok,
+    ).toBe(true);
+    expect(validateSightingEdit(HARBOUR_VIDEO, { ...edit, page: 3 })).toEqual({
+      ok: false,
+      issues: [{ path: ["page"], message: PAGE_ONLY_IN_A_BOOK_MESSAGE }],
+    });
   });
 });

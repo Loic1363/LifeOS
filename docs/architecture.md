@@ -321,15 +321,15 @@ The "Day" section of Today, after "This week", is one sheet of at most three gro
 Nothing of the top sheet or of "This week" is repeated: the list holds no weight, sleep, steps, heart rate, streak, milestone, alcohol of the week or running total. Every value comes from routes that already existed; `GET /api/plans` and `GET /api/gym/overview` are read by Today since this list. The end of a run is its start plus its duration.
 
 ## Evolution score
-ADR-0016, ADR-0017, ADR-0023 and ADR-0025. The rules live in `apps/api/src/domain/score` and nothing is stored.
+ADR-0016, ADR-0017, ADR-0023, ADR-0025 and ADR-0037. The rules live in `apps/api/src/domain/score` and nothing is stored.
 
 | Pillar | Criteria |
 |---|---|
 | Health, 400 | Sleep and alcohol, 70 each; running, weight plan, gym and home upkeep, 65 each (ADR-0035) |
-| Learning, 300 | English episodes (120, viewings with English audio), reading (120, pages derived as ADR-0021) and vocabulary (60, senses counted on the log day of their first sighting) |
+| Learning, 300 | English episodes (120, viewings with English audio, and YouTube videos by their duration, 40 minutes of video for one episode), reading (120, pages derived as ADR-0021) and vocabulary (60, senses counted on the log day of their first sighting) |
 | Social, 300 | Outings |
 
-Gym, Learning and Social are weekly-capped (`weekly-capped`): over the thirty days ending on a date, each ISO week counts at most its weekly target, an edge week having its target prorated by its days in the window, and a criterion earns its maximum times the capped total over the total target. Gym counts sessions. Home upkeep (`home-upkeep-criterion`) reads the home occurrences settled in the window: 65 × (1 − (missed + half the declined) ÷ settled), and 0 with `tracked: false` while none is settled, so creating a plan never raises the score. The alcohol parts are 35, 21 and 14 points and the weight headlines 65, 52, 45.5, 32.5, 19.5 and 0. The five weekly targets are goals with the defaults 3 sessions, 5 episodes, 100 pages, 30 senses and 2 outings. `GET /api/score` rounds each criterion, then adds, and gives each pillar its `change` against the score 30 days earlier; `GET /api/score/history` computes one total per ISO week with the current rules and targets, with the points of each pillar, which add up to the total.
+Gym, Learning and Social are weekly-capped (`weekly-capped`): over the thirty days ending on a date, each ISO week counts at most its weekly target, an edge week having its target prorated by its days in the window, and a criterion earns its maximum times the capped total over the total target. Gym counts sessions. Home upkeep (`home-upkeep-criterion`) reads the home occurrences settled in the window: 65 × (1 − (missed + half the declined) ÷ settled), and 0 with `tracked: false` while none is settled, so creating a plan never raises the score. The alcohol parts are 35, 21 and 14 points and the weight headlines 65, 52, 45.5, 32.5, 19.5 and 0. The five weekly targets are goals with the defaults 3 sessions, 5 episodes, 100 pages, 30 senses and 2 outings. A video adds its duration over 40 minutes to the English episodes of its log day (`EPISODE_EQUIVALENT_MINUTES` in `domain/learning/english-time`), before the weekly cap; the count of the criterion is rounded to a whole number in the answer. `GET /api/score` rounds each criterion, then adds, and gives each pillar its `change` against the score 30 days earlier; `GET /api/score/history` computes one total per ISO week with the current rules and targets, with the points of each pillar, which add up to the total.
 
 ## Plans
 ADR-0035. Recurring commitments and period goals, validated by the data where it exists.
@@ -438,7 +438,7 @@ ADR-0022. The dictionary and translation services are described in `docs/learnin
 | Application | `apps/api/src/application/learning`: the interfaces `Dictionary`, `Translator`, `PronunciationSource` and `VocabularyRepository`, and the use cases `LookUpWord` (senses, French from the dictionary or by machine for at most twelve definitions, base form of an inflected form) and `ManageVocabulary` (word, other meaning, same meaning, edit, deletions, pronunciation). |
 | Infrastructure | `apps/api/src/infrastructure/dictionary`: the clients of FreeDictionaryAPI.com, kaikki.org, MyMemory and DeepL on the platform fetch, built on the HTTP helper, timeouts and ten-minute cache of the catalogs. `apps/api/src/infrastructure/database`: the Prisma vocabulary repository. Only these clients reach the services, and only for a lookup or for the pronunciation file of a word being added. |
 | Interface | `apps/api/src/interface/learning`: the vocabulary controller. An unreachable dictionary is answered with HTTP 503 and the code `dictionary_unavailable`; a failing translator only leaves senses without French. `DEEPL_API_KEY` and `MYMEMORY_CONTACT` are read by `interface/configuration`. Uploaded covers arrive as a raw body. |
-| Contracts | `packages/contracts/src/learning/vocabulary.ts` and `place-vocabulary.ts` (the vocabulary of a series and of a book); series, books and the learning day carry their words and counts, and a series of the library its number of words. |
+| Contracts | `packages/contracts/src/learning/vocabulary.ts` and `place-vocabulary.ts` (the vocabulary of a series and of a book; a word is also met in a video, see "Learning: videos"); series, books and the learning day carry their words and counts, and a series of the library its number of words. |
 | Web | `features/learning` gains the add panel, the Vocabulary view (`?view=vocabulary`), the word panel (`?word=`), and "+ Word" in the series panel, the book panel and the Learning card of the entry panel. The browser never calls a dictionary; pronunciations are played from the LifeOS API. An uploaded cover is shrunk in the browser before it is sent. A series and a book each have a full-width vocabulary page, at `/areas/learning/series/:id/vocabulary` (`?episode=` opens it on an episode) and `/areas/learning/books/:id/vocabulary`; the routes live in `app/VocabularyRoutes`, the pages and their view functions in `features/learning` (`series-vocabulary-view`, `book-vocabulary-view`). The series panel links to the page instead of listing words. |
 
 | Route | Purpose |
@@ -454,6 +454,34 @@ ADR-0022. The dictionary and translation services are described in `docs/learnin
 | `GET /api/learning/pronunciations/:id` | A stored pronunciation |
 | `GET /api/learning/series/:id/vocabulary` | Seasons, episodes and the sightings of each episode with their word and sense; totals and the season of the latest viewing |
 | `GET /api/learning/books/:id/vocabulary` | The sightings of a book with their word, sense and page, ordered by page, those without a page last |
+
+## Learning: videos
+ADR-0037. A YouTube video watched in full is a Learning source next to series and books.
+
+| Layer | Content |
+|---|---|
+| Database | `learning_video`: one row per entry, with the YouTube identifier (not unique: a rewatch is another row), the title, the channel, the channel identifier when the Data API gave it, the duration in seconds, the thumbnail address and the log day. No instant column. Check constraints keep the shape of the identifiers, texts that are not blank, a duration from one second to one day and a thumbnail on `https://i.ytimg.com/`. `learning_sighting.video_id` places a word in a video; the check `learning_sighting_one_place` keeps exactly one of episode, book and video, and removing an entry removes its sightings and keeps the words. `goals.weekly_english_hours`. A fresh start keeps the table; the counted history cuts the videos at the tracking start date. |
+| Domain | `apps/api/src/domain/learning`: `youtube-link` (the accepted links: `youtube.com/watch?v=`, `youtu.be/`, `youtube.com/shorts/`, on `youtube.com`, `www.` and `m.`; every other parameter ignored; the four refusals `not_a_link`, `another_site`, `youtube_music`, `not_a_video`), `video-duration` (the ISO 8601 duration of YouTube, none for a live video), `video` (the rules of an entry and of its edit, the newest first, the last day a video was watched), `video-channels` (the channel of each entry: its identifier, otherwise its name without case or spaces, an entry without an identifier joining the identified channel of the same name; per channel the number of videos, the total time, the last day and the most recent name) and `english-time` (`EPISODE_EQUIVALENT_MINUTES`, 40: what a viewing counts in the weekly total and what a video is worth in episodes; the English time of an ISO week). `vocabulary`, `vocabulary-list` and `vocabulary-places` know the place `video`. |
+| Application | `application/learning`: the ports `VideoRepository`, `VideoMetadataSource` (one for the keyed source, one for the keyless one, the keyed one absent without a key) and `MetadataLog`; `PreviewVideo` (the three levels below, and "already watched on"), `ManageVideos` (library with channels, add on the log day or an earlier day, edit of the day and the duration, removal) and `GetEnglishWeek`. `loadScoreSources` and `loadLifeHistory` read the videos, so the score, its history and the experience of a day count them; traits, achievements, missions and plan evidence do not. |
+| Infrastructure | `infrastructure/youtube`: `YoutubeDataClient` (`videos.list` with `snippet` and `contentDetails`, the key in the header `X-Goog-Api-Key` and never in the address), `YoutubeOembedClient` (`www.youtube.com/oembed`), both on the platform fetch with a 5 second time limit; a failure is reported as a kind and a short detail built from the status and a reason word, never from the text of the error. `infrastructure/database/prisma-video-repository`. |
+| Interface | `interface/learning/videos.controller`, `video-response`. `YOUTUBE_API_KEY` is read by `interface/configuration/video-configuration`; the module writes one line at start when it is not set, and each failed call as a warning. |
+| Contracts | `packages/contracts/src/learning/videos.ts`; the sighting place `video`, the vocabulary filter `videoId`, `weeklyEnglishHours` in the goals. |
+| Web | `style/format/videos` (a duration as YouTube writes it, the weekly total), the sizes `videoThumbnailSm`, `Md`, `Lg` and the proportion `video`; `ui/VideoThumbnail` (the image of `i.ytimg.com`, loaded by the browser without a referrer; a neutral placeholder when it fails or when YouTube answers its stand-in image). `data`: `useVideoLibrary`, `useVideoDetail`, `useVideoPreview`, `useEnglishWeek`, `useVideoActions`. `features/learning`: `VideosLibrary` (the view `?view=videos`: the paste field, the list by date or grouped by channel), `VideoAdd` (the preview card, which asks for what YouTube did not give and enables "Add" once it is complete), `VideoPanel` (`?video=`: day and duration, words, "+ Word", "Open on YouTube", removal), `EnglishWeekBand` (on the Series and Videos views) and the view functions `video-view` and `video-length`. The goals panel has "English time a week". |
+
+| Level | When | What the preview asks |
+|---|---|---|
+| YouTube Data API | A key is set and the call succeeds | Nothing; the duration alone when YouTube gives none (`no_duration`) |
+| oEmbed | No key (`no_key`), a refused key (`key_refused`), a used-up quota (`quota_used_up`), no answer (`youtube_unreachable`) | The duration |
+| Neither | oEmbed does not answer (`youtube_unreachable`) or withholds the details (`details_withheld`) | The title, the channel and the duration; the thumbnail address is derived from the identifier |
+
+A video that YouTube does not know is answered as such, and a link that is not accepted with its refusal; neither is an error.
+
+| Route | Purpose |
+|---|---|
+| `GET /api/learning/videos/preview?url=` | The preview of a pasted link, its refusal, or "unknown video"; a read, so no milestones run |
+| `GET`, `POST /api/learning/videos` | The entries, most recent first, with their channel key and number of words, and the channels; add an entry with what the preview showed |
+| `GET`, `PUT`, `DELETE /api/learning/videos/:id` | An entry with its words and its address on YouTube; its day and duration; removal |
+| `GET /api/learning/english-week?date=` | The series time, the video time, their total and the goal of an ISO week |
 
 ## Principles
 - Layer boundaries are enforced by lint rules, so a violation fails the build.

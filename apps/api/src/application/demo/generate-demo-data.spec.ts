@@ -161,6 +161,7 @@ describe("generateDemoData", () => {
       weeklyAlcoholFreeDays: 5,
       weeklyRunningKm: 20,
       weeklyEnglishEpisodes: 5,
+      weeklyEnglishHours: 5,
       weeklyPagesRead: 100,
       weeklyNewSenses: 30,
       weeklyOutings: 2,

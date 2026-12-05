@@ -27,6 +27,10 @@ import {
   type VocabularyRepository,
 } from "../../application/learning/vocabulary-repository.js";
 import { CLOCK, type Clock } from "../../application/clock.js";
+import {
+  VIDEO_REPOSITORY,
+  type VideoRepository,
+} from "../../application/learning/video-repository.js";
 import { CurrentPlanTimelines } from "../../application/plans/current-plan-timelines.js";
 import { PlanTimelines } from "../../application/plans/plan-timelines.js";
 import type { ScoreRepositories } from "../../application/score/score-sources.js";
@@ -41,6 +45,7 @@ export const scoreRepositoriesProvider = {
     goals: GoalsRepository,
     gym: GymRepository,
     series: SeriesRepository,
+    videos: VideoRepository,
     books: BookRepository,
     vocabulary: VocabularyRepository,
     plans: PlanTimelines,
@@ -51,6 +56,7 @@ export const scoreRepositoriesProvider = {
     goals,
     gym,
     series,
+    videos,
     books,
     vocabulary,
     plans: new CurrentPlanTimelines(plans, clock),
@@ -61,6 +67,7 @@ export const scoreRepositoriesProvider = {
     GOALS_REPOSITORY,
     GYM_REPOSITORY,
     SERIES_REPOSITORY,
+    VIDEO_REPOSITORY,
     BOOK_REPOSITORY,
     VOCABULARY_REPOSITORY,
     PlanTimelines,

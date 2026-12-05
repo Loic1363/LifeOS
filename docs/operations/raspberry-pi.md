@@ -117,6 +117,7 @@ nano .env.production
 | `BACKUP_TIME` | `03:30` |
 | `POSTGRES_PASSWORD` | The 48 characters printed by `openssl rand -hex 24`: letters and digits only |
 | `GARMIN_PERSONAL_API_KEY`, `GARMIN_PERSONAL_API_KEY_EXPIRES`, `GARMIN_SYNC_INTERVAL_MINUTES`, `OPEN_LIBRARY_CONTACT`, `DEEPL_API_KEY`, `MYMEMORY_CONTACT` | The values of the `.env` of your PC, typed by hand |
+| `YOUTUBE_API_KEY` | Optional, from the first version with the Videos view of Learning: the YouTube key you received, or nothing. See "The YouTube key" |
 | `FILES_CACHE_MAX_MB` | `500` |
 
 The file holds the database password and your keys: it stays on the Pi, readable by you only, and is never copied into the repository.
@@ -420,6 +421,37 @@ docker image ls 'ghcr.io/<owner>/lifeos-*'
 ```
 docker image rm ghcr.io/<owner>/lifeos-api:<old-version> ghcr.io/<owner>/lifeos-web:<old-version> ghcr.io/<owner>/lifeos-tools:<old-version> ghcr.io/<owner>/lifeos-updater:<old-version>
 ```
+
+### The YouTube key
+
+Learning → Videos asks YouTube for the title, the channel, the duration and the thumbnail of a pasted link. The setting `YOUTUBE_API_KEY` decides how much YouTube gives:
+
+| `YOUTUBE_API_KEY` | What happens when a link is pasted |
+| --- | --- |
+| Holds a key that YouTube accepts | The preview shows the title, the channel, the thumbnail and the duration; "Add" is ready at once |
+| Empty or absent | LifeOS keeps working. The title, the channel and the thumbnail come from YouTube's public endpoint, the preview says "No YouTube key is set" and asks you to type the duration before "Add" |
+| Holds a key that YouTube refuses, or whose daily allowance is used up | The same as without a key, and the preview says which of the two it is |
+
+Whatever the key, when YouTube cannot be reached at all the preview says so and asks for the title, the channel and the duration, so a video can always be added.
+
+To set, change or remove the key, with the alias of "Every day":
+
+```
+nano .env.production
+lifeos up -d
+```
+
+In the file, write the line `YOUTUBE_API_KEY=<the key>` with nothing around the key, or leave it empty after the `=` to stop using it. `lifeos up -d` recreates the API with the new setting and leaves the other services as they are; `lifeos restart api` would keep the old setting. Then check:
+
+```
+lifeos logs --tail 50 api | grep -i youtube
+```
+
+Without a key the API writes "YOUTUBE_API_KEY is not set: the duration of a video is typed by hand" at each start; with a key the line is absent. Then paste a link in Learning → Videos: with a working key, the duration is shown without being asked.
+
+The setting is read by the versions that have the Videos view; an earlier version ignores the line. A line already written when such a version is installed from Settings → Versions is used at once, with no command. A key with a space in it, or longer than 120 characters, stops the API at its start with a message that names `YOUTUBE_API_KEY` and never shows the key: correct the line and run `lifeos up -d` again.
+
+The key is written in `.env.production` only, which you alone can read. The API sends it to YouTube in a request header, never in an address; it is never sent to the browser and never written to the logs, where a failed call is recorded as the service and the reason only.
 
 ### The registry token
 

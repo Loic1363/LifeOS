@@ -30,6 +30,7 @@ import { PrismaProfileRepository } from "../../src/infrastructure/database/prism
 import { PrismaRewardsRepository } from "../../src/infrastructure/database/prisma-rewards-repository.ts";
 import { PrismaSeriesRepository } from "../../src/infrastructure/database/prisma-series-repository.ts";
 import { PrismaSettingsRepository } from "../../src/infrastructure/database/prisma-settings-repository.ts";
+import { PrismaVideoRepository } from "../../src/infrastructure/database/prisma-video-repository.ts";
 import { PrismaVocabularyRepository } from "../../src/infrastructure/database/prisma-vocabulary-repository.ts";
 import { AppModule } from "../../src/interface/app.module.ts";
 import { configureApp } from "../../src/interface/configure-app.ts";
@@ -95,6 +96,7 @@ beforeAll(async () => {
     new PrismaCalendarEventRepository(prisma),
     new PrismaSeriesRepository(prisma),
     new PrismaBookRepository(prisma),
+    new PrismaVideoRepository(prisma),
     new PrismaVocabularyRepository(prisma),
     new PrismaGymRepository(prisma),
     new PrismaMilestonesRepository(prisma),
