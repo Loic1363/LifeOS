@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.5.1] — 2026-12-06
+
+- 0045 — Housekeeping: database target safety, English label, minor records ([report](docs/reports/0045-housekeeping.md))
+
 ## [0.5.0] — 2026-12-05
 
 - 0044 — Learning: YouTube videos ([report](docs/reports/0044-youtube-videos.md))
