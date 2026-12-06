@@ -123,6 +123,18 @@ describe("pillarRings", () => {
     ]);
   });
 
+  it("labels the English criterion of the Learning ring English watching", () => {
+    const learning = pillarRings(SCORE).find(
+      (ring) => ring.label === "Learning",
+    );
+
+    expect(learning?.breakdown?.rows.map((row) => row.label)).toEqual([
+      "English watching",
+      "Reading",
+      "Vocabulary",
+    ]);
+  });
+
   it("says a pillar without a data source is not tracked yet", () => {
     const score = {
       ...EMPTY_SCORE,

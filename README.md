@@ -38,6 +38,8 @@ LifeOS is a personal dashboard that tracks daily habits and Garmin data on the l
 
 `npm run test:integration` creates and uses `<database>_test` on the same database service.
 
+The root `.env` only fills the variables that are missing: a `DATABASE_URL` already set in the environment is never replaced, by any script or Prisma command. Every Prisma command that reaches a database, `db:migrate`, `db:reset`, `db:seed` and the preview commands print their target first, for example `Database target: host 127.0.0.1:5432, database lifeos_test`, without the user or the password. Read that line before going on: in a POSIX shell, `DATABASE_URL=… && npx prisma migrate deploy` sets a shell variable that the command never receives, so the line then names the database of `.env`; write `DATABASE_URL=… npx prisma migrate deploy` on one command, or `export` the variable.
+
 ## Demo data
 
 `npm run db:seed -- lifeos_test` fills the test database with demo data, so every screen can be checked with realistic values without touching the development database. It takes the credentials from `DATABASE_URL` in `.env` and the database name from the command line, builds the API, creates the test database when it is missing, applies pending migrations, then writes:

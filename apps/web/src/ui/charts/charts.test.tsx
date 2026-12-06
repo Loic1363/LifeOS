@@ -911,7 +911,7 @@ describe("ProgressBar breakdown", () => {
           title: "Learning · last 30 days",
           rows: [
             {
-              label: "English episodes",
+              label: "English watching",
               value: "48 / 120",
               detail: "9 episodes in 30 days · 5 a week",
             },
@@ -927,7 +927,7 @@ describe("ProgressBar breakdown", () => {
       within(panel)
         .getAllByRole("term")
         .map((term) => term.textContent),
-    ).toEqual(["English episodes", "Reading"]);
+    ).toEqual(["English watching", "Reading"]);
     expect(
       within(panel)
         .getAllByRole("definition")

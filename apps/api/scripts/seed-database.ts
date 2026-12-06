@@ -3,6 +3,7 @@ import { loadRootEnvironmentFile } from "../src/interface/configuration/root-env
 import { createTestDatabaseIfMissing } from "../test/integration/create-test-database.ts";
 import { applyMigrations } from "./apply-migrations.ts";
 import { askForDatabaseName } from "./ask-for-database-name.ts";
+import { announceDatabaseTarget } from "./database-target.ts";
 import {
   formatDemoSummary,
   planDemoSeed,
@@ -23,6 +24,7 @@ async function loadDemoDataDatabase(): Promise<typeof DemoDataDatabaseModule> {
 async function seedDatabase(): Promise<void> {
   loadRootEnvironmentFile();
   const plan = planDemoSeed(process.env, process.argv[2]);
+  announceDatabaseTarget(plan.databaseUrl);
   await createTestDatabaseIfMissing(plan.databaseUrl);
   await applyMigrations(plan.databaseUrl);
   const demo = await loadDemoDataDatabase();

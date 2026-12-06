@@ -453,7 +453,7 @@ describe("the hero row", () => {
       within(learning)
         .getAllByRole("term")
         .map((term) => term.textContent),
-    ).toEqual(["English episodes", "Reading", "Vocabulary"]);
+    ).toEqual(["English watching", "Reading", "Vocabulary"]);
     expect(
       within(learning)
         .getAllByRole("definition")

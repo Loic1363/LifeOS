@@ -6,6 +6,11 @@ import type { HeroSpan } from "./source-hero";
 
 export const ONE_COLUMN_RECORDS = 2;
 
+export const WEAKEST_RECORDS_SHOWN = {
+  gymSessionsInBestWeek: 3,
+  bestRunningWeekM: 5000,
+} as const;
+
 export const RECORD_TITLES = {
   bestSleep: "Best sleep, 30 nights",
   lowestWeight: "Lowest weight",
@@ -75,7 +80,8 @@ function added(
             detail: recordDate(mostSteps.date, today),
           },
         },
-    bestRunningWeek === null
+    bestRunningWeek === null ||
+    bestRunningWeek.distanceM < WEAKEST_RECORDS_SHOWN.bestRunningWeekM
       ? null
       : {
           date: bestRunningWeek.date,
@@ -87,7 +93,8 @@ function added(
             detail: recordDate(bestRunningWeek.date, today),
           },
         },
-    mostGymSessions === null
+    mostGymSessions === null ||
+    mostGymSessions.sessions < WEAKEST_RECORDS_SHOWN.gymSessionsInBestWeek
       ? null
       : {
           date: mostGymSessions.date,

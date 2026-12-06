@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { announceDatabaseTarget } from "../../scripts/database-target.js";
 import { createTestDatabaseIfMissing } from "./create-test-database.js";
 import { requireTestDatabaseUrl } from "./test-database-url.js";
 
@@ -25,6 +26,7 @@ async function deployMigrations(testDatabaseUrl: string): Promise<void> {
 
 export default async function setup(): Promise<void> {
   const testDatabaseUrl = requireTestDatabaseUrl(process.env["DATABASE_URL"]);
+  announceDatabaseTarget(testDatabaseUrl);
   await createTestDatabaseIfMissing(testDatabaseUrl);
   await deployMigrations(testDatabaseUrl);
 }

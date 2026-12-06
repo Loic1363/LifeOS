@@ -9,6 +9,7 @@ import type { MarkerArea } from "../AreaMarker/AreaMarker";
 import { CrossFade } from "../CrossFade/CrossFade";
 import { DeltaBadge, type KpiDelta } from "../DeltaBadge/DeltaBadge";
 import styles from "./charts.module.css";
+import { useInsideViewport } from "./use-inside-viewport";
 
 export type ProgressTone = "default" | "over" | "muted";
 
@@ -109,8 +110,15 @@ export function ProgressBreakdownPanel({
   breakdown: ProgressBreakdown;
   open: boolean;
 }): ReactElement {
+  const panel = useInsideViewport<HTMLDivElement>(open);
   return (
-    <div id={id} className={styles["breakdown"]} role="tooltip" hidden={!open}>
+    <div
+      ref={panel}
+      id={id}
+      className={styles["breakdown"]}
+      role="tooltip"
+      hidden={!open}
+    >
       <span className={styles["breakdownTitle"]}>{breakdown.title}</span>
       {breakdown.rows.length > 0 && (
         <dl className={styles["breakdownRows"]}>

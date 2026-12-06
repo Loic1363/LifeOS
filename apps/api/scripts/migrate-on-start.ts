@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { applyMigrations } from "./apply-migrations.ts";
+import { announceDatabaseTarget } from "./database-target.ts";
 import { rotateBackups, takeBackup } from "./operations/backup-store.ts";
 import {
   type OperationsContext,
@@ -105,6 +106,7 @@ async function settleInstantsOrLeaveUnsettled(
 
 export async function migrateOnStart(): Promise<void> {
   const context = operationsContext();
+  announceDatabaseTarget(context.environment.databaseUrl);
   const database = requireDatabaseName(
     databaseNameOfUrl(context.environment.databaseUrl),
   );

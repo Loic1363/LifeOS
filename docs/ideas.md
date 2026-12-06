@@ -26,6 +26,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Local preview: import a backup of the Raspberry Pi into `lifeos_preview`, to look at real data on the PC without touching `lifeos`.
 - Local preview: extend the demo data with calendar days (events in the current week) when the calendar work starts.
 - A CI status badge at the top of `README.md`.
+- A guard that refuses a writing database command when no database address was passed and `.env` would be used silently.
 
 ## Confirmed modules (planned)
 
