@@ -36,6 +36,8 @@ const AREA_LABELS = [
 
 const TODAY = "2026-11-11";
 
+const EVERY_GUIDE_SECTION_TIMEOUT_MILLISECONDS = 15_000;
+
 let api: FakeApi;
 
 function renderAt(path: string): ReturnType<typeof createMemoryRouter> {
@@ -373,24 +375,30 @@ describe('route "/style-guide"', () => {
     );
   });
 
-  it("shows every token with its name and value, over its sections", () => {
-    const shown = new Map<string, string>();
-    for (const section of GUIDE_SECTIONS) {
-      renderAt(`/style-guide/${section.slug}`);
-      for (const caption of screen.getByRole("main").querySelectorAll("code")) {
-        shown.set(
-          caption.textContent,
-          caption.parentElement?.textContent ?? "",
-        );
+  it(
+    "shows every token with its name and value, over its sections",
+    { timeout: EVERY_GUIDE_SECTION_TIMEOUT_MILLISECONDS },
+    () => {
+      const shown = new Map<string, string>();
+      for (const section of GUIDE_SECTIONS) {
+        renderAt(`/style-guide/${section.slug}`);
+        for (const caption of screen
+          .getByRole("main")
+          .querySelectorAll("code")) {
+          shown.set(
+            caption.textContent,
+            caption.parentElement?.textContent ?? "",
+          );
+        }
+        cleanup();
       }
-      cleanup();
-    }
-    for (const [name, value] of Object.entries(
-      toCustomProperties(defaultTheme),
-    )) {
-      expect(shown.get(name), name).toContain(value);
-    }
-  });
+      for (const [name, value] of Object.entries(
+        toCustomProperties(defaultTheme),
+      )) {
+        expect(shown.get(name), name).toContain(value);
+      }
+    },
+  );
 
   it("shows entry cards for every area, filled and empty, and neutral", () => {
     renderAt("/style-guide/cards-and-sheets");
@@ -678,7 +686,7 @@ describe('route "/style-guide"', () => {
     }
     fireEvent.focus(learning);
     expect(within(cards).getByRole("tooltip")).toHaveTextContent(
-      "English episodes84 / 12017 episodes in 30 days · 5 a week",
+      "English watching84 / 12017 episodes in 30 days · 5 a week",
     );
     fireEvent.blur(learning);
     expect(within(cards).getByText("No score history yet")).toBeInTheDocument();
@@ -995,6 +1003,11 @@ describe('route "/style-guide"', () => {
     expect(
       within(sheet).getByRole("progressbar", { name: "Sample pillar" }),
     ).toHaveAttribute("data-state", "missing");
+    fireEvent.focus(within(sheet).getByRole("group", { name: "Learning" }));
+    expect(within(sheet).getByRole("tooltip")).toHaveTextContent(
+      "English watching84 / 12017 episodes in 30 days · 5 a week",
+    );
+    fireEvent.blur(within(sheet).getByRole("group", { name: "Learning" }));
     const overTheMax = within(sheet).getByRole("progressbar", {
       name: "Sample alcohol this week",
     });

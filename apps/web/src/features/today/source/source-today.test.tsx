@@ -198,6 +198,21 @@ describe("Today in the Source style", () => {
     expect(layer("learning")).toHaveAttribute("data-dimmed", "false");
   });
 
+  it("labels the English criterion of the Learning ring English watching", async () => {
+    await openSource();
+    const learning = within(progress()).getByRole("group", {
+      name: /^Learning, 84/,
+    });
+
+    fireEvent.focus(learning);
+
+    expect(
+      within(within(learning).getByRole("tooltip"))
+        .getAllByRole("term")
+        .map((term) => term.textContent),
+    ).toEqual(["English watching", "Reading", "Vocabulary"]);
+  });
+
   it("reads the chart week by week from the keyboard with its total and each pillar", async () => {
     await openSource();
     const reader = within(progress()).getByRole("slider");
@@ -396,6 +411,51 @@ describe("the records of the Source hero", () => {
     ]);
   });
 
+  it("hides a best running week under 5 km and a best gym week under 3 sessions, the next records in their rows", async () => {
+    api.records = {
+      ...RECORDS,
+      bestRunningWeek: { date: "2026-11-08", distanceM: 4200 },
+      mostGymSessions: { date: "2026-11-05", sessions: 1 },
+    };
+    await openSource();
+    const section = screen.getByRole("region", {
+      name: "Milestone and records",
+    });
+
+    await within(section).findByText("Best sleep, 30 nights");
+    expect(within(section).queryByText("Best running week")).toBeNull();
+    expect(within(section).queryByText("Gym sessions, best week")).toBeNull();
+    expect(
+      within(section)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "Best sleep, 30 nights 87Tue 3 Nov",
+      "Longest run 10 kmSun 1 Nov",
+    ]);
+  });
+
+  it("keeps a best gym week of 3 sessions in its row", async () => {
+    api.records = {
+      ...RECORDS,
+      mostGymSessions: { date: "2026-11-09", sessions: 3 },
+    };
+    await openSource();
+    const section = screen.getByRole("region", {
+      name: "Milestone and records",
+    });
+
+    await within(section).findByText("Gym sessions, best week");
+    expect(
+      within(section)
+        .getAllByRole("listitem")
+        .map((row) => row.textContent),
+    ).toEqual([
+      "Gym sessions, best week 3Mon 9 Nov",
+      "Best running week 26.1 kmSun 8 Nov",
+    ]);
+  });
+
   it("leaves the records of Classic as they were", async () => {
     api.records = RECORDS;
     renderToday({ now: NOON_ON_TODAY });
@@ -545,5 +605,66 @@ describe("the rings of the Source hero", () => {
       "rest",
     );
     expect(drawnOffsets()).toEqual(DRAWN_OFFSETS);
+  });
+});
+
+describe("the criteria of a ring on a 390 px screen", () => {
+  const SCREEN_WIDTH = 390;
+  const CRITERIA_WIDTH = 220;
+  const RING_LEFT: Readonly<Record<string, number>> = {
+    health: 36,
+    social: 146,
+    learning: 256,
+  };
+
+  function boxAt(left: number, width: number): DOMRect {
+    return {
+      left,
+      right: left + width,
+      width,
+      top: 0,
+      bottom: 0,
+      height: 0,
+      x: left,
+      y: 0,
+      toJSON: () => ({}),
+    };
+  }
+
+  function criteriaShiftOf(name: RegExp): string {
+    const ring = within(progress()).getByRole("group", { name });
+    fireEvent.focus(ring);
+    const shift = within(ring)
+      .getByRole("tooltip")
+      .style.getPropertyValue("--viewport-shift");
+    fireEvent.blur(ring);
+    return shift;
+  }
+
+  beforeEach(() => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      SCREEN_WIDTH,
+    );
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function boxOf(this: HTMLElement): DOMRect {
+        const pillar = this.parentElement?.getAttribute("data-pillar");
+        return this.getAttribute("role") === "tooltip" &&
+          typeof pillar === "string"
+          ? boxAt(RING_LEFT[pillar] ?? 0, CRITERIA_WIDTH)
+          : boxAt(0, 0);
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("moves the criteria of the Learning ring back inside the screen, and leaves the two that fit", async () => {
+    await openSource();
+
+    expect(criteriaShiftOf(/^Health, 236/)).toBe("");
+    expect(criteriaShiftOf(/^Social, 200/)).toBe("");
+    expect(criteriaShiftOf(/^Learning, 84/)).toBe("-102px");
   });
 });

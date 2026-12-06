@@ -149,7 +149,7 @@ describe("the hero pillars", () => {
       title: "Learning · last 30 days of habits",
       rows: [
         {
-          label: "English episodes",
+          label: "English watching",
           value: "48 / 120",
           detail: "9 episodes in 30 days · 5 a week",
         },

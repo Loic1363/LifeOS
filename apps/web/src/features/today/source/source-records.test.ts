@@ -2,6 +2,7 @@ import type { RecordsResponse } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
 import {
   ONE_COLUMN_RECORDS,
+  WEAKEST_RECORDS_SHOWN,
   sourceRecordHighlights,
   sourceRecords,
 } from "./source-records";
@@ -66,6 +67,94 @@ describe("sourceRecordHighlights", () => {
         (item) => item.title,
       ),
     ).toEqual(["Longest run", "Best running week"]);
+  });
+
+  it("keeps the thresholds of the weak records in one place: 3 gym sessions and 5 km", () => {
+    expect(WEAKEST_RECORDS_SHOWN).toEqual({
+      gymSessionsInBestWeek: 3,
+      bestRunningWeekM: 5000,
+    });
+  });
+
+  it("hides a best gym week below 3 sessions, and the next record takes its row", () => {
+    for (const sessions of [1, 2]) {
+      const titles = sourceRecordHighlights(
+        { ...RECORDS, mostGymSessions: { date: "2026-11-22", sessions } },
+        TODAY,
+      ).map((item) => item.title);
+
+      expect(titles).toEqual([
+        "Lowest weight",
+        "Longest run",
+        "Best running week",
+        "Best sleep, 30 nights",
+        "Most steps in a day",
+      ]);
+    }
+  });
+
+  it("shows a best gym week of exactly 3 sessions", () => {
+    const gym = sourceRecordHighlights(
+      { ...NONE, mostGymSessions: { date: "2026-11-22", sessions: 3 } },
+      TODAY,
+    );
+
+    expect(gym.map((item) => [item.title, item.value])).toEqual([
+      ["Gym sessions, best week", "3"],
+    ]);
+  });
+
+  it("hides a best running week below 5 km, and the next record takes its row", () => {
+    const records = {
+      ...RECORDS,
+      bestRunningWeek: { date: "2026-11-29", distanceM: 4999 },
+    };
+
+    expect(
+      sourceRecordHighlights(records, TODAY).map((item) => item.title),
+    ).toEqual([
+      "Lowest weight",
+      "Longest run",
+      "Best sleep, 30 nights",
+      "Gym sessions, best week",
+      "Most steps in a day",
+    ]);
+    expect(
+      sourceRecords(
+        { ...records, lowestWeight: { date: TODAY, weightKg: 100.6 } },
+        TODAY,
+        "narrow",
+      ).highlights.map((item) => item.title),
+    ).toEqual(["Longest run", "Best sleep, 30 nights"]);
+  });
+
+  it("shows a best running week of exactly 5 km", () => {
+    const running = sourceRecordHighlights(
+      { ...NONE, bestRunningWeek: { date: "2026-11-29", distanceM: 5000 } },
+      TODAY,
+    );
+
+    expect(running.map((item) => [item.title, item.value])).toEqual([
+      ["Best running week", "5 km"],
+    ]);
+  });
+
+  it("hides both weak records together and keeps every other record", () => {
+    expect(
+      sourceRecordHighlights(
+        {
+          ...RECORDS,
+          bestRunningWeek: { date: "2026-11-29", distanceM: 3200 },
+          mostGymSessions: { date: "2026-11-22", sessions: 1 },
+        },
+        TODAY,
+      ).map((item) => item.title),
+    ).toEqual([
+      "Lowest weight",
+      "Longest run",
+      "Best sleep, 30 nights",
+      "Most steps in a day",
+    ]);
   });
 
   it("shows the lowest weight again once its day is past", () => {

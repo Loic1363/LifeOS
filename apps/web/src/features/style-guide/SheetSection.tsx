@@ -111,7 +111,7 @@ const SHEET_PILLARS: readonly ProgressBarProps[] = [
       title: "Learning · last 30 days of habits",
       rows: [
         {
-          label: "English episodes",
+          label: "English watching",
           value: "84 / 120",
           detail: "17 episodes in 30 days · 5 a week",
         },

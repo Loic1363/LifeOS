@@ -87,7 +87,7 @@ const CRITERION_LABELS: Readonly<Record<ScoreCriterionKey, string>> = {
   weight: "Weight plan",
   gym: "Gym",
   homeUpkeep: "Home upkeep",
-  englishEpisodes: "English episodes",
+  englishEpisodes: "English watching",
   reading: "Reading",
   vocabulary: "Vocabulary",
   outings: "Outings",

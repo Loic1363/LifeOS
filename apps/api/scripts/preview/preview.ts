@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { loadRootEnvironmentFile } from "../../src/interface/configuration/root-environment-file.ts";
 import { askForDatabaseName } from "../ask-for-database-name.ts";
+import { announceDatabaseTarget } from "../database-target.ts";
 import {
   installStateOf,
   readInstallFacts,
@@ -127,15 +128,22 @@ async function reset(settings: () => PreviewSettings): Promise<number> {
   return 0;
 }
 
+function announcingItsTarget(command: Command): Command {
+  return (settings) => {
+    announceDatabaseTarget(settings().databaseUrl);
+    return command(settings);
+  };
+}
+
 const COMMANDS: Readonly<Record<string, Command>> = {
   ports: checkPorts,
   dependencies: checkDependencies,
   "dependencies-installed": recordDependencies,
-  database: prepareDatabase,
-  migrate,
-  "demo-data": demoData,
-  run,
-  reset,
+  database: announcingItsTarget(prepareDatabase),
+  migrate: announcingItsTarget(migrate),
+  "demo-data": announcingItsTarget(demoData),
+  run: announcingItsTarget(run),
+  reset: announcingItsTarget(reset),
 };
 
 async function main(name: string | undefined): Promise<number> {
