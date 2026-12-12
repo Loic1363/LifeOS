@@ -83,6 +83,7 @@ const PERIOD = {
   declined: 0,
   missed: 0,
   standing: "open",
+  reachedOn: null,
   toActOn: TIME_OF_THE_WEEK,
 };
 

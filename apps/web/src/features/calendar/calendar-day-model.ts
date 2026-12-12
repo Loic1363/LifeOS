@@ -10,6 +10,7 @@ import {
   formatDayHeading,
   formatDistance,
   formatDuration,
+  formatMonth,
   formatPace,
   formatTimeRange,
   formatWeekday,
@@ -245,19 +246,42 @@ export function dayToOpenFor(
   return period.to < today ? period.to : period.from;
 }
 
+function monthOf(day: CalendarDateText): string {
+  return day.slice(0, "YYYY-MM".length);
+}
+
+export function namedMonth(
+  period: Pick<PlanPeriod, "from" | "to">,
+  first: CalendarDateText,
+  last: CalendarDateText,
+): string | null {
+  const weekStraddles = monthOf(first) !== monthOf(last);
+  const withinOneMonth = monthOf(period.from) === monthOf(period.to);
+  const coversTheWeek = period.from <= first && period.to >= last;
+  return weekStraddles && withinOneMonth && !coversTheWeek
+    ? formatMonth(toLocalDate(period.from))
+    : null;
+}
+
+function withMonth(text: string, month: string | null): string {
+  return month === null ? text : `${text}${SEPARATOR}${month}`;
+}
+
 function periodEntry(
   period: PlanPeriod,
   facts: CalendarFacts,
   opening: DayOpening,
-  place: string,
+  first: CalendarDateText,
+  last: CalendarDateText,
 ): PeriodEntry {
+  const month = namedMonth(period, first, last);
   return {
-    key: `${String(period.planId)}@${period.to}#${place}`,
+    key: `${String(period.planId)}@${period.to}#${first}`,
     tone: periodTone(period),
     title: period.title,
-    progress: shortProgress(period),
+    progress: withMonth(shortProgress(period), month),
     standing: shownStanding(period),
-    label: `${period.title}, ${periodProgress(period)}, ${periodWords(period, facts.today).toLowerCase()}`,
+    label: `${period.title}, ${withMonth(periodProgress(period), month)}, ${periodWords(period, facts.today).toLowerCase()}`,
     onOpen: () => {
       opening.onOpenDay(dayToOpenFor(period, facts.today));
     },
@@ -321,7 +345,7 @@ export function monthModel(
             dayOf(day, facts, opening, !sameMonth(day, date)),
           ),
           periods: periodsOver(facts, first, last).map((period) =>
-            periodEntry(period, facts, opening, first),
+            periodEntry(period, facts, opening, first, last),
           ),
         },
       ];
@@ -347,7 +371,7 @@ export function weekModel(
       first === undefined || last === undefined
         ? []
         : periodsOver(facts, first, last).map((period) =>
-            periodEntry(period, facts, opening, first),
+            periodEntry(period, facts, opening, first, last),
           ),
   };
 }

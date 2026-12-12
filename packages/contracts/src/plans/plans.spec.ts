@@ -109,6 +109,7 @@ const PERIOD = {
   declined: 0,
   missed: 0,
   standing: "open",
+  reachedOn: null,
   toActOn: TIME_OF_THE_WEEK,
 };
 
@@ -523,8 +524,17 @@ describe("the answers", () => {
     ).toEqual(["declinedOn"]);
   });
 
-  it("describe a period with its target, what was done, declined and missed, and the occurrence to act on", () => {
+  it("describe a period with its target, what was done, declined and missed, the day it was reached and the occurrence to act on", () => {
     expect(planPeriodSchema.parse(PERIOD)).toEqual(PERIOD);
+    expect(
+      planPeriodSchema.parse({
+        ...PERIOD,
+        amount: 3,
+        standing: "done",
+        reachedOn: "2026-12-03",
+        toActOn: null,
+      }).reachedOn,
+    ).toBe("2026-12-03");
     for (const standing of ["open", "done", "declined", "missed"]) {
       expect(
         planPeriodSchema.safeParse({ ...PERIOD, standing, toActOn: null })
@@ -555,6 +565,12 @@ describe("the answers", () => {
     expect(issuePaths(planPeriodSchema, without(PERIOD, "toActOn"))).toEqual([
       "toActOn",
     ]);
+    expect(issuePaths(planPeriodSchema, without(PERIOD, "reachedOn"))).toEqual([
+      "reachedOn",
+    ]);
+    expect(
+      issuePaths(planPeriodSchema, { ...PERIOD, reachedOn: "3 Dec" }),
+    ).toEqual(["reachedOn"]);
     expect(issuePaths(planPeriodSchema, { ...PERIOD, period: "week" })).toEqual(
       [""],
     );

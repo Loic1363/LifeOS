@@ -247,6 +247,7 @@ function standingOf(
       declined: 0,
       missed: 0,
       standing: "open",
+      reachedOn: null,
       toActOn,
     },
   };
@@ -264,6 +265,20 @@ function standingOfTimes(
     return "missed";
   }
   return amount > 0 ? "done" : "declined";
+}
+
+function reachedOnAfter(
+  period: PlanPeriod,
+  changed: PlanOccurrence,
+  amount: number,
+): CalendarDateText | null {
+  if (amount < period.target) {
+    return null;
+  }
+  const latest = [period.reachedOn, changed.doneOn].filter(
+    (day): day is CalendarDateText => day !== null,
+  );
+  return latest.sort().at(-1) ?? null;
 }
 
 function renamed(plan: Plan, title: string): Pick<Plan, "next" | "period"> {
@@ -481,6 +496,7 @@ export class FakePlansApi {
             changed.state === "planned" || changed.state === "postponed"
               ? "open"
               : changed.state,
+          reachedOn: changed.state === "done" ? changed.doneOn : null,
           toActOn: changed,
         },
       };
@@ -508,6 +524,7 @@ export class FakePlansApi {
             ? 0
             : Math.round((amount / period.target) * PERCENT),
         standing: standingOfTimes(left, amount, missed),
+        reachedOn: reachedOnAfter(period, changed, amount),
         toActOn,
       },
     };

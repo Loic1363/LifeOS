@@ -3,6 +3,7 @@ import type {
   CalendarsResponse,
   Occurrence,
   PlanCategory,
+  PlanPeriod,
 } from "@lifeos/contracts";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -30,6 +31,7 @@ import {
   groupOf,
   itemsOfDay,
   monthModel,
+  namedMonth,
   periodTone,
   periodsOver,
   weekModel,
@@ -1115,6 +1117,60 @@ describe("the month", () => {
         label: "Stretching, 1 of 3 times, this week",
       },
     ]);
+  });
+
+  it("names the month after the progress of a monthly routine in a week that straddles two months, one entry per month", () => {
+    const weekOfTwoMonths = viewRange("week", "2026-11-30").days;
+    const november = { ...MONTH_OF_SHEETS, amount: 1, percent: 100 };
+    const december = planPeriod({
+      ...MONTH_OF_SHEETS,
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+    const shown = (
+      periods: readonly PlanPeriod[],
+      days: readonly CalendarDateText[],
+    ) =>
+      weekModel(days, facts({ periods }), opening()).periods.map(
+        ({ title, progress, label }) => [title, progress, label],
+      );
+
+    expect(shown([november, december], weekOfTwoMonths)).toEqual([
+      [
+        "Change the sheets",
+        "1/1 · Nov",
+        "Change the sheets, 1 of 1 time · Nov, this month",
+      ],
+      [
+        "Change the sheets",
+        "0/1 · Dec",
+        "Change the sheets, 0 of 1 time · Dec, until thu 31 dec",
+      ],
+    ]);
+    expect(shown([MONTH_OF_SHEETS], WEEK)).toEqual([
+      [
+        "Change the sheets",
+        "0/1",
+        "Change the sheets, 0 of 1 time, this month",
+      ],
+    ]);
+    expect(
+      shown(
+        [planPeriod({ from: "2026-11-30", to: "2026-12-06" })],
+        weekOfTwoMonths,
+      ).map(([, progress]) => progress),
+    ).toEqual(["1/3"]);
+    expect(
+      monthModel(
+        PLANS_TODAY,
+        NOVEMBER,
+        facts({ periods: [november, december] }),
+        opening(),
+      )
+        .weeks.find(({ key }) => key === "2026-11-30")
+        ?.periods.map(({ progress }) => progress),
+    ).toEqual(["1/1 · Nov", "0/1 · Dec"]);
+    expect(namedMonth(december, "2026-11-23", "2026-11-29")).toBeNull();
   });
 
   it("opens the day to act on from a period: today, or the nearest day of the period", () => {

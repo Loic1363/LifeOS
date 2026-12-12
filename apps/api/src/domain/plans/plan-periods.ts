@@ -13,7 +13,13 @@ import {
 import type { Plan } from "./plan.js";
 import type { PlanTimeline } from "./plan-day.js";
 import { type GoalUnit, TIMES_UNIT } from "./plan-rhythm.js";
-import { type DateSpan, earlierOf, isAfter, isBefore } from "./rhythm-dates.js";
+import {
+  type DateSpan,
+  earlierOf,
+  isAfter,
+  isBefore,
+  laterOf,
+} from "./rhythm-dates.js";
 
 export type PeriodStanding = "open" | "done" | "declined" | "missed";
 
@@ -27,6 +33,7 @@ export interface PeriodFacts {
   readonly missed: number;
   readonly title: string;
   readonly standing: PeriodStanding;
+  readonly reachedOn: CalendarDate | null;
   readonly toActOn: PlanOccurrence | null;
 }
 
@@ -57,6 +64,15 @@ function standingOfTimes(times: readonly PlanOccurrence[]): PeriodStanding {
   return counted(times, "done") > 0 ? "done" : "declined";
 }
 
+function lastDoneOn(times: readonly PlanOccurrence[]): CalendarDate | null {
+  return times.reduce<CalendarDate | null>((latest, time) => {
+    if (time.state !== "done" || time.doneOn === null) {
+      return latest;
+    }
+    return latest === null ? time.doneOn : laterOf(latest, time.doneOn);
+  }, null);
+}
+
 function resultPeriod(result: PlanOccurrence): PeriodFacts {
   return {
     from: result.windowStart,
@@ -68,6 +84,7 @@ function resultPeriod(result: PlanOccurrence): PeriodFacts {
     missed: result.state === "missed" ? 1 : 0,
     title: result.snapshot.title,
     standing: standingOfAResult(result),
+    reachedOn: result.state === "done" ? result.doneOn : null,
     toActOn: result,
   };
 }
@@ -79,6 +96,7 @@ function timesPeriod(times: readonly PlanOccurrence[]): PeriodFacts | null {
   if (first === undefined || last === undefined) {
     return null;
   }
+  const amount = counted(inOrder, "done");
   return {
     from: inOrder.reduce(
       (earliest, time) => earlierOf(earliest, time.windowStart),
@@ -87,11 +105,12 @@ function timesPeriod(times: readonly PlanOccurrence[]): PeriodFacts | null {
     to: first.windowEnd,
     unit: TIMES_UNIT,
     target: inOrder.length,
-    amount: counted(inOrder, "done"),
+    amount,
     declined: counted(inOrder, "declined"),
     missed: counted(inOrder, "missed"),
     title: last.snapshot.title,
     standing: standingOfTimes(inOrder),
+    reachedOn: amount === inOrder.length ? lastDoneOn(inOrder) : null,
     toActOn: inOrder.find(isOpen) ?? null,
   };
 }

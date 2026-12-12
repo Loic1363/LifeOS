@@ -101,3 +101,12 @@ The tolerance counted from the last done date disappears; flexible tasks become 
 --- END ADR-0038 ---
 
 Proceed with implementation, phases as planned, progress file updated after each phase.
+
+Report 0046 accepted. One short correction on the same branch.
+
+1. Today, a frequency routine whose period target is reached: show it once, on the day of the time that reached the target, with its progress (for example "3 of 3"). On the following days of the same period it does not appear on Today. No two lines with the same name on one day.
+2. Week view and week strip, a monthly frequency routine in a week that straddles two months: keep one entry per month and name its month after the progress (for example "Fridge, 0 of 1 · Dec" and "Fridge, 0 of 1 · Jan").
+
+Verification for this correction: run only the tests of the modules you touch while working, then the full unit suite once at the end; integration tests only if the API changed. Screenshots: Today and the week view at 1920 px in the default theme, one at 390 px in dark. No other browser, no parallel agents.
+
+Append a short "Correction" section to docs/reports/0046-calendar-routines.md with the results. Print only that section at the end.

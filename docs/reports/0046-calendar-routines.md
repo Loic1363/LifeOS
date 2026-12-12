@@ -285,3 +285,44 @@ The counts come from the one status listing mentioned under "Deviations", plus w
 | Tests and test doubles  | The specs and tests beside the files above; `apps/api/test/plan-samples.ts`; `apps/web/test/fake-plans-api.ts`, `fake-calendar-api.ts`, `fake-api.ts`                                                                                                                                                                      |
 | Configuration           | `config/achievements.json` (names)                                                                                                                                                                                                                                                                                         |
 | Documentation           | `README.md`, `docs/architecture.md`, `docs/ideas.md`, `docs/design/visual-reference.md`, `docs/operations/raspberry-pi.md`; new: `docs/specs/0046-calendar-routines.md`, `docs/decisions/ADR-0038-routines-fixed-days-or-frequency.md`, this report and `docs/reports/0046-calendar-routines/` (44 screenshots)             |
+
+## Correction
+
+Saturday 12 December 2026. The request is appended verbatim to `docs/specs/0046-calendar-routines.md`.
+
+### 1. Today: a reached routine shows once
+
+- A frequency routine whose target is reached shows once, under "Done", on the day of the time that reached it, with its progress ("3 of 3 times", "Goal reached"). It carries the actions of that time, so Undo stays on the line. On the following days of its period it is not on Today. A routine counted in an amount ("3 of 3 episodes") follows the same rule, on the day its amount was reached.
+- One line per routine on a day: a time of a frequency is folded into the line of its period. I applied this also to a period still open: after "Done" in "To watch", the routine stays one line there ("1 time to go, 2 of 3 times"), and no line "Stretching, Done" is added under "Done". The Undo of that time is then in the day panel of the calendar, not on Today. This is the one point beyond the two items, taken from "No two lines with the same name on one day".
+- The day of the reaching was not in the API answer for a routine counted in times. Periods gain `reachedOn`, the day of the last time done, or the day of the result: in the contract (`planPeriodSchema`), the domain (`plan-periods`) and the answer. Hence the integration tests below.
+
+### 2. A monthly routine in a week of two months
+
+In the week strip and in the rail of the month view, a monthly routine in a week that straddles two months keeps one entry per month, with its month after the progress: "Deep clean 0/1 · Dec" and "Deep clean 0/1 · Jan", read as "Deep clean, 0 of 1 time · Dec". The chips keep their short form "0/1", as every other chip of the strip does. A week inside one month is unchanged.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Tests of the touched modules, while working | Contracts 441; API plans and calendars, 15 files, 460; web Today 369, calendar and routines 409 |
+| `npm run test`, once at the end | Passes. Contracts: 27 files, 441 tests. API: 270 files, 4363 passed and 2 skipped. Web: 178 files, 3482 tests. Updater: 11 files, 199 tests. Release tool: 1 file, 18 tests |
+| `npm run test:integration` (the API answer changed) | Passes: 36 files, 403 tests, on `lifeos_test` (its first line: `Database target: host 127.0.0.1:5432, database lifeos_test`) |
+| `npm run build`, `npm run lint`, `npm run format:check` | Pass |
+
+New tests: the day a period is reached (domain), the field in the contract, five on Today (once on the day it is reached, with that time's actions; absent the following days, present on that day; one line for an open period; one line after a decline; Done then Undo on the reaching time), one on the named month in the strip and the rail.
+
+### Screenshots
+
+In `docs/reports/0046-calendar-routines/`, on fresh demo data on my scratch database, after "Done" on the last time of "Runs of the week":
+
+| File | What it shows |
+| --- | --- |
+| `correction-today-1920-light.png` | "Runs of the week, 3 of 3 times, Goal reached" once under "Done", with Decline and Undo; "Stretching", reached on Thursday 10 December, is not on Today; no name appears twice |
+| `correction-week-1920-light.png` | The week of 28 December 2026 to 3 January 2027: "Deep clean 0/1 · Dec" and "Deep clean 0/1 · Jan" |
+| `correction-week-390-dark.png` | The same week on a phone, in the dark theme |
+
+No console error, no sideways scroll.
+
+### Data and processes
+
+`lifeos` is unchanged (read-only counts, 52 lines identical to those before the task); `.env` was not opened and port 4000 not queried. My API (4100), my web server (5174), the headless browsers and the scratch container are stopped or removed. Docker Desktop and the development database are still running, as at the end of the report above.

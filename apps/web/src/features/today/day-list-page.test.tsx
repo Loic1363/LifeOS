@@ -306,7 +306,7 @@ describe("the routines in the list of Today", () => {
     ).toBeNull();
   });
 
-  it("settles the next time of a frequency on today with Done, from To watch", async () => {
+  it("settles the next time of a frequency on today with Done, from To watch, and keeps one line for it", async () => {
     api.plans.plans = [stretchingPlan()];
     renderToday();
     await shownGroup(TO_WATCH);
@@ -319,18 +319,58 @@ describe("the routines in the list of Today", () => {
     );
 
     await waitFor(() => {
-      expect(dayGroupLines(DONE)).toEqual(["Stretching"]);
+      expect(lineIn(TO_WATCH, "Stretching")).toHaveTextContent(
+        "StretchingOther1 time to go2 of 3 times · ends Sun 22 Nov",
+      );
     });
     expect(api.plans.requestsOf("PUT").at(-1)).toMatchObject({
       path: "/plans/7/occurrences/2026-11-17",
       body: { action: "done", doneOn: TODAY },
     });
-    expect(lineIn(DONE, "Stretching")).toHaveTextContent(
-      "StretchingOtherAny time of the dayDone on Wed 18 Nov",
+    expect(
+      within(await findDayList()).queryByRole("region", { name: DONE }),
+    ).toBeNull();
+    expect(
+      within(await findDayList()).getAllByRole("listitem", {
+        name: "Stretching",
+      }),
+    ).toHaveLength(1);
+  });
+
+  it("shows a frequency once, under Done with its progress, when its last time reaches the target, and undoes it from there", async () => {
+    api.plans.plans = [sheetsPlan()];
+    renderToday();
+    await shownGroup(TO_WATCH);
+    await waitFor(() => {
+      expect(dayGroupLines(TO_WATCH)).toContain("Change the sheets");
+    });
+
+    fireEvent.click(
+      within(dayLine("Change the sheets")).getByRole("button", {
+        name: "Done",
+      }),
     );
-    expect(lineIn(TO_WATCH, "Stretching")).toHaveTextContent(
-      "StretchingOther1 time to go2 of 3 times · ends Sun 22 Nov",
+
+    await waitFor(() => {
+      expect(dayGroupLines(DONE)).toEqual(["Change the sheets"]);
+    });
+    expect(dayLine("Change the sheets")).toHaveTextContent(
+      "Change the sheetsHome1 of 1 timeGoal reachedEnds Sun 22 Nov",
     );
+    expect(dayGroupLines(TO_WATCH)).toEqual(["Gym this week"]);
+
+    fireEvent.click(
+      within(dayLine("Change the sheets")).getByRole("button", {
+        name: "Undo for Change the sheets",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(dayGroupLines(TO_WATCH)).toContain("Change the sheets");
+    });
+    expect(
+      within(await findDayList()).queryByRole("region", { name: DONE }),
+    ).toBeNull();
   });
 
   it("marks a time of a frequency done on another day of its period", async () => {
@@ -392,7 +432,7 @@ describe("the routines in the list of Today", () => {
     ).toBeInTheDocument();
   });
 
-  it("declines the only time of a period, which leaves To watch for Done with its cross and Undo, then undoes it", async () => {
+  it("declines the only time of a period, which leaves To watch for one line under Done with its cross and Undo, then undoes it", async () => {
     api.plans.plans = [sheetsPlan()];
     renderToday();
     await shownGroup(TO_WATCH);
@@ -410,23 +450,15 @@ describe("the routines in the list of Today", () => {
     );
 
     await waitFor(() => {
-      expect(dayGroupLines(DONE)).toEqual([
-        "Change the sheets",
-        "Change the sheets",
-      ]);
+      expect(dayGroupLines(DONE)).toEqual(["Change the sheets"]);
     });
     expect(dayGroupLines(TO_WATCH)).toEqual(["Gym this week"]);
-    expect(
-      within(dayGroup(DONE))
-        .getAllByRole("listitem")
-        .map((line) => line.textContent),
-    ).toEqual([
-      expect.stringContaining("Any time of the dayDeclined"),
-      expect.stringContaining("0 of 1 timeDeclined"),
-    ]);
+    expect(dayLine("Change the sheets")).toHaveTextContent(
+      "Change the sheetsHome0 of 1 timeDeclined",
+    );
     expect(
       within(dayGroup(DONE)).getAllByRole("img", { name: "Declined" }),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
 
     fireEvent.click(
       within(dayGroup(DONE)).getByRole("button", {

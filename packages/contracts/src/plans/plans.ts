@@ -241,6 +241,7 @@ export const planPeriodSchema = z.strictObject({
   declined: countSchema,
   missed: countSchema,
   standing: planPeriodStandingSchema,
+  reachedOn: calendarDateSchema.nullable(),
   toActOn: planOccurrenceSchema.nullable(),
 });
 

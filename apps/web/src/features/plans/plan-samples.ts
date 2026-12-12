@@ -117,6 +117,7 @@ export function planPeriod(overrides: Partial<PlanPeriod> = {}): PlanPeriod {
     declined: 0,
     missed: 0,
     standing: "open",
+    reachedOn: null,
     toActOn: timeOfTheWeek({
       planId,
       title,

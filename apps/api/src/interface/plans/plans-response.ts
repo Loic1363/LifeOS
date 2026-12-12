@@ -136,6 +136,7 @@ export function toPeriodResponse(view: PeriodView): PlanPeriodResponse {
     declined: period.declined,
     missed: period.missed,
     standing: period.standing,
+    reachedOn: optionalDate(period.reachedOn),
     toActOn: view.toActOn === null ? null : toOccurrenceResponse(view.toActOn),
   };
 }

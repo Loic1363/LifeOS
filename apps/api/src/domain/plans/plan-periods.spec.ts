@@ -194,6 +194,44 @@ describe("the periods of a routine counted in times", () => {
     expect(standings("declined", "done", "declined")).toEqual([["done", 1, 2]]);
   });
 
+  it("are reached on the day of the last time done, and only once every time is done", () => {
+    const reachedOn = (
+      ...times: readonly (readonly [StoredSample["state"], string?])[]
+    ): readonly (string | null)[] =>
+      periodsIn(
+        timelineOf({
+          plan: VACUUM_THREE_TIMES,
+          today: "2026-12-06",
+          stored: times.map(([state, doneOn], index) =>
+            timeOfPeriod(...FIRST_WEEK, {
+              dueOn: FIRST_WEEK_KEYS[index] ?? "2026-12-03",
+              state,
+              ...(doneOn === undefined ? {} : { doneOn }),
+            }),
+          ),
+        }),
+      ).map((period) =>
+        period.reachedOn === null ? null : formatCalendarDate(period.reachedOn),
+      );
+
+    expect(
+      reachedOn(
+        ["done", "2026-12-04"],
+        ["done", "2026-11-30"],
+        ["done", "2026-12-02"],
+      ),
+    ).toEqual(["2026-12-04"]);
+    expect(
+      reachedOn(["done", "2026-12-01"], ["done", "2026-12-02"], ["declined"]),
+    ).toEqual([null]);
+    expect(
+      reachedOn(["done", "2026-12-01"], ["done", "2026-12-02"], ["missed"]),
+    ).toEqual([null]);
+    expect(
+      firstWeekWith("done", "done").map((period) => period.reachedOn),
+    ).toEqual([null]);
+  });
+
   it("are declined when every time was declined", () => {
     expect(
       firstWeekWith("declined", "declined", "declined").map(figures),
@@ -304,6 +342,11 @@ describe("the periods of a routine counted in an amount", () => {
     expect(
       periodsIn(READING_RESULTS.timeline).map((period) => period.title),
     ).toEqual(["Read", "Read"]);
+    expect(
+      periodsIn(READING_RESULTS.timeline).map((period) =>
+        period.reachedOn === null ? null : formatCalendarDate(period.reachedOn),
+      ),
+    ).toEqual(["2026-12-01", null]);
   });
 
   it("stand as their result stands: missed or declined", () => {

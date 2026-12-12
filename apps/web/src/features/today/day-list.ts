@@ -7,12 +7,13 @@ import type {
   GymWeek,
   LearningDayResponse,
   PlanDayResponse,
+  PlanOccurrence,
   PlanPeriod,
   RecordsResponse,
   RunningWeek,
 } from "@lifeos/contracts";
 import type { ListGroupTone } from "../../ui";
-import { goalLines } from "./day-list-goals";
+import { goalLines, reachedDayOf } from "./day-list-goals";
 import { loggedLines, promptLines } from "./day-list-log";
 import type { DayLine, DayListGroup } from "./day-list-model";
 import { nextPlanLine, planLines, type DayRun } from "./day-list-plans";
@@ -66,10 +67,22 @@ const TIMES = "times";
 function periodsShown(
   planDay: PlanDayResponse | undefined,
   onToday: boolean,
+  today: CalendarDateText,
 ): readonly PlanPeriod[] {
-  return (planDay?.periods ?? []).filter(
-    (period) => onToday || period.to === planDay?.date,
-  );
+  return (planDay?.periods ?? []).filter((period) => {
+    const reachedOn = reachedDayOf(period, today);
+    return reachedOn === null
+      ? onToday || period.to === planDay?.date
+      : reachedOn === planDay?.date;
+  });
+}
+
+function isTimeOf(
+  periods: readonly PlanPeriod[],
+): (occurrence: PlanOccurrence) => boolean {
+  return (occurrence) =>
+    occurrence.onAnyDay &&
+    periods.some((period) => period.planId === occurrence.planId);
 }
 
 function group(
@@ -97,16 +110,19 @@ export function dayList(sources: DayListSources): DayList | null {
   const onToday = day.date === today;
   const planDay =
     sources.planDay?.date === day.date ? sources.planDay : undefined;
-  const occurrences = planDay?.items ?? [];
+  const periods = periodsShown(planDay, onToday, today);
+  const dated = (planDay?.items ?? []).filter(
+    (occurrence) => occurrence.goal === null,
+  );
+  const foldedTimes = dated.filter(isTimeOf(periods));
   const runs = sources.runs ?? [];
   const run = runOfTheDay(runs, day.date, sources.records);
   const plans = planLines(
-    occurrences.filter((occurrence) => occurrence.goal === null),
+    dated.filter((occurrence) => !foldedTimes.includes(occurrence)),
     today,
     day.date,
     run,
   );
-  const periods = periodsShown(planDay, onToday);
   const goals = goalLines({
     today,
     onToday,
@@ -114,6 +130,7 @@ export function dayList(sources: DayListSources): DayList | null {
       period.unit === TIMES || period.toActOn === null ? [] : [period.toActOn],
     ),
     timesPeriods: periods.filter((period) => period.unit === TIMES),
+    foldedTimes,
     gymWeek: sources.gymWeek,
     runningWeek: sources.runningWeek,
     weeklyRunningKm: sources.goals?.weeklyRunningKm ?? null,

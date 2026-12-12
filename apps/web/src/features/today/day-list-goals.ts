@@ -43,6 +43,7 @@ export interface GoalSources {
   readonly onToday: boolean;
   readonly goalOccurrences: readonly PlanOccurrence[];
   readonly timesPeriods?: readonly PlanPeriod[];
+  readonly foldedTimes?: readonly PlanOccurrence[];
   readonly gymWeek: GymWeek | undefined;
   readonly runningWeek: RunningWeek | undefined;
   readonly weeklyRunningKm: number | null;
@@ -204,18 +205,33 @@ function goalLine(
   };
 }
 
+export function reachedDayOf(
+  period: PlanPeriod,
+  today: CalendarDateText,
+): CalendarDateText | null {
+  if (period.reachedOn !== null) {
+    return period.reachedOn;
+  }
+  return period.standing === "open" &&
+    period.target > 0 &&
+    period.amount >= period.target
+    ? today
+    : null;
+}
+
 export const MISSED_PERIOD = "Missed";
 export const DECLINED_PERIOD = "Declined";
 
 function timesLine(
   period: PlanPeriod,
   today: CalendarDateText,
+  actedOn: PlanOccurrence | null = period.toActOn,
 ): Pick<DayLine, "key" | "name" | "area" | "areaLabel" | "action"> {
   return {
     key: `period-${String(period.planId)}@${period.to}`,
     name: period.title,
     ...routineAreaOf(period.category),
-    ...(period.toActOn === null ? {} : occurrenceAction(period.toActOn, today)),
+    ...(actedOn === null ? {} : occurrenceAction(actedOn, today)),
   };
 }
 
@@ -247,10 +263,14 @@ function watchedTimes(
   };
 }
 
-function keptTimes(period: PlanPeriod, today: CalendarDateText): DayLine {
+function keptTimes(
+  period: PlanPeriod,
+  today: CalendarDateText,
+  folded: PlanOccurrence | undefined,
+): DayLine {
   const complete = period.amount >= period.target;
   return {
-    ...timesLine(period, today),
+    ...timesLine(period, today, folded ?? period.toActOn),
     mark: "done",
     markLabel: complete ? GOAL_REACHED : timesProgress(period),
     value: timesProgress(period),
@@ -259,10 +279,14 @@ function keptTimes(period: PlanPeriod, today: CalendarDateText): DayLine {
   };
 }
 
-function leftTimes(period: PlanPeriod, today: CalendarDateText): DayLine {
+function leftTimes(
+  period: PlanPeriod,
+  today: CalendarDateText,
+  folded: PlanOccurrence | undefined,
+): DayLine {
   const missed = period.standing === "missed";
   return {
-    ...timesLine(period, today),
+    ...timesLine(period, today, folded ?? period.toActOn),
     mark: missed ? "missed" : "declined",
     markLabel: missed ? MISSED_PERIOD : DECLINED_PERIOD,
     value: timesProgress(period),
@@ -374,6 +398,10 @@ export function goalLines(sources: GoalSources): GoalLines {
   const times = [...(sources.timesPeriods ?? [])].sort((left, right) =>
     left.title.localeCompare(right.title, "en"),
   );
+  const foldedOf = (period: PlanPeriod): PlanOccurrence | undefined =>
+    [...(sources.foldedTimes ?? [])]
+      .reverse()
+      .find((time) => time.planId === period.planId);
   const openTimes = times.filter(
     (period) => onToday && period.standing === "open",
   );
@@ -394,7 +422,7 @@ export function goalLines(sources: GoalSources): GoalLines {
         .map((occurrence) => leftPlanGoal(occurrence, today)),
       ...times
         .filter((period) => period.standing === "missed")
-        .map((period) => leftTimes(period, today)),
+        .map((period) => leftTimes(period, today, foldedOf(period))),
     ],
     watch: [...watched].sort(byPeriodEnd).map(({ line }) => line),
     done: [
@@ -402,10 +430,10 @@ export function goalLines(sources: GoalSources): GoalLines {
       ...settled.map((occurrence) => settledPlanGoal(occurrence, today)),
       ...times
         .filter((period) => period.standing === "done")
-        .map((period) => keptTimes(period, today)),
+        .map((period) => keptTimes(period, today, foldedOf(period))),
       ...times
         .filter((period) => period.standing === "declined")
-        .map((period) => leftTimes(period, today)),
+        .map((period) => leftTimes(period, today, foldedOf(period))),
     ],
   };
 }

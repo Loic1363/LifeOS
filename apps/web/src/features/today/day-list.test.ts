@@ -126,6 +126,7 @@ function readingPeriod(result: PlanOccurrence): PlanPeriod {
     declined: result.state === "declined" ? 1 : 0,
     missed: result.state === "missed" ? 1 : 0,
     standing: standingOf(result.state),
+    reachedOn: result.state === "done" ? result.doneOn : null,
     toActOn: result,
   });
 }
@@ -677,6 +678,7 @@ describe("To watch", () => {
       amount: 3,
       percent: 100,
       standing: "done",
+      reachedOn: TODAY,
       toActOn: null,
     });
     const partly = planPeriod({
@@ -714,6 +716,116 @@ describe("To watch", () => {
       value: "2 of 3 times",
     });
     expect(kept.chip).toBeUndefined();
+  });
+
+  it("shows a reached period once, on the day of the time that reached it, with that time's actions and no second line", () => {
+    const lastTime = timeOfTheWeek({
+      planId: 7,
+      category: "other",
+      title: "Stretching",
+      dueOn: "2026-11-18",
+      state: "done",
+      doneOn: TODAY,
+      resolvedBy: "manual",
+      actions: ["decline", "reset"],
+    });
+    const reached = planPeriod({
+      amount: 3,
+      percent: 100,
+      standing: "done",
+      reachedOn: TODAY,
+      toActOn: null,
+    });
+    const sources = { planDay: planDay([lastTime], { periods: [reached] }) };
+
+    expect(namesOf(linesOf(sources, DONE))).toEqual(["Stretching"]);
+    expect(lineNamed(sources, DONE, "Stretching")).toMatchObject({
+      mark: "done",
+      markLabel: GOAL_REACHED,
+      value: "3 of 3 times",
+      chip: { text: GOAL_REACHED, tone: "ok" },
+      action: { kind: "occurrence", occurrence: lastTime },
+    });
+    expect(
+      textsOf(listOf(sources)).filter((text) => text === "Stretching"),
+    ).toHaveLength(1);
+  });
+
+  it("does not show a reached period on the following days of its period, and shows it on the day it was reached", () => {
+    const times = planPeriod({
+      amount: 3,
+      percent: 100,
+      standing: "done",
+      reachedOn: YESTERDAY,
+      toActOn: null,
+    });
+    const pages = readingPeriod(
+      readingGoal(120, { state: "done", doneOn: YESTERDAY }),
+    );
+    const onToday = listOf({
+      day: dayResponse(TODAY, EVERYTHING_LOGGED),
+      planDay: periodsDay([times, pages]),
+    });
+    const onTheDay = linesOf(
+      {
+        day: dayResponse(YESTERDAY, EVERYTHING_LOGGED),
+        planDay: periodsDay([times, pages], { date: YESTERDAY }),
+      },
+      DONE,
+    );
+
+    const routines = new Set(["Stretching", "Weekly reading"]);
+    expect(
+      onToday
+        .flatMap((group) => namesOf(group.lines))
+        .filter((name) => routines.has(name)),
+    ).toEqual([]);
+    expect(
+      onTheDay
+        .filter((line) => routines.has(line.name))
+        .map((line) => [line.name, line.value]),
+    ).toEqual([
+      ["Weekly reading", "120 of 100 pages"],
+      ["Stretching", "3 of 3 times"],
+    ]);
+  });
+
+  it("keeps one line, in To watch, for a period still open when one of its times was done that day", () => {
+    const doneToday = timeOfTheWeek({
+      planId: 7,
+      category: "other",
+      title: "Stretching",
+      dueOn: "2026-11-16",
+      state: "done",
+      doneOn: TODAY,
+      resolvedBy: "manual",
+      actions: ["decline", "reset"],
+    });
+    const period = planPeriod({ amount: 2, percent: 66 });
+    const groups = listOf({
+      day: dayResponse(TODAY, EVERYTHING_LOGGED),
+      planDay: planDay([doneToday], { periods: [period] }),
+    });
+
+    expect(
+      groups.map((group) => [
+        group.title,
+        namesOf(group.lines).filter((name) => name === "Stretching"),
+      ]),
+    ).toEqual([
+      [TO_WATCH, ["Stretching"]],
+      [DONE, []],
+    ]);
+    expect(
+      lineNamed(
+        { planDay: planDay([doneToday], { periods: [period] }) },
+        TO_WATCH,
+        "Stretching",
+      ),
+    ).toMatchObject({
+      value: "1 time to go",
+      action: { kind: "occurrence", occurrence: period.toActOn },
+    });
   });
 
   it("moves a period whose times were all declined to Done, with its cross", () => {
@@ -767,7 +879,7 @@ describe("To watch", () => {
   it("moves a period counted in an amount to Done at its target, with its percentage", () => {
     const reached = readingGoal(120, {
       state: "done",
-      doneOn: YESTERDAY,
+      doneOn: TODAY,
       resolvedBy: "automatic",
       actions: ["decline"],
     });
@@ -778,7 +890,7 @@ describe("To watch", () => {
       mark: "done",
       value: "120 of 100 pages",
       chip: { text: "120 %", tone: "ok" },
-      context: "Done on Tue 17 Nov",
+      context: "Done on Wed 18 Nov",
       action: { kind: "occurrence", occurrence: reached },
     });
   });
@@ -916,8 +1028,13 @@ describe("To watch", () => {
       day: dayResponse(TODAY, { mood: 4 }),
       planDay: planDay([VACUUM, DECLINED], {
         periods: [
-          readingPeriod(readingGoal(120, { state: "done", doneOn: YESTERDAY })),
-          planPeriod({ amount: 3, standing: "done", toActOn: null }),
+          readingPeriod(readingGoal(120, { state: "done", doneOn: TODAY })),
+          planPeriod({
+            amount: 3,
+            standing: "done",
+            reachedOn: TODAY,
+            toActOn: null,
+          }),
         ],
       }),
       gymWeek: gymWeek(3),
@@ -1121,7 +1238,7 @@ describe("Done", () => {
   });
 
   it("lists the routines, then the goals reached, then what was logged in the order drinks, outing, run, workout, learning, mood", () => {
-    const reached = readingGoal(120, { state: "done", doneOn: YESTERDAY });
+    const reached = readingGoal(120, { state: "done", doneOn: TODAY });
     const lines = linesOf(
       {
         day: dayResponse(TODAY, {
@@ -1131,7 +1248,12 @@ describe("Done", () => {
         planDay: planDay([DECLINED], {
           periods: [
             readingPeriod(reached),
-            planPeriod({ amount: 3, standing: "done", toActOn: null }),
+            planPeriod({
+              amount: 3,
+              standing: "done",
+              reachedOn: TODAY,
+              toActOn: null,
+            }),
           ],
         }),
         gymWeek: gymWeek(3),
