@@ -110,3 +110,13 @@ Report 0046 accepted. One short correction on the same branch.
 Verification for this correction: run only the tests of the modules you touch while working, then the full unit suite once at the end; integration tests only if the API changed. Screenshots: Today and the week view at 1920 px in the default theme, one at 390 px in dark. No other browser, no parallel agents.
 
 Append a short "Correction" section to docs/reports/0046-calendar-routines.md with the results. Print only that section at the end.
+
+Fix one failing web test on branch task/0046-calendar-routines before merge.
+
+The CI fails in apps/web/src/app/files.test.tsx, "Files, the toolbar > gives up on a click elsewhere when the name is unchanged, empty or already refused, the refusal taking the focus back" (line 975): the refused name input is expected to have the focus, but the "Photos" row has it. It fails on GitHub; find out whether it also fails locally, alone and in the full web suite.
+
+1. Find the cause: a real focus bug in the Files toolbar (possibly from shared code changed by Task 0046), or a timing dependence in the test.
+2. If it is a real bug, fix the code. If it is timing, make the test wait for the focus properly (no arbitrary sleeps, no longer timeout as the only fix). Do not weaken what the test checks.
+3. Run the Files tests ten times in a row, then the full web suite once. Report the results.
+
+Standing rules 1 to 13 of the project apply (no git commands, no comments, no parallel agents, verification budget). Append a short "Correction 2" section to docs/reports/0046-calendar-routines.md and print only that section.

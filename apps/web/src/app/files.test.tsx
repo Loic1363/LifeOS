@@ -970,9 +970,11 @@ describe("Files, the toolbar", () => {
     expect(bodiesTo("/api/files/rename")).toEqual([
       { path: "notes.txt", name: "song.mp3" },
     ]);
-    expect(
-      within(grid).getByRole("textbox", { name: "New name" }),
-    ).toHaveFocus();
+    await waitFor(() => {
+      expect(
+        within(grid).getByRole("textbox", { name: "New name" }),
+      ).toHaveFocus();
+    });
 
     rowOf(grid, "Photos").focus();
     await waitFor(() => {

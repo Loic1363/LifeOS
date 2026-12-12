@@ -326,3 +326,54 @@ No console error, no sideways scroll.
 ### Data and processes
 
 `lifeos` is unchanged (read-only counts, 52 lines identical to those before the task); `.env` was not opened and port 4000 not queried. My API (4100), my web server (5174), the headless browsers and the scratch container are stopped or removed. Docker Desktop and the development database are still running, as at the end of the report above.
+
+## Correction 2
+
+Saturday 12 December 2026. The request is appended verbatim to `docs/specs/0046-calendar-routines.md`.
+
+### Locally, before any change
+
+| Run | Result |
+| --- | --- |
+| The test alone, 3 times | Passes 3 of 3 |
+| The test alone, 6 times, with every core of the machine kept busy | Passes 6 of 6 |
+| The full web suite | Passes: 178 files, 3482 tests |
+
+It does not fail on this machine.
+
+### Cause: timing in the test, not a bug
+
+The code is right. Nothing in the Files feature or its test set-up changed in Task 0046: `InlineNameField.tsx`, `use-name-editing.ts`, `name-leaving.ts`, `use-explorer.ts`, `files.test.tsx` and `test/setup.ts` are dated 19 to 29 November, and `test/app-providers.tsx` 1 December.
+
+When the rename is refused, `useNameEditing` sets the error. The alert is drawn first. `InlineNameField` gives the focus back afterwards, in an effect that runs when the error changes. Between the two, the "Photos" row still has the focus.
+
+A temporary test that logged each step in order showed it:
+
+1. The "Photos" row takes the focus.
+2. The alert is in the page while the "Photos" row still has the focus.
+3. The field takes the focus back.
+4. `findByRole("alert")` returns.
+
+Here, step 3 comes before step 4. That depends on the order of two tasks: React running its effects, and the zero-delay timer that `findByRole` waits for before it returns. On a slower machine, such as the GitHub runner, step 4 can come first. The assertion then sees the "Photos" row, as on GitHub. In the browser the focus returns at once; nobody can click or type in between.
+
+### Fix
+
+`apps/web/src/app/files.test.tsx`: the assertion that the refused field has the focus now waits until it does (`waitFor`, default limit, no pause, no longer timeout). The code is unchanged.
+
+The test checks as much as before, and its second half now starts from the state it means to test: it focuses the "Photos" row again only once the field has the focus. To confirm the wait still catches a real failure, I switched off the effect that gives the focus back and ran the test. It failed on that assertion. I then put the code back as it was.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| `files.test.tsx`, 10 runs in a row | Passes 10 of 10, 127 tests each |
+| The full web suite, once | Passes: 178 files, 3482 tests |
+| `prettier --check` and `eslint` on the edited test file | Pass |
+
+The temporary test is deleted.
+
+### Notes
+
+- The request names Standing rules 1 to 13; the spec lists 1 to 12. I applied rules 1 to 12, and the checks named in the request as the budget.
+- I edited the files on disk; I did not look at which branch holds them (Standing rule 1). They are at version 0.6.0 (`apps/web/package.json`), the release that already contains Task 0046.
+- Two other Files tests check the focus right after waiting for something else, in the same way: "Files, the address bar" (line 1922) and "Files, the search" (line 2386). There the focus comes from the effect that shows a revealed entry. Neither has failed. I left them unchanged (Standing rule 4); the same wait would make them safe.
