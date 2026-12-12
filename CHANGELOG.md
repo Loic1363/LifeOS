@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.6.0] — 2026-12-12
+
+- 0046 — Calendar and routines: month view, two kinds of routine, creation from the calendar ([report](docs/reports/0046-calendar-routines.md))
+
 ## [0.5.1] — 2026-12-06
 
 - 0045 — Housekeeping: database target safety, English label, minor records ([report](docs/reports/0045-housekeeping.md))
