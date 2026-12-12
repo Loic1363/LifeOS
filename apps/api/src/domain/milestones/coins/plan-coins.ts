@@ -3,7 +3,7 @@ import {
   compareCalendarDates,
   formatCalendarDate,
 } from "../../calendar/calendar-date.js";
-import type { PlanOccurrence } from "../../plans/occurrence.js";
+import { type PlanOccurrence, isPeriodResult } from "../../plans/occurrence.js";
 import type { PlanTimeline } from "../../plans/plan-day.js";
 import type { GoalPeriod } from "../../plans/plan-rhythm.js";
 import type { CoinEntry, CoinSourceKind } from "./coin-ledger.js";
@@ -26,7 +26,7 @@ function entryOf(
   doneOn: CalendarDate,
   fromHistory: boolean,
 ): CoinEntry {
-  const { goal } = occurrence.snapshot;
+  const goal = isPeriodResult(occurrence) ? occurrence.snapshot.goal : null;
   const sourceKind: CoinSourceKind =
     goal === null ? "plan-occurrence" : "plan-period";
   return {

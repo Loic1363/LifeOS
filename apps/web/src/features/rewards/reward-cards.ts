@@ -95,7 +95,7 @@ export function cardOverline(card: RewardCard): string | null {
     case "mission-bonus":
       return "Bonus";
     case "plan-occurrence":
-      return "Plan kept";
+      return "Routine kept";
     case "plan-period":
       return "Goal reached";
   }

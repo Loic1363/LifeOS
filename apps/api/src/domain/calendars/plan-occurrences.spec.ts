@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   HUNDRED_PAGES_A_WEEK,
+  THREE_TIMES_A_WEEK,
   TUESDAY_EVENING,
   day,
   samplePlan,
   storedOccurrence,
+  timeOfPeriod,
 } from "../../../test/plan-samples.js";
 import type { OccurrenceStanding } from "../plans/occurrence-actions.js";
 import type { PlanOccurrence } from "../plans/occurrence.js";
@@ -23,7 +25,6 @@ function standing(plan: Plan, occurrence: PlanOccurrence): OccurrenceStanding {
     plan,
     occurrence,
     limits: { actions: [], doneWithin: null, postponeWithin: null },
-    overdueSince: null,
   };
 }
 
@@ -41,7 +42,7 @@ describe("a plan occurrence in the calendar", () => {
     });
   });
 
-  it("is an item of the Plans source on its time window", () => {
+  it("is an item of no source on its time window", () => {
     const occurrence = storedOccurrence(GYM, {
       dueOn: "2026-12-01",
       state: "declined",
@@ -50,7 +51,7 @@ describe("a plan occurrence in the calendar", () => {
     expect(planCalendarOccurrence(standing(GYM, occurrence))).toMatchObject({
       key: "plan-7@2026-12-01",
       kind: "plan",
-      source: "plans",
+      source: null,
       calendarId: null,
       eventId: null,
       title: "Home routine",
@@ -79,13 +80,16 @@ describe("a plan occurrence in the calendar", () => {
 
   it("is shown on the day it was done when that was another day", () => {
     const tidy = samplePlan({ id: 1 });
-    const doneEarly = storedOccurrence(tidy, {
-      dueOn: "2026-12-11",
+    const doneAfterAPostponement = storedOccurrence(tidy, {
+      dueOn: "2026-12-08",
+      plannedOn: "2026-12-10",
       state: "done",
       doneOn: "2026-12-09",
     });
 
-    expect(planCalendarOccurrence(standing(tidy, doneEarly))).toMatchObject({
+    expect(
+      planCalendarOccurrence(standing(tidy, doneAfterAPostponement)),
+    ).toMatchObject({
       allDay: true,
       startDate: day("2026-12-09"),
       startMinute: null,
@@ -93,7 +97,35 @@ describe("a plan occurrence in the calendar", () => {
     });
   });
 
-  it("puts a period goal on the last day of its period, all day", () => {
+  it("shows one time of a frequency on the day it was done, all day", () => {
+    const vacuum = samplePlan({
+      id: 4,
+      name: "Vacuum",
+      rhythm: THREE_TIMES_A_WEEK,
+      activeFrom: day("2026-11-30"),
+    });
+    const done = storedOccurrence(
+      vacuum,
+      timeOfPeriod("2026-11-30", "2026-12-06", {
+        dueOn: "2026-11-30",
+        state: "done",
+        doneOn: "2026-12-03",
+      }),
+    );
+
+    expect(planCalendarOccurrence(standing(vacuum, done))).toMatchObject({
+      key: "plan-4@2026-11-30",
+      kind: "plan",
+      title: "Vacuum",
+      allDay: true,
+      startDate: day("2026-12-03"),
+      startMinute: null,
+      endDate: day("2026-12-03"),
+      endMinute: null,
+    });
+  });
+
+  it("puts the result of a period on the last day of its period, all day", () => {
     const reading = samplePlan({
       id: 3,
       category: "reading",

@@ -4,7 +4,7 @@ import { AreaChip, StatusChip, areaLabels } from "../../ui";
 import { OccurrenceActionButtons } from "../plans/OccurrenceActions";
 import {
   PLANS_TODAY,
-  overdueSheetsPlan,
+  planPeriod,
   planOccurrence,
   readingGoalPlan,
 } from "../plans/plan-samples";
@@ -23,17 +23,16 @@ import styles from "./style-guide.module.css";
 const ignore = (): void => undefined;
 const saved = (): Promise<void> => Promise.resolve();
 
-const OVERDUE_OCCURRENCE = overdueSheetsPlan().next ?? planOccurrence();
+const STRETCHING_TIME = planPeriod().toActOn ?? planOccurrence();
 
 const DUE_OCCURRENCE = planOccurrence({
   planId: 8,
   title: "Tidy the room",
-  windowEnd: "2026-11-21",
-  doneWithin: { from: "2026-11-15", to: PLANS_TODAY },
   postponeWithin: { from: PLANS_TODAY, to: "2026-11-21" },
 });
 
-const READING_OCCURRENCE = readingGoalPlan().current ?? planOccurrence();
+const READING_OCCURRENCE =
+  readingGoalPlan().period?.toActOn ?? planOccurrence();
 
 const RUN_OCCURRENCE = planOccurrence({
   planId: 4,
@@ -109,16 +108,15 @@ const BUSY_DAY: DayListView = {
       count: 3,
       lines: [
         {
-          key: "overdue",
-          mark: "planned",
-          markLabel: "Planned",
-          name: OVERDUE_OCCURRENCE.title,
+          key: "missed",
+          mark: "missed",
+          markLabel: "Missed",
+          name: "Clean the bathroom",
           area: "home",
           areaLabel: HOME_LABEL,
-          value: "Due since 2 days",
+          value: "Any time of the day",
           flagged: true,
-          chip: { text: "Overdue", tone: "problem" },
-          action: { kind: "occurrence", occurrence: OVERDUE_OCCURRENCE },
+          context: "Missed",
         },
         {
           key: "due",
@@ -128,7 +126,6 @@ const BUSY_DAY: DayListView = {
           area: "home",
           areaLabel: HOME_LABEL,
           value: "Any time of the day",
-          context: "By Sat 21 Nov at the latest",
           action: { kind: "occurrence", occurrence: DUE_OCCURRENCE },
         },
         WEIGHT_PROMPT,
@@ -166,6 +163,18 @@ const BUSY_DAY: DayListView = {
           action: { kind: "area", area: "activity", label: "Open Activity" },
         },
         {
+          key: "stretching",
+          mark: "watch",
+          markLabel: "To watch",
+          name: STRETCHING_TIME.title,
+          area: "neutral",
+          areaLabel: "Other",
+          value: "2 times to go",
+          progress: { fraction: 1 / 3, text: "1 of 3 times" },
+          context: "1 of 3 times · ends Sun 22 Nov",
+          action: { kind: "occurrence", occurrence: STRETCHING_TIME },
+        },
+        {
           key: "reading",
           mark: "watch",
           markLabel: "To watch",
@@ -193,7 +202,7 @@ const BUSY_DAY: DayListView = {
           areaLabel: areaLabels.activity,
           value: "10 km · 5:26 /km",
           chip: { text: "Longest run", tone: "ok" },
-          context: "09:30 to 10:24 · plan of 8 km or more",
+          context: "09:30 to 10:24 · routine of 8 km or more",
           action: { kind: "occurrence", occurrence: RUN_OCCURRENCE },
         },
         {
@@ -323,7 +332,7 @@ export function DayListSection(): ReactElement {
       <GuideGroup label="GroupedList · to do today, to watch, done · mark, name, area chip, value with its chip, context, actions">
         <SampleList list={BUSY_DAY} />
       </GuideGroup>
-      <GuideGroup label="GroupedList · a quiet day: what is asked every day, then the next plan">
+      <GuideGroup label="GroupedList · a quiet day: what is asked every day, then the next routine">
         <SampleList list={QUIET_DAY} />
       </GuideGroup>
       <GuideGroup label="GroupedList · nothing at all">
@@ -341,7 +350,7 @@ export function DayListSection(): ReactElement {
           <StatusChip>Ends tomorrow</StatusChip>
           <StatusChip tone="ok">Goal reached</StatusChip>
           <StatusChip tone="warning">Ends today</StatusChip>
-          <StatusChip tone="problem">Overdue</StatusChip>
+          <StatusChip tone="problem">Missed</StatusChip>
         </div>
       </GuideGroup>
     </GuideSection>

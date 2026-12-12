@@ -4,7 +4,6 @@ import {
   addDays,
   formatCalendarDate,
 } from "../../../src/domain/calendar/calendar-date.ts";
-import { DEFAULT_CALENDAR } from "../../../src/domain/calendars/user-calendar.ts";
 import {
   type GoalsDraft,
   WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
@@ -13,6 +12,7 @@ import {
   WEEKLY_NEW_SENSES_DEFAULT,
   WEEKLY_OUTINGS_DEFAULT,
 } from "../../../src/domain/goals/goals.ts";
+import { generatePreviewCalendar } from "./preview-calendar.ts";
 import { START_WEIGHT_KG, generatePreviewDays } from "./preview-days.ts";
 import { generatePreviewGarmin } from "./preview-garmin.ts";
 import { generatePreviewGym } from "./preview-gym.ts";
@@ -60,7 +60,7 @@ export function generatePreviewData(today: CalendarDate): DemoData {
     days,
     goals: previewGoals(today),
     garmin: generatePreviewGarmin(today, days),
-    calendar: { details: DEFAULT_CALENDAR, events: [] },
+    calendar: generatePreviewCalendar(today),
     learning,
     vocabulary: generatePreviewVocabulary(learning),
     gym: generatePreviewGym(today),

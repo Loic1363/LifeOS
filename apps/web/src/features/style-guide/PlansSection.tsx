@@ -8,10 +8,12 @@ import {
   PLANS_TODAY,
   gymPlan,
   longRunPlan,
-  overdueSheetsPlan,
   plan,
   planStatistics,
   readingGoalPlan,
+  sheetsPlan,
+  stretchingPlan,
+  timesA,
   vacuumPlan,
 } from "../plans/plan-samples";
 import { NO_PLAN_YET, planGroups } from "../plans/plan-view";
@@ -23,9 +25,9 @@ const ignore = (): void => undefined;
 const saved = (): Promise<void> => Promise.resolve();
 
 const PAUSED_PLAN = plan({
-  id: 7,
+  id: 8,
   name: "Clean",
-  rhythm: { kind: "interval", every: 14, unit: "days", toleranceDays: 3 },
+  rhythm: timesA(1, "week", 2),
   status: "paused",
   pausedOn: "2026-11-10",
   next: null,
@@ -34,8 +36,9 @@ const PAUSED_PLAN = plan({
 
 const SAMPLE_PLANS = [
   vacuumPlan(),
-  overdueSheetsPlan(),
+  sheetsPlan(),
   PAUSED_PLAN,
+  stretchingPlan(),
   gymPlan(),
   longRunPlan(),
   readingGoalPlan(),
@@ -44,8 +47,8 @@ const SAMPLE_PLANS = [
 export function PlansSection(): ReactElement {
   return (
     <GuideSection
-      title="Plans"
-      description="Recurring commitments and period goals. A state always has a mark of its own, never a color alone; home tasks take the neutral home color, the other plans the color of their area."
+      title="Routines"
+      description="What is done again and again: on fixed days, or a number of times in a week, several weeks or a month. A state always has a mark of its own, never a color alone; home tasks take the neutral home color, the other routines the color of their area."
     >
       <GuideGroup label="StateMark · planned, done, declined, postponed, missed · medium and small">
         <ul className={styles["row"]}>
@@ -58,7 +61,7 @@ export function PlansSection(): ReactElement {
           ))}
         </ul>
       </GuideGroup>
-      <GuideGroup label="StateMarks · the last occurrences of a plan, oldest first">
+      <GuideGroup label="StateMarks · the last occurrences of a routine, oldest first">
         <StateMarks
           label="Last occurrences"
           items={MARKED_STATES.filter((state) => state !== "planned").map(
@@ -70,7 +73,7 @@ export function PlansSection(): ReactElement {
           )}
         />
       </GuideGroup>
-      <GuideGroup label="Plan sheet · grouped by category, rule, next occurrence or progress, streak and last occurrences, actions">
+      <GuideGroup label="Routine sheet · grouped by category, the sentence of the routine, its next occurrence or the progress of its period, streak and last occurrences, actions">
         <PlanSheet
           groups={planGroups(SAMPLE_PLANS, PLANS_TODAY)}
           onEdit={ignore}
@@ -84,13 +87,13 @@ export function PlansSection(): ReactElement {
           )}
         />
       </GuideGroup>
-      <GuideGroup label="No plan yet, and statistics with nothing settled">
+      <GuideGroup label="No routine yet, and statistics with nothing settled">
         <div className={styles["stack"]}>
           <EmptySurface message={NO_PLAN_YET} size="lg" />
           <EmptySurface message={NOTHING_SETTLED} size="lg" />
         </div>
       </GuideGroup>
-      <GuideGroup label="Statistics · rates, occurrences per week, kept by weekday, period goals, per plan">
+      <GuideGroup label="Statistics · rates, occurrences per week, kept by weekday, periods, per routine">
         <div className={styles["stack"]}>
           <PlanStatisticsFigures statistics={planStatistics()} />
         </div>

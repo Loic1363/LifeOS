@@ -20,9 +20,11 @@ import {
   PLANS_TODAY,
   gymPlan,
   longRunPlan,
-  overdueSheetsPlan,
   planOccurrence,
+  planPeriod,
   readingGoalPlan,
+  sheetsPlan,
+  stretchingPlan,
   vacuumPlan,
 } from "../plans/plan-samples";
 import { DONE, TO_DO, TO_DO_TODAY, TO_WATCH } from "./day-list";
@@ -70,6 +72,10 @@ function logEverything(): void {
 async function shownGroup(title: string): Promise<HTMLElement> {
   const day = await findDayList();
   return within(day).findByRole("region", { name: title });
+}
+
+function lineIn(group: string, name: string): HTMLElement {
+  return within(dayGroup(group)).getByRole("listitem", { name });
 }
 
 function panelSection(name: string): HTMLElement {
@@ -205,12 +211,12 @@ describe("the list of Today", () => {
   });
 });
 
-describe("the plans in the list of Today", () => {
-  it("lists what is overdue first, then what is due today, then the next plan with All plans", async () => {
+describe("the routines in the list of Today", () => {
+  it("lists what is due today, then the next routine with All routines, and watches the frequencies", async () => {
     const onOpenPlans = vi.fn();
     api.plans.plans = [
       vacuumPlan(),
-      overdueSheetsPlan(),
+      stretchingPlan(),
       gymPlan(),
       longRunPlan(),
     ];
@@ -220,7 +226,6 @@ describe("the plans in the list of Today", () => {
     await waitFor(() => {
       expect(dayGroupLines(TO_DO_TODAY)).toEqual([
         "Vacuum",
-        "Change the sheets",
         "Home routine",
         "Weight",
         "Drinks",
@@ -230,12 +235,13 @@ describe("the plans in the list of Today", () => {
     });
     expect(
       within(dayGroup(TO_DO_TODAY)).getByRole("heading", { level: 3 }),
-    ).toHaveTextContent("To do today6");
-    expect(dayLine("Change the sheets")).toHaveTextContent(
-      "Change the sheetsHomeDue since 2 daysOverdue",
-    );
+    ).toHaveTextContent("To do today5");
     expect(dayLine("Vacuum")).toHaveTextContent(
-      "VacuumHomeAny time of the dayBy Fri 20 Nov at the latest",
+      "VacuumHomeAny time of the day",
+    );
+    expect(dayGroupLines(TO_WATCH)).toEqual(["Gym this week", "Stretching"]);
+    expect(dayLine("Stretching")).toHaveTextContent(
+      "StretchingOther2 times to go1 of 3 times · ends Sun 22 Nov",
     );
     expect(dayLine("Next: Long run")).toHaveTextContent(
       "Next: Long runActivitySun 22 Nov, 8 km or more",
@@ -243,13 +249,13 @@ describe("the plans in the list of Today", () => {
 
     fireEvent.click(
       within(dayLine("Next: Long run")).getByRole("button", {
-        name: "All plans",
+        name: "All routines",
       }),
     );
     expect(onOpenPlans).toHaveBeenCalledTimes(1);
   });
 
-  it("marks a plan done from its line, which moves to Done, then undoes it", async () => {
+  it("marks a routine done from its line, which moves to Done, then undoes it", async () => {
     api.plans.plans = [vacuumPlan()];
     renderToday();
     await shownGroup(TO_DO_TODAY);
@@ -285,7 +291,7 @@ describe("the plans in the list of Today", () => {
     });
   });
 
-  it("marks a plan done on another day of its window", async () => {
+  it("offers no other day for a routine on a fixed day", async () => {
     api.plans.plans = [vacuumPlan()];
     renderToday();
     await shownGroup(TO_DO_TODAY);
@@ -293,16 +299,98 @@ describe("the plans in the list of Today", () => {
       expect(dayGroupLines(TO_DO_TODAY)).toContain("Vacuum");
     });
 
-    fireEvent.click(
-      within(dayLine("Vacuum")).getByRole("button", {
+    expect(
+      within(dayLine("Vacuum")).queryByRole("button", {
         name: "Mark Vacuum as done on another day",
       }),
+    ).toBeNull();
+  });
+
+  it("settles the next time of a frequency on today with Done, from To watch, and keeps one line for it", async () => {
+    api.plans.plans = [stretchingPlan()];
+    renderToday();
+    await shownGroup(TO_WATCH);
+    await waitFor(() => {
+      expect(dayGroupLines(TO_WATCH)).toContain("Stretching");
+    });
+
+    fireEvent.click(
+      within(dayLine("Stretching")).getByRole("button", { name: "Done" }),
     );
-    fireEvent.change(within(dayLine("Vacuum")).getByLabelText("Done on"), {
+
+    await waitFor(() => {
+      expect(lineIn(TO_WATCH, "Stretching")).toHaveTextContent(
+        "StretchingOther1 time to go2 of 3 times · ends Sun 22 Nov",
+      );
+    });
+    expect(api.plans.requestsOf("PUT").at(-1)).toMatchObject({
+      path: "/plans/7/occurrences/2026-11-17",
+      body: { action: "done", doneOn: TODAY },
+    });
+    expect(
+      within(await findDayList()).queryByRole("region", { name: DONE }),
+    ).toBeNull();
+    expect(
+      within(await findDayList()).getAllByRole("listitem", {
+        name: "Stretching",
+      }),
+    ).toHaveLength(1);
+  });
+
+  it("shows a frequency once, under Done with its progress, when its last time reaches the target, and undoes it from there", async () => {
+    api.plans.plans = [sheetsPlan()];
+    renderToday();
+    await shownGroup(TO_WATCH);
+    await waitFor(() => {
+      expect(dayGroupLines(TO_WATCH)).toContain("Change the sheets");
+    });
+
+    fireEvent.click(
+      within(dayLine("Change the sheets")).getByRole("button", {
+        name: "Done",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(dayGroupLines(DONE)).toEqual(["Change the sheets"]);
+    });
+    expect(dayLine("Change the sheets")).toHaveTextContent(
+      "Change the sheetsHome1 of 1 timeGoal reachedEnds Sun 22 Nov",
+    );
+    expect(dayGroupLines(TO_WATCH)).toEqual(["Gym this week"]);
+
+    fireEvent.click(
+      within(dayLine("Change the sheets")).getByRole("button", {
+        name: "Undo for Change the sheets",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(dayGroupLines(TO_WATCH)).toContain("Change the sheets");
+    });
+    expect(
+      within(await findDayList()).queryByRole("region", { name: DONE }),
+    ).toBeNull();
+  });
+
+  it("marks a time of a frequency done on another day of its period", async () => {
+    api.plans.plans = [stretchingPlan()];
+    renderToday();
+    await shownGroup(TO_WATCH);
+    await waitFor(() => {
+      expect(dayGroupLines(TO_WATCH)).toContain("Stretching");
+    });
+
+    fireEvent.click(
+      within(dayLine("Stretching")).getByRole("button", {
+        name: "Mark Stretching as done on another day",
+      }),
+    );
+    fireEvent.change(within(dayLine("Stretching")).getByLabelText("Done on"), {
       target: { value: "2026-11-16" },
     });
     fireEvent.click(
-      within(dayLine("Vacuum")).getByRole("button", { name: "Mark done" }),
+      within(dayLine("Stretching")).getByRole("button", { name: "Mark done" }),
     );
 
     await waitFor(() => {
@@ -311,9 +399,15 @@ describe("the plans in the list of Today", () => {
         doneOn: "2026-11-16",
       });
     });
+    await waitFor(() => {
+      expect(dayLine("Stretching")).toHaveTextContent("1 time to go");
+    });
+    expect(
+      within(await findDayList()).queryByRole("region", { name: DONE }),
+    ).toBeNull();
   });
 
-  it("declines a plan, which sits under Done with its cross and Undo", async () => {
+  it("declines a routine, which sits under Done with its cross and Undo", async () => {
     api.plans.plans = [vacuumPlan()];
     renderToday();
     await shownGroup(TO_DO_TODAY);
@@ -338,13 +432,16 @@ describe("the plans in the list of Today", () => {
     ).toBeInTheDocument();
   });
 
-  it("declines an overdue plan, which stays on today under Done with its cross and Undo, then undoes it", async () => {
-    api.plans.plans = [overdueSheetsPlan()];
+  it("declines the only time of a period, which leaves To watch for one line under Done with its cross and Undo, then undoes it", async () => {
+    api.plans.plans = [sheetsPlan()];
     renderToday();
-    await shownGroup(TO_DO_TODAY);
+    await shownGroup(TO_WATCH);
     await waitFor(() => {
-      expect(dayGroupLines(TO_DO_TODAY)).toContain("Change the sheets");
+      expect(dayGroupLines(TO_WATCH)).toContain("Change the sheets");
     });
+    expect(dayLine("Change the sheets")).toHaveTextContent(
+      "Change the sheetsHome1 time to go0 of 1 time · ends Sun 22 Nov",
+    );
 
     fireEvent.click(
       within(dayLine("Change the sheets")).getByRole("button", {
@@ -355,27 +452,29 @@ describe("the plans in the list of Today", () => {
     await waitFor(() => {
       expect(dayGroupLines(DONE)).toEqual(["Change the sheets"]);
     });
+    expect(dayGroupLines(TO_WATCH)).toEqual(["Gym this week"]);
+    expect(dayLine("Change the sheets")).toHaveTextContent(
+      "Change the sheetsHome0 of 1 timeDeclined",
+    );
     expect(
-      within(dayLine("Change the sheets")).getByRole("img", {
-        name: "Declined",
-      }),
-    ).toBeInTheDocument();
-    expect(dayLine("Change the sheets")).not.toHaveTextContent("Overdue");
-    expect(dayGroupLines(TO_DO_TODAY)).not.toContain("Change the sheets");
+      within(dayGroup(DONE)).getAllByRole("img", { name: "Declined" }),
+    ).toHaveLength(1);
 
     fireEvent.click(
-      within(dayLine("Change the sheets")).getByRole("button", {
+      within(dayGroup(DONE)).getByRole("button", {
         name: "Undo for Change the sheets",
       }),
     );
 
     await waitFor(() => {
-      expect(dayGroupLines(TO_DO_TODAY)).toContain("Change the sheets");
+      expect(dayGroupLines(TO_WATCH)).toContain("Change the sheets");
     });
-    expect(dayLine("Change the sheets")).toHaveTextContent("Overdue");
+    expect(
+      within(await findDayList()).queryByRole("region", { name: DONE }),
+    ).toBeNull();
   });
 
-  it("postpones a plan, which leaves today and becomes the next plan", async () => {
+  it("postpones a routine, which leaves today and becomes the next routine", async () => {
     api.plans.plans = [vacuumPlan()];
     renderToday();
     await shownGroup(TO_DO_TODAY);
@@ -407,7 +506,7 @@ describe("the plans in the list of Today", () => {
     expect(dayLine("Next: Vacuum")).toHaveTextContent("TomorrowThu 19 Nov");
   });
 
-  it("starts the routine of a gym plan from its line", async () => {
+  it("starts the gym routine of a routine from its line", async () => {
     const onStartRoutine = vi.fn();
     api.plans.plans = [gymPlan()];
     renderToday({ onStartRoutine });
@@ -423,7 +522,7 @@ describe("the plans in the list of Today", () => {
     expect(onStartRoutine).toHaveBeenCalledWith(4);
   });
 
-  it("watches a period goal with what is missing, and acts on it from its line", async () => {
+  it("watches a period counted in an amount with what is missing, and acts on it from its line", async () => {
     api.plans.plans = [readingGoalPlan()];
     renderToday();
     await shownGroup(TO_WATCH);
@@ -460,9 +559,9 @@ describe("the plans in the list of Today", () => {
     expect(dayGroupLines(TO_WATCH)).toEqual(["Gym this week"]);
   });
 
-  it("shows a period goal that is reached under Done with its percentage", async () => {
+  it("shows a period whose amount is reached under Done with its percentage", async () => {
     const reached = planOccurrence({
-      ...(readingGoalPlan().current ?? {}),
+      ...(readingGoalPlan().next ?? {}),
       state: "done",
       doneOn: YESTERDAY,
       resolvedBy: "automatic",
@@ -475,7 +574,22 @@ describe("the plans in the list of Today", () => {
         percent: 120,
       },
     });
-    api.plans.plans = [readingGoalPlan({ current: reached, next: null })];
+    api.plans.plans = [
+      readingGoalPlan({
+        next: null,
+        period: planPeriod({
+          planId: 5,
+          category: "reading",
+          title: "Weekly reading",
+          unit: "pages",
+          target: 100,
+          amount: 120,
+          percent: 120,
+          standing: "done",
+          toActOn: reached,
+        }),
+      }),
+    ];
     renderToday();
     await shownGroup(DONE);
 
@@ -484,8 +598,8 @@ describe("the plans in the list of Today", () => {
     );
   });
 
-  it("is titled To do on another day, with the plans of that day and nothing to watch", async () => {
-    api.plans.plans = [vacuumPlan(), readingGoalPlan()];
+  it("is titled To do on another day, with the routines of that day and nothing to watch", async () => {
+    api.plans.plans = [vacuumPlan(), readingGoalPlan(), stretchingPlan()];
     renderToday();
     await shownGroup(TO_DO_TODAY);
 
@@ -506,7 +620,7 @@ describe("the plans in the list of Today", () => {
 });
 
 describe("the run in the list of Today", () => {
-  it("is written on the running plan done that day, with the record it set", async () => {
+  it("is written on the running routine done that day, with the record it set", async () => {
     const done = planOccurrence({
       planId: 4,
       category: "running",
@@ -539,7 +653,7 @@ describe("the run in the list of Today", () => {
 
     await waitFor(() => {
       expect(dayLine("Long run")).toHaveTextContent(
-        "Long runActivity10 km · 5:26 /kmLongest run09:30 to 10:24 · plan of 8 km or more",
+        "Long runActivity10 km · 5:26 /kmLongest run09:30 to 10:24 · routine of 8 km or more",
       );
     });
     expect(dayGroupLines(DONE)).toEqual(["Long run"]);
@@ -550,7 +664,7 @@ describe("the run in the list of Today", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens Activity from its own line when no plan carries it", async () => {
+  it("opens Activity from its own line when no routine carries it", async () => {
     const onOpenArea = vi.fn();
     api.garmin.addActivity(garminRun(71, TODAY, 5000));
     renderToday({ onOpenArea });
@@ -645,7 +759,7 @@ describe("the list of Today beside the top of the page", () => {
   });
 });
 
-describe("the plan actions of the list on a phone", () => {
+describe("the routine actions of the list on a phone", () => {
   async function phoneWithVacuum(): Promise<void> {
     setViewportWidth(NARROW_VIEWPORT_WIDTH);
     api.plans.plans = [vacuumPlan()];
@@ -665,17 +779,42 @@ describe("the plan actions of the list on a phone", () => {
     return screen.getByRole("menu", { name: "More actions for Vacuum" });
   }
 
-  it("holds Another day, Decline and Postpone in a menu beside Done", async () => {
+  it("holds Decline and Postpone in a menu beside Done", async () => {
     await phoneWithVacuum();
 
     expect(
       within(openMore())
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
-    ).toEqual(["Another day", "Decline", "Postpone"]);
+    ).toEqual(["Decline", "Postpone"]);
   });
 
-  it("declines from the menu, and the plan moves to Done", async () => {
+  it("holds Another day and Decline in a menu beside Done for a time of a frequency", async () => {
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    api.plans.plans = [stretchingPlan()];
+    renderToday();
+    await shownGroup(TO_WATCH);
+    await waitFor(() => {
+      expect(dayGroupLines(TO_WATCH)).toContain("Stretching");
+    });
+
+    expect(
+      within(dayLine("Stretching")).getByRole("button", { name: "Done" }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(dayLine("Stretching")).getByRole("button", {
+        name: "More actions for Stretching",
+      }),
+    );
+
+    expect(
+      within(screen.getByRole("menu", { name: "More actions for Stretching" }))
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Another day", "Decline"]);
+  });
+
+  it("declines from the menu, and the routine moves to Done", async () => {
     await phoneWithVacuum();
 
     fireEvent.click(
@@ -718,11 +857,11 @@ describe("the plan actions of the list on a phone", () => {
     const menu = openMore();
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(
-      within(menu).getByRole("menuitem", { name: "Another day" }),
+      within(menu).getByRole("menuitem", { name: "Decline" }),
     ).toHaveFocus();
     fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(
-      within(menu).getByRole("menuitem", { name: "Decline" }),
+      within(menu).getByRole("menuitem", { name: "Postpone" }),
     ).toHaveFocus();
     fireEvent.keyDown(menu, { key: "Escape" });
 
@@ -743,7 +882,7 @@ describe("the plan actions of the list on a phone", () => {
       within(dayLine("Vacuum"))
         .getAllByRole("button")
         .map((button) => button.textContent),
-    ).toEqual(["Done", "Another day", "Decline", "Postpone"]);
+    ).toEqual(["Done", "Decline", "Postpone"]);
     expect(screen.queryByRole("button", { name: /More actions/ })).toBeNull();
   });
 });

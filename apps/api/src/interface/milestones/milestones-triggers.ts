@@ -27,8 +27,16 @@ interface IncomingRequest {
 
 const FILES_ADDRESSES = new RegExp(`^/${API_PREFIX}/files(-lock)?([/?]|$)`);
 
+const PLAN_PREVIEW_ADDRESS = new RegExp(
+  `^/${API_PREFIX}/plans/preview([/?]|$)`,
+);
+
 export function isFilesRequest(address: string): boolean {
   return FILES_ADDRESSES.test(address);
+}
+
+export function changesNothingCounted(address: string): boolean {
+  return isFilesRequest(address) || PLAN_PREVIEW_ADDRESS.test(address);
 }
 
 export function isChangeRequest(method: string): boolean {
@@ -45,7 +53,7 @@ export class MilestonesAfterChangeInterceptor implements NestInterceptor {
     const request = context.switchToHttp().getRequest<IncomingRequest>();
     const asksForRun =
       isChangeRequest(request.method) &&
-      !isFilesRequest(request.originalUrl ?? request.url ?? "");
+      !changesNothingCounted(request.originalUrl ?? request.url ?? "");
     return next.handle().pipe(
       tap({
         complete: () => {

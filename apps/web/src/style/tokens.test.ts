@@ -12,7 +12,7 @@ import {
 } from ".";
 
 const {
-  calendarHours,
+  calendarMetricsPx,
   chartMetricsPx,
   chestMilliseconds,
   fontFamilies,
@@ -564,17 +564,43 @@ describe("the calendar tokens", () => {
     ).toBeGreaterThanOrEqual(NON_TEXT_CONTRAST);
   });
 
-  it("exposes the grid metrics measured on the reference", () => {
-    expect(properties["--calendar-hour-height"]).toBe("80px");
-    expect(properties["--calendar-day-heading"]).toBe("48px");
-    expect(properties["--calendar-hour-column"]).toBe("104px");
+  it("exposes the metrics of the month and of the week lists", () => {
     expect(properties["--calendar-toolbar"]).toBe("64px");
-    expect(properties["--calendar-event-inset-x"]).toBe("8px");
-    expect(properties["--calendar-event-inset-bottom"]).toBe("6px");
+    expect(properties["--calendar-month-heading"]).toBe("32px");
+    expect(properties["--calendar-month-day"]).toBe("24px");
+    expect(properties["--calendar-month-line"]).toBe("20px");
+    expect(properties["--calendar-month-compact-row"]).toBe("72px");
+    expect(properties["--calendar-week-rail"]).toBe("176px");
+    expect(properties["--calendar-week-line"]).toBe("28px");
+    expect(properties["--calendar-day-mark"]).toBe("8px");
   });
 
-  it("opens the day at 07:00 out of 24 hours", () => {
-    expect(calendarHours).toEqual({ perDay: 24, opensAt: 7 });
+  it("no longer holds the metrics of the hour grid, nor its hours", () => {
+    const hourGrid = Object.keys(properties).filter((name) =>
+      [
+        "--calendar-hour-",
+        "--calendar-day-heading",
+        "--calendar-event-",
+        "--calendar-all-day-line",
+        "--calendar-now-dot",
+        "--calendar-detail-card",
+      ].some((prefix) => name.startsWith(prefix)),
+    );
+
+    expect(hourGrid).toEqual([]);
+    expect(Object.keys(calendarMetricsPx).sort()).toEqual([
+      "dayMark",
+      "menuMin",
+      "monthCompactRow",
+      "monthDay",
+      "monthHeading",
+      "monthLine",
+      "swatch",
+      "toolbar",
+      "weekLine",
+      "weekRail",
+    ]);
+    expect("calendarHours" in defaultScale).toBe(false);
   });
 });
 

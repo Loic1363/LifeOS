@@ -62,7 +62,6 @@ export function createCalendarDetails(
       runs: draft.sources.runs,
       outings: draft.sources.outings,
       workouts: draft.sources.workouts,
-      plans: draft.sources.plans,
     },
   }));
 }

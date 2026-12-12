@@ -7,7 +7,9 @@ import { requireCalendarDate } from "../day-log/day-date.js";
 import type { PlanState, PlanTimelines } from "./plan-timelines.js";
 import {
   type OccurrenceView,
+  type PeriodView,
   occurrenceView,
+  periodViewsWithin,
   planHorizon,
 } from "./plan-views.js";
 
@@ -16,6 +18,7 @@ export interface PlanDayView {
   readonly today: CalendarDate;
   readonly hasPlans: boolean;
   readonly items: readonly OccurrenceView[];
+  readonly periods: readonly PeriodView[];
   readonly next: OccurrenceView | null;
 }
 
@@ -41,14 +44,15 @@ export class GetPlanDay {
       const state = stateOf(item.plan.id);
       return state === undefined
         ? []
-        : [occurrenceView(state, item.occurrence, today, item.overdueSince)];
+        : [occurrenceView(state, item.occurrence, today)];
     };
     const next = nextPlannedAfter(shown, today);
     return {
       date,
       today,
       hasPlans: shown.length > 0,
-      items: dayItems(shown, date, today).flatMap(view),
+      items: dayItems(shown, date).flatMap(view),
+      periods: periodViewsWithin(shown, { from: date, to: date }, today),
       next: next === null ? null : (view(next)[0] ?? null),
     };
   }

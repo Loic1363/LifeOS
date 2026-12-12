@@ -105,6 +105,7 @@ export const queryKeys = {
   allPlans: ["plans"],
   plans: ["plans", "list"],
   planPresets: ["plan-presets"],
+  planPreview: (draft: string) => ["plan-preview", draft],
   planDay: (date: CalendarDateText) => ["plans", "day", date],
   planStatistics: (weeks: number) => ["plans", "statistics", weeks],
   allInsights: ["insights"],

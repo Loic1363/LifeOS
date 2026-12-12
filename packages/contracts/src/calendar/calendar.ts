@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { calendarDateSchema, timeOfDaySchema } from "../common/calendar.js";
-import { planOccurrenceSchema } from "../plans/plans.js";
+import { planOccurrenceSchema, planPeriodSchema } from "../plans/plans.js";
 
 export const CALENDAR_COLORS = [
   "body",
@@ -17,7 +17,6 @@ export const AUTOMATIC_SOURCES = [
   "runs",
   "outings",
   "workouts",
-  "plans",
 ] as const;
 export const CALENDAR_NAME_MIN_LENGTH = 1;
 export const CALENDAR_NAME_MAX_LENGTH = 40;
@@ -63,7 +62,6 @@ export const calendarSourcesSchema = z.strictObject({
   runs: z.boolean(),
   outings: z.boolean(),
   workouts: z.boolean(),
-  plans: z.boolean(),
 });
 
 export const EVERY_SOURCE_INCLUDED: z.infer<typeof calendarSourcesSchema> = {
@@ -71,7 +69,6 @@ export const EVERY_SOURCE_INCLUDED: z.infer<typeof calendarSourcesSchema> = {
   runs: true,
   outings: true,
   workouts: true,
-  plans: true,
 };
 
 export const calendarInputSchema = z.strictObject({
@@ -167,6 +164,7 @@ export const occurrencesResponseSchema = z.strictObject({
   from: calendarDateSchema,
   to: calendarDateSchema,
   occurrences: z.array(occurrenceSchema),
+  periods: z.array(planPeriodSchema),
 });
 
 export type CalendarColor = z.infer<typeof calendarColorSchema>;

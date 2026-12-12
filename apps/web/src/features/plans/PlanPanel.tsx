@@ -5,9 +5,8 @@ import {
   type CalendarDateText,
   type Plan,
   type PlanCategory,
-  type PlanGoalPeriod,
   type PlanGoalUnit,
-  type PlanIntervalUnit,
+  type PlanPreviewResponse,
 } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
 import {
@@ -16,18 +15,24 @@ import {
   useGymRoutines,
   usePlanActions,
   usePlanPresets,
+  usePlanPreview,
   useSeriesLibrary,
 } from "../../data";
 import {
   PLAN_CATEGORY_LABELS,
   PLAN_WEEKDAY_INITIALS,
   PLAN_WEEKDAY_NAMES,
-  formatPlanRuleWithNext,
+  formatCalendarRange,
+  formatLongDate,
+  formatPlanAmount,
+  formatPlanPeriod,
+  formatPlanUnit,
+  formatRoutineSentence,
 } from "../../style";
 import {
   Button,
-  DateField,
   InlineConfirm,
+  LinkButton,
   SegmentedControl,
   SelectField,
   SidePanel,
@@ -37,66 +42,57 @@ import {
   draftOfPlan,
   draftOfPreset,
   emptyDraft,
-  firstOccurrenceOf,
-  goalUnitsOf,
+  fixedWeekChoices,
   hasDistance,
   isAmountText,
   isCountText,
+  isEveryDay,
+  periodWeekChoices,
+  previewInputOf,
   rhythmOf,
   sentNewPlan,
   sentPlan,
-  shapesOf,
-  startsLater,
+  unitsOf,
   withCategory,
+  withEveryDay,
   withWeekdayToggled,
   type PlanDraft,
-  type ShapeKind,
+  type RoutineKind,
 } from "./plan-draft";
 import styles from "./plans.module.css";
 
 export interface PlanPanelProps {
   plan: Plan | null;
   today: CalendarDateText;
+  weekday?: number;
   onClose: () => void;
 }
 
-export const PLAN_NOT_SAVED = "The plan couldn't be saved.";
-export const PLAN_NOT_DELETED = "The plan couldn't be deleted.";
+export const PLAN_NOT_SAVED = "The routine couldn't be saved.";
+export const PLAN_NOT_DELETED = "The routine couldn't be changed.";
 export const DELETE_QUESTION =
-  "Delete this plan? It leaves the list and the calendar. Its history stays in the statistics and in Health, and it can be restored from Archived.";
+  "Delete this routine? It leaves the list, and its occurrences leave the calendar. What it already counted stays in the statistics and in Health, and it can be restored from Archived.";
+export const NEXT_DATES = "Next dates";
+export const NEXT_PERIODS = "Next periods";
+export const NO_DATE_LEFT = "No date left before the last day.";
+export const EVERY_DAY = "Every day";
+export const NO_DAY = "No day";
+export const OPTIONAL_FIELDS =
+  "The time and the last day are optional. Without a last day the routine goes on until you pause or delete it.";
 
 const NO_LINK = "none";
+const MONTH_CHOICE = "month";
 
-const SHAPE_LABELS: Readonly<Record<ShapeKind, string>> = {
-  weekdays: "Weekdays",
-  interval: "Every…",
-  monthly: "Monthly",
-  goal: "Period goal",
-};
-
-const UNIT_LABELS: Readonly<Record<PlanGoalUnit, string>> = {
-  pages: "pages",
-  episodes: "episodes",
-  books: "books",
-  runs: "runs",
-  kilometres: "km",
+const KIND_LABELS: Readonly<Record<RoutineKind, string>> = {
+  weekdays: "On fixed days",
+  frequency: "A number of times",
 };
 
 const LINK_LABELS = {
-  routine: "Routine",
+  routine: "Gym routine",
   series: "Series",
   book: "Book",
 } as const;
-
-const INTERVAL_UNITS: readonly { value: PlanIntervalUnit; label: string }[] = [
-  { value: "days", label: "days" },
-  { value: "weeks", label: "weeks" },
-];
-
-const PERIODS: readonly { value: PlanGoalPeriod; label: string }[] = [
-  { value: "week", label: "a week" },
-  { value: "month", label: "a month" },
-];
 
 interface LinkChoices {
   readonly label: string;
@@ -125,44 +121,34 @@ function useLinkChoices(category: PlanCategory): LinkChoices | null {
     options: [
       {
         value: NO_LINK,
-        label: kind === "routine" ? "No routine" : `Every ${kind}`,
+        label: kind === "routine" ? "No gym routine" : `Every ${kind}`,
       },
       ...named.map(({ id, name }) => ({ value: String(id), label: name })),
     ],
   };
 }
 
-function ruleSentence(
-  draft: PlanDraft,
-  plan: Plan | null,
-  today: CalendarDateText,
-): string {
-  const rhythm = rhythmOf(draft);
-  if (!rhythm.ok) {
-    return rhythm.reason;
-  }
-  const first =
-    plan?.next != null &&
-    JSON.stringify(plan.rhythm) === JSON.stringify(rhythm.rhythm)
-      ? plan.next.plannedOn
-      : firstOccurrenceOf(draft, today);
-  return formatPlanRuleWithNext(
-    rhythm.rhythm,
-    first === null ? null : toLocalDate(first),
-  );
+function sentenceOf(draft: PlanDraft, today: CalendarDateText): string {
+  const rhythm = rhythmOf(draft, today);
+  return rhythm.ok
+    ? formatRoutineSentence(draft.name, rhythm.rhythm)
+    : rhythm.reason;
+}
+
+function unitLabel(unit: PlanGoalUnit, draft: PlanDraft): string {
+  const amount = Number(draft.amount.replace(",", "."));
+  return formatPlanUnit(Number.isNaN(amount) ? 0 : amount, unit);
 }
 
 interface FieldsProps {
   draft: PlanDraft;
-  today: CalendarDateText;
-  isNew: boolean;
   onChange: (change: (draft: PlanDraft) => PlanDraft) => void;
 }
 
-function WeekdayFields({ draft, onChange }: FieldsProps): ReactElement {
+function FixedDaysFields({ draft, onChange }: FieldsProps): ReactElement {
   return (
     <>
-      <div className={styles["weekdays"]} role="group" aria-label="Weekdays">
+      <div className={styles["weekdays"]} role="group" aria-label="Days">
         {PLAN_WEEKDAY_NAMES.map((name, index) => (
           <button
             key={name}
@@ -179,8 +165,39 @@ function WeekdayFields({ draft, onChange }: FieldsProps): ReactElement {
         ))}
       </div>
       <div className={styles["fieldRow"]}>
+        <LinkButton
+          onClick={() => {
+            onChange(withEveryDay);
+          }}
+        >
+          {isEveryDay(draft) ? NO_DAY : EVERY_DAY}
+        </LinkButton>
+      </div>
+      <div className={styles["fieldRow"]}>
+        <SelectField
+          label="Repeats"
+          value={String(draft.fixedEveryWeeks)}
+          groups={[
+            {
+              label: "Repeats",
+              options: fixedWeekChoices().map((weeks) => ({
+                value: String(weeks),
+                label:
+                  weeks === 1 ? "Every week" : `Every ${String(weeks)} weeks`,
+              })),
+            },
+          ]}
+          onChange={(value) => {
+            onChange((current) => ({
+              ...current,
+              fixedEveryWeeks: Number(value),
+            }));
+          }}
+        />
+      </div>
+      <div className={styles["fieldRow"]}>
         <TextField
-          label="From"
+          label="At"
           type="time"
           width="md"
           value={draft.startTime}
@@ -197,105 +214,36 @@ function WeekdayFields({ draft, onChange }: FieldsProps): ReactElement {
             onChange((current) => ({ ...current, endTime }));
           }}
         />
-      </div>
-    </>
-  );
-}
-
-function ToleranceField({ draft, onChange }: FieldsProps): ReactElement {
-  return (
-    <TextField
-      label="Give or take"
-      width="md"
-      inputMode="numeric"
-      suffix="days"
-      value={draft.toleranceDays}
-      onChange={(toleranceDays) => {
-        if (isCountText(toleranceDays)) {
-          onChange((current) => ({ ...current, toleranceDays }));
-        }
-      }}
-    />
-  );
-}
-
-function IntervalFields(props: FieldsProps): ReactElement {
-  const { draft, today, isNew, onChange } = props;
-  return (
-    <>
-      <div className={styles["fieldRow"]}>
         <TextField
-          label="Every"
-          width="md"
-          inputMode="numeric"
-          value={draft.every}
-          onChange={(every) => {
-            if (isCountText(every)) {
-              onChange((current) => ({ ...current, every }));
-            }
+          label="Last day"
+          type="date"
+          width="date"
+          value={draft.endsOn}
+          onChange={(endsOn) => {
+            onChange((current) => ({ ...current, endsOn }));
           }}
         />
-        <SegmentedControl
-          label="Unit"
-          options={INTERVAL_UNITS}
-          value={draft.unit}
-          onChange={(unit) => {
-            onChange((current) => ({ ...current, unit }));
-          }}
-        />
-        <ToleranceField {...props} />
       </div>
-      {isNew && startsLater(draft) && (
-        <div className={styles["labelled"]}>
-          <span className={styles["fieldLabel"]} aria-hidden="true">
-            First time on
-          </span>
-          <DateField
-            label="First time on"
-            value={draft.startsOn}
-            min={today}
-            onChange={(startsOn) => {
-              onChange((current) => ({ ...current, startsOn }));
-            }}
-          />
-        </div>
-      )}
+      <p className={styles["note"]}>{OPTIONAL_FIELDS}</p>
     </>
   );
 }
 
-function MonthlyFields(props: FieldsProps): ReactElement {
-  const { draft, onChange } = props;
+function FrequencyFields({ draft, onChange }: FieldsProps): ReactElement {
+  const units = unitsOf(draft.category);
+  const whole = draft.goalUnit !== "kilometres";
   return (
     <div className={styles["fieldRow"]}>
       <TextField
-        label="Day of the month"
+        label="How many"
         width="md"
-        inputMode="numeric"
-        value={draft.dayOfMonth}
-        onChange={(dayOfMonth) => {
-          if (isCountText(dayOfMonth)) {
-            onChange((current) => ({ ...current, dayOfMonth }));
-          }
-        }}
-      />
-      <ToleranceField {...props} />
-    </div>
-  );
-}
-
-function GoalFields({ draft, onChange }: FieldsProps): ReactElement {
-  const units = goalUnitsOf(draft.category);
-  return (
-    <div className={styles["fieldRow"]}>
-      <TextField
-        label="Amount"
-        width="md"
-        inputMode="decimal"
+        inputMode={whole ? "numeric" : "decimal"}
         value={draft.amount}
-        {...(units.length === 1 ? { suffix: UNIT_LABELS[draft.goalUnit] } : {})}
+        {...(units.length === 1
+          ? { suffix: unitLabel(draft.goalUnit, draft) }
+          : {})}
         onChange={(amount) => {
-          if (isAmountText(amount)) {
+          if (whole ? isCountText(amount) : isAmountText(amount)) {
             onChange((current) => ({ ...current, amount }));
           }
         }}
@@ -305,7 +253,7 @@ function GoalFields({ draft, onChange }: FieldsProps): ReactElement {
           label="Counted in"
           options={units.map((unit) => ({
             value: unit,
-            label: UNIT_LABELS[unit],
+            label: unitLabel(unit, draft),
           }))}
           value={draft.goalUnit}
           onChange={(goalUnit) => {
@@ -313,49 +261,92 @@ function GoalFields({ draft, onChange }: FieldsProps): ReactElement {
           }}
         />
       )}
-      <SegmentedControl
+      <SelectField
         label="Period"
-        options={PERIODS}
-        value={draft.period}
-        onChange={(period) => {
-          onChange((current) => ({ ...current, period }));
+        value={
+          draft.period === "month" ? MONTH_CHOICE : String(draft.periodWeeks)
+        }
+        groups={[
+          {
+            label: "Period",
+            options: [
+              ...periodWeekChoices().map((weeks) => ({
+                value: String(weeks),
+                label: formatPlanPeriod("week", weeks),
+              })),
+              { value: MONTH_CHOICE, label: formatPlanPeriod("month", 1) },
+            ],
+          },
+        ]}
+        onChange={(value) => {
+          onChange((current) =>
+            value === MONTH_CHOICE
+              ? { ...current, period: "month" }
+              : { ...current, period: "week", periodWeeks: Number(value) },
+          );
         }}
       />
     </div>
   );
 }
 
-function ShapeFields(props: FieldsProps): ReactElement {
-  switch (props.draft.kind) {
-    case "weekdays":
-      return <WeekdayFields {...props} />;
-    case "interval":
-      return <IntervalFields {...props} />;
-    case "monthly":
-      return <MonthlyFields {...props} />;
-    case "goal":
-      return <GoalFields {...props} />;
+interface NextDatesProps {
+  draft: PlanDraft;
+  preview: PlanPreviewResponse | undefined;
+}
+
+function NextDates({ draft, preview }: NextDatesProps): ReactElement | null {
+  if (preview === undefined) {
+    return null;
   }
+  const fixed = draft.kind === "weekdays";
+  const lines = fixed
+    ? preview.dates.map((date) => ({
+        key: date,
+        text: formatLongDate(toLocalDate(date)),
+      }))
+    : preview.periods.map((period) => ({
+        key: period.from,
+        text: `${formatCalendarRange(toLocalDate(period.from), toLocalDate(period.to))}: ${formatPlanAmount(period.amount, draft.goalUnit)}`,
+      }));
+  const title = fixed ? NEXT_DATES : NEXT_PERIODS;
+  return (
+    <section className={styles["panelSection"]} aria-label={title}>
+      <h3 className={styles["fieldLabel"]}>{title}</h3>
+      {lines.length === 0 ? (
+        <p className={styles["note"]}>{NO_DATE_LEFT}</p>
+      ) : (
+        <ol className={styles["nextDates"]}>
+          {lines.map((line) => (
+            <li key={line.key}>{line.text}</li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
 }
 
 export function PlanPanel({
   plan,
   today,
+  weekday,
   onClose,
 }: PlanPanelProps): ReactElement {
   const actions = usePlanActions();
   const presets = usePlanPresets();
   const [draft, setDraft] = useState<PlanDraft>(() =>
-    plan === null ? emptyDraft("home", today) : draftOfPlan(plan, today),
+    plan === null ? emptyDraft("home", weekday ?? null) : draftOfPlan(plan),
   );
   const [tried, setTried] = useState(false);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string>();
   const links = useLinkChoices(draft.category);
+  const preview = usePlanPreview(
+    previewInputOf(draft, today, plan?.id ?? null),
+  );
   const isNew = plan === null;
-  const title = isNew ? "New plan" : "Edit plan";
-  const sent = sentPlan(draft);
-  const shapes = shapesOf(draft.category);
+  const title = isNew ? "New routine" : "Edit routine";
+  const sent = sentPlan(draft, today);
   const change = (edit: (current: PlanDraft) => PlanDraft): void => {
     setDraft(edit);
   };
@@ -400,7 +391,7 @@ export function PlanPanel({
     <SidePanel
       open
       label={title}
-      closeLabel="Close the plan panel"
+      closeLabel="Close the routine panel"
       onClose={onClose}
       header={<h2 className={styles["panelTitle"]}>{title}</h2>}
       footer={
@@ -410,7 +401,7 @@ export function PlanPanel({
           </span>
           {plan !== null && (
             <InlineConfirm
-              action="Delete plan"
+              action="Delete routine"
               question={DELETE_QUESTION}
               confirm="Delete"
               onConfirm={() => {
@@ -437,28 +428,44 @@ export function PlanPanel({
             {failure}
           </p>
         )}
+        <p className={styles["rule"]} aria-live="polite" data-testid="sentence">
+          {sentenceOf(draft, today)}
+        </p>
+        <TextField
+          label="Name"
+          value={draft.name}
+          maxLength={PLAN_NAME_MAX_LENGTH}
+          placeholder={isNew ? "Stretching" : ""}
+          onChange={(name) => {
+            change((current) => ({ ...current, name }));
+          }}
+        />
+        <section className={styles["panelSection"]}>
+          <h3 className={styles["fieldLabel"]}>When</h3>
+          <SegmentedControl
+            label="When"
+            stretch
+            options={[
+              { value: "weekdays", label: KIND_LABELS.weekdays },
+              { value: "frequency", label: KIND_LABELS.frequency },
+            ]}
+            value={draft.kind}
+            onChange={(kind) => {
+              change((current) => ({ ...current, kind }));
+            }}
+          />
+          {draft.kind === "weekdays" ? (
+            <FixedDaysFields draft={draft} onChange={change} />
+          ) : (
+            <FrequencyFields draft={draft} onChange={change} />
+          )}
+        </section>
+        <NextDates draft={draft} preview={preview.data} />
         {isNew && (
           <section className={styles["panelSection"]}>
-            <h3 className={styles["fieldLabel"]}>Start from a home task</h3>
-            <div className={styles["presets"]}>
-              {(presets.data?.presets ?? []).map((preset) => (
-                <Button
-                  key={preset.key}
-                  onClick={() => {
-                    setDraft(draftOfPreset(preset, today));
-                  }}
-                >
-                  {preset.name}
-                </Button>
-              ))}
-            </div>
-          </section>
-        )}
-        {isNew && (
-          <section className={styles["panelSection"]}>
-            <h3 className={styles["fieldLabel"]}>Category</h3>
+            <h3 className={styles["fieldLabel"]}>Counts as</h3>
             <SegmentedControl
-              label="Category"
+              label="Counts as"
               stretch
               options={PLAN_CATEGORIES.map((category) => ({
                 value: category,
@@ -471,41 +478,6 @@ export function PlanPanel({
             />
           </section>
         )}
-        <TextField
-          label="Name"
-          value={draft.name}
-          maxLength={PLAN_NAME_MAX_LENGTH}
-          placeholder={isNew ? "Vacuum" : ""}
-          onChange={(name) => {
-            change((current) => ({ ...current, name }));
-          }}
-        />
-        <section className={styles["panelSection"]}>
-          <h3 className={styles["fieldLabel"]}>Rhythm</h3>
-          {shapes.length > 1 && (
-            <SegmentedControl
-              label="Rhythm"
-              stretch
-              options={shapes.map((kind) => ({
-                value: kind,
-                label: SHAPE_LABELS[kind],
-              }))}
-              value={draft.kind}
-              onChange={(kind) => {
-                change((current) => ({ ...current, kind }));
-              }}
-            />
-          )}
-          <ShapeFields
-            draft={draft}
-            today={today}
-            isNew={isNew}
-            onChange={change}
-          />
-          <p className={styles["rule"]} aria-live="polite">
-            {ruleSentence(draft, plan, today)}
-          </p>
-        </section>
         {hasDistance(draft) && (
           <TextField
             label="Distance, at least"
@@ -537,6 +509,23 @@ export function PlanPanel({
             />
           </section>
         )}
+        {isNew && (
+          <section className={styles["panelSection"]}>
+            <h3 className={styles["fieldLabel"]}>Or start from a home task</h3>
+            <div className={styles["presets"]}>
+              {(presets.data?.presets ?? []).map((preset) => (
+                <Button
+                  key={preset.key}
+                  onClick={() => {
+                    setDraft(draftOfPreset(preset));
+                  }}
+                >
+                  {preset.name}
+                </Button>
+              ))}
+            </div>
+          </section>
+        )}
         {plan !== null && plan.status !== "archived" && (
           <section className={styles["panelSection"]}>
             <h3 className={styles["fieldLabel"]}>
@@ -544,8 +533,8 @@ export function PlanPanel({
             </h3>
             <p className={styles["note"]}>
               {plan.status === "paused"
-                ? "Nothing is planned and nothing is missed while a plan is paused."
-                : "A paused plan plans nothing and misses nothing until you resume it."}
+                ? "Nothing is planned and nothing is missed while a routine is paused."
+                : "A paused routine plans nothing and misses nothing until you resume it. Past occurrences keep their state."}
             </p>
             <div className={styles["presets"]}>
               <Button
@@ -557,7 +546,7 @@ export function PlanPanel({
                   );
                 }}
               >
-                {plan.status === "paused" ? "Resume plan" : "Pause plan"}
+                {plan.status === "paused" ? "Resume routine" : "Pause routine"}
               </Button>
             </div>
           </section>

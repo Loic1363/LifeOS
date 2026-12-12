@@ -7,21 +7,23 @@ export const PLAN_CATEGORIES = [
   "running",
   "reading",
   "series",
+  "other",
 ] as const;
-export const PLAN_RHYTHM_KINDS = [
-  "weekdays",
-  "interval",
-  "monthly",
-  "goal",
-] as const;
-export const PLAN_INTERVAL_UNITS = ["days", "weeks"] as const;
+export const PLAN_RHYTHM_KINDS = ["weekdays", "frequency"] as const;
 export const PLAN_GOAL_PERIODS = ["week", "month"] as const;
 export const PLAN_GOAL_UNITS = [
+  "times",
   "pages",
   "episodes",
   "books",
-  "runs",
   "kilometres",
+  "runs",
+] as const;
+export const PLAN_PERIOD_STANDINGS = [
+  "open",
+  "done",
+  "declined",
+  "missed",
 ] as const;
 export const PLAN_LINK_KINDS = ["routine", "series", "book"] as const;
 export const PLAN_STATUSES = ["active", "paused", "archived"] as const;
@@ -46,12 +48,12 @@ export const PLAN_NAME_MIN_LENGTH = 1;
 export const PLAN_NAME_MAX_LENGTH = 60;
 export const PLAN_WEEKDAY_MIN = 1;
 export const PLAN_WEEKDAY_MAX = 7;
-export const PLAN_INTERVAL_DAYS_MIN = 2;
-export const PLAN_INTERVAL_DAYS_MAX = 365;
-export const PLAN_DAY_OF_MONTH_MIN = 1;
-export const PLAN_DAY_OF_MONTH_MAX = 31;
-export const PLAN_MONTHLY_TOLERANCE_DAYS_MAX = 13;
+export const PLAN_EVERY_WEEKS_MIN = 1;
+export const PLAN_FIXED_DAYS_EVERY_WEEKS_MAX = 12;
+export const PLAN_FREQUENCY_EVERY_WEEKS_MAX = 4;
+export const PLAN_WEEKS_COUNTED_IN_A_MONTH = 4;
 export const PLAN_GOAL_AMOUNT_MAX = 10_000;
+export const PLAN_NEXT_DATES_SHOWN = 5;
 export const PLAN_TARGET_KM_MAX = 1000;
 export const PLAN_KILOMETRE_STEP = 0.1;
 export const PLAN_GOAL_UNITS_BY_CATEGORY: Readonly<
@@ -60,11 +62,12 @@ export const PLAN_GOAL_UNITS_BY_CATEGORY: Readonly<
     readonly (typeof PLAN_GOAL_UNITS)[number][]
   >
 > = {
-  home: [],
-  gym: [],
-  running: ["runs", "kilometres"],
-  reading: ["pages", "books"],
-  series: ["episodes"],
+  home: ["times"],
+  gym: ["times"],
+  running: ["times", "kilometres"],
+  reading: ["times", "pages", "books"],
+  series: ["times", "episodes"],
+  other: ["times"],
 };
 export const PLAN_LINK_KIND_BY_CATEGORY: Readonly<
   Record<
@@ -77,6 +80,7 @@ export const PLAN_LINK_KIND_BY_CATEGORY: Readonly<
   running: null,
   reading: "book",
   series: "series",
+  other: null,
 };
 
 const recordIdSchema = z.int().min(1);
@@ -85,13 +89,13 @@ const shareSchema = z.number().min(0).max(1);
 const amountSchema = z.number().min(0);
 
 export const planCategorySchema = z.enum(PLAN_CATEGORIES);
-export const planIntervalUnitSchema = z.enum(PLAN_INTERVAL_UNITS);
 export const planGoalPeriodSchema = z.enum(PLAN_GOAL_PERIODS);
 export const planGoalUnitSchema = z.enum(PLAN_GOAL_UNITS);
 export const planLinkKindSchema = z.enum(PLAN_LINK_KINDS);
 export const planStatusSchema = z.enum(PLAN_STATUSES);
 export const planOccurrenceStateSchema = z.enum(PLAN_OCCURRENCE_STATES);
 export const planResolverSchema = z.enum(PLAN_RESOLVERS);
+export const planPeriodStandingSchema = z.enum(PLAN_PERIOD_STANDINGS);
 export const planOccurrenceActionSchema = z.enum(PLAN_OCCURRENCE_ACTIONS);
 
 export const planNameSchema = z
@@ -105,35 +109,31 @@ export const planWeekdaysRhythmSchema = z.strictObject({
     .array(z.int().min(PLAN_WEEKDAY_MIN).max(PLAN_WEEKDAY_MAX))
     .min(1)
     .max(PLAN_WEEKDAY_MAX),
+  everyWeeks: z
+    .int()
+    .min(PLAN_EVERY_WEEKS_MIN)
+    .max(PLAN_FIXED_DAYS_EVERY_WEEKS_MAX)
+    .default(PLAN_EVERY_WEEKS_MIN),
   startTime: timeOfDaySchema.nullable().default(null),
   endTime: timeOfDaySchema.nullable().default(null),
+  endsOn: calendarDateSchema.nullable().default(null),
 });
 
-export const planIntervalRhythmSchema = z.strictObject({
-  kind: z.literal("interval"),
-  every: z.int().min(1).max(PLAN_INTERVAL_DAYS_MAX),
-  unit: planIntervalUnitSchema,
-  toleranceDays: z.int().min(0).max(PLAN_INTERVAL_DAYS_MAX),
-});
-
-export const planMonthlyRhythmSchema = z.strictObject({
-  kind: z.literal("monthly"),
-  dayOfMonth: z.int().min(PLAN_DAY_OF_MONTH_MIN).max(PLAN_DAY_OF_MONTH_MAX),
-  toleranceDays: z.int().min(0).max(PLAN_MONTHLY_TOLERANCE_DAYS_MAX),
-});
-
-export const planGoalRhythmSchema = z.strictObject({
-  kind: z.literal("goal"),
+export const planFrequencyRhythmSchema = z.strictObject({
+  kind: z.literal("frequency"),
   period: planGoalPeriodSchema,
+  everyWeeks: z
+    .int()
+    .min(PLAN_EVERY_WEEKS_MIN)
+    .max(PLAN_FREQUENCY_EVERY_WEEKS_MAX)
+    .default(PLAN_EVERY_WEEKS_MIN),
   unit: planGoalUnitSchema,
   amount: z.number().positive().max(PLAN_GOAL_AMOUNT_MAX),
 });
 
 export const planRhythmSchema = z.discriminatedUnion("kind", [
   planWeekdaysRhythmSchema,
-  planIntervalRhythmSchema,
-  planMonthlyRhythmSchema,
-  planGoalRhythmSchema,
+  planFrequencyRhythmSchema,
 ]);
 
 export const planLinkSchema = z.strictObject({
@@ -163,6 +163,22 @@ export const newPlanInputSchema = z.strictObject({
 
 export const planStatusInputSchema = z.strictObject({
   status: planStatusSchema,
+});
+
+export const planPreviewInputSchema = z.strictObject({
+  ...planFields,
+  planId: recordIdSchema.nullable().default(null),
+});
+
+export const planPreviewPeriodSchema = z.strictObject({
+  from: calendarDateSchema,
+  to: calendarDateSchema,
+  amount: z.number().positive(),
+});
+
+export const planPreviewResponseSchema = z.strictObject({
+  dates: z.array(calendarDateSchema),
+  periods: z.array(planPreviewPeriodSchema),
 });
 
 export const planPresetSchema = z.strictObject({
@@ -201,7 +217,7 @@ export const planOccurrenceSchema = z.strictObject({
   declinedOn: calendarDateSchema.nullable(),
   resolvedBy: planResolverSchema.nullable(),
   postponedFrom: calendarDateSchema.nullable(),
-  overdueSince: calendarDateSchema.nullable(),
+  onAnyDay: z.boolean(),
   startTime: timeOfDaySchema.nullable(),
   endTime: timeOfDaySchema.nullable(),
   targetKm: z.number().positive().nullable(),
@@ -210,6 +226,23 @@ export const planOccurrenceSchema = z.strictObject({
   actions: z.array(planOccurrenceActionSchema),
   doneWithin: dateSpanSchema.nullable(),
   postponeWithin: dateSpanSchema.nullable(),
+});
+
+export const planPeriodSchema = z.strictObject({
+  planId: recordIdSchema,
+  category: planCategorySchema,
+  title: z.string().min(1),
+  from: calendarDateSchema,
+  to: calendarDateSchema,
+  unit: planGoalUnitSchema,
+  target: amountSchema,
+  amount: amountSchema,
+  percent: z.int().min(0),
+  declined: countSchema,
+  missed: countSchema,
+  standing: planPeriodStandingSchema,
+  reachedOn: calendarDateSchema.nullable(),
+  toActOn: planOccurrenceSchema.nullable(),
 });
 
 export const planStreakSchema = z.strictObject({
@@ -235,7 +268,7 @@ export const planSchema = z.strictObject({
   pausedOn: calendarDateSchema.nullable(),
   archivedOn: calendarDateSchema.nullable(),
   next: planOccurrenceSchema.nullable(),
-  current: planOccurrenceSchema.nullable(),
+  period: planPeriodSchema.nullable(),
   streak: planStreakSchema,
   recent: z.array(planRecentOccurrenceSchema),
 });
@@ -254,6 +287,7 @@ export const planDayResponseSchema = z.strictObject({
   today: calendarDateSchema,
   hasPlans: z.boolean(),
   items: z.array(planOccurrenceSchema),
+  periods: z.array(planPeriodSchema),
   next: planOccurrenceSchema.nullable(),
 });
 
@@ -341,7 +375,6 @@ export const planStatisticsResponseSchema = z.strictObject({
 });
 
 export type PlanCategory = z.infer<typeof planCategorySchema>;
-export type PlanIntervalUnit = z.infer<typeof planIntervalUnitSchema>;
 export type PlanGoalPeriod = z.infer<typeof planGoalPeriodSchema>;
 export type PlanGoalUnit = z.infer<typeof planGoalUnitSchema>;
 export type PlanLinkKind = z.infer<typeof planLinkKindSchema>;
@@ -357,6 +390,12 @@ export type PlanFields = z.input<typeof planInputSchema>;
 export type NewPlanInput = z.infer<typeof newPlanInputSchema>;
 export type NewPlanFields = z.input<typeof newPlanInputSchema>;
 export type PlanStatusInput = z.infer<typeof planStatusInputSchema>;
+export type PlanPreviewInput = z.infer<typeof planPreviewInputSchema>;
+export type PlanPreviewFields = z.input<typeof planPreviewInputSchema>;
+export type PlanPreviewPeriod = z.infer<typeof planPreviewPeriodSchema>;
+export type PlanPreviewResponse = z.infer<typeof planPreviewResponseSchema>;
+export type PlanPeriodStanding = z.infer<typeof planPeriodStandingSchema>;
+export type PlanPeriod = z.infer<typeof planPeriodSchema>;
 export type PlanPreset = z.infer<typeof planPresetSchema>;
 export type PlanPresetsResponse = z.infer<typeof planPresetsResponseSchema>;
 export type PlanGoalProgress = z.infer<typeof planGoalProgressSchema>;

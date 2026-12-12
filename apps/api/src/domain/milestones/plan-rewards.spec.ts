@@ -4,10 +4,12 @@ import { lifeHistoryWith } from "../../../test/life-history.js";
 import {
   HUNDRED_PAGES_A_WEEK,
   type StoredSample,
+  THREE_TIMES_A_WEEK,
   TUESDAY_EVENING,
   day,
   samplePlan,
   storedOccurrence,
+  timeOfPeriod,
 } from "../../../test/plan-samples.js";
 import { lifeHistoryCountedFrom } from "../fresh-start/counted-history.js";
 import type { Plan } from "../plans/plan.js";
@@ -40,7 +42,19 @@ const MONTHLY_BOOKS: Plan = samplePlan({
   id: 4,
   category: "reading",
   name: "Two books",
-  rhythm: { kind: "goal", period: "month", unit: "books", amount: 2 },
+  rhythm: {
+    kind: "frequency",
+    period: "month",
+    everyWeeks: 1,
+    unit: "books",
+    amount: 2,
+  },
+});
+const VACUUM: Plan = samplePlan({
+  id: 5,
+  name: "Vacuum",
+  rhythm: THREE_TIMES_A_WEEK,
+  activeFrom: day("2026-11-30"),
 });
 
 function timelineWith(plan: Plan, rows: readonly StoredSample[]): PlanTimeline {
@@ -287,5 +301,47 @@ describe("the plan achievements", () => {
       ["2026-12-20", 2],
       ["2026-12-22", 3],
     ]);
+  });
+});
+
+describe("a time of a frequency", () => {
+  it("earns 5 coins when it is done and counts as an occurrence done, never as a goal reached", () => {
+    const times = timelineWith(VACUUM, [
+      timeOfPeriod("2026-11-30", "2026-12-06", {
+        dueOn: "2026-11-30",
+        state: "done",
+        doneOn: "2026-12-03",
+      }),
+      timeOfPeriod("2026-11-30", "2026-12-06", {
+        dueOn: "2026-12-01",
+        state: "declined",
+        declinedOn: "2026-12-04",
+      }),
+      timeOfPeriod("2026-11-30", "2026-12-06", {
+        dueOn: "2026-12-02",
+        state: "missed",
+        resolvedBy: "automatic",
+      }),
+    ]);
+    const history = historyWith({ plans: [times] });
+
+    expect(
+      planCoinEntries([times], null, false).map((entry) => [
+        entry.sourceKind,
+        entry.sourceId,
+        entry.date,
+        entry.amount,
+        entry.label,
+      ]),
+    ).toEqual([
+      ["plan-occurrence", "5:2026-11-30", day("2026-12-03"), 5, "Vacuum"],
+    ]);
+    expect(pointsOf("plan-occurrences-done", history)).toEqual([
+      ["2026-12-03", 1],
+    ]);
+    expect(pointsOf("plan-occurrences-in-a-row", history)).toEqual([
+      ["2026-12-03", 1],
+    ]);
+    expect(pointsOf("plan-goals-reached", history)).toEqual([]);
   });
 });

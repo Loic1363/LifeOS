@@ -1,0 +1,134 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.groupTitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--text-label);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: var(--border-hairline) solid var(--color-hairline);
+}
+
+.row:first-child {
+  border-top: none;
+}
+
+.rowMark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-icon);
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.rowTitle,
+.rowLink {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  overflow-wrap: anywhere;
+}
+
+.rowLink {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rowLink:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--border-focus);
+}
+
+.row[data-state="declined"] .rowTitle {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.row[data-state="missed"] .rowTitle {
+  color: var(--color-status-problem-text);
+}
+
+.rowDetail {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.rowActions {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.weight {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-body-large);
+  font-variant-numeric: tabular-nums;
+}
+
+.inline {
+  flex: none;
+  padding: var(--space-4) var(--gutter-narrow) var(--space-6);
+  border-top: var(--border-hairline) solid var(--color-hairline);
+  background: var(--color-surface-raised);
+}
+
+.inlineTitle,
+.panelTitle {
+  margin: 0;
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.inlineTitle {
+  margin-bottom: var(--space-4);
+}

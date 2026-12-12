@@ -1,6 +1,5 @@
 import {
   type CalendarDate,
-  addDays,
   calendarDatesEqual,
   compareCalendarDates,
   formatCalendarDate,
@@ -11,13 +10,14 @@ import { type Validated, invalidField, valid } from "../validation/issue.js";
 import {
   type PlanOccurrence,
   byPlannedDate,
+  hasItsOwnDay,
+  isOneTimeOfAPeriod,
   isOpen,
   occurrenceDueOn,
 } from "./occurrence.js";
 import { judgedAgain } from "./occurrence-verdict.js";
 import type { Plan } from "./plan.js";
 import type { PlanEvidence } from "./plan-evidence.js";
-import { intervalDays, staysToBeDone, toleranceDaysOf } from "./plan-rhythm.js";
 import {
   type DateSpan,
   earlierOf,
@@ -25,8 +25,7 @@ import {
   isBefore,
   isWithinSpan,
   laterOf,
-  nextMonthlyDate,
-  nextWeekdayDate,
+  nextFixedDay,
 } from "./rhythm-dates.js";
 
 export const OCCURRENCE_ACTION_KINDS = [
@@ -63,7 +62,6 @@ export interface OccurrenceStanding {
   readonly plan: Plan;
   readonly occurrence: PlanOccurrence;
   readonly limits: ActionLimits;
-  readonly overdueSince: CalendarDate | null;
 }
 
 export type OccurrenceChange =
@@ -94,10 +92,6 @@ function isTheNextOne(
   return next !== null && calendarDatesEqual(next.dueOn, occurrence.dueOn);
 }
 
-function keepsItsDate(plan: Plan): boolean {
-  return plan.rhythm.kind !== "interval";
-}
-
 function span(from: CalendarDate, to: CalendarDate): DateSpan | null {
   return isAfter(from, to) ? null : { from, to };
 }
@@ -106,16 +100,6 @@ function endOf(occurrence: PlanOccurrence): CalendarDate {
   return occurrence.state === "done" && occurrence.doneOn !== null
     ? occurrence.doneOn
     : laterOf(occurrence.plannedOn, occurrence.windowEnd);
-}
-
-function firstDayToBeDone(
-  plan: Plan,
-  occurrence: PlanOccurrence,
-): CalendarDate {
-  return addDays(
-    earlierOf(occurrence.dueOn, occurrence.plannedOn),
-    -toleranceDaysOf(plan.rhythm),
-  );
 }
 
 function doneWithin(
@@ -132,7 +116,7 @@ function doneWithin(
   if (!isTheNextOne(context, occurrence)) {
     return null;
   }
-  if (occurrence.snapshot.goal !== null) {
+  if (!hasItsOwnDay(occurrence)) {
     return span(occurrence.windowStart, today);
   }
   const ordered = inOrder(context);
@@ -146,28 +130,19 @@ function doneWithin(
     before === undefined
       ? earlierOf(occurrence.windowStart, today)
       : nextDay(endOf(before));
-  const overdueAfterAMiss =
-    before?.state === "missed" && staysToBeDone(context.plan.rhythm);
   return span(
-    overdueAfterAMiss
-      ? afterTheOneBefore
-      : laterOf(afterTheOneBefore, firstDayToBeDone(context.plan, occurrence)),
+    laterOf(
+      afterTheOneBefore,
+      earlierOf(occurrence.dueOn, occurrence.plannedOn),
+    ),
     today,
   );
 }
 
 function nextDueAfter(plan: Plan, dueOn: CalendarDate): CalendarDate | null {
-  const { rhythm } = plan;
-  switch (rhythm.kind) {
-    case "weekdays":
-      return nextWeekdayDate(rhythm.weekdays, dueOn);
-    case "interval":
-      return addDays(dueOn, intervalDays(rhythm));
-    case "monthly":
-      return nextMonthlyDate(rhythm.dayOfMonth, dueOn);
-    case "goal":
-      return null;
-  }
+  return plan.rhythm.kind === "weekdays"
+    ? nextFixedDay(plan.rhythm, plan.activeFrom, dueOn)
+    : null;
 }
 
 function postponeWithin(
@@ -175,17 +150,18 @@ function postponeWithin(
   occurrence: PlanOccurrence,
 ): DateSpan | null {
   const { plan, today } = context;
-  if (
-    !isOpen(occurrence) ||
-    (!keepsItsDate(plan) && !isTheNextOne(context, occurrence))
-  ) {
+  if (!isOpen(occurrence) || !hasItsOwnDay(occurrence)) {
     return null;
   }
   const nextDue = nextDueAfter(plan, occurrence.dueOn);
   if (nextDue === null) {
     return null;
   }
-  const within = span(today, previousDay(nextDue));
+  const lastDay =
+    plan.rhythm.kind === "weekdays" && plan.rhythm.endsOn !== null
+      ? earlierOf(previousDay(nextDue), plan.rhythm.endsOn)
+      : previousDay(nextDue);
+  const within = span(today, lastDay);
   const onlyItsOwnDay =
     within !== null &&
     calendarDatesEqual(within.from, within.to) &&
@@ -193,18 +169,16 @@ function postponeWithin(
   return onlyItsOwnDay ? null : within;
 }
 
-function canBeDeclined(
-  context: ActionContext,
-  occurrence: PlanOccurrence,
-): boolean {
-  if (occurrence.state === "declined") {
-    return false;
-  }
+function wasCountedFromTheData(occurrence: PlanOccurrence): boolean {
   return (
-    !isOpen(occurrence) ||
-    keepsItsDate(context.plan) ||
-    isTheNextOne(context, occurrence)
+    isOneTimeOfAPeriod(occurrence) &&
+    occurrence.state === "done" &&
+    occurrence.resolvedBy === "automatic"
   );
+}
+
+function canBeDeclined(occurrence: PlanOccurrence): boolean {
+  return occurrence.state !== "declined" && !wasCountedFromTheData(occurrence);
 }
 
 function canBeMissed(
@@ -235,7 +209,7 @@ export function actionLimits(
   const postpone = postponeWithin(context, occurrence);
   const allowed: Readonly<Record<OccurrenceActionKind, boolean>> = {
     done: done !== null,
-    decline: canBeDeclined(context, occurrence),
+    decline: canBeDeclined(occurrence),
     postpone: postpone !== null,
     miss: canBeMissed(context, occurrence),
     reset: canBeReset(occurrence),
@@ -273,7 +247,7 @@ function resetOf(
   occurrence: PlanOccurrence,
 ): OccurrenceChange {
   const judged =
-    occurrence.state === "postponed"
+    occurrence.state === "postponed" || isOneTimeOfAPeriod(occurrence)
       ? null
       : judgedAgain(
           occurrence,

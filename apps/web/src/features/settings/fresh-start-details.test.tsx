@@ -75,7 +75,7 @@ describe("the view of the Fresh start section", () => {
       "Gym sessions",
       "Other daily entries",
       "Milestones",
-      "Plans history",
+      "Routines history",
     ]);
     expect(chosenCategories({ ...EVERY_CATEGORY, gym: false })).toEqual([
       "drinks",

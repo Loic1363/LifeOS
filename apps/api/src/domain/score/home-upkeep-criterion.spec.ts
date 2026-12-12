@@ -4,7 +4,13 @@ import { addDays, unsafeCalendarDate } from "../calendar/calendar-date.js";
 import { settledHomeOccurrences } from "../plans/home-upkeep.js";
 import { homeUpkeepCriterion } from "./home-upkeep-criterion.js";
 import { scoreWindowEndingOn } from "./score-window.js";
-import { day, samplePlan, timelineOf } from "../../../test/plan-samples.js";
+import {
+  ONCE_A_WEEK,
+  day,
+  onWeekdays,
+  samplePlan,
+  timelineOf,
+} from "../../../test/plan-samples.js";
 
 const FRIDAY = unsafeCalendarDate(2026, 11, 13);
 const WINDOW = scoreWindowEndingOn(FRIDAY);
@@ -83,7 +89,7 @@ describe("the home upkeep criterion", () => {
 });
 
 describe("the settled home occurrences", () => {
-  it("come from the home plans only, a miss counting from the day after its window", () => {
+  it("come from the home plans only, a miss counting from the day after its day", () => {
     const home = samplePlan({ activeFrom: day("2026-11-01") });
     const gym = samplePlan({
       id: 2,
@@ -101,11 +107,17 @@ describe("the settled home occurrences", () => {
         occurrence.state,
         occurrence.settledOn,
       ]),
-    ).toEqual([[1, "missed", day("2026-11-05")]]);
+    ).toEqual([
+      [1, "missed", day("2026-11-04")],
+      [1, "missed", day("2026-11-11")],
+    ]);
   });
 
-  it("do not count a task that is planned, postponed or still within its window", () => {
-    const home = samplePlan({ activeFrom: day("2026-11-12") });
+  it("count a missed time of a home frequency from the day after its period", () => {
+    const home = samplePlan({
+      rhythm: ONCE_A_WEEK,
+      activeFrom: day("2026-11-02"),
+    });
 
     expect(
       settledHomeOccurrences([
@@ -113,7 +125,26 @@ describe("the settled home occurrences", () => {
           plan: home,
           timeline: timelineOf({ plan: home, today: "2026-11-13" }),
         },
-      ]),
-    ).toEqual([]);
+      ]).map((occurrence) => [occurrence.state, occurrence.settledOn]),
+    ).toEqual([["missed", day("2026-11-09")]]);
+  });
+
+  it("do not count a task that is planned today or still open in its period", () => {
+    const onFriday = samplePlan({
+      rhythm: onWeekdays([5]),
+      activeFrom: day("2026-11-12"),
+    });
+    const thisWeek = samplePlan({
+      id: 2,
+      rhythm: ONCE_A_WEEK,
+      activeFrom: day("2026-11-09"),
+    });
+    const timelines = [onFriday, thisWeek].map((plan) => ({
+      plan,
+      timeline: timelineOf({ plan, today: "2026-11-13" }),
+    }));
+
+    expect(timelines.map(({ timeline }) => timeline.length)).toEqual([1, 1]);
+    expect(settledHomeOccurrences(timelines)).toEqual([]);
   });
 });

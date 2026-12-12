@@ -78,7 +78,7 @@ export function AppSidebar(): ReactElement {
         <SidebarLink
           to={PLANS_PATH}
           icon={<Icon glyph={ChecklistMinimalisticIcon} />}
-          label="Plans"
+          label="Routines"
         />
       </SidebarSection>
       <SidebarSection label="Areas">

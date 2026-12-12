@@ -4,7 +4,7 @@ import {
   compareCalendarDates,
   nextDay,
 } from "../calendar/calendar-date.js";
-import type { GoalPeriod, GoalUnit } from "./plan-rhythm.js";
+import { type GoalPeriod, type GoalUnit, TIMES_UNIT } from "./plan-rhythm.js";
 
 export const OCCURRENCE_STATES = [
   "planned",
@@ -66,8 +66,29 @@ export function isOpen(occurrence: PlanOccurrence): boolean {
   return !isSettledState(occurrence.state);
 }
 
+export function isOneTimeOfAPeriod(
+  occurrence: Pick<PlanOccurrence, "snapshot">,
+): boolean {
+  return occurrence.snapshot.goal?.unit === TIMES_UNIT;
+}
+
+export function isPeriodResult(
+  occurrence: Pick<PlanOccurrence, "snapshot">,
+): boolean {
+  return occurrence.snapshot.goal !== null && !isOneTimeOfAPeriod(occurrence);
+}
+
+export function hasItsOwnDay(
+  occurrence: Pick<PlanOccurrence, "snapshot">,
+): boolean {
+  return occurrence.snapshot.goal === null;
+}
+
 export function wasPostponed(occurrence: PlanOccurrence): boolean {
-  return !calendarDatesEqual(occurrence.plannedOn, occurrence.dueOn);
+  return (
+    hasItsOwnDay(occurrence) &&
+    !calendarDatesEqual(occurrence.plannedOn, occurrence.dueOn)
+  );
 }
 
 export function settledOn(occurrence: PlanOccurrence): CalendarDate | null {
@@ -75,7 +96,9 @@ export function settledOn(occurrence: PlanOccurrence): CalendarDate | null {
     case "done":
       return occurrence.doneOn ?? occurrence.plannedOn;
     case "declined":
-      return occurrence.plannedOn;
+      return isOneTimeOfAPeriod(occurrence)
+        ? (occurrence.declinedOn ?? occurrence.plannedOn)
+        : occurrence.plannedOn;
     case "missed":
       return nextDay(occurrence.windowEnd);
     case "planned":

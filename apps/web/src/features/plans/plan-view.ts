@@ -4,32 +4,35 @@ import {
   type Plan,
   type PlanCategory,
   type PlanOccurrence,
+  type PlanPeriod,
   type PlanRecentOccurrence,
 } from "@lifeos/contracts";
-import { daysBetween, toLocalDate } from "../../data";
+import {
+  addDays,
+  daysBetween,
+  monthEndOf,
+  monthStartOf,
+  toLocalDate,
+  weekStartOf,
+} from "../../data";
 import {
   PLAN_CATEGORY_LABELS,
   PLAN_STATE_LABELS,
   formatDate,
+  formatPlanPercent,
+  formatPlanProgress,
   formatPlanRhythm,
   formatPlanStreak,
   formatPlanTarget,
 } from "../../style";
 import type { MarkerArea, StateMarksItem } from "../../ui";
-import {
-  PLAN_TONES,
-  goalTextOf,
-  isOpen,
-  overdueTextOf,
-  timeTextOf,
-} from "./occurrence-view";
+import { PLAN_TONES, isOpen, timeTextOf } from "./occurrence-view";
 
 export interface PlanRowView {
   readonly plan: Plan;
   readonly tone: MarkerArea;
   readonly rule: string;
   readonly next: string;
-  readonly flagged: boolean;
   readonly streak: string;
   readonly progress: number | null;
   readonly recent: readonly StateMarksItem[];
@@ -45,9 +48,46 @@ export interface PlanGroupView {
 
 export const NOTHING_PLANNED = "Nothing planned";
 export const NO_PLAN_YET =
-  "No plan yet. A plan is something you want to do again and again: a home task, a gym session, a run, pages to read.";
+  "No routine yet. A routine is something you do again and again: on fixed days, or a number of times in a week or a month.";
+export const THIS_WEEK = "This week";
+export const THIS_MONTH = "This month";
 
 const SEPARATOR = " · ";
+const TIMES = "times";
+const LAST_DAY_OF_A_WEEK = 6;
+
+export function periodWords(
+  period: Pick<PlanPeriod, "from" | "to">,
+  today: CalendarDateText,
+): string {
+  const holdsToday = period.from <= today && today <= period.to;
+  if (
+    holdsToday &&
+    period.to === addDays(weekStartOf(today), LAST_DAY_OF_A_WEEK) &&
+    period.from >= weekStartOf(today)
+  ) {
+    return THIS_WEEK;
+  }
+  if (
+    holdsToday &&
+    period.to === monthEndOf(today) &&
+    period.from >= monthStartOf(today)
+  ) {
+    return THIS_MONTH;
+  }
+  return `Until ${formatDate(toLocalDate(period.to))}`;
+}
+
+export function periodProgress(period: PlanPeriod): string {
+  const progress = formatPlanProgress(
+    period.amount,
+    period.target,
+    period.unit,
+  );
+  return period.unit === TIMES
+    ? progress
+    : `${progress}${SEPARATOR}${formatPlanPercent(period.percent)}`;
+}
 
 function dayWords(
   day: CalendarDateText,
@@ -73,10 +113,6 @@ function scheduledNext(
   occurrence: PlanOccurrence,
   today: CalendarDateText,
 ): string {
-  const overdue = overdueTextOf(occurrence, today);
-  if (overdue !== null) {
-    return overdue;
-  }
   const time = timeTextOf(occurrence);
   const postponed = occurrence.state === "postponed";
   const day = postponed
@@ -90,12 +126,12 @@ export function nextOf(plan: Plan, today: CalendarDateText): string {
   if (plan.status === "paused" && plan.pausedOn !== null) {
     return `Paused since ${formatDate(toLocalDate(plan.pausedOn))}`;
   }
-  if (plan.current !== null) {
-    const period =
-      plan.current.goal?.period === "month" ? "This month" : "This week";
-    return `${period}: ${goalTextOf(plan.current) ?? ""}`;
+  if (plan.period !== null) {
+    return `${periodWords(plan.period, today)}: ${periodProgress(plan.period)}`;
   }
-  return plan.next === null ? NOTHING_PLANNED : scheduledNext(plan.next, today);
+  return plan.next === null || plan.next.onAnyDay || plan.next.goal !== null
+    ? NOTHING_PLANNED
+    : scheduledNext(plan.next, today);
 }
 
 function recentItem(occurrence: PlanRecentOccurrence): StateMarksItem {
@@ -111,19 +147,18 @@ function recentItem(occurrence: PlanRecentOccurrence): StateMarksItem {
 }
 
 export function planRow(plan: Plan, today: CalendarDateText): PlanRowView {
-  const shown = plan.current ?? plan.next;
-  const goal = plan.current?.goal ?? null;
+  const { period } = plan;
+  const shown = period === null ? plan.next : period.toActOn;
   return {
     plan,
     tone: PLAN_TONES[plan.category],
     rule: ruleOf(plan),
     next: nextOf(plan, today),
-    flagged: plan.next?.overdueSince != null,
     streak: formatPlanStreak(plan.streak.current),
     progress:
-      goal === null || goal.target === 0
+      period === null || period.target === 0
         ? null
-        : Math.min(1, goal.amount / goal.target),
+        : Math.min(1, period.amount / period.target),
     recent: plan.recent.map(recentItem),
     actionable:
       plan.status === "active" && shown !== null && isOpen(shown)
@@ -176,9 +211,10 @@ export function plansSummary(
     (plan) =>
       plan.next !== null &&
       plan.next.goal === null &&
-      (plan.next.shownOn === today || plan.next.overdueSince !== null),
+      !plan.next.onAnyDay &&
+      plan.next.shownOn === today,
   ).length;
-  const counted = `${String(active.length)} active ${active.length === 1 ? "plan" : "plans"}`;
+  const counted = `${String(active.length)} active ${active.length === 1 ? "routine" : "routines"}`;
   return dueToday === 0
     ? `${counted}${SEPARATOR}nothing due today`
     : `${counted}${SEPARATOR}${String(dueToday)} due today`;

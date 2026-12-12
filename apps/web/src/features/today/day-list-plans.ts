@@ -1,13 +1,17 @@
-import type { CalendarDateText, PlanOccurrence } from "@lifeos/contracts";
+import type {
+  CalendarDateText,
+  PlanCategory,
+  PlanOccurrence,
+} from "@lifeos/contracts";
 import { daysBetween, toLocalDate } from "../../data";
 import { formatDate, formatPlanTarget } from "../../style";
 import {
+  PLAN_TONES,
   lineContextOf,
   lineValueOf,
   startsToday,
   stateLabelOf,
   timeTextOf,
-  toneOf,
 } from "../plans/occurrence-view";
 import type { LogTexts } from "./day-log-texts";
 import {
@@ -20,7 +24,7 @@ import {
   type DayLineChip,
 } from "./day-list-model";
 
-export const OVERDUE = "Overdue";
+export const OTHER_LABEL = "Other";
 export const LONGEST_RUN = "Longest run";
 export const TOMORROW = "Tomorrow";
 export const UPCOMING = "Upcoming";
@@ -37,6 +41,14 @@ export interface PlanLines {
   readonly todo: readonly DayLine[];
   readonly done: readonly DayLine[];
   readonly carryTheRun: boolean;
+}
+
+export function routineAreaOf(
+  category: PlanCategory,
+): Pick<DayLine, "area" | "areaLabel"> {
+  return category === "other"
+    ? { area: PLAN_TONES.other, areaLabel: OTHER_LABEL }
+    : areaOf(PLAN_TONES[category]);
 }
 
 export function occurrenceKey(occurrence: PlanOccurrence): string {
@@ -57,10 +69,7 @@ function isSettledWell(occurrence: PlanOccurrence): boolean {
   return occurrence.state === "done" || occurrence.state === "declined";
 }
 
-function flagOf(occurrence: PlanOccurrence): Pick<DayLine, "flagged" | "chip"> {
-  if (occurrence.overdueSince !== null) {
-    return { flagged: true, chip: { text: OVERDUE, tone: "problem" } };
-  }
+function flagOf(occurrence: PlanOccurrence): Pick<DayLine, "flagged"> {
   return occurrence.state === "missed" ? { flagged: true } : {};
 }
 
@@ -83,7 +92,7 @@ function runContext(
     ...(run.texts.detail === undefined ? [] : [run.texts.detail]),
     ...(occurrence.targetKm === null
       ? []
-      : [`plan of ${formatPlanTarget(occurrence.targetKm)}`]),
+      : [`routine of ${formatPlanTarget(occurrence.targetKm)}`]),
   ];
   return parts.length === 0 ? undefined : parts.join(SEPARATOR);
 }
@@ -98,13 +107,13 @@ function planLine(
     mark: occurrence.state,
     markLabel: stateLabelOf(occurrence),
     name: occurrence.title,
-    ...areaOf(toneOf(occurrence)),
+    ...routineAreaOf(occurrence.category),
     ...occurrenceAction(occurrence, today),
   };
   return run === null
     ? {
         ...line,
-        value: lineValueOf(occurrence, today),
+        value: lineValueOf(occurrence),
         ...flagOf(occurrence),
         ...withContext(lineContextOf(occurrence)),
       }
@@ -152,7 +161,7 @@ export function nextPlanLine(
     mark: "upcoming",
     markLabel: UPCOMING,
     name: `Next: ${next.title}`,
-    ...areaOf(toneOf(next)),
+    ...routineAreaOf(next.category),
     value: detail === null ? day : `${day}, ${detail}`,
     ...withContext(isTomorrow ? date : undefined),
     action: { kind: "plans" },

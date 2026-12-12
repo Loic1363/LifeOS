@@ -1,4 +1,4 @@
-import type { CalendarDateText, Occurrence } from "@lifeos/contracts";
+import type { CalendarDateText } from "@lifeos/contracts";
 import { AddIcon } from "@solar-icons/react/linear/add";
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
@@ -6,127 +6,136 @@ import { CalendarIcon } from "@solar-icons/react/linear/calendar";
 import { useState, type ReactElement } from "react";
 import {
   brusselsMoment,
+  toLocalDate,
   useCalendarActions,
   useCalendars,
   useOccurrences,
+  useWeights,
 } from "../../data";
+import { formatLongDate } from "../../style";
 import {
   AlertBanner,
   Button,
-  EventDetailCard,
   Icon,
   MonthGrid,
   PillButton,
   PillGroup,
   PillLabel,
   PillMenu,
-  TimeGrid,
+  SidePanel,
+  StatusChip,
+  Switch,
+  WeekList,
   useNarrowViewport,
-  type AnchorBox,
 } from "../../ui";
 import { useNow } from "../garmin/use-now";
-import { directoryOf } from "./calendar-directory";
-import { monthGridModel, timeGridModel } from "./calendar-grid-model";
+import { PlanPanel } from "../plans/PlanPanel";
+import {
+  dayDetail,
+  monthModel,
+  weekModel,
+  type CalendarFacts,
+} from "./calendar-day-model";
+import { ROUTINES, directoryOf } from "./calendar-directory";
 import styles from "./calendar-page.module.css";
 import { useCalendarPanel } from "./CalendarPanelProvider";
 import {
+  VIEW_OPTIONS,
   rangeLabel,
   shiftedDate,
-  viewOptions,
   viewRange,
   type CalendarView,
 } from "./calendar-view";
-import {
-  DEFAULT_START_MINUTE,
-  LAST_START_MINUTE,
-  newEventDraft,
-  type EventStart,
-} from "./event-draft";
-import { MINUTES_PER_HOUR } from "./event-layout";
+import { DayDetails } from "./DayDetails";
+import detailStyles from "./day-details.module.css";
+import { newEventDraft } from "./event-draft";
 import { EventPanel, type EventPanelTarget } from "./EventPanel";
-import { OccurrenceActions } from "../plans/OccurrenceActions";
-import { occurrenceDetail } from "./occurrence-detail";
+import { useRoutinesFilter } from "./routines-filter";
 
 export interface CalendarPageProps {
   view: CalendarView;
   date: CalendarDateText | null;
-  onNavigate: (view: CalendarView, date: CalendarDateText) => void;
+  openDay: CalendarDateText | null;
+  onNavigate: (
+    view: CalendarView,
+    date: CalendarDateText,
+    openDay: CalendarDateText | null,
+  ) => void;
 }
 
-interface OpenDetail {
-  readonly occurrence: Occurrence;
-  readonly anchor: AnchorBox;
-}
+export const ROUTINES_HIDDEN_NOTE = "Routines hidden";
+export const PERIODS_HEADING = "On any day";
+export const NOTHING_PLANNED = "Nothing";
 
 const NOW_REFRESH_MILLISECONDS = 60_000;
+const DAYS_PER_WEEK = 7;
 
-function anchorBoxOf(element: HTMLElement): AnchorBox {
-  const { top, left, right } = element.getBoundingClientRect();
-  return { top, left, right };
+function weekdayOf(day: CalendarDateText): number {
+  const weekday = toLocalDate(day).getDay();
+  return weekday === 0 ? DAYS_PER_WEEK : weekday;
 }
 
 export function CalendarPage({
   view,
   date,
+  openDay,
   onNavigate,
 }: CalendarPageProps): ReactElement {
   const narrow = useNarrowViewport();
   const now = brusselsMoment(useNow(NOW_REFRESH_MILLISECONDS));
   const shownDate = date ?? now.date;
   const range = viewRange(view, shownDate);
+  const span = { from: range.from, to: range.to };
   const calendars = useCalendars();
-  const occurrences = useOccurrences({ from: range.from, to: range.to });
+  const occurrences = useOccurrences(span);
+  const weights = useWeights(
+    range.from > now.date
+      ? undefined
+      : { from: range.from, to: range.to < now.date ? range.to : now.date },
+  );
   const actions = useCalendarActions();
   const calendarPanel = useCalendarPanel();
-  const [panel, setPanel] = useState<EventPanelTarget | null>(null);
-  const [detail, setDetail] = useState<OpenDetail | null>(null);
+  const [routinesShown, showRoutines] = useRoutinesFilter();
+  const [eventPanel, setEventPanel] = useState<EventPanelTarget | null>(null);
+  const [routineWeekday, setRoutineWeekday] = useState<number | null>(null);
 
   const ownCalendars = calendars.data?.calendars ?? [];
-  const directory = directoryOf(calendars.data);
-  const listed = occurrences.data?.occurrences ?? [];
   const loadFailed = calendars.isError || occurrences.isError;
+  const facts: CalendarFacts = {
+    occurrences: occurrences.data?.occurrences ?? [],
+    periods: occurrences.data?.periods ?? [],
+    weights: weights.data?.weights ?? [],
+    directory: directoryOf(calendars.data),
+    today: now.date,
+    routinesShown,
+  };
+  const listsTheDayInPlace = narrow && view === "month";
+  const dayInRange = (day: CalendarDateText): boolean =>
+    range.days.includes(day);
+  const selectedDay = listsTheDayInPlace
+    ? (openDay ?? (dayInRange(now.date) ? now.date : shownDate))
+    : openDay;
+  const opening = {
+    selectedDay,
+    onOpenDay: (day: CalendarDateText): void => {
+      onNavigate(view, shownDate, day);
+    },
+  };
 
-  const create = (start: EventStart): void => {
+  const newEvent = (day: CalendarDateText): void => {
     if (calendars.data === undefined) {
       return;
     }
-    setDetail(null);
     const calendar =
       ownCalendars.find((candidate) => candidate.isDefault) ?? ownCalendars[0];
     if (calendar === undefined) {
       calendarPanel.openNew();
       return;
     }
-    setPanel({ kind: "new", draft: newEventDraft(start, calendar.id) });
-  };
-
-  const createFromToolbar = (): void => {
-    const onShownToday = range.days.includes(now.date);
-    const nextHour = Math.min(
-      LAST_START_MINUTE,
-      (Math.floor(now.minute / MINUTES_PER_HOUR) + 1) * MINUTES_PER_HOUR,
-    );
-    create(
-      onShownToday
-        ? { date: now.date, minute: nextHour }
-        : {
-            date: view === "month" ? shownDate : range.from,
-            minute: DEFAULT_START_MINUTE,
-          },
-    );
-  };
-
-  const open = (occurrence: Occurrence, anchor: HTMLElement): void => {
-    if (occurrence.eventId === null) {
-      setDetail({ occurrence, anchor: anchorBoxOf(anchor) });
-      return;
-    }
-    setDetail(null);
-    setPanel({ kind: "edit", eventId: occurrence.eventId });
-  };
-
-  const openDay = (day: CalendarDateText): void => {
-    onNavigate("day", day);
+    setEventPanel({
+      kind: "new",
+      draft: newEventDraft({ date: day, minute: null }, calendar.id),
+    });
   };
 
   const retryLoading = (): void => {
@@ -134,8 +143,28 @@ export function CalendarPage({
     void occurrences.refetch();
   };
 
-  const shownDetail =
-    detail === null ? null : occurrenceDetail(detail.occurrence, directory);
+  const dayToCreateOn =
+    selectedDay ?? (dayInRange(now.date) ? now.date : shownDate);
+  const details =
+    selectedDay === null ? null : (
+      <DayDetails
+        detail={dayDetail(facts, selectedDay)}
+        today={now.date}
+        layout={narrow ? "compact" : "full"}
+        onNewEvent={() => {
+          newEvent(selectedDay);
+        }}
+        onNewRoutine={() => {
+          setRoutineWeekday(weekdayOf(selectedDay));
+        }}
+        onOpenEvent={(eventId) => {
+          setEventPanel({ kind: "edit", eventId });
+        }}
+      />
+    );
+  const formOpen = eventPanel !== null || routineWeekday !== null;
+  const month = monthModel(shownDate, range.days, facts, opening);
+  const week = weekModel(range.days, facts, opening);
 
   return (
     <div className={styles["page"]}>
@@ -144,10 +173,10 @@ export function CalendarPage({
         <PillMenu
           label="View"
           value={view}
-          options={viewOptions(narrow)}
+          options={VIEW_OPTIONS}
           icon={<Icon glyph={CalendarIcon} />}
           onChange={(chosen) => {
-            onNavigate(chosen, shownDate);
+            onNavigate(chosen, shownDate, null);
           }}
         />
         <div className={styles["period"]}>
@@ -156,7 +185,7 @@ export function CalendarPage({
               label="Previous"
               icon={<Icon glyph={AltArrowLeftIcon} />}
               onClick={() => {
-                onNavigate(view, shiftedDate(view, shownDate, -1));
+                onNavigate(view, shiftedDate(view, shownDate, -1), null);
               }}
             />
             <PillLabel text={rangeLabel(view, shownDate)} />
@@ -164,26 +193,48 @@ export function CalendarPage({
               label="Next"
               icon={<Icon glyph={AltArrowRightIcon} />}
               onClick={() => {
-                onNavigate(view, shiftedDate(view, shownDate, 1));
+                onNavigate(view, shiftedDate(view, shownDate, 1), null);
               }}
             />
             <PillButton
               label="Go to today"
               text="Today"
               onClick={() => {
-                onNavigate(view, now.date);
+                onNavigate(view, now.date, null);
               }}
             />
           </PillGroup>
         </div>
+        <div className={styles["filter"]}>
+          <Switch
+            label={ROUTINES}
+            checked={routinesShown}
+            onChange={showRoutines}
+          />
+          {!routinesShown && (
+            <StatusChip tone="warning">{ROUTINES_HIDDEN_NOTE}</StatusChip>
+          )}
+        </div>
         <div className={styles["actions"]}>
+          {!narrow && (
+            <Button
+              icon={<Icon glyph={AddIcon} />}
+              onClick={() => {
+                setRoutineWeekday(weekdayOf(dayToCreateOn));
+              }}
+            >
+              New routine
+            </Button>
+          )}
           <Button
             variant="primary"
             icon={<Icon glyph={AddIcon} />}
             disabled={calendars.data === undefined}
-            onClick={createFromToolbar}
+            onClick={() => {
+              newEvent(dayToCreateOn);
+            }}
           >
-            New
+            New event
           </Button>
         </div>
       </div>
@@ -199,70 +250,70 @@ export function CalendarPage({
 
       {view === "month" ? (
         <MonthGrid
-          {...monthGridModel({
-            date: shownDate,
-            days: range.days,
-            occurrences: listed,
-            directory,
-            today: now.date,
-            onOpen: open,
-            onOpenDay: openDay,
-            onCreate: (day) => {
-              create({ date: day, minute: null });
-            },
-            foldPlans: !narrow,
-          })}
+          weekdays={month.weekdays}
+          weeks={month.weeks}
+          periodsHeading={PERIODS_HEADING}
           compact={narrow}
         />
       ) : (
-        <TimeGrid
-          key={view}
-          {...timeGridModel({
-            days: range.days,
-            occurrences: listed,
-            directory,
-            now,
-            onOpen: open,
-            onOpenDay: openDay,
-          })}
+        <WeekList
+          days={week.days}
+          periods={week.periods}
+          periodsHeading={PERIODS_HEADING}
+          emptyDay={NOTHING_PLANNED}
           compact={narrow}
-          onCreate={(day, minute) => {
-            create({ date: day, minute });
-          }}
         />
       )}
 
-      {detail !== null && shownDetail !== null && (
-        <EventDetailCard
-          anchor={detail.anchor}
-          {...shownDetail}
-          {...(detail.occurrence.plan === null
-            ? {}
-            : {
-                actions: (
-                  <OccurrenceActions
-                    occurrence={detail.occurrence.plan}
-                    today={now.date}
-                    onActed={() => {
-                      setDetail(null);
-                    }}
-                  />
-                ),
-              })}
+      {listsTheDayInPlace && selectedDay !== null && (
+        <section
+          className={detailStyles["inline"]}
+          aria-label={formatLongDate(toLocalDate(selectedDay))}
+        >
+          <h2 className={detailStyles["inlineTitle"]}>
+            {formatLongDate(toLocalDate(selectedDay))}
+          </h2>
+          {details}
+        </section>
+      )}
+
+      {!listsTheDayInPlace && selectedDay !== null && !formOpen && (
+        <SidePanel
+          open
+          label={formatLongDate(toLocalDate(selectedDay))}
+          closeLabel="Close the day"
           onClose={() => {
-            setDetail(null);
+            onNavigate(view, shownDate, null);
           }}
-        />
+          header={
+            <h2 className={detailStyles["panelTitle"]}>
+              {formatLongDate(toLocalDate(selectedDay))}
+            </h2>
+          }
+        >
+          {details}
+        </SidePanel>
       )}
 
-      {panel !== null && (
+      {eventPanel !== null && (
         <EventPanel
-          key={panel.kind === "edit" ? panel.eventId : "new"}
-          target={panel}
+          key={eventPanel.kind === "edit" ? eventPanel.eventId : "new"}
+          target={eventPanel}
           calendars={ownCalendars}
           actions={actions}
           onClose={() => {
-            setPanel(null);
+            setEventPanel(null);
+          }}
+        />
+      )}
+
+      {routineWeekday !== null && (
+        <PlanPanel
+          plan={null}
+          today={now.date}
+          weekday={routineWeekday}
+          onClose={() => {
+            setRoutineWeekday(null);
           }}
         />
       )}

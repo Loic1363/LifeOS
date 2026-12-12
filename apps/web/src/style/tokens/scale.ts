@@ -193,27 +193,15 @@ export const chartMetricsPx = {
 
 export const calendarMetricsPx = {
   toolbar: 64,
-  dayHeading: 48,
-  hourHeight: 80,
-  hourColumn: 104,
-  hourColumnNarrow: 48,
-  eventInsetX: 8,
-  eventInsetTop: 8,
-  eventInsetBottom: 6,
-  eventMin: 22,
-  allDayLine: 24,
   monthHeading: 32,
   monthDay: 24,
   monthLine: 20,
-  nowDot: 8,
+  monthCompactRow: 72,
+  weekRail: 176,
+  weekLine: 28,
+  dayMark: 8,
   menuMin: 168,
-  detailCard: 288,
   swatch: 28,
-} as const;
-
-export const calendarHours = {
-  perDay: 24,
-  opensAt: 7,
 } as const;
 
 export const chartProportions = {
@@ -296,7 +284,6 @@ export const defaultScale = {
   chartMetricsPx,
   chartProportions,
   calendarMetricsPx,
-  calendarHours,
   proportions,
   opacities,
   breakpointsPx,
@@ -321,7 +308,6 @@ export interface ThemeScale {
   readonly chartMetricsPx: Numbers<typeof chartMetricsPx>;
   readonly chartProportions: Numbers<typeof chartProportions>;
   readonly calendarMetricsPx: Numbers<typeof calendarMetricsPx>;
-  readonly calendarHours: Numbers<typeof calendarHours>;
   readonly proportions: Texts<typeof proportions>;
   readonly opacities: Texts<typeof opacities>;
   readonly breakpointsPx: Numbers<typeof breakpointsPx>;

@@ -39,7 +39,7 @@ const NEUTRAL_GROUPS: readonly ColorGroup[] = [
     prefixes: ["--color-calendar-"],
   },
   {
-    label: "Home · neutral color of the home plans",
+    label: "Home · neutral color of the home routines",
     prefixes: ["--color-home-"],
   },
   { label: "Illustration", prefixes: ["--color-illustration-"] },

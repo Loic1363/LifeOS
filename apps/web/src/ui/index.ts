@@ -252,38 +252,33 @@ export {
   type PillMenuProps,
 } from "./PillMenu/PillMenu";
 export type {
+  CalendarDay,
   CalendarTone,
-  EventDensity,
-  MonthBar,
-  MonthCell,
-  MonthLine,
+  DayEntry,
   MonthWeek,
-  OpenFromElement,
-  BarStateMark,
-  TimeGridBar,
-  TimeGridBlock,
-  TimeGridDay,
-  TimeGridMore,
+  PeriodEntry,
+  PeriodStanding,
 } from "./calendar/calendar-types";
 export {
-  detailCardPosition,
-  EventDetailCard,
-  type AnchorBox,
-  type EventDetailCardProps,
-} from "./calendar/EventDetailCard";
-export { MonthGrid, type MonthGridProps } from "./calendar/MonthGrid";
+  FALLBACK_LINES,
+  linesThatFit,
+  shownLines,
+  type ShownLines,
+} from "./calendar/day-capacity";
 export {
-  FALLBACK_MONTH_CAPACITY,
-  monthCapacity,
-} from "./calendar/month-capacity";
+  DayEntryLine,
+  PeriodChip,
+  type DayEntryLineProps,
+  type EntryDensity,
+  type PeriodChipProps,
+} from "./calendar/DayEntryLine";
 export {
-  monthWeekLayout,
-  type BarSegment,
-  type DayLayout,
-  type MonthWeekLayout,
-  type PlacedLine,
-} from "./calendar/month-week-layout";
-export { TimeGrid, type TimeGridProps } from "./calendar/TimeGrid";
+  COMPACT_MARKS,
+  MonthGrid,
+  countLabel,
+  type MonthGridProps,
+} from "./calendar/MonthGrid";
+export { WeekList, type WeekListProps } from "./calendar/WeekList";
 export { Cover, type CoverProps, type CoverSize } from "./Cover/Cover";
 export {
   STAND_IN_IMAGE_MAX_WIDTH,

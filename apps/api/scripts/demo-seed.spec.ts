@@ -123,7 +123,7 @@ describe("formatDemoSummary", () => {
       "  Learning: The Office with 72 episodes and 43 viewings, 4 books, 3 videos",
       `  Vocabulary: ${String(summary.vocabulary.words)} words with ${String(summary.vocabulary.senses)} senses and ${String(summary.vocabulary.sightings)} sightings`,
       `  Gym: 2 routines, ${String(summary.gym.workouts)} workouts with ${String(summary.gym.sets)} sets`,
-      `  Plans: 8 plans with ${String(summary.plans.occurrences)} occurrences done, declined, postponed or missed`,
+      `  Routines: 9 routines with ${String(summary.plans.occurrences)} occurrences done, declined, postponed or missed`,
     ]);
   });
 

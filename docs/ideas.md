@@ -2,7 +2,6 @@
 
 Ideas kept for later. Nothing here is a decision; decisions live in docs/decisions/.
 
-- Calendar view of daily entries, as a secondary screen.
 - Data entry from a phone.
 - A check that verifies the links in all documentation files.
 
@@ -24,7 +23,6 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - A route that measures the week's episodes, pages, outings and new words against the Goals panel targets, so Today can watch them.
 - Classic progress bars on the first display of the day: check whether they fill once while Today waits for its data (`data-entrance="wait"`) and again when the entrance plays, as the Source rings did before Task 0041 held their fill at its start during the wait (Report 0041, Proposal 3).
 - Local preview: import a backup of the Raspberry Pi into `lifeos_preview`, to look at real data on the PC without touching `lifeos`.
-- Local preview: extend the demo data with calendar days (events in the current week) when the calendar work starts.
 - A CI status badge at the top of `README.md`.
 - A guard that refuses a writing database command when no database address was passed and `.env` would be used silently.
 
@@ -49,9 +47,6 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 ### Drinks and energy
 - A usual drink with its volume, ABV and kilocalories per serving, used as the default for servings of that kind.
 - Kilocalories from alcoholic drinks per day, week and month, and the equivalent body weight (about 7700 kcal per kilogram), shown as what replacing them with water would have saved.
-
-### Routines
-- Recurring habits to define and track. Details to be specified.
 
 ### Milestones and records
 - Running milestones from Garmin activities: first 5 km, 10 km, half marathon (21.1 km) and marathon (42.2 km), each with its date.
@@ -95,13 +90,17 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Files: recognise study folders (projects, construction sites, internships) and surface them.
 - Files: a name index if search becomes slow on the drive.
 - Files on desktop: bring it to the quality of the phone layout (for example the free space shown at the bottom). Task 0037 made the explorer fill the whole content area, like a native file explorer: no outer margin, border or rounded corner, only its panes scroll, and the status bar with the free space is the last line of the window; on a phone the list now runs from one edge of the screen to the other. What remains: the project lead's comparison of the desktop and phone layouts after some use, to name what still falls short. The checks of Task 0037 at 1366 and 1920 px found nothing more.
-- Today page redesign: room for a plans card next to the existing cards (eight cards are too many in one row; consider two rows or a different arrangement).
+- Today page redesign: room for a routines card next to the existing cards (eight cards are too many in one row; consider two rows or a different arrangement).
 - Sleep: a bedtime plan.
-- Reminders and notifications for plans ("X pages left to read this week").
-- Plans as score targets: let the user's plans set the weekly targets of the score (requires an ADR).
-- Plans: presets for gym, running and reading plans.
-- Plans: plan statistics on the Health page.
-- Plans: correcting a past occurrence from the statistics.
+- Reminders and notifications for routines ("X pages left to read this week").
+- Routines as score targets: let the user's routines set the weekly targets of the score (requires an ADR).
+- Routines: presets for gym, running and reading routines.
+- Routines: statistics on the Health page.
+- Routines: correcting a past occurrence from the statistics.
+- Calendar: syncing with Google Calendar or Outlook, so that events entered there appear in LifeOS, and perhaps the other way round (which calendars, one way or both, how a routine is sent out, where the account is authorised from a local network).
+- Calendar: quick actions on a routine straight from a day of the month or the week, without opening the day.
+- Routines: validate a reading or a series routine on fixed days from the pages and the episodes logged that day.
+- Routines: carry a time of a frequency over to the next period (a postponement).
 - Today: optional lines for sleep times and heart range if they are missed.
 - Garmin smart scale: import weight and body composition from Garmin when available (check that the personal API exposes them), while manual weight entry stays possible at any time as a fallback; define which value wins when both exist for a day.
 

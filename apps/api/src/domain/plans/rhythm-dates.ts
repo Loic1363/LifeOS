@@ -13,13 +13,16 @@ import {
   isoWeekStart,
   isoWeekday,
 } from "../calendar/iso-week.js";
-import { MONTHS_PER_YEAR, monthIndex } from "../calendars/month-arithmetic.js";
-import type { GoalPeriod } from "./plan-rhythm.js";
+import type { FrequencyRhythm, WeekdaysRhythm } from "./plan-rhythm.js";
 
 export interface DateSpan {
   readonly from: CalendarDate;
   readonly to: CalendarDate;
 }
+
+export type FixedDays = Pick<WeekdaysRhythm, "weekdays" | "everyWeeks">;
+
+export type FrequencyPeriod = Pick<FrequencyRhythm, "period" | "everyWeeks">;
 
 export function laterOf(left: CalendarDate, right: CalendarDate): CalendarDate {
   return compareCalendarDates(left, right) >= 0 ? left : right;
@@ -48,80 +51,59 @@ export function spanDays(span: DateSpan): number {
   return daysBetween(span.from, span.to) + 1;
 }
 
-export function weekdayDatesBetween(
+export function weekStartOf(date: CalendarDate): CalendarDate {
+  return isoWeekStart(isoWeekOf(date));
+}
+
+function weeksBetween(from: CalendarDate, to: CalendarDate): number {
+  return daysBetween(weekStartOf(from), weekStartOf(to)) / DAYS_PER_WEEK;
+}
+
+export function firstFixedDay(
   weekdays: readonly number[],
-  from: CalendarDate,
-  to: CalendarDate,
-): readonly CalendarDate[] {
-  return calendarDateRange(from, to).filter((date) =>
-    weekdays.includes(isoWeekday(date)),
+  countedFrom: CalendarDate,
+): CalendarDate | null {
+  return (
+    calendarDateRange(
+      countedFrom,
+      addDays(countedFrom, DAYS_PER_WEEK - 1),
+    ).find((date) => weekdays.includes(isoWeekday(date))) ?? null
   );
 }
 
-export function dayOfMonthIn(
-  year: number,
-  month: number,
-  dayOfMonth: number,
-): CalendarDate {
-  return unsafeCalendarDate(
-    year,
-    month,
-    Math.min(dayOfMonth, daysInMonth(year, month)),
-  );
-}
-
-function monthOfIndex(index: number): { year: number; month: number } {
-  return {
-    year: Math.floor(index / MONTHS_PER_YEAR),
-    month: (index % MONTHS_PER_YEAR) + 1,
-  };
-}
-
-export function monthlyDatesBetween(
-  dayOfMonth: number,
+export function fixedDaysBetween(
+  rhythm: FixedDays,
+  countedFrom: CalendarDate,
   from: CalendarDate,
   to: CalendarDate,
 ): readonly CalendarDate[] {
-  const dates: CalendarDate[] = [];
-  for (let index = monthIndex(from); index <= monthIndex(to); index += 1) {
-    const { year, month } = monthOfIndex(index);
-    const date = dayOfMonthIn(year, month, dayOfMonth);
-    if (isWithinSpan(date, { from, to })) {
-      dates.push(date);
-    }
+  const first = firstFixedDay(rhythm.weekdays, countedFrom);
+  if (first === null) {
+    return [];
   }
-  return dates;
+  return calendarDateRange(laterOf(from, first), to).filter(
+    (date) =>
+      rhythm.weekdays.includes(isoWeekday(date)) &&
+      weeksBetween(first, date) % rhythm.everyWeeks === 0,
+  );
 }
 
-export function nextMonthlyDate(
-  dayOfMonth: number,
-  after: CalendarDate,
-): CalendarDate {
-  const { year, month } = monthOfIndex(monthIndex(after) + 1);
-  const thisMonth = dayOfMonthIn(after.year, after.month, dayOfMonth);
-  return isAfter(thisMonth, after)
-    ? thisMonth
-    : dayOfMonthIn(year, month, dayOfMonth);
-}
-
-export function nextWeekdayDate(
-  weekdays: readonly number[],
+export function nextFixedDay(
+  rhythm: FixedDays,
+  countedFrom: CalendarDate,
   after: CalendarDate,
 ): CalendarDate | null {
   return (
-    weekdayDatesBetween(
-      weekdays,
+    fixedDaysBetween(
+      rhythm,
+      countedFrom,
       addDays(after, 1),
-      addDays(after, DAYS_PER_WEEK),
+      addDays(after, (rhythm.everyWeeks + 1) * DAYS_PER_WEEK),
     )[0] ?? null
   );
 }
 
-export function periodOf(period: GoalPeriod, date: CalendarDate): DateSpan {
-  if (period === "week") {
-    const from = isoWeekStart(isoWeekOf(date));
-    return { from, to: addDays(from, DAYS_PER_WEEK - 1) };
-  }
+function monthOf(date: CalendarDate): DateSpan {
   return {
     from: unsafeCalendarDate(date.year, date.month, 1),
     to: unsafeCalendarDate(
@@ -132,16 +114,38 @@ export function periodOf(period: GoalPeriod, date: CalendarDate): DateSpan {
   };
 }
 
+export function periodOf(
+  rhythm: FrequencyPeriod,
+  countedFrom: CalendarDate,
+  date: CalendarDate,
+): DateSpan {
+  if (rhythm.period === "month") {
+    return monthOf(date);
+  }
+  const periodsAway = Math.floor(
+    weeksBetween(countedFrom, date) / rhythm.everyWeeks,
+  );
+  const from = addDays(
+    weekStartOf(countedFrom),
+    periodsAway * rhythm.everyWeeks * DAYS_PER_WEEK,
+  );
+  return {
+    from,
+    to: addDays(from, rhythm.everyWeeks * DAYS_PER_WEEK - 1),
+  };
+}
+
 export function periodsBetween(
-  period: GoalPeriod,
+  rhythm: FrequencyPeriod,
+  countedFrom: CalendarDate,
   from: CalendarDate,
   to: CalendarDate,
 ): readonly DateSpan[] {
   const periods: DateSpan[] = [];
   for (
-    let span = periodOf(period, from);
+    let span = periodOf(rhythm, countedFrom, from);
     !isAfter(span.from, to);
-    span = periodOf(period, addDays(span.to, 1))
+    span = periodOf(rhythm, countedFrom, addDays(span.to, 1))
   ) {
     periods.push(span);
   }

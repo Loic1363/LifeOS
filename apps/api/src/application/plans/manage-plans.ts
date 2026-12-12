@@ -1,5 +1,6 @@
 import {
   type CalendarDate,
+  addDays,
   compareCalendarDates,
   parseCalendarDate,
 } from "../../domain/calendar/calendar-date.js";
@@ -18,7 +19,12 @@ import {
   PLAN_PRESETS,
   type PlanPreset,
 } from "../../domain/plans/plan-presets.js";
+import { hasItsOwnDay, isOpen } from "../../domain/plans/occurrence.js";
+import { NO_EVIDENCE } from "../../domain/plans/plan-evidence.js";
+import { periodsIn } from "../../domain/plans/plan-periods.js";
 import { sameOccurrenceDates } from "../../domain/plans/plan-rhythm.js";
+import { planTimeline } from "../../domain/plans/plan-timeline.js";
+import type { DateSpan } from "../../domain/plans/rhythm-dates.js";
 import type { Clock } from "../clock.js";
 import type { GymRepository } from "../gym/gym-repository.js";
 import { InvalidInputError, invalidInput } from "../invalid-input-error.js";
@@ -42,6 +48,33 @@ export interface PlansView {
 
 export interface NewPlan extends PlanDraft {
   readonly startsOn: string | null;
+}
+
+export interface PreviewedPeriod extends DateSpan {
+  readonly amount: number;
+}
+
+export interface PlanPreview {
+  readonly dates: readonly CalendarDate[];
+  readonly periods: readonly PreviewedPeriod[];
+}
+
+export const NEXT_DATES_SHOWN = 5;
+export const PREVIEW_HORIZON_DAYS = 430;
+const UNSAVED_PLAN_ID = 0;
+
+function requireEndAfter(details: PlanDetails, firstDay: CalendarDate): void {
+  const { rhythm } = details;
+  if (
+    rhythm.kind === "weekdays" &&
+    rhythm.endsOn !== null &&
+    compareCalendarDates(rhythm.endsOn, firstDay) < 0
+  ) {
+    throw invalidInput(
+      ["rhythm", "endsOn"],
+      "must not be before the first day",
+    );
+  }
 }
 
 function requireDetails(draft: PlanDraft): PlanDetails {
@@ -166,9 +199,57 @@ export class ManagePlans {
     const today = this.today();
     const details = requireDetails(draft);
     const activeFrom = this.startDay(draft.startsOn, today);
+    requireEndAfter(details, activeFrom);
     await this.requireLink(details.link);
     const plan = await this.plans.add(details, activeFrom);
     return this.summaryOf(plan.id, today);
+  }
+
+  async preview(draft: PlanDraft, planId: number | null): Promise<PlanPreview> {
+    const today = this.today();
+    const details = requireDetails(draft);
+    const saved = planId === null ? null : await this.plans.find(planId);
+    const keepsItsCount =
+      saved !== null && sameOccurrenceDates(saved.rhythm, details.rhythm);
+    const plan: Plan = {
+      id: saved?.id ?? UNSAVED_PLAN_ID,
+      ...details,
+      activeFrom: saved !== null && keepsItsCount ? saved.activeFrom : today,
+      pausedOn: null,
+      archivedOn: null,
+    };
+    const stored = keepsItsCount
+      ? (await this.plans.listOccurrences()).filter(
+          (row) => row.planId === plan.id,
+        )
+      : [];
+    const timeline = planTimeline({
+      plan,
+      stored,
+      evidence: NO_EVIDENCE,
+      today,
+      until: addDays(today, PREVIEW_HORIZON_DAYS),
+      historyFrom: null,
+    });
+    return {
+      dates: timeline
+        .filter(
+          (occurrence) =>
+            hasItsOwnDay(occurrence) &&
+            isOpen(occurrence) &&
+            compareCalendarDates(occurrence.plannedOn, today) >= 0,
+        )
+        .map((occurrence) => occurrence.plannedOn)
+        .slice(0, NEXT_DATES_SHOWN),
+      periods: periodsIn(timeline)
+        .filter((period) => compareCalendarDates(period.to, today) >= 0)
+        .slice(0, NEXT_DATES_SHOWN)
+        .map((period) => ({
+          from: period.from,
+          to: period.to,
+          amount: period.target,
+        })),
+    };
   }
 
   private async changedPlan(
@@ -200,6 +281,13 @@ export class ManagePlans {
     if (statusOf(before) === "archived") {
       throw invalidInput(["status"], "an archived plan must be restored first");
     }
+    requireEndAfter(
+      details,
+      sameOccurrenceDates(before.rhythm, details.rhythm) &&
+        compareCalendarDates(before.activeFrom, today) > 0
+        ? before.activeFrom
+        : today,
+    );
     await this.requireLink(details.link);
     await this.changedPlan(before, details, today);
     return this.summaryOf(id, today);

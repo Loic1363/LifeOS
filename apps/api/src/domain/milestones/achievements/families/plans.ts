@@ -1,6 +1,7 @@
 import {
   type PlanOccurrence,
   byDueDate,
+  isPeriodResult,
   settledOccurrences,
 } from "../../../plans/occurrence.js";
 import type { PlanTimeline } from "../../../plans/plan-day.js";
@@ -25,7 +26,7 @@ function plansOf(
 }
 
 function isScheduled(occurrence: PlanOccurrence): boolean {
-  return occurrence.snapshot.goal === null;
+  return !isPeriodResult(occurrence);
 }
 
 function doneDates(occurrences: readonly PlanOccurrence[]) {
@@ -79,8 +80,8 @@ export const planGoalsReached: FamilyRule = {
         doneDates(
           timeline.filter(
             (occurrence) =>
-              occurrence.snapshot.goal !== null &&
-              (period === null || occurrence.snapshot.goal.period === period),
+              isPeriodResult(occurrence) &&
+              (period === null || occurrence.snapshot.goal?.period === period),
           ),
         ),
       ),

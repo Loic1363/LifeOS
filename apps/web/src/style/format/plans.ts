@@ -1,14 +1,14 @@
 import { formatDate } from "./date-time";
-import { formatOrdinal, formatTimeRange, kilometresParts } from "./quantities";
+import { formatTimeRange, kilometresParts } from "./quantities";
 
 export type PlanCategoryName =
-  "home" | "gym" | "running" | "reading" | "series";
+  "home" | "gym" | "running" | "reading" | "series" | "other";
 
 export type PlanStateName =
   "planned" | "done" | "declined" | "postponed" | "missed";
 
 export type PlanGoalUnitName =
-  "pages" | "episodes" | "books" | "runs" | "kilometres";
+  "times" | "pages" | "episodes" | "books" | "runs" | "kilometres";
 
 export type PlanGoalPeriodName = "week" | "month";
 
@@ -16,23 +16,15 @@ export type PlanRhythmWords =
   | {
       readonly kind: "weekdays";
       readonly weekdays: readonly number[];
+      readonly everyWeeks: number;
       readonly startTime: string | null;
       readonly endTime: string | null;
+      readonly endsOn: string | null;
     }
   | {
-      readonly kind: "interval";
-      readonly every: number;
-      readonly unit: "days" | "weeks";
-      readonly toleranceDays: number;
-    }
-  | {
-      readonly kind: "monthly";
-      readonly dayOfMonth: number;
-      readonly toleranceDays: number;
-    }
-  | {
-      readonly kind: "goal";
+      readonly kind: "frequency";
       readonly period: PlanGoalPeriodName;
+      readonly everyWeeks: number;
       readonly unit: PlanGoalUnitName;
       readonly amount: number;
     };
@@ -44,7 +36,6 @@ export interface PlanOutcomeCounts {
 }
 
 const SEPARATOR = " · ";
-const LAST_DAY_OF_SHORT_MONTHS = 29;
 const PERCENT = 100;
 
 export const PLAN_WEEKDAY_NAMES = [
@@ -74,6 +65,7 @@ export const PLAN_CATEGORY_LABELS: Readonly<Record<PlanCategoryName, string>> =
     running: "Running",
     reading: "Reading",
     series: "Series",
+    other: "Other",
   };
 
 export const PLAN_STATE_LABELS: Readonly<Record<PlanStateName, string>> = {
@@ -87,6 +79,7 @@ export const PLAN_STATE_LABELS: Readonly<Record<PlanStateName, string>> = {
 const GOAL_UNIT_NOUNS: Readonly<
   Record<Exclude<PlanGoalUnitName, "kilometres">, string>
 > = {
+  times: "time",
   pages: "page",
   episodes: "episode",
   books: "book",
@@ -119,51 +112,56 @@ export function formatPlanAmount(
   return counted(amount, GOAL_UNIT_NOUNS[unit]);
 }
 
-function tolerance(days: number, withUnit: boolean): string {
-  if (days === 0) {
-    return "";
+function fixedDaysWords(
+  weekdays: readonly number[],
+  everyWeeks: number,
+): string {
+  const everyDay = weekdays.length === PLAN_WEEKDAY_NAMES.length;
+  const days = listed(weekdays.map(formatPlanWeekday));
+  if (everyWeeks === 1) {
+    return everyDay ? "Every day" : `Every ${days}`;
   }
-  return `, give or take ${withUnit ? counted(days, "day") : String(days)}`;
+  const weeks = `Every ${String(everyWeeks)} weeks`;
+  return everyDay ? `${weeks}, every day` : `${weeks} on ${days}`;
 }
 
-function dayOfMonthWords(dayOfMonth: number): string {
-  const ordinal = `the ${formatOrdinal(dayOfMonth)}`;
-  return dayOfMonth >= LAST_DAY_OF_SHORT_MONTHS
-    ? `${ordinal}, or the last day of a shorter month`
-    : ordinal;
+export function formatPlanPeriod(
+  period: PlanGoalPeriodName,
+  everyWeeks: number,
+): string {
+  if (period === "month") {
+    return "a month";
+  }
+  return everyWeeks === 1 ? "a week" : `every ${String(everyWeeks)} weeks`;
 }
 
 export function formatPlanRhythm(rhythm: PlanRhythmWords): string {
-  switch (rhythm.kind) {
-    case "weekdays": {
-      const days =
-        rhythm.weekdays.length === PLAN_WEEKDAY_NAMES.length
-          ? "Every day"
-          : `Every ${listed(rhythm.weekdays.map(formatPlanWeekday))}`;
-      if (rhythm.startTime === null) {
-        return days;
-      }
-      return `${days}, ${
-        rhythm.endTime === null
-          ? rhythm.startTime
-          : formatTimeRange(rhythm.startTime, rhythm.endTime)
-      }`;
-    }
-    case "interval":
-      return `Every ${counted(rhythm.every, rhythm.unit === "weeks" ? "week" : "day")}${tolerance(rhythm.toleranceDays, rhythm.unit === "weeks")}`;
-    case "monthly":
-      return `Every month on ${dayOfMonthWords(rhythm.dayOfMonth)}${tolerance(rhythm.toleranceDays, true)}`;
-    case "goal":
-      return `${formatPlanAmount(rhythm.amount, rhythm.unit)} a ${rhythm.period}`;
+  if (rhythm.kind === "frequency") {
+    return `${formatPlanAmount(rhythm.amount, rhythm.unit)} ${formatPlanPeriod(rhythm.period, rhythm.everyWeeks)}`;
   }
+  const days = fixedDaysWords(rhythm.weekdays, rhythm.everyWeeks);
+  const time =
+    rhythm.startTime === null
+      ? ""
+      : ` at ${
+          rhythm.endTime === null
+            ? rhythm.startTime
+            : formatTimeRange(rhythm.startTime, rhythm.endTime)
+        }`;
+  const end =
+    rhythm.endsOn === null
+      ? ""
+      : `, until ${formatDate(new Date(`${rhythm.endsOn}T00:00:00`))}`;
+  return `${days}${time}${end}`;
 }
 
-export function formatPlanRuleWithNext(
+export function formatRoutineSentence(
+  name: string,
   rhythm: PlanRhythmWords,
-  next: Date | null,
 ): string {
-  const rule = formatPlanRhythm(rhythm);
-  return next === null ? rule : `${rule}; next on ${formatDate(next)}`;
+  const words = formatPlanRhythm(rhythm);
+  const rule = `${words.charAt(0).toLowerCase()}${words.slice(1)}`;
+  return name.trim() === "" ? rule : `${name.trim()}, ${rule}`;
 }
 
 export function formatPlanProgress(
@@ -194,14 +192,6 @@ export function formatPlanTarget(targetKm: number): string {
   return `${parts.value} ${parts.unit} or more`;
 }
 
-export function formatPlanOverdue(daysOverdue: number): string {
-  return `Overdue by ${counted(daysOverdue, "day")}`;
-}
-
-export function formatPlanDueSince(daysSince: number): string {
-  return `Due since ${counted(daysSince, "day")}`;
-}
-
 export function formatPlanDoneOn(date: Date): string {
   return `Done on ${formatDate(date)}`;
 }
@@ -210,8 +200,12 @@ export function formatPlanPostponedFrom(date: Date): string {
   return `Postponed from ${formatDate(date)}`;
 }
 
-export function formatPlanLatest(latest: Date): string {
-  return `By ${formatDate(latest)} at the latest`;
+export function formatPlanUnit(amount: number, unit: PlanGoalUnitName): string {
+  if (unit === "kilometres") {
+    return kilometresParts(amount).unit;
+  }
+  const noun = GOAL_UNIT_NOUNS[unit];
+  return amount === 1 ? noun : `${noun}s`;
 }
 
 export function formatPlanOutcomes(counts: PlanOutcomeCounts): string {

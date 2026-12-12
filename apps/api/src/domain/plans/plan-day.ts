@@ -2,17 +2,16 @@ import {
   type CalendarDate,
   calendarDatesEqual,
   compareCalendarDates,
-  nextDay,
 } from "../calendar/calendar-date.js";
 import {
   type PlanOccurrence,
-  byDueDate,
+  hasItsOwnDay,
+  isOneTimeOfAPeriod,
+  isOpen,
+  isPeriodResult,
   isSettledState,
 } from "./occurrence.js";
-import { nextOpenOccurrence } from "./occurrence-actions.js";
-import { type Plan, statusOf } from "./plan.js";
-import { staysToBeDone } from "./plan-rhythm.js";
-import { isBefore } from "./rhythm-dates.js";
+import type { Plan } from "./plan.js";
 
 export interface PlanTimeline {
   readonly plan: Plan;
@@ -22,13 +21,31 @@ export interface PlanTimeline {
 export interface DayItem {
   readonly plan: Plan;
   readonly occurrence: PlanOccurrence;
-  readonly overdueSince: CalendarDate | null;
+}
+
+export function isShownOnADay(occurrence: PlanOccurrence): boolean {
+  return (
+    hasItsOwnDay(occurrence) ||
+    (isOneTimeOfAPeriod(occurrence) && !isOpen(occurrence))
+  );
+}
+
+function dayOfATime(occurrence: PlanOccurrence): CalendarDate {
+  if (occurrence.state === "done" && occurrence.doneOn !== null) {
+    return occurrence.doneOn;
+  }
+  return occurrence.state === "declined" && occurrence.declinedOn !== null
+    ? occurrence.declinedOn
+    : occurrence.windowEnd;
 }
 
 export function shownOn(occurrence: PlanOccurrence): CalendarDate {
+  if (isOneTimeOfAPeriod(occurrence)) {
+    return dayOfATime(occurrence);
+  }
   return occurrence.state === "done" &&
     occurrence.doneOn !== null &&
-    occurrence.snapshot.goal === null
+    !isPeriodResult(occurrence)
     ? occurrence.doneOn
     : occurrence.plannedOn;
 }
@@ -37,34 +54,6 @@ export function shownInTheDayOn(occurrence: PlanOccurrence): CalendarDate {
   return occurrence.state === "declined" && occurrence.declinedOn !== null
     ? occurrence.declinedOn
     : shownOn(occurrence);
-}
-
-export function overdueSince(
-  { plan, timeline }: PlanTimeline,
-  today: CalendarDate,
-): CalendarDate | null {
-  const open = nextOpenOccurrence(timeline);
-  if (
-    open === null ||
-    !staysToBeDone(plan.rhythm) ||
-    statusOf(plan) !== "active"
-  ) {
-    return null;
-  }
-  if (isBefore(open.dueOn, today) && open.state === "planned") {
-    return open.dueOn;
-  }
-  const lastSettled = [...timeline]
-    .sort(byDueDate)
-    .filter(
-      (occurrence) =>
-        isSettledState(occurrence.state) &&
-        isBefore(occurrence.dueOn, open.dueOn),
-    )
-    .at(-1);
-  return lastSettled?.state === "missed" && open.state === "planned"
-    ? nextDay(lastSettled.windowEnd)
-    : null;
 }
 
 function byTimeThenTitle(left: DayItem, right: DayItem): number {
@@ -76,43 +65,26 @@ function byTimeThenTitle(left: DayItem, right: DayItem): number {
       right.occurrence.snapshot.title,
       "en",
     ) ||
-    left.plan.id - right.plan.id
+    left.plan.id - right.plan.id ||
+    compareCalendarDates(left.occurrence.dueOn, right.occurrence.dueOn)
   );
 }
 
 export function dayItems(
   timelines: readonly PlanTimeline[],
   day: CalendarDate,
-  today: CalendarDate,
 ): readonly DayItem[] {
-  const onTheDay = timelines.flatMap(({ plan, timeline }) =>
-    timeline
-      .filter((occurrence) =>
-        calendarDatesEqual(shownInTheDayOn(occurrence), day),
-      )
-      .map((occurrence): DayItem => ({ plan, occurrence, overdueSince: null })),
-  );
-  const overdue = calendarDatesEqual(day, today)
-    ? timelines.flatMap((entry): readonly DayItem[] => {
-        const since = overdueSince(entry, today);
-        const open = nextOpenOccurrence(entry.timeline);
-        return since === null ||
-          open === null ||
-          calendarDatesEqual(shownOn(open), day)
-          ? []
-          : [{ plan: entry.plan, occurrence: open, overdueSince: since }];
-      })
-    : [];
-  return [
-    ...overdue.sort(
-      (left, right) =>
-        compareCalendarDates(
-          left.overdueSince ?? today,
-          right.overdueSince ?? today,
-        ) || byTimeThenTitle(left, right),
-    ),
-    ...onTheDay.sort(byTimeThenTitle),
-  ];
+  return timelines
+    .flatMap(({ plan, timeline }) =>
+      timeline
+        .filter(
+          (occurrence) =>
+            isShownOnADay(occurrence) &&
+            calendarDatesEqual(shownInTheDayOn(occurrence), day),
+        )
+        .map((occurrence): DayItem => ({ plan, occurrence })),
+    )
+    .sort(byTimeThenTitle);
 }
 
 export function nextPlannedAfter(
@@ -126,14 +98,10 @@ export function nextPlannedAfter(
           .filter(
             (occurrence) =>
               !isSettledState(occurrence.state) &&
-              occurrence.snapshot.goal === null &&
+              hasItsOwnDay(occurrence) &&
               compareCalendarDates(occurrence.plannedOn, day) > 0,
           )
-          .map((occurrence): DayItem => ({
-            plan,
-            occurrence,
-            overdueSince: null,
-          })),
+          .map((occurrence): DayItem => ({ plan, occurrence })),
       )
       .sort(
         (left, right) =>

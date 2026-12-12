@@ -63,9 +63,9 @@ export const CATEGORY_WORDS: Readonly<Record<ResetCategory, CategoryWords>> = {
       "Restarts at level 1 with no achievement and no coin. Experience, achievements and missions count again from tomorrow.",
   },
   plans: {
-    title: "Plans history",
+    title: "Routines history",
     description:
-      "Deletes what was done, declined, postponed and missed. Keeps your plans, which count again from today.",
+      "Deletes what was done, declined, postponed and missed. Keeps your routines, which count again from today.",
   },
 };
 

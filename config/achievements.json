@@ -1063,16 +1063,16 @@
     "id": "plans-kept",
     "family": "plan-occurrences-done",
     "category": "plans",
-    "name": "Plans kept",
-    "description": "Planned occurrences done on time, in total.",
+    "name": "Routines kept",
+    "description": "Routine occurrences done on time, in total.",
     "tiers": [10, 50, 150, 400, 1000]
   },
   {
     "id": "plan-streak",
     "family": "plan-occurrences-in-a-row",
     "category": "plans",
-    "name": "Plan streak",
-    "description": "One plan kept on time, times in a row.",
+    "name": "Routine streak",
+    "description": "One routine kept on time, times in a row.",
     "tiers": [5, 10, 20, 40, 80]
   },
   {

@@ -375,6 +375,18 @@ describe('route "/style-guide"', () => {
     );
   });
 
+  it("sends the former address /style-guide/plans to /style-guide/routines", () => {
+    const router = renderAt("/style-guide/plans?theme=default-dark");
+
+    expect(router.state.location.pathname).toBe("/style-guide/routines");
+    expect(router.state.location.search).toBe("?theme=default-dark");
+    expect(
+      within(
+        screen.getByRole("navigation", { name: "Style guide sections" }),
+      ).getByRole("link", { name: "Routines" }),
+    ).toHaveAttribute("aria-current", "page");
+  });
+
   it(
     "shows every token with its name and value, over its sections",
     { timeout: EVERY_GUIDE_SECTION_TIMEOUT_MILLISECONDS },
@@ -441,7 +453,7 @@ describe('route "/style-guide"', () => {
             .map((line) => line.getAttribute("aria-label"));
 
     expect(namesIn(busyToDo)).toEqual([
-      "Change the sheets",
+      "Clean the bathroom",
       "Tidy the room",
       "Weight",
       "Next: Home routine",
@@ -477,7 +489,7 @@ describe('route "/style-guide"', () => {
       "Ends tomorrow",
       "Goal reached",
       "Ends today",
-      "Overdue",
+      "Missed",
     ]);
     expect(api.plans.requests).toEqual([]);
   });
@@ -874,10 +886,10 @@ describe('route "/style-guide"', () => {
     ).toHaveValue("1-1");
   });
 
-  it("shows the plans: state marks, the sheet, the empty states and the statistics", () => {
-    renderAt("/style-guide/plans");
+  it("shows the routines: state marks, the sheet, the empty states and the statistics", () => {
+    renderAt("/style-guide/routines");
     const plans = within(screen.getByRole("main")).getByRole("region", {
-      name: "Plans",
+      name: "Routines",
     });
 
     for (const state of [
@@ -896,28 +908,39 @@ describe('route "/style-guide"', () => {
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
     ).toEqual([
-      "Plans",
+      "Routines",
       "Home3",
       "Gym1",
       "Running1",
       "Reading1",
+      "Other1",
       "Period goals",
-      "Per plan",
+      "Per routine",
     ]);
-    expect(within(plans).getByText(/^No plan yet\./)).toBeInTheDocument();
-    expect(within(plans).getByLabelText("Plans kept")).toBeInTheDocument();
+    expect(
+      within(plans)
+        .getAllByRole("progressbar")
+        .map((track) => track.getAttribute("aria-valuetext")),
+    ).toEqual([
+      "Until Sun 22 Nov: 0 of 1 time",
+      "This week: 40 of 100 pages · 40 %",
+      "This week: 1 of 3 times",
+    ]);
+    expect(within(plans).getByText(/^No routine yet\./)).toBeInTheDocument();
+    expect(within(plans).getByLabelText("Routines kept")).toBeInTheDocument();
+    expect(plans).not.toHaveTextContent(/\bplans?\b/i);
     expect(within(plans).getByRole("table")).toBeInTheDocument();
     expect(api.plans.requests).toEqual([]);
   });
 
-  it("shows the calendar components: view menu, swatches, rows, switches, time fields, time grid and month grid", () => {
+  it("shows the calendar components: view menu, swatches, rows, switches, time fields, the month grid, its phone form and the week lists", () => {
     renderAt("/style-guide/calendar");
     const calendar = within(screen.getByRole("main")).getByRole("region", {
       name: "Calendar",
     });
 
     expect(
-      within(calendar).getByRole("button", { name: "View: Week" }),
+      within(calendar).getByRole("button", { name: "View: Month" }),
     ).toBeInTheDocument();
     expect(
       within(calendar).getByRole("radiogroup", { name: "Sample color" }),
@@ -943,22 +966,60 @@ describe('route "/style-guide"', () => {
     expect(
       within(calendar).getByLabelText("Sample end time"),
     ).toHaveAccessibleDescription("Must be after the start");
+    const [month, phoneMonth] = within(calendar).getAllByTestId("month-weeks");
+    const week = within(calendar).getByTestId("week-columns");
+    if (month === undefined || phoneMonth === undefined) {
+      throw new Error("The guide shows the month grid in its two forms");
+    }
     expect(
-      within(within(calendar).getByTestId("month-bars"))
+      within(
+        within(month).getByRole("list", {
+          name: "On any day, week of 9 November",
+        }),
+      )
         .getAllByRole("button")
-        .map((bar) => bar.textContent),
-    ).toEqual(["Conference", "Armistice Day", "Weekend in the Ardennes"]);
-    expect(within(calendar).getByText("Thu 12")).toHaveAttribute(
-      "aria-current",
-      "date",
-    );
-    expect(within(calendar).getByTestId("now-line")).toBeInTheDocument();
+        .map((chip) => [chip.textContent, chip.getAttribute("data-standing")]),
+    ).toEqual([
+      ["Stretching2/3", "open"],
+      ["Runs of the week3/3", "done"],
+      ["Weekly reading25 %", "missed"],
+    ]);
     expect(
-      within(calendar).getByRole("button", { name: "Site visit, 09:00–11:00" }),
-    ).toHaveAttribute("data-density", "tall");
+      within(month).getByRole("button", { name: "11 November, 10 items" }),
+    ).toHaveAttribute("aria-current", "date");
     expect(
-      within(calendar).getByRole("button", { name: "2 more on 12 Nov" }),
-    ).toBeInTheDocument();
+      within(month)
+        .getAllByTestId("more")
+        .map((more) => more.textContent),
+    ).toEqual(["+8"]);
+    expect(
+      within(month)
+        .getAllByRole("listitem")
+        .filter((entry) => entry.hasAttribute("data-state"))
+        .map((entry) => entry.getAttribute("data-state"))
+        .slice(0, 5),
+    ).toEqual(["done", "postponed", "declined", "missed", "planned"]);
+    expect(month).toHaveTextContent("101.2 kg");
+    expect(within(phoneMonth).queryByRole("list")).toBeNull();
+    expect(
+      within(phoneMonth).getByRole("button", { name: "12 November, 2 items" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(phoneMonth).getByRole("button", { name: "11 November, 10 items" }),
+    ).toHaveTextContent("11+6");
+    expect(
+      within(
+        within(calendar).getByRole("region", { name: "On any day" }),
+      ).getAllByRole("button"),
+    ).toHaveLength(3);
+    expect(within(week).getAllByRole("listitem")).toHaveLength(20);
+    expect(within(week).queryByTestId("more")).toBeNull();
+    expect(within(week).getByText("Nothing")).toBeInTheDocument();
+    expect(
+      within(week).getAllByRole("listitem", { name: "Dentist" })[0],
+    ).toHaveTextContent("14:30Dentist");
+    expect(within(calendar).queryByTestId("now-line")).toBeNull();
+    expect(calendar).not.toHaveTextContent(/hour grid of|hatched free hours/);
   });
 
   it("shows the components of the sheet: plain cards, timer, plain-text deltas, time field and hatched bar", () => {
@@ -1036,7 +1097,7 @@ describe('route "/style-guide"', () => {
       ["Day list", "/style-guide/day-list"],
       ["Charts and insights", "/style-guide/charts-and-insights"],
       ["Calendar", "/style-guide/calendar"],
-      ["Plans", "/style-guide/plans"],
+      ["Routines", "/style-guide/routines"],
       ["Learning", "/style-guide/learning"],
       ["Gym figures", "/style-guide/gym-figures"],
       ["Pixel character", "/style-guide/pixel-character"],
@@ -1081,7 +1142,7 @@ describe('route "/style-guide"', () => {
       "Charts",
       "Hatched surface and chart tokens",
       "Calendar",
-      "Plans",
+      "Routines",
       "Learning",
       "Gym figures",
       "Pixel character",
@@ -1351,11 +1412,11 @@ describe('route "/calendar"', () => {
       within(main).getByRole("heading", { level: 1, name: "Calendar" }),
     ).toBeInTheDocument();
     expect(
-      within(main).getByRole("button", { name: "View: Week" }),
+      within(main).getByRole("button", { name: "View: Month" }),
     ).toBeInTheDocument();
     expect(
       within(main).getByRole("group", { name: "Period" }),
-    ).toHaveTextContent("9 – 15 Nov 2026");
+    ).toHaveTextContent("November 2026");
     expect(shell()).toHaveAttribute("data-bleed", "true");
     expect(screen.getByRole("banner")).toBeInTheDocument();
   });
@@ -1367,46 +1428,91 @@ describe('route "/calendar"', () => {
   });
 
   it("reads the view and the date from the address", () => {
-    renderAt("/calendar?view=month&date=2026-12-10");
+    renderAt("/calendar?view=week&date=2026-12-10");
 
     expect(screen.getByRole("group", { name: "Period" })).toHaveTextContent(
-      "December 2026",
+      "7 – 13 Dec 2026",
     );
-    expect(
-      screen.getByRole("button", { name: "View: Month" }),
-    ).toBeInTheDocument();
-  });
-
-  it("falls back to the week for an unknown view", () => {
-    renderAt("/calendar?view=fortnight&date=2026-11-14");
-
     expect(
       screen.getByRole("button", { name: "View: Week" }),
     ).toBeInTheDocument();
   });
 
-  it("keeps the view and the date in the address while moving", () => {
-    renderAt("/calendar?view=workWeek&date=2026-11-14");
+  it("falls back to the month for an unknown view", () => {
+    renderAt("/calendar?view=fortnight&date=2026-11-14");
+
+    expect(
+      screen.getByRole("button", { name: "View: Month" }),
+    ).toBeInTheDocument();
+  });
+
+  it.each(["day", "workWeek"])(
+    "shows the former %s address as the week",
+    (former) => {
+      renderAt(`/calendar?view=${former}&date=2026-11-14`);
+
+      expect(
+        screen.getByRole("button", { name: "View: Week" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "Period" })).toHaveTextContent(
+        "9 – 15 Nov 2026",
+      );
+    },
+  );
+
+  it("keeps the view, the date and the open day in the address while moving", () => {
+    const router = renderAt("/calendar?view=week&date=2026-11-14");
     const period = screen.getByRole("group", { name: "Period" });
 
     fireEvent.click(within(period).getByRole("button", { name: "Next" }));
 
-    expect(period).toHaveTextContent("16 – 20 Nov 2026");
+    expect(period).toHaveTextContent("16 – 22 Nov 2026");
+    expect(router.state.location.search).toBe("?view=week&date=2026-11-21");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Mon 16 Nov, 0 items" }),
+    );
+
+    expect(router.state.location.search).toBe(
+      "?view=week&date=2026-11-21&day=2026-11-16",
+    );
     expect(
-      screen.getByRole("button", { name: "View: Work week" }),
+      screen.getByRole("dialog", { name: "Mon 16 Nov 2026" }),
     ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Close the day" }));
+
+    expect(router.state.location.search).toBe("?view=week&date=2026-11-21");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("opens on the day view on a narrow screen", () => {
+  it("opens the day given by the address, and none for a day that does not exist", () => {
+    renderAt("/calendar?view=month&date=2026-11-14&day=2026-11-10");
+
+    expect(
+      screen.getByRole("dialog", { name: "Tue 10 Nov 2026" }),
+    ).toBeInTheDocument();
+    cleanup();
+
+    renderAt("/calendar?view=month&date=2026-02-14&day=2026-02-31");
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("opens on the month on a narrow screen, with a day listed under it", () => {
     setViewportWidth(NARROW_VIEWPORT_WIDTH);
     renderAt("/calendar?date=2026-11-14");
 
     expect(
-      screen.getByRole("button", { name: "View: Day" }),
+      screen.getByRole("button", { name: "View: Month" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Period" })).toHaveTextContent(
-      "Sat 14 Nov 2026",
+      "November 2026",
     );
+    expect(
+      screen.getByRole("region", { name: "Sat 14 Nov 2026" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 
@@ -1467,31 +1573,34 @@ describe('the "Calendars" section of the sidebar', () => {
   });
 });
 
-describe('route "/plans"', () => {
-  it('opens from "Plans" in the sidebar, under "Today", and marks it as the current page', async () => {
+describe('route "/routines"', () => {
+  it('opens from "Routines" in the sidebar, under "Today", and marks it as the current page', async () => {
     const router = renderAt("/");
     const navigation = screen.getByRole("navigation", { name: "Main" });
     const links = within(navigation).getAllByRole("link");
-    const plans = within(navigation).getByRole("link", { name: "Plans" });
+    const plans = within(navigation).getByRole("link", { name: "Routines" });
 
-    expect(plans).toHaveAttribute("href", "/plans");
+    expect(plans).toHaveAttribute("href", "/routines");
+    expect(
+      within(navigation).queryByRole("link", { name: "Plans" }),
+    ).toBeNull();
     expect(links.indexOf(plans)).toBe(
       links.indexOf(within(navigation).getByRole("link", { name: "Today" })) +
         1,
     );
     fireEvent.click(plans);
 
-    expect(router.state.location.pathname).toBe("/plans");
+    expect(router.state.location.pathname).toBe("/routines");
     expect(
       await within(screen.getByRole("main")).findByRole("heading", {
         level: 1,
-        name: "Plans",
+        name: "Routines",
       }),
     ).toBeInTheDocument();
     expect(
       within(screen.getByRole("navigation", { name: "Main" })).getByRole(
         "link",
-        { name: "Plans" },
+        { name: "Routines" },
       ),
     ).toHaveAttribute("aria-current", "page");
     expect(
@@ -1502,15 +1611,27 @@ describe('route "/plans"', () => {
     ).not.toHaveAttribute("aria-current");
   });
 
+  it("sends the former address /plans to /routines, with what it asked for", async () => {
+    api.plans.plans = [vacuumPlan()];
+    const router = renderAt("/plans?plan=1");
+
+    expect(
+      await screen.findByRole("dialog", { name: "Edit routine" }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/routines");
+    expect(router.state.location.search).toBe("?plan=1");
+    expect(router.state.historyAction).toBe("REPLACE");
+  });
+
   it("keeps the view and the open panel in the address", async () => {
     api.plans.plans = [vacuumPlan()];
-    const router = renderAt("/plans");
+    const router = renderAt("/routines");
 
     fireEvent.click(await screen.findByRole("link", { name: "Statistics" }));
     expect(router.state.location.search).toBe("?view=statistics");
 
-    await router.navigate("/plans");
-    const add = await screen.findByRole("button", { name: "New plan" });
+    await router.navigate("/routines");
+    const add = await screen.findByRole("button", { name: "New routine" });
     await waitFor(() => {
       expect(add).toBeEnabled();
       expect(
@@ -1520,46 +1641,48 @@ describe('route "/plans"', () => {
     fireEvent.click(add);
     expect(router.state.location.search).toBe("?plan=new");
     expect(
-      await screen.findByRole("dialog", { name: "New plan" }),
+      await screen.findByRole("dialog", { name: "New routine" }),
     ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Close the plan panel" }),
+      screen.getByRole("button", { name: "Close the routine panel" }),
     );
     expect(router.state.location.search).toBe("");
   });
 
-  it("opens the panel of a plan from its address, and the statistics from theirs", async () => {
+  it("opens the panel of a routine from its address, and the statistics from theirs", async () => {
     api.plans.plans = [vacuumPlan()];
-    renderAt("/plans?plan=1");
+    renderAt("/routines?plan=1");
 
-    const panel = await screen.findByRole("dialog", { name: "Edit plan" });
+    const panel = await screen.findByRole("dialog", { name: "Edit routine" });
     expect(within(panel).getByLabelText("Name")).toHaveValue("Vacuum");
     cleanup();
 
-    renderAt("/plans?view=statistics");
+    renderAt("/routines?view=statistics");
     expect(
       await screen.findByRole("radiogroup", { name: "Statistics over" }),
     ).toBeInTheDocument();
   });
 
-  it("ignores a view and a plan it does not know", async () => {
-    renderAt("/plans?view=wallpapers&plan=abc");
+  it("ignores a view and a routine it does not know", async () => {
+    renderAt("/routines?view=wallpapers&plan=abc");
 
-    expect(await screen.findByText(/^No plan yet\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^No routine yet\./)).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("goes from the plans of Today to the Plans page", async () => {
+  it("goes from the routines of Today to the Routines page", async () => {
     api.plans.plans = [vacuumPlan()];
     const router = renderAt("/");
 
-    fireEvent.click(await screen.findByRole("button", { name: "All plans" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "All routines" }),
+    );
 
-    expect(router.state.location.pathname).toBe("/plans");
+    expect(router.state.location.pathname).toBe("/routines");
   });
 
-  it("starts the guided routine of a gym plan", async () => {
+  it("starts the guided gym routine of a routine", async () => {
     const plan = gymPlan();
     api.plans.plans = [
       {
@@ -1570,7 +1693,7 @@ describe('route "/plans"', () => {
             : { ...plan.next, dueOn: TODAY, plannedOn: TODAY, shownOn: TODAY },
       },
     ];
-    const router = renderAt("/plans");
+    const router = renderAt("/routines");
 
     fireEvent.click(await screen.findByRole("button", { name: "Start" }));
 

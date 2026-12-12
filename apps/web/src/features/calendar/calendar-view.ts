@@ -11,13 +11,9 @@ import {
   toLocalDate,
   weekStartOf,
 } from "../../data";
-import {
-  formatCalendarRange,
-  formatFullMonthYear,
-  formatLongDate,
-} from "../../style";
+import { formatCalendarRange, formatFullMonthYear } from "../../style";
 
-export const CALENDAR_VIEWS = ["day", "workWeek", "week", "month"] as const;
+export const CALENDAR_VIEWS = ["month", "week"] as const;
 
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
 
@@ -27,18 +23,14 @@ export interface ViewOption {
 }
 
 export const VIEW_OPTIONS: readonly ViewOption[] = [
-  { value: "day", label: "Day" },
-  { value: "workWeek", label: "Work week" },
-  { value: "week", label: "Week" },
   { value: "month", label: "Month" },
+  { value: "week", label: "Week" },
 ];
 
-export const DEFAULT_VIEW: CalendarView = "week";
-export const NARROW_DEFAULT_VIEW: CalendarView = "day";
+export const DEFAULT_VIEW: CalendarView = "month";
+export const FORMER_WEEK_VIEWS: readonly string[] = ["day", "workWeek"];
 
-const NARROW_VIEWS: readonly CalendarView[] = ["day", "month"];
 const DAYS_PER_WEEK = 7;
-const WORK_DAYS = 5;
 
 export interface ViewRange {
   readonly from: CalendarDateText;
@@ -46,23 +38,20 @@ export interface ViewRange {
   readonly days: readonly CalendarDateText[];
 }
 
-export function viewOptions(narrow: boolean): readonly ViewOption[] {
-  return narrow
-    ? VIEW_OPTIONS.filter((option) => NARROW_VIEWS.includes(option.value))
-    : VIEW_OPTIONS;
+export function resolveView(requested: string | null): CalendarView {
+  if (requested !== null && FORMER_WEEK_VIEWS.includes(requested)) {
+    return "week";
+  }
+  return CALENDAR_VIEWS.find((view) => view === requested) ?? DEFAULT_VIEW;
 }
 
-export function resolveView(
+export function resolveOpenDay(
   requested: string | null,
-  narrow: boolean,
-): CalendarView {
-  const known = CALENDAR_VIEWS.find((view) => view === requested);
-  if (!narrow) {
-    return known ?? DEFAULT_VIEW;
+): CalendarDateText | null {
+  if (requested === null || !CALENDAR_DATE_PATTERN.test(requested)) {
+    return null;
   }
-  return known !== undefined && NARROW_VIEWS.includes(known)
-    ? known
-    : NARROW_DEFAULT_VIEW;
+  return addDays(requested, 0) === requested ? requested : null;
 }
 
 export function resolveDate(
@@ -96,10 +85,6 @@ export function viewRange(
   date: CalendarDateText,
 ): ViewRange {
   switch (view) {
-    case "day":
-      return rangeOf([date]);
-    case "workWeek":
-      return rangeOf(daysFrom(weekStartOf(date), WORK_DAYS));
     case "week":
       return rangeOf(daysFrom(weekStartOf(date), DAYS_PER_WEEK));
     case "month": {
@@ -117,9 +102,6 @@ export function shiftedDate(
   steps: number,
 ): CalendarDateText {
   switch (view) {
-    case "day":
-      return addDays(date, steps);
-    case "workWeek":
     case "week":
       return addDays(date, steps * DAYS_PER_WEEK);
     case "month":
@@ -128,9 +110,6 @@ export function shiftedDate(
 }
 
 export function rangeLabel(view: CalendarView, date: CalendarDateText): string {
-  if (view === "day") {
-    return formatLongDate(toLocalDate(date));
-  }
   if (view === "month") {
     return formatFullMonthYear(toLocalDate(date));
   }

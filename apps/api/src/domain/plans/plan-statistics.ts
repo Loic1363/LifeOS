@@ -13,11 +13,12 @@ import {
   type OccurrenceState,
   type PlanOccurrence,
   type SettledOccurrence,
-  byDueDate,
+  hasItsOwnDay,
   settledOccurrences,
   wasPostponed,
 } from "./occurrence.js";
 import type { PlanTimeline } from "./plan-day.js";
+import { periodsIn } from "./plan-periods.js";
 import { type PlanStreak, streakOf } from "./plan-streak.js";
 import { type DateSpan, isWithinSpan } from "./rhythm-dates.js";
 
@@ -127,9 +128,7 @@ export function ratesOf(counts: OutcomeCounts): OutcomeRates {
 export function weekdayKeeping(
   settled: readonly SettledOccurrence[],
 ): readonly WeekdayKeeping[] {
-  const scheduled = settled.filter(
-    (occurrence) => occurrence.snapshot.goal === null,
-  );
+  const scheduled = settled.filter(hasItsOwnDay);
   return Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
     const weekday = index + 1;
     const onTheDay = scheduled.filter(
@@ -170,23 +169,16 @@ export function goalPeriods(
   timeline: readonly PlanOccurrence[],
   today: CalendarDate,
 ): readonly GoalPeriodResult[] {
-  return [...timeline]
-    .sort(byDueDate)
-    .flatMap((occurrence) => {
-      const { goal } = occurrence.snapshot;
-      return goal === null ||
-        compareCalendarDates(occurrence.windowStart, today) > 0
-        ? []
-        : [
-            {
-              periodStart: occurrence.windowStart,
-              periodEnd: occurrence.dueOn,
-              amount: occurrence.amount ?? 0,
-              target: goal.amount,
-              state: occurrence.state,
-            },
-          ];
-    })
+  return periodsIn(timeline)
+    .filter((period) => compareCalendarDates(period.from, today) <= 0)
+    .map((period) => ({
+      periodStart: period.from,
+      periodEnd: period.to,
+      amount: period.amount,
+      target: period.target,
+      state:
+        period.standing === "open" ? ("planned" as const) : period.standing,
+    }))
     .slice(-GOAL_PERIODS_SHOWN);
 }
 

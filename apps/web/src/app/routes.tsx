@@ -7,7 +7,7 @@ import { FilesRoute } from "./FilesRoute";
 import { GuidedRoute } from "./GymRoutes";
 import { AchievementsRoute, CharacterRoute } from "./MilestonesRoutes";
 import { NotFoundRoute } from "./NotFoundRoute";
-import { PlansRoute } from "./PlansRoute";
+import { FormerPlansRoute, PlansRoute } from "./PlansRoute";
 import {
   ACHIEVEMENTS_PATH,
   AREA_PATH,
@@ -17,6 +17,7 @@ import {
   FILES_FOLDER_PATH,
   FILES_PATH,
   GUIDED_ROUTINE_PATH,
+  FORMER_PLANS_PATH,
   PLANS_PATH,
   SERIES_VOCABULARY_PATH,
   SETTINGS_PATH,
@@ -65,6 +66,7 @@ export const appRoutes: RouteObject[] = [
           { path: AREA_PATH, element: <AreaRoute /> },
           { path: CALENDAR_PATH, element: <CalendarRoute /> },
           { path: PLANS_PATH, element: <PlansRoute /> },
+          { path: FORMER_PLANS_PATH, element: <FormerPlansRoute /> },
           { path: CHARACTER_PATH, element: <CharacterRoute /> },
           { path: ACHIEVEMENTS_PATH, element: <AchievementsRoute /> },
           { path: SHOP_PATH, element: <ShopPage /> },

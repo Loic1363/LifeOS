@@ -1,37 +1,66 @@
-import type { CalendarsResponse, Occurrence } from "@lifeos/contracts";
-import { describe, expect, it, vi } from "vitest";
+import type {
+  CalendarDateText,
+  CalendarsResponse,
+  Occurrence,
+  PlanCategory,
+  PlanPeriod,
+} from "@lifeos/contracts";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   automaticOccurrence,
   automaticSources,
   defaultCalendars,
+  routineOccurrence,
 } from "../../../test/fake-calendar-api";
-import { planOccurrence } from "../plans/plan-samples";
-import { directoryOf } from "./calendar-directory";
-import { monthGridModel, timeGridModel } from "./calendar-grid-model";
+import { addDays } from "../../data";
 import {
+  PLANS_TODAY,
+  WEEK_END,
+  WEEK_START,
+  planOccurrence,
+  planPeriod,
+  timeOfTheWeek,
+} from "../plans/plan-samples";
+import {
+  ALL_DAY,
+  ENTRY_GROUPS,
+  HOLIDAY_NOTE,
+  dayDetail,
+  dayToOpenFor,
+  groupOf,
+  itemsOfDay,
+  monthModel,
+  namedMonth,
+  periodTone,
+  periodsOver,
+  weekModel,
+  weightOfDay,
+  type CalendarFacts,
+  type DayOpening,
+} from "./calendar-day-model";
+import { ROUTINES, directoryOf } from "./calendar-directory";
+import {
+  CALENDAR_VIEWS,
+  DEFAULT_VIEW,
+  FORMER_WEEK_VIEWS,
+  VIEW_OPTIONS,
   rangeLabel,
   resolveDate,
+  resolveOpenDay,
   resolveView,
   shiftedDate,
-  viewOptions,
   viewRange,
   weeksOf,
 } from "./calendar-view";
+import { coversDay, lastDayOf, minuteOf } from "./event-times";
 import {
-  allDayBars,
-  busyHours,
-  daySegments,
-  densityOf,
-  durationMinutes,
-  isShownInTimeGrid,
-  limitBars,
-  placeInLanes,
-} from "./event-layout";
-import {
-  occurrenceDetail,
-  occurrenceTimeText,
-  occurrenceWhenText,
-} from "./occurrence-detail";
+  ROUTINES_FILTER_KEY,
+  ROUTINES_HIDDEN,
+  storeRoutinesShown,
+  storedRoutinesShown,
+  useRoutinesFilter,
+} from "./routines-filter";
 
 const CALENDARS: CalendarsResponse = {
   calendars: defaultCalendars(),
@@ -39,9 +68,13 @@ const CALENDARS: CalendarsResponse = {
 };
 const directory = directoryOf(CALENDARS);
 
+const DAY: CalendarDateText = "2026-11-13";
+const NOVEMBER = viewRange("month", PLANS_TODAY).days;
+const WEEK = viewRange("week", PLANS_TODAY).days;
+
 function timed(
   title: string,
-  startDate: string,
+  startDate: CalendarDateText,
   startTime: string,
   endTime: string | null,
   overrides: Partial<Occurrence> = {},
@@ -67,8 +100,8 @@ function timed(
 
 function allDay(
   title: string,
-  startDate: string,
-  endDate = startDate,
+  startDate: CalendarDateText,
+  endDate: CalendarDateText = startDate,
 ): Occurrence {
   return timed(title, startDate, "00:00", null, {
     allDay: true,
@@ -78,23 +111,66 @@ function allDay(
   });
 }
 
-const WEEK = viewRange("week", "2026-11-14").days;
+function routine(
+  title: string,
+  dueOn: CalendarDateText,
+  overrides: Parameters<typeof planOccurrence>[0] = {},
+): Occurrence {
+  return routineOccurrence(planOccurrence({ title, dueOn, ...overrides }), {
+    key: `plan-${title}@${dueOn}`,
+  });
+}
+
+function facts(overrides: Partial<CalendarFacts> = {}): CalendarFacts {
+  return {
+    occurrences: [],
+    periods: [],
+    weights: [],
+    directory,
+    today: PLANS_TODAY,
+    routinesShown: true,
+    ...overrides,
+  };
+}
+
+function opening(overrides: Partial<DayOpening> = {}): DayOpening {
+  return { selectedDay: null, onOpenDay: vi.fn(), ...overrides };
+}
+
+function titles(items: readonly { readonly title: string }[]): string[] {
+  return items.map((item) => item.title);
+}
+
+const RUN = automaticOccurrence("runs", "Run", DAY, {
+  allDay: false,
+  startTime: "18:30",
+  endTime: "19:14",
+  run: { distanceM: 8200, durationSeconds: 2640, paceSecondsPerKm: 322 },
+});
+
+const MONTH_OF_SHEETS = planPeriod({
+  planId: 2,
+  category: "home",
+  title: "Change the sheets",
+  from: "2026-11-01",
+  to: "2026-11-30",
+  target: 1,
+  amount: 0,
+  percent: 0,
+});
+
+afterEach(() => {
+  window.localStorage.removeItem(ROUTINES_FILTER_KEY);
+  vi.restoreAllMocks();
+});
 
 describe("calendar views", () => {
-  it("shows one day, Monday to Friday, Monday to Sunday, or whole weeks around a month", () => {
-    expect(viewRange("day", "2026-11-14")).toEqual({
-      from: "2026-11-14",
-      to: "2026-11-14",
-      days: ["2026-11-14"],
-    });
-    expect(viewRange("workWeek", "2026-11-14")).toMatchObject({
-      from: "2026-11-09",
-      to: "2026-11-13",
-    });
+  it("shows Monday to Sunday, or whole weeks around a month", () => {
     expect(viewRange("week", "2026-11-14")).toMatchObject({
       from: "2026-11-09",
       to: "2026-11-15",
     });
+    expect(viewRange("week", "2026-11-14").days).toHaveLength(7);
     expect(viewRange("month", "2026-11-14")).toMatchObject({
       from: "2026-10-26",
       to: "2026-12-06",
@@ -103,41 +179,40 @@ describe("calendar views", () => {
     expect(viewRange("month", "2027-02-10").days).toHaveLength(28);
   });
 
-  it("moves by a day, a week or a month", () => {
-    expect(shiftedDate("day", "2026-11-14", 1)).toBe("2026-11-15");
+  it("moves by a week or a month", () => {
     expect(shiftedDate("week", "2026-11-14", -1)).toBe("2026-11-07");
-    expect(shiftedDate("workWeek", "2026-11-14", 1)).toBe("2026-11-21");
+    expect(shiftedDate("week", "2026-11-14", 1)).toBe("2026-11-21");
     expect(shiftedDate("month", "2026-11-14", 1)).toBe("2026-12-14");
     expect(shiftedDate("month", "2026-01-31", 1)).toBe("2026-02-28");
   });
 
   it("labels the period shown", () => {
-    expect(rangeLabel("day", "2026-11-14")).toBe("Sat 14 Nov 2026");
     expect(rangeLabel("week", "2026-11-14")).toBe("9 – 15 Nov 2026");
-    expect(rangeLabel("workWeek", "2026-12-01")).toBe("30 Nov – 4 Dec 2026");
+    expect(rangeLabel("week", "2026-12-01")).toBe("30 Nov – 6 Dec 2026");
     expect(rangeLabel("month", "2026-11-14")).toBe("November 2026");
   });
 
-  it("defaults to the week on a desktop and to the day on a narrow screen", () => {
-    expect(resolveView(null, false)).toBe("week");
-    expect(resolveView("workWeek", false)).toBe("workWeek");
-    expect(resolveView("fortnight", false)).toBe("week");
-    expect(resolveView(null, true)).toBe("day");
-    expect(resolveView("week", true)).toBe("day");
-    expect(resolveView("month", true)).toBe("month");
+  it("offers the month and the week, the month first", () => {
+    expect(CALENDAR_VIEWS).toEqual(["month", "week"]);
+    expect(VIEW_OPTIONS).toEqual([
+      { value: "month", label: "Month" },
+      { value: "week", label: "Week" },
+    ]);
   });
 
-  it("offers four views on a desktop, day and month on a narrow screen", () => {
-    expect(viewOptions(false).map((option) => option.label)).toEqual([
-      "Day",
-      "Work week",
-      "Week",
-      "Month",
-    ]);
-    expect(viewOptions(true).map((option) => option.label)).toEqual([
-      "Day",
-      "Month",
-    ]);
+  it("opens on the month, whatever the screen, and on the month for a view it does not know", () => {
+    expect(DEFAULT_VIEW).toBe("month");
+    expect(resolveView(null)).toBe("month");
+    expect(resolveView("month")).toBe("month");
+    expect(resolveView("week")).toBe("week");
+    expect(resolveView("fortnight")).toBe("month");
+    expect(resolveView("")).toBe("month");
+  });
+
+  it("shows the week for the former day and work week views", () => {
+    expect(FORMER_WEEK_VIEWS).toEqual(["day", "workWeek"]);
+    expect(resolveView("day")).toBe("week");
+    expect(resolveView("workWeek")).toBe("week");
   });
 
   it("falls back to today for a date that is missing or does not exist", () => {
@@ -147,739 +222,642 @@ describe("calendar views", () => {
     expect(resolveDate("tomorrow", "2026-11-14")).toBe("2026-11-14");
   });
 
+  it("opens a day only for a date that exists", () => {
+    expect(resolveOpenDay("2026-11-18")).toBe("2026-11-18");
+    expect(resolveOpenDay(null)).toBeNull();
+    expect(resolveOpenDay("2026-02-30")).toBeNull();
+    expect(resolveOpenDay("today")).toBeNull();
+    expect(resolveOpenDay("")).toBeNull();
+  });
+
   it("cuts days into weeks", () => {
-    expect(weeksOf(viewRange("month", "2026-11-14").days)).toHaveLength(6);
+    const weeks = weeksOf(viewRange("month", "2026-11-14").days);
+
+    expect(weeks).toHaveLength(6);
+    expect(weeks.every((week) => week.length === 7)).toBe(true);
+    expect(weeks[0]?.[0]).toBe("2026-10-26");
+    expect(weeks.at(-1)?.at(-1)).toBe("2026-12-06");
   });
 });
 
-describe("the layout of timed events", () => {
-  it("measures an event, an open-ended one and one that crosses midnight", () => {
-    expect(
-      durationMinutes(timed("Meeting", "2026-11-12", "10:00", "11:30")),
-    ).toBe(90);
-    expect(durationMinutes(timed("Evening", "2026-11-13", "19:30", null))).toBe(
-      60,
-    );
-    expect(
-      durationMinutes(
-        timed("Evening", "2026-11-13", "19:30", "01:00", {
-          endDate: "2026-11-14",
-        }),
-      ),
-    ).toBe(330);
+describe("the days of an occurrence", () => {
+  it("counts the minutes of a time of day", () => {
+    expect(minuteOf("00:00")).toBe(0);
+    expect(minuteOf("10:30")).toBe(630);
+    expect(minuteOf("23:59")).toBe(1439);
   });
 
-  it("splits an event that crosses midnight between its two days", () => {
+  it("covers each day from its first to its last", () => {
+    const trip = allDay("Trip", "2026-11-13", "2026-11-15");
+
+    expect(lastDayOf(trip)).toBe("2026-11-15");
+    expect(
+      [
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-16",
+      ].map((day) => coversDay(trip, day)),
+    ).toEqual([false, true, true, true, false]);
+  });
+
+  it("covers the next day for an evening that goes past midnight", () => {
     const evening = timed("Evening", "2026-11-13", "19:30", "01:00", {
       endDate: "2026-11-14",
     });
 
-    expect(daySegments([evening], "2026-11-13")).toMatchObject([
-      { startMinute: 1170, endMinute: 1440 },
-    ]);
-    expect(daySegments([evening], "2026-11-14")).toMatchObject([
-      { startMinute: 0, endMinute: 60 },
-    ]);
-    expect(daySegments([evening], "2026-11-15")).toEqual([]);
+    expect(lastDayOf(evening)).toBe("2026-11-14");
+    expect(coversDay(evening, "2026-11-14")).toBe(true);
   });
 
   it("leaves an event that ends at midnight out of the next day", () => {
-    const concert = timed("Concert", "2026-11-13", "20:00", "00:00", {
+    const evening = timed("Evening", "2026-11-13", "19:30", "00:00", {
       endDate: "2026-11-14",
     });
 
-    expect(daySegments([concert], "2026-11-13")).toMatchObject([
-      { startMinute: 1200, endMinute: 1440 },
-    ]);
-    expect(daySegments([concert], "2026-11-14")).toEqual([]);
+    expect(lastDayOf(evening)).toBe("2026-11-13");
+    expect(coversDay(evening, "2026-11-13")).toBe(true);
+    expect(coversDay(evening, "2026-11-14")).toBe(false);
   });
 
-  it("keeps all-day events and events of 24 hours or more out of the time grid", () => {
-    const long = timed("Conference", "2026-11-12", "09:00", "09:00", {
-      endDate: "2026-11-13",
-    });
-
-    expect(isShownInTimeGrid(allDay("Trip", "2026-11-12"))).toBe(false);
-    expect(isShownInTimeGrid(long)).toBe(false);
+  it("keeps the last day of an all-day event, which has no midnight", () => {
     expect(
-      daySegments([long, allDay("Trip", "2026-11-12")], "2026-11-12"),
-    ).toEqual([]);
-  });
-
-  it("puts overlapping events side by side, and gives a lane back once it is free", () => {
-    const placed = placeInLanes(
-      daySegments(
-        [
-          timed("Site visit", "2026-11-12", "13:00", "15:00"),
-          timed("Supplier call", "2026-11-12", "14:00", "14:30"),
-          timed("Budget review", "2026-11-12", "14:00", "15:30"),
-          timed("Gym", "2026-11-12", "18:00", "19:00"),
-        ],
-        "2026-11-12",
-      ),
-    );
-
-    expect(
-      placed.map((segment) => [
-        segment.occurrence.title,
-        segment.lane,
-        segment.lanes,
-      ]),
-    ).toEqual([
-      ["Site visit", 0, 3],
-      ["Budget review", 1, 3],
-      ["Supplier call", 2, 3],
-      ["Gym", 0, 1],
-    ]);
-  });
-
-  it("reuses the first free lane inside a group of overlapping events", () => {
-    const placed = placeInLanes(
-      daySegments(
-        [
-          timed("A", "2026-11-12", "09:00", "12:00"),
-          timed("B", "2026-11-12", "09:00", "10:00"),
-          timed("C", "2026-11-12", "10:00", "11:00"),
-        ],
-        "2026-11-12",
-      ),
-    );
-
-    expect(
-      placed.map((segment) => [
-        segment.occurrence.title,
-        segment.lane,
-        segment.lanes,
-      ]),
-    ).toEqual([
-      ["A", 0, 2],
-      ["B", 1, 2],
-      ["C", 1, 2],
-    ]);
-  });
-
-  it("treats a very short event as half an hour when looking for overlaps", () => {
-    const placed = placeInLanes(
-      daySegments(
-        [
-          timed("Call", "2026-11-12", "09:00", "09:05"),
-          timed("Next call", "2026-11-12", "09:10", "09:40"),
-        ],
-        "2026-11-12",
-      ),
-    );
-
-    expect(placed.map((segment) => segment.lanes)).toEqual([2, 2]);
-  });
-
-  it("marks the hours an event touches as busy", () => {
-    const segments = daySegments(
-      [
-        timed("Meeting", "2026-11-12", "10:00", "11:00"),
-        timed("Lunch", "2026-11-12", "12:30", "14:15"),
-      ],
-      "2026-11-12",
-    );
-
-    expect([...busyHours(segments)].sort((a, b) => a - b)).toEqual([
-      10, 12, 13, 14,
-    ]);
-  });
-
-  it("chooses how much a card shows from its length", () => {
-    expect(densityOf(30)).toBe("line");
-    expect(densityOf(44)).toBe("line");
-    expect(densityOf(45)).toBe("short");
-    expect(densityOf(60)).toBe("regular");
-    expect(densityOf(89)).toBe("regular");
-    expect(densityOf(90)).toBe("tall");
+      lastDayOf({
+        ...allDay("Trip", "2026-11-13", "2026-11-14"),
+        endTime: "00:00",
+      }),
+    ).toBe("2026-11-14");
   });
 });
 
-describe("the layout of all-day events", () => {
-  it("spans a bar over its days and clips it to the days shown", () => {
-    const bars = allDayBars(
-      [
-        allDay("Armistice Day", "2026-11-11"),
-        allDay("Weekend", "2026-11-13", "2026-11-16"),
-        allDay("Before", "2026-11-07", "2026-11-09"),
-        allDay("Elsewhere", "2026-11-20"),
-      ],
-      WEEK,
-    );
-
-    expect(
-      bars.map((bar) => [
-        bar.occurrence.title,
-        bar.column,
-        bar.span,
-        bar.lane,
-        bar.continuesBefore,
-        bar.continuesAfter,
-      ]),
-    ).toEqual([
-      ["Before", 0, 1, 0, true, false],
-      ["Armistice Day", 2, 1, 0, false, false],
-      ["Weekend", 4, 3, 0, false, true],
-    ]);
-  });
-
-  it("stacks bars that share a day", () => {
-    const bars = allDayBars(
-      [
-        allDay("Trip", "2026-11-10", "2026-11-12"),
-        allDay("Armistice Day", "2026-11-11"),
-        allDay("Birthday", "2026-11-12"),
-      ],
-      WEEK,
-    );
-
-    expect(bars.map((bar) => [bar.occurrence.title, bar.lane])).toEqual([
-      ["Trip", 0],
-      ["Armistice Day", 1],
-      ["Birthday", 1],
-    ]);
-  });
-
-  it("shows an event of 24 hours or more as a bar", () => {
-    const conference = timed("Conference", "2026-11-12", "09:00", "17:00", {
-      endDate: "2026-11-13",
+describe("the calendar of an occurrence", () => {
+  it("is the calendar of an event, with its colour", () => {
+    expect(directory(timed("Meeting", DAY, "10:00", "11:00"))).toEqual({
+      name: "Professional",
+      tone: "drinks",
     });
-
-    expect(allDayBars([conference], WEEK)).toMatchObject([
-      { column: 3, span: 2 },
-    ]);
+    expect(directory(allDay("Trip", DAY))).toEqual({
+      name: "My calendar",
+      tone: "sleep",
+    });
   });
 
-  it("keeps three lines at most, counting what is hidden per day", () => {
-    const sameDay = ["A", "B", "C", "D", "E"].map((title) =>
-      allDay(title, "2026-11-11"),
-    );
-    const limited = limitBars(allDayBars(sameDay, WEEK), WEEK.length);
-
-    expect(limited.lanes).toBe(3);
-    expect(limited.bars.map((bar) => bar.occurrence.title)).toEqual(["A", "B"]);
-    expect(limited.hidden).toEqual([{ column: 2, count: 3 }]);
+  it("is the automatic source of a holiday, a run, an outing and a workout", () => {
     expect(
-      limitBars(allDayBars(sameDay.slice(0, 3), WEEK), WEEK.length),
-    ).toMatchObject({ lanes: 3, hidden: [] });
+      (["belgianHolidays", "runs", "outings", "workouts"] as const).map(
+        (source) => directory(automaticOccurrence(source, "Item", DAY)),
+      ),
+    ).toEqual([
+      { name: "Belgian holidays", tone: "neutral" },
+      { name: "Runs", tone: "activity" },
+      { name: "Outings", tone: "social" },
+      { name: "Workouts", tone: "gym" },
+    ]);
   });
 
-  it("shows every all-day item when one day is shown, so that each can be opened", () => {
-    const oneDay = ["2026-11-11"];
-    const sameDay = ["A", "B", "C", "D", "E"].map((title) =>
-      allDay(title, "2026-11-11"),
-    );
-    const limited = limitBars(allDayBars(sameDay, oneDay), oneDay.length);
+  it.each<[PlanCategory, string]>([
+    ["home", "home"],
+    ["gym", "gym"],
+    ["running", "activity"],
+    ["reading", "learning"],
+    ["series", "learning"],
+    ["other", "neutral"],
+  ])(
+    "is Routines for a %s routine, with the tone of its category",
+    (category, tone) => {
+      const occurrence = routine("Routine", DAY, { category });
 
-    expect(limited.lanes).toBe(5);
-    expect(limited.bars.map((bar) => bar.occurrence.title)).toEqual([
-      "A",
-      "B",
-      "C",
-      "D",
-      "E",
-    ]);
-    expect(limited.hidden).toEqual([]);
+      expect(ROUTINES).toBe("Routines");
+      expect(occurrence.source).toBeNull();
+      expect(directory(occurrence)).toEqual({ name: "Routines", tone });
+      expect(directoryOf(undefined)(occurrence)).toEqual({
+        name: "Routines",
+        tone,
+      });
+    },
+  );
+
+  it("knows no source for the routines", () => {
+    expect(CALENDARS.sources.map((source) => source.name)).not.toContain(
+      "Routines",
+    );
+    expect(CALENDARS.sources.map((source) => source.name)).not.toContain(
+      "Plans",
+    );
+  });
+
+  it("falls back to a neutral calendar while the calendars are not loaded, or for a calendar it does not know", () => {
+    expect(directoryOf(undefined)(RUN)).toEqual({
+      name: "Calendar",
+      tone: "neutral",
+    });
+    expect(
+      directory(timed("Meeting", DAY, "10:00", "11:00", { calendarId: 99 })),
+    ).toEqual({ name: "Calendar", tone: "neutral" });
   });
 });
 
-describe("texts of an occurrence", () => {
-  const run = automaticOccurrence("runs", "Run", "2026-11-12", {
-    allDay: false,
-    startTime: "18:30",
-    endTime: "19:14",
-    run: { distanceM: 8200, durationSeconds: 2640, paceSecondsPerKm: 322 },
+describe("the Routines filter", () => {
+  it("shows the routines until they are hidden", () => {
+    expect(ROUTINES_FILTER_KEY).toBe("lifeos.calendar.routines");
+    expect(ROUTINES_HIDDEN).toBe("hidden");
+    expect(storedRoutinesShown()).toBe(true);
   });
 
-  it("writes the time range on 24 hours with an en dash", () => {
-    expect(
-      occurrenceTimeText(timed("Meeting", "2026-11-12", "08:00", "10:00")),
-    ).toBe("08:00–10:00");
-    expect(
-      occurrenceTimeText(timed("Evening", "2026-11-12", "19:30", null)),
-    ).toBe("19:30");
-    expect(occurrenceTimeText(allDay("Trip", "2026-11-12"))).toBe("All day");
+  it("keeps the choice to hide them, and forgets it when they are shown again", () => {
+    storeRoutinesShown(false);
+
+    expect(window.localStorage.getItem("lifeos.calendar.routines")).toBe(
+      "hidden",
+    );
+    expect(storedRoutinesShown()).toBe(false);
+
+    storeRoutinesShown(true);
+
+    expect(window.localStorage.getItem("lifeos.calendar.routines")).toBeNull();
+    expect(storedRoutinesShown()).toBe(true);
   });
 
-  it("says when it happens, on one day or across days", () => {
-    expect(occurrenceWhenText(allDay("Holiday", "2026-11-11"))).toBe(
-      "Wed 11 Nov 2026",
-    );
-    expect(occurrenceWhenText(allDay("Trip", "2026-11-13", "2026-11-15"))).toBe(
-      "Fri 13 Nov – Sun 15 Nov",
-    );
-    expect(occurrenceWhenText(run)).toBe("Thu 12 Nov · 18:30–19:14");
+  it("shows the routines for any other stored value", () => {
+    window.localStorage.setItem(ROUTINES_FILTER_KEY, "shown");
+
+    expect(storedRoutinesShown()).toBe(true);
+  });
+
+  it("starts from the stored choice and stores each change", () => {
+    storeRoutinesShown(false);
+    const { result } = renderHook(() => useRoutinesFilter());
+
+    expect(result.current[0]).toBe(false);
+
+    act(() => {
+      result.current[1](true);
+    });
+
+    expect(result.current[0]).toBe(true);
+    expect(window.localStorage.getItem(ROUTINES_FILTER_KEY)).toBeNull();
+
+    act(() => {
+      result.current[1](false);
+    });
+
+    expect(result.current[0]).toBe(false);
+    expect(window.localStorage.getItem(ROUTINES_FILTER_KEY)).toBe("hidden");
+    expect(renderHook(() => useRoutinesFilter()).result.current[0]).toBe(false);
+  });
+});
+
+describe("the items of a day", () => {
+  it("knows four groups: routines, events, outings, workouts and runs", () => {
+    expect(ENTRY_GROUPS).toEqual(["routine", "event", "outing", "activity"]);
+    expect(groupOf(routine("Vacuum", DAY))).toBe("routine");
+    expect(groupOf(timed("Meeting", DAY, "10:00", "11:00"))).toBe("event");
     expect(
-      occurrenceWhenText(
+      groupOf(automaticOccurrence("belgianHolidays", "Armistice Day", DAY)),
+    ).toBe("event");
+    expect(groupOf(automaticOccurrence("outings", "Dinner", DAY))).toBe(
+      "outing",
+    );
+    expect(groupOf(automaticOccurrence("workouts", "Legs", DAY))).toBe(
+      "activity",
+    );
+    expect(groupOf(RUN)).toBe("activity");
+  });
+
+  it("lists the routines first, then the events with the holidays, the outings, the workouts and runs", () => {
+    const items = itemsOfDay(
+      facts({
+        occurrences: [
+          automaticOccurrence("runs", "Morning run", DAY, {
+            allDay: false,
+            startTime: "07:00",
+            endTime: "07:40",
+          }),
+          automaticOccurrence("workouts", "Legs and core", DAY, {
+            allDay: false,
+            startTime: "06:00",
+            endTime: "06:40",
+          }),
+          automaticOccurrence("outings", "Lunch with Anne", DAY, {
+            allDay: false,
+            startTime: "05:00",
+            endTime: "06:00",
+          }),
+          timed("Breakfast call", DAY, "04:00", "04:30"),
+          automaticOccurrence("belgianHolidays", "Armistice Day", DAY),
+          routine("Vacuum", DAY),
+        ],
+      }),
+      DAY,
+    );
+
+    expect(items.map((item) => [item.group, item.title])).toEqual([
+      ["routine", "Vacuum"],
+      ["event", "Breakfast call"],
+      ["event", "Armistice Day"],
+      ["outing", "Lunch with Anne"],
+      ["activity", "Legs and core"],
+      ["activity", "Morning run"],
+    ]);
+  });
+
+  it("puts the items with a time first inside a group, by time, then the others by title", () => {
+    const items = itemsOfDay(
+      facts({
+        occurrences: [
+          allDay("Mango", DAY),
+          timed("Zebra", DAY, "08:00", "09:00"),
+          allDay("Apple", DAY),
+          timed("Alpha", DAY, "10:00", null),
+          timed("Bravo", DAY, "10:00", "11:00"),
+          routine("Water the plants", DAY),
+          routine("Home routine", DAY, {
+            startTime: "18:30",
+            endTime: "19:30",
+          }),
+          routine("Clean", DAY),
+        ],
+      }),
+      DAY,
+    );
+
+    expect(items.map((item) => [item.time, item.title])).toEqual([
+      ["18:30", "Home routine"],
+      ["", "Clean"],
+      ["", "Water the plants"],
+      ["08:00", "Zebra"],
+      ["10:00", "Alpha"],
+      ["10:00", "Bravo"],
+      ["", "Apple"],
+      ["", "Mango"],
+    ]);
+  });
+
+  it("lists only what covers the day", () => {
+    const shown = facts({
+      occurrences: [
+        timed("Yesterday", "2026-11-12", "10:00", "11:00"),
+        timed("Today", DAY, "10:00", "11:00"),
+        timed("Tomorrow", "2026-11-14", "10:00", "11:00"),
+      ],
+    });
+
+    expect(titles(itemsOfDay(shown, DAY))).toEqual(["Today"]);
+    expect(itemsOfDay(shown, "2026-11-20")).toEqual([]);
+  });
+
+  it("lists an event of several days on each of its days", () => {
+    const shown = facts({
+      occurrences: [allDay("Road trip", "2026-11-13", "2026-11-15")],
+    });
+
+    expect(
+      [
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-14",
+        "2026-11-15",
+        "2026-11-16",
+      ].map((day) => titles(itemsOfDay(shown, day))),
+    ).toEqual([[], ["Road trip"], ["Road trip"], ["Road trip"], []]);
+    expect(itemsOfDay(shown, "2026-11-13")[0]?.key).not.toBe(
+      itemsOfDay(shown, "2026-11-14")[0]?.key,
+    );
+    expect(itemsOfDay(shown, "2026-11-14")[0]?.detail).toBe(
+      "Fri 13 Nov – Sun 15 Nov · My calendar",
+    );
+  });
+
+  it("writes the time of an evening that goes past midnight on its first day only", () => {
+    const shown = facts({
+      occurrences: [
         timed("Evening", "2026-11-13", "19:30", "01:00", {
           endDate: "2026-11-14",
         }),
-      ),
-    ).toBe("Fri 13 Nov 19:30 – Sat 14 Nov 01:00");
-    expect(
-      occurrenceWhenText(timed("Evening", "2026-11-13", "19:30", null)),
-    ).toBe("Fri 13 Nov · 19:30");
+      ],
+    });
+    const [first] = itemsOfDay(shown, "2026-11-13");
+    const [second] = itemsOfDay(shown, "2026-11-14");
+
+    expect(first?.time).toBe("19:30");
+    expect(first?.label).toBe("Evening, 19:30, Professional");
+    expect(second?.time).toBe("");
+    expect(second?.label).toBe("Evening, Professional");
+    expect(second?.detail).toBe("Since Fri 13 Nov · Professional");
   });
 
-  it("describes a run, a holiday and an outing for the detail card", () => {
-    expect(occurrenceDetail(run, directory)).toEqual({
-      tone: "activity",
-      calendar: "Runs",
-      title: "Run",
-      lines: ["Thu 12 Nov · 18:30–19:14", "8.2 km · 5:22 /km · 44 min"],
-    });
+  it("leaves the routines out when they are filtered out, and keeps everything else", () => {
+    const occurrences = [
+      routine("Vacuum", DAY),
+      routine("Home routine", DAY, { startTime: "18:30", endTime: "19:30" }),
+      timed("Meeting", DAY, "10:00", "11:00"),
+      automaticOccurrence("workouts", "Home routine", DAY),
+      RUN,
+    ];
+
+    expect(titles(itemsOfDay(facts({ occurrences }), DAY))).toEqual([
+      "Home routine",
+      "Vacuum",
+      "Meeting",
+      "Run",
+      "Home routine",
+    ]);
     expect(
-      occurrenceDetail(
-        automaticOccurrence("belgianHolidays", "Armistice Day", "2026-11-11"),
-        directory,
-      ),
-    ).toEqual({
-      tone: "neutral",
-      calendar: "Belgian holidays",
-      title: "Armistice Day",
-      lines: ["Wed 11 Nov 2026", "Public holiday in Belgium"],
-    });
+      titles(itemsOfDay(facts({ occurrences, routinesShown: false }), DAY)),
+    ).toEqual(["Meeting", "Run", "Home routine"]);
+  });
+
+  it("writes every routine of a day by its name, each as its own item", () => {
+    const items = itemsOfDay(
+      facts({
+        occurrences: [
+          routine("Vacuum", DAY),
+          routine("Clean", DAY, { state: "missed" }),
+          routine("Long run", DAY, { category: "running" }),
+          routine("Stretch", DAY, { category: "other", state: "declined" }),
+        ],
+      }),
+      DAY,
+    );
+
+    expect(items.map((item) => [item.title, item.tone, item.state])).toEqual([
+      ["Clean", "home", "missed"],
+      ["Long run", "activity", "planned"],
+      ["Stretch", "neutral", "declined"],
+      ["Vacuum", "home", "planned"],
+    ]);
+    expect(titles(items).some((title) => title.includes("·"))).toBe(false);
+  });
+
+  it("names an item with its title, its time, its calendar and the state of a routine", () => {
+    const items = itemsOfDay(
+      facts({
+        occurrences: [
+          timed("Team meeting", DAY, "10:00", "11:00"),
+          allDay("Road trip", DAY),
+          automaticOccurrence("belgianHolidays", "Armistice Day", DAY),
+          RUN,
+          routine("Vacuum", DAY),
+          routine("Home routine", DAY, {
+            category: "gym",
+            startTime: "18:30",
+            endTime: "19:30",
+            state: "done",
+            doneOn: DAY,
+          }),
+          routine("Clean", "2026-11-10", {
+            plannedOn: DAY,
+            state: "postponed",
+            postponedFrom: "2026-11-10",
+          }),
+        ],
+      }),
+      DAY,
+    );
+
+    expect(items.map((item) => item.label)).toEqual([
+      "Home routine, 18:30, Routines, Done on Fri 13 Nov",
+      "Clean, Routines, Postponed from Tue 10 Nov",
+      "Vacuum, Routines, Planned",
+      "Team meeting, 10:00, Professional",
+      "Armistice Day, Belgian holidays",
+      "Road trip, My calendar",
+      "Run, 18:30, Runs",
+    ]);
+    expect(items.map((item) => item.tone)).toEqual([
+      "gym",
+      "home",
+      "home",
+      "drinks",
+      "neutral",
+      "sleep",
+      "activity",
+    ]);
+    expect(items.map((item) => item.state)).toEqual([
+      "done",
+      "postponed",
+      "planned",
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(items.every((item) => item.key.endsWith(`#${DAY}`))).toBe(true);
+    expect(new Set(items.map((item) => item.key)).size).toBe(items.length);
+  });
+
+  it("details when an event happens and in which calendar", () => {
+    const detailOf = (occurrence: Occurrence): string | undefined =>
+      itemsOfDay(facts({ occurrences: [occurrence] }), DAY)[0]?.detail;
+
+    expect(ALL_DAY).toBe("All day");
+    expect(detailOf(timed("Meeting", DAY, "08:00", "10:00"))).toBe(
+      "08:00–10:00 · Professional",
+    );
+    expect(detailOf(timed("Evening", DAY, "19:30", null))).toBe(
+      "19:30 · Professional",
+    );
+    expect(detailOf(allDay("Trip", DAY))).toBe("All day · My calendar");
     expect(
-      occurrenceDetail(
-        automaticOccurrence("outings", "Dinner with Anne", "2026-11-13", {
+      detailOf(
+        automaticOccurrence("outings", "Dinner with Anne", DAY, {
           allDay: false,
           startTime: "19:30",
           endTime: "23:45",
         }),
-        directory,
       ),
-    ).toMatchObject({
-      tone: "social",
-      calendar: "Outings",
-      lines: ["Fri 13 Nov · 19:30–23:45"],
-    });
+    ).toBe("19:30–23:45 · Outings");
+    expect(detailOf(automaticOccurrence("workouts", "Workout", DAY))).toBe(
+      "All day · Workouts",
+    );
   });
 
-  it("falls back to a neutral calendar while the calendars are not loaded", () => {
-    expect(directoryOf(undefined)(run)).toEqual({
-      name: "Calendar",
-      tone: "neutral",
-    });
-  });
-});
-
-describe("timeGridModel", () => {
-  const NOW = { date: "2026-11-14", minute: 11 * 60 + 42 };
-  const run = automaticOccurrence("runs", "Run", "2026-11-12", {
-    allDay: false,
-    startTime: "07:00",
-    endTime: "08:30",
-    run: { distanceM: 8200, durationSeconds: 5400, paceSecondsPerKm: 322 },
-  });
-
-  function model(
-    occurrences: readonly Occurrence[],
-    onOpen = vi.fn(),
-    onOpenDay = vi.fn(),
-  ) {
-    return timeGridModel({
-      days: WEEK,
-      occurrences,
-      directory,
-      now: NOW,
-      onOpen,
-      onOpenDay,
-    });
-  }
-
-  it("heads the days, marks today and places the current time", () => {
-    const grid = model([]);
-
-    expect(grid.days.map((day) => day.heading)).toEqual([
-      "Mon 9",
-      "Tue 10",
-      "Wed 11",
-      "Thu 12",
-      "Fri 13",
-      "Sat 14",
-      "Sun 15",
-    ]);
-    expect(grid.days.map((day) => day.today)).toEqual([
-      false,
-      false,
-      false,
-      false,
-      false,
-      true,
-      false,
-    ]);
-    expect(grid.days[5]?.nowHours).toBeCloseTo(11.7);
-    expect(grid.days[0]?.nowHours).toBeUndefined();
-    expect(grid.nowLabel).toBe("11:42");
-  });
-
-  it("marks the day of a Belgian holiday, and no day without one", () => {
-    const armistice = automaticOccurrence(
-      "belgianHolidays",
-      "Armistice Day",
-      "2026-11-11",
+  it("details a run with its figures and a holiday as a public holiday", () => {
+    const items = itemsOfDay(
+      facts({
+        occurrences: [
+          RUN,
+          automaticOccurrence("belgianHolidays", "Armistice Day", DAY),
+          automaticOccurrence("runs", "Run without figures", DAY, {
+            allDay: false,
+            startTime: "07:00",
+            endTime: null,
+            run: {
+              distanceM: null,
+              durationSeconds: null,
+              paceSecondsPerKm: null,
+            },
+          }),
+        ],
+      }),
+      DAY,
     );
 
-    expect(model([armistice, run]).days.map((day) => day.holiday)).toEqual([
-      false,
-      false,
-      true,
-      false,
-      false,
-      false,
-      false,
+    expect(HOLIDAY_NOTE).toBe("Public holiday in Belgium");
+    expect(items.map((item) => [item.title, item.detail])).toEqual([
+      ["Armistice Day", "Public holiday in Belgium"],
+      ["Run without figures", "07:00 · Runs"],
+      ["Run", "18:30–19:14 · 8.2 km · 5:22 /km · 44 min · Runs"],
     ]);
-    expect(model([run]).days.some((day) => day.holiday)).toBe(false);
   });
 
-  it("keeps the events of a holiday in its column", () => {
-    const grid = model([
-      automaticOccurrence("belgianHolidays", "Armistice Day", "2026-11-11"),
-      {
-        ...run,
-        key: "run-on-armistice",
-        startDate: "2026-11-11",
-        endDate: "2026-11-11",
-      },
-    ]);
+  it("details a routine with its time and its state", () => {
+    const detailOf = (occurrence: Occurrence): string | undefined =>
+      itemsOfDay(facts({ occurrences: [occurrence] }), DAY)[0]?.detail;
 
-    expect(grid.days[2]).toMatchObject({ holiday: true });
-    expect(grid.days[2]?.blocks.map((block) => block.title)).toEqual(["Run"]);
-    expect(grid.bars.map((bar) => bar.title)).toEqual(["Armistice Day"]);
-  });
-
-  it("has no current time when today is not shown", () => {
+    expect(detailOf(routine("Vacuum", DAY))).toBe("Any time of the day");
     expect(
-      timeGridModel({
-        days: viewRange("week", "2026-11-21").days,
-        occurrences: [],
-        directory,
-        now: NOW,
-        onOpen: vi.fn(),
-        onOpenDay: vi.fn(),
-      }).nowLabel,
-    ).toBeUndefined();
+      detailOf(
+        routine("Home routine", DAY, { startTime: "18:30", endTime: "19:30" }),
+      ),
+    ).toBe("18:30–19:30");
+    expect(
+      detailOf(routine("Vacuum", DAY, { state: "done", doneOn: DAY })),
+    ).toBe("Any time of the day · Done on Fri 13 Nov");
+    expect(detailOf(routine("Vacuum", DAY, { state: "declined" }))).toBe(
+      "Any time of the day · Declined",
+    );
+    expect(
+      detailOf(routine("Long run", DAY, { category: "running", targetKm: 8 })),
+    ).toBe("8 km or more");
   });
 
-  it("builds a card with its calendar colour, its time and its name for assistive technology", () => {
-    const onOpen = vi.fn();
-    const meeting = timed("Team meeting", "2026-11-09", "10:00", "11:00");
-    const [card] = model([meeting], onOpen).days[0]?.blocks ?? [];
-    const anchor = document.createElement("button");
-
-    expect(card).toMatchObject({
-      tone: "drinks",
-      title: "Team meeting",
-      time: "10:00–11:00",
-      label: "Team meeting, 10:00–11:00, Professional",
-      startHours: 10,
-      lengthHours: 1,
-      lane: 0,
-      lanes: 1,
-      density: "regular",
-    });
-
-    card?.onOpen(anchor);
-
-    expect(onOpen).toHaveBeenCalledWith(meeting, anchor);
-  });
-
-  it("gives a plan the colour of its category, its mark and its state in its name", () => {
-    const gym = automaticOccurrence("plans", "Home routine", "2026-11-09", {
-      allDay: false,
-      startTime: "18:30",
-      endTime: "19:30",
-      plan: planOccurrence({
-        category: "gym",
-        title: "Home routine",
-        dueOn: "2026-11-09",
-        startTime: "18:30",
-        endTime: "19:30",
+  it("lists a time of a frequency on the day it was done, with its state", () => {
+    const done = routineOccurrence(
+      timeOfTheWeek({
+        planId: 7,
+        category: "other",
+        title: "Stretching",
         state: "done",
-        doneOn: "2026-11-09",
+        doneOn: "2026-11-17",
+        shownOn: "2026-11-17",
+        resolvedBy: "manual",
+        actions: ["reset"],
       }),
-    });
-    const goal = automaticOccurrence("plans", "Weekly reading", "2026-11-15", {
-      plan: planOccurrence({
-        category: "reading",
-        title: "Weekly reading",
-        dueOn: "2026-11-15",
-        goal: {
-          period: "week",
-          unit: "pages",
-          target: 100,
-          amount: 40,
-          percent: 40,
-        },
-      }),
-    });
-    const built = model([gym, goal]);
-
-    expect(built.days[0]?.blocks[0]).toMatchObject({
-      tone: "gym",
-      title: "Home routine",
-      mark: "done",
-      markLabel: "Done on Mon 9 Nov",
-      label: "Home routine, 18:30–19:30, Plans, Done on Mon 9 Nov",
-    });
-    expect(built.bars[0]).toMatchObject({
-      tone: "learning",
-      title: "Weekly reading · 40 %",
-      label: "Weekly reading · 40 %, all day, Plans",
-    });
-    expect(built.bars[0]).not.toHaveProperty("mark");
-    expect(occurrenceDetail(gym, directory)).toEqual({
-      tone: "gym",
-      calendar: "Plans",
-      title: "Home routine",
-      lines: ["Mon 9 Nov · 18:30–19:30"],
-      state: { mark: "done", label: "Done on Mon 9 Nov" },
-    });
-    expect(occurrenceDetail(goal, directory)).toMatchObject({
-      tone: "learning",
-      lines: ["Sun 15 Nov 2026", "40 of 100 pages · 40 %"],
-      state: { mark: "planned", label: "Planned" },
-    });
-  });
-
-  function allDayPlan(
-    title: string,
-    startDate: string,
-    state: "planned" | "done" | "declined" | "postponed" | "missed",
-  ): Occurrence {
-    return automaticOccurrence("plans", title, startDate, {
-      plan: planOccurrence({ title, dueOn: startDate, state }),
-    });
-  }
-
-  it("folds the all-day plans of a day into one line with their marks, which opens the day", () => {
-    const onOpen = vi.fn();
-    const onOpenDay = vi.fn();
-    const sunday = "2026-11-15";
-    const built = model(
-      [
-        allDayPlan("Vacuum", sunday, "postponed"),
-        allDayPlan("Long run", sunday, "planned"),
-        allDayPlan("Weekly reading", sunday, "done"),
-      ],
-      onOpen,
-      onOpenDay,
     );
-    const [line, ...others] = built.bars;
+    const shown = facts({ occurrences: [done] });
+    const [item] = itemsOfDay(shown, "2026-11-17");
 
-    expect(others).toEqual([]);
-    expect(line).toMatchObject({
-      key: `plans@${sunday}`,
-      tone: "home",
-      title: "Plans · 3",
-      label:
-        "3 plans on Sun 15 Nov: Long run, Planned; Vacuum, Postponed; Weekly reading, Done",
-      column: 6,
-      span: 1,
-      lane: 0,
+    expect(done.plan?.onAnyDay).toBe(true);
+    expect(item).toMatchObject({
+      group: "routine",
+      title: "Stretching",
+      tone: "neutral",
+      state: "done",
+      label: "Stretching, Routines, Done on Tue 17 Nov",
+      detail: "Any time of the day · Done on Tue 17 Nov",
     });
-    expect(line?.marks?.map((mark) => mark.state)).toEqual([
-      "planned",
-      "postponed",
-      "done",
-    ]);
-    expect(line).not.toHaveProperty("mark");
-    expect(built.barLanes).toBe(1);
-
-    line?.onOpen(document.createElement("button"));
-    expect(onOpenDay).toHaveBeenCalledWith(sunday);
-    expect(onOpen).not.toHaveBeenCalled();
-  });
-
-  it("gives the plans a line of their own under the other all-day items, whatever their number", () => {
-    const friday = "2026-11-13";
-    const built = model([
-      ...["A", "B", "C", "D", "E"].map((title) => allDay(title, friday)),
-      allDayPlan("Vacuum", friday, "missed"),
-      allDayPlan("Clean", friday, "declined"),
-    ]);
-
-    expect(built.bars.map((bar) => [bar.title, bar.lane])).toEqual([
-      ["A", 0],
-      ["B", 1],
-      ["Plans · 2", 3],
-    ]);
-    expect(built.more?.map((more) => [more.label, more.lane])).toEqual([
-      ["+ 3 more", 2],
-    ]);
-    expect(built.barLanes).toBe(4);
-  });
-
-  it("keeps a single all-day plan under its own name, opening its details", () => {
-    const onOpen = vi.fn();
-    const vacuum = allDayPlan("Vacuum", "2026-11-10", "declined");
-    const built = model([allDay("Trip", "2026-11-10"), vacuum], onOpen);
-    const plan = built.bars.find((bar) => bar.title === "Vacuum");
-    const anchor = document.createElement("button");
-
-    expect(plan).toMatchObject({
-      tone: "home",
-      mark: "declined",
-      label: "Vacuum, all day, Plans, Declined",
-      lane: 1,
-    });
-    expect(plan).not.toHaveProperty("marks");
-    expect(built.barLanes).toBe(2);
-    plan?.onOpen(anchor);
-    expect(onOpen).toHaveBeenCalledWith(vacuum, anchor);
-  });
-
-  it("does not fold in the day view, where every item has its own line", () => {
-    const sunday = "2026-11-15";
-    const built = timeGridModel({
-      days: [sunday],
-      occurrences: [
-        allDayPlan("Vacuum", sunday, "postponed"),
-        allDayPlan("Long run", sunday, "planned"),
-      ],
-      directory,
-      now: NOW,
-      onOpen: vi.fn(),
-      onOpenDay: vi.fn(),
-    });
-
-    expect(built.bars.map((bar) => bar.title)).toEqual(["Long run", "Vacuum"]);
-    expect(built.barLanes).toBe(2);
-  });
-
-  it("leaves a timed plan at its hour, out of the folded line", () => {
-    const sunday = "2026-11-15";
-    const built = model([
-      allDayPlan("Vacuum", sunday, "planned"),
-      allDayPlan("Long run", sunday, "planned"),
-      automaticOccurrence("plans", "Home routine", sunday, {
-        allDay: false,
-        startTime: "18:30",
-        endTime: "19:30",
-        plan: planOccurrence({
-          category: "gym",
-          title: "Home routine",
-          dueOn: sunday,
-          startTime: "18:30",
-          endTime: "19:30",
-        }),
-      }),
-    ]);
-
-    expect(built.bars.map((bar) => bar.title)).toEqual(["Plans · 2"]);
-    expect(built.days[6]?.blocks.map((block) => block.title)).toEqual([
-      "Home routine",
-    ]);
-  });
-
-  it("adds the figures of a run to a card that is long enough", () => {
-    const short = { ...run, key: "short", endTime: "07:44" };
-    const blocks = model([
-      run,
-      { ...short, startDate: "2026-11-10", endDate: "2026-11-10" },
-    ]).days;
-
-    expect(blocks[3]?.blocks[0]?.detail).toBe("8.2 km · 5:22 /km");
-    expect(blocks[1]?.blocks[0]?.detail).toBeUndefined();
-  });
-
-  it("marks busy hours and turns all-day events into bars", () => {
-    const grid = model([
-      timed("Team meeting", "2026-11-09", "10:00", "11:00"),
-      automaticOccurrence("belgianHolidays", "Armistice Day", "2026-11-11"),
-    ]);
-
-    expect([...(grid.days[0]?.busyHours ?? [])]).toEqual([10]);
-    expect(grid.bars).toMatchObject([
-      {
-        tone: "neutral",
-        title: "Armistice Day",
-        label: "Armistice Day, all day, Belgian holidays",
-        column: 2,
-        span: 1,
-        lane: 0,
-      },
-    ]);
-    expect(grid.barLanes).toBe(1);
-  });
-
-  it("counts the all-day events that do not fit and opens their day", () => {
-    const onOpenDay = vi.fn();
-    const grid = model(
-      ["A", "B", "C", "D"].map((title) => allDay(title, "2026-11-11")),
-      vi.fn(),
-      onOpenDay,
-    );
-
-    expect(grid.more).toMatchObject([
-      { column: 2, lane: 2, label: "+ 2 more" },
-    ]);
-
-    grid.more?.[0]?.onOpen();
-
-    expect(onOpenDay).toHaveBeenCalledWith("2026-11-11");
+    expect(itemsOfDay(shown, WEEK_END)).toEqual([]);
+    expect(itemsOfDay(shown, WEEK_START)).toEqual([]);
   });
 });
 
-describe("monthGridModel", () => {
-  function model(occurrences: readonly Occurrence[], foldPlans = true) {
-    const handlers = { onOpen: vi.fn(), onOpenDay: vi.fn(), onCreate: vi.fn() };
-    return {
-      handlers,
-      grid: monthGridModel({
-        date: "2026-11-14",
-        days: viewRange("month", "2026-11-14").days,
-        occurrences,
-        directory,
-        today: "2026-11-14",
-        foldPlans,
-        ...handlers,
-      }),
-    };
-  }
+describe("the weight of a day", () => {
+  const weights = [
+    { date: "2026-11-12", weightKg: 81.4, estimated: false },
+    { date: DAY, weightKg: 81.2, estimated: true },
+  ];
 
-  function monthPlan(
-    title: string,
-    startDate: string,
-    state: "planned" | "done" | "declined" | "postponed" | "missed",
-    startTime?: string,
-  ): Occurrence {
-    return automaticOccurrence("plans", title, startDate, {
-      ...(startTime === undefined
-        ? {}
-        : { allDay: false, startTime, endTime: "19:30" }),
-      plan: planOccurrence({
-        title,
-        dueOn: startDate,
-        state,
-        ...(startTime === undefined ? {} : { startTime, endTime: "19:30" }),
-      }),
+  it("is the weight logged that day", () => {
+    expect(weightOfDay(weights, "2026-11-12")).toBe("81.4 kg");
+  });
+
+  it("ignores an estimated weight", () => {
+    expect(weightOfDay(weights, DAY)).toBeNull();
+  });
+
+  it("is nothing on a day without a weight", () => {
+    expect(weightOfDay(weights, "2026-11-14")).toBeNull();
+    expect(weightOfDay([], DAY)).toBeNull();
+  });
+});
+
+describe("the routines to do on any day", () => {
+  const stretching = planPeriod();
+  const reading = planPeriod({
+    planId: 5,
+    category: "reading",
+    title: "Reading",
+    unit: "pages",
+    target: 100,
+    amount: 40,
+    percent: 40,
+  });
+
+  it("are the periods that touch the days asked for", () => {
+    const shown = facts({ periods: [stretching, MONTH_OF_SHEETS] });
+
+    expect(titles(periodsOver(shown, WEEK_START, WEEK_END))).toEqual([
+      "Change the sheets",
+      "Stretching",
+    ]);
+    expect(titles(periodsOver(shown, "2026-11-22", "2026-11-28"))).toEqual([
+      "Change the sheets",
+      "Stretching",
+    ]);
+    expect(titles(periodsOver(shown, "2026-11-23", "2026-11-29"))).toEqual([
+      "Change the sheets",
+    ]);
+    expect(titles(periodsOver(shown, "2026-11-10", "2026-11-15"))).toEqual([
+      "Change the sheets",
+    ]);
+    expect(periodsOver(shown, "2026-12-01", "2026-12-06")).toEqual([]);
+    expect(periodsOver(shown, "2026-10-26", "2026-10-31")).toEqual([]);
+  });
+
+  it("are listed by name, then by routine, then by the end of their period", () => {
+    const later = planPeriod({ from: "2026-11-23", to: "2026-11-29" });
+    const namesake = planPeriod({ planId: 3 });
+    const shown = facts({
+      periods: [later, stretching, reading, namesake, MONTH_OF_SHEETS],
     });
-  }
 
-  function cells(grid: ReturnType<typeof model>["grid"]) {
-    return grid.weeks.flatMap((week) => week.cells);
-  }
-
-  function bars(grid: ReturnType<typeof model>["grid"]) {
-    return grid.weeks.flatMap((week) =>
-      week.bars.map((bar) => [
-        week.key,
-        bar.title,
-        bar.column,
-        bar.span,
-        bar.lane,
-        bar.continuesBefore,
-        bar.continuesAfter,
+    expect(
+      periodsOver(shown, "2026-11-01", "2026-11-30").map((period) => [
+        period.title,
+        period.planId,
+        period.to,
       ]),
-    );
-  }
+    ).toEqual([
+      ["Change the sheets", 2, "2026-11-30"],
+      ["Reading", 5, "2026-11-22"],
+      ["Stretching", 3, "2026-11-22"],
+      ["Stretching", 7, "2026-11-22"],
+      ["Stretching", 7, "2026-11-29"],
+    ]);
+  });
 
-  it("lays out whole weeks from Monday, marking today and the other months", () => {
-    const { grid } = model([]);
+  it("are left out when the routines are filtered out", () => {
+    expect(
+      periodsOver(
+        facts({ periods: [stretching, reading], routinesShown: false }),
+        WEEK_START,
+        WEEK_END,
+      ),
+    ).toEqual([]);
+  });
 
-    expect(grid.weekdays).toEqual([
+  it("take the tone of the category of their routine", () => {
+    expect(periodTone(stretching)).toBe("neutral");
+    expect(periodTone(reading)).toBe("learning");
+    expect(periodTone(MONTH_OF_SHEETS)).toBe("home");
+  });
+
+  it("open today while their period runs, their last day once it is over, their first day before it starts", () => {
+    expect(dayToOpenFor(stretching, PLANS_TODAY)).toBe(PLANS_TODAY);
+    expect(dayToOpenFor(stretching, WEEK_START)).toBe(WEEK_START);
+    expect(dayToOpenFor(stretching, WEEK_END)).toBe(WEEK_END);
+    expect(dayToOpenFor(stretching, "2026-11-25")).toBe(WEEK_END);
+    expect(dayToOpenFor(stretching, "2026-11-10")).toBe(WEEK_START);
+  });
+});
+
+describe("the month", () => {
+  it("heads its columns from Monday to Sunday and lays out whole weeks", () => {
+    const month = monthModel(PLANS_TODAY, NOVEMBER, facts(), opening());
+
+    expect(month.weekdays).toEqual([
       "Mon",
       "Tue",
       "Wed",
@@ -888,267 +866,568 @@ describe("monthGridModel", () => {
       "Sat",
       "Sun",
     ]);
-    expect(grid.weeks).toHaveLength(6);
-    expect(grid.weeks.map((week) => week.key)).toEqual([
+    expect(month.weeks.map((week) => [week.key, week.label])).toEqual([
+      ["2026-10-26", "week of Mon 26 Oct"],
+      ["2026-11-02", "week of Mon 2 Nov"],
+      ["2026-11-09", "week of Mon 9 Nov"],
+      ["2026-11-16", "week of Mon 16 Nov"],
+      ["2026-11-23", "week of Mon 23 Nov"],
+      ["2026-11-30", "week of Mon 30 Nov"],
+    ]);
+    expect(month.weeks.every((week) => week.days.length === 7)).toBe(true);
+  });
+
+  it("numbers and names each day, marking today and the days of the other months", () => {
+    const month = monthModel(PLANS_TODAY, NOVEMBER, facts(), opening());
+    const days = month.weeks.flatMap((week) => week.days);
+    const today = days.find((day) => day.key === PLANS_TODAY);
+
+    expect(today).toMatchObject({
+      dayNumber: "18",
+      heading: "Wed 18",
+      label: "Wed 18 Nov",
+      today: true,
+      outside: false,
+      selected: false,
+      holiday: false,
+      weight: null,
+      entries: [],
+    });
+    expect(days.filter((day) => day.today)).toHaveLength(1);
+    expect(days.filter((day) => day.outside).map((day) => day.key)).toEqual([
       "2026-10-26",
-      "2026-11-02",
-      "2026-11-09",
-      "2026-11-16",
-      "2026-11-23",
-      "2026-11-30",
-    ]);
-    expect(cells(grid)[0]).toMatchObject({
-      key: "2026-10-26",
-      dayNumber: "26",
-      outside: true,
-    });
-    expect(
-      cells(grid)
-        .filter((cell) => cell.today)
-        .map((cell) => cell.key),
-    ).toEqual(["2026-11-14"]);
-    expect(cells(grid).filter((cell) => !cell.outside)).toHaveLength(30);
-    expect(bars(grid)).toEqual([]);
-  });
-
-  it("marks the cell of a Belgian holiday, and no cell for another all-day item", () => {
-    const { grid } = model([
-      automaticOccurrence("belgianHolidays", "Armistice Day", "2026-11-11"),
-      automaticOccurrence("outings", "Bar with friends", "2026-11-13"),
-    ]);
-
-    expect(
-      cells(grid)
-        .filter((cell) => cell.holiday)
-        .map((cell) => cell.key),
-    ).toEqual(["2026-11-11"]);
-    expect(cells(model([]).grid).some((cell) => cell.holiday)).toBe(false);
-  });
-
-  it("draws an event of several days as one bar, and keeps timed events as lines by time", () => {
-    const { grid } = model([
-      timed("Dinner", "2026-11-13", "19:00", "21:00"),
-      timed("Dentist", "2026-11-13", "08:30", "09:15"),
-      allDay("Weekend", "2026-11-13", "2026-11-15"),
-    ]);
-    const linesOn = (key: string) =>
-      cells(grid)
-        .find((cell) => cell.key === key)
-        ?.lines.map((line) => [line.title, line.time]);
-
-    expect(bars(grid)).toEqual([
-      ["2026-11-09", "Weekend", 4, 3, 0, false, false],
-    ]);
-    expect(linesOn("2026-11-13")).toEqual([
-      ["Dentist", "08:30"],
-      ["Dinner", "19:00"],
-    ]);
-    expect(linesOn("2026-11-14")).toEqual([]);
-    expect(linesOn("2026-11-15")).toEqual([]);
-  });
-
-  it("cuts a bar at the week boundary and continues it on the next row", () => {
-    const { grid } = model([allDay("Holiday", "2026-11-13", "2026-11-24")]);
-
-    expect(bars(grid)).toEqual([
-      ["2026-11-09", "Holiday", 4, 3, 0, false, true],
-      ["2026-11-16", "Holiday", 0, 7, 0, true, true],
-      ["2026-11-23", "Holiday", 0, 2, 0, true, false],
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-10-31",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06",
     ]);
   });
 
-  it("continues a bar that began before the first day shown and ends after the last", () => {
-    const { grid } = model([allDay("Sabbatical", "2026-10-20", "2026-12-20")]);
-
-    expect(bars(grid)[0]).toEqual([
-      "2026-10-26",
-      "Sabbatical",
-      0,
-      7,
-      0,
-      true,
-      true,
-    ]);
-    expect(bars(grid)).toHaveLength(6);
-    expect(bars(grid).at(-1)).toEqual([
-      "2026-11-30",
-      "Sabbatical",
-      0,
-      7,
-      0,
-      true,
-      true,
-    ]);
-  });
-
-  it("stacks bars that share a day in lanes, the earliest first, and reuses a freed lane", () => {
-    const { grid } = model([
-      allDay("Armistice Day", "2026-11-11"),
-      allDay("Trip", "2026-11-10", "2026-11-12"),
-      allDay("Birthday", "2026-11-12"),
-      allDay("Fair", "2026-11-13", "2026-11-14"),
-    ]);
-
-    expect(bars(grid)).toEqual([
-      ["2026-11-09", "Trip", 1, 3, 0, false, false],
-      ["2026-11-09", "Armistice Day", 2, 1, 1, false, false],
-      ["2026-11-09", "Birthday", 3, 1, 1, false, false],
-      ["2026-11-09", "Fair", 4, 2, 0, false, false],
-    ]);
-  });
-
-  it("draws an all-day event of one day as a bar of one day", () => {
-    const { grid } = model([
-      automaticOccurrence("belgianHolidays", "Armistice Day", "2026-11-11"),
-    ]);
-
-    expect(bars(grid)).toEqual([
-      ["2026-11-09", "Armistice Day", 2, 1, 0, false, false],
-    ]);
-    expect(grid.weeks[2]?.bars[0]).toMatchObject({
-      tone: "neutral",
-      label: "Armistice Day, all day, Belgian holidays",
-    });
-  });
-
-  it("draws a timed event of 24 hours or more as a bar, and a shorter one over midnight as a line on its first day", () => {
-    const { grid } = model([
-      timed("Conference", "2026-11-17", "09:00", "17:00", {
-        endDate: "2026-11-19",
+  it("gives each day its items, its weight and the mark of a Belgian holiday", () => {
+    const month = monthModel(
+      PLANS_TODAY,
+      NOVEMBER,
+      facts({
+        occurrences: [
+          automaticOccurrence("belgianHolidays", "Armistice Day", "2026-11-11"),
+          timed("Team meeting", "2026-11-11", "10:00", "11:00"),
+          allDay("Road trip", "2026-11-13", "2026-11-17"),
+          routine("Vacuum", "2026-11-11"),
+        ],
+        weights: [
+          { date: "2026-11-11", weightKg: 81.4, estimated: false },
+          { date: "2026-11-12", weightKg: 81.3, estimated: true },
+        ],
       }),
-      timed("Night out", "2026-11-20", "22:00", "02:00", {
-        endDate: "2026-11-21",
-      }),
-    ]);
+      opening(),
+    );
+    const dayOf = (key: string) =>
+      month.weeks.flatMap((week) => week.days).find((day) => day.key === key);
 
-    expect(bars(grid)).toEqual([
-      ["2026-11-16", "Conference", 1, 3, 0, false, false],
-    ]);
+    expect(dayOf("2026-11-11")).toMatchObject({
+      holiday: true,
+      weight: "81.4 kg",
+    });
     expect(
-      cells(grid)
-        .filter((cell) => cell.lines.length > 0)
-        .map((cell) => [cell.key, cell.lines[0]?.title]),
-    ).toEqual([["2026-11-20", "Night out"]]);
-  });
-
-  it("opens an event from its line or its bar, opens a day, and creates on a day", () => {
-    const meeting = timed("Team meeting", "2026-11-09", "10:00", "11:00");
-    const trip = allDay("Trip", "2026-11-10", "2026-11-12");
-    const { grid, handlers } = model([meeting, trip]);
-    const cell = cells(grid).find((day) => day.key === "2026-11-09");
-    const anchor = document.createElement("button");
-
-    cell?.lines[0]?.onOpen(anchor);
-    grid.weeks[2]?.bars[0]?.onOpen(anchor);
-    cell?.onOpenDay();
-    cell?.onCreate();
-
-    expect(cell?.label).toBe("Mon 9 Nov");
-    expect(cell?.lines[0]?.label).toBe("Team meeting, 10:00, Professional");
-    expect(grid.weeks[2]?.bars[0]?.label).toBe("Trip, all day, My calendar");
-    expect(handlers.onOpen).toHaveBeenNthCalledWith(1, meeting, anchor);
-    expect(handlers.onOpen).toHaveBeenNthCalledWith(2, trip, anchor);
-    expect(handlers.onOpenDay).toHaveBeenCalledWith("2026-11-09");
-    expect(handlers.onCreate).toHaveBeenCalledWith("2026-11-09");
-  });
-
-  it("folds the plans of a day into one line with their marks, first of its lines, which opens the day", () => {
-    const sunday = "2026-11-15";
-    const { grid, handlers } = model([
-      timed("Brunch", sunday, "11:00", "13:00"),
-      allDay("Weekend away", "2026-11-14", sunday),
-      monthPlan("Vacuum", sunday, "postponed"),
-      monthPlan("Weekly reading", sunday, "done"),
-      monthPlan("Home routine", sunday, "planned", "18:30"),
+      dayOf("2026-11-11")?.entries.map((entry) => [
+        entry.time,
+        entry.title,
+        entry.tone,
+        entry.state,
+      ]),
+    ).toEqual([
+      ["", "Vacuum", "home", "planned"],
+      ["10:00", "Team meeting", "drinks", undefined],
+      ["", "Armistice Day", "neutral", undefined],
     ]);
-    const cell = cells(grid).find((day) => day.key === sunday);
-    const [line, ...others] = cell?.lines ?? [];
-
-    expect(line).toMatchObject({
-      key: `plans@${sunday}`,
-      tone: "home",
-      title: "Plans · 3",
-      time: "",
-      label:
-        "3 plans on Sun 15 Nov: Home routine, Planned; Vacuum, Postponed; Weekly reading, Done",
-    });
-    expect(line?.marks?.map((mark) => mark.state)).toEqual([
-      "planned",
-      "postponed",
-      "done",
-    ]);
-    expect(line).not.toHaveProperty("mark");
-    expect(others.map((other) => other.title)).toEqual(["Brunch"]);
-    expect(bars(grid)).toEqual([
-      ["2026-11-09", "Weekend away", 5, 2, 0, false, false],
-    ]);
-
-    line?.onOpen(document.createElement("button"));
-    expect(handlers.onOpenDay).toHaveBeenCalledWith(sunday);
-    expect(handlers.onOpen).not.toHaveBeenCalled();
-  });
-
-  it("keeps a single plan under its own name: a bar all day, a line at its hour", () => {
-    const vacuum = monthPlan("Vacuum", "2026-11-10", "declined");
-    const routine = monthPlan("Home routine", "2026-11-12", "done", "18:30");
-    const { grid, handlers } = model([vacuum, routine]);
-    const line = cells(grid).find((day) => day.key === "2026-11-12")?.lines[0];
-    const anchor = document.createElement("button");
-
-    expect(bars(grid)).toEqual([
-      ["2026-11-09", "Vacuum", 1, 1, 0, false, false],
-    ]);
-    expect(grid.weeks[2]?.bars[0]).toMatchObject({
-      tone: "home",
-      mark: "declined",
-    });
-    expect(line).toMatchObject({ title: "Home routine", time: "18:30" });
-    expect(line).not.toHaveProperty("marks");
-    line?.onOpen(anchor);
-    expect(handlers.onOpen).toHaveBeenCalledWith(routine, anchor);
-  });
-
-  it("folds each day apart and leaves the other days alone", () => {
-    const { grid } = model([
-      monthPlan("Vacuum", "2026-11-09", "planned"),
-      monthPlan("Laundry", "2026-11-09", "missed"),
-      monthPlan("Long run", "2026-11-10", "planned"),
-      monthPlan("Clean", "2026-11-11", "planned"),
-      monthPlan("Shopping", "2026-11-11", "planned"),
-      monthPlan("Water plants", "2026-11-11", "done"),
-    ]);
-    const titlesOn = (key: string) =>
-      cells(grid)
-        .find((day) => day.key === key)
-        ?.lines.map((line) => line.title);
-
-    expect(titlesOn("2026-11-09")).toEqual(["Plans · 2"]);
-    expect(titlesOn("2026-11-10")).toEqual([]);
-    expect(titlesOn("2026-11-11")).toEqual(["Plans · 3"]);
-    expect(bars(grid)).toEqual([
-      ["2026-11-09", "Long run", 1, 1, 0, false, false],
-    ]);
-  });
-
-  it("keeps every plan apart when the days are shown as dots, on a phone", () => {
-    const sunday = "2026-11-15";
-    const { grid } = model(
+    expect(dayOf("2026-11-12")).toMatchObject({ holiday: false, weight: null });
+    expect(
       [
-        monthPlan("Vacuum", sunday, "planned"),
-        monthPlan("Weekly reading", sunday, "planned"),
-        monthPlan("Home routine", sunday, "planned", "18:30"),
-      ],
-      false,
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-15",
+        "2026-11-16",
+        "2026-11-17",
+      ].map((key) => dayOf(key)?.entries.map((entry) => entry.title)),
+    ).toEqual([[], ["Road trip"], ["Road trip"], ["Road trip"], ["Road trip"]]);
+    expect(dayOf("2026-11-13")?.holiday).toBe(false);
+  });
+
+  it("writes every routine of a day by its name, also on a day that already has other routines", () => {
+    const month = monthModel(
+      PLANS_TODAY,
+      NOVEMBER,
+      facts({
+        occurrences: [
+          routine("Vacuum", "2026-11-11"),
+          routine("Clean", "2026-11-11", { state: "missed" }),
+          routine("Water the plants", "2026-11-11"),
+          routine("Stretching", "2026-11-11", { category: "other" }),
+          routine("Long run", "2026-11-12", { category: "running" }),
+        ],
+      }),
+      opening(),
+    );
+    const entriesOf = (key: string) =>
+      month.weeks
+        .flatMap((week) => week.days)
+        .find((day) => day.key === key)
+        ?.entries.map((entry) => entry.title);
+
+    expect(entriesOf("2026-11-11")).toEqual([
+      "Clean",
+      "Stretching",
+      "Vacuum",
+      "Water the plants",
+    ]);
+    expect(entriesOf("2026-11-12")).toEqual(["Long run"]);
+  });
+
+  it("opens a day from its cell, and marks the chosen day", () => {
+    const onOpenDay = vi.fn();
+    const month = monthModel(
+      PLANS_TODAY,
+      NOVEMBER,
+      facts(),
+      opening({ selectedDay: "2026-11-20", onOpenDay }),
+    );
+    const days = month.weeks.flatMap((week) => week.days);
+
+    expect(days.filter((day) => day.selected).map((day) => day.key)).toEqual([
+      "2026-11-20",
+    ]);
+
+    days.find((day) => day.key === "2026-11-05")?.onOpen();
+
+    expect(onOpenDay).toHaveBeenCalledTimes(1);
+    expect(onOpenDay).toHaveBeenCalledWith("2026-11-05");
+  });
+
+  it("lists a frequency routine on every week of its period", () => {
+    const month = monthModel(
+      PLANS_TODAY,
+      NOVEMBER,
+      facts({ periods: [MONTH_OF_SHEETS, planPeriod()] }),
+      opening(),
     );
 
-    expect(bars(grid).map(([, title]) => title)).toEqual([
-      "Vacuum",
-      "Weekly reading",
+    expect(
+      month.weeks.map((week) => [
+        week.key,
+        week.periods.map((period) => period.title),
+      ]),
+    ).toEqual([
+      ["2026-10-26", ["Change the sheets"]],
+      ["2026-11-02", ["Change the sheets"]],
+      ["2026-11-09", ["Change the sheets"]],
+      ["2026-11-16", ["Change the sheets", "Stretching"]],
+      ["2026-11-23", ["Change the sheets"]],
+      ["2026-11-30", ["Change the sheets"]],
     ]);
     expect(
-      cells(grid)
-        .find((day) => day.key === sunday)
-        ?.lines.map((line) => line.title),
-    ).toEqual(["Home routine"]);
+      new Set(
+        month.weeks.flatMap((week) => week.periods.map((period) => period.key)),
+      ).size,
+    ).toBe(7);
+  });
+
+  it("lists a frequency of several weeks on each of its weeks, and on no other", () => {
+    const fortnight = planPeriod({
+      planId: 9,
+      title: "Clean",
+      category: "home",
+      from: "2026-11-09",
+      to: "2026-11-22",
+      target: 1,
+      amount: 0,
+      percent: 0,
+    });
+    const month = monthModel(
+      PLANS_TODAY,
+      NOVEMBER,
+      facts({ periods: [fortnight] }),
+      opening(),
+    );
+
+    expect(month.weeks.map((week) => week.periods.length)).toEqual([
+      0, 0, 1, 1, 0, 0,
+    ]);
+  });
+
+  it("sums up a period with its short progress, its standing and its tone, and names it in full", () => {
+    const month = monthModel(
+      PLANS_TODAY,
+      NOVEMBER,
+      facts({
+        periods: [
+          planPeriod(),
+          planPeriod({
+            planId: 5,
+            category: "reading",
+            title: "Reading",
+            unit: "pages",
+            target: 100,
+            amount: 120,
+            percent: 120,
+            standing: "done",
+            toActOn: null,
+          }),
+          MONTH_OF_SHEETS,
+        ],
+      }),
+      opening(),
+    );
+    const week = month.weeks.find(({ key }) => key === WEEK_START);
+
+    expect(
+      week?.periods.map(({ title, tone, progress, standing, label }) => ({
+        title,
+        tone,
+        progress,
+        standing,
+        label,
+      })),
+    ).toEqual([
+      {
+        title: "Change the sheets",
+        tone: "home",
+        progress: "0/1",
+        standing: "open",
+        label: "Change the sheets, 0 of 1 time, this month",
+      },
+      {
+        title: "Reading",
+        tone: "learning",
+        progress: "120 %",
+        standing: "done",
+        label: "Reading, 120 of 100 pages · 120 %, this week",
+      },
+      {
+        title: "Stretching",
+        tone: "neutral",
+        progress: "1/3",
+        standing: "open",
+        label: "Stretching, 1 of 3 times, this week",
+      },
+    ]);
+  });
+
+  it("names the month after the progress of a monthly routine in a week that straddles two months, one entry per month", () => {
+    const weekOfTwoMonths = viewRange("week", "2026-11-30").days;
+    const november = { ...MONTH_OF_SHEETS, amount: 1, percent: 100 };
+    const december = planPeriod({
+      ...MONTH_OF_SHEETS,
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+    const shown = (
+      periods: readonly PlanPeriod[],
+      days: readonly CalendarDateText[],
+    ) =>
+      weekModel(days, facts({ periods }), opening()).periods.map(
+        ({ title, progress, label }) => [title, progress, label],
+      );
+
+    expect(shown([november, december], weekOfTwoMonths)).toEqual([
+      [
+        "Change the sheets",
+        "1/1 · Nov",
+        "Change the sheets, 1 of 1 time · Nov, this month",
+      ],
+      [
+        "Change the sheets",
+        "0/1 · Dec",
+        "Change the sheets, 0 of 1 time · Dec, until thu 31 dec",
+      ],
+    ]);
+    expect(shown([MONTH_OF_SHEETS], WEEK)).toEqual([
+      [
+        "Change the sheets",
+        "0/1",
+        "Change the sheets, 0 of 1 time, this month",
+      ],
+    ]);
+    expect(
+      shown(
+        [planPeriod({ from: "2026-11-30", to: "2026-12-06" })],
+        weekOfTwoMonths,
+      ).map(([, progress]) => progress),
+    ).toEqual(["1/3"]);
+    expect(
+      monthModel(
+        PLANS_TODAY,
+        NOVEMBER,
+        facts({ periods: [november, december] }),
+        opening(),
+      )
+        .weeks.find(({ key }) => key === "2026-11-30")
+        ?.periods.map(({ progress }) => progress),
+    ).toEqual(["1/1 · Nov", "0/1 · Dec"]);
+    expect(namedMonth(december, "2026-11-23", "2026-11-29")).toBeNull();
+  });
+
+  it("opens the day to act on from a period: today, or the nearest day of the period", () => {
+    const onOpenDay = vi.fn();
+    const month = monthModel(
+      PLANS_TODAY,
+      NOVEMBER,
+      facts({
+        periods: [
+          planPeriod(),
+          planPeriod({ planId: 8, from: "2026-11-09", to: "2026-11-15" }),
+          planPeriod({ planId: 9, from: "2026-11-23", to: "2026-11-29" }),
+        ],
+      }),
+      opening({ onOpenDay }),
+    );
+
+    month.weeks[3]?.periods[0]?.onOpen();
+    month.weeks[2]?.periods[0]?.onOpen();
+    month.weeks[4]?.periods[0]?.onOpen();
+
+    expect(onOpenDay.mock.calls).toEqual([
+      [PLANS_TODAY],
+      ["2026-11-15"],
+      ["2026-11-23"],
+    ]);
+  });
+
+  it("has no routine at all when they are filtered out, in the days and in the rail", () => {
+    const month = monthModel(
+      PLANS_TODAY,
+      NOVEMBER,
+      facts({
+        occurrences: [
+          routine("Vacuum", "2026-11-11"),
+          timed("Team meeting", "2026-11-11", "10:00", "11:00"),
+        ],
+        periods: [planPeriod(), MONTH_OF_SHEETS],
+        routinesShown: false,
+      }),
+      opening(),
+    );
+
+    expect(month.weeks.flatMap((week) => week.periods)).toEqual([]);
+    expect(
+      month.weeks
+        .flatMap((week) => week.days)
+        .flatMap((day) => day.entries.map((entry) => entry.title)),
+    ).toEqual(["Team meeting"]);
+  });
+});
+
+describe("the week", () => {
+  it("holds its seven days, none of them outside, with today marked", () => {
+    const week = weekModel(WEEK, facts(), opening());
+
+    expect(week.days.map((day) => [day.key, day.heading])).toEqual([
+      ["2026-11-16", "Mon 16"],
+      ["2026-11-17", "Tue 17"],
+      ["2026-11-18", "Wed 18"],
+      ["2026-11-19", "Thu 19"],
+      ["2026-11-20", "Fri 20"],
+      ["2026-11-21", "Sat 21"],
+      ["2026-11-22", "Sun 22"],
+    ]);
+    expect(week.days.some((day) => day.outside)).toBe(false);
+    expect(week.days.filter((day) => day.today).map((day) => day.key)).toEqual([
+      PLANS_TODAY,
+    ]);
+    expect(week.periods).toEqual([]);
+  });
+
+  it("keeps the days of another month inside, on a week across two months", () => {
+    const week = weekModel(
+      viewRange("week", "2026-12-01").days,
+      facts(),
+      opening(),
+    );
+
+    expect(week.days.map((day) => day.label)).toEqual([
+      "Mon 30 Nov",
+      "Tue 1 Dec",
+      "Wed 2 Dec",
+      "Thu 3 Dec",
+      "Fri 4 Dec",
+      "Sat 5 Dec",
+      "Sun 6 Dec",
+    ]);
+    expect(week.days.some((day) => day.outside)).toBe(false);
+  });
+
+  it("writes every routine of a day by its name, also on a day that already has other routines", () => {
+    const week = weekModel(
+      WEEK,
+      facts({
+        occurrences: [
+          routine("Vacuum", PLANS_TODAY),
+          routine("Clean", PLANS_TODAY, { state: "missed" }),
+          routine("Water the plants", PLANS_TODAY),
+          routine("Stretching", PLANS_TODAY, { category: "other" }),
+          timed("Team meeting", PLANS_TODAY, "10:00", "11:00"),
+        ],
+      }),
+      opening(),
+    );
+
+    expect(
+      week.days
+        .find((day) => day.key === PLANS_TODAY)
+        ?.entries.map((entry) => entry.title),
+    ).toEqual([
+      "Clean",
+      "Stretching",
+      "Vacuum",
+      "Water the plants",
+      "Team meeting",
+    ]);
+  });
+
+  it("lists the routines to do on any day of that week, and opens the day to act on", () => {
+    const onOpenDay = vi.fn();
+    const week = weekModel(
+      WEEK,
+      facts({
+        periods: [
+          planPeriod(),
+          MONTH_OF_SHEETS,
+          planPeriod({ planId: 9, from: "2026-11-23", to: "2026-11-29" }),
+        ],
+      }),
+      opening({ onOpenDay }),
+    );
+
+    expect(week.periods.map((period) => period.title)).toEqual([
+      "Change the sheets",
+      "Stretching",
+    ]);
+
+    week.periods[1]?.onOpen();
+    week.days[4]?.onOpen();
+
+    expect(onOpenDay.mock.calls).toEqual([[PLANS_TODAY], ["2026-11-20"]]);
+  });
+
+  it("has neither day nor period without days", () => {
+    expect(
+      weekModel([], facts({ periods: [planPeriod()] }), opening()),
+    ).toEqual({ days: [], periods: [] });
+  });
+});
+
+describe("the detail of a day", () => {
+  const busy = facts({
+    occurrences: [
+      RUN,
+      automaticOccurrence("workouts", "Legs and core", DAY),
+      automaticOccurrence("outings", "Dinner with Anne", DAY, {
+        allDay: false,
+        startTime: "19:30",
+        endTime: "23:45",
+      }),
+      timed("Team meeting", DAY, "10:00", "11:00"),
+      automaticOccurrence("belgianHolidays", "Bank holiday", DAY),
+      routine("Vacuum", DAY),
+      routine("Clean", DAY),
+    ],
+    weights: [{ date: DAY, weightKg: 81.4, estimated: false }],
+  });
+
+  it("groups the items of the day in the fixed order of the groups", () => {
+    const detail = dayDetail(busy, DAY);
+
+    expect(detail.day).toBe(DAY);
+    expect(
+      detail.groups.map(({ group, items }) => [group, titles(items)]),
+    ).toEqual([
+      ["routine", ["Clean", "Vacuum"]],
+      ["event", ["Team meeting", "Bank holiday"]],
+      ["outing", ["Dinner with Anne"]],
+      ["activity", ["Run", "Legs and core"]],
+    ]);
+    expect(detail.weight).toBe("81.4 kg");
+    expect(detail.periods).toEqual([]);
+  });
+
+  it("leaves out a group without an item", () => {
+    const detail = dayDetail(
+      facts({ occurrences: [RUN, routine("Vacuum", DAY)] }),
+      DAY,
+    );
+
+    expect(detail.groups.map(({ group }) => group)).toEqual([
+      "routine",
+      "activity",
+    ]);
+  });
+
+  it("is empty on a day with nothing", () => {
+    expect(dayDetail(busy, "2026-11-14")).toEqual({
+      day: "2026-11-14",
+      weight: null,
+      groups: [],
+      periods: [],
+    });
+  });
+
+  it("lists a frequency routine on every day of its period, and on no other day", () => {
+    const shown = facts({ periods: [MONTH_OF_SHEETS, planPeriod()] });
+    const titlesOn = (day: CalendarDateText): string[] =>
+      titles(dayDetail(shown, day).periods);
+    const november = Array.from({ length: 30 }, (_, index) =>
+      addDays("2026-11-01", index),
+    );
+
+    expect(november.at(-1)).toBe("2026-11-30");
+    for (const day of november) {
+      expect(titlesOn(day), day).toContain("Change the sheets");
+    }
+    expect(
+      november.filter((day) => titlesOn(day).includes("Stretching")),
+    ).toEqual([
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-21",
+      "2026-11-22",
+    ]);
+    expect(titlesOn("2026-10-31")).toEqual([]);
+    expect(titlesOn("2026-12-01")).toEqual([]);
+  });
+
+  it("keeps the period of a frequency whole, with the occurrence to act on", () => {
+    const period = planPeriod();
+    const detail = dayDetail(facts({ periods: [period] }), "2026-11-20");
+
+    expect(detail.periods).toEqual([period]);
+    expect(detail.periods[0]?.toActOn?.onAnyDay).toBe(true);
+  });
+
+  it("has neither routine nor period when they are filtered out", () => {
+    const detail = dayDetail(
+      {
+        ...busy,
+        periods: [planPeriod({ from: "2026-11-09", to: "2026-11-15" })],
+        routinesShown: false,
+      },
+      DAY,
+    );
+
+    expect(detail.groups.map(({ group }) => group)).toEqual([
+      "event",
+      "outing",
+      "activity",
+    ]);
+    expect(detail.periods).toEqual([]);
+    expect(detail.weight).toBe("81.4 kg");
   });
 });

@@ -4,9 +4,10 @@ import {
   calendarSchema,
   calendarsResponseSchema,
   occurrencesResponseSchema,
+  planSchema,
 } from "@lifeos/contracts";
 import request from "supertest";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   FakeCalendarEventRepository,
   FakeCalendarRepository,
@@ -44,14 +45,12 @@ const EVERY_SOURCE = {
   runs: true,
   outings: true,
   workouts: true,
-  plans: true,
 };
 const NO_SOURCE = {
   belgianHolidays: false,
   runs: false,
   outings: false,
   workouts: false,
-  plans: false,
 };
 
 const SOURCES = [
@@ -59,8 +58,21 @@ const SOURCES = [
   { key: "runs", name: "Runs", color: "activity" },
   { key: "outings", name: "Outings", color: "social" },
   { key: "workouts", name: "Workouts", color: "gym" },
-  { key: "plans", name: "Plans", color: "neutral" },
 ];
+
+const PLANTS_ON_MONDAY_AND_THURSDAY = {
+  category: "home",
+  name: "Water the plants",
+  rhythm: { kind: "weekdays", weekdays: [1, 4] },
+};
+
+const STRETCHING_THREE_TIMES_A_WEEK = {
+  category: "other",
+  name: "Stretching",
+  rhythm: { kind: "frequency", period: "week", unit: "times", amount: 3 },
+};
+
+const THREE_WEEKS = { from: "2026-11-16", to: "2026-12-06" };
 
 const WORK: CalendarDetails = {
   name: "Work",
@@ -124,12 +136,66 @@ function pathsOf(response: request.Response): readonly string[] {
   return issuesOf(response).map((issue) => issue.path);
 }
 
-async function occurrences(from: string, to: string) {
+async function listed(from: string, to: string) {
   const response = await request(api.server)
     .get(`/api/calendar/occurrences?from=${from}&to=${to}`)
     .expect(200);
-  return parseBody(response, occurrencesResponseSchema).occurrences;
+  return parseBody(response, occurrencesResponseSchema);
 }
+
+async function occurrences(from: string, to: string) {
+  return (await listed(from, to)).occurrences;
+}
+
+async function addPlan(plan: Record<string, unknown>) {
+  const response = await request(api.server)
+    .post("/api/plans")
+    .send(plan)
+    .expect(201);
+  return parseBody(response, planSchema);
+}
+
+async function routinesOfThreeWeeks() {
+  const { occurrences: all, periods } = await listed(
+    THREE_WEEKS.from,
+    THREE_WEEKS.to,
+  );
+  return {
+    kinds: [...new Set(all.map((occurrence) => occurrence.kind))].sort(),
+    occurrences: all
+      .filter((occurrence) => occurrence.kind === "plan")
+      .map((occurrence) => [
+        occurrence.title,
+        occurrence.startDate,
+        occurrence.source,
+        occurrence.calendarId,
+        occurrence.plan?.state,
+      ]),
+    periods: periods.map((period) => [
+      period.title,
+      period.from,
+      period.to,
+      period.target,
+      period.standing,
+    ]),
+  };
+}
+
+const ROUTINES_OF_THREE_WEEKS = {
+  occurrences: [
+    ["Water the plants", "2026-11-16", null, null, "planned"],
+    ["Water the plants", "2026-11-19", null, null, "planned"],
+    ["Water the plants", "2026-11-23", null, null, "planned"],
+    ["Water the plants", "2026-11-26", null, null, "planned"],
+    ["Water the plants", "2026-11-30", null, null, "planned"],
+    ["Water the plants", "2026-12-03", null, null, "planned"],
+  ],
+  periods: [
+    ["Stretching", "2026-11-16", "2026-11-22", 3, "open"],
+    ["Stretching", "2026-11-23", "2026-11-29", 3, "open"],
+    ["Stretching", "2026-11-30", "2026-12-06", 3, "open"],
+  ],
+};
 
 async function titles(from: string, to: string): Promise<readonly string[]> {
   return (await occurrences(from, to)).map((occurrence) => occurrence.title);
@@ -209,7 +275,6 @@ describe("POST /api/calendar/calendars", () => {
       runs: false,
       outings: false,
       workouts: true,
-      plans: false,
     };
 
     const response = await request(api.server)
@@ -236,7 +301,7 @@ describe("POST /api/calendar/calendars", () => {
     expect(pathsOf(unknownColor)).toEqual(["color"]);
   });
 
-  it("refuses a missing switch, an unknown source and a request to be the default", async () => {
+  it("refuses a missing switch, an unknown source, the former switch of the plans and a request to be the default", async () => {
     const missing = await request(api.server)
       .post("/api/calendar/calendars")
       .send({
@@ -253,17 +318,22 @@ describe("POST /api/calendar/calendars", () => {
         sources: { ...EVERY_SOURCE, gym: true },
       })
       .expect(400);
+    const formerPlans = await request(api.server)
+      .post("/api/calendar/calendars")
+      .send({
+        name: "Family",
+        color: "heart",
+        sources: { ...EVERY_SOURCE, plans: true },
+      })
+      .expect(400);
     const asDefault = await request(api.server)
       .post("/api/calendar/calendars")
       .send({ name: "Family", color: "heart", isDefault: true })
       .expect(400);
 
-    expect(pathsOf(missing)).toEqual([
-      "sources.outings",
-      "sources.workouts",
-      "sources.plans",
-    ]);
+    expect(pathsOf(missing)).toEqual(["sources.outings", "sources.workouts"]);
     expect(pathsOf(unknown)).toEqual(["sources"]);
+    expect(pathsOf(formerPlans)).toEqual(["sources"]);
     expect(pathsOf(asDefault)).toEqual([""]);
   });
 });
@@ -913,6 +983,104 @@ describe("GET /api/calendar/occurrences", () => {
     });
 
     expect(await titles("2026-11-09", "2026-11-15")).toEqual([]);
+  });
+
+  it("lists the routines when every calendar is hidden and when no calendar shows any source", async () => {
+    await addPlan(PLANTS_ON_MONDAY_AND_THURSDAY);
+    await addPlan(STRETCHING_THREE_TIMES_A_WEEK);
+    await addEvent(MEETING);
+    expect(await routinesOfThreeWeeks()).toEqual({
+      kinds: ["event", "plan"],
+      ...ROUTINES_OF_THREE_WEEKS,
+    });
+
+    await putCalendar(WORK_ID, { ...WORK, visible: false });
+    await putCalendar(PERSONAL_ID, {
+      name: "My calendar",
+      color: "sleep",
+      visible: false,
+    });
+    expect(await routinesOfThreeWeeks()).toEqual({
+      kinds: ["plan"],
+      ...ROUTINES_OF_THREE_WEEKS,
+    });
+
+    await putCalendar(WORK_ID, { ...WORK, sources: NO_SOURCE });
+    await putCalendar(PERSONAL_ID, {
+      name: "My calendar",
+      color: "sleep",
+      visible: true,
+      sources: NO_SOURCE,
+    });
+    expect(await routinesOfThreeWeeks()).toEqual({
+      kinds: ["event", "plan"],
+      ...ROUTINES_OF_THREE_WEEKS,
+    });
+  });
+
+  it("lists the routines when there is no calendar at all", async () => {
+    await addPlan(PLANTS_ON_MONDAY_AND_THURSDAY);
+    await addPlan(STRETCHING_THREE_TIMES_A_WEEK);
+    await addEvent(MEETING);
+    vi.spyOn(calendars, "list").mockResolvedValue([]);
+
+    expect(await routinesOfThreeWeeks()).toEqual({
+      kinds: ["plan"],
+      ...ROUTINES_OF_THREE_WEEKS,
+    });
+  });
+
+  it("lists the routines beside the events, the holidays, the runs and the outings, each under no calendar and no source", async () => {
+    await addPlan({
+      ...PLANTS_ON_MONDAY_AND_THURSDAY,
+      rhythm: { kind: "weekdays", weekdays: [6], startTime: "09:00" },
+    });
+    await addPlan(STRETCHING_THREE_TIMES_A_WEEK);
+
+    const week = await listed("2026-11-09", "2026-11-15");
+
+    expect(
+      week.occurrences.map((occurrence) => [
+        occurrence.kind,
+        occurrence.title,
+        occurrence.startDate,
+        occurrence.startTime,
+        occurrence.calendarId,
+        occurrence.source,
+      ]),
+    ).toEqual([
+      ["holiday", "Armistice Day", "2026-11-11", null, null, "belgianHolidays"],
+      ["run", "Run", "2026-11-12", "18:30", null, "runs"],
+      ["outing", "Dinner with Anne", "2026-11-13", "19:30", null, "outings"],
+      ["plan", "Water the plants", "2026-11-14", "09:00", null, null],
+    ]);
+    expect(
+      week.periods.map((period) => [
+        period.title,
+        period.from,
+        period.to,
+        period.target,
+        period.amount,
+        period.toActOn?.onAnyDay,
+      ]),
+    ).toEqual([["Stretching", "2026-11-14", "2026-11-15", 1, 0, true]]);
+  });
+
+  it("gives no period and no routine once the plans are archived", async () => {
+    const plants = await addPlan(PLANTS_ON_MONDAY_AND_THURSDAY);
+    const stretching = await addPlan(STRETCHING_THREE_TIMES_A_WEEK);
+    for (const plan of [plants, stretching]) {
+      await request(api.server)
+        .put(`/api/plans/${String(plan.id)}/status`)
+        .send({ status: "archived" })
+        .expect(200);
+    }
+
+    expect(await routinesOfThreeWeeks()).toEqual({
+      kinds: [],
+      occurrences: [],
+      periods: [],
+    });
   });
 
   it("answers for a range in the future", async () => {

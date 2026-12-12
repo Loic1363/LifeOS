@@ -338,6 +338,8 @@ export class FakeApi {
 
   constructor(defaultDay: CalendarDateText) {
     this.defaultDay = defaultDay;
+    this.calendar.routinesOf = () => this.plans.plans;
+    this.calendar.settledRoutines = () => this.plans.settled;
   }
 
   install(): void {

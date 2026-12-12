@@ -258,7 +258,7 @@ describe("CharacterPage", () => {
       "Social0 of 16",
       "Drinks0 of 16",
       "Logging0 of 16",
-      "Plans0 of 16",
+      "Routines0 of 16",
     ]);
     expect(
       within(categories).getByRole("img", { name: "Running, silver at best" }),

@@ -54,7 +54,7 @@ The root `.env` only fills the variables that are missing: a `DATABASE_URL` alre
 - three fictional videos of two fictional channels over the last nine days, with placeholder thumbnails. Every other video is removed;
 - vocabulary: 26 words met in the watched episodes and in the English book being read, one of them with two meanings, without pronunciation. Every other word is removed;
 - gym: the routines "Home routine" and "Core and legs" and twelve weeks of workouts, about three a week, the curls going from 8 kg to 10 kg. Every other routine, workout and custom exercise is removed;
-- plans: the four home tasks with twelve weeks of history (done, declined, postponed and missed), "Home routine" on Monday, Wednesday and Friday evening, a long run of 8 km on Sunday, 100 pages a week and 5 episodes a week. Every other plan is removed.
+- routines (plans in the code): the four home tasks as frequencies (once a week, once every 2 weeks, once a month) with twelve weeks of history (done, declined and missed), "Water the plants" on a fixed day with a declined and a postponed occurrence, "Home routine" on Monday, Wednesday and Friday evening, a long run of 8 km on Sunday, 100 pages a week and 5 episodes a week. Every other routine is removed.
 
 The data is the same for the same day. The script never writes to the development database: it refuses any database whose name does not end with `_test`, so plain `npm run db:seed` refuses `lifeos` and names the command to use. It also refuses to run when `NODE_ENV` is `production`. If the database already holds a logged day, a goal, Garmin data, a calendar event, a series, a book, a video, a word, a routine, a workout, a custom exercise or a plan, it asks you to type the database name before replacing everything; any other answer changes nothing. `npm run test:integration` empties the same test database when it runs. To look at the demo data, start the API and the web app with `DATABASE_URL` pointing to the test database. `npm run db:migrate` only applies pending migrations.
 
@@ -93,7 +93,7 @@ A sync reads daily summaries, sleep and activities from 2026-04-16 the first tim
 
 The calendar at `/calendar` (ADR-0018, ADR-0020) stores calendars and events with Europe/Brussels wall times. A recurrence (daily, weekly, monthly or yearly, every N, until a date) applies to the whole series; a day missing from a month falls on its last day. Belgian public holidays are computed, never fetched.
 
-Only user calendars exist. Each has one switch per automatic source (`belgianHolidays`, `runs`, `outings`, `workouts`, `plans`), on for a new calendar, and one calendar is the default: it receives new events and cannot be deleted. An automatic item appears once, as soon as one visible calendar includes its source.
+Only user calendars exist. Each has one switch per automatic source (`belgianHolidays`, `runs`, `outings`, `workouts`), on for a new calendar, and one calendar is the default: it receives new events and cannot be deleted. An automatic item appears once, as soon as one visible calendar includes its source. Routines are not a source: every occurrence of every routine is listed whatever the calendars are, with the periods of the frequency routines (`periods`), and the "Routines" switch of the calendar page, kept in the browser, is the only way to hide them (ADR-0038). The page shows a month (the default) or a week as lists, without an hour grid; `?day=` opens a day.
 
 | Route                                           | Purpose                                                                                        |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -136,19 +136,20 @@ The Gym page at `/areas/gym` (ADR-0025) holds routines and workouts. An exercise
 
 The exercise figures are generated: `npm run figures -w @lifeos/web` rewrites the drawings in `apps/web/src/ui/GymFigure/figures` and the stylesheet `apps/web/src/style/figures/gym-figures.css` from `apps/web/scripts/gym-figures`. A test fails when the files differ from what the generator writes.
 
-## Plans
+## Routines
 
-The Plans page at `/plans` (ADR-0035) holds what is meant to happen again: a home task, a gym session, a run, pages to read, episodes to watch. A plan follows one rhythm: chosen weekdays with an optional time, every N days or weeks with a tolerance counted from the last time it was done, a day of the month, or a goal over a week or a month (pages, books, episodes, runs or kilometres). Its occurrences are planned, done, declined, postponed or missed. A synced run, a saved gym session and logged pages or episodes validate an occurrence by themselves; a home task is marked by hand, and what is marked by hand always wins. "Done" is offered on the day of an occurrence, once it is overdue, or within its tolerance; an occurrence on a fixed weekday that is still to come is postponed to the day it is done, then marked done. Plans are an automatic source of the calendar, "Plans", and the plans of the day have their own section on Today.
+The Routines page at `/routines` (ADR-0035, ADR-0038; `/plans` redirects, and the code, the tables and the API keep the name plan) holds what is done again and again. A routine is of one of two kinds: on fixed days (chosen weekdays, every week or every N weeks, with an optional time and an optional last day), or a frequency (a number of times in a week, in 2 to 4 weeks or in a month, on any days; for reading, series and running it may be counted in pages, books, episodes or kilometres instead of times). Its category is home, gym, running, reading, series or other. Its occurrences are planned, done, declined, postponed or missed; each time of a frequency is an occurrence of its own, which lands on the day it was done, and a missed one on the last day of its period. A synced run and a saved gym session validate an occurrence by themselves, logged pages and episodes advance an amount; everything else is marked by hand, and what is marked by hand wins.
 
-A done occurrence earns 5 coins, a reached weekly goal 15 and a monthly one 40. A decline freezes the streak of a plan and a miss breaks it. "Delete" archives a plan: it leaves the list and the calendar, its history stays in the statistics and in Health, and it can be restored. Changing a rhythm never rewrites what already happened.
+A done occurrence earns 5 coins, an amount reached in a week 15 and in a month 40. A decline freezes the streak of a routine and a miss breaks it. Home routines feed the home upkeep of Health; the category other counts in no pillar. "Delete" archives a routine: it leaves the list and the calendar, what it counted stays in the statistics and in Health, and it can be restored. Changing a routine only changes what comes next.
 
 | Route                                   | Purpose                                                                                         |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `GET`, `POST /api/plans`                | The plans with their next occurrence, streak and last occurrences; add a plan                   |
-| `GET /api/plans/presets`                | The four home tasks offered when creating a plan                                                |
-| `PUT /api/plans/:id`                    | Change a plan; a new rhythm counts from today                                                   |
+| `GET`, `POST /api/plans`                | The routines with their next occurrence, current period, streak and last occurrences; add one   |
+| `GET /api/plans/presets`                | The four home tasks offered when creating a routine                                             |
+| `POST /api/plans/preview`               | The next five dates a draft would create, or its next five periods; nothing is saved            |
+| `PUT /api/plans/:id`                    | Change a routine; a new rhythm counts from today                                                |
 | `PUT /api/plans/:id/status`             | `active`, `paused` or `archived`                                                                |
-| `GET /api/plans/day?date=`              | The occurrences shown on a day, the overdue ones on today, and the next one                     |
+| `GET /api/plans/day?date=`              | The occurrences shown on a day, the periods that contain it, and the next occurrence            |
 | `PUT /api/plans/:id/occurrences/:dueOn` | `done` (with `doneOn`), `decline`, `postpone` (with `to`), `miss` or `reset` for one occurrence |
 | `GET /api/plans/statistics?weeks=`      | Rates, streaks, weekday and weekly counts and period results over 4, 12, 26 or 52 weeks         |
 
@@ -313,7 +314,7 @@ LifeOS runs on the Raspberry Pi from container images built by GitHub Actions fo
 
 ### Fresh start
 
-Settings → General ends with "Fresh start" (ADR-0034): it deletes the chosen categories of statistics (drinks and alcohol, outings, gym sessions, mood, energy and memos, milestones, the history of the plans), counts the score and the streaks from today and the restarted milestones from tomorrow, and gives every missing weight day up to today's weight an estimated weight, shown as estimated. Garmin data, the library, calendars, routines, plans, goals, the weight history and the settings are always kept. A backup of kind `pre-reset` is taken first, and the fresh start can be undone for 7 days from the same section. Both are done by the updater, so a fresh start is refused where LifeOS runs without it, as in development.
+Settings → General ends with "Fresh start" (ADR-0034): it deletes the chosen categories of statistics (drinks and alcohol, outings, gym sessions, mood, energy and memos, milestones, the history of the routines), counts the score and the streaks from today and the restarted milestones from tomorrow, and gives every missing weight day up to today's weight an estimated weight, shown as estimated. Garmin data, the library, calendars, gym routines, routines, goals, the weight history and the settings are always kept. A backup of kind `pre-reset` is taken first, and the fresh start can be undone for 7 days from the same section. Both are done by the updater, so a fresh start is refused where LifeOS runs without it, as in development.
 
 | Route                         | Purpose                                                                                   |
 | ----------------------------- | ----------------------------------------------------------------------------------------- |

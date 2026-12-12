@@ -45,6 +45,48 @@ const HOLIDAY = {
   plan: null,
 };
 
+const TIME_OF_THE_WEEK = {
+  planId: 7,
+  category: "other",
+  title: "Stretching",
+  dueOn: "2026-11-10",
+  plannedOn: "2026-11-15",
+  shownOn: "2026-11-15",
+  windowStart: "2026-11-09",
+  windowEnd: "2026-11-15",
+  state: "planned",
+  doneOn: null,
+  declinedOn: null,
+  resolvedBy: null,
+  postponedFrom: null,
+  onAnyDay: true,
+  startTime: null,
+  endTime: null,
+  targetKm: null,
+  goal: null,
+  routineId: null,
+  actions: ["done", "decline"],
+  doneWithin: { from: "2026-11-09", to: "2026-11-11" },
+  postponeWithin: null,
+};
+
+const PERIOD = {
+  planId: 7,
+  category: "other",
+  title: "Stretching",
+  from: "2026-11-09",
+  to: "2026-11-15",
+  unit: "times",
+  target: 3,
+  amount: 1,
+  percent: 33,
+  declined: 0,
+  missed: 0,
+  standing: "open",
+  reachedOn: null,
+  toActOn: TIME_OF_THE_WEEK,
+};
+
 function issuePaths(
   schema: { safeParse: (value: unknown) => unknown },
   value: unknown,
@@ -73,7 +115,6 @@ describe("calendarInputSchema", () => {
         runs: true,
         outings: true,
         workouts: true,
-        plans: true,
       },
     });
     expect(
@@ -110,7 +151,6 @@ describe("calendarInputSchema", () => {
       runs: false,
       outings: true,
       workouts: false,
-      plans: false,
     };
 
     expect(
@@ -123,7 +163,7 @@ describe("calendarInputSchema", () => {
         color: "drinks",
         sources: { belgianHolidays: true, runs: false },
       }),
-    ).toEqual(["sources.outings", "sources.workouts", "sources.plans"]);
+    ).toEqual(["sources.outings", "sources.workouts"]);
     expect(
       issuePaths(calendarInputSchema, {
         name: "Work",
@@ -131,6 +171,35 @@ describe("calendarInputSchema", () => {
         sources: { ...sources, gym: true },
       }),
     ).toEqual(["sources"]);
+  });
+
+  it("no longer takes a switch for the routines, which are on every calendar", () => {
+    expect(AUTOMATIC_SOURCES).toEqual([
+      "belgianHolidays",
+      "runs",
+      "outings",
+      "workouts",
+    ]);
+    expect(
+      issuePaths(calendarInputSchema, {
+        name: "Work",
+        color: "drinks",
+        sources: {
+          belgianHolidays: true,
+          runs: true,
+          outings: true,
+          workouts: true,
+          plans: true,
+        },
+      }),
+    ).toEqual(["sources"]);
+    expect(
+      issuePaths(automaticSourceSchema, {
+        key: "plans",
+        name: "Plans",
+        color: "neutral",
+      }),
+    ).toEqual(["key"]);
   });
 });
 
@@ -146,7 +215,6 @@ describe("calendarsResponseSchema", () => {
       runs: true,
       outings: false,
       workouts: true,
-      plans: true,
     },
     eventCount: 3,
   };
@@ -317,13 +385,53 @@ describe("occurrences", () => {
     ]);
   });
 
-  it("answers with the range and its occurrences", () => {
+  it("answers with the range, its occurrences and the periods of the routines", () => {
     const response = {
       from: "2026-11-09",
       to: "2026-11-15",
       occurrences: [HOLIDAY],
+      periods: [PERIOD],
     };
 
     expect(occurrencesResponseSchema.parse(response)).toEqual(response);
+    expect(
+      occurrencesResponseSchema.parse({ ...response, periods: [] }).periods,
+    ).toEqual([]);
+  });
+
+  it("refuses an answer without the periods, or with a period that is not one", () => {
+    expect(
+      issuePaths(occurrencesResponseSchema, {
+        from: "2026-11-09",
+        to: "2026-11-15",
+        occurrences: [HOLIDAY],
+      }),
+    ).toEqual(["periods"]);
+    expect(
+      issuePaths(occurrencesResponseSchema, {
+        from: "2026-11-09",
+        to: "2026-11-15",
+        occurrences: [],
+        periods: [{ ...PERIOD, standing: "late" }],
+      }),
+    ).toEqual(["periods.0.standing"]);
+  });
+
+  it("carries a routine occurrence under no source", () => {
+    const routine = {
+      ...HOLIDAY,
+      key: "plan-7@2026-11-10",
+      kind: "plan",
+      source: null,
+      title: "Stretching",
+      startDate: "2026-11-15",
+      endDate: "2026-11-15",
+      plan: TIME_OF_THE_WEEK,
+    };
+
+    expect(occurrenceSchema.parse(routine)).toEqual(routine);
+    expect(
+      issuePaths(occurrenceSchema, { ...routine, source: "plans" }),
+    ).toEqual(["source"]);
   });
 });

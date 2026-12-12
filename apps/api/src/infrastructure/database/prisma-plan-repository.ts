@@ -20,7 +20,6 @@ import type { PrismaClient } from "./generated/prisma/client.js";
 import type {
   PlanGoalPeriod,
   PlanGoalUnit,
-  PlanIntervalUnit,
   PlanOccurrenceState,
   PlanResolver,
   PlanRhythmKind,
@@ -39,10 +38,8 @@ interface PlanRow {
   readonly weekdays: readonly number[];
   readonly startMinute: number | null;
   readonly endMinute: number | null;
-  readonly intervalCount: number | null;
-  readonly intervalUnit: PlanIntervalUnit | null;
-  readonly toleranceDays: number | null;
-  readonly dayOfMonth: number | null;
+  readonly everyWeeks: number;
+  readonly endsOn: Date | null;
   readonly goalPeriod: PlanGoalPeriod | null;
   readonly goalUnit: PlanGoalUnit | null;
   readonly goalAmount: Decimal;
@@ -76,10 +73,8 @@ const NO_RHYTHM_COLUMNS = {
   weekdays: [] as number[],
   startMinute: null,
   endMinute: null,
-  intervalCount: null,
-  intervalUnit: null,
-  toleranceDays: null,
-  dayOfMonth: null,
+  everyWeeks: 1,
+  endsOn: null,
   goalPeriod: null,
   goalUnit: null,
   goalAmount: null,
@@ -101,27 +96,17 @@ function rhythmOf(row: PlanRow): PlanRhythm {
       return {
         kind: "weekdays",
         weekdays: [...row.weekdays].sort((left, right) => left - right),
+        everyWeeks: row.everyWeeks,
         startMinute: row.startMinute,
         endMinute: row.endMinute,
+        endsOn: row.endsOn === null ? null : fromDateColumn(row.endsOn),
       };
-    case "interval":
+    case "frequency":
       return {
-        kind: "interval",
-        every: row.intervalCount ?? 1,
-        unit: row.intervalUnit ?? "days",
-        toleranceDays: row.toleranceDays ?? 0,
-      };
-    case "monthly":
-      return {
-        kind: "monthly",
-        dayOfMonth: row.dayOfMonth ?? 1,
-        toleranceDays: row.toleranceDays ?? 0,
-      };
-    case "goal":
-      return {
-        kind: "goal",
+        kind: "frequency",
         period: row.goalPeriod ?? "week",
-        unit: row.goalUnit ?? "pages",
+        everyWeeks: row.everyWeeks,
+        unit: row.goalUnit ?? "times",
         amount: fromDecimalColumn(row.goalAmount) ?? 0,
       };
   }
@@ -147,25 +132,15 @@ function rhythmColumns(rhythm: PlanRhythm) {
       return {
         ...NO_RHYTHM_COLUMNS,
         weekdays: [...rhythm.weekdays],
+        everyWeeks: rhythm.everyWeeks,
         startMinute: rhythm.startMinute,
         endMinute: rhythm.endMinute,
+        endsOn: rhythm.endsOn === null ? null : toDateColumn(rhythm.endsOn),
       };
-    case "interval":
+    case "frequency":
       return {
         ...NO_RHYTHM_COLUMNS,
-        intervalCount: rhythm.every,
-        intervalUnit: rhythm.unit,
-        toleranceDays: rhythm.toleranceDays,
-      };
-    case "monthly":
-      return {
-        ...NO_RHYTHM_COLUMNS,
-        dayOfMonth: rhythm.dayOfMonth,
-        toleranceDays: rhythm.toleranceDays,
-      };
-    case "goal":
-      return {
-        ...NO_RHYTHM_COLUMNS,
+        everyWeeks: rhythm.everyWeeks,
         goalPeriod: rhythm.period,
         goalUnit: rhythm.unit,
         goalAmount: rhythm.amount,
