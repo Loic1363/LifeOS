@@ -1,178 +1,65 @@
-import type { CSSProperties, ReactElement } from "react";
+import type { ReactElement } from "react";
 import { AreaMarker } from "../AreaMarker/AreaMarker";
-import { StateMark } from "../StateMark/StateMark";
-import styles from "./calendar.module.css";
-import { ItemMark } from "./ItemMark";
-import type { MonthCell, MonthWeek } from "./calendar-types";
 import { useTheme } from "../theme/ThemeProvider";
-import { monthCapacity } from "./month-capacity";
-import {
-  dayTones,
-  monthWeekLayout,
-  type BarSegment,
-  type DayLayout,
-  type PlacedLine,
-} from "./month-week-layout";
+import styles from "./calendar.module.css";
+import type { CalendarDay, DayEntry, MonthWeek } from "./calendar-types";
+import { linesThatFit, shownLines } from "./day-capacity";
+import { DayEntryLine, PeriodChip } from "./DayEntryLine";
 import { useElementHeight } from "./use-element-height";
 
 export interface MonthGridProps {
   weekdays: readonly string[];
   weeks: readonly MonthWeek[];
+  periodsHeading: string;
   compact?: boolean;
 }
 
-const COMPACT_MARKERS = 3;
+export const COMPACT_MARKS = 4;
 
-function variables(values: Record<string, number>): CSSProperties {
-  return values;
+export function countLabel(day: CalendarDay): string {
+  const count = day.entries.length;
+  return `${day.label}, ${String(count)} ${count === 1 ? "item" : "items"}`;
 }
 
-function Line({ placed }: { placed: PlacedLine }): ReactElement {
-  const { line, slot } = placed;
+function DayHead({ day }: { day: CalendarDay }): ReactElement {
   return (
-    <li
-      className={styles["monthSlot"]}
-      style={variables({ "--month-slot": slot + 1 })}
-    >
-      <button
-        type="button"
-        className={`${styles["monthLine"] ?? ""} ${styles["toned"] ?? ""}`}
-        data-tone={line.tone}
-        data-mark={line.mark}
-        aria-label={line.label}
-        onClick={(event) => {
-          line.onOpen(event.currentTarget);
-        }}
-      >
-        <AreaMarker area={line.tone} />
-        {line.time !== "" && (
-          <span className={styles["monthLineTime"]}>{line.time}</span>
-        )}
-        <ItemMark mark={line.mark} label={line.markLabel} />
-        <span
-          className={`${styles["monthLineTitle"] ?? ""} ${styles["itemTitle"] ?? ""}`}
-        >
-          {line.title}
-        </span>
-        {line.marks !== undefined && (
-          <span className={styles["lineMarks"]} aria-hidden="true">
-            {line.marks.map((mark) => (
-              <StateMark key={mark.key} state={mark.state} size="sm" />
-            ))}
-          </span>
-        )}
-      </button>
-    </li>
-  );
-}
-
-function Bar({ segment }: { segment: BarSegment }): ReactElement {
-  const { bar } = segment;
-  return (
-    <li
-      className={styles["monthBarSlot"]}
-      style={variables({
-        "--bar-column": segment.column + 1,
-        "--bar-span": segment.span,
-        "--bar-lane": bar.lane + 1,
-      })}
-    >
-      <button
-        type="button"
-        className={`${styles["monthBar"] ?? ""} ${styles["toned"] ?? ""}`}
-        data-tone={bar.tone}
-        data-mark={bar.mark}
-        data-continues-before={segment.continuesBefore}
-        data-continues-after={segment.continuesAfter}
-        aria-label={bar.label}
-        onClick={(event) => {
-          bar.onOpen(event.currentTarget);
-        }}
-      >
-        <ItemMark mark={bar.mark} label={bar.markLabel} />
-        <span className={styles["itemTitle"]}>{bar.title}</span>
-      </button>
-    </li>
-  );
-}
-
-function CompactCell({
-  cell,
-  tones,
-}: {
-  cell: MonthCell;
-  tones: ReturnType<typeof dayTones>;
-}): ReactElement {
-  const extra = tones.length - COMPACT_MARKERS;
-  return (
-    <button
-      type="button"
-      className={styles["monthCell"]}
-      data-outside={cell.outside}
-      data-today={cell.today}
-      data-holiday={cell.holiday === true}
-      data-compact="true"
-      aria-label={`${cell.label}, ${String(tones.length)} ${tones.length === 1 ? "event" : "events"}`}
-      onClick={cell.onOpenDay}
-    >
-      <span className={styles["monthDay"]}>{cell.dayNumber}</span>
-      <span className={styles["monthMarkers"]}>
-        {tones.slice(0, COMPACT_MARKERS).map((tone, index) => (
-          <AreaMarker key={`${tone}-${String(index)}`} area={tone} />
-        ))}
-        {extra > 0 && <span className={styles["monthExtra"]}>+{extra}</span>}
-      </span>
-    </button>
+    <span className={styles["dayHead"]}>
+      <span className={styles["weight"]}>{day.weight ?? ""}</span>
+      <span className={styles["dayNumber"]}>{day.dayNumber}</span>
+    </span>
   );
 }
 
 function Cell({
-  cell,
   day,
+  capacity,
 }: {
-  cell: MonthCell;
-  day: DayLayout;
+  day: CalendarDay;
+  capacity: number;
 }): ReactElement {
+  const { shown, more } = shownLines(day.entries.length, capacity);
   return (
     <div
-      className={styles["monthCell"]}
-      data-outside={cell.outside}
-      data-today={cell.today}
-      data-holiday={cell.holiday === true}
+      className={styles["cell"]}
+      data-outside={day.outside}
+      data-today={day.today}
+      data-holiday={day.holiday}
     >
       <button
         type="button"
-        tabIndex={-1}
-        className={styles["monthTarget"]}
-        aria-label={`New event on ${cell.label}`}
-        onClick={cell.onCreate}
+        className={styles["cellTarget"]}
+        aria-label={countLabel(day)}
+        aria-current={day.today ? "date" : undefined}
+        onClick={day.onOpen}
       />
-      <button
-        type="button"
-        className={styles["monthDay"]}
-        aria-label={`Open ${cell.label}`}
-        aria-current={cell.today ? "date" : undefined}
-        onClick={cell.onOpenDay}
-      >
-        {cell.dayNumber}
-      </button>
-      <ul className={styles["monthLines"]}>
-        {day.lines.map((placed) => (
-          <Line key={placed.line.key} placed={placed} />
+      <DayHead day={day} />
+      <ul className={styles["entries"]}>
+        {day.entries.slice(0, shown).map((entry) => (
+          <DayEntryLine key={entry.key} entry={entry} />
         ))}
-        {day.more > 0 && (
-          <li
-            className={styles["monthSlot"]}
-            style={variables({ "--month-slot": day.moreSlot + 1 })}
-          >
-            <button
-              type="button"
-              className={styles["monthMore"]}
-              aria-label={`${String(day.more)} more on ${cell.label}`}
-              onClick={cell.onOpenDay}
-            >
-              + {day.more} more
-            </button>
+        {more > 0 && (
+          <li className={styles["more"]} data-testid="more">
+            +{more}
           </li>
         )}
       </ul>
@@ -180,32 +67,65 @@ function Cell({
   );
 }
 
-function Week({
+function CompactMark({ entry }: { entry: DayEntry }): ReactElement {
+  return entry.state === undefined ? (
+    <AreaMarker area={entry.tone} />
+  ) : (
+    <span
+      className={`${styles["dot"] ?? ""} ${styles["toned"] ?? ""}`}
+      data-tone={entry.tone}
+      data-state={entry.state}
+    />
+  );
+}
+
+function CompactCell({ day }: { day: CalendarDay }): ReactElement {
+  const extra = day.entries.length - COMPACT_MARKS;
+  return (
+    <button
+      type="button"
+      className={styles["cell"]}
+      data-compact="true"
+      data-outside={day.outside}
+      data-today={day.today}
+      data-holiday={day.holiday}
+      aria-label={countLabel(day)}
+      aria-pressed={day.selected}
+      aria-current={day.today ? "date" : undefined}
+      onClick={day.onOpen}
+    >
+      <span className={styles["dayNumber"]}>{day.dayNumber}</span>
+      <span className={styles["marks"]} aria-hidden="true">
+        {day.entries.slice(0, COMPACT_MARKS).map((entry) => (
+          <CompactMark key={entry.key} entry={entry} />
+        ))}
+      </span>
+      {extra > 0 && <span className={styles["extra"]}>+{extra}</span>}
+    </button>
+  );
+}
+
+function Rail({
   week,
   capacity,
+  heading,
 }: {
   week: MonthWeek;
   capacity: number;
+  heading: string;
 }): ReactElement {
-  const layout = monthWeekLayout(week, capacity);
+  const { shown, more } = shownLines(week.periods.length, capacity + 1);
   return (
-    <div className={styles["week"]}>
-      {week.cells.map((cell, column) => {
-        const day = layout.days[column];
-        return (
-          day !== undefined && <Cell key={cell.key} cell={cell} day={day} />
-        );
-      })}
-      {layout.segments.length > 0 && (
-        <ul className={styles["monthBars"]} data-testid="month-bars">
-          {layout.segments.map((segment) => (
-            <Bar
-              key={`${segment.bar.key}@${String(segment.column)}`}
-              segment={segment}
-            />
-          ))}
-        </ul>
-      )}
+    <div className={styles["rail"]}>
+      <ul
+        className={styles["railList"]}
+        aria-label={`${heading}, ${week.label}`}
+      >
+        {week.periods.slice(0, shown).map((period) => (
+          <PeriodChip key={period.key} period={period} />
+        ))}
+        {more > 0 && <li className={styles["more"]}>+{more}</li>}
+      </ul>
     </div>
   );
 }
@@ -213,17 +133,24 @@ function Week({
 export function MonthGrid({
   weekdays,
   weeks,
+  periodsHeading,
   compact = false,
 }: MonthGridProps): ReactElement {
   const [grid, height] = useElementHeight();
   const { scale } = useTheme();
-  const capacity = monthCapacity(
+  const capacity = linesThatFit(
     weeks.length === 0 ? 0 : height / weeks.length,
     scale,
   );
+  const railed = !compact && weeks.some((week) => week.periods.length > 0);
   return (
-    <div className={styles["month"]} data-compact={compact}>
+    <div
+      className={styles["month"]}
+      data-compact={compact}
+      data-railed={railed}
+    >
       <div className={styles["weekdays"]}>
+        {railed && <div className={styles["railHead"]}>{periodsHeading}</div>}
         {weekdays.map((weekday) => (
           <div key={weekday} className={styles["weekday"]}>
             {weekday}
@@ -231,21 +158,20 @@ export function MonthGrid({
         ))}
       </div>
       <div ref={grid} className={styles["weeks"]} data-testid="month-weeks">
-        {weeks.map((week) =>
-          compact ? (
-            <div key={week.key} className={styles["week"]}>
-              {week.cells.map((cell, column) => (
-                <CompactCell
-                  key={cell.key}
-                  cell={cell}
-                  tones={dayTones(week, column)}
-                />
-              ))}
-            </div>
-          ) : (
-            <Week key={week.key} week={week} capacity={capacity} />
-          ),
-        )}
+        {weeks.map((week) => (
+          <div key={week.key} className={styles["week"]}>
+            {railed && (
+              <Rail week={week} capacity={capacity} heading={periodsHeading} />
+            )}
+            {week.days.map((day) =>
+              compact ? (
+                <CompactCell key={day.key} day={day} />
+              ) : (
+                <Cell key={day.key} day={day} capacity={capacity} />
+              ),
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );

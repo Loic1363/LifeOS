@@ -20,6 +20,7 @@ import { planCalendarOccurrence } from "../../domain/calendars/plan-occurrences.
 import { workoutOccurrence } from "../../domain/calendars/workout-occurrences.js";
 import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
 import { statusOf } from "../../domain/plans/plan.js";
+import { isShownOnADay } from "../../domain/plans/plan-day.js";
 import { laterOf } from "../../domain/plans/rhythm-dates.js";
 import type { Clock } from "../clock.js";
 import { requireCalendarDate } from "../day-log/day-date.js";
@@ -30,7 +31,11 @@ import { routineNamesOf, workoutViews } from "../gym/gym-views.js";
 import { invalidInput } from "../invalid-input-error.js";
 import type { CalendarEventRepository } from "./calendar-event-repository.js";
 import { type PlanTimelines } from "../plans/plan-timelines.js";
-import { occurrenceView } from "../plans/plan-views.js";
+import {
+  type PeriodView,
+  occurrenceView,
+  periodViewsWithin,
+} from "../plans/plan-views.js";
 import type { CalendarRepository } from "./calendar-repository.js";
 
 export const OCCURRENCE_RANGE_MAX_DAYS = 400;
@@ -39,6 +44,12 @@ export interface OccurrenceList {
   readonly from: CalendarDate;
   readonly to: CalendarDate;
   readonly occurrences: readonly Occurrence[];
+  readonly periods: readonly PeriodView[];
+}
+
+interface ListedPlans {
+  readonly occurrences: readonly Occurrence[];
+  readonly periods: readonly PeriodView[];
 }
 
 function requireOccurrenceRange(
@@ -74,16 +85,25 @@ export class ListOccurrences {
     private readonly clock: Clock,
   ) {}
 
-  private async planOccurrences(to: CalendarDate): Promise<Occurrence[]> {
+  private async listedPlans(
+    from: CalendarDate,
+    to: CalendarDate,
+  ): Promise<ListedPlans> {
     const today = defaultEntryDate(this.clock.now());
     const loaded = await this.plans.load(today, laterOf(today, to));
-    return loaded.states
-      .filter(({ plan }) => statusOf(plan) !== "archived")
-      .flatMap((state) =>
-        state.timeline.map((occurrence) =>
-          planCalendarOccurrence(occurrenceView(state, occurrence, today)),
-        ),
-      );
+    const shown = loaded.states.filter(
+      ({ plan }) => statusOf(plan) !== "archived",
+    );
+    return {
+      occurrences: shown.flatMap((state) =>
+        state.timeline
+          .filter(isShownOnADay)
+          .map((occurrence) =>
+            planCalendarOccurrence(occurrenceView(state, occurrence, today)),
+          ),
+      ),
+      periods: periodViewsWithin(shown, { from, to }, today),
+    };
   }
 
   async execute(fromText: string, toText: string): Promise<OccurrenceList> {
@@ -101,7 +121,7 @@ export class ListOccurrences {
         shown.runs ? this.garminRecords.findActivities(dayBefore, to) : [],
         shown.workouts ? this.gym.findWorkoutsBetween(dayBefore, to) : [],
         shown.workouts ? this.gym.listRoutines() : [],
-        shown.plans ? this.planOccurrences(to) : [],
+        this.listedPlans(from, to),
       ]);
     const holidays = shown.belgianHolidays
       ? belgianHolidaysBetween(from, to)
@@ -119,11 +139,12 @@ export class ListOccurrences {
             ({ workout, routineName }) =>
               workoutOccurrence(workout, routineName),
           ),
-          ...planned,
+          ...planned.occurrences,
         ],
         from,
         to,
       ),
+      periods: planned.periods,
     };
   }
 }

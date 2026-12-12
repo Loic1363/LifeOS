@@ -58,6 +58,23 @@ const NEW_TOKEN_GROUPS = [
   "--size-hero-",
   "--size-video-thumbnail-",
   "--proportion-video",
+  "--calendar-month-compact-row",
+  "--calendar-week-",
+  "--calendar-day-mark",
+];
+
+const REMOVED_WITH_THE_HOUR_GRID = [
+  "--calendar-day-heading",
+  "--calendar-hour-height",
+  "--calendar-hour-column",
+  "--calendar-hour-column-narrow",
+  "--calendar-event-inset-x",
+  "--calendar-event-inset-top",
+  "--calendar-event-inset-bottom",
+  "--calendar-event-min",
+  "--calendar-all-day-line",
+  "--calendar-now-dot",
+  "--calendar-detail-card",
 ];
 
 const REMOVED_WITH_THE_DAY_TILES = [
@@ -198,15 +215,26 @@ describe("the Default theme", () => {
   const properties = toCustomProperties(defaultTheme);
   const reference: Record<string, string> = defaultReference;
 
-  it("keeps every custom property it had before themes existed, with the same value, except those of the day tiles", () => {
+  it("keeps every custom property it had before themes existed, with the same value, except those of the day tiles and of the hour grid", () => {
+    const removed = [
+      ...REMOVED_WITH_THE_DAY_TILES,
+      ...REMOVED_WITH_THE_HOUR_GRID,
+    ];
     const kept = Object.entries(reference).filter(
-      ([name]) => !REMOVED_WITH_THE_DAY_TILES.includes(name),
+      ([name]) => !removed.includes(name),
     );
 
     expect(Object.keys(reference)).toHaveLength(262);
-    expect(kept).toHaveLength(262 - REMOVED_WITH_THE_DAY_TILES.length);
+    expect(kept).toHaveLength(262 - removed.length);
     for (const [name, value] of kept) {
       expect(properties[name as keyof typeof properties], name).toBe(value);
+    }
+  });
+
+  it("no longer defines the properties of the hour grid of the calendar", () => {
+    for (const name of REMOVED_WITH_THE_HOUR_GRID) {
+      expect(reference[name], name).toBeDefined();
+      expect(properties[name as keyof typeof properties], name).toBeUndefined();
     }
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyPlanStatistics, planStatistics } from "./plan-samples";
+import { emptyPlanStatistics, planStatistics, timesA } from "./plan-samples";
 import {
   goalCharts,
   isEmptyStatistics,
@@ -13,7 +13,7 @@ import {
 
 const STATISTICS = planStatistics();
 
-describe("the statistics of the plans", () => {
+describe("the statistics of the routines", () => {
   it("are empty while nothing was done, declined or missed", () => {
     expect(isEmptyStatistics(emptyPlanStatistics())).toBe(true);
     expect(isEmptyStatistics(STATISTICS)).toBe(false);
@@ -31,7 +31,7 @@ describe("the statistics of the plans", () => {
       ["Declined", "10 %", "4 skipped honestly"],
       ["Missed", "15 %", "6 passed with no action"],
       ["Best streak", "9", "5 postponed"],
-      ["Kept best on", "Wednesday", "of the scheduled plans"],
+      ["Kept best on", "Wednesday", "of the routines on fixed days"],
     ]);
     expect(
       overallKpis(emptyPlanStatistics()).map((item) => item.value),
@@ -80,11 +80,11 @@ describe("the statistics of the plans", () => {
     );
     expect(weekdaySummary(STATISTICS)).toBe("Kept best on Wednesday");
     expect(weekdaySummary(emptyPlanStatistics())).toBe(
-      "No scheduled plan was settled yet",
+      "No routine on fixed days was settled yet",
     );
   });
 
-  it("chart each period goal against its target", () => {
+  it("chart each frequency against its target, and no routine on fixed days", () => {
     const [reading, ...others] = goalCharts(STATISTICS);
 
     expect(others).toEqual([]);
@@ -102,7 +102,86 @@ describe("the statistics of the plans", () => {
     ]);
   });
 
-  it("give one row per plan, and mark the deleted ones", () => {
+  it("name the periods of a frequency by its rhythm: weeks, months, or periods of several weeks", () => {
+    const [, reading] = STATISTICS.plans;
+    if (reading === undefined) {
+      throw new Error("The sample routine is missing");
+    }
+    const periods = [
+      {
+        periodStart: "2026-10-19",
+        periodEnd: "2026-11-01",
+        amount: 1,
+        target: 1,
+        state: "done" as const,
+      },
+      {
+        periodStart: "2026-11-02",
+        periodEnd: "2026-11-15",
+        amount: 0,
+        target: 1,
+        state: "missed" as const,
+      },
+      {
+        periodStart: "2026-11-16",
+        periodEnd: "2026-11-29",
+        amount: 0,
+        target: 1,
+        state: "planned" as const,
+      },
+    ];
+    const chartOf = (
+      rhythm: typeof reading.rhythm,
+      status: typeof reading.status = "active",
+    ) =>
+      goalCharts({
+        ...STATISTICS,
+        plans: [
+          {
+            ...reading,
+            id: 2,
+            name: "Change the sheets",
+            status,
+            rhythm,
+            periods,
+          },
+        ],
+      })[0];
+
+    expect(chartOf(timesA(1, "week", 2))).toMatchObject({
+      key: 2,
+      title: "Change the sheets",
+      summary: "Reached in 1 of 2 periods",
+      limit: { value: 1, label: "Goal 1 time" },
+    });
+    expect(
+      chartOf(timesA(1, "week", 2))?.bars.map((bar) => [
+        bar.title,
+        bar.valueText,
+      ]),
+    ).toEqual([
+      ["Period ending Sun 1 Nov", "1 of 1 time"],
+      ["Period ending Sun 15 Nov", "0 of 1 time"],
+      ["Period ending Sun 29 Nov", "0 of 1 time"],
+    ]);
+    expect(chartOf(timesA(1, "month"))).toMatchObject({
+      summary: "Reached in 1 of 2 months",
+    });
+    expect(chartOf(timesA(1, "month"))?.bars[0]?.title).toBe(
+      "Month ending Sun 1 Nov",
+    );
+    expect(chartOf(timesA(1), "archived")?.title).toBe(
+      "Change the sheets (deleted)",
+    );
+    expect(
+      goalCharts({
+        ...STATISTICS,
+        plans: [{ ...reading, periods: [] }],
+      }),
+    ).toEqual([]);
+  });
+
+  it("give one row per routine, and mark the deleted ones", () => {
     const [vacuum] = STATISTICS.plans;
     if (vacuum === undefined) {
       throw new Error("The sample plan is missing");
@@ -113,7 +192,7 @@ describe("the statistics of the plans", () => {
       name: "Vacuum",
       tone: "home",
       category: "Home",
-      rule: "Every 7 days, give or take 2",
+      rule: "Every Wednesday",
       archived: false,
       success: "75 %",
       declined: "8 %",
@@ -124,5 +203,18 @@ describe("the statistics of the plans", () => {
     expect(statisticsRow({ ...vacuum, status: "archived" }).archived).toBe(
       true,
     );
+    expect(
+      statisticsRow({
+        ...vacuum,
+        category: "other",
+        name: "Stretching",
+        rhythm: timesA(3),
+      }),
+    ).toMatchObject({
+      name: "Stretching",
+      tone: "neutral",
+      category: "Other",
+      rule: "3 times a week",
+    });
   });
 });

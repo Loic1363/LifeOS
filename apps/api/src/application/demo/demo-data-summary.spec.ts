@@ -65,7 +65,7 @@ describe("summarizeDemoData", () => {
   it("counts the plans and the occurrences that were settled or postponed", () => {
     const { plans } = summarizeDemoData(generateDemoData(TODAY));
 
-    expect(plans.plans).toBe(8);
+    expect(plans.plans).toBe(9);
     expect(plans.occurrences).toBeGreaterThan(plans.plans);
   });
 

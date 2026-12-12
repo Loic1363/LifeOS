@@ -12,6 +12,7 @@ import type { MilestonesRunner } from "../../application/milestones/milestones-r
 import {
   MilestonesAfterChangeInterceptor,
   MilestonesAfterGarminSync,
+  changesNothingCounted,
   isChangeRequest,
   isFilesRequest,
   runSummaryText,
@@ -73,6 +74,32 @@ describe("isFilesRequest", () => {
   });
 });
 
+describe("changesNothingCounted", () => {
+  it.each([
+    "/api/plans/preview",
+    "/api/plans/preview?from=form",
+    "/api/plans/preview/",
+    "/api/files/folders",
+    "/api/files-lock/session",
+  ])("knows %s", (address) => {
+    expect(changesNothingCounted(address)).toBe(true);
+  });
+
+  it.each([
+    "/api/plans",
+    "/api/plans/7",
+    "/api/plans/7/status",
+    "/api/plans/7/occurrences/2026-12-01",
+    "/api/plans/previews",
+    "/api/plans/7/preview",
+    "/plans/preview",
+    "/api/days/2026-11-19",
+    "",
+  ])("leaves %j alone", (address) => {
+    expect(changesNothingCounted(address)).toBe(false);
+  });
+});
+
 describe("MilestonesAfterChangeInterceptor", () => {
   async function requestsAfter(
     method: string,
@@ -103,6 +130,19 @@ describe("MilestonesAfterChangeInterceptor", () => {
     expect(await requestsAfter("PUT", "/api/files/content?name=a")).toBe(0);
     expect(await requestsAfter("DELETE", "/api/files/trash")).toBe(0);
     expect(await requestsAfter("POST", "/api/files-lock/session")).toBe(0);
+  });
+
+  it("asks for nothing after a plan preview request, which is not a change that asks for a run", async () => {
+    expect(await requestsAfter("POST", "/api/plans/preview")).toBe(0);
+    expect(await requestsAfter("POST", "/api/plans/preview?planId=7")).toBe(0);
+  });
+
+  it("still asks for a run after a plan is added, replaced or acted on", async () => {
+    expect(await requestsAfter("POST", "/api/plans")).toBe(1);
+    expect(await requestsAfter("PUT", "/api/plans/7")).toBe(1);
+    expect(
+      await requestsAfter("PUT", "/api/plans/7/occurrences/2026-12-01"),
+    ).toBe(1);
   });
 });
 

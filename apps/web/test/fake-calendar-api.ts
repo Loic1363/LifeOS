@@ -9,6 +9,9 @@ import {
   type CalendarEvent,
   type CalendarEventInput,
   type Occurrence,
+  type Plan,
+  type PlanOccurrence,
+  type PlanPeriod,
   type Recurrence,
 } from "@lifeos/contracts";
 import { addDays, addMonths, daysBetween } from "../src/data";
@@ -51,7 +54,6 @@ const EVERY_SOURCE = {
   runs: true,
   outings: true,
   workouts: true,
-  plans: true,
 };
 
 export function defaultCalendars(): Calendar[] {
@@ -83,7 +85,6 @@ export function automaticSources(): AutomaticSource[] {
     { key: "runs", name: "Runs", color: "activity" },
     { key: "outings", name: "Outings", color: "social" },
     { key: "workouts", name: "Workouts", color: "gym" },
-    { key: "plans", name: "Plans", color: "neutral" },
   ];
 }
 
@@ -98,7 +99,6 @@ export function automaticOccurrence(
     runs: "run",
     outings: "outing",
     workouts: "workout",
-    plans: "plan",
   } as const;
   return {
     key: `${source}-${startDate}-${title}`,
@@ -117,6 +117,36 @@ export function automaticOccurrence(
     plan: null,
     ...overrides,
   };
+}
+
+export function routineOccurrence(
+  plan: PlanOccurrence,
+  overrides: Partial<Occurrence> = {},
+): Occurrence {
+  return {
+    key: `plan-${String(plan.planId)}@${plan.dueOn}`,
+    kind: "plan",
+    calendarId: null,
+    source: null,
+    eventId: null,
+    title: plan.title,
+    allDay: plan.startTime === null,
+    startDate: plan.shownOn,
+    startTime: plan.startTime,
+    endDate: plan.shownOn,
+    endTime: plan.startTime === null ? null : plan.endTime,
+    recurring: false,
+    run: null,
+    plan,
+    ...overrides,
+  };
+}
+
+function hasItsDay(occurrence: PlanOccurrence): boolean {
+  return (
+    !occurrence.onAnyDay ||
+    (occurrence.state !== "planned" && occurrence.state !== "postponed")
+  );
 }
 
 function seriesDate(
@@ -185,6 +215,10 @@ export class FakeCalendarApi {
   calendars: Calendar[] = defaultCalendars();
   events: CalendarEvent[] = [];
   automaticOccurrences: Occurrence[] = [];
+  routines: PlanOccurrence[] = [];
+  periods: PlanPeriod[] = [];
+  routinesOf: () => readonly Plan[] = () => [];
+  settledRoutines: () => readonly PlanOccurrence[] = () => [];
   private refusal: readonly ApiErrorIssue[] | null = null;
   private nextCalendarId = 3;
   private nextEventId = 1;
@@ -309,6 +343,7 @@ export class FakeCalendarApi {
         (occurrence) =>
           occurrence.source !== null && includes(occurrence.source),
       ),
+      ...this.shownRoutines().map((routine) => routineOccurrence(routine)),
     ]
       .filter(
         (occurrence) =>
@@ -321,7 +356,35 @@ export class FakeCalendarApi {
           (left.startTime ?? "").localeCompare(right.startTime ?? "") ||
           left.title.localeCompare(right.title),
       );
-    return { status: 200, body: { from, to, occurrences } };
+    const periods = [
+      ...this.periods,
+      ...this.livePlans().flatMap((plan) =>
+        plan.period === null ? [] : [plan.period],
+      ),
+    ].filter((period) => period.from <= to && period.to >= from);
+    return { status: 200, body: { from, to, occurrences, periods } };
+  }
+
+  private livePlans(): readonly Plan[] {
+    return this.routinesOf().filter((plan) => plan.status !== "archived");
+  }
+
+  private shownRoutines(): readonly PlanOccurrence[] {
+    const live = this.livePlans();
+    const settled = this.settledRoutines().filter((occurrence) =>
+      live.some((plan) => plan.id === occurrence.planId),
+    );
+    const open = live.flatMap((plan) =>
+      plan.next === null ||
+      settled.some(
+        (occurrence) =>
+          occurrence.planId === plan.id &&
+          occurrence.dueOn === plan.next?.dueOn,
+      )
+        ? []
+        : [plan.next],
+    );
+    return [...this.routines, ...settled, ...open].filter(hasItsDay);
   }
 
   private eventRoute(

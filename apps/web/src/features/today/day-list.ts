@@ -7,8 +7,7 @@ import type {
   GymWeek,
   LearningDayResponse,
   PlanDayResponse,
-  PlanOccurrence,
-  PlansResponse,
+  PlanPeriod,
   RecordsResponse,
   RunningWeek,
 } from "@lifeos/contracts";
@@ -16,12 +15,7 @@ import type { ListGroupTone } from "../../ui";
 import { goalLines } from "./day-list-goals";
 import { loggedLines, promptLines } from "./day-list-log";
 import type { DayLine, DayListGroup } from "./day-list-model";
-import {
-  nextPlanLine,
-  occurrenceKey,
-  planLines,
-  type DayRun,
-} from "./day-list-plans";
+import { nextPlanLine, planLines, type DayRun } from "./day-list-plans";
 import { runTexts } from "./day-log-texts";
 
 export const TO_DO_TODAY = "To do today";
@@ -35,7 +29,6 @@ export interface DayListSources {
   readonly day: DayResponse | undefined;
   readonly today: CalendarDateText | undefined;
   readonly planDay?: PlanDayResponse | undefined;
-  readonly plans?: PlansResponse | undefined;
   readonly gymWeek?: GymWeek | undefined;
   readonly runningWeek?: RunningWeek | undefined;
   readonly goals?: GoalsResponse | undefined;
@@ -68,22 +61,15 @@ function runOfTheDay(
       };
 }
 
-function currentGoals(plans: PlansResponse | undefined): PlanOccurrence[] {
-  return (plans?.plans ?? []).flatMap((plan) =>
-    plan.status === "active" && plan.current !== null ? [plan.current] : [],
-  );
-}
+const TIMES = "times";
 
-function withoutRepeats(
-  occurrences: readonly PlanOccurrence[],
-): readonly PlanOccurrence[] {
-  const seen = new Set<string>();
-  return occurrences.filter((occurrence) => {
-    const key = occurrenceKey(occurrence);
-    const isNew = !seen.has(key);
-    seen.add(key);
-    return isNew;
-  });
+function periodsShown(
+  planDay: PlanDayResponse | undefined,
+  onToday: boolean,
+): readonly PlanPeriod[] {
+  return (planDay?.periods ?? []).filter(
+    (period) => onToday || period.to === planDay?.date,
+  );
 }
 
 function group(
@@ -120,13 +106,14 @@ export function dayList(sources: DayListSources): DayList | null {
     day.date,
     run,
   );
+  const periods = periodsShown(planDay, onToday);
   const goals = goalLines({
     today,
     onToday,
-    goalOccurrences: withoutRepeats([
-      ...occurrences.filter((occurrence) => occurrence.goal !== null),
-      ...(onToday ? currentGoals(sources.plans) : []),
-    ]),
+    goalOccurrences: periods.flatMap((period) =>
+      period.unit === TIMES || period.toActOn === null ? [] : [period.toActOn],
+    ),
+    timesPeriods: periods.filter((period) => period.unit === TIMES),
     gymWeek: sources.gymWeek,
     runningWeek: sources.runningWeek,
     weeklyRunningKm: sources.goals?.weeklyRunningKm ?? null,

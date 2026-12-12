@@ -82,7 +82,7 @@ export function overallKpis(
     {
       label: "Kept best on",
       value: bestWeekday === null ? "–" : formatPlanWeekday(bestWeekday),
-      secondary: "of the scheduled plans",
+      secondary: "of the routines on fixed days",
     },
   ];
 }
@@ -135,7 +135,7 @@ export function weekdayBars(
 export function weekdaySummary(statistics: PlanStatisticsResponse): string {
   const { bestWeekday } = statistics.overall;
   return bestWeekday === null
-    ? "No scheduled plan was settled yet"
+    ? "No routine on fixed days was settled yet"
     : `Kept best on ${formatPlanWeekday(bestWeekday)}`;
 }
 
@@ -153,14 +153,22 @@ export interface GoalChartView {
   readonly limit: ChartLimit;
 }
 
+function periodNounOf(period: "week" | "month", everyWeeks: number): string {
+  if (period === "month") {
+    return "month";
+  }
+  return everyWeeks === 1 ? "week" : "period";
+}
+
 export function goalCharts(
   statistics: PlanStatisticsResponse,
 ): readonly GoalChartView[] {
   return statistics.plans.flatMap((entry) => {
     const { rhythm } = entry;
-    if (rhythm.kind !== "goal" || entry.periods.length === 0) {
+    if (rhythm.kind !== "frequency" || entry.periods.length === 0) {
       return [];
     }
+    const periodNoun = periodNounOf(rhythm.period, rhythm.everyWeeks);
     const reached = entry.periods.filter(
       (period) => period.state === "done",
     ).length;
@@ -168,7 +176,7 @@ export function goalCharts(
       (period) => period.state !== "planned",
     ).length;
     const goal = `Goal ${formatPlanAmount(rhythm.amount, rhythm.unit)}`;
-    const summary = `Reached in ${String(reached)} of ${String(ended)} ${rhythm.period}${ended === 1 ? "" : "s"}`;
+    const summary = `Reached in ${String(reached)} of ${String(ended)} ${periodNoun}${ended === 1 ? "" : "s"}`;
     return [
       {
         key: entry.id,
@@ -181,7 +189,7 @@ export function goalCharts(
             .split(" ")
             .slice(1)
             .join(" "),
-          title: `${rhythm.period === "week" ? "Week" : "Month"} ending ${formatDate(toLocalDate(period.periodEnd))}`,
+          title: `${periodNoun.charAt(0).toUpperCase()}${periodNoun.slice(1)} ending ${formatDate(toLocalDate(period.periodEnd))}`,
           value: period.amount,
           valueText: formatPlanProgress(
             period.amount,

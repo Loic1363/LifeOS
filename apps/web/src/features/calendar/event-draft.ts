@@ -11,7 +11,7 @@ import {
 } from "@lifeos/contracts";
 import { addDays, daysBetween, toLocalDate } from "../../data";
 import { formatDate, formatDayMonthYear, formatTimeRange } from "../../style";
-import { MINUTES_PER_DAY, MINUTES_PER_HOUR, minuteOf } from "./event-layout";
+import { MINUTES_PER_DAY, MINUTES_PER_HOUR, minuteOf } from "./event-times";
 
 export type RepeatChoice = "never" | RecurrenceFrequency;
 

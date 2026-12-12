@@ -3,7 +3,9 @@ import type {
   PlanDayResponse,
   PlanGoalProgress,
   PlanOccurrence as PlanOccurrenceResponse,
+  PlanPeriod as PlanPeriodResponse,
   PlanPresetsResponse,
+  PlanPreviewResponse,
   PlanRecentOccurrence,
   PlanRhythm as PlanRhythmResponse,
   PlanStatisticsResponse,
@@ -11,9 +13,13 @@ import type {
 } from "@lifeos/contracts";
 import type { PlanDayView } from "../../application/plans/get-plan-day.js";
 import type { PlanStatisticsView } from "../../application/plans/get-plan-statistics.js";
-import type { PlansView } from "../../application/plans/manage-plans.js";
+import type {
+  PlanPreview,
+  PlansView,
+} from "../../application/plans/manage-plans.js";
 import type {
   OccurrenceView,
+  PeriodView,
   PlanSummary,
 } from "../../application/plans/plan-views.js";
 import {
@@ -23,6 +29,8 @@ import {
 import { formatMinuteOfDay } from "../../domain/calendar/time-of-day.js";
 import {
   type PlanOccurrence,
+  isOneTimeOfAPeriod,
+  isPeriodResult,
   wasPostponed,
 } from "../../domain/plans/occurrence.js";
 import { type Plan, statusOf } from "../../domain/plans/plan.js";
@@ -55,15 +63,17 @@ export function toRhythmResponse(rhythm: PlanRhythm): PlanRhythmResponse {
     ? {
         kind: "weekdays",
         weekdays: [...rhythm.weekdays],
+        everyWeeks: rhythm.everyWeeks,
         startTime: optionalTime(rhythm.startMinute),
         endTime: optionalTime(rhythm.endMinute),
+        endsOn: optionalDate(rhythm.endsOn),
       }
     : rhythm;
 }
 
 function goalProgress(occurrence: PlanOccurrence): PlanGoalProgress | null {
   const { goal } = occurrence.snapshot;
-  if (goal === null) {
+  if (goal === null || !isPeriodResult(occurrence)) {
     return null;
   }
   const amount = occurrence.amount ?? 0;
@@ -96,7 +106,7 @@ export function toOccurrenceResponse(
     postponedFrom: wasPostponed(occurrence)
       ? formatCalendarDate(occurrence.dueOn)
       : null,
-    overdueSince: optionalDate(view.overdueSince),
+    onAnyDay: isOneTimeOfAPeriod(occurrence),
     startTime: optionalTime(occurrence.snapshot.startMinute),
     endTime: optionalTime(occurrence.snapshot.endMinute),
     targetKm: occurrence.snapshot.targetKm,
@@ -105,6 +115,39 @@ export function toOccurrenceResponse(
     actions: [...limits.actions],
     doneWithin: spanResponse(limits.doneWithin),
     postponeWithin: spanResponse(limits.postponeWithin),
+  };
+}
+
+export function toPeriodResponse(view: PeriodView): PlanPeriodResponse {
+  const { period } = view;
+  return {
+    planId: period.plan.id,
+    category: period.plan.category,
+    title: period.title,
+    from: formatCalendarDate(period.from),
+    to: formatCalendarDate(period.to),
+    unit: period.unit,
+    target: period.target,
+    amount: period.amount,
+    percent:
+      period.target === 0
+        ? 0
+        : Math.floor((period.amount / period.target) * WHOLE),
+    declined: period.declined,
+    missed: period.missed,
+    standing: period.standing,
+    toActOn: view.toActOn === null ? null : toOccurrenceResponse(view.toActOn),
+  };
+}
+
+export function toPreviewResponse(preview: PlanPreview): PlanPreviewResponse {
+  return {
+    dates: preview.dates.map(formatCalendarDate),
+    periods: preview.periods.map((period) => ({
+      from: formatCalendarDate(period.from),
+      to: formatCalendarDate(period.to),
+      amount: period.amount,
+    })),
   };
 }
 
@@ -138,8 +181,7 @@ export function toPlanResponse(summary: PlanSummary): PlanResponse {
     pausedOn: optionalDate(plan.pausedOn),
     archivedOn: optionalDate(plan.archivedOn),
     next: summary.next === null ? null : toOccurrenceResponse(summary.next),
-    current:
-      summary.current === null ? null : toOccurrenceResponse(summary.current),
+    period: summary.period === null ? null : toPeriodResponse(summary.period),
     streak: summary.streak,
     recent: summary.recent.map(recentResponse),
   };
@@ -173,6 +215,7 @@ export function toPlanDayResponse(view: PlanDayView): PlanDayResponse {
     today: formatCalendarDate(view.today),
     hasPlans: view.hasPlans,
     items: view.items.map(toOccurrenceResponse),
+    periods: view.periods.map(toPeriodResponse),
     next: view.next === null ? null : toOccurrenceResponse(view.next),
   };
 }

@@ -47,6 +47,7 @@ import {
   type NewPlanInput,
   type PlanDayQuery,
   type PlanInput,
+  type PlanPreviewInput,
   type PlanOccurrenceActionInput,
   type PlanOccurrencePath,
   type PlanStatisticsQuery,
@@ -125,6 +126,7 @@ import {
   newPlanInputSchema,
   planDayQuerySchema,
   planInputSchema,
+  planPreviewInputSchema,
   planOccurrenceActionInputSchema,
   planOccurrencePathSchema,
   planStatisticsQuerySchema,
@@ -489,6 +491,10 @@ export const newPlanInputPipe = new ZodValidationPipe<NewPlanInput>(
 );
 
 export const planInputPipe = new ZodValidationPipe<PlanInput>(planInputSchema);
+
+export const planPreviewInputPipe = new ZodValidationPipe<PlanPreviewInput>(
+  planPreviewInputSchema,
+);
 
 export const planStatusInputPipe = new ZodValidationPipe<PlanStatusInput>(
   planStatusInputSchema,

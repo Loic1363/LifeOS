@@ -52,7 +52,6 @@ describe("generateDemoCalendar", () => {
         runs: true,
         outings: true,
         workouts: true,
-        plans: true,
       },
     });
     expect(calendar.events).toHaveLength(16);

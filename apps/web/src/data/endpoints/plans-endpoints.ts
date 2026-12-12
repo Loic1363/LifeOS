@@ -2,6 +2,7 @@ import {
   planDayResponseSchema,
   planOccurrenceResponseSchema,
   planPresetsResponseSchema,
+  planPreviewResponseSchema,
   planSchema,
   planStatisticsResponseSchema,
   plansResponseSchema,
@@ -13,6 +14,8 @@ import {
   type PlanOccurrenceActionFields,
   type PlanOccurrenceResponse,
   type PlanPresetsResponse,
+  type PlanPreviewFields,
+  type PlanPreviewResponse,
   type PlanStatisticsResponse,
   type PlanStatus,
   type PlansResponse,
@@ -46,6 +49,16 @@ export function fetchPlanStatistics(
   return requestJson(
     planStatisticsResponseSchema,
     `${PLANS}/statistics?weeks=${String(weeks)}`,
+  );
+}
+
+export function postPlanPreview(
+  input: PlanPreviewFields,
+): Promise<PlanPreviewResponse> {
+  return requestJson(
+    planPreviewResponseSchema,
+    `${PLANS}/preview`,
+    jsonBody("POST", input),
   );
 }
 

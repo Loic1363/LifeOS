@@ -2,6 +2,7 @@ import type {
   CalendarDateText,
   GymWeek,
   PlanOccurrence,
+  PlanPeriod,
   RunningWeek,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../data";
@@ -13,7 +14,7 @@ import {
   formatPlanProgress,
   formatSessions,
 } from "../../style";
-import { stateLabelOf, toneOf } from "../plans/occurrence-view";
+import { stateLabelOf } from "../plans/occurrence-view";
 import {
   SEPARATOR,
   areaOf,
@@ -24,7 +25,11 @@ import {
   type DayLine,
   type DayLineChip,
 } from "./day-list-model";
-import { occurrenceAction, occurrenceKey } from "./day-list-plans";
+import {
+  occurrenceAction,
+  occurrenceKey,
+  routineAreaOf,
+} from "./day-list-plans";
 
 export const TO_WATCH_MARK = "To watch";
 export const GOAL_REACHED = "Goal reached";
@@ -37,6 +42,7 @@ export interface GoalSources {
   readonly today: CalendarDateText;
   readonly onToday: boolean;
   readonly goalOccurrences: readonly PlanOccurrence[];
+  readonly timesPeriods?: readonly PlanPeriod[];
   readonly gymWeek: GymWeek | undefined;
   readonly runningWeek: RunningWeek | undefined;
   readonly weeklyRunningKm: number | null;
@@ -193,8 +199,75 @@ function goalLine(
   return {
     key: occurrenceKey(occurrence),
     name: occurrence.title,
-    ...areaOf(toneOf(occurrence)),
+    ...routineAreaOf(occurrence.category),
     ...occurrenceAction(occurrence, today),
+  };
+}
+
+export const MISSED_PERIOD = "Missed";
+export const DECLINED_PERIOD = "Declined";
+
+function timesLine(
+  period: PlanPeriod,
+  today: CalendarDateText,
+): Pick<DayLine, "key" | "name" | "area" | "areaLabel" | "action"> {
+  return {
+    key: `period-${String(period.planId)}@${period.to}`,
+    name: period.title,
+    ...routineAreaOf(period.category),
+    ...(period.toActOn === null ? {} : occurrenceAction(period.toActOn, today)),
+  };
+}
+
+function timesProgress(period: PlanPeriod): string {
+  return formatPlanProgress(period.amount, period.target, period.unit);
+}
+
+function watchedTimes(
+  period: PlanPeriod,
+  today: CalendarDateText,
+): WatchedGoal {
+  const endChip = periodEndChip(today, period.to);
+  const progress = timesProgress(period);
+  const left = period.target - period.amount - period.declined - period.missed;
+  return {
+    periodEnd: period.to,
+    line: {
+      ...timesLine(period, today),
+      mark: "watch",
+      markLabel: TO_WATCH_MARK,
+      value: toGo(formatPlanAmount(left, period.unit)),
+      ...withChip(endChip),
+      progress: {
+        fraction: fractionOf(period.amount, period.target),
+        text: progress,
+      },
+      ...withContext(watchedContext(progress, period.to, endChip)),
+    },
+  };
+}
+
+function keptTimes(period: PlanPeriod, today: CalendarDateText): DayLine {
+  const complete = period.amount >= period.target;
+  return {
+    ...timesLine(period, today),
+    mark: "done",
+    markLabel: complete ? GOAL_REACHED : timesProgress(period),
+    value: timesProgress(period),
+    ...withChip(complete ? { text: GOAL_REACHED, tone: "ok" } : undefined),
+    context: capitalised(endsOn(period.to)),
+  };
+}
+
+function leftTimes(period: PlanPeriod, today: CalendarDateText): DayLine {
+  const missed = period.standing === "missed";
+  return {
+    ...timesLine(period, today),
+    mark: missed ? "missed" : "declined",
+    markLabel: missed ? MISSED_PERIOD : DECLINED_PERIOD,
+    value: timesProgress(period),
+    ...(missed ? { flagged: true } : {}),
+    context: missed ? MISSED_PERIOD : DECLINED_PERIOD,
   };
 }
 
@@ -298,23 +371,41 @@ export function goalLines(sources: GoalSources): GoalLines {
       : undefined;
   const gymReached =
     gymWeek !== undefined && gymWeek.sessions >= gymWeek.target;
+  const times = [...(sources.timesPeriods ?? [])].sort((left, right) =>
+    left.title.localeCompare(right.title, "en"),
+  );
+  const openTimes = times.filter(
+    (period) => onToday && period.standing === "open",
+  );
   const watched: readonly WatchedGoal[] = [
     ...(gymWeek === undefined || gymReached
       ? []
       : [watchedGymWeek(gymWeek, today)]),
+    ...openTimes.map((period) => watchedTimes(period, today)),
     ...(runningWeek === undefined
       ? []
       : watchedRunningWeek(runningWeek, sources.weeklyRunningKm, today)),
     ...watchedPlans.map((occurrence) => watchedPlanGoal(occurrence, today)),
   ];
   return {
-    todo: unreached
-      .filter((occurrence) => !watchedPlans.includes(occurrence))
-      .map((occurrence) => leftPlanGoal(occurrence, today)),
+    todo: [
+      ...unreached
+        .filter((occurrence) => !watchedPlans.includes(occurrence))
+        .map((occurrence) => leftPlanGoal(occurrence, today)),
+      ...times
+        .filter((period) => period.standing === "missed")
+        .map((period) => leftTimes(period, today)),
+    ],
     watch: [...watched].sort(byPeriodEnd).map(({ line }) => line),
     done: [
       ...(gymWeek !== undefined && gymReached ? [reachedGymWeek(gymWeek)] : []),
       ...settled.map((occurrence) => settledPlanGoal(occurrence, today)),
+      ...times
+        .filter((period) => period.standing === "done")
+        .map((period) => keptTimes(period, today)),
+      ...times
+        .filter((period) => period.standing === "declined")
+        .map((period) => leftTimes(period, today)),
     ],
   };
 }

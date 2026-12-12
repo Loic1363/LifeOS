@@ -18,6 +18,7 @@ export type ActionsLayout = "full" | "compact";
 export interface OccurrenceActionsProps {
   occurrence: PlanOccurrence;
   today: CalendarDateText;
+  onDay?: CalendarDateText | undefined;
   layout?: ActionsLayout | undefined;
   onStartRoutine?: ((routineId: number) => void) | undefined;
   onActed?: (() => void) | undefined;
@@ -26,6 +27,7 @@ export interface OccurrenceActionsProps {
 export interface OccurrenceActionButtonsProps {
   occurrence: PlanOccurrence;
   today: CalendarDateText;
+  onDay?: CalendarDateText | undefined;
   layout?: ActionsLayout | undefined;
   onAct: (action: PlanOccurrenceActionFields) => Promise<void>;
   onStartRoutine?: ((routineId: number) => void) | undefined;
@@ -85,6 +87,7 @@ function besideMore(
 export function OccurrenceActions({
   occurrence,
   today,
+  onDay,
   layout,
   onStartRoutine,
   onActed,
@@ -94,6 +97,7 @@ export function OccurrenceActions({
     <OccurrenceActionButtons
       occurrence={occurrence}
       today={today}
+      onDay={onDay}
       layout={layout}
       onStartRoutine={onStartRoutine}
       onAct={async (action) => {
@@ -107,6 +111,7 @@ export function OccurrenceActions({
 export function OccurrenceActionButtons({
   occurrence,
   today,
+  onDay,
   layout = "full",
   onAct,
   onStartRoutine,
@@ -118,7 +123,7 @@ export function OccurrenceActionButtons({
   const { actions, title } = occurrence;
   const can = (action: PlanOccurrence["actions"][number]): boolean =>
     actions.includes(action);
-  const doneOn = defaultDoneOn(occurrence, today);
+  const doneOn = defaultDoneOn(occurrence, onDay ?? today);
   const postponeTo = defaultPostponeTo(occurrence);
   const within =
     picking === "done" ? occurrence.doneWithin : occurrence.postponeWithin;

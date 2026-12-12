@@ -1,7 +1,18 @@
 import type { PlanDetails } from "./plan.js";
+import type { FrequencyRhythm } from "./plan-rhythm.js";
 
 export interface PlanPreset extends PlanDetails {
   readonly key: string;
+}
+
+function everyWeeks(weeks: number): FrequencyRhythm {
+  return {
+    kind: "frequency",
+    period: "week",
+    everyWeeks: weeks,
+    unit: "times",
+    amount: 1,
+  };
 }
 
 export const PLAN_PRESETS: readonly PlanPreset[] = [
@@ -10,7 +21,7 @@ export const PLAN_PRESETS: readonly PlanPreset[] = [
     category: "home",
     name: "Tidy the room",
     link: null,
-    rhythm: { kind: "interval", every: 10, unit: "days", toleranceDays: 3 },
+    rhythm: everyWeeks(1),
     targetKm: null,
   },
   {
@@ -18,7 +29,7 @@ export const PLAN_PRESETS: readonly PlanPreset[] = [
     category: "home",
     name: "Vacuum",
     link: null,
-    rhythm: { kind: "interval", every: 17, unit: "days", toleranceDays: 3 },
+    rhythm: everyWeeks(2),
     targetKm: null,
   },
   {
@@ -26,7 +37,7 @@ export const PLAN_PRESETS: readonly PlanPreset[] = [
     category: "home",
     name: "Clean",
     link: null,
-    rhythm: { kind: "interval", every: 14, unit: "days", toleranceDays: 3 },
+    rhythm: everyWeeks(2),
     targetKm: null,
   },
   {
@@ -34,7 +45,13 @@ export const PLAN_PRESETS: readonly PlanPreset[] = [
     category: "home",
     name: "Change the sheets",
     link: null,
-    rhythm: { kind: "monthly", dayOfMonth: 1, toleranceDays: 3 },
+    rhythm: {
+      kind: "frequency",
+      period: "month",
+      everyWeeks: 1,
+      unit: "times",
+      amount: 1,
+    },
     targetKm: null,
   },
 ];

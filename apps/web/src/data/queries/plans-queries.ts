@@ -7,6 +7,8 @@ import type {
   PlanOccurrenceActionFields,
   PlanOccurrenceResponse,
   PlanPresetsResponse,
+  PlanPreviewFields,
+  PlanPreviewResponse,
   PlanStatisticsResponse,
   PlanStatus,
   PlansResponse,
@@ -24,6 +26,7 @@ import {
   fetchPlanStatistics,
   fetchPlans,
   postPlan,
+  postPlanPreview,
   putPlan,
   putPlanOccurrence,
   putPlanStatus,
@@ -40,6 +43,17 @@ export function usePlanPresets(): ServerState<PlanPresetsResponse> {
     queryKey: queryKeys.planPresets,
     queryFn: fetchPlanPresets,
     staleTime: Number.POSITIVE_INFINITY,
+  });
+}
+
+export function usePlanPreview(
+  input: PlanPreviewFields | null,
+): ServerState<PlanPreviewResponse> {
+  return useQuery({
+    queryKey: queryKeys.planPreview(JSON.stringify(input)),
+    queryFn: input === null ? skipToken : () => postPlanPreview(input),
+    placeholderData: (previous) => previous,
+    staleTime: 0,
   });
 }
 

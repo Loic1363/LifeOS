@@ -14,9 +14,7 @@ import {
   type PlanEvidence,
 } from "../src/domain/plans/plan-evidence.js";
 import type {
-  GoalRhythm,
-  IntervalRhythm,
-  MonthlyRhythm,
+  FrequencyRhythm,
   WeekdaysRhythm,
 } from "../src/domain/plans/plan-rhythm.js";
 import {
@@ -33,29 +31,47 @@ export function day(text: string): CalendarDate {
   return parsed.value;
 }
 
-export const EVERY_TEN_DAYS: IntervalRhythm = {
-  kind: "interval",
-  every: 10,
-  unit: "days",
-  toleranceDays: 3,
-};
-
 export const TUESDAY_EVENING: WeekdaysRhythm = {
   kind: "weekdays",
   weekdays: [2],
+  everyWeeks: 1,
   startMinute: 19 * 60,
   endMinute: 20 * 60,
+  endsOn: null,
 };
 
-export const FIRST_OF_THE_MONTH: MonthlyRhythm = {
-  kind: "monthly",
-  dayOfMonth: 1,
-  toleranceDays: 3,
-};
+export function onWeekdays(
+  weekdays: readonly number[],
+  changes: Partial<WeekdaysRhythm> = {},
+): WeekdaysRhythm {
+  return {
+    kind: "weekdays",
+    weekdays,
+    everyWeeks: 1,
+    startMinute: null,
+    endMinute: null,
+    endsOn: null,
+    ...changes,
+  };
+}
 
-export const HUNDRED_PAGES_A_WEEK: GoalRhythm = {
-  kind: "goal",
+export function timesA(
+  amount: number,
+  period: "week" | "month" = "week",
+  everyWeeks = 1,
+): FrequencyRhythm {
+  return { kind: "frequency", period, everyWeeks, unit: "times", amount };
+}
+
+export const ONCE_A_WEEK = timesA(1);
+export const THREE_TIMES_A_WEEK = timesA(3);
+export const ONCE_EVERY_TWO_WEEKS = timesA(1, "week", 2);
+export const ONCE_A_MONTH = timesA(1, "month");
+
+export const HUNDRED_PAGES_A_WEEK: FrequencyRhythm = {
+  kind: "frequency",
   period: "week",
+  everyWeeks: 1,
   unit: "pages",
   amount: 100,
 };
@@ -66,7 +82,7 @@ export function samplePlan(changes: Partial<Plan> = {}): Plan {
     category: "home",
     name: "Tidy the room",
     link: null,
-    rhythm: EVERY_TEN_DAYS,
+    rhythm: onWeekdays([2]),
     targetKm: null,
     activeFrom: day("2026-12-01"),
     pausedOn: null,
@@ -112,6 +128,14 @@ export function storedOccurrence(
   };
 }
 
+export function timeOfPeriod(
+  from: string,
+  to: string,
+  sample: StoredSample,
+): StoredSample {
+  return { windowStart: from, windowEnd: to, plannedOn: to, ...sample };
+}
+
 export interface TimelineSample {
   readonly plan: Plan;
   readonly today: string;
@@ -151,6 +175,10 @@ export function toldAll(
   occurrences: readonly PlanOccurrence[],
 ): readonly string[] {
   return occurrences.map(told);
+}
+
+export function windowOf(occurrence: PlanOccurrence): string {
+  return `${formatCalendarDate(occurrence.windowStart)} to ${formatCalendarDate(occurrence.windowEnd)}`;
 }
 
 export function onDays(...days: readonly string[]): readonly CalendarDate[] {

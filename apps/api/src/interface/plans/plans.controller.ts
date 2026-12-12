@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Inject,
   Param,
   Post,
@@ -18,6 +20,8 @@ import type {
   PlanOccurrencePath,
   PlanOccurrenceResponse,
   PlanPresetsResponse,
+  PlanPreviewInput,
+  PlanPreviewResponse,
   PlanStatisticsQuery,
   PlanStatisticsResponse,
   PlanStatusInput,
@@ -35,6 +39,7 @@ import {
   planInputPipe,
   planOccurrenceActionInputPipe,
   planOccurrencePathPipe,
+  planPreviewInputPipe,
   planStatisticsQueryPipe,
   planStatusInputPipe,
   recordIdPathPipe,
@@ -45,6 +50,7 @@ import {
   toPlanResponse,
   toPlansResponse,
   toPresetsResponse,
+  toPreviewResponse,
   toStatisticsResponse,
 } from "./plans-response.js";
 
@@ -83,6 +89,15 @@ export class PlansController {
         query.weeks === undefined ? undefined : Number(query.weeks),
       ),
     );
+  }
+
+  @Post("preview")
+  @HttpCode(HttpStatus.OK)
+  async preview(
+    @Body(planPreviewInputPipe) input: PlanPreviewInput,
+  ): Promise<PlanPreviewResponse> {
+    const { planId, ...draft } = input;
+    return toPreviewResponse(await this.plans.preview(draft, planId));
   }
 
   @Post()

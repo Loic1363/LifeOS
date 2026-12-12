@@ -80,7 +80,7 @@ export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
     ),
   },
   { slug: "calendar", label: "Calendar", render: () => <CalendarSection /> },
-  { slug: "plans", label: "Plans", render: () => <PlansSection /> },
+  { slug: "routines", label: "Routines", render: () => <PlansSection /> },
   { slug: "learning", label: "Learning", render: () => <LearningSection /> },
   {
     slug: "gym-figures",
@@ -126,6 +126,7 @@ export const FIRST_GUIDE_SECTION = "colors";
 
 const MOVED_GUIDE_SECTIONS: Readonly<Record<string, string>> = {
   colours: "colors",
+  plans: "routines",
 };
 
 export function guideSectionNamed(

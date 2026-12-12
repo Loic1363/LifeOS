@@ -3,6 +3,7 @@ import {
   type CalendarDate,
   addDays,
   calendarDatesEqual,
+  compareCalendarDates,
 } from "../../../src/domain/calendar/calendar-date.ts";
 import type { PlanOccurrence } from "../../../src/domain/plans/occurrence.ts";
 import {
@@ -12,6 +13,10 @@ import {
 } from "../../../src/domain/plans/occurrence-actions.ts";
 import type { Plan, PlanDetails } from "../../../src/domain/plans/plan.ts";
 import { NO_EVIDENCE } from "../../../src/domain/plans/plan-evidence.ts";
+import type {
+  FrequencyRhythm,
+  WeekdaysRhythm,
+} from "../../../src/domain/plans/plan-rhythm.ts";
 import { settlementOf } from "../../../src/domain/plans/plan-settlement.ts";
 import { planTimeline } from "../../../src/domain/plans/plan-timeline.ts";
 import {
@@ -36,6 +41,24 @@ export const EVENING_RUN_PLAN = "Evening run";
 export const LONG_RUN_PLAN = "Long run";
 export const READING_PLAN = "Weekly reading";
 export const EPISODES_PLAN = "Weekly episodes";
+export const STRETCHING_PLAN = "Stretching";
+export const WEEKLY_RUNS_PLAN = "Runs of the week";
+export const DEEP_CLEAN_PLAN = "Deep clean";
+export const PREVIEW_PLAN_NAMES = [
+  VACUUM_PLAN,
+  PLANTS_PLAN,
+  BATHROOM_PLAN,
+  SHEETS_PLAN,
+  DESK_PLAN,
+  STRETCHING_PLAN,
+  DEEP_CLEAN_PLAN,
+  STRENGTH_PLAN,
+  EVENING_RUN_PLAN,
+  LONG_RUN_PLAN,
+  WEEKLY_RUNS_PLAN,
+  READING_PLAN,
+  EPISODES_PLAN,
+] as const;
 
 const PLANS_SEED = PREVIEW_SEED + 4;
 const PROJECTION_DAYS = 62;
@@ -46,6 +69,11 @@ const SHEETS_LAST_DONE_DAYS_AGO = 16;
 const SHEETS_FIRST_DONE_DAYS_AGO = 100;
 const DESK_DONE_CHANCE = 0.8;
 const DESK_DECLINE_CHANCE = 0.08;
+const STRETCHING_TIMES_A_WEEK = 3;
+const STRETCHING_DONE_CHANCE = 0.36;
+const STRETCHING_DECLINE_CHANCE = 0.04;
+const WEEKLY_RUNS = 3;
+const DEEP_CLEAN_DONE_DAYS_AGO = [100, 70, 38];
 
 type Details = Omit<PlanDetails, "link">;
 
@@ -123,6 +151,9 @@ function afterStep(
   if (open === null) {
     throw new Error(`The preview plan ${plan.name} has nothing open`);
   }
+  if (compareCalendarDates(open.windowStart, on) > 0) {
+    return settled;
+  }
   const change = applyAction(
     { plan, timeline, evidence: NO_EVIDENCE, today: on },
     open.dueOn,
@@ -172,6 +203,38 @@ function fromEvidence(
   return { details, linkName, activeFrom, occurrences: [] };
 }
 
+function onTheWeekdaysOf(
+  daysAgoOffsets: readonly number[],
+  minutes: { readonly start: number; readonly end: number } | null,
+  today: CalendarDate,
+): WeekdaysRhythm {
+  return {
+    kind: "weekdays",
+    weekdays: [
+      ...new Set(daysAgoOffsets.map((offset) => weekdayDaysAgo(today, offset))),
+    ].sort((left, right) => left - right),
+    everyWeeks: 1,
+    startMinute: minutes?.start ?? null,
+    endMinute: minutes?.end ?? null,
+    endsOn: null,
+  };
+}
+
+function times(
+  amount: number,
+  period: FrequencyRhythm["period"] = "week",
+  everyWeeks = 1,
+): FrequencyRhythm {
+  return { kind: "frequency", period, everyWeeks, unit: "times", amount };
+}
+
+function amountAWeek(
+  unit: FrequencyRhythm["unit"],
+  amount: number,
+): FrequencyRhythm {
+  return { kind: "frequency", period: "week", everyWeeks: 1, unit, amount };
+}
+
 function weekly(
   name: string,
   daysAgoOffsets: readonly number[],
@@ -180,16 +243,7 @@ function weekly(
   return {
     category: "home",
     name,
-    rhythm: {
-      kind: "weekdays",
-      weekdays: [
-        ...new Set(
-          daysAgoOffsets.map((offset) => weekdayDaysAgo(today, offset)),
-        ),
-      ].sort((left, right) => left - right),
-      startMinute: null,
-      endMinute: null,
-    },
+    rhythm: onTheWeekdaysOf(daysAgoOffsets, null, today),
     targetKm: null,
   };
 }
@@ -205,16 +259,7 @@ function scheduled(
   return {
     category,
     name,
-    rhythm: {
-      kind: "weekdays",
-      weekdays: [
-        ...new Set(
-          daysAgoOffsets.map((offset) => weekdayDaysAgo(today, offset)),
-        ),
-      ].sort((left, right) => left - right),
-      startMinute: minutes?.start ?? null,
-      endMinute: minutes?.end ?? null,
-    },
+    rhythm: onTheWeekdaysOf(daysAgoOffsets, minutes, today),
     targetKm,
   };
 }
@@ -287,6 +332,19 @@ function deskSteps(random: SeededRandom): readonly Step[] {
   return [...steps, done(0)];
 }
 
+function stretchingSteps(random: SeededRandom): readonly Step[] {
+  const steps: Step[] = [];
+  for (let daysAgo = PLAN_HISTORY_DAYS; daysAgo > 0; daysAgo -= 1) {
+    const roll = random.next();
+    if (roll < STRETCHING_DONE_CHANCE) {
+      steps.push(done(daysAgo));
+    } else if (roll < STRETCHING_DONE_CHANCE + STRETCHING_DECLINE_CHANCE) {
+      steps.push(decline(daysAgo));
+    }
+  }
+  return steps;
+}
+
 export function generatePreviewPlans(today: CalendarDate): readonly DemoPlan[] {
   const random = createSeededRandom(PLANS_SEED);
   const firstWeekStart = addDays(today, -(PREVIEW_DAYS - DAYS_PER_WEEK));
@@ -298,12 +356,7 @@ export function generatePreviewPlans(today: CalendarDate): readonly DemoPlan[] {
       {
         category: "home",
         name: SHEETS_PLAN,
-        rhythm: {
-          kind: "interval",
-          every: SHEETS_EVERY_DAYS / DAYS_PER_WEEK,
-          unit: "weeks",
-          toleranceDays: 3,
-        },
+        rhythm: times(1, "week", SHEETS_EVERY_DAYS / DAYS_PER_WEEK),
         targetKm: null,
       },
       sheetsSteps(),
@@ -312,6 +365,26 @@ export function generatePreviewPlans(today: CalendarDate): readonly DemoPlan[] {
     withHistory(
       weekly(DESK_PLAN, [0, 1, 2, 3, 4, 5, 6], today),
       deskSteps(random),
+      today,
+    ),
+    withHistory(
+      {
+        category: "other",
+        name: STRETCHING_PLAN,
+        rhythm: times(STRETCHING_TIMES_A_WEEK),
+        targetKm: null,
+      },
+      stretchingSteps(random),
+      today,
+    ),
+    withHistory(
+      {
+        category: "home",
+        name: DEEP_CLEAN_PLAN,
+        rhythm: times(1, "month"),
+        targetKm: null,
+      },
+      DEEP_CLEAN_DONE_DAYS_AGO.map(done),
       today,
     ),
     fromEvidence(
@@ -345,9 +418,19 @@ export function generatePreviewPlans(today: CalendarDate): readonly DemoPlan[] {
     ),
     fromEvidence(
       {
+        category: "running",
+        name: WEEKLY_RUNS_PLAN,
+        rhythm: times(WEEKLY_RUNS),
+        targetKm: null,
+      },
+      null,
+      firstWeekStart,
+    ),
+    fromEvidence(
+      {
         category: "reading",
         name: READING_PLAN,
-        rhythm: { kind: "goal", period: "week", unit: "pages", amount: 70 },
+        rhythm: amountAWeek("pages", 70),
         targetKm: null,
       },
       null,
@@ -357,7 +440,7 @@ export function generatePreviewPlans(today: CalendarDate): readonly DemoPlan[] {
       {
         category: "series",
         name: EPISODES_PLAN,
-        rhythm: { kind: "goal", period: "week", unit: "episodes", amount: 3 },
+        rhythm: amountAWeek("episodes", 3),
         targetKm: null,
       },
       PREVIEW_SERIES_NAME,

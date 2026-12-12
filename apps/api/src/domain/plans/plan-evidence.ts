@@ -89,6 +89,7 @@ export function evidenceFor(
 ): PlanEvidence {
   switch (plan.category) {
     case "home":
+    case "other":
       return NO_EVIDENCE;
     case "gym":
       return { ...NO_EVIDENCE, sessionDays: sessionDays(sources.gymDays) };
@@ -133,34 +134,30 @@ export function evidenceFor(
   }
 }
 
-function earliest(dates: readonly CalendarDate[]): CalendarDate | null {
-  return dates.reduce<CalendarDate | null>(
-    (first, date) =>
-      first === null || compareCalendarDates(date, first) < 0 ? date : first,
-    null,
-  );
+function inOrder(dates: readonly CalendarDate[]): readonly CalendarDate[] {
+  return [...dates].sort(compareCalendarDates);
 }
 
 export function reachesDistance(km: number, targetKm: number | null): boolean {
   return targetKm === null || roundTo(km, KILOMETRE_DECIMALS) >= targetKm;
 }
 
-export function validationDay(
+export function validationDays(
   category: PlanCategory,
   snapshot: Pick<OccurrenceSnapshot, "targetKm">,
   evidence: PlanEvidence,
   span: DateSpan,
-): CalendarDate | null {
+): readonly CalendarDate[] {
   if (compareCalendarDates(span.from, span.to) > 0) {
-    return null;
+    return [];
   }
   switch (category) {
     case "gym":
-      return earliest(
+      return inOrder(
         evidence.sessionDays.filter((day) => isWithinSpan(day, span)),
       );
     case "running":
-      return earliest(
+      return inOrder(
         evidence.runs
           .filter(
             (run) =>
@@ -172,8 +169,18 @@ export function validationDay(
     case "home":
     case "reading":
     case "series":
-      return null;
+    case "other":
+      return [];
   }
+}
+
+export function validationDay(
+  category: PlanCategory,
+  snapshot: Pick<OccurrenceSnapshot, "targetKm">,
+  evidence: PlanEvidence,
+  span: DateSpan,
+): CalendarDate | null {
+  return validationDays(category, snapshot, evidence, span)[0] ?? null;
 }
 
 export function goalAmounts(
@@ -181,6 +188,8 @@ export function goalAmounts(
   evidence: PlanEvidence,
 ): readonly DatedAmount[] {
   switch (unit) {
+    case "times":
+      return [];
     case "pages":
       return evidence.pages;
     case "episodes":

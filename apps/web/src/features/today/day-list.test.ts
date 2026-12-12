@@ -4,9 +4,9 @@ import {
   type GymDayResponse,
   type GymWeek,
   type LearningDayResponse,
-  type Plan,
   type PlanDayResponse,
   type PlanOccurrence,
+  type PlanPeriod,
   type RunningWeek,
 } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
@@ -17,10 +17,10 @@ import {
   PLANS_TODAY,
   gymPlan,
   longRunPlan,
-  overdueSheetsPlan,
-  plan,
   planOccurrence,
+  planPeriod,
   readingGoalPlan,
+  timeOfTheWeek,
   vacuumPlan,
 } from "../plans/plan-samples";
 import {
@@ -34,8 +34,10 @@ import {
   type DayListSources,
 } from "./day-list";
 import {
+  DECLINED_PERIOD,
   GOAL_REACHED,
   GYM_THIS_WEEK,
+  MISSED_PERIOD,
   RUNNING_THIS_WEEK,
 } from "./day-list-goals";
 import { ESTIMATED_WEIGHT, NOT_LOGGED } from "./day-list-log";
@@ -45,7 +47,7 @@ import {
   type DayLine,
   type DayListGroup,
 } from "./day-list-model";
-import { LONGEST_RUN, OVERDUE } from "./day-list-plans";
+import { LONGEST_RUN, OTHER_LABEL } from "./day-list-plans";
 
 const TODAY = PLANS_TODAY;
 const YESTERDAY = "2026-11-17";
@@ -67,9 +69,17 @@ function planDay(
     today: TODAY,
     hasPlans: true,
     items: [...items],
+    periods: [],
     next: null,
     ...overrides,
   };
+}
+
+function periodsDay(
+  periods: readonly PlanPeriod[],
+  overrides: Partial<PlanDayResponse> = {},
+): PlanDayResponse {
+  return planDay([], { periods: [...periods], ...overrides });
 }
 
 function gymWeek(sessions: number, target = 3): GymWeek {
@@ -80,17 +90,13 @@ function runningWeek(distanceM: number): RunningWeek {
   return { ...WEEK, distanceM, runs: 2 };
 }
 
-function plansOf(...plans: readonly Plan[]): DayListSources["plans"] {
-  return { today: TODAY, plans: [...plans] };
-}
-
 function readingGoal(
   amount: number,
   overrides: Partial<PlanOccurrence> = {},
 ): PlanOccurrence {
-  const current = readingGoalPlan().current ?? planOccurrence();
+  const result = readingGoalPlan().next ?? planOccurrence();
   return {
-    ...current,
+    ...result,
     goal: {
       period: "week",
       unit: "pages",
@@ -102,8 +108,30 @@ function readingGoal(
   };
 }
 
-function readingPlan(occurrence: PlanOccurrence): Plan {
-  return readingGoalPlan({ current: occurrence, next: occurrence });
+function standingOf(state: PlanOccurrence["state"]): PlanPeriod["standing"] {
+  return state === "planned" || state === "postponed" ? "open" : state;
+}
+
+function readingPeriod(result: PlanOccurrence): PlanPeriod {
+  return planPeriod({
+    planId: result.planId,
+    category: result.category,
+    title: result.title,
+    from: result.windowStart,
+    to: result.windowEnd,
+    unit: "pages",
+    target: result.goal?.target ?? 0,
+    amount: result.goal?.amount ?? 0,
+    percent: result.goal?.percent ?? 0,
+    declined: result.state === "declined" ? 1 : 0,
+    missed: result.state === "missed" ? 1 : 0,
+    standing: standingOf(result.state),
+    toActOn: result,
+  });
+}
+
+function reading(result: PlanOccurrence): PlanDayResponse {
+  return periodsDay([readingPeriod(result)]);
 }
 
 function listOf(
@@ -162,7 +190,6 @@ function textsOf(groups: readonly DayListGroup[]): readonly string[] {
   );
 }
 
-const OVERDUE_SHEETS = overdueSheetsPlan().next ?? planOccurrence();
 const VACUUM = vacuumPlan().next ?? planOccurrence();
 const GYM_NEXT = gymPlan().next ?? planOccurrence();
 const LONG_RUN_NEXT = longRunPlan().next ?? planOccurrence();
@@ -250,15 +277,14 @@ describe("the list of a day", () => {
 });
 
 describe("To do today", () => {
-  it("lists the open plans as the API orders them, overdue first, then what is asked every day, then the next plan", () => {
+  it("lists the open routines as the API orders them, then what is asked every day, then the next routine", () => {
     const [todo] = listOf({
-      planDay: planDay([OVERDUE_SHEETS, VACUUM, GYM_NEXT], {
+      planDay: planDay([VACUUM, GYM_NEXT], {
         next: LONG_RUN_NEXT,
       }),
     });
 
     expect(namesOf(todo?.lines ?? [])).toEqual([
-      "Change the sheets",
       "Vacuum",
       "Home routine",
       "Weight",
@@ -266,36 +292,24 @@ describe("To do today", () => {
       "Mood and energy",
       "Next: Long run",
     ]);
-    expect(todo?.count).toBe(6);
+    expect(todo?.count).toBe(5);
   });
 
-  it("flags an overdue plan with its chip and keeps its actions", () => {
-    expect(
-      lineNamed(
-        { planDay: planDay([OVERDUE_SHEETS]) },
-        TO_DO_TODAY,
-        "Change the sheets",
-      ),
-    ).toMatchObject({
-      mark: "planned",
-      area: "home",
-      areaLabel: "Home",
-      value: "Due since 2 days",
-      flagged: true,
-      chip: { text: OVERDUE, tone: "problem" },
-      action: { kind: "occurrence", occurrence: OVERDUE_SHEETS },
-    });
-  });
-
-  it("shows when a plan is due and the last day of its window", () => {
+  it("gives a routine of the day its area, its time and its actions, without a flag or a chip", () => {
     const line = lineNamed(
       { planDay: planDay([VACUUM, GYM_NEXT]) },
       TO_DO_TODAY,
       "Vacuum",
     );
 
-    expect(line.value).toBe("Any time of the day");
-    expect(line.context).toBe("By Fri 20 Nov at the latest");
+    expect(line).toMatchObject({
+      mark: "planned",
+      area: "home",
+      areaLabel: "Home",
+      value: "Any time of the day",
+      action: { kind: "occurrence", occurrence: VACUUM },
+    });
+    expect(line.context).toBeUndefined();
     expect(line.flagged).toBeUndefined();
     expect(line.chip).toBeUndefined();
     expect(
@@ -307,7 +321,19 @@ describe("To do today", () => {
     ).toMatchObject({ area: "gym", areaLabel: "Gym", value: "18:30–19:30" });
   });
 
-  it("keeps a postponed plan to do, with the day it comes from", () => {
+  it("files a routine of the category Other under Other, in the neutral colour", () => {
+    const other = planOccurrence({
+      planId: 9,
+      category: "other",
+      title: "Call the family",
+    });
+
+    expect(
+      lineNamed({ planDay: planDay([other]) }, TO_DO_TODAY, "Call the family"),
+    ).toMatchObject({ area: "neutral", areaLabel: OTHER_LABEL });
+  });
+
+  it("keeps a postponed routine to do, with the day it comes from", () => {
     const postponed = planOccurrence({
       planId: 9,
       title: "Clean",
@@ -326,7 +352,7 @@ describe("To do today", () => {
     });
   });
 
-  it("gives no action to a plan that allows none", () => {
+  it("gives no action to a routine that allows none", () => {
     const fixed = planOccurrence({
       actions: [],
       doneWithin: null,
@@ -400,7 +426,7 @@ describe("To do today", () => {
     ]);
   });
 
-  it("names the next plan with its day and time, uncounted, leading to all the plans", () => {
+  it("names the next routine with its day and time, uncounted, leading to all the routines", () => {
     const tomorrow = {
       ...GYM_NEXT,
       dueOn: "2026-11-19",
@@ -434,7 +460,7 @@ describe("To do today", () => {
     ).toBe(0);
   });
 
-  it("gives the date of a next plan that is further away, with its distance when it has one", () => {
+  it("gives the date of a next routine that is further away, with its distance when it has one", () => {
     const line = lineNamed(
       { planDay: planDay([], { next: LONG_RUN_NEXT }) },
       TO_DO_TODAY,
@@ -445,7 +471,7 @@ describe("To do today", () => {
     expect(line.context).toBeUndefined();
   });
 
-  it("is titled To do on another day, without the next plan", () => {
+  it("is titled To do on another day, without the next routine", () => {
     const groups = listOf({
       day: dayResponse(YESTERDAY),
       planDay: planDay([], { date: YESTERDAY, next: LONG_RUN_NEXT }),
@@ -459,7 +485,7 @@ describe("To do today", () => {
     ]);
   });
 
-  it("keeps a missed plan of another day to do, flagged", () => {
+  it("keeps a missed routine of another day to do, flagged", () => {
     const missed = planOccurrence({
       dueOn: YESTERDAY,
       state: "missed",
@@ -479,7 +505,45 @@ describe("To do today", () => {
     ).toMatchObject({ mark: "missed", flagged: true, context: "Missed" });
   });
 
-  it("ignores the plans of another day than the one shown", () => {
+  it("leaves a time of a frequency that is still open to the group To watch", () => {
+    const sources = {
+      day: dayResponse(TODAY, EVERYTHING_LOGGED),
+      planDay: periodsDay([planPeriod()]),
+    };
+
+    expect(groupOf(listOf(sources), TO_DO_TODAY)).toBeUndefined();
+    expect(namesOf(linesOf(sources, TO_WATCH))).toEqual(["Stretching"]);
+  });
+
+  it("shows the missed period of a frequency on its last day among what was to do, flagged", () => {
+    const missed = planPeriod({
+      to: YESTERDAY,
+      amount: 1,
+      missed: 2,
+      standing: "missed",
+      toActOn: null,
+    });
+
+    expect(
+      lineNamed(
+        {
+          day: dayResponse(YESTERDAY),
+          planDay: periodsDay([missed], { date: YESTERDAY }),
+        },
+        TO_DO,
+        "Stretching",
+      ),
+    ).toMatchObject({
+      mark: "missed",
+      markLabel: MISSED_PERIOD,
+      areaLabel: OTHER_LABEL,
+      value: "1 of 3 times",
+      flagged: true,
+      context: MISSED_PERIOD,
+    });
+  });
+
+  it("ignores the routines of another day than the one shown", () => {
     expect(
       namesOf(
         linesOf(
@@ -577,10 +641,108 @@ describe("To watch", () => {
     ).toBeUndefined();
   });
 
-  it("lists a period goal of a plan from the first day, even at nothing, with its progress and its actions", () => {
+  it("lists the period of a frequency counted in times with what is left, its progress and the time to act on", () => {
+    const period = planPeriod();
+    const line = lineNamed(
+      { planDay: periodsDay([period]) },
+      TO_WATCH,
+      "Stretching",
+    );
+
+    expect(line).toMatchObject({
+      mark: "watch",
+      area: "neutral",
+      areaLabel: OTHER_LABEL,
+      value: "2 times to go",
+      context: "1 of 3 times · ends Sun 22 Nov",
+      progress: { fraction: 1 / 3, text: "1 of 3 times" },
+      action: { kind: "occurrence", occurrence: period.toActOn },
+    });
+    expect(line.chip).toBeUndefined();
+  });
+
+  it("counts a declined and a missed time out of what is left of a period", () => {
+    const period = planPeriod({ target: 4, amount: 1, declined: 1, missed: 1 });
+
+    expect(
+      lineNamed({ planDay: periodsDay([period]) }, TO_WATCH, "Stretching"),
+    ).toMatchObject({
+      value: "1 time to go",
+      context: "1 of 4 times · ends Sun 22 Nov",
+    });
+  });
+
+  it("moves a period counted in times to Done once no time is open, as reached only when every time was done", () => {
+    const complete = planPeriod({
+      amount: 3,
+      percent: 100,
+      standing: "done",
+      toActOn: null,
+    });
+    const partly = planPeriod({
+      amount: 2,
+      percent: 66,
+      declined: 1,
+      standing: "done",
+      toActOn: null,
+    });
+    const reached = lineNamed(
+      { planDay: periodsDay([complete]) },
+      DONE,
+      "Stretching",
+    );
+    const kept = lineNamed(
+      { planDay: periodsDay([partly]) },
+      DONE,
+      "Stretching",
+    );
+
+    expect(groupOf(listOf({ planDay: periodsDay([complete]) }), TO_WATCH)).toBe(
+      undefined,
+    );
+    expect(reached).toMatchObject({
+      mark: "done",
+      markLabel: GOAL_REACHED,
+      value: "3 of 3 times",
+      chip: { text: GOAL_REACHED, tone: "ok" },
+      context: "Ends Sun 22 Nov",
+    });
+    expect(reached.action).toBeUndefined();
+    expect(kept).toMatchObject({
+      mark: "done",
+      markLabel: "2 of 3 times",
+      value: "2 of 3 times",
+    });
+    expect(kept.chip).toBeUndefined();
+  });
+
+  it("moves a period whose times were all declined to Done, with its cross", () => {
+    const declined = planPeriod({
+      amount: 0,
+      percent: 0,
+      declined: 3,
+      standing: "declined",
+      toActOn: null,
+    });
+    const line = lineNamed(
+      { planDay: periodsDay([declined]) },
+      DONE,
+      "Stretching",
+    );
+
+    expect(line).toMatchObject({
+      mark: "declined",
+      markLabel: DECLINED_PERIOD,
+      value: "0 of 3 times",
+      context: DECLINED_PERIOD,
+    });
+    expect(line.flagged).toBeUndefined();
+  });
+
+  it("lists a period counted in an amount from the first day, even at nothing, with its progress and its actions", () => {
     const goal = readingGoal(40);
     const line = lineNamed(
-      { plans: plansOf(readingPlan(goal)) },
+      { planDay: reading(goal) },
       TO_WATCH,
       "Weekly reading",
     );
@@ -595,21 +757,21 @@ describe("To watch", () => {
     expect(line.chip).toBeUndefined();
     expect(
       lineNamed(
-        { plans: plansOf(readingPlan(readingGoal(0))) },
+        { planDay: reading(readingGoal(0)) },
         TO_WATCH,
         "Weekly reading",
       ).value,
     ).toBe("100 pages to go");
   });
 
-  it("moves a period goal to Done at its target, with its percentage", () => {
+  it("moves a period counted in an amount to Done at its target, with its percentage", () => {
     const reached = readingGoal(120, {
       state: "done",
       doneOn: YESTERDAY,
       resolvedBy: "automatic",
       actions: ["decline"],
     });
-    const sources = { plans: plansOf(readingPlan(reached)) };
+    const sources = { planDay: reading(reached) };
 
     expect(groupOf(listOf(sources), TO_WATCH)).toBeUndefined();
     expect(lineNamed(sources, DONE, "Weekly reading")).toMatchObject({
@@ -621,8 +783,8 @@ describe("To watch", () => {
     });
   });
 
-  it("takes a goal at its target as reached before the plans settle it", () => {
-    const sources = { plans: plansOf(readingPlan(readingGoal(100))) };
+  it("takes an amount at its target as reached before the routines settle it", () => {
+    const sources = { planDay: reading(readingGoal(100)) };
 
     expect(groupOf(listOf(sources), TO_WATCH)).toBeUndefined();
     expect(lineNamed(sources, DONE, "Weekly reading")).toMatchObject({
@@ -632,14 +794,14 @@ describe("To watch", () => {
     });
   });
 
-  it("moves a declined period goal to Done with its cross and no percentage", () => {
+  it("moves a declined period counted in an amount to Done with its cross and no percentage", () => {
     const declined = readingGoal(40, {
       state: "declined",
       resolvedBy: "manual",
       actions: ["reset"],
     });
     const line = lineNamed(
-      { plans: plansOf(readingPlan(declined)) },
+      { planDay: reading(declined) },
       DONE,
       "Weekly reading",
     );
@@ -691,14 +853,20 @@ describe("To watch", () => {
       ).context,
     ).toBeUndefined();
     expect(
-      lineNamed(
-        { plans: plansOf(readingPlan(endingToday)) },
-        TO_WATCH,
-        "Weekly reading",
-      ),
+      lineNamed({ planDay: reading(endingToday) }, TO_WATCH, "Weekly reading"),
     ).toMatchObject({
       chip: { text: ENDS_TODAY, tone: "warning" },
       context: "40 of 100 pages",
+    });
+    expect(
+      lineNamed(
+        { planDay: periodsDay([planPeriod({ to: TODAY })]) },
+        TO_WATCH,
+        "Stretching",
+      ),
+    ).toMatchObject({
+      chip: { text: ENDS_TODAY, tone: "warning" },
+      context: "1 of 3 times",
     });
   });
 
@@ -717,7 +885,7 @@ describe("To watch", () => {
     ).toBe("Ends Sun 22 Nov");
     expect(
       lineNamed(
-        { plans: plansOf(readingPlan(readingGoal(40))) },
+        { planDay: reading(readingGoal(40)) },
         TO_WATCH,
         "Weekly reading",
       ).context,
@@ -730,13 +898,14 @@ describe("To watch", () => {
         gymWeek: gymWeek(2),
         runningWeek: runningWeek(14_230),
         goals: goalsSchema.parse({ weeklyRunningKm: 20 }),
-        plans: plansOf(readingPlan(readingGoal(40))),
+        planDay: periodsDay([planPeriod(), readingPeriod(readingGoal(40))]),
       },
       TO_WATCH,
     );
 
     expect(lines.map((line) => [line.name, line.progress])).toEqual([
       [GYM_THIS_WEEK, { fraction: 2 / 3, text: "2 of 3 sessions" }],
+      ["Stretching", { fraction: 1 / 3, text: "1 of 3 times" }],
       [RUNNING_THIS_WEEK, { fraction: 0.71, text: "5.8 km to go" }],
       ["Weekly reading", { fraction: 0.4, text: "40 of 100 pages" }],
     ]);
@@ -745,11 +914,13 @@ describe("To watch", () => {
   it("gives a progress track to watched lines only", () => {
     const groups = listOf({
       day: dayResponse(TODAY, { mood: 4 }),
-      planDay: planDay([VACUUM, DECLINED]),
+      planDay: planDay([VACUUM, DECLINED], {
+        periods: [
+          readingPeriod(readingGoal(120, { state: "done", doneOn: YESTERDAY })),
+          planPeriod({ amount: 3, standing: "done", toActOn: null }),
+        ],
+      }),
       gymWeek: gymWeek(3),
-      plans: plansOf(
-        readingPlan(readingGoal(120, { state: "done", doneOn: YESTERDAY })),
-      ),
     });
 
     expect(
@@ -759,7 +930,7 @@ describe("To watch", () => {
     ).toEqual([]);
   });
 
-  it("keeps a period goal to watch on its last day, once, and not among what is to do", () => {
+  it("keeps a period counted in an amount to watch on its last day, once, and not among what is to do", () => {
     const lastDay = readingGoal(40, {
       dueOn: TODAY,
       plannedOn: TODAY,
@@ -769,8 +940,7 @@ describe("To watch", () => {
     });
     const sources = {
       day: dayResponse(TODAY, EVERYTHING_LOGGED),
-      planDay: planDay([lastDay]),
-      plans: plansOf(readingPlan(lastDay)),
+      planDay: planDay([lastDay], { periods: [readingPeriod(lastDay)] }),
     };
 
     expect(groupOf(listOf(sources), TO_DO_TODAY)).toBeUndefined();
@@ -803,10 +973,10 @@ describe("To watch", () => {
             gymWeek: gymWeek(1),
             runningWeek: runningWeek(5000),
             goals: goalsSchema.parse({ weeklyRunningKm: 20 }),
-            plans: plansOf(
-              plan({ id: 6, category: "reading", current: monthly }),
-              plan({ id: 7, category: "reading", current: endingSoon }),
-            ),
+            planDay: periodsDay([
+              readingPeriod(monthly),
+              readingPeriod(endingSoon),
+            ]),
           },
           TO_WATCH,
         ),
@@ -819,14 +989,12 @@ describe("To watch", () => {
     ]);
   });
 
-  it("does not watch the goal of a paused plan, nor a week that does not hold today", () => {
-    const paused = readingGoalPlan({ status: "paused", pausedOn: YESTERDAY });
+  it("does not watch a week that does not hold today", () => {
     const lastWeek = { ...WEEK, from: "2026-11-09", to: "2026-11-15" };
 
     expect(
       groupOf(
         listOf({
-          plans: plansOf(paused),
           gymWeek: { ...lastWeek, sessions: 1, target: 3 },
           runningWeek: { ...lastWeek, distanceM: 1000, runs: 1 },
           goals: goalsSchema.parse({ weeklyRunningKm: 20 }),
@@ -842,13 +1010,15 @@ describe("To watch", () => {
       gymWeek: gymWeek(1),
       runningWeek: runningWeek(5000),
       goals: goalsSchema.parse({ weeklyRunningKm: 20 }),
-      plans: plansOf(readingPlan(readingGoal(40))),
+      planDay: periodsDay([planPeriod(), readingPeriod(readingGoal(40))], {
+        date: YESTERDAY,
+      }),
     });
 
     expect(groups.map((group) => group.title)).toEqual([TO_DO]);
   });
 
-  it("shows the missed period goal of a past day among what was to do, flagged", () => {
+  it("shows the missed amount of a period on its last day among what was to do, flagged", () => {
     const missed = readingGoal(40, {
       dueOn: YESTERDAY,
       plannedOn: YESTERDAY,
@@ -863,7 +1033,10 @@ describe("To watch", () => {
       lineNamed(
         {
           day: dayResponse(YESTERDAY),
-          planDay: planDay([missed], { date: YESTERDAY }),
+          planDay: planDay([missed], {
+            date: YESTERDAY,
+            periods: [readingPeriod(missed)],
+          }),
         },
         TO_DO,
         "Weekly reading",
@@ -877,7 +1050,7 @@ describe("To watch", () => {
 });
 
 describe("Done", () => {
-  it("lists the plans done and declined that day with the actions they allow", () => {
+  it("lists the routines done and declined that day with the actions they allow", () => {
     const done = planOccurrence({
       state: "done",
       doneOn: TODAY,
@@ -900,11 +1073,32 @@ describe("Done", () => {
     expect(namesOf(linesOf(sources, TO_DO_TODAY))).not.toContain("Vacuum");
   });
 
-  it("keeps a plan declined that day under Done with Undo, even when its own date is later", () => {
-    const declinedOverdue = planOccurrence({
+  it("lists a time of a frequency done that day, whatever the day of its period it is keyed by", () => {
+    const done = timeOfTheWeek({
+      planId: 7,
+      category: "other",
+      title: "Stretching",
+      state: "done",
+      doneOn: TODAY,
+      resolvedBy: "manual",
+      actions: ["reset"],
+    });
+
+    expect(
+      lineNamed({ planDay: planDay([done]) }, DONE, "Stretching"),
+    ).toMatchObject({
+      mark: "done",
+      areaLabel: OTHER_LABEL,
+      value: "Any time of the day",
+      context: "Done on Wed 18 Nov",
+      action: { kind: "occurrence", occurrence: done },
+    });
+  });
+
+  it("keeps a time declined that day under Done with Undo, even when its own date is another day", () => {
+    const declinedOverdue = timeOfTheWeek({
       planId: 2,
       title: "Change the sheets",
-      dueOn: "2026-12-01",
       state: "declined",
       declinedOn: TODAY,
       resolvedBy: "manual",
@@ -926,7 +1120,7 @@ describe("Done", () => {
     ).toBeUndefined();
   });
 
-  it("lists the plans, then the goals reached, then what was logged in the order drinks, outing, run, workout, learning, mood", () => {
+  it("lists the routines, then the goals reached, then what was logged in the order drinks, outing, run, workout, learning, mood", () => {
     const reached = readingGoal(120, { state: "done", doneOn: YESTERDAY });
     const lines = linesOf(
       {
@@ -934,8 +1128,12 @@ describe("Done", () => {
           ...EVERYTHING_LOGGED,
           outings: [{ description: "Museum of fine arts" }],
         }),
-        planDay: planDay([DECLINED]),
-        plans: plansOf(readingPlan(reached)),
+        planDay: planDay([DECLINED], {
+          periods: [
+            readingPeriod(reached),
+            planPeriod({ amount: 3, standing: "done", toActOn: null }),
+          ],
+        }),
         gymWeek: gymWeek(3),
         runs: [MORNING_RUN],
         learning: learningDay(2, 30),
@@ -948,6 +1146,7 @@ describe("Done", () => {
       "Tidy the room",
       GYM_THIS_WEEK,
       "Weekly reading",
+      "Stretching",
       "Drinks",
       "Outing",
       "Run",
@@ -1065,7 +1264,7 @@ describe("Done", () => {
     ).toBe("13 km · 7:34 /km");
   });
 
-  it("writes the run on the running plan done that day, and not on a second line", () => {
+  it("writes the run on the running routine done that day, and not on a second line", () => {
     const sources = {
       planDay: planDay([LONG_RUN_DONE]),
       runs: [MORNING_RUN],
@@ -1076,12 +1275,12 @@ describe("Done", () => {
       mark: "done",
       area: "activity",
       value: "10 km · 5:26 /km",
-      context: "09:30 to 10:24 · plan of 8 km or more",
+      context: "09:30 to 10:24 · routine of 8 km or more",
       action: { kind: "occurrence", occurrence: LONG_RUN_DONE },
     });
   });
 
-  it("keeps the plan of a running plan done that day as it is when the watch gave no run", () => {
+  it("keeps the line of a running routine done that day as it is when the watch gave no run", () => {
     expect(
       lineNamed({ planDay: planDay([LONG_RUN_DONE]) }, DONE, "Long run"),
     ).toMatchObject({
@@ -1090,7 +1289,7 @@ describe("Done", () => {
     });
   });
 
-  it("marks a record set that day as a chip on the run, or on the plan that carries it", () => {
+  it("marks a record set that day as a chip on the run, or on the routine that carries it", () => {
     const records = {
       longestRun: { activityId: 71, date: TODAY, distanceM: 10_000 },
       bestSleep: { date: TODAY, score: 91 },
@@ -1149,8 +1348,10 @@ describe("what the top of Today and This week already show", () => {
         { type: "water", quantity: 4 },
       ],
     }),
-    planDay: planDay([VACUUM, LONG_RUN_DONE], { next: GYM_NEXT }),
-    plans: plansOf(readingPlan(readingGoal(40))),
+    planDay: planDay([VACUUM, LONG_RUN_DONE], {
+      next: GYM_NEXT,
+      periods: [readingPeriod(readingGoal(40))],
+    }),
     gymWeek: gymWeek(2),
     runningWeek: runningWeek(14_230),
     goals: goalsSchema.parse({

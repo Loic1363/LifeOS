@@ -69,7 +69,7 @@ export function PlanStatisticsFigures({
 }: PlanStatisticsFiguresProps): ReactElement {
   return (
     <>
-      <KpiStrip label="Plans kept" items={overallKpis(data)} />
+      <KpiStrip label="Routines kept" items={overallKpis(data)} />
       <div className={styles["charts"]}>
         <BarChart
           title={`Occurrences per week · ${String(data.weeks)} weeks`}
@@ -103,12 +103,12 @@ export function PlanStatisticsFigures({
           </div>
         </>
       )}
-      <h2 className={styles["sectionLabel"]}>Per plan</h2>
+      <h2 className={styles["sectionLabel"]}>Per routine</h2>
       <div className={styles["tableScroll"]}>
         <table className={styles["table"]}>
           <thead>
             <tr>
-              <th scope="col">Plan</th>
+              <th scope="col">Routine</th>
               <th scope="col">Success</th>
               <th scope="col">Declined</th>
               <th scope="col">Missed</th>

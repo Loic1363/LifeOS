@@ -24,7 +24,10 @@ import type {
 } from "../../domain/calendars/event.js";
 import type { Occurrence } from "../../domain/calendars/occurrence.js";
 import type { CalendarDraft } from "../../domain/calendars/user-calendar.js";
-import { toOccurrenceResponse } from "../plans/plans-response.js";
+import {
+  toOccurrenceResponse,
+  toPeriodResponse,
+} from "../plans/plans-response.js";
 import { optionalQuantityValue } from "../precision/response-precision.js";
 
 function optionalTime(minute: number | null): string | null {
@@ -143,5 +146,6 @@ export function toOccurrencesResponse(
     from: formatCalendarDate(list.from),
     to: formatCalendarDate(list.to),
     occurrences: list.occurrences.map(occurrenceFields),
+    periods: list.periods.map(toPeriodResponse),
   });
 }

@@ -252,7 +252,6 @@ model Calendar {
   includesRuns            Boolean         @default(true) @map("includes_runs")
   includesOutings         Boolean         @default(true) @map("includes_outings")
   includesWorkouts        Boolean         @default(true) @map("includes_workouts")
-  includesPlans           Boolean         @default(true) @map("includes_plans")
   isDefault               Boolean?        @unique @map("is_default")
   createdAt               DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt               DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -850,24 +849,16 @@ enum PlanCategory {
   running
   reading
   series
+  other
 
   @@map("plan_category")
 }
 
 enum PlanRhythmKind {
   weekdays
-  interval
-  monthly
-  goal
+  frequency
 
   @@map("plan_rhythm_kind")
-}
-
-enum PlanIntervalUnit {
-  days
-  weeks
-
-  @@map("plan_interval_unit")
 }
 
 enum PlanGoalPeriod {
@@ -878,11 +869,12 @@ enum PlanGoalPeriod {
 }
 
 enum PlanGoalUnit {
+  times
   pages
   episodes
   books
-  runs
   kilometres
+  runs
 
   @@map("plan_goal_unit")
 }
@@ -914,10 +906,8 @@ model Plan {
   weekdays      Int[]             @db.SmallInt
   startMinute   Int?              @map("start_minute") @db.SmallInt
   endMinute     Int?              @map("end_minute") @db.SmallInt
-  intervalCount Int?              @map("interval_count") @db.SmallInt
-  intervalUnit  PlanIntervalUnit? @map("interval_unit")
-  toleranceDays Int?              @map("tolerance_days") @db.SmallInt
-  dayOfMonth    Int?              @map("day_of_month") @db.SmallInt
+  everyWeeks    Int               @default(1) @map("every_weeks") @db.SmallInt
+  endsOn        DateTime?         @map("ends_on") @db.Date
   goalPeriod    PlanGoalPeriod?   @map("goal_period")
   goalUnit      PlanGoalUnit?     @map("goal_unit")
   goalAmount    Decimal?          @map("goal_amount") @db.Decimal(7, 1)

@@ -1,16 +1,32 @@
 import {
+  PLAN_FIXED_DAYS_EVERY_WEEKS_MAX,
+  PLAN_NEXT_DATES_SHOWN,
   newPlanInputSchema,
   planInputSchema,
   planOccurrenceActionInputSchema,
+  planPreviewInputSchema,
   planStatusInputSchema,
   type CalendarDateText,
   type Plan,
   type PlanDayResponse,
+  type PlanInput,
   type PlanOccurrence,
   type PlanOccurrenceActionInput,
+  type PlanPeriod,
   type PlanPreset,
+  type PlanPreviewResponse,
+  type PlanRhythm,
   type PlanStatisticsResponse,
 } from "@lifeos/contracts";
+import {
+  addDays,
+  addMonths,
+  daysBetween,
+  isoWeekdayOf,
+  monthEndOf,
+  monthStartOf,
+  weekStartOf,
+} from "../src/data";
 import {
   HOME_PRESETS,
   OPEN_ACTIONS,
@@ -27,6 +43,14 @@ export interface PlanRequest {
   readonly method: string;
   readonly path: string;
   readonly body: unknown;
+}
+
+type FixedDays = Extract<PlanRhythm, { kind: "weekdays" }>;
+type Frequency = Extract<PlanRhythm, { kind: "frequency" }>;
+
+interface DateSpan {
+  readonly from: CalendarDateText;
+  readonly to: CalendarDateText;
 }
 
 const NOT_FOUND: Answer = {
@@ -58,15 +82,205 @@ const FAILED: Answer = {
   },
 };
 
-function occurrenceKey(occurrence: PlanOccurrence): string {
-  return `${String(occurrence.planId)}@${occurrence.dueOn}`;
-}
+const PREVIEW_PATH = "/plans/preview";
+const DAYS_PER_WEEK = 7;
+const PERCENT = 100;
+const DAYS_SEARCHED =
+  PLAN_NEXT_DATES_SHOWN * PLAN_FIXED_DAYS_EVERY_WEEKS_MAX * DAYS_PER_WEEK;
+const TIME_ACTIONS: PlanOccurrence["actions"] = ["done", "decline"];
 
 const SETTLING_STATES = {
   done: "done",
   decline: "declined",
   miss: "missed",
 } as const;
+
+function isOpen(occurrence: PlanOccurrence): boolean {
+  return occurrence.state === "planned" || occurrence.state === "postponed";
+}
+
+function hasItsOwnDay(occurrence: PlanOccurrence): boolean {
+  return occurrence.goal === null && !occurrence.onAnyDay;
+}
+
+function isSame(
+  occurrence: PlanOccurrence,
+  planId: number,
+  dueOn: string,
+): boolean {
+  return occurrence.planId === planId && occurrence.dueOn === dueOn;
+}
+
+function shownOnOf(occurrence: PlanOccurrence): CalendarDateText {
+  if (occurrence.onAnyDay) {
+    return occurrence.doneOn ?? occurrence.declinedOn ?? occurrence.windowEnd;
+  }
+  return occurrence.goal === null && occurrence.doneOn !== null
+    ? occurrence.doneOn
+    : occurrence.plannedOn;
+}
+
+function nextDatesOf(
+  rhythm: FixedDays,
+  today: CalendarDateText,
+): readonly CalendarDateText[] {
+  const firstWeek = weekStartOf(today);
+  const dates: CalendarDateText[] = [];
+  for (
+    let offset = 0;
+    offset < DAYS_SEARCHED && dates.length < PLAN_NEXT_DATES_SHOWN;
+    offset += 1
+  ) {
+    const day = addDays(today, offset);
+    if (rhythm.endsOn !== null && day > rhythm.endsOn) {
+      break;
+    }
+    const weeks = daysBetween(firstWeek, weekStartOf(day)) / DAYS_PER_WEEK;
+    if (
+      weeks % rhythm.everyWeeks === 0 &&
+      rhythm.weekdays.includes(isoWeekdayOf(day))
+    ) {
+      dates.push(day);
+    }
+  }
+  return dates;
+}
+
+function periodSpanOf(
+  rhythm: Frequency,
+  today: CalendarDateText,
+  index: number,
+): DateSpan {
+  if (rhythm.period === "month") {
+    const from = addMonths(monthStartOf(today), index);
+    return { from, to: monthEndOf(from) };
+  }
+  const length = rhythm.everyWeeks * DAYS_PER_WEEK;
+  const from = addDays(weekStartOf(today), index * length);
+  return { from, to: addDays(from, length - 1) };
+}
+
+function previewOf(
+  rhythm: PlanRhythm,
+  today: CalendarDateText,
+): PlanPreviewResponse {
+  return rhythm.kind === "weekdays"
+    ? { dates: [...nextDatesOf(rhythm, today)], periods: [] }
+    : {
+        dates: [],
+        periods: Array.from({ length: PLAN_NEXT_DATES_SHOWN }, (_, index) => ({
+          ...periodSpanOf(rhythm, today, index),
+          amount: rhythm.amount,
+        })),
+      };
+}
+
+function standingOf(
+  planId: number,
+  fields: PlanInput,
+  today: CalendarDateText,
+): Pick<Plan, "next" | "period"> {
+  const { rhythm } = fields;
+  const named = { planId, category: fields.category, title: fields.name };
+  if (rhythm.kind === "weekdays") {
+    const [dueOn] = nextDatesOf(rhythm, today);
+    if (dueOn === undefined) {
+      return { next: null, period: null };
+    }
+    const reached = dueOn === today;
+    return {
+      next: planOccurrence({
+        ...named,
+        dueOn,
+        startTime: rhythm.startTime,
+        endTime: rhythm.endTime,
+        targetKm: fields.targetKm,
+        routineId: fields.link?.kind === "routine" ? fields.link.id : null,
+        actions: reached ? OPEN_ACTIONS : ["decline", "postpone"],
+        doneWithin: reached ? { from: today, to: today } : null,
+        postponeWithin: {
+          from: today,
+          to: addDays(dueOn, DAYS_PER_WEEK - 1),
+        },
+      }),
+      period: null,
+    };
+  }
+  const span = periodSpanOf(rhythm, today, 0);
+  const within = {
+    windowStart: span.from,
+    windowEnd: span.to,
+    actions: TIME_ACTIONS,
+    doneWithin: { from: span.from, to: today },
+    postponeWithin: null,
+  };
+  const toActOn =
+    rhythm.unit === "times"
+      ? planOccurrence({
+          ...named,
+          ...within,
+          dueOn: span.from,
+          plannedOn: span.to,
+          onAnyDay: true,
+        })
+      : planOccurrence({
+          ...named,
+          ...within,
+          dueOn: span.to,
+          goal: {
+            period: rhythm.period,
+            unit: rhythm.unit,
+            target: rhythm.amount,
+            amount: 0,
+            percent: 0,
+          },
+        });
+  return {
+    next: toActOn,
+    period: {
+      ...named,
+      ...span,
+      unit: rhythm.unit,
+      target: rhythm.amount,
+      amount: 0,
+      percent: 0,
+      declined: 0,
+      missed: 0,
+      standing: "open",
+      toActOn,
+    },
+  };
+}
+
+function standingOfTimes(
+  left: number,
+  amount: number,
+  missed: number,
+): PlanPeriod["standing"] {
+  if (left > 0) {
+    return "open";
+  }
+  if (missed > 0) {
+    return "missed";
+  }
+  return amount > 0 ? "done" : "declined";
+}
+
+function renamed(plan: Plan, title: string): Pick<Plan, "next" | "period"> {
+  const { next, period } = plan;
+  return {
+    next: next === null ? null : { ...next, title },
+    period:
+      period === null
+        ? null
+        : {
+            ...period,
+            title,
+            toActOn:
+              period.toActOn === null ? null : { ...period.toActOn, title },
+          },
+  };
+}
 
 export class FakePlansApi {
   plans: Plan[] = [];
@@ -75,7 +289,7 @@ export class FakePlansApi {
   statistics: PlanStatisticsResponse | null = null;
   failingRoutes: string[] = [];
   readonly requests: PlanRequest[] = [];
-  private readonly overdueBeforeSettling = new Map<string, PlanOccurrence>();
+  readonly previews: unknown[] = [];
   private nextId = 100;
 
   constructor(private readonly today: () => CalendarDateText) {}
@@ -92,6 +306,12 @@ export class FakePlansApi {
   ): Answer | null {
     if (path !== "/plans" && !path.startsWith("/plans/")) {
       return null;
+    }
+    if (path === PREVIEW_PATH) {
+      this.previews.push(body);
+      return this.failingRoutes.includes(`${method} ${path}`)
+        ? FAILED
+        : this.preview(body);
     }
     this.requests.push({ method, path, body });
     if (this.failingRoutes.includes(`${method} ${path}`)) {
@@ -141,6 +361,13 @@ export class FakePlansApi {
     return { status: 200, body: changed };
   }
 
+  private preview(body: unknown): Answer {
+    const parsed = planPreviewInputSchema.safeParse(body);
+    return parsed.success
+      ? { status: 200, body: previewOf(parsed.data.rhythm, this.today()) }
+      : INVALID;
+  }
+
   private add(body: unknown): Answer {
     const parsed = newPlanInputSchema.safeParse(body);
     if (!parsed.success) {
@@ -149,34 +376,15 @@ export class FakePlansApi {
     const { startsOn, ...fields } = parsed.data;
     const id = this.nextId;
     this.nextId += 1;
-    const dueOn = startsOn ?? this.today();
-    const occurrence = planOccurrence({
-      planId: id,
-      category: fields.category,
-      title: fields.name,
-      dueOn,
-      targetKm: fields.targetKm,
-      goal:
-        fields.rhythm.kind === "goal"
-          ? {
-              period: fields.rhythm.period,
-              unit: fields.rhythm.unit,
-              target: fields.rhythm.amount,
-              amount: 0,
-              percent: 0,
-            }
-          : null,
-    });
     const added: Plan = {
       id,
       ...fields,
       linkName: null,
       status: "active",
-      activeFrom: dueOn,
+      activeFrom: startsOn ?? this.today(),
       pausedOn: null,
       archivedOn: null,
-      next: occurrence,
-      current: fields.rhythm.kind === "goal" ? occurrence : null,
+      ...standingOf(id, fields, this.today()),
       streak: { current: 0, best: 0 },
       recent: [],
     };
@@ -189,11 +397,15 @@ export class FakePlansApi {
     if (!parsed.success) {
       return INVALID;
     }
+    const fields = parsed.data;
+    const sameRhythm =
+      JSON.stringify(fields.rhythm) === JSON.stringify(plan.rhythm);
     return this.replace({
       ...plan,
-      ...parsed.data,
-      next:
-        plan.next === null ? null : { ...plan.next, title: parsed.data.name },
+      ...fields,
+      ...(sameRhythm
+        ? renamed(plan, fields.name)
+        : standingOf(plan.id, fields, this.today())),
     });
   }
 
@@ -217,35 +429,26 @@ export class FakePlansApi {
       return INVALID;
     }
     const occurrence =
-      [plan.next, plan.current, ...this.settled].find(
-        (candidate) =>
-          candidate !== null &&
-          candidate.planId === plan.id &&
-          candidate.dueOn === dueOn,
+      [plan.next, plan.period?.toActOn ?? null, ...this.settled].find(
+        (candidate) => candidate !== null && isSame(candidate, plan.id, dueOn),
       ) ?? null;
     if (occurrence === null) {
       return NOT_FOUND;
     }
-    if (occurrence.overdueSince !== null) {
-      this.overdueBeforeSettling.set(occurrenceKey(occurrence), occurrence);
-    }
     const changed = this.changed(occurrence, parsed.data);
-    const open = changed.state === "planned" || changed.state === "postponed";
+    const open = isOpen(changed);
     this.settled = [
-      ...this.settled.filter(
-        (candidate) =>
-          candidate.planId !== plan.id || candidate.dueOn !== dueOn,
-      ),
-      ...(open ? [] : [changed]),
+      ...this.settled.filter((candidate) => !isSame(candidate, plan.id, dueOn)),
+      ...(open || changed.goal !== null ? [] : [changed]),
     ];
+    const earlier = plan.recent.filter((recent) => recent.dueOn !== dueOn);
     this.replace({
       ...plan,
-      next: open ? changed : null,
-      current: plan.current === null ? null : changed,
+      ...this.standingAfter(plan, occurrence, changed),
       recent: open
-        ? plan.recent.filter((recent) => recent.dueOn !== dueOn)
+        ? earlier
         : [
-            ...plan.recent,
+            ...earlier,
             {
               dueOn,
               shownOn: changed.shownOn,
@@ -257,6 +460,72 @@ export class FakePlansApi {
     return { status: 200, body: { occurrence: changed } };
   }
 
+  private standingAfter(
+    plan: Plan,
+    before: PlanOccurrence,
+    changed: PlanOccurrence,
+  ): Pick<Plan, "next" | "period"> {
+    const { period } = plan;
+    const open = isOpen(changed);
+    if (period === null) {
+      return { next: open ? changed : null, period: null };
+    }
+    if (!changed.onAnyDay) {
+      return {
+        next: open ? changed : null,
+        period: {
+          ...period,
+          declined: changed.state === "declined" ? 1 : 0,
+          missed: changed.state === "missed" ? 1 : 0,
+          standing:
+            changed.state === "planned" || changed.state === "postponed"
+              ? "open"
+              : changed.state,
+          toActOn: changed,
+        },
+      };
+    }
+    const moved = (state: PlanOccurrence["state"]): number =>
+      Number(changed.state === state) - Number(before.state === state);
+    const amount = period.amount + moved("done");
+    const declined = period.declined + moved("declined");
+    const missed = period.missed + moved("missed");
+    const left = period.target - amount - declined - missed;
+    const toActOn = open
+      ? changed
+      : isOpen(before)
+        ? this.timeAfter(before, left)
+        : period.toActOn;
+    return {
+      next: toActOn,
+      period: {
+        ...period,
+        amount,
+        declined,
+        missed,
+        percent:
+          period.target === 0
+            ? 0
+            : Math.round((amount / period.target) * PERCENT),
+        standing: standingOfTimes(left, amount, missed),
+        toActOn,
+      },
+    };
+  }
+
+  private timeAfter(time: PlanOccurrence, left: number): PlanOccurrence | null {
+    if (left <= 0) {
+      return null;
+    }
+    let dueOn = addDays(time.dueOn, 1);
+    while (
+      this.settled.some((candidate) => isSame(candidate, time.planId, dueOn))
+    ) {
+      dueOn = addDays(dueOn, 1);
+    }
+    return { ...time, dueOn };
+  }
+
   private changed(
     occurrence: PlanOccurrence,
     action: PlanOccurrenceActionInput,
@@ -265,18 +534,16 @@ export class FakePlansApi {
       case "done":
       case "decline":
       case "miss": {
-        const doneOn =
-          action.action === "done" ? (action.doneOn ?? this.today()) : null;
-        return {
+        const settled: PlanOccurrence = {
           ...occurrence,
           state: SETTLING_STATES[action.action],
-          doneOn,
+          doneOn:
+            action.action === "done" ? (action.doneOn ?? this.today()) : null,
           declinedOn: action.action === "decline" ? this.today() : null,
-          shownOn: doneOn ?? occurrence.plannedOn,
           resolvedBy: "manual",
-          overdueSince: null,
           actions: ["reset"],
         };
+        return { ...settled, shownOn: shownOnOf(settled) };
       }
       case "postpone": {
         const to = action.to ?? occurrence.plannedOn;
@@ -293,47 +560,49 @@ export class FakePlansApi {
           resolvedBy: "manual",
         };
       }
-      case "reset":
-        return (
-          this.overdueBeforeSettling.get(occurrenceKey(occurrence)) ?? {
-            ...occurrence,
-            state: "planned",
-            doneOn: null,
-            declinedOn: null,
-            resolvedBy: null,
-            plannedOn: occurrence.dueOn,
-            shownOn: occurrence.dueOn,
-            postponedFrom: null,
-            actions: OPEN_ACTIONS,
-          }
-        );
+      case "reset": {
+        const ownDay = hasItsOwnDay(occurrence);
+        const plannedOn = ownDay ? occurrence.dueOn : occurrence.plannedOn;
+        return {
+          ...occurrence,
+          state: "planned",
+          doneOn: null,
+          declinedOn: null,
+          resolvedBy: null,
+          plannedOn,
+          shownOn: plannedOn,
+          postponedFrom: null,
+          actions: ownDay ? OPEN_ACTIONS : TIME_ACTIONS,
+        };
+      }
     }
   }
 
   private day(date: string): PlanDayResponse {
     const today = this.today();
     const live = this.plans.filter((plan) => plan.status === "active");
-    const open = live.flatMap((plan) =>
-      plan.next === null ? [] : [plan.next],
-    );
+    const open = live
+      .flatMap((plan) => (plan.next === null ? [] : [plan.next]))
+      .filter(hasItsOwnDay);
     const items = [
-      ...open.filter(
-        (occurrence) =>
-          occurrence.shownOn === date ||
-          (date === today && occurrence.overdueSince !== null),
-      ),
+      ...open.filter((occurrence) => occurrence.shownOn === date),
       ...this.settled.filter(
         (occurrence) => (occurrence.declinedOn ?? occurrence.shownOn) === date,
       ),
     ];
     const later = open
-      .filter((occurrence) => occurrence.plannedOn > date)
+      .filter((occurrence) => occurrence.plannedOn > today)
       .sort((left, right) => left.plannedOn.localeCompare(right.plannedOn));
     return {
       date,
       today,
       hasPlans: this.plans.some((plan) => plan.status !== "archived"),
       items,
+      periods: live.flatMap(({ period }) =>
+        period !== null && period.from <= date && date <= period.to
+          ? [period]
+          : [],
+      ),
       next: later[0] ?? null,
     };
   }

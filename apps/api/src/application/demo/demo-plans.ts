@@ -6,7 +6,11 @@ import {
   daysBetween,
   unsafeCalendarDate,
 } from "../../domain/calendar/calendar-date.js";
-import { isoWeekOf, isoWeekStart } from "../../domain/calendar/iso-week.js";
+import {
+  isoWeekOf,
+  isoWeekStart,
+  isoWeekday,
+} from "../../domain/calendar/iso-week.js";
 import type { PlanOccurrence } from "../../domain/plans/occurrence.js";
 import {
   type OccurrenceAction,
@@ -62,12 +66,13 @@ const VACUUM_STEPS = [done(80), done(62), done(46), done(22)];
 const CLEAN_STEPS = [
   done(77),
   done(63),
-  postpone(50, 47),
   done(47),
   done(34),
   decline(20),
   done(6),
 ];
+const PLANTS_STARTED_DAYS_AGO = 28;
+const PLANTS_STEPS = [done(28), done(21), decline(14), postpone(7, 6), done(6)];
 
 function presetOf(key: string): Omit<PlanDetails, "link"> {
   const preset = PLAN_PRESETS.find((candidate) => candidate.key === key);
@@ -213,6 +218,29 @@ function homePlan(
   };
 }
 
+function plantsPlan(today: CalendarDate): DemoPlan {
+  const activeFrom = addDays(today, -PLANTS_STARTED_DAYS_AGO);
+  const details: Omit<PlanDetails, "link"> = {
+    category: "home",
+    name: "Water the plants",
+    rhythm: {
+      kind: "weekdays",
+      weekdays: [isoWeekday(today)],
+      everyWeeks: 1,
+      startMinute: null,
+      endMinute: null,
+      endsOn: null,
+    },
+    targetKm: null,
+  };
+  return {
+    details,
+    linkName: null,
+    activeFrom,
+    occurrences: historyOf(details, activeFrom, PLANTS_STEPS, today),
+  };
+}
+
 function sheetsPlan(today: CalendarDate): DemoPlan {
   const activeFrom = addDays(today, -DEMO_PLAN_WEEKS * DAYS_PER_WEEK);
   const steps = firstDaysOfMonthsBetween(activeFrom, addDays(today, -1)).map(
@@ -245,6 +273,7 @@ export function generateDemoPlans(
     homePlan("vacuum", 80, VACUUM_STEPS, today),
     homePlan("clean", 77, CLEAN_STEPS, today),
     sheetsPlan(today),
+    plantsPlan(today),
     derived(
       {
         category: "gym",
@@ -252,8 +281,10 @@ export function generateDemoPlans(
         rhythm: {
           kind: "weekdays",
           weekdays: [1, 3, 5],
+          everyWeeks: 1,
           startMinute: 18 * 60 + 30,
           endMinute: 19 * 60 + 30,
+          endsOn: null,
         },
         targetKm: null,
       },
@@ -267,8 +298,10 @@ export function generateDemoPlans(
         rhythm: {
           kind: "weekdays",
           weekdays: [7],
+          everyWeeks: 1,
           startMinute: null,
           endMinute: null,
+          endsOn: null,
         },
         targetKm: 8,
       },
@@ -279,7 +312,13 @@ export function generateDemoPlans(
       {
         category: "reading",
         name: "Weekly reading",
-        rhythm: { kind: "goal", period: "week", unit: "pages", amount: 100 },
+        rhythm: {
+          kind: "frequency",
+          period: "week",
+          everyWeeks: 1,
+          unit: "pages",
+          amount: 100,
+        },
         targetKm: null,
       },
       null,
@@ -289,7 +328,13 @@ export function generateDemoPlans(
       {
         category: "series",
         name: "Weekly episodes",
-        rhythm: { kind: "goal", period: "week", unit: "episodes", amount: 5 },
+        rhythm: {
+          kind: "frequency",
+          period: "week",
+          everyWeeks: 1,
+          unit: "episodes",
+          amount: 5,
+        },
         targetKm: null,
       },
       seriesName,

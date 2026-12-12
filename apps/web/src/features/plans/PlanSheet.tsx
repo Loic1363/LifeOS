@@ -35,7 +35,7 @@ function PlanRow({ row, onEdit, actionsOf }: RowProps): ReactElement {
         <h3 className={styles["planName"]}>{plan.name}</h3>
         <p className={styles["note"]}>{row.rule}</p>
       </div>
-      <div className={styles["rowNext"]} data-flagged={row.flagged}>
+      <div className={styles["rowNext"]}>
         <p className={styles["nextText"]}>{row.next}</p>
         {row.progress !== null && (
           <ProgressTrack

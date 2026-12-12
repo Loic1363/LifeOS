@@ -235,6 +235,7 @@ export {
   usePlanActions,
   usePlanDay,
   usePlanPresets,
+  usePlanPreview,
   usePlanStatistics,
   usePlans,
   type PlanActions,

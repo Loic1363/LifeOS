@@ -23,7 +23,6 @@ import {
   useLearningDay,
   useOccurrences,
   usePlanDay,
-  usePlans,
   useRecords,
   useRunningWeeks,
   useScore,
@@ -109,7 +108,6 @@ export function TodayPage({
   const gymDay = useGymDay(selectedDay);
   const gymOverview = useGymOverview();
   const planDay = usePlanDay(selectedDay);
-  const plans = usePlans();
   const summaries = useDaySummaries(
     selectedDay === undefined || latestDay === undefined
       ? undefined
@@ -236,7 +234,6 @@ export function TodayPage({
     day: day.data,
     today: latestDay,
     planDay: planDay.data,
-    plans: plans.data,
     gymWeek: gymOverview.data?.week,
     runningWeek: runningWeeks.data?.weeks.at(-1),
     goals: goals.data,

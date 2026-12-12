@@ -2,12 +2,48 @@ import type {
   CalendarDateText,
   Plan,
   PlanOccurrence,
+  PlanPeriod,
   PlanPreset,
+  PlanRhythm,
   PlanStatisticsEntry,
   PlanStatisticsResponse,
 } from "@lifeos/contracts";
 
 export const PLANS_TODAY: CalendarDateText = "2026-11-18";
+
+export const WEEK_START: CalendarDateText = "2026-11-16";
+export const WEEK_END: CalendarDateText = "2026-11-22";
+
+export function onWeekdays(
+  weekdays: readonly number[],
+  changes: Partial<Extract<PlanRhythm, { kind: "weekdays" }>> = {},
+): PlanRhythm {
+  return {
+    kind: "weekdays",
+    weekdays: [...weekdays],
+    everyWeeks: 1,
+    startTime: null,
+    endTime: null,
+    endsOn: null,
+    ...changes,
+  };
+}
+
+export function timesA(
+  amount: number,
+  period: "week" | "month" = "week",
+  everyWeeks = 1,
+): PlanRhythm {
+  return { kind: "frequency", period, everyWeeks, unit: "times", amount };
+}
+
+export const HUNDRED_PAGES_A_WEEK: PlanRhythm = {
+  kind: "frequency",
+  period: "week",
+  everyWeeks: 1,
+  unit: "pages",
+  amount: 100,
+};
 
 export const OPEN_ACTIONS: PlanOccurrence["actions"] = [
   "done",
@@ -34,7 +70,7 @@ export function planOccurrence(
     declinedOn: null,
     resolvedBy: null,
     postponedFrom: null,
-    overdueSince: null,
+    onAnyDay: false,
     startTime: null,
     endTime: null,
     targetKm: null,
@@ -43,6 +79,50 @@ export function planOccurrence(
     actions: OPEN_ACTIONS,
     doneWithin: { from: dueOn, to: dueOn },
     postponeWithin: { from: dueOn, to: dueOn },
+    ...overrides,
+  };
+}
+
+export function timeOfTheWeek(
+  overrides: Partial<PlanOccurrence> = {},
+): PlanOccurrence {
+  return planOccurrence({
+    dueOn: WEEK_START,
+    plannedOn: WEEK_END,
+    shownOn: WEEK_END,
+    windowStart: WEEK_START,
+    windowEnd: WEEK_END,
+    onAnyDay: true,
+    actions: ["done", "decline"],
+    doneWithin: { from: WEEK_START, to: PLANS_TODAY },
+    postponeWithin: null,
+    ...overrides,
+  });
+}
+
+export function planPeriod(overrides: Partial<PlanPeriod> = {}): PlanPeriod {
+  const planId = overrides.planId ?? 7;
+  const title = overrides.title ?? "Stretching";
+  const category = overrides.category ?? "other";
+  return {
+    planId,
+    category,
+    title,
+    from: WEEK_START,
+    to: WEEK_END,
+    unit: "times",
+    target: 3,
+    amount: 1,
+    percent: 33,
+    declined: 0,
+    missed: 0,
+    standing: "open",
+    toActOn: timeOfTheWeek({
+      planId,
+      title,
+      category,
+      dueOn: "2026-11-17",
+    }),
     ...overrides,
   };
 }
@@ -57,14 +137,14 @@ export function plan(overrides: Partial<Plan> = {}): Plan {
     name,
     link: null,
     linkName: null,
-    rhythm: { kind: "interval", every: 7, unit: "days", toleranceDays: 2 },
+    rhythm: onWeekdays([3]),
     targetKm: null,
     status: "active",
     activeFrom: "2026-10-01",
     pausedOn: null,
     archivedOn: null,
     next: planOccurrence({ planId: id, title: name, category }),
-    current: null,
+    period: null,
     streak: { current: 3, best: 5 },
     recent: [
       {
@@ -93,34 +173,54 @@ export function plan(overrides: Partial<Plan> = {}): Plan {
 export function vacuumPlan(overrides: Partial<Plan> = {}): Plan {
   return plan({
     next: planOccurrence({
-      windowStart: "2026-11-16",
-      windowEnd: "2026-11-20",
-      doneWithin: { from: "2026-11-13", to: PLANS_TODAY },
-      postponeWithin: { from: PLANS_TODAY, to: "2026-11-20" },
+      doneWithin: { from: PLANS_TODAY, to: PLANS_TODAY },
+      postponeWithin: { from: PLANS_TODAY, to: "2026-11-24" },
     }),
     ...overrides,
   });
 }
 
-export function overdueSheetsPlan(): Plan {
+export function sheetsPlan(overrides: Partial<Plan> = {}): Plan {
+  const period = planPeriod({
+    planId: 2,
+    category: "home",
+    title: "Change the sheets",
+    from: "2026-11-09",
+    target: 1,
+    amount: 0,
+    percent: 0,
+    toActOn: timeOfTheWeek({
+      planId: 2,
+      title: "Change the sheets",
+      dueOn: "2026-11-09",
+      windowStart: "2026-11-09",
+      doneWithin: { from: "2026-11-09", to: PLANS_TODAY },
+    }),
+  });
   return plan({
     id: 2,
     name: "Change the sheets",
-    rhythm: { kind: "interval", every: 14, unit: "days", toleranceDays: 3 },
-    next: planOccurrence({
-      planId: 2,
-      title: "Change the sheets",
-      dueOn: "2026-11-12",
-      shownOn: PLANS_TODAY,
-      windowStart: "2026-11-09",
-      windowEnd: "2026-11-15",
-      overdueSince: "2026-11-16",
-      actions: ["done", "decline"],
-      doneWithin: { from: "2026-11-01", to: PLANS_TODAY },
-      postponeWithin: null,
-    }),
+    rhythm: timesA(1, "week", 2),
+    next: period.toActOn,
+    period,
     streak: { current: 0, best: 2 },
     recent: [],
+    ...overrides,
+  });
+}
+
+export function stretchingPlan(overrides: Partial<Plan> = {}): Plan {
+  const period = planPeriod();
+  return plan({
+    id: 7,
+    category: "other",
+    name: "Stretching",
+    rhythm: timesA(3),
+    next: period.toActOn,
+    period,
+    streak: { current: 1, best: 4 },
+    recent: [],
+    ...overrides,
   });
 }
 
@@ -131,12 +231,7 @@ export function gymPlan(): Plan {
     name: "Home routine",
     link: { kind: "routine", id: 4 },
     linkName: "Home routine",
-    rhythm: {
-      kind: "weekdays",
-      weekdays: [1, 3, 5],
-      startTime: "18:30",
-      endTime: "19:30",
-    },
+    rhythm: onWeekdays([1, 3, 5], { startTime: "18:30", endTime: "19:30" }),
     next: planOccurrence({
       planId: 3,
       category: "gym",
@@ -155,7 +250,7 @@ export function longRunPlan(): Plan {
     id: 4,
     category: "running",
     name: "Long run",
-    rhythm: { kind: "weekdays", weekdays: [7], startTime: null, endTime: null },
+    rhythm: onWeekdays([7]),
     targetKm: 8,
     next: planOccurrence({
       planId: 4,
@@ -173,13 +268,13 @@ export function longRunPlan(): Plan {
 }
 
 export function readingGoalPlan(overrides: Partial<Plan> = {}): Plan {
-  const current = planOccurrence({
+  const result = planOccurrence({
     planId: 5,
     category: "reading",
     title: "Weekly reading",
-    dueOn: "2026-11-22",
-    windowStart: "2026-11-16",
-    windowEnd: "2026-11-22",
+    dueOn: WEEK_END,
+    windowStart: WEEK_START,
+    windowEnd: WEEK_END,
     goal: {
       period: "week",
       unit: "pages",
@@ -188,16 +283,25 @@ export function readingGoalPlan(overrides: Partial<Plan> = {}): Plan {
       percent: 40,
     },
     actions: ["done", "decline"],
-    doneWithin: { from: "2026-11-16", to: PLANS_TODAY },
+    doneWithin: { from: WEEK_START, to: PLANS_TODAY },
     postponeWithin: null,
   });
   return plan({
     id: 5,
     category: "reading",
     name: "Weekly reading",
-    rhythm: { kind: "goal", period: "week", unit: "pages", amount: 100 },
-    next: current,
-    current,
+    rhythm: HUNDRED_PAGES_A_WEEK,
+    next: result,
+    period: planPeriod({
+      planId: 5,
+      category: "reading",
+      title: "Weekly reading",
+      unit: "pages",
+      target: 100,
+      amount: 40,
+      percent: 40,
+      toActOn: result,
+    }),
     streak: { current: 2, best: 4 },
     recent: [],
     ...overrides,
@@ -221,7 +325,7 @@ export const HOME_PRESETS: readonly PlanPreset[] = [
     category: "home",
     name: "Tidy the room",
     link: null,
-    rhythm: { kind: "interval", every: 10, unit: "days", toleranceDays: 3 },
+    rhythm: timesA(1),
     targetKm: null,
   },
   {
@@ -229,7 +333,7 @@ export const HOME_PRESETS: readonly PlanPreset[] = [
     category: "home",
     name: "Vacuum",
     link: null,
-    rhythm: { kind: "interval", every: 17, unit: "days", toleranceDays: 3 },
+    rhythm: timesA(1, "week", 2),
     targetKm: null,
   },
   {
@@ -237,7 +341,7 @@ export const HOME_PRESETS: readonly PlanPreset[] = [
     category: "home",
     name: "Clean",
     link: null,
-    rhythm: { kind: "interval", every: 14, unit: "days", toleranceDays: 3 },
+    rhythm: timesA(1, "week", 2),
     targetKm: null,
   },
   {
@@ -245,7 +349,7 @@ export const HOME_PRESETS: readonly PlanPreset[] = [
     category: "home",
     name: "Change the sheets",
     link: null,
-    rhythm: { kind: "monthly", dayOfMonth: 1, toleranceDays: 3 },
+    rhythm: timesA(1, "month"),
     targetKm: null,
   },
 ];
@@ -259,7 +363,7 @@ function statisticsEntry(
     name: "Vacuum",
     linkName: null,
     status: "active",
-    rhythm: { kind: "interval", every: 7, unit: "days", toleranceDays: 2 },
+    rhythm: onWeekdays([3]),
     counts: { done: 9, declined: 1, missed: 2, postponed: 3 },
     rates: { success: 0.75, declined: 1 / 12, missed: 1 / 6 },
     streak: { current: 3, best: 5 },
@@ -314,7 +418,7 @@ export function planStatistics(weeks = 12): PlanStatisticsResponse {
         id: 5,
         category: "reading",
         name: "Weekly reading",
-        rhythm: { kind: "goal", period: "week", unit: "pages", amount: 100 },
+        rhythm: HUNDRED_PAGES_A_WEEK,
         counts: { done: 2, declined: 0, missed: 1, postponed: 0 },
         rates: { success: 2 / 3, declined: 0, missed: 1 / 3 },
         streak: { current: 2, best: 2 },

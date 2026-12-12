@@ -41,7 +41,7 @@ export interface PlansPageProps {
   onStartRoutine?: (routineId: number) => void;
 }
 
-export const RESTORE_FAILED = "The plan couldn't be restored.";
+export const RESTORE_FAILED = "The routine couldn't be restored.";
 
 interface ArchivedProps {
   plans: readonly Plan[];
@@ -117,7 +117,7 @@ export function PlansPage({
     <div className={styles["page"]}>
       <PageHeader
         icon={<Icon glyph={ChecklistMinimalisticIcon} />}
-        title="Plans"
+        title="Routines"
         actions={
           <Button
             variant="primary"
@@ -127,7 +127,7 @@ export function PlansPage({
               onPanel({ kind: "new" });
             }}
           >
-            New plan
+            New routine
           </Button>
         }
       >
@@ -138,9 +138,9 @@ export function PlansPage({
         )}
       </PageHeader>
       <SectionTabs
-        label="Plans"
+        label="Routines"
         tabs={[
-          { key: "plans", label: "Plans", href: viewPaths.plans },
+          { key: "plans", label: "Routines", href: viewPaths.plans },
           {
             key: "statistics",
             label: "Statistics",
@@ -155,7 +155,7 @@ export function PlansPage({
           }
         }}
       />
-      <LoadFailure queries={[plans]} message="Couldn't load the plans" />
+      <LoadFailure queries={[plans]} message="Couldn't load the routines" />
       {view === "statistics" && <PlanStatistics />}
       {view === "plans" && data !== undefined && today !== undefined && (
         <>

@@ -3,17 +3,15 @@ import type {
   PlanCategory,
   PlanOccurrence,
 } from "@lifeos/contracts";
-import { addDays, daysBetween, toLocalDate } from "../../data";
+import { addDays, toLocalDate } from "../../data";
 import {
   PLAN_STATE_LABELS,
+  formatDate,
   formatPlanDoneOn,
-  formatPlanDueSince,
-  formatPlanOverdue,
   formatPlanPercent,
   formatPlanPostponedFrom,
   formatPlanProgress,
   formatPlanTarget,
-  formatPlanLatest,
   formatTimeRange,
 } from "../../style";
 import type { CalendarMark, MarkedState, MarkerArea } from "../../ui";
@@ -24,9 +22,14 @@ export const PLAN_TONES: Readonly<Record<PlanCategory, MarkerArea>> = {
   running: "activity",
   reading: "learning",
   series: "learning",
+  other: "neutral",
 };
 
 export const ALL_DAY = "Any time of the day";
+
+export function anyDayUntil(lastDay: CalendarDateText): string {
+  return `Any day until ${formatDate(toLocalDate(lastDay))}`;
+}
 
 const SEPARATOR = " · ";
 
@@ -91,29 +94,14 @@ export function goalTextOf(occurrence: PlanOccurrence): string | null {
     : `${formatPlanProgress(goal.amount, goal.target, goal.unit)}${SEPARATOR}${formatPlanPercent(goal.percent)}`;
 }
 
-export function overdueTextOf(
-  occurrence: PlanOccurrence,
-  today: CalendarDateText,
-): string | null {
-  if (occurrence.overdueSince === null) {
-    return null;
-  }
-  const days = daysBetween(occurrence.overdueSince, today);
-  return occurrence.dueOn < today
-    ? formatPlanDueSince(Math.max(1, days))
-    : formatPlanOverdue(Math.max(1, days + 1));
-}
-
-function hasWindow(occurrence: PlanOccurrence): boolean {
-  return (
-    occurrence.goal === null &&
-    occurrence.state === "planned" &&
-    occurrence.overdueSince === null &&
-    occurrence.windowEnd !== occurrence.plannedOn
-  );
+function isOpenTime(occurrence: PlanOccurrence): boolean {
+  return occurrence.onAnyDay && occurrence.state === "planned";
 }
 
 export function whenTextOf(occurrence: PlanOccurrence): string {
+  if (isOpenTime(occurrence)) {
+    return anyDayUntil(occurrence.windowEnd);
+  }
   return (
     goalTextOf(occurrence) ??
     timeTextOf(occurrence) ??
@@ -123,11 +111,8 @@ export function whenTextOf(occurrence: PlanOccurrence): string {
   );
 }
 
-export function lineValueOf(
-  occurrence: PlanOccurrence,
-  today: CalendarDateText,
-): string {
-  return overdueTextOf(occurrence, today) ?? whenTextOf(occurrence);
+export function lineValueOf(occurrence: PlanOccurrence): string {
+  return whenTextOf(occurrence);
 }
 
 export function lineContextOf(occurrence: PlanOccurrence): string | undefined {
@@ -135,9 +120,6 @@ export function lineContextOf(occurrence: PlanOccurrence): string | undefined {
     ...(occurrence.state === "planned" ? [] : [stateLabelOf(occurrence)]),
     ...(occurrence.targetKm !== null && occurrence.startTime !== null
       ? [formatPlanTarget(occurrence.targetKm)]
-      : []),
-    ...(hasWindow(occurrence)
-      ? [formatPlanLatest(toLocalDate(occurrence.windowEnd))]
       : []),
   ];
   return parts.length === 0 ? undefined : parts.join(SEPARATOR);
@@ -155,9 +137,6 @@ export function detailLinesOf(occurrence: PlanOccurrence): readonly string[] {
     ...(occurrence.targetKm === null
       ? []
       : [formatPlanTarget(occurrence.targetKm)]),
-    ...(hasWindow(occurrence)
-      ? [formatPlanLatest(toLocalDate(occurrence.windowEnd))]
-      : []),
   ];
 }
 
@@ -180,9 +159,7 @@ export function defaultPostponeTo(
     return null;
   }
   const current =
-    occurrence.overdueSince === null && occurrence.plannedOn > within.from
-      ? occurrence.plannedOn
-      : within.from;
+    occurrence.plannedOn > within.from ? occurrence.plannedOn : within.from;
   const dayAfter = addDays(current, 1);
   return dayAfter <= within.to ? dayAfter : within.from;
 }

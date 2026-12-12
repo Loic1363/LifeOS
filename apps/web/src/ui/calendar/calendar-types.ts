@@ -5,107 +5,44 @@ export type CalendarTone = MarkerArea;
 
 export type CalendarMark = Exclude<MarkedState, "planned">;
 
-export type EventDensity = "line" | "short" | "regular" | "tall";
+export type PeriodStanding = "open" | "done" | "declined" | "missed";
 
-export type OpenFromElement = (anchor: HTMLElement) => void;
-
-export interface TimeGridBlock {
+export interface DayEntry {
   readonly key: string;
   readonly tone: CalendarTone;
-  readonly mark?: CalendarMark;
-  readonly markLabel?: string;
   readonly title: string;
   readonly time: string;
-  readonly detail?: string;
+  readonly state?: MarkedState;
   readonly label: string;
-  readonly startHours: number;
-  readonly lengthHours: number;
-  readonly lane: number;
-  readonly lanes: number;
-  readonly density: EventDensity;
-  readonly onOpen: OpenFromElement;
 }
 
-export interface BarStateMark {
-  readonly key: string;
-  readonly state: MarkedState;
-}
-
-export interface TimeGridBar {
+export interface PeriodEntry {
   readonly key: string;
   readonly tone: CalendarTone;
-  readonly mark?: CalendarMark;
-  readonly markLabel?: string;
-  readonly marks?: readonly BarStateMark[];
   readonly title: string;
-  readonly label: string;
-  readonly column: number;
-  readonly span: number;
-  readonly lane: number;
-  readonly continuesBefore: boolean;
-  readonly continuesAfter: boolean;
-  readonly onOpen: OpenFromElement;
-}
-
-export interface TimeGridMore {
-  readonly column: number;
-  readonly lane: number;
+  readonly progress: string;
+  readonly standing: PeriodStanding;
   readonly label: string;
   readonly onOpen: () => void;
 }
 
-export interface TimeGridDay {
-  readonly key: string;
-  readonly heading: string;
-  readonly label: string;
-  readonly today: boolean;
-  readonly holiday?: boolean;
-  readonly blocks: readonly TimeGridBlock[];
-  readonly busyHours: ReadonlySet<number>;
-  readonly nowHours?: number;
-}
-
-export interface MonthLine {
-  readonly key: string;
-  readonly tone: CalendarTone;
-  readonly mark?: CalendarMark;
-  readonly markLabel?: string;
-  readonly marks?: readonly BarStateMark[];
-  readonly title: string;
-  readonly time: string;
-  readonly label: string;
-  readonly onOpen: OpenFromElement;
-}
-
-export interface MonthBar {
-  readonly key: string;
-  readonly tone: CalendarTone;
-  readonly mark?: CalendarMark;
-  readonly markLabel?: string;
-  readonly title: string;
-  readonly label: string;
-  readonly column: number;
-  readonly span: number;
-  readonly lane: number;
-  readonly continuesBefore: boolean;
-  readonly continuesAfter: boolean;
-  readonly onOpen: OpenFromElement;
-}
-
-export interface MonthCell {
+export interface CalendarDay {
   readonly key: string;
   readonly dayNumber: string;
+  readonly heading: string;
   readonly label: string;
   readonly outside: boolean;
   readonly today: boolean;
-  readonly holiday?: boolean;
-  readonly lines: readonly MonthLine[];
-  readonly onOpenDay: () => void;
-  readonly onCreate: () => void;
+  readonly selected: boolean;
+  readonly holiday: boolean;
+  readonly weight: string | null;
+  readonly entries: readonly DayEntry[];
+  readonly onOpen: () => void;
 }
 
 export interface MonthWeek {
   readonly key: string;
-  readonly cells: readonly MonthCell[];
-  readonly bars: readonly MonthBar[];
+  readonly label: string;
+  readonly days: readonly CalendarDay[];
+  readonly periods: readonly PeriodEntry[];
 }

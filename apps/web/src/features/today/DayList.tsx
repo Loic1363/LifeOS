@@ -30,7 +30,7 @@ import type { DayLine, DayLineAction } from "./day-list-model";
 import styles from "./today.module.css";
 
 export const LOG = "Log";
-export const ALL_PLANS = "All plans";
+export const ALL_PLANS = "All routines";
 
 export interface DayListHandlers {
   onOpenSection: (section: EntrySection) => void;

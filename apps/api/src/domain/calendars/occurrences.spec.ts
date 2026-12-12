@@ -534,14 +534,22 @@ describe("workoutOccurrence", () => {
 });
 
 describe("automatic sources", () => {
-  it("lists the five sources with their fixed names and colours", () => {
+  it("lists the four sources with their fixed names and colours", () => {
     expect(AUTOMATIC_SOURCES).toEqual([
       { key: "belgianHolidays", name: "Belgian holidays", color: "neutral" },
       { key: "runs", name: "Runs", color: "activity" },
       { key: "outings", name: "Outings", color: "social" },
       { key: "workouts", name: "Workouts", color: "gym" },
-      { key: "plans", name: "Plans", color: "neutral" },
     ]);
+  });
+
+  it("holds no source for the routines, which no calendar switches off", () => {
+    const keys = AUTOMATIC_SOURCES.map((source) => source.key);
+
+    expect(isAutomaticSourceKey("plans")).toBe(false);
+    expect(Object.keys(EVERY_SOURCE_INCLUDED)).toEqual(keys);
+    expect(Object.keys(NO_SOURCE_INCLUDED)).toEqual(keys);
+    expect(Object.keys(sourcesShownBy([]))).toEqual(keys);
   });
 
   it("recognises its keys and the calendar colours", () => {
@@ -576,7 +584,6 @@ describe("sourcesShownBy", () => {
       runs: true,
       outings: false,
       workouts: false,
-      plans: false,
     });
   });
 
@@ -591,7 +598,6 @@ describe("sourcesShownBy", () => {
       runs: false,
       outings: true,
       workouts: true,
-      plans: true,
     });
   });
 
@@ -609,7 +615,6 @@ describe("sourcesShownBy", () => {
       runs: false,
       outings: true,
       workouts: false,
-      plans: false,
     });
   });
 
@@ -628,7 +633,6 @@ describe("createCalendarDetails", () => {
       runs: false,
       outings: true,
       workouts: false,
-      plans: false,
     };
 
     expect(
@@ -678,7 +682,6 @@ describe("the default calendar", () => {
         runs: true,
         outings: true,
         workouts: true,
-        plans: true,
       },
     });
   });

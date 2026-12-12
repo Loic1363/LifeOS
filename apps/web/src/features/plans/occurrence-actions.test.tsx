@@ -1,3 +1,4 @@
+import type { CalendarDateText } from "@lifeos/contracts";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -7,24 +8,33 @@ import {
 } from "./OccurrenceActions";
 import {
   PLANS_TODAY,
+  WEEK_START,
   gymPlan,
   planOccurrence,
+  stretchingPlan,
   vacuumPlan,
 } from "./plan-samples";
 
-const VACUUM = vacuumPlan().next ?? planOccurrence();
+const FIXED_DAY = vacuumPlan().next ?? planOccurrence();
+const VACUUM = planOccurrence({
+  doneWithin: { from: WEEK_START, to: PLANS_TODAY },
+  postponeWithin: { from: PLANS_TODAY, to: "2026-11-24" },
+});
 const GYM = gymPlan().next ?? planOccurrence();
+const STRETCHING = stretchingPlan().period?.toActOn ?? planOccurrence();
 
 function renderActions(
   occurrence = VACUUM,
   layout: ActionsLayout = "compact",
   onStartRoutine?: (routineId: number) => void,
+  onDay?: CalendarDateText,
 ) {
   const onAct = vi.fn(() => Promise.resolve());
   render(
     <OccurrenceActionButtons
       occurrence={occurrence}
       today={PLANS_TODAY}
+      onDay={onDay}
       layout={layout}
       onAct={onAct}
       onStartRoutine={onStartRoutine}
@@ -58,6 +68,70 @@ describe("the actions of an occurrence, every one visible", () => {
     ]);
     expect(screen.queryByRole("button", { name: /More actions/ })).toBeNull();
   });
+
+  it("does not offer another day when the occurrence can only be done on its day", () => {
+    renderActions(FIXED_DAY, "full");
+
+    expect(shownControls()).toEqual([
+      "Done",
+      "Decline Vacuum",
+      "Postpone Vacuum",
+    ]);
+  });
+
+  it("offers Done, Another day and Decline for one time of a frequency, which cannot be postponed", () => {
+    renderActions(STRETCHING, "full");
+
+    expect(shownControls()).toEqual([
+      "Done",
+      "Mark Stretching as done on another day",
+      "Decline Stretching",
+    ]);
+  });
+});
+
+describe("the day an occurrence is done on", () => {
+  it("is today when no day is given", () => {
+    const onAct = renderActions(STRETCHING, "full");
+
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(onAct).toHaveBeenCalledWith({ action: "done", doneOn: PLANS_TODAY });
+  });
+
+  it("is the day given when it is inside the days allowed", () => {
+    const onAct = renderActions(STRETCHING, "full", undefined, "2026-11-17");
+
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(onAct).toHaveBeenCalledWith({
+      action: "done",
+      doneOn: "2026-11-17",
+    });
+  });
+
+  it("is the last day allowed when the day given is outside them", () => {
+    const onAct = renderActions(STRETCHING, "full", undefined, "2026-11-20");
+
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    expect(onAct).toHaveBeenCalledWith({ action: "done", doneOn: PLANS_TODAY });
+  });
+
+  it("is proposed first when another day is asked for, between the days allowed", () => {
+    renderActions(STRETCHING, "full", undefined, "2026-11-17");
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Mark Stretching as done on another day",
+      }),
+    );
+    const day = screen.getByLabelText("Done on");
+
+    expect(day).toHaveValue("2026-11-17");
+    expect(day).toHaveAttribute("min", WEEK_START);
+    expect(day).toHaveAttribute("max", PLANS_TODAY);
+  });
 });
 
 describe("the actions of an occurrence on a phone", () => {
@@ -70,6 +144,17 @@ describe("the actions of an occurrence on a phone", () => {
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
     ).toEqual(["Another day", "Decline", "Postpone"]);
+  });
+
+  it("shows Done and puts Another day and Decline under More for one time of a frequency", () => {
+    renderActions(STRETCHING);
+
+    expect(shownControls()).toEqual(["Done", "More actions for Stretching"]);
+    expect(
+      within(openMore("Stretching"))
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Another day", "Decline"]);
   });
 
   it("puts Start under More too, before the others", () => {

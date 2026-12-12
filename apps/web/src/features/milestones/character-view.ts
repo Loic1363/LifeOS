@@ -69,7 +69,7 @@ export const CATEGORY_LABELS: Readonly<Record<AchievementCategory, string>> = {
   social: "Social",
   drinks: "Drinks",
   logging: "Logging",
-  plans: "Plans",
+  plans: "Routines",
 };
 
 export interface TraitRow {

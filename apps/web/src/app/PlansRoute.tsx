@@ -1,5 +1,10 @@
 import type { ReactElement } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import {
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import {
   PLAN_VIEWS,
   PlansPage,
@@ -76,4 +81,9 @@ export function PlansRoute(): ReactElement {
       }}
     />
   );
+}
+
+export function FormerPlansRoute(): ReactElement {
+  const { search } = useLocation();
+  return <Navigate to={`${PLANS_PATH}${search}`} replace />;
 }

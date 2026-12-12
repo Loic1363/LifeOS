@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   ALL_DAY,
+  anyDayUntil,
   calendarTitleOf,
   defaultDoneOn,
   defaultPostponeTo,
   detailLinesOf,
   isOpen,
   markOf,
-  overdueTextOf,
   startsToday,
   stateLabelOf,
   lineContextOf,
@@ -17,20 +17,30 @@ import {
 } from "./occurrence-view";
 import {
   PLANS_TODAY,
+  WEEK_END,
+  WEEK_START,
   archivedPlan,
   gymPlan,
   longRunPlan,
-  overdueSheetsPlan,
   plan,
   planOccurrence,
+  planPeriod,
   readingGoalPlan,
+  sheetsPlan,
+  stretchingPlan,
+  timeOfTheWeek,
   vacuumPlan,
 } from "./plan-samples";
 import {
   NOTHING_PLANNED,
+  NO_PLAN_YET,
+  THIS_MONTH,
+  THIS_WEEK,
   archivedLine,
   archivedPlans,
   nextOf,
+  periodProgress,
+  periodWords,
   planGroups,
   planRow,
   plansSummary,
@@ -38,16 +48,20 @@ import {
 } from "./plan-view";
 
 const GYM = gymPlan().next ?? planOccurrence();
-const OVERDUE = overdueSheetsPlan().next ?? planOccurrence();
-const GOAL = readingGoalPlan().current ?? planOccurrence();
+const GOAL = readingGoalPlan().next ?? planOccurrence();
+const TIME = timeOfTheWeek({
+  planId: 7,
+  category: "other",
+  title: "Stretching",
+});
 
 describe("an occurrence", () => {
-  it("takes the neutral home colour, or the colour of its area", () => {
+  it("takes the colour of its area, and a neutral one in the category Other", () => {
     expect(
-      (["home", "gym", "running", "reading", "series"] as const).map(
+      (["home", "gym", "running", "reading", "series", "other"] as const).map(
         (category) => toneOf(planOccurrence({ category })),
       ),
-    ).toEqual(["home", "gym", "activity", "learning", "learning"]);
+    ).toEqual(["home", "gym", "activity", "learning", "learning", "neutral"]);
   });
 
   it("has a mark as soon as it is not simply planned", () => {
@@ -93,28 +107,23 @@ describe("an occurrence", () => {
     expect(whenTextOf(GOAL)).toBe("40 of 100 pages · 40 %");
   });
 
-  it("is overdue from the day after its window, and due since its day when it has no window", () => {
-    expect(overdueTextOf(planOccurrence(), PLANS_TODAY)).toBeNull();
-    expect(overdueTextOf(OVERDUE, PLANS_TODAY)).toBe("Due since 2 days");
+  it("says until when one time of a frequency can be done, while it is open", () => {
+    expect(anyDayUntil(WEEK_END)).toBe("Any day until Sun 22 Nov");
+    expect(whenTextOf(TIME)).toBe("Any day until Sun 22 Nov");
     expect(
-      overdueTextOf(
-        planOccurrence({
-          dueOn: PLANS_TODAY,
-          overdueSince: PLANS_TODAY,
-        }),
-        PLANS_TODAY,
-      ),
-    ).toBe("Overdue by 1 day");
-    expect(lineValueOf(OVERDUE, PLANS_TODAY)).toBe("Due since 2 days");
-    expect(lineValueOf(GYM, PLANS_TODAY)).toBe("18:30–19:30");
+      whenTextOf(timeOfTheWeek({ state: "done", doneOn: "2026-11-17" })),
+    ).toBe(ALL_DAY);
   });
 
-  it("details its state, its distance beside a time, and the last day of its window", () => {
+  it("gives its line the same words, whatever the day", () => {
+    expect(lineValueOf(GYM)).toBe("18:30–19:30");
+    expect(lineValueOf(TIME)).toBe("Any day until Sun 22 Nov");
+    expect(lineValueOf(planOccurrence({ dueOn: "2026-11-10" }))).toBe(ALL_DAY);
+  });
+
+  it("details its state and its distance beside a time", () => {
     expect(lineContextOf(planOccurrence())).toBeUndefined();
-    expect(lineContextOf(planOccurrence({ windowEnd: "2026-11-20" }))).toBe(
-      "By Fri 20 Nov at the latest",
-    );
-    expect(lineContextOf(OVERDUE)).toBeUndefined();
+    expect(lineContextOf(TIME)).toBeUndefined();
     expect(
       lineContextOf(
         planOccurrence({
@@ -125,15 +134,18 @@ describe("an occurrence", () => {
         }),
       ),
     ).toBe("Done on Wed 18 Nov · 8 km or more");
+    expect(lineContextOf(planOccurrence({ state: "missed" }))).toBe("Missed");
   });
 
-  it("is titled with its percentage on the calendar when it is a period goal", () => {
+  it("is titled with its percentage on the calendar when it carries an amount", () => {
     expect(calendarTitleOf(GYM)).toBe("Home routine");
+    expect(calendarTitleOf(TIME)).toBe("Stretching");
     expect(calendarTitleOf(GOAL)).toBe("Weekly reading · 40 %");
     expect(detailLinesOf(GOAL)).toEqual(["40 of 100 pages · 40 %"]);
-    expect(
-      detailLinesOf(planOccurrence({ targetKm: 8, windowEnd: "2026-11-20" })),
-    ).toEqual(["8 km or more", "By Fri 20 Nov at the latest"]);
+    expect(detailLinesOf(TIME)).toEqual([]);
+    expect(detailLinesOf(planOccurrence({ targetKm: 8 }))).toEqual([
+      "8 km or more",
+    ]);
   });
 
   it("is done today when today is allowed, and on the last allowed day otherwise", () => {
@@ -149,6 +161,13 @@ describe("an occurrence", () => {
     expect(
       defaultDoneOn(planOccurrence({ doneWithin: null }), PLANS_TODAY),
     ).toBeNull();
+  });
+
+  it("is done on the day it is asked for when that day is allowed", () => {
+    expect(defaultDoneOn(TIME, "2026-11-17")).toBe("2026-11-17");
+    expect(defaultDoneOn(TIME, WEEK_START)).toBe(WEEK_START);
+    expect(defaultDoneOn(TIME, "2026-11-20")).toBe(PLANS_TODAY);
+    expect(defaultDoneOn(TIME, "2026-11-15")).toBe(PLANS_TODAY);
   });
 
   it("is postponed to the next day by default, when there is one", () => {
@@ -169,22 +188,15 @@ describe("an occurrence", () => {
       ),
     ).toBe("2026-11-23");
     expect(
-      defaultPostponeTo(
-        planOccurrence({
-          dueOn: "2026-11-30",
-          overdueSince: "2026-11-16",
-          postponeWithin: { from: PLANS_TODAY, to: "2026-12-10" },
-        }),
-      ),
-    ).toBe("2026-11-19");
-    expect(
       defaultPostponeTo(planOccurrence({ postponeWithin: null })),
     ).toBeNull();
+    expect(defaultPostponeTo(TIME)).toBeNull();
   });
 
   it("is open while planned or postponed with an action left, and starts its routine only on its day", () => {
     expect(isOpen(planOccurrence())).toBe(true);
     expect(isOpen(planOccurrence({ state: "postponed" }))).toBe(true);
+    expect(isOpen(TIME)).toBe(true);
     expect(isOpen(planOccurrence({ actions: [] }))).toBe(false);
     expect(isOpen(planOccurrence({ state: "done", actions: ["reset"] }))).toBe(
       false,
@@ -196,16 +208,62 @@ describe("an occurrence", () => {
   });
 });
 
-describe("a plan row", () => {
-  it("gives the rule with the distance and the linked name", () => {
-    expect(ruleOf(vacuumPlan())).toBe("Every 7 days, give or take 2");
-    expect(ruleOf(longRunPlan())).toBe("Every Sunday · 8 km or more");
-    expect(ruleOf(gymPlan())).toBe(
-      "Every Monday, Wednesday and Friday, 18:30–19:30 · Home routine",
+describe("the period of a routine", () => {
+  it("is this week when it ends with the week that holds today, even when it began after Monday", () => {
+    expect(periodWords({ from: WEEK_START, to: WEEK_END }, PLANS_TODAY)).toBe(
+      THIS_WEEK,
     );
+    expect(periodWords({ from: PLANS_TODAY, to: WEEK_END }, PLANS_TODAY)).toBe(
+      THIS_WEEK,
+    );
+    expect(THIS_WEEK).toBe("This week");
   });
 
-  it("says what comes next: today, tomorrow, a date, a postponement, a delay, a progress or a pause", () => {
+  it("is this month when it ends with the month that holds today", () => {
+    expect(
+      periodWords({ from: "2026-11-01", to: "2026-11-30" }, PLANS_TODAY),
+    ).toBe(THIS_MONTH);
+    expect(THIS_MONTH).toBe("This month");
+  });
+
+  it("is named by its last day otherwise: several weeks, or a week that does not hold today", () => {
+    expect(periodWords({ from: "2026-11-09", to: WEEK_END }, PLANS_TODAY)).toBe(
+      "Until Sun 22 Nov",
+    );
+    expect(
+      periodWords({ from: "2026-11-09", to: "2026-11-15" }, PLANS_TODAY),
+    ).toBe("Until Sun 15 Nov");
+    expect(
+      periodWords({ from: "2026-11-23", to: "2026-11-29" }, PLANS_TODAY),
+    ).toBe("Until Sun 29 Nov");
+  });
+
+  it("gives its progress, with a percentage unless it is counted in times", () => {
+    expect(periodProgress(planPeriod())).toBe("1 of 3 times");
+    expect(periodProgress(planPeriod({ target: 1, amount: 0 }))).toBe(
+      "0 of 1 time",
+    );
+    expect(
+      periodProgress(
+        planPeriod({ unit: "pages", target: 100, amount: 40, percent: 40 }),
+      ),
+    ).toBe("40 of 100 pages · 40 %");
+  });
+});
+
+describe("a routine row", () => {
+  it("gives the rule with the distance and the linked name", () => {
+    expect(ruleOf(vacuumPlan())).toBe("Every Wednesday");
+    expect(ruleOf(longRunPlan())).toBe("Every Sunday · 8 km or more");
+    expect(ruleOf(gymPlan())).toBe(
+      "Every Monday, Wednesday and Friday at 18:30–19:30 · Home routine",
+    );
+    expect(ruleOf(stretchingPlan())).toBe("3 times a week");
+    expect(ruleOf(sheetsPlan())).toBe("1 time every 2 weeks");
+    expect(ruleOf(readingGoalPlan())).toBe("100 pages a week");
+  });
+
+  it("says what comes next on fixed days: today, tomorrow, a date, a postponement or a pause", () => {
     expect(nextOf(vacuumPlan(), PLANS_TODAY)).toBe("Today");
     expect(nextOf(gymPlan(), PLANS_TODAY)).toBe("Today · 18:30–19:30");
     expect(nextOf(longRunPlan(), PLANS_TODAY)).toBe("Sun 22 Nov");
@@ -227,10 +285,6 @@ describe("a plan row", () => {
         PLANS_TODAY,
       ),
     ).toBe("Postponed to tomorrow");
-    expect(nextOf(overdueSheetsPlan(), PLANS_TODAY)).toBe("Due since 2 days");
-    expect(nextOf(readingGoalPlan(), PLANS_TODAY)).toBe(
-      "This week: 40 of 100 pages · 40 %",
-    );
     expect(nextOf(plan({ next: null }), PLANS_TODAY)).toBe(NOTHING_PLANNED);
     expect(
       nextOf(
@@ -240,13 +294,35 @@ describe("a plan row", () => {
     ).toBe("Paused since Tue 10 Nov");
   });
 
-  it("carries the streak, the last occurrences and the progress of a goal", () => {
+  it("says where a frequency stands in its period", () => {
+    expect(nextOf(stretchingPlan(), PLANS_TODAY)).toBe(
+      "This week: 1 of 3 times",
+    );
+    expect(nextOf(sheetsPlan(), PLANS_TODAY)).toBe(
+      "Until Sun 22 Nov: 0 of 1 time",
+    );
+    expect(nextOf(readingGoalPlan(), PLANS_TODAY)).toBe(
+      "This week: 40 of 100 pages · 40 %",
+    );
+    expect(
+      nextOf(
+        stretchingPlan({ status: "paused", pausedOn: "2026-11-10" }),
+        PLANS_TODAY,
+      ),
+    ).toBe("Paused since Tue 10 Nov");
+    expect(nextOf(stretchingPlan({ period: null }), PLANS_TODAY)).toBe(
+      NOTHING_PLANNED,
+    );
+  });
+
+  it("carries the streak and the last occurrences, and no progress on fixed days", () => {
     const row = planRow(vacuumPlan(), PLANS_TODAY);
 
     expect(row).toMatchObject({
       tone: "home",
+      rule: "Every Wednesday",
+      next: "Today",
       streak: "3 in a row",
-      flagged: false,
       progress: null,
     });
     expect(row.recent).toEqual([
@@ -258,41 +334,90 @@ describe("a plan row", () => {
         label: "Done on Thu 12 Nov, after a postponement",
       },
     ]);
-    expect(planRow(overdueSheetsPlan(), PLANS_TODAY).flagged).toBe(true);
-    expect(planRow(readingGoalPlan(), PLANS_TODAY).progress).toBe(0.4);
   });
 
-  it("offers the actions of an open occurrence only, and none for a paused plan", () => {
-    const reached = readingGoalPlan();
-    const done = {
-      ...(reached.current ?? planOccurrence()),
-      state: "done" as const,
-      actions: ["miss" as const],
-    };
+  it("takes its progress from the period of a frequency, never above the whole", () => {
+    expect(planRow(stretchingPlan(), PLANS_TODAY)).toMatchObject({
+      tone: "neutral",
+      next: "This week: 1 of 3 times",
+      progress: 1 / 3,
+    });
+    expect(planRow(readingGoalPlan(), PLANS_TODAY).progress).toBe(0.4);
+    expect(planRow(sheetsPlan(), PLANS_TODAY).progress).toBe(0);
+    expect(
+      planRow(
+        readingGoalPlan({
+          period: planPeriod({ unit: "pages", target: 100, amount: 120 }),
+        }),
+        PLANS_TODAY,
+      ).progress,
+    ).toBe(1);
+    expect(
+      planRow(
+        stretchingPlan({ period: planPeriod({ target: 0, amount: 0 }) }),
+        PLANS_TODAY,
+      ).progress,
+    ).toBeNull();
+  });
+
+  it("acts on the next occurrence on fixed days, and on the occurrence its period gives for a frequency", () => {
+    const stretching = stretchingPlan({ next: null });
 
     expect(planRow(vacuumPlan(), PLANS_TODAY).actionable?.dueOn).toBe(
       PLANS_TODAY,
     );
+    expect(planRow(stretching, PLANS_TODAY).actionable).toEqual(
+      stretching.period?.toActOn,
+    );
+    expect(planRow(stretching, PLANS_TODAY).actionable).toMatchObject({
+      planId: 7,
+      dueOn: "2026-11-17",
+      onAnyDay: true,
+    });
+    expect(planRow(readingGoalPlan(), PLANS_TODAY).actionable).toEqual(GOAL);
+  });
+
+  it("offers no action once nothing is left to act on, nor for a paused routine", () => {
+    const settled = timeOfTheWeek({
+      planId: 7,
+      state: "done",
+      doneOn: PLANS_TODAY,
+      actions: ["reset"],
+    });
+
     expect(
-      planRow({ ...reached, current: done, next: done }, PLANS_TODAY)
-        .actionable,
+      planRow(
+        stretchingPlan({ period: planPeriod({ toActOn: null }) }),
+        PLANS_TODAY,
+      ).actionable,
+    ).toBeNull();
+    expect(
+      planRow(
+        stretchingPlan({ period: planPeriod({ toActOn: settled }) }),
+        PLANS_TODAY,
+      ).actionable,
     ).toBeNull();
     expect(
       planRow(vacuumPlan({ status: "paused" }), PLANS_TODAY).actionable,
     ).toBeNull();
+    expect(
+      planRow(stretchingPlan({ status: "paused" }), PLANS_TODAY).actionable,
+    ).toBeNull();
+    expect(planRow(plan({ next: null }), PLANS_TODAY).actionable).toBeNull();
   });
 });
 
-describe("the plans of the page", () => {
+describe("the routines of the page", () => {
   const plans = [
+    stretchingPlan(),
     readingGoalPlan(),
     vacuumPlan(),
     archivedPlan(),
     gymPlan(),
-    overdueSheetsPlan(),
+    sheetsPlan(),
   ];
 
-  it("groups the plans by category, in the order of the categories, without the archived ones", () => {
+  it("groups the routines by category, in the order of the categories, Other last, without the archived ones", () => {
     expect(
       planGroups(plans, PLANS_TODAY).map((group) => [
         group.label,
@@ -303,28 +428,38 @@ describe("the plans of the page", () => {
       ["Home", "home", ["Vacuum", "Change the sheets"]],
       ["Gym", "gym", ["Home routine"]],
       ["Reading", "learning", ["Weekly reading"]],
+      ["Other", "neutral", ["Stretching"]],
     ]);
     expect(planGroups([archivedPlan()], PLANS_TODAY)).toEqual([]);
   });
 
-  it("lists the archived plans with the day they were deleted", () => {
+  it("lists the archived routines with the day they were deleted", () => {
     expect(archivedPlans(plans).map((archived) => archived.name)).toEqual([
       "Water the plants",
     ]);
     expect(archivedLine(archivedPlan())).toBe(
-      "Every 7 days, give or take 2 · deleted on Tue 10 Nov",
+      "Every Wednesday · deleted on Tue 10 Nov",
     );
   });
 
-  it("sums up the active plans and what is due today, overdue included", () => {
+  it("sums up the active routines and what is due today on a fixed day", () => {
     expect(plansSummary(plans, PLANS_TODAY)).toBe(
-      "4 active plans · 3 due today",
+      "5 active routines · 2 due today",
     );
     expect(plansSummary([longRunPlan()], PLANS_TODAY)).toBe(
-      "1 active plan · nothing due today",
+      "1 active routine · nothing due today",
     );
+    expect(
+      plansSummary([stretchingPlan(), readingGoalPlan()], PLANS_TODAY),
+    ).toBe("2 active routines · nothing due today");
     expect(plansSummary([], PLANS_TODAY)).toBe(
-      "0 active plans · nothing due today",
+      "0 active routines · nothing due today",
+    );
+  });
+
+  it("says what a routine is while there is none", () => {
+    expect(NO_PLAN_YET).toBe(
+      "No routine yet. A routine is something you do again and again: on fixed days, or a number of times in a week or a month.",
     );
   });
 });

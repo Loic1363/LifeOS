@@ -5,7 +5,6 @@ export const AUTOMATIC_SOURCE_KEYS = [
   "runs",
   "outings",
   "workouts",
-  "plans",
 ] as const;
 
 export type SourceColor = CalendarColor | "gym";
@@ -30,7 +29,6 @@ export const EVERY_SOURCE_INCLUDED: SourceSwitches = {
   runs: true,
   outings: true,
   workouts: true,
-  plans: true,
 };
 
 export const NO_SOURCE_INCLUDED: SourceSwitches = {
@@ -38,7 +36,6 @@ export const NO_SOURCE_INCLUDED: SourceSwitches = {
   runs: false,
   outings: false,
   workouts: false,
-  plans: false,
 };
 
 export const AUTOMATIC_SOURCES: readonly AutomaticSource[] = [
@@ -46,7 +43,6 @@ export const AUTOMATIC_SOURCES: readonly AutomaticSource[] = [
   { key: "runs", name: "Runs", color: "activity" },
   { key: "outings", name: "Outings", color: "social" },
   { key: "workouts", name: "Workouts", color: "gym" },
-  { key: "plans", name: "Plans", color: "neutral" },
 ];
 
 export function isAutomaticSourceKey(
@@ -63,6 +59,5 @@ export function sourcesShownBy(views: readonly SourceView[]): SourceSwitches {
     runs: shown("runs"),
     outings: shown("outings"),
     workouts: shown("workouts"),
-    plans: shown("plans"),
   };
 }

@@ -17,7 +17,7 @@ export function planCalendarOccurrence(
     key: planOccurrenceKey(occurrence),
     kind: "plan",
     calendarId: null,
-    source: "plans",
+    source: null,
     eventId: null,
     title,
     allDay: startMinute === null,

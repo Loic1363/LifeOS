@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
 import { automaticOccurrence } from "../../../test/fake-calendar-api";
+import { planOccurrence, planPeriod } from "../../../test/plan-fixtures";
 import { brusselsMoment } from "../calendar/brussels-time";
 import {
   createDataClient,
@@ -85,7 +86,37 @@ describe("the calendar queries", () => {
     ).toEqual([true, false]);
     expect(
       result.current.calendars.data?.sources.map((source) => source.name),
-    ).toEqual(["Belgian holidays", "Runs", "Outings", "Workouts", "Plans"]);
+    ).toEqual(["Belgian holidays", "Runs", "Outings", "Workouts"]);
+  });
+
+  it("load the routines of a range whatever the calendars show, with the periods of the routines done on any day", async () => {
+    api.calendar.calendars = api.calendar.calendars.map((calendar) => ({
+      ...calendar,
+      visible: false,
+    }));
+    api.calendar.routines = [
+      planOccurrence({ dueOn: "2026-11-11" }),
+      planOccurrence({ planId: 2, title: "Clean", dueOn: "2026-11-30" }),
+    ];
+    api.calendar.periods = [
+      planPeriod({ from: "2026-11-09", to: "2026-11-15" }),
+      planPeriod({ planId: 8, title: "Reading", from: "2026-11-16" }),
+    ];
+    const rendered = await renderCalendarData();
+    const answer = rendered.result.current.occurrences.data;
+
+    expect(
+      answer?.occurrences.map((occurrence) => [
+        occurrence.kind,
+        occurrence.source,
+        occurrence.title,
+        occurrence.startDate,
+        occurrence.plan?.planId,
+      ]),
+    ).toEqual([["plan", null, "Vacuum", "2026-11-11", 1]]);
+    expect(
+      answer?.periods.map((period) => [period.title, period.from, period.to]),
+    ).toEqual([["Stretching", "2026-11-09", "2026-11-15"]]);
   });
 
   it("load the occurrences of a range, and nothing without a range", async () => {
@@ -209,7 +240,6 @@ describe("the calendar actions", () => {
         runs: true,
         outings: true,
         workouts: true,
-        plans: true,
       },
     });
   });
@@ -220,7 +250,6 @@ describe("the calendar actions", () => {
       runs: false,
       outings: true,
       workouts: true,
-      plans: true,
     };
     api.calendar.calendars = api.calendar.calendars.map((calendar) =>
       calendar.isDefault ? calendar : { ...calendar, sources: withoutRuns },
@@ -253,7 +282,6 @@ describe("the calendar actions", () => {
       runs: true,
       outings: true,
       workouts: true,
-      plans: true,
     };
 
     for (const calendar of rendered.result.current.calendars.data?.calendars ??

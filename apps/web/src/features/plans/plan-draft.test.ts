@@ -1,27 +1,32 @@
 import { describe, expect, it } from "vitest";
 import {
   AMOUNT_REFUSED,
-  DAY_OF_MONTH_REFUSED,
   DISTANCE_REFUSED,
   END_AFTER_START,
+  END_DATE_PASSED,
   END_NEEDS_START,
-  INTERVAL_REFUSED,
-  MONTHLY_TOLERANCE_REFUSED,
   NAME_NEEDED,
-  TOLERANCE_REFUSED,
+  PREVIEW_NAME,
+  ROUTINE_KINDS,
   WEEKDAY_NEEDED,
   draftOfPlan,
   draftOfPreset,
   emptyDraft,
-  firstOccurrenceOf,
-  goalUnitsOf,
+  fixedWeekChoices,
   hasDistance,
   isAmountText,
   isCountText,
+  isEveryDay,
+  mostTimesOf,
+  periodWeekChoices,
+  previewInputOf,
+  rhythmOf,
   sentNewPlan,
   sentPlan,
-  shapesOf,
+  timesRefused,
+  unitsOf,
   withCategory,
+  withEveryDay,
   withWeekdayToggled,
   type PlanDraft,
 } from "./plan-draft";
@@ -30,101 +35,183 @@ import {
   PLANS_TODAY,
   gymPlan,
   longRunPlan,
+  onWeekdays,
+  plan,
   readingGoalPlan,
+  sheetsPlan,
+  stretchingPlan,
 } from "./plan-samples";
 
+const EVERY_WEEKDAY = [1, 2, 3, 4, 5, 6, 7];
+
 function homeDraft(changes: Partial<PlanDraft> = {}): PlanDraft {
-  return { ...emptyDraft("home", PLANS_TODAY), name: "Vacuum", ...changes };
+  return { ...emptyDraft("home"), name: "Vacuum", ...changes };
 }
 
-describe("the shapes a category offers", () => {
-  it("schedules home and gym, adds a period goal to running, and only goals to reading and series", () => {
-    expect(shapesOf("home")).toEqual(["weekdays", "interval", "monthly"]);
-    expect(shapesOf("gym")).toEqual(["weekdays", "interval", "monthly"]);
-    expect(shapesOf("running")).toEqual([
-      "weekdays",
-      "interval",
-      "monthly",
-      "goal",
-    ]);
-    expect(shapesOf("reading")).toEqual(["goal"]);
-    expect(shapesOf("series")).toEqual(["goal"]);
+function countedDraft(changes: Partial<PlanDraft> = {}): PlanDraft {
+  return {
+    ...emptyDraft("other"),
+    name: "Stretching",
+    kind: "frequency",
+    ...changes,
+  };
+}
+
+describe("what a routine can be", () => {
+  it("is on fixed days or a number of times", () => {
+    expect(ROUTINE_KINDS).toEqual(["weekdays", "frequency"]);
   });
 
-  it("counts a goal in the units of its category", () => {
-    expect(goalUnitsOf("running")).toEqual(["runs", "kilometres"]);
-    expect(goalUnitsOf("reading")).toEqual(["pages", "books"]);
-    expect(goalUnitsOf("series")).toEqual(["episodes"]);
-    expect(goalUnitsOf("home")).toEqual([]);
+  it("counts every category in times, and adds the units of running, reading and series", () => {
+    expect(unitsOf("home")).toEqual(["times"]);
+    expect(unitsOf("gym")).toEqual(["times"]);
+    expect(unitsOf("other")).toEqual(["times"]);
+    expect(unitsOf("running")).toEqual(["times", "kilometres"]);
+    expect(unitsOf("reading")).toEqual(["times", "pages", "books"]);
+    expect(unitsOf("series")).toEqual(["times", "episodes"]);
   });
 
-  it("keeps the shape when the new category offers it, and takes its first one otherwise", () => {
-    const interval = homeDraft({ kind: "interval" });
+  it("repeats fixed days every 1 to 12 weeks, and counts a frequency over 1 to 4 weeks", () => {
+    expect(fixedWeekChoices()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(periodWeekChoices()).toEqual([1, 2, 3, 4]);
+  });
 
-    expect(withCategory(interval, "gym").kind).toBe("interval");
-    expect(withCategory(interval, "reading")).toMatchObject({
-      category: "reading",
-      kind: "goal",
-      goalUnit: "pages",
+  it("keeps its kind and its unit in another category when that one counts in it, and goes back to times otherwise", () => {
+    const pages = countedDraft({ category: "reading", goalUnit: "pages" });
+
+    expect(withCategory(homeDraft({ weekdays: [1] }), "gym")).toMatchObject({
+      category: "gym",
+      kind: "weekdays",
+      weekdays: [1],
     });
+    expect(withCategory(pages, "series")).toMatchObject({
+      category: "series",
+      kind: "frequency",
+      goalUnit: "times",
+    });
+    expect(withCategory(pages, "reading").goalUnit).toBe("pages");
+    expect(withCategory(countedDraft(), "other").goalUnit).toBe("times");
+  });
+
+  it("drops the link and the distance when the category changes", () => {
     expect(
-      withCategory({ ...interval, linkId: 4, targetKm: "8" }, "running"),
+      withCategory(homeDraft({ linkId: 4, targetKm: "8" }), "running"),
     ).toMatchObject({ linkId: null, targetKm: "" });
   });
 });
 
 describe("a draft", () => {
-  it("starts empty on the first shape of its category, from today", () => {
-    expect(emptyDraft("home", PLANS_TODAY)).toMatchObject({
+  it("starts empty, on fixed days with no day chosen, three times a week once counted", () => {
+    expect(emptyDraft("home")).toEqual({
       category: "home",
       name: "",
+      linkId: null,
       kind: "weekdays",
       weekdays: [],
-      startsOn: PLANS_TODAY,
+      fixedEveryWeeks: 1,
+      startTime: "",
+      endTime: "",
+      endsOn: "",
+      period: "week",
+      periodWeeks: 1,
+      goalUnit: "times",
+      amount: "3",
+      targetKm: "",
     });
-    expect(emptyDraft("series", PLANS_TODAY)).toMatchObject({
-      kind: "goal",
-      goalUnit: "episodes",
+    expect(emptyDraft("series")).toMatchObject({
+      category: "series",
+      kind: "weekdays",
+      goalUnit: "times",
     });
+  });
+
+  it("starts with the weekday it is given", () => {
+    expect(emptyDraft("other", 4).weekdays).toEqual([4]);
+    expect(emptyDraft("other", null).weekdays).toEqual([]);
   });
 
   it("starts from a preset", () => {
-    const [tidy, , , sheets] = HOME_PRESETS;
-    if (tidy === undefined || sheets === undefined) {
+    const [tidy, vacuum, , sheets] = HOME_PRESETS;
+    if (tidy === undefined || vacuum === undefined || sheets === undefined) {
       throw new Error("The presets are missing");
     }
 
-    expect(draftOfPreset(tidy, PLANS_TODAY)).toMatchObject({
+    expect(draftOfPreset(tidy)).toMatchObject({
+      category: "home",
       name: "Tidy the room",
-      kind: "interval",
-      every: "10",
-      unit: "days",
-      toleranceDays: "3",
+      kind: "frequency",
+      period: "week",
+      periodWeeks: 1,
+      goalUnit: "times",
+      amount: "1",
     });
-    expect(draftOfPreset(sheets, PLANS_TODAY)).toMatchObject({
+    expect(draftOfPreset(vacuum)).toMatchObject({
+      name: "Vacuum",
+      kind: "frequency",
+      period: "week",
+      periodWeeks: 2,
+      amount: "1",
+    });
+    expect(draftOfPreset(sheets)).toMatchObject({
       name: "Change the sheets",
-      kind: "monthly",
-      dayOfMonth: "1",
-      toleranceDays: "3",
+      kind: "frequency",
+      period: "month",
+      amount: "1",
     });
   });
 
-  it("starts from a plan, with its link and its distance", () => {
-    expect(draftOfPlan(gymPlan(), PLANS_TODAY)).toMatchObject({
+  it("starts from a routine on fixed days, with its link, its distance, its weeks and its last day", () => {
+    expect(draftOfPlan(gymPlan())).toMatchObject({
       category: "gym",
       name: "Home routine",
       linkId: 4,
       kind: "weekdays",
       weekdays: [1, 3, 5],
+      fixedEveryWeeks: 1,
       startTime: "18:30",
       endTime: "19:30",
+      endsOn: "",
     });
-    expect(draftOfPlan(longRunPlan(), PLANS_TODAY).targetKm).toBe("8");
-    expect(draftOfPlan(readingGoalPlan(), PLANS_TODAY)).toMatchObject({
-      kind: "goal",
+    expect(draftOfPlan(longRunPlan()).targetKm).toBe("8");
+    expect(
+      draftOfPlan(
+        plan({
+          rhythm: onWeekdays([2, 5], {
+            everyWeeks: 2,
+            startTime: "19:00",
+            endsOn: "2027-01-31",
+          }),
+        }),
+      ),
+    ).toMatchObject({
+      weekdays: [2, 5],
+      fixedEveryWeeks: 2,
+      startTime: "19:00",
+      endTime: "",
+      endsOn: "2027-01-31",
+    });
+  });
+
+  it("starts from a routine counted over a period", () => {
+    expect(draftOfPlan(readingGoalPlan())).toMatchObject({
+      kind: "frequency",
       period: "week",
+      periodWeeks: 1,
       goalUnit: "pages",
       amount: "100",
+    });
+    expect(draftOfPlan(sheetsPlan())).toMatchObject({
+      kind: "frequency",
+      period: "week",
+      periodWeeks: 2,
+      goalUnit: "times",
+      amount: "1",
+    });
+    expect(draftOfPlan(stretchingPlan())).toMatchObject({
+      category: "other",
+      name: "Stretching",
+      kind: "frequency",
+      amount: "3",
     });
   });
 
@@ -134,6 +221,15 @@ describe("a draft", () => {
 
     expect(mondayToo.weekdays).toEqual([1, 5]);
     expect(withWeekdayToggled(mondayToo, 5).weekdays).toEqual([1]);
+  });
+
+  it("chooses every day at once, then no day", () => {
+    const everyDay = withEveryDay(homeDraft({ weekdays: [3] }));
+
+    expect(everyDay.weekdays).toEqual(EVERY_WEEKDAY);
+    expect(isEveryDay(everyDay)).toBe(true);
+    expect(isEveryDay(homeDraft({ weekdays: [1, 2, 3, 4, 5, 6] }))).toBe(false);
+    expect(withEveryDay(everyDay).weekdays).toEqual([]);
   });
 
   it("accepts only digits for a count, and one decimal for an amount", () => {
@@ -156,11 +252,185 @@ describe("a draft", () => {
   });
 });
 
+describe("the rhythm of a draft on fixed days", () => {
+  it("holds its days, every week, with no time and no last day unless given", () => {
+    expect(rhythmOf(homeDraft({ weekdays: [6] }), PLANS_TODAY)).toEqual({
+      ok: true,
+      rhythm: {
+        kind: "weekdays",
+        weekdays: [6],
+        everyWeeks: 1,
+        startTime: null,
+        endTime: null,
+        endsOn: null,
+      },
+    });
+  });
+
+  it("holds its times, the weeks it repeats on and its last day", () => {
+    expect(
+      rhythmOf(
+        homeDraft({
+          weekdays: [2, 5],
+          fixedEveryWeeks: 2,
+          startTime: "19:00",
+          endTime: "20:00",
+          endsOn: "2027-01-31",
+        }),
+        PLANS_TODAY,
+      ),
+    ).toEqual({
+      ok: true,
+      rhythm: {
+        kind: "weekdays",
+        weekdays: [2, 5],
+        everyWeeks: 2,
+        startTime: "19:00",
+        endTime: "20:00",
+        endsOn: "2027-01-31",
+      },
+    });
+    expect(
+      rhythmOf(homeDraft({ weekdays: EVERY_WEEKDAY }), PLANS_TODAY),
+    ).toMatchObject({ rhythm: { weekdays: EVERY_WEEKDAY } });
+  });
+
+  it("is refused with no day, or with times that do not follow", () => {
+    expect(rhythmOf(homeDraft(), PLANS_TODAY)).toEqual({
+      ok: false,
+      reason: WEEKDAY_NEEDED,
+    });
+    expect(
+      rhythmOf(homeDraft({ weekdays: [1], endTime: "19:00" }), PLANS_TODAY),
+    ).toEqual({ ok: false, reason: END_NEEDS_START });
+    expect(
+      rhythmOf(
+        homeDraft({ weekdays: [1], startTime: "19:00", endTime: "18:00" }),
+        PLANS_TODAY,
+      ),
+    ).toEqual({ ok: false, reason: END_AFTER_START });
+    expect(
+      rhythmOf(
+        homeDraft({ weekdays: [1], startTime: "19:00", endTime: "19:00" }),
+        PLANS_TODAY,
+      ),
+    ).toEqual({ ok: false, reason: END_AFTER_START });
+  });
+
+  it("is refused with a last day that is passed, and takes today as its last day", () => {
+    expect(
+      rhythmOf(homeDraft({ weekdays: [1], endsOn: "2026-11-17" }), PLANS_TODAY),
+    ).toEqual({ ok: false, reason: END_DATE_PASSED });
+    expect(
+      rhythmOf(homeDraft({ weekdays: [1], endsOn: PLANS_TODAY }), PLANS_TODAY),
+    ).toMatchObject({ ok: true, rhythm: { endsOn: PLANS_TODAY } });
+  });
+});
+
+describe("the rhythm of a draft counted over a period", () => {
+  it("is three times a week at first", () => {
+    expect(rhythmOf(countedDraft(), PLANS_TODAY)).toEqual({
+      ok: true,
+      rhythm: {
+        kind: "frequency",
+        period: "week",
+        everyWeeks: 1,
+        unit: "times",
+        amount: 3,
+      },
+    });
+  });
+
+  it("is counted over several weeks, or over a month whatever the weeks chosen before", () => {
+    expect(
+      rhythmOf(countedDraft({ periodWeeks: 2, amount: "1" }), PLANS_TODAY),
+    ).toMatchObject({
+      rhythm: { period: "week", everyWeeks: 2, amount: 1 },
+    });
+    expect(
+      rhythmOf(
+        countedDraft({ period: "month", periodWeeks: 3, amount: "1" }),
+        PLANS_TODAY,
+      ),
+    ).toMatchObject({
+      rhythm: { period: "month", everyWeeks: 1, amount: 1 },
+    });
+  });
+
+  it("allows one time a day at most: 7 in a week, 14 in two weeks, 28 in four weeks or in a month", () => {
+    expect(mostTimesOf(countedDraft())).toBe(7);
+    expect(mostTimesOf(countedDraft({ periodWeeks: 2 }))).toBe(14);
+    expect(mostTimesOf(countedDraft({ periodWeeks: 4 }))).toBe(28);
+    expect(mostTimesOf(countedDraft({ period: "month", periodWeeks: 2 }))).toBe(
+      28,
+    );
+    expect(timesRefused(7)).toBe("Give a number of times from 1 to 7.");
+  });
+
+  it("refuses a number of times that is empty, zero, not whole or above what the period allows", () => {
+    for (const amount of ["", "0", "8", "1.5"]) {
+      expect(rhythmOf(countedDraft({ amount }), PLANS_TODAY)).toEqual({
+        ok: false,
+        reason: timesRefused(7),
+      });
+    }
+    expect(rhythmOf(countedDraft({ amount: "7" }), PLANS_TODAY)).toMatchObject({
+      ok: true,
+    });
+    expect(
+      rhythmOf(countedDraft({ periodWeeks: 2, amount: "14" }), PLANS_TODAY),
+    ).toMatchObject({ ok: true });
+    expect(
+      rhythmOf(countedDraft({ periodWeeks: 2, amount: "15" }), PLANS_TODAY),
+    ).toEqual({ ok: false, reason: timesRefused(14) });
+    expect(
+      rhythmOf(countedDraft({ period: "month", amount: "29" }), PLANS_TODAY),
+    ).toEqual({ ok: false, reason: timesRefused(28) });
+  });
+
+  it("takes an amount of pages, books, episodes or kilometres, with decimals only for kilometres", () => {
+    const pages = countedDraft({
+      category: "reading",
+      goalUnit: "pages",
+      amount: "70",
+    });
+    const kilometres = countedDraft({
+      category: "running",
+      goalUnit: "kilometres",
+      period: "month",
+      amount: "42,5",
+    });
+
+    expect(rhythmOf(pages, PLANS_TODAY)).toMatchObject({
+      rhythm: { kind: "frequency", period: "week", unit: "pages", amount: 70 },
+    });
+    expect(rhythmOf(kilometres, PLANS_TODAY)).toMatchObject({
+      rhythm: { period: "month", unit: "kilometres", amount: 42.5 },
+    });
+    for (const amount of ["", "0", "1.5", "10001"]) {
+      expect(rhythmOf({ ...pages, amount }, PLANS_TODAY)).toEqual({
+        ok: false,
+        reason: AMOUNT_REFUSED,
+      });
+    }
+    expect(rhythmOf({ ...kilometres, amount: "0" }, PLANS_TODAY)).toEqual({
+      ok: false,
+      reason: AMOUNT_REFUSED,
+    });
+  });
+});
+
 describe("what a draft sends", () => {
-  it("sends weekdays with their times, or without any", () => {
+  it("sends fixed days with their times, under its name without the spaces around", () => {
     expect(
       sentPlan(
-        homeDraft({ weekdays: [1, 3], startTime: "18:30", endTime: "19:30" }),
+        homeDraft({
+          name: "  Vacuum ",
+          weekdays: [1, 3],
+          startTime: "18:30",
+          endTime: "19:30",
+        }),
+        PLANS_TODAY,
       ),
     ).toEqual({
       ok: true,
@@ -171,165 +441,130 @@ describe("what a draft sends", () => {
         rhythm: {
           kind: "weekdays",
           weekdays: [1, 3],
+          everyWeeks: 1,
           startTime: "18:30",
           endTime: "19:30",
+          endsOn: null,
         },
         targetKm: null,
       },
     });
-    expect(sentPlan(homeDraft({ weekdays: [6] }))).toMatchObject({
+  });
+
+  it("sends a number of times over a period", () => {
+    expect(sentPlan(countedDraft(), PLANS_TODAY)).toEqual({
+      ok: true,
       plan: {
-        rhythm: { weekdays: [6], startTime: null, endTime: null },
+        category: "other",
+        name: "Stretching",
+        link: null,
+        rhythm: {
+          kind: "frequency",
+          period: "week",
+          everyWeeks: 1,
+          unit: "times",
+          amount: 3,
+        },
+        targetKm: null,
       },
     });
   });
 
-  it("refuses a plan with no name, no weekday or times that do not follow", () => {
-    expect(sentPlan(homeDraft({ name: "  ", weekdays: [1] }))).toEqual({
+  it("refuses a routine with no name before anything else, then what its rhythm refuses", () => {
+    expect(sentPlan(homeDraft({ name: "  " }), PLANS_TODAY)).toEqual({
       ok: false,
       reason: NAME_NEEDED,
     });
-    expect(sentPlan(homeDraft())).toEqual({
+    expect(sentPlan(homeDraft(), PLANS_TODAY)).toEqual({
       ok: false,
       reason: WEEKDAY_NEEDED,
     });
-    expect(sentPlan(homeDraft({ weekdays: [1], endTime: "19:00" }))).toEqual({
-      ok: false,
-      reason: END_NEEDS_START,
-    });
     expect(
-      sentPlan(
-        homeDraft({ weekdays: [1], startTime: "19:00", endTime: "18:00" }),
-      ),
-    ).toEqual({ ok: false, reason: END_AFTER_START });
-  });
-
-  it("sends an interval, and refuses one too short or a tolerance of half the interval", () => {
-    const interval = homeDraft({ kind: "interval" });
-
-    expect(
-      sentPlan({ ...interval, every: "10", toleranceDays: "3" }),
-    ).toMatchObject({
-      plan: {
-        rhythm: {
-          kind: "interval",
-          every: 10,
-          unit: "days",
-          toleranceDays: 3,
-        },
-      },
-    });
-    expect(
-      sentPlan({ ...interval, every: "2", unit: "weeks", toleranceDays: "6" }),
-    ).toMatchObject({ ok: true });
-    expect(sentPlan({ ...interval, every: "1" })).toEqual({
+      sentPlan(homeDraft({ weekdays: [1], endsOn: "2026-11-01" }), PLANS_TODAY),
+    ).toEqual({ ok: false, reason: END_DATE_PASSED });
+    expect(sentPlan(countedDraft({ amount: "9" }), PLANS_TODAY)).toEqual({
       ok: false,
-      reason: INTERVAL_REFUSED,
-    });
-    expect(sentPlan({ ...interval, every: "" })).toEqual({
-      ok: false,
-      reason: INTERVAL_REFUSED,
-    });
-    expect(sentPlan({ ...interval, every: "10", toleranceDays: "5" })).toEqual({
-      ok: false,
-      reason: TOLERANCE_REFUSED,
+      reason: timesRefused(7),
     });
   });
 
-  it("sends a day of the month, and refuses a day or a tolerance out of range", () => {
-    const monthly = homeDraft({ kind: "monthly" });
-
-    expect(
-      sentPlan({ ...monthly, dayOfMonth: "31", toleranceDays: "2" }),
-    ).toMatchObject({
-      plan: { rhythm: { kind: "monthly", dayOfMonth: 31, toleranceDays: 2 } },
-    });
-    expect(sentPlan({ ...monthly, dayOfMonth: "32" })).toEqual({
-      ok: false,
-      reason: DAY_OF_MONTH_REFUSED,
-    });
-    expect(
-      sentPlan({ ...monthly, dayOfMonth: "1", toleranceDays: "14" }),
-    ).toEqual({ ok: false, reason: MONTHLY_TOLERANCE_REFUSED });
-  });
-
-  it("sends a period goal, with decimals only for kilometres", () => {
-    const goal: PlanDraft = {
-      ...emptyDraft("running", PLANS_TODAY),
-      name: "Kilometres",
-      kind: "goal",
-      goalUnit: "kilometres",
-      period: "month",
-      amount: "42,5",
-    };
-
-    expect(sentPlan(goal)).toMatchObject({
-      plan: {
-        rhythm: {
-          kind: "goal",
-          period: "month",
-          unit: "kilometres",
-          amount: 42.5,
-        },
-        targetKm: null,
-      },
-    });
-    expect(sentPlan({ ...goal, goalUnit: "runs" })).toEqual({
-      ok: false,
-      reason: AMOUNT_REFUSED,
-    });
-    expect(sentPlan({ ...goal, amount: "" })).toEqual({
-      ok: false,
-      reason: AMOUNT_REFUSED,
-    });
-  });
-
-  it("sends the distance of a scheduled run and the link of the category", () => {
+  it("sends the distance of a run on fixed days or counted in times, and none for kilometres", () => {
     const run: PlanDraft = {
-      ...emptyDraft("running", PLANS_TODAY),
+      ...emptyDraft("running"),
       name: "Long run",
       weekdays: [7],
       targetKm: "8",
     };
+    const kilometres: PlanDraft = {
+      ...run,
+      kind: "frequency",
+      goalUnit: "kilometres",
+      amount: "20",
+    };
 
     expect(hasDistance(run)).toBe(true);
-    expect(hasDistance({ ...run, kind: "goal" })).toBe(false);
-    expect(sentPlan(run)).toMatchObject({ plan: { targetKm: 8 } });
-    expect(sentPlan({ ...run, targetKm: "" })).toMatchObject({
+    expect(hasDistance({ ...run, kind: "frequency" })).toBe(true);
+    expect(hasDistance(kilometres)).toBe(false);
+    expect(hasDistance(homeDraft({ weekdays: [7] }))).toBe(false);
+    expect(sentPlan(run, PLANS_TODAY)).toMatchObject({ plan: { targetKm: 8 } });
+    expect(sentPlan({ ...run, kind: "frequency" }, PLANS_TODAY)).toMatchObject({
+      plan: { targetKm: 8 },
+    });
+    expect(sentPlan(kilometres, PLANS_TODAY)).toMatchObject({
       plan: { targetKm: null },
     });
-    expect(sentPlan({ ...run, targetKm: "1001" })).toEqual({
+    expect(sentPlan({ ...run, targetKm: "" }, PLANS_TODAY)).toMatchObject({
+      plan: { targetKm: null },
+    });
+    expect(sentPlan({ ...run, targetKm: "1001" }, PLANS_TODAY)).toEqual({
       ok: false,
       reason: DISTANCE_REFUSED,
     });
-    expect(
-      sentPlan({
-        ...emptyDraft("gym", PLANS_TODAY),
-        name: "Home routine",
-        weekdays: [1],
-        linkId: 4,
-      }),
-    ).toMatchObject({ plan: { link: { kind: "routine", id: 4 } } });
-    expect(sentPlan(homeDraft({ weekdays: [1], linkId: 4 }))).toMatchObject({
-      plan: { link: null },
+    expect(sentPlan({ ...run, targetKm: "0" }, PLANS_TODAY)).toEqual({
+      ok: false,
+      reason: DISTANCE_REFUSED,
     });
   });
 
-  it("sends a first day only for an interval that starts later", () => {
-    const interval = homeDraft({ kind: "interval", every: "10" });
+  it("sends the link of the category, and none for a category that has no link", () => {
+    const linked = (category: PlanDraft["category"]): PlanDraft => ({
+      ...emptyDraft(category),
+      name: "Linked",
+      weekdays: [1],
+      linkId: 4,
+    });
 
-    expect(sentNewPlan(interval, PLANS_TODAY)).toMatchObject({
-      plan: { startsOn: null },
+    expect(sentPlan(linked("gym"), PLANS_TODAY)).toMatchObject({
+      plan: { link: { kind: "routine", id: 4 } },
+    });
+    expect(sentPlan(linked("reading"), PLANS_TODAY)).toMatchObject({
+      plan: { link: { kind: "book", id: 4 } },
+    });
+    expect(sentPlan(linked("series"), PLANS_TODAY)).toMatchObject({
+      plan: { link: { kind: "series", id: 4 } },
+    });
+    expect(sentPlan(linked("home"), PLANS_TODAY)).toMatchObject({
+      plan: { link: null },
+    });
+    expect(sentPlan(linked("other"), PLANS_TODAY)).toMatchObject({
+      plan: { link: null },
     });
     expect(
-      sentNewPlan({ ...interval, startsOn: "2026-11-21" }, PLANS_TODAY),
-    ).toMatchObject({ plan: { startsOn: "2026-11-21" } });
+      sentPlan({ ...linked("gym"), linkId: null }, PLANS_TODAY),
+    ).toMatchObject({ plan: { link: null } });
+  });
+
+  it("never sends a first day for a new routine", () => {
     expect(
-      sentNewPlan(
-        homeDraft({ weekdays: [1], startsOn: "2026-11-21" }),
-        PLANS_TODAY,
-      ),
-    ).toMatchObject({ plan: { startsOn: null } });
+      sentNewPlan(homeDraft({ weekdays: [1] }), PLANS_TODAY),
+    ).toMatchObject({
+      ok: true,
+      plan: { name: "Vacuum", rhythm: { kind: "weekdays" }, startsOn: null },
+    });
+    expect(sentNewPlan(countedDraft(), PLANS_TODAY)).toMatchObject({
+      ok: true,
+      plan: { rhythm: { kind: "frequency" }, startsOn: null },
+    });
     expect(sentNewPlan(homeDraft(), PLANS_TODAY)).toEqual({
       ok: false,
       reason: WEEKDAY_NEEDED,
@@ -337,46 +572,64 @@ describe("what a draft sends", () => {
   });
 });
 
-describe("the first occurrence of a draft", () => {
-  it("is the next chosen weekday, today included", () => {
-    expect(firstOccurrenceOf(homeDraft({ weekdays: [3] }), PLANS_TODAY)).toBe(
-      PLANS_TODAY,
-    );
+describe("the preview a draft asks for", () => {
+  it("is asked under a fixed name, even while the routine has none, for a new routine", () => {
     expect(
-      firstOccurrenceOf(homeDraft({ weekdays: [1, 7] }), PLANS_TODAY),
-    ).toBe("2026-11-22");
-  });
-
-  it("is today or the chosen first day for an interval", () => {
-    const interval = homeDraft({ kind: "interval" });
-
-    expect(firstOccurrenceOf(interval, PLANS_TODAY)).toBe(PLANS_TODAY);
-    expect(
-      firstOccurrenceOf({ ...interval, startsOn: "2026-11-21" }, PLANS_TODAY),
-    ).toBe("2026-11-21");
-  });
-
-  it("is this month's day when it is still to come, the next month's otherwise, and the last day of a shorter month", () => {
-    const monthly = homeDraft({ kind: "monthly", toleranceDays: "0" });
-
-    expect(
-      firstOccurrenceOf({ ...monthly, dayOfMonth: "25" }, PLANS_TODAY),
-    ).toBe("2026-11-25");
-    expect(
-      firstOccurrenceOf({ ...monthly, dayOfMonth: "5" }, PLANS_TODAY),
-    ).toBe("2026-12-05");
-    expect(
-      firstOccurrenceOf({ ...monthly, dayOfMonth: "31" }, PLANS_TODAY),
-    ).toBe("2026-11-30");
-  });
-
-  it("is unknown for a period goal and for a draft that cannot be sent", () => {
-    expect(
-      firstOccurrenceOf(
-        { ...emptyDraft("reading", PLANS_TODAY), amount: "100" },
+      previewInputOf(
+        homeDraft({ name: "", weekdays: [2, 5], startTime: "19:00" }),
         PLANS_TODAY,
+        null,
+      ),
+    ).toEqual({
+      category: "home",
+      name: PREVIEW_NAME,
+      link: null,
+      rhythm: {
+        kind: "weekdays",
+        weekdays: [2, 5],
+        everyWeeks: 1,
+        startTime: "19:00",
+        endTime: null,
+        endsOn: null,
+      },
+      targetKm: null,
+      planId: null,
+    });
+    expect(PREVIEW_NAME).toBe("Routine");
+  });
+
+  it("names the routine being edited, and never carries a link", () => {
+    expect(
+      previewInputOf(draftOfPlan(gymPlan()), PLANS_TODAY, 3),
+    ).toMatchObject({
+      category: "gym",
+      name: PREVIEW_NAME,
+      link: null,
+      rhythm: { kind: "weekdays", weekdays: [1, 3, 5] },
+      planId: 3,
+    });
+    expect(previewInputOf(countedDraft(), PLANS_TODAY, 7)).toMatchObject({
+      rhythm: { kind: "frequency", unit: "times", amount: 3 },
+      planId: 7,
+    });
+  });
+
+  it("is not asked while the rhythm or the distance is refused", () => {
+    expect(previewInputOf(homeDraft(), PLANS_TODAY, null)).toBeNull();
+    expect(
+      previewInputOf(countedDraft({ amount: "" }), PLANS_TODAY, null),
+    ).toBeNull();
+    expect(
+      previewInputOf(
+        {
+          ...emptyDraft("running"),
+          name: "Long run",
+          weekdays: [7],
+          targetKm: "1001",
+        },
+        PLANS_TODAY,
+        null,
       ),
     ).toBeNull();
-    expect(firstOccurrenceOf(homeDraft(), PLANS_TODAY)).toBeNull();
   });
 });

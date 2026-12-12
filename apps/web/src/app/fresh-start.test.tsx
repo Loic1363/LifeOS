@@ -91,7 +91,7 @@ describe("Settings, the Fresh start section", () => {
       ["Gym sessions", true],
       ["Other daily entries", true],
       ["Milestones", true],
-      ["Plans history", true],
+      ["Routines history", true],
     ]);
     expect(
       within(options).getByText(
@@ -160,7 +160,7 @@ describe("Settings, the Fresh start section", () => {
       "Outings",
       "Other daily entries",
       "Milestones",
-      "Plans history",
+      "Routines history",
     ]);
     expect(
       within(dialog).getByText(

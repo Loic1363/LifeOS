@@ -12,12 +12,13 @@ import {
 import {
   KILOMETRE_DECIMALS,
   KILOMETRE_STEP,
+  PLAN_CATEGORIES,
   type PlanCategory,
   type PlanRhythm,
   type RhythmDraft,
+  TIMES_UNIT,
   createRhythm,
   isPlanCategory,
-  isScheduled,
 } from "./plan-rhythm.js";
 
 export const PLAN_NAME_MIN_LENGTH = 1;
@@ -41,6 +42,7 @@ export const LINK_KIND_BY_CATEGORY: Readonly<
   running: null,
   reading: "book",
   series: "series",
+  other: null,
 };
 
 export const PLAN_STATUSES = ["active", "paused", "archived"] as const;
@@ -98,6 +100,10 @@ function linkOf(
   return { kind: expected, id: draft.link.id };
 }
 
+export function validatedRunByRun(rhythm: PlanRhythm): boolean {
+  return rhythm.kind === "weekdays" || rhythm.unit === TIMES_UNIT;
+}
+
 function targetKmOf(
   draft: PlanDraft,
   category: PlanCategory,
@@ -107,8 +113,11 @@ function targetKmOf(
   if (draft.targetKm === null) {
     return null;
   }
-  if (category !== "running" || !isScheduled(rhythm)) {
-    collector.add(["targetKm"], "only a scheduled running plan has a distance");
+  if (category !== "running" || !validatedRunByRun(rhythm)) {
+    collector.add(
+      ["targetKm"],
+      "only a running plan counted run by run has a distance",
+    );
     return null;
   }
   if (
@@ -138,10 +147,7 @@ export function createPlanDetails(draft: PlanDraft): Validated<PlanDetails> {
     );
   }
   if (!isPlanCategory(draft.category)) {
-    collector.add(
-      ["category"],
-      "must be home, gym, running, reading or series",
-    );
+    collector.add(["category"], `must be one of ${PLAN_CATEGORIES.join(", ")}`);
     return invalid(collector.issues);
   }
   const category = draft.category;
@@ -181,7 +187,23 @@ export function stoppedOn(plan: PlanLifetime): CalendarDate | null {
   return earlierOf(plan.pausedOn, plan.archivedOn);
 }
 
-export function lastActiveDay(plan: PlanLifetime): CalendarDate | null {
+export function lastActiveDay(
+  plan: PlanLifetime & Pick<PlanDetails, "rhythm">,
+): CalendarDate | null {
   const stop = stoppedOn(plan);
-  return stop === null ? null : previousDay(stop);
+  return earlierOf(
+    stop === null ? null : previousDay(stop),
+    plan.rhythm.kind === "weekdays" ? plan.rhythm.endsOn : null,
+  );
+}
+
+export function hasEnded(
+  plan: Pick<PlanDetails, "rhythm">,
+  today: CalendarDate,
+): boolean {
+  return (
+    plan.rhythm.kind === "weekdays" &&
+    plan.rhythm.endsOn !== null &&
+    compareCalendarDates(plan.rhythm.endsOn, today) < 0
+  );
 }

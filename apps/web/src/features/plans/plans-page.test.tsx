@@ -11,16 +11,27 @@ import { FakeApi } from "../../../test/fake-api";
 import { CRUNCH, PUSH_UP } from "../../../test/gym-fixtures";
 import { createDataClient, DataProvider } from "../../data";
 import { ACTION_FAILED } from "./OccurrenceActions";
-import { DELETE_QUESTION, PLAN_NOT_SAVED } from "./PlanPanel";
+import {
+  DELETE_QUESTION,
+  EVERY_DAY,
+  NEXT_DATES,
+  NEXT_PERIODS,
+  NO_DATE_LEFT,
+  NO_DAY,
+  PLAN_NOT_SAVED,
+} from "./PlanPanel";
 import { PlansPage, type PlanPanelTarget, type PlansView } from "./PlansPage";
+import { NAME_NEEDED, WEEKDAY_NEEDED, timesRefused } from "./plan-draft";
 import {
   PLANS_TODAY,
+  WEEK_START,
   archivedPlan,
   gymPlan,
   longRunPlan,
-  overdueSheetsPlan,
   planStatistics,
   readingGoalPlan,
+  sheetsPlan,
+  stretchingPlan,
   vacuumPlan,
 } from "./plan-samples";
 import { NO_PLAN_YET } from "./plan-view";
@@ -29,7 +40,10 @@ import { NOTHING_SETTLED } from "./statistics-view";
 let api: FakeApi;
 let started: number[];
 
-const VIEW_PATHS = { plans: "/plans", statistics: "/plans?view=statistics" };
+const VIEW_PATHS = {
+  plans: "/routines",
+  statistics: "/routines?view=statistics",
+};
 
 function Harness({ initialView }: { initialView: PlansView }): ReactElement {
   const [view, setView] = useState<PlansView>(initialView);
@@ -65,19 +79,44 @@ function type(field: HTMLElement, text: string): void {
 }
 
 async function openNewPlan(): Promise<HTMLElement> {
-  const button = await screen.findByRole("button", { name: "New plan" });
+  const button = await screen.findByRole("button", { name: "New routine" });
   await waitFor(() => {
     expect(button).toBeEnabled();
   });
   fireEvent.click(button);
-  return screen.findByRole("dialog", { name: "New plan" });
+  return screen.findByRole("dialog", { name: "New routine" });
 }
 
 async function openEdit(name: string): Promise<HTMLElement> {
   fireEvent.click(
     within(await row(name)).getByRole("button", { name: `Edit ${name}` }),
   );
-  return screen.findByRole("dialog", { name: "Edit plan" });
+  return screen.findByRole("dialog", { name: "Edit routine" });
+}
+
+function sentence(panel: HTMLElement): HTMLElement {
+  return within(panel).getByTestId("sentence");
+}
+
+function nextLines(
+  panel: HTMLElement,
+  title: string,
+): readonly (string | null)[] {
+  const section = within(panel).queryByRole("region", { name: title });
+  return section === null
+    ? []
+    : within(section)
+        .queryAllByRole("listitem")
+        .map((line) => line.textContent);
+}
+
+function choose(panel: HTMLElement, group: string, option: string): void {
+  fireEvent.click(
+    within(within(panel).getByRole("radiogroup", { name: group })).getByRole(
+      "radio",
+      { name: option },
+    ),
+  );
 }
 
 function actionBodies(): readonly unknown[] {
@@ -97,23 +136,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("the Plans page, with no plan", () => {
-  it("says what a plan is and offers to create one", async () => {
+describe("the Routines page, with no routine", () => {
+  it("says what a routine is and offers to create one, never naming a plan", async () => {
     renderPlans();
 
     expect(await screen.findByText(NO_PLAN_YET)).toBeInTheDocument();
     expect(
-      screen.getByText("0 active plans · nothing due today"),
+      screen.getByText("0 active routines · nothing due today"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "Plans" })).toBe(
+    expect(screen.getByRole("heading", { level: 1, name: "Routines" })).toBe(
       screen.getByRole("heading", { level: 1 }),
     );
     expect(screen.queryByRole("region", { name: "Archived" })).toBeNull();
+    expect(document.body).not.toHaveTextContent(/\bplans?\b/i);
   });
 
-  it("offers the Plans and Statistics views, on Plans first", async () => {
+  it("offers the Routines and Statistics views, on Routines first", async () => {
     renderPlans();
-    const tabs = await screen.findByRole("navigation", { name: "Plans" });
+    const tabs = await screen.findByRole("navigation", { name: "Routines" });
 
     expect(
       within(tabs)
@@ -124,17 +164,17 @@ describe("the Plans page, with no plan", () => {
           link.getAttribute("aria-current"),
         ]),
     ).toEqual([
-      ["Plans", "/plans", "page"],
-      ["Statistics", "/plans?view=statistics", null],
+      ["Routines", "/routines", "page"],
+      ["Statistics", "/routines?view=statistics", null],
     ]);
   });
 
-  it("says so, with a retry, when the plans cannot be loaded", async () => {
+  it("says so, with a retry, when the routines cannot be loaded", async () => {
     api.plans.failingRoutes = ["GET /plans"];
     renderPlans();
 
     expect(
-      await screen.findByText("Couldn't load the plans"),
+      await screen.findByText("Couldn't load the routines"),
     ).toBeInTheDocument();
     api.plans.failingRoutes = [];
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
@@ -142,19 +182,20 @@ describe("the Plans page, with no plan", () => {
   });
 });
 
-describe("the Plans page, with plans", () => {
+describe("the Routines page, with routines", () => {
   beforeEach(() => {
     api.plans.plans = [
       vacuumPlan(),
-      overdueSheetsPlan(),
+      sheetsPlan(),
       gymPlan(),
       longRunPlan(),
       readingGoalPlan(),
+      stretchingPlan(),
       archivedPlan(),
     ];
   });
 
-  it("groups the plans by category with their number", async () => {
+  it("groups the routines by category with their number, Other last", async () => {
     renderPlans();
     await row("Vacuum");
 
@@ -162,24 +203,23 @@ describe("the Plans page, with plans", () => {
       screen
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Home2", "Gym1", "Running1", "Reading1", "Archived"]);
+    ).toEqual(["Home2", "Gym1", "Running1", "Reading1", "Other1", "Archived"]);
     expect(
-      screen.getByText("5 active plans · 3 due today"),
+      screen.getByText("6 active routines · 2 due today"),
     ).toBeInTheDocument();
   });
 
-  it("shows the rule, the next occurrence, the streak and the last occurrences of a plan", async () => {
+  it("shows the rule, the next occurrence, the streak and the last occurrences of a routine on fixed days", async () => {
     renderPlans();
     const vacuum = await row("Vacuum");
 
     expect(
       within(vacuum).getByRole("heading", { level: 3, name: "Vacuum" }),
     ).toBeInTheDocument();
-    expect(
-      within(vacuum).getByText("Every 7 days, give or take 2"),
-    ).toBeInTheDocument();
+    expect(within(vacuum).getByText("Every Wednesday")).toBeInTheDocument();
     expect(within(vacuum).getByText("Today")).toBeInTheDocument();
     expect(within(vacuum).getByText("3 in a row")).toBeInTheDocument();
+    expect(within(vacuum).queryByRole("progressbar")).toBeNull();
     expect(
       within(
         within(vacuum).getByRole("list", {
@@ -195,15 +235,37 @@ describe("the Plans page, with plans", () => {
     ]);
   });
 
-  it("flags an overdue occurrence and does not offer to postpone it further", async () => {
+  it("shows the period of a frequency with its progress, and offers Done, another day and Decline but no postponement", async () => {
     renderPlans();
     const sheets = await row("Change the sheets");
-    const late = within(sheets).getByText("Due since 2 days");
+    const stretching = await row("Stretching");
 
-    expect(late.parentElement).toHaveAttribute("data-flagged", "true");
     expect(
-      within(sheets).getByRole("button", { name: "Done" }),
+      within(sheets).getByText("1 time every 2 weeks"),
     ).toBeInTheDocument();
+    expect(
+      within(sheets).getByRole("progressbar", {
+        name: "Progress of Change the sheets",
+      }),
+    ).toHaveAttribute("aria-valuetext", "Until Sun 22 Nov: 0 of 1 time");
+    expect(within(stretching).getByText("3 times a week")).toBeInTheDocument();
+    expect(
+      within(stretching).getByRole("progressbar", {
+        name: "Progress of Stretching",
+      }),
+    ).toHaveAttribute("aria-valuetext", "This week: 1 of 3 times");
+    expect(
+      within(stretching)
+        .getAllByRole("button")
+        .map(
+          (button) => button.getAttribute("aria-label") ?? button.textContent,
+        ),
+    ).toEqual([
+      "Done",
+      "Mark Stretching as done on another day",
+      "Decline Stretching",
+      "Edit Stretching",
+    ]);
     expect(
       within(sheets).queryByRole("button", {
         name: "Postpone Change the sheets",
@@ -211,7 +273,7 @@ describe("the Plans page, with plans", () => {
     ).toBeNull();
   });
 
-  it("shows the progress of a period goal", async () => {
+  it("shows the progress of a period counted in an amount", async () => {
     renderPlans();
     const reading = await row("Weekly reading");
 
@@ -223,10 +285,15 @@ describe("the Plans page, with plans", () => {
     ).toHaveAttribute("aria-valuetext", "This week: 40 of 100 pages · 40 %");
   });
 
-  it("marks an occurrence as done today", async () => {
+  it("marks an occurrence as done today, with no other day for a fixed day", async () => {
     renderPlans();
     const vacuum = await row("Vacuum");
 
+    expect(
+      within(vacuum).queryByRole("button", {
+        name: "Mark Vacuum as done on another day",
+      }),
+    ).toBeNull();
     fireEvent.click(within(vacuum).getByRole("button", { name: "Done" }));
 
     expect(
@@ -239,21 +306,44 @@ describe("the Plans page, with plans", () => {
     expect(within(vacuum).queryByRole("button", { name: "Done" })).toBeNull();
   });
 
-  it("marks an occurrence as done on another day, within the days allowed", async () => {
+  it("marks a time of a frequency as done today, and its period moves on to the next time", async () => {
     renderPlans();
-    const vacuum = await row("Vacuum");
+    const stretching = await row("Stretching");
+
+    fireEvent.click(within(stretching).getByRole("button", { name: "Done" }));
+
+    expect(
+      await within(stretching).findByText("This week: 2 of 3 times"),
+    ).toBeInTheDocument();
+    expect(api.plans.requestsOf("PUT")).toEqual([
+      {
+        method: "PUT",
+        path: "/plans/7/occurrences/2026-11-17",
+        body: { action: "done", doneOn: PLANS_TODAY },
+      },
+    ]);
+    expect(
+      within(stretching).getByRole("button", { name: "Done" }),
+    ).toBeEnabled();
+  });
+
+  it("marks a time of a frequency as done on another day, within its period up to today", async () => {
+    renderPlans();
+    const stretching = await row("Stretching");
 
     fireEvent.click(
-      within(vacuum).getByRole("button", {
-        name: "Mark Vacuum as done on another day",
+      within(stretching).getByRole("button", {
+        name: "Mark Stretching as done on another day",
       }),
     );
-    const day = within(vacuum).getByLabelText("Done on");
+    const day = within(stretching).getByLabelText("Done on");
     expect(day).toHaveValue(PLANS_TODAY);
-    expect(day).toHaveAttribute("min", "2026-11-13");
+    expect(day).toHaveAttribute("min", WEEK_START);
     expect(day).toHaveAttribute("max", PLANS_TODAY);
     type(day, "2026-11-16");
-    fireEvent.click(within(vacuum).getByRole("button", { name: "Mark done" }));
+    fireEvent.click(
+      within(stretching).getByRole("button", { name: "Mark done" }),
+    );
 
     await waitFor(() => {
       expect(actionBodies()).toEqual([
@@ -280,7 +370,7 @@ describe("the Plans page, with plans", () => {
     ).toBeInTheDocument();
   });
 
-  it("postpones an occurrence to the next day by default, within its tolerance", async () => {
+  it("postpones an occurrence to the next day by default, up to the eve of its next fixed day", async () => {
     renderPlans();
     const vacuum = await row("Vacuum");
 
@@ -289,7 +379,7 @@ describe("the Plans page, with plans", () => {
     );
     const day = within(vacuum).getByLabelText("Postpone to");
     expect(day).toHaveValue("2026-11-19");
-    expect(day).toHaveAttribute("max", "2026-11-20");
+    expect(day).toHaveAttribute("max", "2026-11-24");
     fireEvent.click(within(vacuum).getByRole("button", { name: "Move" }));
 
     expect(
@@ -326,10 +416,15 @@ describe("the Plans page, with plans", () => {
     expect(within(vacuum).getByText("Today")).toBeInTheDocument();
   });
 
-  it("starts the routine of a gym plan due today", async () => {
+  it("starts the gym routine of a routine due today", async () => {
     renderPlans();
     const gym = await row("Home routine");
 
+    expect(
+      within(gym).getByText(
+        "Every Monday, Wednesday and Friday at 18:30–19:30 · Home routine",
+      ),
+    ).toBeInTheDocument();
     expect(within(gym).getByText("Today · 18:30–19:30")).toBeInTheDocument();
     fireEvent.click(within(gym).getByRole("button", { name: "Start" }));
 
@@ -340,6 +435,9 @@ describe("the Plans page, with plans", () => {
     renderPlans();
     const run = await row("Long run");
 
+    expect(
+      within(run).getByText("Every Sunday · 8 km or more"),
+    ).toBeInTheDocument();
     expect(within(run).getByText("Sun 22 Nov")).toBeInTheDocument();
     expect(within(run).queryByRole("button", { name: "Done" })).toBeNull();
     expect(
@@ -374,8 +472,30 @@ describe("the Plans page, with plans", () => {
   });
 });
 
-describe("the plan panel", () => {
-  it("creates a home task from a preset, with its rule read back", async () => {
+describe("the routine panel", () => {
+  it("opens on fixed days, with no day chosen, the sentence asking for one and no date yet", async () => {
+    renderPlans();
+    const panel = await openNewPlan();
+
+    expect(
+      within(within(panel).getByRole("radiogroup", { name: "When" }))
+        .getAllByRole("radio")
+        .map((radio) => [
+          radio.textContent,
+          radio.getAttribute("aria-checked"),
+        ]),
+    ).toEqual([
+      ["On fixed days", "true"],
+      ["A number of times", "false"],
+    ]);
+    expect(sentence(panel)).toHaveTextContent(WEEKDAY_NEEDED);
+    expect(
+      within(panel).queryByRole("region", { name: NEXT_DATES }),
+    ).toBeNull();
+    expect(api.plans.previews).toEqual([]);
+  });
+
+  it("creates a home task from a preset, with its sentence read back and its next five periods", async () => {
     renderPlans();
     const panel = await openNewPlan();
 
@@ -384,12 +504,20 @@ describe("the plan panel", () => {
     );
 
     expect(within(panel).getByLabelText("Name")).toHaveValue("Vacuum");
-    expect(within(panel).getByRole("radio", { name: "Every…" })).toBeChecked();
     expect(
-      within(panel).getByText(
-        "Every 17 days, give or take 3; next on Wed 18 Nov",
-      ),
-    ).toBeInTheDocument();
+      within(panel).getByRole("radio", { name: "A number of times" }),
+    ).toBeChecked();
+    expect(sentence(panel)).toHaveTextContent("Vacuum, 1 time every 2 weeks");
+    await waitFor(() => {
+      expect(nextLines(panel, NEXT_PERIODS)).toEqual([
+        "16 – 29 Nov 2026: 1 time",
+        "30 Nov – 13 Dec 2026: 1 time",
+        "14 – 27 Dec 2026: 1 time",
+        "28 Dec 2026 – 10 Jan 2027: 1 time",
+        "11 – 24 Jan 2027: 1 time",
+      ]);
+    });
+    expect(api.plans.requestsOf("POST")).toEqual([]);
     fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
 
     expect(await row("Vacuum")).toBeInTheDocument();
@@ -398,13 +526,19 @@ describe("the plan panel", () => {
       category: "home",
       name: "Vacuum",
       link: null,
-      rhythm: { kind: "interval", every: 17, unit: "days", toleranceDays: 3 },
+      rhythm: {
+        kind: "frequency",
+        period: "week",
+        everyWeeks: 2,
+        unit: "times",
+        amount: 1,
+      },
       targetKm: null,
       startsOn: null,
     });
   });
 
-  it("offers the four home presets and the five categories", async () => {
+  it("offers the four home presets and the six categories", async () => {
     renderPlans();
     const panel = await openNewPlan();
 
@@ -420,29 +554,25 @@ describe("the plan panel", () => {
         ),
     ).toEqual(["Tidy the room", "Vacuum", "Clean", "Change the sheets"]);
     expect(
-      within(within(panel).getByRole("radiogroup", { name: "Category" }))
+      within(within(panel).getByRole("radiogroup", { name: "Counts as" }))
         .getAllByRole("radio")
         .map((radio) => radio.textContent),
-    ).toEqual(["Home", "Gym", "Running", "Reading", "Series"]);
+    ).toEqual(["Home", "Gym", "Running", "Reading", "Series", "Other"]);
   });
 
-  it("does not save a plan that is not complete, and says what is missing", async () => {
+  it("does not save a routine that is not complete, and says what is missing", async () => {
     renderPlans();
     const panel = await openNewPlan();
 
     fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
-    expect(within(panel).getByRole("status")).toHaveTextContent(
-      "Give the plan a name.",
-    );
+    expect(within(panel).getByRole("status")).toHaveTextContent(NAME_NEEDED);
     type(within(panel).getByLabelText("Name"), "Water the plants");
-    expect(within(panel).getByRole("status")).toHaveTextContent(
-      "Choose at least one weekday.",
-    );
+    expect(within(panel).getByRole("status")).toHaveTextContent(WEEKDAY_NEEDED);
 
     expect(api.plans.requestsOf("POST")).toEqual([]);
   });
 
-  it("creates a timed gym plan on weekdays, linked to a routine", async () => {
+  it("creates a timed routine on fixed days, linked to a gym routine, after showing its next five dates", async () => {
     const routine = api.gym.addRoutine({
       name: "Core",
       exercises: [
@@ -453,24 +583,32 @@ describe("the plan panel", () => {
     renderPlans();
     const panel = await openNewPlan();
 
-    fireEvent.click(within(panel).getByRole("radio", { name: "Gym" }));
+    choose(panel, "Counts as", "Gym");
     type(within(panel).getByLabelText("Name"), "Core evening");
-    const weekdays = within(panel).getByRole("group", { name: "Weekdays" });
-    fireEvent.click(within(weekdays).getByRole("button", { name: "Friday" }));
-    fireEvent.click(within(weekdays).getByRole("button", { name: "Monday" }));
+    const days = within(panel).getByRole("group", { name: "Days" });
+    fireEvent.click(within(days).getByRole("button", { name: "Friday" }));
+    fireEvent.click(within(days).getByRole("button", { name: "Monday" }));
     expect(
-      within(weekdays).getByRole("button", { name: "Monday" }),
+      within(days).getByRole("button", { name: "Monday" }),
     ).toHaveAttribute("aria-pressed", "true");
-    type(within(panel).getByLabelText("From"), "18:30");
+    type(within(panel).getByLabelText("At"), "18:30");
     type(within(panel).getByLabelText("To"), "19:30");
     await within(panel).findByRole("option", { name: "Core" });
-    type(within(panel).getByLabelText("Routine"), String(routine.id));
+    type(within(panel).getByLabelText("Gym routine"), String(routine.id));
 
-    expect(
-      within(panel).getByText(
-        "Every Monday and Friday, 18:30–19:30; next on Fri 20 Nov",
-      ),
-    ).toBeInTheDocument();
+    expect(sentence(panel)).toHaveTextContent(
+      "Core evening, every Monday and Friday at 18:30–19:30",
+    );
+    await waitFor(() => {
+      expect(nextLines(panel, NEXT_DATES)).toEqual([
+        "Fri 20 Nov 2026",
+        "Mon 23 Nov 2026",
+        "Fri 27 Nov 2026",
+        "Mon 30 Nov 2026",
+        "Fri 4 Dec 2026",
+      ]);
+    });
+    expect(api.plans.requestsOf("POST")).toEqual([]);
     fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
 
     await waitFor(() => {
@@ -481,8 +619,10 @@ describe("the plan panel", () => {
         rhythm: {
           kind: "weekdays",
           weekdays: [1, 5],
+          everyWeeks: 1,
           startTime: "18:30",
           endTime: "19:30",
+          endsOn: null,
         },
         targetKm: null,
         startsOn: null,
@@ -490,56 +630,199 @@ describe("the plan panel", () => {
     });
   });
 
-  it("creates a reading goal: only a period goal, counted in pages or books", async () => {
+  it("repeats fixed days every N weeks until a last day, and shows only the dates that are left", async () => {
     renderPlans();
     const panel = await openNewPlan();
 
-    fireEvent.click(within(panel).getByRole("radio", { name: "Reading" }));
-    expect(
-      within(panel).queryByRole("radiogroup", { name: "Rhythm" }),
-    ).toBeNull();
-    type(within(panel).getByLabelText("Name"), "Weekly reading");
-    type(within(panel).getByLabelText("Amount"), "100");
+    type(within(panel).getByLabelText("Name"), "Deep clean");
+    fireEvent.click(within(panel).getByRole("button", { name: "Saturday" }));
+    type(within(panel).getByLabelText("Repeats"), "2");
+    type(within(panel).getByLabelText("Last day"), "2026-12-31");
 
-    expect(within(panel).getByText("100 pages a week")).toBeInTheDocument();
+    expect(sentence(panel)).toHaveTextContent(
+      "Deep clean, every 2 weeks on Saturday, until Thu 31 Dec",
+    );
+    await waitFor(() => {
+      expect(nextLines(panel, NEXT_DATES)).toEqual([
+        "Sat 21 Nov 2026",
+        "Sat 5 Dec 2026",
+        "Sat 19 Dec 2026",
+      ]);
+    });
+    fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(api.plans.requestsOf("POST")[0]?.body).toMatchObject({
+        rhythm: {
+          kind: "weekdays",
+          weekdays: [6],
+          everyWeeks: 2,
+          endsOn: "2026-12-31",
+        },
+      });
+    });
+  });
+
+  it("says so when no date is left before the last day", async () => {
+    renderPlans();
+    const panel = await openNewPlan();
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Saturday" }));
+    type(within(panel).getByLabelText("Last day"), PLANS_TODAY);
+
+    expect(
+      await within(panel).findByRole("region", { name: NEXT_DATES }),
+    ).toHaveTextContent(NO_DATE_LEFT);
+  });
+
+  it("chooses every day at once, and no day again", async () => {
+    renderPlans();
+    const panel = await openNewPlan();
+    type(within(panel).getByLabelText("Name"), "Walk");
+
+    fireEvent.click(within(panel).getByRole("button", { name: EVERY_DAY }));
+
+    expect(sentence(panel)).toHaveTextContent("Walk, every day");
+    expect(
+      within(within(panel).getByRole("group", { name: "Days" }))
+        .getAllByRole("button")
+        .map((day) => day.getAttribute("aria-pressed")),
+    ).toEqual(["true", "true", "true", "true", "true", "true", "true"]);
+    fireEvent.click(within(panel).getByRole("button", { name: NO_DAY }));
+    expect(sentence(panel)).toHaveTextContent(WEEKDAY_NEEDED);
+  });
+
+  it("creates a routine a number of times a week, in the category Other", async () => {
+    renderPlans();
+    const panel = await openNewPlan();
+
+    type(within(panel).getByLabelText("Name"), "Stretching");
+    choose(panel, "When", "A number of times");
+    choose(panel, "Counts as", "Other");
+    expect(sentence(panel)).toHaveTextContent("Stretching, 3 times a week");
+    type(within(panel).getByLabelText("How many"), "2");
+
+    expect(sentence(panel)).toHaveTextContent("Stretching, 2 times a week");
+    await waitFor(() => {
+      expect(nextLines(panel, NEXT_PERIODS)).toEqual([
+        "16 – 22 Nov 2026: 2 times",
+        "23 – 29 Nov 2026: 2 times",
+        "30 Nov – 6 Dec 2026: 2 times",
+        "7 – 13 Dec 2026: 2 times",
+        "14 – 20 Dec 2026: 2 times",
+      ]);
+    });
+    fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
+
+    const added = await row("Stretching");
+    expect(
+      within(added).getByText("This week: 0 of 2 times"),
+    ).toBeInTheDocument();
+    expect(api.plans.requestsOf("POST")[0]?.body).toEqual({
+      category: "other",
+      name: "Stretching",
+      link: null,
+      rhythm: {
+        kind: "frequency",
+        period: "week",
+        everyWeeks: 1,
+        unit: "times",
+        amount: 2,
+      },
+      targetKm: null,
+      startsOn: null,
+    });
+  });
+
+  it("refuses more times than the period has days", async () => {
+    renderPlans();
+    const panel = await openNewPlan();
+
+    type(within(panel).getByLabelText("Name"), "Stretching");
+    choose(panel, "When", "A number of times");
+    type(within(panel).getByLabelText("How many"), "8");
+    fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
+
+    expect(within(panel).getByRole("status")).toHaveTextContent(
+      timesRefused(7),
+    );
+    expect(sentence(panel)).toHaveTextContent(timesRefused(7));
+    type(within(panel).getByLabelText("Period"), "2");
+    expect(sentence(panel)).toHaveTextContent(
+      "Stretching, 8 times every 2 weeks",
+    );
+    expect(api.plans.requestsOf("POST")).toEqual([]);
+  });
+
+  it("counts a reading routine in times, pages or books", async () => {
+    renderPlans();
+    const panel = await openNewPlan();
+
+    choose(panel, "Counts as", "Reading");
+    choose(panel, "When", "A number of times");
+    type(within(panel).getByLabelText("Name"), "Weekly reading");
+    expect(
+      within(within(panel).getByRole("radiogroup", { name: "Counted in" }))
+        .getAllByRole("radio")
+        .map((radio) => radio.textContent),
+    ).toEqual(["times", "pages", "books"]);
+    choose(panel, "Counted in", "pages");
+    type(within(panel).getByLabelText("How many"), "100");
+
+    expect(sentence(panel)).toHaveTextContent(
+      "Weekly reading, 100 pages a week",
+    );
     fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
 
     await waitFor(() => {
       expect(api.plans.requestsOf("POST")[0]?.body).toMatchObject({
         category: "reading",
-        rhythm: { kind: "goal", period: "week", unit: "pages", amount: 100 },
+        rhythm: {
+          kind: "frequency",
+          period: "week",
+          everyWeeks: 1,
+          unit: "pages",
+          amount: 100,
+        },
       });
     });
   });
 
-  it("creates a run with a minimum distance, monthly", async () => {
+  it("creates a run with a minimum distance, once a month", async () => {
     renderPlans();
     const panel = await openNewPlan();
 
-    fireEvent.click(within(panel).getByRole("radio", { name: "Running" }));
+    choose(panel, "Counts as", "Running");
     type(within(panel).getByLabelText("Name"), "Monthly long run");
-    fireEvent.click(within(panel).getByRole("radio", { name: "Monthly" }));
-    type(within(panel).getByLabelText("Day of the month"), "31");
-    type(within(panel).getByLabelText("Give or take"), "2");
+    choose(panel, "When", "A number of times");
+    type(within(panel).getByLabelText("How many"), "1");
+    type(within(panel).getByLabelText("Period"), "month");
     type(within(panel).getByLabelText("Distance, at least"), "15");
 
-    expect(
-      within(panel).getByText(
-        "Every month on the 31st, or the last day of a shorter month, give or take 2 days; next on Mon 30 Nov",
-      ),
-    ).toBeInTheDocument();
+    expect(sentence(panel)).toHaveTextContent(
+      "Monthly long run, 1 time a month",
+    );
+    await waitFor(() => {
+      expect(nextLines(panel, NEXT_PERIODS)[0]).toBe("1 – 30 Nov 2026: 1 time");
+    });
     fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
 
     await waitFor(() => {
       expect(api.plans.requestsOf("POST")[0]?.body).toMatchObject({
         category: "running",
-        rhythm: { kind: "monthly", dayOfMonth: 31, toleranceDays: 2 },
+        rhythm: {
+          kind: "frequency",
+          period: "month",
+          everyWeeks: 1,
+          unit: "times",
+          amount: 1,
+        },
         targetKm: 15,
       });
     });
   });
 
-  it("keeps the panel and says so when the plan cannot be saved", async () => {
+  it("keeps the panel and says so when the routine cannot be saved", async () => {
     api.plans.failingRoutes = ["POST /plans"];
     renderPlans();
     const panel = await openNewPlan();
@@ -555,19 +838,29 @@ describe("the plan panel", () => {
     expect(within(panel).getByLabelText("Name")).toHaveValue("Clean");
   });
 
-  it("edits a plan from its row, without the presets or the category", async () => {
+  it("edits a routine from its row, without the presets or the category, and previews it as that routine", async () => {
     api.plans.plans = [vacuumPlan()];
     renderPlans();
     const panel = await openEdit("Vacuum");
 
     expect(within(panel).getByLabelText("Name")).toHaveValue("Vacuum");
+    expect(sentence(panel)).toHaveTextContent("Vacuum, every Wednesday");
     expect(
-      within(panel).queryByRole("radiogroup", { name: "Category" }),
+      within(panel).queryByRole("radiogroup", { name: "Counts as" }),
     ).toBeNull();
-    expect(within(panel).queryByText("Start from a home task")).toBeNull();
+    expect(within(panel).queryByText("Or start from a home task")).toBeNull();
     type(within(panel).getByLabelText("Name"), "Vacuum the flat");
-    type(within(panel).getByLabelText("Every"), "10");
-    type(within(panel).getByLabelText("Give or take"), "3");
+    fireEvent.click(within(panel).getByRole("button", { name: "Saturday" }));
+    await waitFor(() => {
+      expect(nextLines(panel, NEXT_DATES).slice(0, 2)).toEqual([
+        "Wed 18 Nov 2026",
+        "Sat 21 Nov 2026",
+      ]);
+    });
+    expect(api.plans.previews.at(-1)).toMatchObject({
+      planId: 1,
+      rhythm: { kind: "weekdays", weekdays: [3, 6] },
+    });
     fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
 
     expect(await row("Vacuum the flat")).toBeInTheDocument();
@@ -577,19 +870,51 @@ describe("the plan panel", () => {
         category: "home",
         name: "Vacuum the flat",
         link: null,
-        rhythm: { kind: "interval", every: 10, unit: "days", toleranceDays: 3 },
+        rhythm: {
+          kind: "weekdays",
+          weekdays: [3, 6],
+          everyWeeks: 1,
+          startTime: null,
+          endTime: null,
+          endsOn: null,
+        },
         targetKm: null,
       },
     });
   });
 
-  it("pauses a plan, then resumes it", async () => {
+  it("turns a routine on fixed days into a number of times", async () => {
+    api.plans.plans = [vacuumPlan()];
+    renderPlans();
+    const panel = await openEdit("Vacuum");
+
+    choose(panel, "When", "A number of times");
+    type(within(panel).getByLabelText("How many"), "1");
+    expect(sentence(panel)).toHaveTextContent("Vacuum, 1 time a week");
+    fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
+
+    const changed = await row("Vacuum");
+    expect(
+      await within(changed).findByText("This week: 0 of 1 time"),
+    ).toBeInTheDocument();
+    expect(api.plans.requestsOf("PUT")[0]?.body).toMatchObject({
+      rhythm: {
+        kind: "frequency",
+        period: "week",
+        everyWeeks: 1,
+        unit: "times",
+        amount: 1,
+      },
+    });
+  });
+
+  it("pauses a routine, then resumes it", async () => {
     api.plans.plans = [vacuumPlan()];
     renderPlans();
 
     fireEvent.click(
       within(await openEdit("Vacuum")).getByRole("button", {
-        name: "Pause plan",
+        name: "Pause routine",
       }),
     );
     const paused = await row("Vacuum");
@@ -601,7 +926,7 @@ describe("the plan panel", () => {
 
     fireEvent.click(
       within(await openEdit("Vacuum")).getByRole("button", {
-        name: "Resume plan",
+        name: "Resume routine",
       }),
     );
     await waitFor(() => {
@@ -611,15 +936,18 @@ describe("the plan panel", () => {
     });
   });
 
-  it("deletes a plan after saying what it keeps, and restores it from Archived", async () => {
+  it("deletes a routine after saying what happens to its past occurrences, and restores it from Archived", async () => {
     api.plans.plans = [vacuumPlan()];
     renderPlans();
     const panel = await openEdit("Vacuum");
 
-    fireEvent.click(within(panel).getByRole("button", { name: "Delete plan" }));
+    fireEvent.click(
+      within(panel).getByRole("button", { name: "Delete routine" }),
+    );
     const question = within(panel).getByRole("group", {
       name: DELETE_QUESTION,
     });
+    expect(DELETE_QUESTION).toMatch(/What it already counted stays/);
     expect(api.plans.requestsOf("PUT")).toEqual([]);
     fireEvent.click(within(question).getByRole("button", { name: "Delete" }));
 
@@ -627,9 +955,7 @@ describe("the plan panel", () => {
     expect(screen.queryByRole("listitem", { name: "Vacuum" })).toBeNull();
     expect(await screen.findByText(NO_PLAN_YET)).toBeInTheDocument();
     expect(
-      within(archived).getByText(
-        "Every 7 days, give or take 2 · deleted on Wed 18 Nov",
-      ),
+      within(archived).getByText("Every Wednesday · deleted on Wed 18 Nov"),
     ).toBeInTheDocument();
 
     fireEvent.click(
@@ -658,11 +984,11 @@ describe("the Statistics view", () => {
     expect(screen.queryByText(NO_PLAN_YET)).toBeNull();
   });
 
-  it("shows the rates, the charts, the period goals and one row per plan", async () => {
+  it("shows the rates, the charts, the periods counted in an amount and one row per routine", async () => {
     api.plans.statistics = planStatistics();
     renderPlans("statistics");
 
-    const kpis = await screen.findByLabelText("Plans kept");
+    const kpis = await screen.findByLabelText("Routines kept");
     expect(within(kpis).getByText("Success rate")).toBeInTheDocument();
     expect(within(kpis).getByText("75 %")).toBeInTheDocument();
     expect(within(kpis).getByText("30 of 40 kept")).toBeInTheDocument();
@@ -698,7 +1024,7 @@ describe("the Statistics view", () => {
   it("covers 12 weeks at first, and the weeks chosen then", async () => {
     api.plans.statistics = planStatistics();
     renderPlans("statistics");
-    await screen.findByLabelText("Plans kept");
+    await screen.findByLabelText("Routines kept");
 
     fireEvent.click(screen.getByRole("radio", { name: "4 weeks" }));
 

@@ -1,39 +1,40 @@
 import {
   type CalendarDate,
-  addDays,
-  nextDay,
+  calendarDateRange,
+  calendarDatesEqual,
 } from "../calendar/calendar-date.js";
 import { roundTo } from "../numbers/rounding.js";
 import {
   type OccurrenceSnapshot,
   type PlanOccurrence,
-  byDueDate,
   byPlannedDate,
+  isOneTimeOfAPeriod,
   occurrenceDueOn,
 } from "./occurrence.js";
 import {
   automaticVerdict,
+  followsTheData,
   rowsFollowingTheData,
 } from "./occurrence-verdict.js";
 import { type Plan, lastActiveDay } from "./plan.js";
-import type { PlanEvidence } from "./plan-evidence.js";
+import { type PlanEvidence, validationDays } from "./plan-evidence.js";
 import {
-  type GoalRhythm,
-  type IntervalRhythm,
+  type FrequencyRhythm,
   KILOMETRE_DECIMALS,
   KILOMETRE_STEP,
-  type MonthlyRhythm,
+  TIMES_UNIT,
   type WeekdaysRhythm,
-  intervalDays,
+  countsTimes,
 } from "./plan-rhythm.js";
 import {
   type DateSpan,
+  earlierOf,
+  fixedDaysBetween,
   isAfter,
+  isBefore,
   laterOf,
-  monthlyDatesBetween,
   periodsBetween,
   spanDays,
-  weekdayDatesBetween,
 } from "./rhythm-dates.js";
 
 export interface TimelineInput {
@@ -65,7 +66,7 @@ export function snapshotOf(plan: Plan): OccurrenceSnapshot {
     endMinute: rhythm.kind === "weekdays" ? rhythm.endMinute : null,
     targetKm: plan.targetKm,
     goal:
-      rhythm.kind === "goal"
+      rhythm.kind === "frequency"
         ? { period: rhythm.period, unit: rhythm.unit, amount: rhythm.amount }
         : null,
   };
@@ -145,14 +146,15 @@ function judgedWindows(
     .map((window) => judged(derivation, window, snapshot));
 }
 
-function weekdayOccurrences(
+function fixedDayOccurrences(
   derivation: Derivation,
   rhythm: WeekdaysRhythm,
 ): readonly PlanOccurrence[] {
   return judgedWindows(
     derivation,
-    weekdayDatesBetween(
-      rhythm.weekdays,
+    fixedDaysBetween(
+      rhythm,
+      derivation.plan.activeFrom,
       derivation.start,
       derivation.until,
     ).map((date) => ({ dueOn: date, windowStart: date, windowEnd: date })),
@@ -160,30 +162,8 @@ function weekdayOccurrences(
   );
 }
 
-function monthlyOccurrences(
-  derivation: Derivation,
-  rhythm: MonthlyRhythm,
-): readonly PlanOccurrence[] {
-  return judgedWindows(
-    derivation,
-    monthlyDatesBetween(
-      rhythm.dayOfMonth,
-      derivation.start,
-      derivation.until,
-    ).map((date) => ({
-      dueOn: date,
-      windowStart: laterOf(
-        addDays(date, -rhythm.toleranceDays),
-        derivation.start,
-      ),
-      windowEnd: addDays(date, rhythm.toleranceDays),
-    })),
-    snapshotOf(derivation.plan),
-  );
-}
-
 export function proratedAmount(
-  rhythm: GoalRhythm,
+  rhythm: Pick<FrequencyRhythm, "unit" | "amount">,
   period: DateSpan,
   countedFrom: CalendarDate,
 ): number {
@@ -200,127 +180,207 @@ export function proratedAmount(
     : Math.max(1, Math.ceil(rhythm.amount * share));
 }
 
-function goalOccurrences(
+interface CountedPeriod {
+  readonly period: DateSpan;
+  readonly countedFrom: CalendarDate;
+  readonly amount: number;
+}
+
+function countedPeriods(
   derivation: Derivation,
-  rhythm: GoalRhythm,
-): readonly PlanOccurrence[] {
-  const snapshot = snapshotOf(derivation.plan);
-  return periodsBetween(rhythm.period, derivation.start, derivation.until)
-    .map((period) => {
-      const windowStart = laterOf(period.from, derivation.start);
-      return {
-        window: { dueOn: period.to, windowStart, windowEnd: period.to },
-        amount: proratedAmount(rhythm, period, windowStart),
-      };
-    })
-    .flatMap(({ window, amount }) =>
-      judgedWindows(derivation, [window], {
-        ...snapshot,
-        goal: { period: rhythm.period, unit: rhythm.unit, amount },
-      }),
-    );
-}
-
-interface ChainAnchor {
-  readonly dueOn: CalendarDate;
-  readonly freeFrom: CalendarDate;
-  readonly open: boolean;
-}
-
-function chainAnchor(derivation: Derivation, days: number): ChainAnchor {
-  const { start } = derivation;
-  const latest = [...derivation.rows].sort(byDueDate).at(-1);
-  if (latest === undefined) {
-    return { dueOn: start, freeFrom: start, open: false };
-  }
-  if (latest.state === "postponed") {
+  rhythm: FrequencyRhythm,
+): readonly CountedPeriod[] {
+  return periodsBetween(
+    rhythm,
+    derivation.plan.activeFrom,
+    derivation.start,
+    derivation.until,
+  ).map((period) => {
+    const countedFrom = laterOf(period.from, derivation.start);
     return {
-      dueOn: addDays(latest.plannedOn, days),
-      freeFrom: nextDay(latest.plannedOn),
-      open: true,
+      period,
+      countedFrom,
+      amount: proratedAmount(rhythm, period, countedFrom),
     };
-  }
-  const settledBy =
-    latest.state === "done" && latest.doneOn !== null
-      ? latest.doneOn
-      : laterOf(latest.plannedOn, latest.windowEnd);
-  const countedFrom =
-    latest.state === "done" && latest.doneOn !== null
-      ? latest.doneOn
-      : latest.plannedOn;
-  return {
-    dueOn: laterOf(addDays(countedFrom, days), start),
-    freeFrom: laterOf(nextDay(settledBy), start),
-    open: false,
-  };
+  });
 }
 
-function intervalOccurrences(
+function periodResults(
   derivation: Derivation,
-  rhythm: IntervalRhythm,
+  rhythm: FrequencyRhythm,
 ): readonly PlanOccurrence[] {
-  const days = intervalDays(rhythm);
   const snapshot = snapshotOf(derivation.plan);
-  const occurrences: PlanOccurrence[] = [];
-  let { dueOn, freeFrom, open } = chainAnchor(derivation, days);
-  while (!isAfter(dueOn, derivation.until)) {
-    const windowEnd = addDays(dueOn, rhythm.toleranceDays);
-    if (open) {
-      const window = {
-        dueOn,
-        windowStart: addDays(dueOn, -rhythm.toleranceDays),
-        windowEnd,
-      };
-      if (!endsWhileActive(derivation, window)) {
-        break;
-      }
-      occurrences.push(planned(derivation, window, snapshot));
-      dueOn = addDays(dueOn, days);
+  return countedPeriods(derivation, rhythm).flatMap(
+    ({ period, countedFrom, amount }) =>
+      judgedWindows(
+        derivation,
+        [{ dueOn: period.to, windowStart: countedFrom, windowEnd: period.to }],
+        {
+          ...snapshot,
+          goal: { period: rhythm.period, unit: rhythm.unit, amount },
+        },
+      ),
+  );
+}
+
+function belongsToThePeriod(
+  row: PlanOccurrence,
+  counted: CountedPeriod,
+): boolean {
+  return (
+    isOneTimeOfAPeriod(row) &&
+    calendarDatesEqual(row.windowEnd, counted.period.to) &&
+    !isBefore(row.windowStart, counted.countedFrom)
+  );
+}
+
+function daysOfThePeriod(counted: CountedPeriod): readonly CalendarDate[] {
+  return [
+    ...calendarDateRange(counted.countedFrom, counted.period.to),
+    ...calendarDateRange(counted.period.from, counted.period.to).filter((day) =>
+      isBefore(day, counted.countedFrom),
+    ),
+  ];
+}
+
+function daysNotYetCredited(
+  days: readonly CalendarDate[],
+  rows: readonly PlanOccurrence[],
+): CalendarDate[] {
+  const left = [...days];
+  for (const row of rows) {
+    const { doneOn } = row;
+    const index =
+      row.state !== "done" || doneOn === null
+        ? -1
+        : left.findIndex((day) => calendarDatesEqual(day, doneOn));
+    if (index !== -1) {
+      left.splice(index, 1);
+    }
+  }
+  return left;
+}
+
+function wasSetAsNotDone(row: PlanOccurrence | null): boolean {
+  return row !== null && row.state === "missed" && row.resolvedBy === "manual";
+}
+
+function timesOfThePeriod(
+  derivation: Derivation,
+  counted: CountedPeriod,
+  snapshot: OccurrenceSnapshot,
+): readonly PlanOccurrence[] {
+  const { period, countedFrom } = counted;
+  const window = { windowStart: countedFrom, windowEnd: period.to };
+  if (!endsWhileActive(derivation, { dueOn: period.to, ...window })) {
+    return [];
+  }
+  const kept = derivation.rows.filter((row) =>
+    belongsToThePeriod(row, counted),
+  );
+  let stillNeeded = Math.max(0, counted.amount - kept.length);
+  const evidenceDays = daysNotYetCredited(
+    validationDays(derivation.plan.category, snapshot, derivation.evidence, {
+      from: countedFrom,
+      to: earlierOf(period.to, derivation.today),
+    }),
+    kept,
+  );
+  const ended = isBefore(period.to, derivation.today);
+  const times: PlanOccurrence[] = [];
+  for (const key of daysOfThePeriod(counted)) {
+    const stored = occurrenceDueOn(derivation.rows, key);
+    if (wasSetAsNotDone(stored)) {
+      evidenceDays.shift();
+    }
+    if (stored !== null || stillNeeded === 0) {
       continue;
     }
-    const window = { dueOn, windowStart: freeFrom, windowEnd };
-    if (!endsWhileActive(derivation, window)) {
-      break;
-    }
-    const occurrence = judged(derivation, window, snapshot);
-    occurrences.push(occurrence);
-    if (occurrence.state === "done" && occurrence.doneOn !== null) {
-      freeFrom = nextDay(occurrence.doneOn);
-      dueOn = addDays(occurrence.doneOn, days);
+    stillNeeded -= 1;
+    const open: PlanOccurrence = {
+      ...planned(derivation, { dueOn: key, ...window }, snapshot),
+      plannedOn: period.to,
+    };
+    const doneOn = evidenceDays.shift();
+    if (doneOn !== undefined) {
+      times.push({ ...open, state: "done", doneOn, resolvedBy: "automatic" });
     } else {
-      open = occurrence.state === "planned";
-      freeFrom = nextDay(windowEnd);
-      dueOn = addDays(dueOn, days);
+      times.push(
+        ended ? { ...open, state: "missed", resolvedBy: "automatic" } : open,
+      );
     }
   }
-  return occurrences;
+  return times;
+}
+
+function timesOccurrences(
+  derivation: Derivation,
+  rhythm: FrequencyRhythm,
+): readonly PlanOccurrence[] {
+  const snapshot = snapshotOf(derivation.plan);
+  return countedPeriods(derivation, rhythm).flatMap((counted) =>
+    timesOfThePeriod(derivation, counted, {
+      ...snapshot,
+      goal: {
+        period: rhythm.period,
+        unit: TIMES_UNIT,
+        amount: counted.amount,
+      },
+    }),
+  );
 }
 
 function derivedOccurrences(derivation: Derivation): readonly PlanOccurrence[] {
   const { rhythm } = derivation.plan;
-  switch (rhythm.kind) {
-    case "weekdays":
-      return weekdayOccurrences(derivation, rhythm);
-    case "interval":
-      return intervalOccurrences(derivation, rhythm);
-    case "monthly":
-      return monthlyOccurrences(derivation, rhythm);
-    case "goal":
-      return goalOccurrences(derivation, rhythm);
+  if (rhythm.kind === "weekdays") {
+    return fixedDayOccurrences(derivation, rhythm);
   }
+  return countsTimes(rhythm)
+    ? timesOccurrences(derivation, rhythm)
+    : periodResults(derivation, rhythm);
+}
+
+function isCountedAgain(
+  row: PlanOccurrence,
+  plan: Plan,
+  start: CalendarDate,
+  today: CalendarDate,
+): boolean {
+  const lastDay = lastActiveDay(plan);
+  return (
+    countsTimes(plan.rhythm) &&
+    followsTheData(row, today) &&
+    !isBefore(row.windowStart, start) &&
+    (lastDay === null || !isAfter(row.windowEnd, lastDay))
+  );
+}
+
+function rowsKept(
+  input: TimelineInput,
+  start: CalendarDate,
+): readonly PlanOccurrence[] {
+  const times = input.stored.filter(isOneTimeOfAPeriod);
+  const others = input.stored.filter((row) => !isOneTimeOfAPeriod(row));
+  return [
+    ...times.filter(
+      (row) => !isCountedAgain(row, input.plan, start, input.today),
+    ),
+    ...rowsFollowingTheData(
+      others,
+      input.plan.category,
+      input.evidence,
+      input.today,
+    ),
+  ];
 }
 
 export function planTimeline(input: TimelineInput): readonly PlanOccurrence[] {
-  const rows = rowsFollowingTheData(
-    input.stored,
-    input.plan.category,
-    input.evidence,
-    input.today,
-  );
+  const start = derivationStart(input.plan, input.historyFrom);
+  const rows = rowsKept(input, start);
   const derived = derivedOccurrences({
     ...input,
     rows,
-    start: derivationStart(input.plan, input.historyFrom),
+    start,
     lastDay: lastActiveDay(input.plan),
   });
   return [...rows, ...derived].sort(byPlannedDate);

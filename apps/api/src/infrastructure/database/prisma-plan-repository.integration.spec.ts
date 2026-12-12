@@ -4,11 +4,12 @@ import {
   truncateAll,
 } from "../../../test/integration/test-database.js";
 import {
-  EVERY_TEN_DAYS,
-  FIRST_OF_THE_MONTH,
   HUNDRED_PAGES_A_WEEK,
+  ONCE_A_MONTH,
+  ONCE_EVERY_TWO_WEEKS,
   TUESDAY_EVENING,
   day,
+  onWeekdays,
   samplePlan,
   storedOccurrence,
   told,
@@ -25,7 +26,7 @@ const TIDY: PlanDetails = {
   category: "home",
   name: "Tidy the room",
   link: null,
-  rhythm: EVERY_TEN_DAYS,
+  rhythm: ONCE_EVERY_TWO_WEEKS,
   targetKm: null,
 };
 
@@ -54,7 +55,17 @@ describe("PrismaPlanRepository", () => {
         rhythm: { ...TUESDAY_EVENING, weekdays: [2, 4] },
         targetKm: null,
       },
-      { ...TIDY, name: "Change the sheets", rhythm: FIRST_OF_THE_MONTH },
+      { ...TIDY, name: "Change the sheets", rhythm: ONCE_A_MONTH },
+      {
+        category: "other",
+        name: "Bins",
+        link: null,
+        rhythm: onWeekdays([1], {
+          everyWeeks: 2,
+          endsOn: day("2027-03-01"),
+        }),
+        targetKm: null,
+      },
       {
         category: "reading",
         name: "Read",
@@ -66,12 +77,7 @@ describe("PrismaPlanRepository", () => {
         category: "running",
         name: "Long run",
         link: null,
-        rhythm: {
-          kind: "weekdays",
-          weekdays: [6],
-          startMinute: null,
-          endMinute: null,
-        },
+        rhythm: onWeekdays([6]),
         targetKm: 8.5,
       },
       {
@@ -79,8 +85,9 @@ describe("PrismaPlanRepository", () => {
         name: "Distance",
         link: null,
         rhythm: {
-          kind: "goal",
+          kind: "frequency",
           period: "month",
+          everyWeeks: 1,
           unit: "kilometres",
           amount: 80.5,
         },
@@ -111,13 +118,20 @@ describe("PrismaPlanRepository", () => {
     const updated = await plans.update(plan.id, {
       ...TIDY,
       name: "Tidy",
-      rhythm: FIRST_OF_THE_MONTH,
+      rhythm: TUESDAY_EVENING,
     });
 
-    expect(updated).toMatchObject({ name: "Tidy", rhythm: FIRST_OF_THE_MONTH });
+    expect(updated).toMatchObject({ name: "Tidy", rhythm: TUESDAY_EVENING });
     expect(
       await prisma.plan.findUnique({ where: { id: plan.id } }),
-    ).toMatchObject({ intervalCount: null, intervalUnit: null, dayOfMonth: 1 });
+    ).toMatchObject({
+      rhythmKind: "weekdays",
+      weekdays: [2],
+      everyWeeks: 1,
+      goalPeriod: null,
+      goalUnit: null,
+      goalAmount: null,
+    });
     expect(await plans.update(99, TIDY)).toBeNull();
   });
 

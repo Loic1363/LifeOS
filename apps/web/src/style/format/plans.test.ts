@@ -5,133 +5,151 @@ import {
   formatHomeUpkeep,
   formatPlanAmount,
   formatPlanDoneOn,
-  formatPlanDueSince,
-  formatPlanLatest,
   formatPlanOutcomes,
-  formatPlanOverdue,
   formatPlanPercent,
+  formatPlanPeriod,
   formatPlanPostponedFrom,
   formatPlanProgress,
   formatPlanRhythm,
-  formatPlanRuleWithNext,
   formatPlanShare,
   formatPlanStreak,
   formatPlanTarget,
+  formatPlanUnit,
   formatPlanWeekday,
   formatPlansKept,
+  formatRoutineSentence,
+  type PlanRhythmWords,
 } from "./plans";
 
 const WEDNESDAY = new Date(2026, 10, 18);
 
-describe("the rule of a plan in a sentence", () => {
-  it("names the weekdays, every day, and the time when there is one", () => {
-    expect(
-      formatPlanRhythm({
-        kind: "weekdays",
-        weekdays: [1, 3, 5],
-        startTime: "18:30",
-        endTime: "19:30",
-      }),
-    ).toBe("Every Monday, Wednesday and Friday, 18:30–19:30");
-    expect(
-      formatPlanRhythm({
-        kind: "weekdays",
-        weekdays: [7],
-        startTime: "09:00",
-        endTime: null,
-      }),
-    ).toBe("Every Sunday, 09:00");
-    expect(
-      formatPlanRhythm({
-        kind: "weekdays",
-        weekdays: [1, 2, 3, 4, 5, 6, 7],
-        startTime: null,
-        endTime: null,
-      }),
-    ).toBe("Every day");
-  });
+function onDays(
+  weekdays: readonly number[],
+  changes: Partial<Extract<PlanRhythmWords, { kind: "weekdays" }>> = {},
+): PlanRhythmWords {
+  return {
+    kind: "weekdays",
+    weekdays,
+    everyWeeks: 1,
+    startTime: null,
+    endTime: null,
+    endsOn: null,
+    ...changes,
+  };
+}
 
-  it("gives an interval with its tolerance, in days or in weeks", () => {
-    expect(
-      formatPlanRhythm({
-        kind: "interval",
-        every: 10,
-        unit: "days",
-        toleranceDays: 3,
-      }),
-    ).toBe("Every 10 days, give or take 3");
-    expect(
-      formatPlanRhythm({
-        kind: "interval",
-        every: 2,
-        unit: "weeks",
-        toleranceDays: 1,
-      }),
-    ).toBe("Every 2 weeks, give or take 1 day");
-    expect(
-      formatPlanRhythm({
-        kind: "interval",
-        every: 1,
-        unit: "weeks",
-        toleranceDays: 0,
-      }),
-    ).toBe("Every 1 week");
-  });
+function counted(
+  amount: number,
+  unit: Extract<PlanRhythmWords, { kind: "frequency" }>["unit"],
+  period: "week" | "month" = "week",
+  everyWeeks = 1,
+): PlanRhythmWords {
+  return { kind: "frequency", period, everyWeeks, unit, amount };
+}
 
-  it("gives the day of the month, and says what happens in a shorter month", () => {
-    expect(
-      formatPlanRhythm({ kind: "monthly", dayOfMonth: 1, toleranceDays: 2 }),
-    ).toBe("Every month on the 1st, give or take 2 days");
-    expect(
-      formatPlanRhythm({ kind: "monthly", dayOfMonth: 31, toleranceDays: 0 }),
-    ).toBe("Every month on the 31st, or the last day of a shorter month");
-  });
-
-  it("gives a period goal with its unit", () => {
-    expect(
-      formatPlanRhythm({
-        kind: "goal",
-        period: "week",
-        unit: "pages",
-        amount: 100,
-      }),
-    ).toBe("100 pages a week");
-    expect(
-      formatPlanRhythm({
-        kind: "goal",
-        period: "month",
-        unit: "kilometres",
-        amount: 42.5,
-      }),
-    ).toBe("42.5 km a month");
-    expect(
-      formatPlanRhythm({
-        kind: "goal",
-        period: "month",
-        unit: "books",
-        amount: 1,
-      }),
-    ).toBe("1 book a month");
-  });
-
-  it("adds the next occurrence when it is known", () => {
-    const rhythm = {
-      kind: "interval",
-      every: 10,
-      unit: "days",
-      toleranceDays: 3,
-    } as const;
-
-    expect(formatPlanRuleWithNext(rhythm, WEDNESDAY)).toBe(
-      "Every 10 days, give or take 3; next on Wed 18 Nov",
+describe("the rule of a routine on fixed days", () => {
+  it("names the days, and the time when there is one", () => {
+    expect(formatPlanRhythm(onDays([2, 5], { startTime: "19:00" }))).toBe(
+      "Every Tuesday and Friday at 19:00",
     );
-    expect(formatPlanRuleWithNext(rhythm, null)).toBe(
-      "Every 10 days, give or take 3",
+    expect(
+      formatPlanRhythm(
+        onDays([1, 3, 5], { startTime: "18:30", endTime: "19:30" }),
+      ),
+    ).toBe("Every Monday, Wednesday and Friday at 18:30–19:30");
+    expect(formatPlanRhythm(onDays([7]))).toBe("Every Sunday");
+  });
+
+  it("says Every day when the seven days are chosen", () => {
+    expect(formatPlanRhythm(onDays([1, 2, 3, 4, 5, 6, 7]))).toBe("Every day");
+    expect(
+      formatPlanRhythm(onDays([1, 2, 3, 4, 5, 6, 7], { startTime: "07:00" })),
+    ).toBe("Every day at 07:00");
+  });
+
+  it("says every how many weeks it repeats", () => {
+    expect(formatPlanRhythm(onDays([1], { everyWeeks: 2 }))).toBe(
+      "Every 2 weeks on Monday",
+    );
+    expect(
+      formatPlanRhythm(onDays([2, 5], { everyWeeks: 3, startTime: "19:00" })),
+    ).toBe("Every 3 weeks on Tuesday and Friday at 19:00");
+    expect(
+      formatPlanRhythm(onDays([1, 2, 3, 4, 5, 6, 7], { everyWeeks: 2 })),
+    ).toBe("Every 2 weeks, every day");
+  });
+});
+
+describe("the rule of a routine counted over a period", () => {
+  it("gives a number of times a week, every few weeks or a month", () => {
+    expect(formatPlanRhythm(counted(3, "times"))).toBe("3 times a week");
+    expect(formatPlanRhythm(counted(1, "times", "week", 2))).toBe(
+      "1 time every 2 weeks",
+    );
+    expect(formatPlanRhythm(counted(1, "times", "month"))).toBe(
+      "1 time a month",
+    );
+  });
+
+  it("gives an amount with its unit", () => {
+    expect(formatPlanRhythm(counted(70, "pages"))).toBe("70 pages a week");
+    expect(formatPlanRhythm(counted(42.5, "kilometres", "month"))).toBe(
+      "42.5 km a month",
+    );
+    expect(formatPlanRhythm(counted(1, "books", "month"))).toBe(
+      "1 book a month",
+    );
+    expect(formatPlanRhythm(counted(2, "episodes", "week", 4))).toBe(
+      "2 episodes every 4 weeks",
+    );
+  });
+
+  it("names the period on its own, a month whatever the weeks", () => {
+    expect(formatPlanPeriod("week", 1)).toBe("a week");
+    expect(formatPlanPeriod("week", 2)).toBe("every 2 weeks");
+    expect(formatPlanPeriod("week", 4)).toBe("every 4 weeks");
+    expect(formatPlanPeriod("month", 1)).toBe("a month");
+    expect(formatPlanPeriod("month", 3)).toBe("a month");
+  });
+
+  it("names the unit on its own, in the singular for one", () => {
+    expect(formatPlanUnit(1, "times")).toBe("time");
+    expect(formatPlanUnit(3, "times")).toBe("times");
+    expect(formatPlanUnit(0, "pages")).toBe("pages");
+    expect(formatPlanUnit(1, "books")).toBe("book");
+    expect(formatPlanUnit(2, "episodes")).toBe("episodes");
+    expect(formatPlanUnit(1, "runs")).toBe("run");
+    expect(formatPlanUnit(5, "kilometres")).toBe("km");
+  });
+});
+
+describe("the sentence of a routine", () => {
+  it("reads the name, then the rule in lower case", () => {
+    expect(
+      formatRoutineSentence("Yoga", onDays([2, 5], { startTime: "19:00" })),
+    ).toBe("Yoga, every Tuesday and Friday at 19:00");
+    expect(formatRoutineSentence("Stretching", counted(3, "times"))).toBe(
+      "Stretching, 3 times a week",
+    );
+    expect(
+      formatRoutineSentence("Vacuum", onDays([1], { everyWeeks: 2 })),
+    ).toBe("Vacuum, every 2 weeks on Monday");
+  });
+
+  it("reads the rule alone while the routine has no name, and leaves the spaces around a name out", () => {
+    expect(formatRoutineSentence("", onDays([1, 2, 3, 4, 5, 6, 7]))).toBe(
+      "every day",
+    );
+    expect(formatRoutineSentence("   ", counted(70, "pages"))).toBe(
+      "70 pages a week",
+    );
+    expect(formatRoutineSentence("  Yoga ", onDays([7]))).toBe(
+      "Yoga, every Sunday",
     );
   });
 });
 
-describe("the figures of a plan", () => {
+describe("the figures of a routine", () => {
   it("names the weekdays from Monday", () => {
     expect([1, 7, 8].map(formatPlanWeekday)).toEqual(["Monday", "Sunday", ""]);
   });
@@ -139,7 +157,10 @@ describe("the figures of a plan", () => {
   it("gives an amount, a progress and a percentage", () => {
     expect(formatPlanAmount(1, "episodes")).toBe("1 episode");
     expect(formatPlanAmount(3, "runs")).toBe("3 runs");
+    expect(formatPlanAmount(1, "times")).toBe("1 time");
+    expect(formatPlanAmount(2, "times")).toBe("2 times");
     expect(formatPlanProgress(40, 100, "pages")).toBe("40 of 100 pages");
+    expect(formatPlanProgress(1, 3, "times")).toBe("1 of 3 times");
     expect(formatPlanProgress(12.5, 30, "kilometres")).toBe("12.5 of 30 km");
     expect(formatPlanPercent(140)).toBe("140 %");
   });
@@ -163,24 +184,21 @@ describe("the figures of a plan", () => {
     expect(formatPlansKept(30, 40)).toBe("30 of 40 kept");
   });
 
-  it("says since when an occurrence is late, and when it was done or moved", () => {
-    expect(formatPlanOverdue(1)).toBe("Overdue by 1 day");
-    expect(formatPlanOverdue(3)).toBe("Overdue by 3 days");
-    expect(formatPlanDueSince(2)).toBe("Due since 2 days");
+  it("says when an occurrence was done or moved", () => {
     expect(formatPlanDoneOn(WEDNESDAY)).toBe("Done on Wed 18 Nov");
     expect(formatPlanPostponedFrom(WEDNESDAY)).toBe(
       "Postponed from Wed 18 Nov",
     );
-    expect(formatPlanLatest(WEDNESDAY)).toBe("By Wed 18 Nov at the latest");
   });
 
-  it("labels every category and every state", () => {
+  it("labels every category, Other included, and every state", () => {
     expect(Object.values(PLAN_CATEGORY_LABELS)).toEqual([
       "Home",
       "Gym",
       "Running",
       "Reading",
       "Series",
+      "Other",
     ]);
     expect(Object.values(PLAN_STATE_LABELS)).toEqual([
       "Planned",
