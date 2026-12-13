@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.6.2] — 2026-12-13
+
+- 0053 — Security updates of vulnerable dependencies ([report](docs/reports/0053-security-updates.md))
+
 ## [0.6.1] — 2026-12-13
 
 - 0047 — A professional README and a documentation index ([report](docs/reports/0047-professional-readme.md))
