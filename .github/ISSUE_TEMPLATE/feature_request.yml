@@ -1,0 +1,29 @@
+name: Idea
+description: Propose a new feature or a change to an existing one.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your idea. LifeOS is a dashboard for one home on a private network, with one maintainer: an idea is discussed here first, and a pull request is only accepted once the change is agreed in this issue.
+  - type: textarea
+    id: need
+    attributes:
+      label: The need
+      description: What you are trying to do, and what is missing or hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: The proposal
+      description: How LifeOS could meet the need.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Other ways you considered, including what you do today.
+    validations:
+      required: false

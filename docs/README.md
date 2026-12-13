@@ -8,6 +8,13 @@ LifeOS is a self-hosted dashboard for health, habits and learning, built to run 
 - [Development commands](development.md#commands): every `npm run` command, with the prerequisites, the setup and the demo data around it.
 - [Features in detail](features.md): what each area does, the settings it reads and the routes of its API.
 
+## Community
+
+- [Contributing](../CONTRIBUTING.md): issues are welcome, and a pull request follows an agreed issue; the setup, the checks and the rules of the code.
+- [Code of conduct](../CODE_OF_CONDUCT.md): the Contributor Covenant, for everyone taking part.
+- [Security policy](../SECURITY.md): the supported version, how to report a vulnerability privately and what is in scope.
+- [Accessibility](../ACCESSIBILITY.md): what LifeOS supports today for keyboard, focus, motion, contrast and phone layouts, and its known limits.
+
 ## Architecture
 
 - [Architecture](architecture.md): constraints, repository layout, the layers of the API and the web app, and how each area is built.

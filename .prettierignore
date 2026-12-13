@@ -7,3 +7,4 @@ apps/api/src/infrastructure/database/generated/
 apps/web/src/style/figures/
 /backups/
 /exports/
+/CODE_OF_CONDUCT.md
