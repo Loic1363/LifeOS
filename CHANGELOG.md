@@ -2,6 +2,15 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.6.1] — 2026-12-13
+
+- 0047 — A professional README and a documentation index ([report](docs/reports/0047-professional-readme.md))
+- 0048 — Audit before making the repository public ([report](docs/reports/0048-public-audit.md))
+- 0049 — Clean the current tree before publication ([report](docs/reports/0049-clean-tree.md))
+- 0050 — History rewrite into a clean copy ([report](docs/reports/0050-history-rewrite.md))
+- 0051 — Prepare the recreation of the GitHub releases ([report](docs/reports/0051-recreate-releases.md))
+- 0052 — Small fixes: demo profile name, release note links, stale references ([report](docs/reports/0052-small-fixes.md))
+
 ## [0.6.0] — 2026-12-12
 
 - 0046 — Calendar and routines: month view, two kinds of routine, creation from the calendar ([report](docs/reports/0046-calendar-routines.md))
