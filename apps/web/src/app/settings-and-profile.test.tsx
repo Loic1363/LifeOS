@@ -220,13 +220,14 @@ describe('route "/settings"', () => {
         ]),
     ).toEqual([
       ["classic", true],
+      ["atlas", false],
       ["source", false],
     ]);
     expect(
       [...styleCards.querySelectorAll("[data-style-preview]")].map((preview) =>
         preview.getAttribute("data-style-preview"),
       ),
-    ).toEqual(["classic", "source"]);
+    ).toEqual(["classic", "atlas", "source"]);
   });
 
   it("switches the style and stores it alone through the API, keeping the theme", async () => {

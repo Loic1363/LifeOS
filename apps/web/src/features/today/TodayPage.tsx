@@ -59,7 +59,7 @@ import { useEntrance } from "./entrance";
 import { garminHistoryRange, garminKpis, withGarminKpis } from "./garmin-kpis";
 import { SCORE_HISTORY_WEEKS } from "./hero";
 import styles from "./today.module.css";
-import { TodayHero } from "./TodayHero";
+import { TodayFrame } from "./TodayFrame";
 import { RUNNING_CHART_WEEKS, weekRecap } from "./week-recap";
 import { WeekRecap } from "./WeekRecap";
 
@@ -323,60 +323,62 @@ export function TodayPage({
         data-figures="proportional"
         data-entrance={entrance}
       >
-        <TodayHero
-          score={score.data}
-          history={scoreHistory.data}
-          buildUp={freshStart.data?.scoreBuildUp}
-          stretch={stretch.data}
-          plan={plan.data}
-          records={records.data}
-          today={latestDay}
-          kpis={kpis}
-          entrance={entrance}
-          now={now}
-          onEditLastDrink={editLastDrink}
-          onOpenArea={onOpenArea}
-        />
-
-        <WeekRecap
-          recap={weekRecap({
-            week: week.data,
+        <TodayFrame
+          hero={{
+            score: score.data,
+            history: scoreHistory.data,
+            buildUp: freshStart.data?.scoreBuildUp,
+            stretch: stretch.data,
             plan: plan.data,
-            goals: goals.data,
-            runningWeeks: runningWeeks.data?.weeks,
+            records: records.data,
             today: latestDay,
-          })}
-          onEditGoals={openGoals}
-        />
-
-        <section
-          className={styles["section"]}
-          aria-labelledby="day-list-label"
-          data-surface="plain"
+            kpis,
+            entrance,
+            now,
+            onEditLastDrink: editLastDrink,
+            onOpenArea,
+          }}
         >
-          <div className={styles["sectionHead"]}>
-            <h2 id="day-list-label" className={styles["sectionLabel"]}>
-              Day
-            </h2>
-            {agenda !== null && (
-              <p className={styles["agenda"]} title={agenda}>
-                {agenda}
-              </p>
+          <WeekRecap
+            recap={weekRecap({
+              week: week.data,
+              plan: plan.data,
+              goals: goals.data,
+              runningWeeks: runningWeeks.data?.weeks,
+              today: latestDay,
+            })}
+            onEditGoals={openGoals}
+          />
+
+          <section
+            className={styles["section"]}
+            aria-labelledby="day-list-label"
+            data-surface="plain"
+          >
+            <div className={styles["sectionHead"]}>
+              <h2 id="day-list-label" className={styles["sectionLabel"]}>
+                Day
+              </h2>
+              {agenda !== null && (
+                <p className={styles["agenda"]} title={agenda}>
+                  {agenda}
+                </p>
+              )}
+            </div>
+            {list !== null && latestDay !== undefined && (
+              <DayList
+                list={list}
+                today={latestDay}
+                onOpenSection={(section) => {
+                  setPanel({ section });
+                }}
+                onOpenArea={onOpenArea}
+                onOpenPlans={onOpenPlans}
+                onStartRoutine={onStartRoutine}
+              />
             )}
-          </div>
-          {list !== null && latestDay !== undefined && (
-            <DayList
-              list={list}
-              today={latestDay}
-              onOpenSection={(section) => {
-                setPanel({ section });
-              }}
-              onOpenArea={onOpenArea}
-              onOpenPlans={onOpenPlans}
-              onStartRoutine={onStartRoutine}
-            />
-          )}
-        </section>
+          </section>
+        </TodayFrame>
       </div>
 
       <EntryPanel

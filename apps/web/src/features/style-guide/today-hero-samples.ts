@@ -32,6 +32,7 @@ export const HERO_SAMPLE_SCORE: ScoreResponse = {
   maximum: 1000,
   change: 141,
   changeSince: "2026-10-30",
+  level: { current: 3, earlier: 1, next: { level: 4, points: 93 } },
   pillars: [
     samplePillar("health", 159, 400, 63),
     samplePillar("learning", 8, 300, 18),

@@ -18,6 +18,11 @@ const LAYERS: readonly { area: AreaName; share: number }[] = [
   { area: "learning", share: 0.15 },
 ];
 const SOURCE_STYLE_ID = "source";
+const ATLAS_STYLE_ID = "atlas";
+const SAMPLE_LEVEL = "8";
+const SAMPLE_SEGMENTS = 10;
+const SAMPLE_FILLED_SEGMENTS = 8;
+const RECORD_AREAS: readonly AreaName[] = ["body", "sleep", "gym"];
 
 function share(name: string, value: number): CSSProperties {
   return { [name]: String(value) };
@@ -75,6 +80,50 @@ function SourceSheet(): ReactElement {
   );
 }
 
+function AtlasSheet(): ReactElement {
+  return (
+    <span className={styles["previewAtlas"]}>
+      <span className={styles["previewAtlasMain"]}>
+        <span className={styles["previewHead"]}>
+          <svg
+            className={styles["previewRadar"]}
+            viewBox="0 0 20 18"
+            focusable="false"
+          >
+            <polygon points="10,1 19,17 1,17" />
+            <polygon points="10,5 15,15 4,16" data-shape="reading" />
+          </svg>
+          <span className={styles["previewFigure"]}>{SAMPLE_LEVEL}</span>
+        </span>
+        <span className={styles["previewSegments"]}>
+          {Array.from({ length: SAMPLE_SEGMENTS }, (_, index) => (
+            <span
+              key={index}
+              className={styles["previewSegment"]}
+              data-filled={index < SAMPLE_FILLED_SEGMENTS}
+            />
+          ))}
+        </span>
+      </span>
+      <span className={styles["previewAtlasRail"]}>
+        {RECORD_AREAS.map((area) => (
+          <span key={area} className={styles["previewRecord"]}>
+            <AreaMarker area={area} size="sm" />
+            <span className={styles["previewRecordLine"]} />
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function PreviewSheet({ styleId }: StylePreviewProps): ReactElement {
+  if (styleId === SOURCE_STYLE_ID) {
+    return <SourceSheet />;
+  }
+  return styleId === ATLAS_STYLE_ID ? <AtlasSheet /> : <ClassicSheet />;
+}
+
 export function StylePreview({ styleId }: StylePreviewProps): ReactElement {
   return (
     <span className={styles["preview"]} data-style-preview={styleId}>
@@ -85,7 +134,7 @@ export function StylePreview({ styleId }: StylePreviewProps): ReactElement {
       </span>
       <span className={styles["previewPage"]} aria-hidden="true">
         <span className={styles["previewBar"]} />
-        {styleId === SOURCE_STYLE_ID ? <SourceSheet /> : <ClassicSheet />}
+        <PreviewSheet styleId={styleId} />
       </span>
     </span>
   );

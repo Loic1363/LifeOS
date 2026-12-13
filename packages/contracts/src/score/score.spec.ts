@@ -5,6 +5,8 @@ import {
   SCORE_ALCOHOL_LIMIT_WEEKS_POINTS,
   SCORE_CRITERIA,
   SCORE_CRITERION_MAXIMUM,
+  SCORE_HIGHEST_LEVEL,
+  SCORE_LEVEL_POINTS,
   SCORE_MAXIMUM,
   SCORE_PILLARS,
   SCORE_PILLAR_CRITERIA,
@@ -162,6 +164,7 @@ const SCORE = {
   maximum: 1000,
   change: -12,
   changeSince: "2026-10-14",
+  level: { current: 6, earlier: 6, next: { level: 7, points: 92 } },
   pillars: [HEALTH, LEARNING, SOCIAL],
 };
 
@@ -315,6 +318,33 @@ describe("scoreResponseSchema", () => {
     ).toBe(false);
   });
 
+  it("gives the level now and 30 days earlier, from 0 to 10, and the points to the next one", () => {
+    const top = {
+      ...SCORE,
+      total: 1000,
+      level: { current: 10, earlier: 9, next: null },
+    };
+    expect(scoreResponseSchema.parse(top).level).toEqual(top.level);
+    const refused = [
+      { current: 11, earlier: 6, next: null },
+      { current: -1, earlier: 6, next: { level: 0, points: 100 } },
+      { current: 6, earlier: 6.5, next: { level: 7, points: 92 } },
+      { current: 6, earlier: 6, next: { level: 7, points: 0 } },
+      { current: 6, earlier: 6, next: { level: 7, points: 101 } },
+      { current: 6, earlier: 6, next: { level: 11, points: 92 } },
+      { current: 6, earlier: 6 },
+    ];
+    for (const level of refused) {
+      expect(scoreResponseSchema.safeParse({ ...SCORE, level }).success).toBe(
+        false,
+      );
+    }
+    const withoutLevel = Object.fromEntries(
+      Object.entries(SCORE).filter(([key]) => key !== "level"),
+    );
+    expect(scoreResponseSchema.safeParse(withoutLevel).success).toBe(false);
+  });
+
   it("gives each pillar its change, which may be negative, and requires it", () => {
     const withoutChange = Object.fromEntries(
       Object.entries(HEALTH).filter(([key]) => key !== "change"),
@@ -441,6 +471,11 @@ describe("scoreHistoryResponseSchema", () => {
 });
 
 describe("the constants of the score", () => {
+  it("count one level per 100 points, up to level 10", () => {
+    expect(SCORE_LEVEL_POINTS).toBe(100);
+    expect(SCORE_HIGHEST_LEVEL).toBe(10);
+  });
+
   it("add the pillars up to 1000 and the criteria up to their pillar", () => {
     expect(SCORE_WINDOW_DAYS).toBe(30);
     expect(

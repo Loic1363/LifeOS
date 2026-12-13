@@ -195,6 +195,76 @@
   opacity: var(--opacity-layer-fill);
 }
 
+.previewAtlas {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  min-height: 0;
+  margin: var(--space-2);
+}
+
+.previewAtlasMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--space-2) var(--space-1);
+}
+
+.previewRadar {
+  width: var(--space-10);
+  height: var(--space-10);
+  fill: none;
+  stroke: var(--color-hairline);
+  stroke-width: var(--border-hairline);
+  vector-effect: non-scaling-stroke;
+}
+
+.previewRadar [data-shape="reading"] {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-text-primary);
+}
+
+.previewSegments {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.previewSegment {
+  flex: 1;
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-hairline);
+}
+
+.previewSegment[data-filled="true"] {
+  background: var(--color-text-primary);
+}
+
+.previewAtlasRail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: var(--space-16);
+  padding: var(--space-2) 0 var(--space-2) var(--space-2);
+  border-left: var(--border-hairline) solid var(--color-hairline);
+}
+
+.previewRecord {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.previewRecordLine {
+  flex: 1;
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-hairline);
+}
+
 .previewRing[data-area="body"],
 .previewLayer[data-area="body"] {
   --ring-color: var(--color-area-body-accent);

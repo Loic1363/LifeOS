@@ -1,0 +1,46 @@
+.frame {
+  display: grid;
+  grid-template-areas:
+    "top"
+    "rail"
+    "rest";
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+.frame[data-span="split"] {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    "top rail"
+    "rest rail";
+  grid-template-columns:
+    minmax(0, 1fr)
+    calc(var(--size-atlas-rail) + var(--space-10) + var(--border-hairline));
+}
+
+.top,
+.rail,
+.rest {
+  min-width: 0;
+}
+
+.top {
+  grid-area: top;
+}
+
+.rail {
+  grid-area: rail;
+}
+
+.rest {
+  display: flex;
+  flex-direction: column;
+  grid-area: rest;
+  gap: var(--space-10);
+}
+
+.frame[data-span="split"] .rail {
+  padding-left: var(--space-10);
+  border-left: var(--border-hairline) solid var(--color-hairline);
+}

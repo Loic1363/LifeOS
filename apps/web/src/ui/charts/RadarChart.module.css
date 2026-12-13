@@ -1,0 +1,149 @@
+.radar {
+  --radar-area: var(--color-text-primary);
+  --radar-label-gap: var(--space-2);
+
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-12) 0;
+}
+
+.plot {
+  --radar-x: 0%;
+  --radar-y: 0%;
+
+  position: relative;
+  min-width: 0;
+}
+
+.shape {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ring,
+.spoke {
+  fill: none;
+  stroke: var(--chart-gridline);
+  stroke-width: var(--border-hairline);
+  vector-effect: non-scaling-stroke;
+}
+
+.reading {
+  fill: var(--chart-band-fill);
+  stroke: var(--chart-line-strong);
+  stroke-linejoin: round;
+  stroke-width: var(--chart-line-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.vertex {
+  position: absolute;
+  top: var(--radar-y);
+  left: var(--radar-x);
+  width: var(--size-marker-md);
+  height: var(--size-marker-md);
+  border: var(--border-focus) solid var(--color-surface-canvas);
+  border-radius: var(--radius-full);
+  background: var(--radar-area);
+  transform: translate(-50%, -50%);
+}
+
+.vertex[data-missing="true"] {
+  background: var(--color-marker-neutral);
+}
+
+.label {
+  position: absolute;
+  top: var(--radar-y);
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--radar-area);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.label[data-horizontal="center"] {
+  left: var(--radar-x);
+  align-items: center;
+  text-align: center;
+}
+
+.label[data-horizontal="start"] {
+  left: 0;
+  align-items: flex-start;
+}
+
+.label[data-horizontal="end"] {
+  right: 0;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.label[data-vertical="top"] {
+  transform: translateY(calc(-100% - var(--radar-label-gap)));
+}
+
+.label[data-vertical="top"][data-horizontal="center"] {
+  transform: translate(-50%, calc(-100% - var(--radar-label-gap)));
+}
+
+.label[data-vertical="bottom"] {
+  transform: translateY(var(--radar-label-gap));
+}
+
+.label[data-vertical="bottom"][data-horizontal="center"] {
+  transform: translate(-50%, var(--radar-label-gap));
+}
+
+.label[data-vertical="middle"] {
+  transform: translateY(-50%);
+}
+
+.label[data-vertical="middle"][data-horizontal="center"] {
+  transform: translate(-50%, -50%);
+}
+
+[data-area="body"] {
+  --radar-area: var(--color-area-body-accent);
+}
+
+[data-area="sleep"] {
+  --radar-area: var(--color-area-sleep-accent);
+}
+
+[data-area="activity"] {
+  --radar-area: var(--color-area-activity-accent);
+}
+
+[data-area="heart"] {
+  --radar-area: var(--color-area-heart-accent);
+}
+
+[data-area="drinks"] {
+  --radar-area: var(--color-area-drinks-accent);
+}
+
+[data-area="social"] {
+  --radar-area: var(--color-area-social-accent);
+}
+
+[data-area="learning"] {
+  --radar-area: var(--color-area-learning-accent);
+}
+
+[data-area="gym"] {
+  --radar-area: var(--color-area-gym-accent);
+}

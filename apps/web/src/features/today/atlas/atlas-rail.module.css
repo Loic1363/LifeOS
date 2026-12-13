@@ -1,0 +1,23 @@
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.heading {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.empty {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
