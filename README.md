@@ -1,23 +1,8 @@
 # LifeOS
 
-[![CI](https://github.com/Loic1363/LifeOS/actions/workflows/ci.yml/badge.svg)](https://github.com/Loic1363/LifeOS/actions/workflows/ci.yml) [![Release](https://github.com/Loic1363/LifeOS/actions/workflows/release.yml/badge.svg)](https://github.com/Loic1363/LifeOS/actions/workflows/release.yml) [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat)](LICENSE) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white) ![React](https://img.shields.io/badge/React-087EA4?style=flat&logo=react&logoColor=white) ![NestJS](https://img.shields.io/badge/NestJS-E0234E?style=flat&logo=nestjs&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white) ![Self-hosted · Raspberry Pi](https://img.shields.io/badge/Self--hosted_%C2%B7_Raspberry_Pi-A22846?style=flat&logo=raspberrypi&logoColor=white)
+[![CI](https://github.com/Loic1363/LifeOS/actions/workflows/ci.yml/badge.svg)](https://github.com/Loic1363/LifeOS/actions/workflows/ci.yml) [![Release](https://github.com/Loic1363/LifeOS/actions/workflows/release.yml/badge.svg)](https://github.com/Loic1363/LifeOS/actions/workflows/release.yml) [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue?style=flat)](LICENSE) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white) ![Self-hosted · Raspberry Pi](https://img.shields.io/badge/Self--hosted_%C2%B7_Raspberry_Pi-A22846?style=flat&logo=raspberrypi&logoColor=white)
 
 Track your health, habits and learning in one self-hosted dashboard.
-
-![The Today page of LifeOS in the Default Dark theme](docs/images/today-dark-1920.png)
-
-<details>
-<summary>More screenshots</summary>
-
-![Today in the Default theme](docs/images/today-light-1920.png)
-
-![The videos of the Learning page](docs/images/learning-videos-1920.png)
-
-![The month view of the calendar](docs/images/calendar-month-1920.png)
-
-<img src="docs/images/today-phone-390.png" alt="Today on a phone" width="390">
-
-</details>
 
 ## Made for one home
 
