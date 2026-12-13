@@ -30,9 +30,14 @@ Every command is described in [docs/development.md](docs/development.md). To ins
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [Features](docs/features.md)
 - [Architecture](docs/architecture.md)
-- [Raspberry Pi operations](docs/operations/raspberry-pi.md)
+- [Decisions](docs/decisions/)
+- [Development](docs/development.md)
+- [Raspberry Pi guide](docs/operations/raspberry-pi.md)
 - [Releases](docs/operations/releases.md)
+- [Specifications and reports](docs/specs/)
+- [Ideas](docs/ideas.md)
 
 ## License
 
