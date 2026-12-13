@@ -1,6 +1,6 @@
 {
   "name": "@lifeos/api",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",
@@ -17,7 +17,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
-    "@lifeos/contracts": "0.6.1",
+    "@lifeos/contracts": "0.6.2",
     "@nestjs/common": "12.4.2",
     "@nestjs/core": "12.4.2",
     "@nestjs/platform-express": "12.4.2",
