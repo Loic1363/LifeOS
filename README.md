@@ -350,4 +350,4 @@ A backup is a folder named after its UTC time and its kind (`lifeos-2026-11-24T0
 
 ## Credits
 
-Icons: Solar icon set by 480 Design, licensed under CC BY 4.0.
+The third-party icons, font and recorded data, with their licences, are listed in [Credits](docs/credits.md).

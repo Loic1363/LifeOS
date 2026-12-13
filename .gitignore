@@ -11,3 +11,14 @@ infra/data/
 !infra/.env.production.example
 /backups/
 /exports/
+/docs/private/
+*.sql
+*.sql.gz
+*.dump
+*.db
+*.sqlite
+*.fit
+*.tcx
+*.gpx
+*.tar.gz
+!/apps/api/prisma/migrations/**/*.sql

@@ -1,5 +1,7 @@
 # Visual reference
 
+The `inspiration/` and `references/` images named on this page are kept in `docs/private/` (private inspiration image, not published): see `docs/private-folder.md`.
+
 ## Primary reference
 `inspiration/primary-areas-calendar.png` is the visual model of LifeOS. LifeOS is a life tracker, not a calendar: a calendar view is at most a secondary screen. What the reference defines is the identity: the sidebar with its colored areas, the surfaces, the cards and the restraint. `inspiration/primary-areas-calendar-full.png` shows the same screen at full height, at a lower resolution.
 

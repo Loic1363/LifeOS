@@ -1,7 +1,7 @@
-import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 import { fixture } from "../../test/fakes.ts";
+import { listenOnFetchablePort } from "../../test/fetchable-port.ts";
 import { UpdaterService } from "../application/updater-service.ts";
 import { readUpdaterConfiguration } from "./configuration.ts";
 import { createUpdaterServer, secretMatches } from "./server.ts";
@@ -32,8 +32,7 @@ async function started(
     peerAllowed: () => Promise.resolve(options.peerIsApi ?? true),
     log: () => undefined,
   });
-  await new Promise<void>((resolve) => server?.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
+  const port = await listenOnFetchablePort(server);
   const call = (
     path: string,
     init: RequestInit = {},
