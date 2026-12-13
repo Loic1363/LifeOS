@@ -2,7 +2,7 @@
 
 Closes #
 
-A pull request is only accepted for a change agreed in an issue first. See [CONTRIBUTING.md](https://github.com/Loic1363/LifeOS/blob/main/CONTRIBUTING.md).
+A pull request is only accepted for a change agreed in an issue first.
 
 ## What changed
 

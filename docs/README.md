@@ -10,7 +10,6 @@ LifeOS is a self-hosted dashboard for health, habits and learning, built to run 
 
 ## Community
 
-- [Contributing](../CONTRIBUTING.md): issues are welcome, and a pull request follows an agreed issue; the setup, the checks and the rules of the code.
 - [Code of conduct](../CODE_OF_CONDUCT.md): the Contributor Covenant, for everyone taking part.
 - [Security policy](../SECURITY.md): the supported version, how to report a vulnerability privately and what is in scope.
 - [Accessibility](../ACCESSIBILITY.md): what LifeOS supports today for keyboard, focus, motion, contrast and phone layouts, and its known limits.
