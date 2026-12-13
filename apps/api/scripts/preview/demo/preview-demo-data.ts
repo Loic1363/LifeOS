@@ -1,4 +1,5 @@
 import type { DemoData } from "../../../src/application/demo/generate-demo-data.ts";
+import { DEMO_PROFILE } from "../../../src/application/demo/demo-profile.ts";
 import {
   type CalendarDate,
   addDays,
@@ -65,5 +66,6 @@ export function generatePreviewData(today: CalendarDate): DemoData {
     vocabulary: generatePreviewVocabulary(learning),
     gym: generatePreviewGym(today),
     plans: generatePreviewPlans(today),
+    profile: DEMO_PROFILE,
   };
 }

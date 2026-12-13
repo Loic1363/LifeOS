@@ -7,7 +7,6 @@ LifeOS brings your daily log, Garmin data, workouts, reading, series, YouTube vi
 > [!IMPORTANT]
 > LifeOS is built for one home on a private network and has no user accounts. Never expose it to the internet: use a VPN to reach it from outside.
 
-
 ## Quick start
 
 1. Requirements: Windows, Docker Desktop, Node.js 26, and a `.env` copied from `.env.example` with a database password of your own.

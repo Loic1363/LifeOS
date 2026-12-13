@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DemoDataSeeding } from "../../../src/application/demo/demo-data-seeding.ts";
+import { DEMO_DISPLAY_NAME } from "../../../src/application/demo/demo-profile.ts";
 import type { DemoPlan } from "../../../src/application/demo/demo-plans.ts";
 import { GetPlanDay } from "../../../src/application/plans/get-plan-day.ts";
 import { PlanTimelines } from "../../../src/application/plans/plan-timelines.ts";
@@ -19,6 +20,7 @@ import { DEFAULT_CALENDAR } from "../../../src/domain/calendars/user-calendar.ts
 import { alcoholUnits } from "../../../src/domain/day/day-totals.ts";
 import { createDrinkServings } from "../../../src/domain/day/drink-serving.ts";
 import { createGoals } from "../../../src/domain/goals/goals.ts";
+import { createProfile } from "../../../src/domain/profile/profile.ts";
 import {
   type OccurrenceState,
   type PlanOccurrence,
@@ -184,6 +186,11 @@ async function seededPreview() {
   const garminRecords = new FakeGarminRecordRepository();
   const plans = new FakePlanRepository();
   const clock = new FixedClock(EVENING_OF_TODAY);
+  const profile = new FakeProfileRepository({
+    displayName: "Somebody else",
+    birthDate: null,
+    heightCm: null,
+  });
   const seeding = new DemoDataSeeding(
     dayLogs,
     new FakeGoalsRepository(),
@@ -200,7 +207,7 @@ async function seededPreview() {
     new FakeMilestonesRepository(),
     new FakeRewardsRepository(),
     new FakeSettingsRepository(),
-    new FakeProfileRepository(),
+    profile,
     plans,
   );
   await seeding.replaceEverythingWith(PREVIEW);
@@ -219,6 +226,7 @@ async function seededPreview() {
     calendarEvents,
     plans,
     timelines,
+    profile,
   };
 }
 
@@ -633,6 +641,24 @@ describe("the preview demo data", () => {
       ]),
     ).toEqual([["My calendar", 9]]);
     expect(await calendarEvents.count()).toBe(9);
+  });
+
+  it('names the profile "Alex", a fictional name, without a birth date or a height', () => {
+    expect(DEMO_DISPLAY_NAME).toBe("Alex");
+    expect(PREVIEW.profile).toEqual({
+      displayName: "Alex",
+      birthDate: null,
+      heightCm: null,
+    });
+    expect(
+      createProfile({ ...PREVIEW.profile, birthDate: null }, TODAY).ok,
+    ).toBe(true);
+  });
+
+  it('stores the profile named "Alex" in place of the name it found', async () => {
+    const { profile } = await seededPreview();
+
+    expect((await profile.load()).displayName).toBe("Alex");
   });
 
   it("shows today a done, a planned, a declined and a postponed plan, and every frequency through its period", async () => {

@@ -1,7 +1,6 @@
 import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
 import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
 import type { Goals } from "../../domain/goals/goals.js";
-import { INITIAL_PROFILE } from "../../domain/profile/profile.js";
 import { DEFAULT_SETTINGS } from "../../domain/settings/settings.js";
 import type { CalendarEventRepository } from "../calendars/calendar-event-repository.js";
 import type { CalendarRepository } from "../calendars/calendar-repository.js";
@@ -191,7 +190,7 @@ export class DemoDataSeeding {
     await this.milestones.removeAll();
     await this.rewards.startOver(defaultEntryDate(this.clock.now()));
     await this.settings.save(DEFAULT_SETTINGS);
-    await this.profile.save(INITIAL_PROFILE);
+    await this.profile.save(demo.profile);
     await this.profile.removePhoto();
   }
 

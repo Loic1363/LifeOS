@@ -100,3 +100,28 @@ export function releasedSection(
     .trim();
   return { date, body };
 }
+
+export const FALLBACK_REPOSITORY = "Loic1363/LifeOS";
+
+const RELATIVE_REPORT_LINK = /\]\(docs\/reports\/([^)\s]+)\)/g;
+
+export function releaseRepository(
+  environment: Readonly<Record<string, string | undefined>>,
+): string {
+  const repository = environment["GITHUB_REPOSITORY"]?.trim();
+  return repository === undefined || repository === ""
+    ? FALLBACK_REPOSITORY
+    : repository;
+}
+
+export function withAbsoluteReportLinks(
+  body: string,
+  repository: string,
+  version: string,
+): string {
+  return body.replace(
+    RELATIVE_REPORT_LINK,
+    (_link, file: string) =>
+      `](https://github.com/${repository}/blob/v${version}/docs/reports/${file})`,
+  );
+}

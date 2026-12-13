@@ -235,7 +235,7 @@ describe("DemoDataSeeding.replaceEverythingWith", () => {
 });
 
 describe("DemoDataSeeding, the settings and the profile", () => {
-  it("goes back to the default theme, the Classic style and the initial profile, without a photo", async () => {
+  it('goes back to the default theme, the Classic style and the demo profile named "Alex", without a photo', async () => {
     const { settings, profile, seeding } = seedingWith();
     await settings.save({ themeId: "default-dark", styleId: "source" });
     await profile.save({
@@ -255,7 +255,7 @@ describe("DemoDataSeeding, the settings and the profile", () => {
       styleId: "classic",
     });
     expect(await profile.load()).toEqual({
-      displayName: "Loïc",
+      displayName: "Alex",
       birthDate: null,
       heightCm: null,
       photoId: null,

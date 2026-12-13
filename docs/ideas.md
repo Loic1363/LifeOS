@@ -23,7 +23,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - A route that measures the week's episodes, pages, outings and new words against the Goals panel targets, so Today can watch them.
 - Classic progress bars on the first display of the day: check whether they fill once while Today waits for its data (`data-entrance="wait"`) and again when the entrance plays, as the Source rings did before Task 0041 held their fill at its start during the wait (Report 0041, Proposal 3).
 - Local preview: import a backup of the Raspberry Pi into `lifeos_preview`, to look at real data on the PC without touching `lifeos`.
-- A CI status badge at the top of `README.md`.
+- A CI status badge at the top of `README.md`. Done in Task 0047.
 - A guard that refuses a writing database command when no database address was passed and `.env` would be used silently.
 - A latest-version badge in `README.md` once the repository is public.
 - A copy of the backups outside the Raspberry Pi, on a network share or in the cloud.
