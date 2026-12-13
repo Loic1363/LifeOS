@@ -12,6 +12,7 @@ import type {
   ScoreCriterion,
   ScorePillar,
 } from "../../domain/score/evolution-score.js";
+import { scoreLevel } from "../../domain/score/score-level.js";
 import { wholePoints, wholeTotal } from "../../domain/score/whole-score.js";
 import {
   optionalQuantityValue,
@@ -115,13 +116,15 @@ export function toScoreResponse({ score, earlier }: ScoreView): ScoreResponse {
   const pillars = score.pillars.map(wholePillar);
   const earlierPillars = earlier.pillars.map(wholePillar);
   const total = totalOf(pillars);
+  const earlierTotal = wholeTotal(earlier);
   return scoreResponseSchema.parse({
     date: formatCalendarDate(score.date),
     windowFrom: formatCalendarDate(score.window.from),
     total,
     maximum: score.maximum,
-    change: total - wholeTotal(earlier),
+    change: total - earlierTotal,
     changeSince: formatCalendarDate(earlier.date),
+    level: scoreLevel(total, earlierTotal),
     pillars: pillars.map((pillar) => ({
       ...pillar,
       change: pillar.points - earlierPoints(earlierPillars, pillar.key),

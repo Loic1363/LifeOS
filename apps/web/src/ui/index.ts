@@ -62,6 +62,16 @@ export {
 } from "./charts/ProgressBar";
 export { TrendChart, type TrendChartProps } from "./charts/TrendChart";
 export {
+  RadarChart,
+  type RadarAxis,
+  type RadarChartProps,
+} from "./charts/RadarChart";
+export { Sparkline, type SparklineProps } from "./charts/Sparkline";
+export {
+  SegmentedMeter,
+  type SegmentedMeterProps,
+} from "./SegmentedMeter/SegmentedMeter";
+export {
   StackedAreaChart,
   type StackedAreaChartProps,
 } from "./charts/StackedAreaChart";

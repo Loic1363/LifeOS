@@ -584,6 +584,36 @@ describe("GET /api/score", () => {
     ).toBe(now.change);
   });
 
+  it("gives the level of the score, of the score 30 days earlier, and the points to the next level", async () => {
+    const testApi = await start({
+      dayLogs: new FakeDayLogRepository([
+        outingDay(TODAY),
+        outingDay(addDays(TODAY, -40)),
+        outingDay(addDays(TODAY, -41)),
+        outingDay(addDays(TODAY, -42)),
+      ]),
+    });
+
+    const now = await score(testApi);
+    const before = await score(testApi, "?date=2026-10-14");
+
+    expect(now.level).toEqual({
+      current: 0,
+      earlier: 1,
+      next: { level: 1, points: 34 },
+    });
+    expect(before.level.current).toBe(1);
+    expect(before.level.next).toEqual({ level: 2, points: 88 });
+  });
+
+  it("answers level 0 with 100 points to level 1 while nothing is known", async () => {
+    expect((await score(await start())).level).toEqual({
+      current: 0,
+      earlier: 0,
+      next: { level: 1, points: 100 },
+    });
+  });
+
   it("defaults to the API default day, the previous day before five in the morning", async () => {
     const testApi = await start({
       clock: new FixedClock(THREE_AT_NIGHT_ON_THE_THIRTEENTH),

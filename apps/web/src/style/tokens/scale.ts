@@ -155,6 +155,14 @@ export const sizesPx = {
   groupedListAligned: 960,
   heroWide: 1200,
   heroNarrow: 640,
+  atlasRail: 376,
+  atlasSplit: 1120,
+  atlasHeroWide: 1000,
+  atlasHeroNarrow: 640,
+  atlasRadar: 352,
+  atlasRadarSm: 264,
+  sparklineWidth: 168,
+  sparklineHeight: 48,
 } as const;
 
 export const chartMetricsPx = {

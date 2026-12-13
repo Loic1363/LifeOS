@@ -16,6 +16,7 @@ export const SCORE: ScoreResponse = {
   maximum: 1000,
   change: 38,
   changeSince: "2026-10-14",
+  level: { current: 5, earlier: 4, next: { level: 6, points: 80 } },
   pillars: [
     {
       key: "health",
@@ -158,6 +159,7 @@ export const EMPTY_SCORE: ScoreResponse = {
   maximum: 1000,
   change: 0,
   changeSince: "2026-10-14",
+  level: { current: 0, earlier: 0, next: { level: 1, points: 100 } },
   pillars: [
     {
       key: "health",

@@ -83,6 +83,17 @@ The Source style (ADR-0036) redraws the top sheet of Today after `references/004
 - **Motion.** On the first display of the day the score counts up (`--motion-count-up`, `--ease-decelerate`) and the rings fill (`--motion-ring-fill`); nothing moves under reduced motion.
 - **Narrower.** The hero lays itself out from its own width: below 1200 px one column (the right column under the main one, with a horizontal hairline), rings under the score, three figures a row; below 640 px 20 px margins and two figures a row.
 
+## Today, Atlas style
+The Atlas style (ADR-0039) arranges Today as a main column and a right rail; This week and the day list stay as in Classic until their Atlas version. Nothing sits on a sheet: the blocks are drawn on the page and separated by hairlines.
+
+- **Frame.** From a frame of 1120 px, the rail is 376 px wide, behind a vertical hairline with 40 px on each side. Below, one column: the top block, the rail with a hairline above it, then This week and the day list.
+- **Level.** "Evolution score" at 14 px in the secondary colour, then "Level 5" at 64 px (`--text-level`), and beside it the score at 24 px with "/ 1000" in the muted colour and the level a month ago under them. Top right, the change over 30 days as a delta badge, and under it a 168 by 48 px sparkline of the weekly totals, its area filled, a dot at the end.
+- **Segments.** Ten segments of 12 px, 4 px apart, one per 100 points, filled in the progress colours up to the score, the current one in part. Under them, "80 points to level 6" with the figure in the primary colour, and at the right "Biggest gain this month: Health +20" with the pillar in its area colour.
+- **Milestone.** "Next milestone:" and the threshold with its marker, what is left and the estimate at the right, then the 6 px track in its area colour.
+- **Radar.** Left of the level, 352 px wide (264 px when the main column is under 1000 px; under the level block on a phone): four rings and three spokes in the gridline colour, the reading in the strong line colour over the band fill, a dot in the area colour at each reading, and at each vertex the pillar's name and share in its area colour with "points / maximum" under them.
+- **Key figures.** Five figures between two hairlines, compact as in Source: Weight, Sleep score, Steps, Resting heart rate and "Alcohol-free for". Five columns from a main column of 1000 px, three then two below, two on a phone with the last figure across both. A figure never wraps.
+- **Rail.** "Records" at 16 px, then every record of Source, the most recent first; when the rail is stacked, the two most recent.
+
 ## Day list
 The "Day" section of Today, after "This week", is the grouped list of direction 7 of design exploration 06 (`explorations/06-today-redesign/direction-7-light.png`). Only its structure is taken: it is drawn with the tokens of the active theme, as the rest of Today. It replaces the row of day tiles of exploration 03 and the "Today's plans" section. `docs/reports/0039-today-list/` shows it in both themes at 1920 and 390 px.
 

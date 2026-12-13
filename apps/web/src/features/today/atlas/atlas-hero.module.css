@@ -1,0 +1,256 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.progress {
+  display: grid;
+  grid-template-areas: "radar score";
+  grid-template-columns: var(--size-atlas-radar) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-12);
+  min-width: 0;
+  padding-bottom: var(--space-6);
+}
+
+.hero[data-span="regular"] .progress {
+  grid-template-columns: var(--size-atlas-radar-sm) minmax(0, 1fr);
+  column-gap: var(--space-10);
+}
+
+.hero[data-span="narrow"] .progress {
+  grid-template-areas:
+    "score"
+    "radar";
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-4);
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  grid-area: score;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.radar {
+  grid-area: radar;
+  min-width: 0;
+}
+
+.hero[data-span="narrow"] .radar {
+  justify-self: center;
+  width: 100%;
+  max-width: var(--size-atlas-radar-sm);
+}
+
+.levelBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.levelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.hero[data-span="wide"] .levelHead {
+  flex-wrap: nowrap;
+}
+
+.levelText {
+  min-width: 0;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font: var(--text-body-large);
+}
+
+.levelLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.level {
+  color: var(--color-text-primary);
+  font: var(--text-level);
+  white-space: nowrap;
+}
+
+.scoreColumn {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--space-2);
+}
+
+.scoreFigure {
+  white-space: nowrap;
+}
+
+.scoreValue {
+  color: var(--color-text-primary);
+  font: var(--text-term);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreMaximum {
+  color: var(--color-text-muted);
+  font: var(--text-body-large);
+}
+
+.comparison {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.trend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.hero[data-span="regular"] .trend,
+.hero[data-span="narrow"] .trend {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.meterFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.toNext,
+.gain {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.strong {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+}
+
+.gainPillar {
+  font: var(--text-body-strong);
+}
+
+.note {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.milestone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.milestoneHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.milestoneTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+  font: var(--text-body-large);
+}
+
+.milestoneRest {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.figures {
+  --figure-columns: 5;
+
+  display: grid;
+  grid-template-columns: repeat(var(--figure-columns), minmax(0, 1fr));
+  gap: var(--space-6) var(--space-4);
+  min-width: 0;
+  padding: var(--space-6) 0;
+  border-top: var(--border-hairline) solid var(--color-hairline);
+  border-bottom: var(--border-hairline) solid var(--color-hairline);
+}
+
+.figure {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.hero[data-span="narrow"] .figure:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.figureBody {
+  --hug-x: var(--space-3);
+  --hug-y: var(--space-1);
+
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% + var(--hug-x));
+  margin: calc(var(--hug-y) * -1) calc(var(--hug-x) * -1);
+  padding: var(--hug-y) var(--hug-x);
+  border-radius: var(--radius-lg);
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+
+.figureBody[data-linked="true"]:hover,
+.figureBody[data-linked="true"]:has(:focus-visible) {
+  background: var(--color-surface-raised);
+}
+
+.figureBody:has(:focus-visible) {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+}
+
+.figureLink {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.figureLink:focus-visible {
+  outline: none;
+}
+
+.gainPillar[data-area="body"] {
+  color: var(--color-area-body-accent);
+}
+
+.gainPillar[data-area="social"] {
+  color: var(--color-area-social-accent);
+}
+
+.gainPillar[data-area="learning"] {
+  color: var(--color-area-learning-accent);
+}

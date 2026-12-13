@@ -93,12 +93,12 @@ describe("StyleChoiceProvider", () => {
     expect(readFirstStyle(storage)).toBe("source");
   });
 
-  it("offers Classic and Source, Classic first", () => {
+  it("offers Classic, Atlas and Source, Classic first", () => {
     renderChoice();
 
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
-    ).toEqual(["Classic", "Source"]);
+    ).toEqual(["Classic", "Atlas", "Source"]);
   });
 
   it("applies a choice at once, saves the style alone, keeps the theme and a local copy", async () => {

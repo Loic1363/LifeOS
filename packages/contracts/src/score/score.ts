@@ -6,6 +6,8 @@ export const SCORE_WINDOW_DAYS = 30;
 export const SCORE_CHANGE_DAYS = 30;
 export const SCORE_HISTORY_MAX_WEEKS = 104;
 export const SCORE_MAXIMUM = 1000;
+export const SCORE_LEVEL_POINTS = 100;
+export const SCORE_HIGHEST_LEVEL = SCORE_MAXIMUM / SCORE_LEVEL_POINTS;
 
 export const SCORE_PILLARS = ["health", "learning", "social"] as const;
 
@@ -189,6 +191,19 @@ export const scorePillarSchema = z.strictObject({
   criteria: z.array(scoreCriterionSchema),
 });
 
+const scoreLevelValueSchema = z.int().min(0).max(SCORE_HIGHEST_LEVEL);
+
+export const scoreNextLevelSchema = z.strictObject({
+  level: scoreLevelValueSchema.min(1),
+  points: z.int().min(1).max(SCORE_LEVEL_POINTS),
+});
+
+export const scoreLevelSchema = z.strictObject({
+  current: scoreLevelValueSchema,
+  earlier: scoreLevelValueSchema,
+  next: scoreNextLevelSchema.nullable(),
+});
+
 export const scoreResponseSchema = z.strictObject({
   date: calendarDateSchema,
   windowFrom: calendarDateSchema,
@@ -196,6 +211,7 @@ export const scoreResponseSchema = z.strictObject({
   maximum: maximumSchema,
   change: z.int(),
   changeSince: calendarDateSchema,
+  level: scoreLevelSchema,
   pillars: z.array(scorePillarSchema),
 });
 
@@ -219,6 +235,8 @@ export type ScoreQuery = z.infer<typeof scoreQuerySchema>;
 export type ScoreHistoryQuery = z.infer<typeof scoreHistoryQuerySchema>;
 export type ScorePillarKey = z.infer<typeof scorePillarKeySchema>;
 export type ScorePillarState = z.infer<typeof scorePillarStateSchema>;
+export type ScoreNextLevel = z.infer<typeof scoreNextLevelSchema>;
+export type ScoreLevel = z.infer<typeof scoreLevelSchema>;
 export type ScoreCriterionKey = z.infer<typeof scoreCriterionKeySchema>;
 export type SleepCriterion = z.infer<typeof sleepCriterionSchema>;
 export type AlcoholCriterion = z.infer<typeof alcoholCriterionSchema>;

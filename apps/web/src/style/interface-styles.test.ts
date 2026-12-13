@@ -22,11 +22,12 @@ describe("the style registry", () => {
     );
   });
 
-  it("registers Classic, the default, first, then Source", () => {
+  it("registers Classic, the default, first, then Atlas and Source", () => {
     expect(
       interfaceStyleRegistry.styles.map((style) => [style.id, style.label]),
     ).toEqual([
       ["classic", "Classic"],
+      ["atlas", "Atlas"],
       ["source", "Source"],
     ]);
     expect(DEFAULT_STYLE_ID).toBe("classic");

@@ -61,6 +61,8 @@ const NEW_TOKEN_GROUPS = [
   "--calendar-month-compact-row",
   "--calendar-week-",
   "--calendar-day-mark",
+  "--size-atlas-",
+  "--size-sparkline-",
 ];
 
 const REMOVED_WITH_THE_HOUR_GRID = [

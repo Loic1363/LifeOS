@@ -59,6 +59,7 @@ LifeOS is a self-hosted dashboard for health, habits and learning, built to run 
 - [ADR-0036 — Styles](decisions/ADR-0036-styles.md)
 - [ADR-0037 — YouTube videos in Learning](decisions/ADR-0037-youtube-videos-in-learning.md)
 - [ADR-0038 — Routines: fixed days or frequency, always in the calendar](decisions/ADR-0038-routines-fixed-days-or-frequency.md)
+- [ADR-0039 — Atlas style and score levels](decisions/ADR-0039-atlas-style-and-score-levels.md)
 
 ## Operations
 
