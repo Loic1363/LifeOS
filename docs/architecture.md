@@ -1,5 +1,9 @@
 # LifeOS — architecture
 
+![The architecture of LifeOS](images/architecture.svg)
+
+The Docker stack on the Raspberry Pi, the layers of the web app and the API, and the outside services they call.
+
 ## Constraints
 - Runs on a Raspberry Pi 5 (ARM64 Linux), reachable only from the local network, including through the project lead's VPN (ADR-0003).
 - Garmin data arrives through the Personal API (ADR-0015).

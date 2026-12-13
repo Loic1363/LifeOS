@@ -25,6 +25,9 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - Local preview: import a backup of the Raspberry Pi into `lifeos_preview`, to look at real data on the PC without touching `lifeos`.
 - A CI status badge at the top of `README.md`.
 - A guard that refuses a writing database command when no database address was passed and `.env` would be used silently.
+- A latest-version badge in `README.md` once the repository is public.
+- A copy of the backups outside the Raspberry Pi, on a network share or in the cloud.
+- Absolute links to the task reports in the release notes.
 
 ## Confirmed modules (planned)
 
