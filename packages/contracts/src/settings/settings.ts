@@ -32,7 +32,7 @@ export const settingsInputSchema = z
   })
   .refine(
     (input) => input.themeId !== undefined || input.styleId !== undefined,
-    { message: "must hold a theme, a style or both" },
+    { error: "must hold a theme, a style or both" },
   );
 
 export type ThemeId = z.infer<typeof themeIdSchema>;

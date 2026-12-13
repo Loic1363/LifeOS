@@ -32,7 +32,7 @@ export const resetCategoriesSchema = z
   .array(resetCategorySchema)
   .max(RESET_CATEGORIES.length)
   .refine((categories) => new Set(categories).size === categories.length, {
-    message: "must name each category once",
+    error: "must name each category once",
   });
 
 export const resetUndoSchema = z.strictObject({
