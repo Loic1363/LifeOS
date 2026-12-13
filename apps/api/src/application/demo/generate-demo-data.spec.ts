@@ -12,6 +12,7 @@ import { createDayLog } from "../../domain/day/day-log.js";
 import { alcoholUnits } from "../../domain/day/day-totals.js";
 import { createDrinkServings } from "../../domain/day/drink-serving.js";
 import { createGoals } from "../../domain/goals/goals.js";
+import { createProfile } from "../../domain/profile/profile.js";
 import type { ReplaceDayInput } from "../day-log/replace-day.js";
 import { isDemoEvening } from "./demo-outing.js";
 import {
@@ -153,6 +154,17 @@ describe("generateDemoData", () => {
       }
       expect(createGoals(demo.goals).ok).toBe(true);
     }
+  });
+
+  it('names the profile "Alex", a fictional name the domain rules accept', () => {
+    expect(DEMO.profile).toEqual({
+      displayName: "Alex",
+      birthDate: null,
+      heightCm: null,
+    });
+    expect(createProfile({ ...DEMO.profile, birthDate: null }, TODAY).ok).toBe(
+      true,
+    );
   });
 
   it("sets the goals around today", () => {

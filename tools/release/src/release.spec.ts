@@ -11,12 +11,15 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   CHANGELOG_HEADER,
+  FALLBACK_REPOSITORY,
   highestListedReport,
   isReportFile,
+  releaseRepository,
   releasedSection,
   reportOf,
   reportsSince,
   sectionOf,
+  withAbsoluteReportLinks,
   withSection,
 } from "./changelog.ts";
 import {
@@ -144,6 +147,51 @@ describe("the changelog", () => {
   it("says when no report was merged", () => {
     expect(sectionOf("0.1.1", "2026-11-25", [])).toContain(
       "- No task report since the version before.",
+    );
+  });
+
+  it("links the reports of the release notes to their file at the tag", () => {
+    const body = [
+      "- 0042 — Local preview ([report](docs/reports/0042-local-preview.md))",
+      "- 0043 — Alcohol figure ([report](docs/reports/0043-alcohol-figure-two-lines.md))",
+    ].join("\n");
+    expect(withAbsoluteReportLinks(body, "someone/LifeOS", "0.4.2")).toBe(
+      [
+        "- 0042 — Local preview ([report](https://github.com/someone/LifeOS/blob/v0.4.2/docs/reports/0042-local-preview.md))",
+        "- 0043 — Alcohol figure ([report](https://github.com/someone/LifeOS/blob/v0.4.2/docs/reports/0043-alcohol-figure-two-lines.md))",
+      ].join("\n"),
+    );
+  });
+
+  it("leaves the release notes without report links unchanged", () => {
+    const body = "- No task report since the version before.";
+    expect(withAbsoluteReportLinks(body, "someone/LifeOS", "0.1.1")).toBe(body);
+  });
+
+  it("keeps the relative report links in the changelog itself", () => {
+    const changelog = withSection(
+      "",
+      sectionOf("0.2.0", "2026-12-01", [
+        { number: 32, file: "0032-production-release.md", title: "Release" },
+      ]),
+    );
+    expect(changelog).toContain(
+      "([report](docs/reports/0032-production-release.md))",
+    );
+    expect(changelog).not.toContain("https://github.com/");
+  });
+
+  it("takes the repository of the release from the workflow environment", () => {
+    expect(releaseRepository({ GITHUB_REPOSITORY: "someone/LifeOS" })).toBe(
+      "someone/LifeOS",
+    );
+  });
+
+  it("falls back to the public repository when the environment names none", () => {
+    expect(FALLBACK_REPOSITORY).toBe("Loic1363/LifeOS");
+    expect(releaseRepository({})).toBe(FALLBACK_REPOSITORY);
+    expect(releaseRepository({ GITHUB_REPOSITORY: " " })).toBe(
+      FALLBACK_REPOSITORY,
     );
   });
 });

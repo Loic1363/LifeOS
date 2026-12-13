@@ -5,6 +5,7 @@ import { DEFAULT_CALENDAR } from "../../domain/calendars/user-calendar.js";
 import type { ReplaceDayInput } from "../day-log/replace-day.js";
 import { summarizeDemoData } from "./demo-data-summary.js";
 import { demoGoals, generateDemoData } from "./generate-demo-data.js";
+import { DEMO_PROFILE } from "./demo-profile.js";
 
 const TODAY = unsafeCalendarDate(2026, 11, 13);
 const NO_GARMIN = { dailySummaries: [], sleeps: [], activities: [] };
@@ -39,6 +40,7 @@ describe("summarizeDemoData", () => {
       vocabulary: [],
       gym: { routines: [], workouts: [] },
       plans: [],
+      profile: DEMO_PROFILE,
     });
     expect(summary).toEqual({
       daysWritten: 4,
@@ -107,6 +109,7 @@ describe("summarizeDemoData", () => {
         vocabulary: [],
         gym: { routines: [], workouts: [] },
         plans: [],
+        profile: DEMO_PROFILE,
       }),
     ).toThrow("The demo data has no day");
     expect(() =>
@@ -120,6 +123,7 @@ describe("summarizeDemoData", () => {
         vocabulary: [],
         gym: { routines: [], workouts: [] },
         plans: [],
+        profile: DEMO_PROFILE,
       }),
     ).toThrow("The demo data has no weight");
   });

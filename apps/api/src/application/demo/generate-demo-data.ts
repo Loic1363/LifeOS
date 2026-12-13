@@ -12,6 +12,7 @@ import {
 } from "../../domain/day/drink-serving.js";
 import { NO_DRINK_TIMES } from "../../domain/day/drink-times.js";
 import type { GarminRecords } from "../../domain/garmin/garmin-records.js";
+import type { Profile } from "../../domain/profile/profile.js";
 import {
   type GoalsDraft,
   WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
@@ -30,6 +31,7 @@ import { generateDemoGarmin } from "./demo-garmin.js";
 import { type DemoGym, generateDemoGym } from "./demo-gym.js";
 import { type DemoLearning, generateDemoLearning } from "./demo-learning.js";
 import { type DemoPlan, generateDemoPlans } from "./demo-plans.js";
+import { DEMO_PROFILE } from "./demo-profile.js";
 import {
   demoDaytimeOuting,
   demoEvening,
@@ -66,6 +68,7 @@ export interface DemoData {
   readonly vocabulary: readonly DemoWord[];
   readonly gym: DemoGym;
   readonly plans: readonly DemoPlan[];
+  readonly profile: Profile;
 }
 
 function unitsOf(drinks: readonly DrinkServingDraft[]): number {
@@ -169,5 +172,6 @@ export function generateDemoData(today: CalendarDate): DemoData {
     vocabulary: generateDemoVocabulary(learning, today),
     gym: generateDemoGym(today),
     plans: generateDemoPlans(today, learning.series.name),
+    profile: DEMO_PROFILE,
   };
 }
