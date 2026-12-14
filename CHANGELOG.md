@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.7.3] — 2026-12-14
+
+- 0059 — Atlas thumbnail and centred rail squares ([report](docs/reports/0059-atlas-thumbnail.md))
+
 ## [0.7.2] — 2026-12-14
 
 - 0058 — Dawarich, part 1: reading the road data ([report](docs/reports/0058-dawarich-data.md))
