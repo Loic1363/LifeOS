@@ -52,3 +52,33 @@
 [data-surface="plain"] .detail {
   font: var(--text-body-large);
 }
+
+.list[data-layout="columns"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  column-gap: var(--space-3);
+}
+
+.list[data-layout="columns"] .row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.list[data-layout="columns"] .title {
+  font: var(--text-body-large);
+  overflow-wrap: normal;
+}
+
+.columnValue {
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.list[data-layout="columns"] .detail {
+  font: var(--text-body);
+  text-align: right;
+}

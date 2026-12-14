@@ -252,7 +252,7 @@ describe("DemoDataSeeding, the settings and the profile", () => {
 
     expect(await settings.load()).toEqual({
       themeId: "default",
-      styleId: "classic",
+      styleId: "atlas",
     });
     expect(await profile.load()).toEqual({
       displayName: "Alex",

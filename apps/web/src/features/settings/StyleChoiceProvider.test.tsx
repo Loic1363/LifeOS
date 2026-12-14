@@ -93,12 +93,12 @@ describe("StyleChoiceProvider", () => {
     expect(readFirstStyle(storage)).toBe("source");
   });
 
-  it("offers Classic, Atlas and Source, Classic first", () => {
+  it("offers Atlas, Classic and Source, Atlas first", () => {
     renderChoice();
 
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
-    ).toEqual(["Classic", "Atlas", "Source"]);
+    ).toEqual(["Atlas", "Classic", "Source"]);
   });
 
   it("applies a choice at once, saves the style alone, keeps the theme and a local copy", async () => {
@@ -162,15 +162,15 @@ describe("StyleChoiceProvider", () => {
     expect(shown("saving")).toBe("false");
   });
 
-  it("shows Classic and names the stored style when it is not installed", async () => {
+  it("shows Atlas and names the stored style when it is not installed", async () => {
     api.settings = { themeId: "default", styleId: "studio" };
     renderChoice();
 
     await waitFor(() => {
       expect(shown("missing")).toBe("studio");
     });
-    expect(shown("style")).toBe("classic");
-    expect(shown("applied")).toBe("classic");
+    expect(shown("style")).toBe("atlas");
+    expect(shown("applied")).toBe("atlas");
   });
 
   it("is only available inside its provider", () => {

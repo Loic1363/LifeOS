@@ -48,7 +48,10 @@ describe("CharacterPage", () => {
     renderPage();
 
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Level 12" }),
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Character level 12",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 1, name: "Character" }),
@@ -134,7 +137,10 @@ describe("CharacterPage", () => {
       within(levelUps)
         .getAllByRole("listitem")
         .map((row) => row.textContent),
-    ).toEqual(["Level 12, and stage 4Thu 22 Oct", "Level 11Wed 23 Sep"]);
+    ).toEqual([
+      "Character level 12, and stage 4Thu 22 Oct",
+      "Character level 11Wed 23 Sep",
+    ]);
   });
 
   it("shows the latest badges with their tier and date, and the count", async () => {
@@ -273,7 +279,10 @@ describe("CharacterPage", () => {
     renderPage();
 
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Level 1" }),
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Character level 1",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByText("No level-up yet")).toBeInTheDocument();
     expect(screen.getByText("No badge yet")).toBeInTheDocument();
@@ -331,7 +340,10 @@ describe("CharacterPage", () => {
     };
     renderPage();
 
-    await screen.findByRole("heading", { level: 2, name: "Level 12" });
+    await screen.findByRole("heading", {
+      level: 2,
+      name: "Character level 12",
+    });
 
     expect(api.requestsTo("GET", "/api/artwork")).toHaveLength(1);
   });
@@ -347,7 +359,10 @@ describe("CharacterPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Level 12" }),
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Character level 12",
+      }),
     ).toBeInTheDocument();
   });
 });

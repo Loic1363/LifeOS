@@ -19,11 +19,11 @@ afterAll(async () => {
 });
 
 describe("PrismaSettingsRepository", () => {
-  it("answers with the default theme and Classic from the initial row", async () => {
+  it("answers with the default theme and Atlas from the initial row", async () => {
     expect(await repository.load()).toEqual(DEFAULT_SETTINGS);
     expect(DEFAULT_SETTINGS).toEqual({
       themeId: "default",
-      styleId: "classic",
+      styleId: "atlas",
     });
     expect(await prisma.appSettings.count()).toBe(1);
   });

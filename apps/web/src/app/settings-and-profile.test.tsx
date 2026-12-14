@@ -199,7 +199,7 @@ describe('route "/settings"', () => {
     ).toBeInTheDocument();
   });
 
-  it("offers each style with a preview of its arrangement, Classic chosen by default", async () => {
+  it("offers each style with a preview of its arrangement, the stored Classic chosen", async () => {
     renderAt("/settings");
     const appearance = await section("Appearance");
     const styleCards = within(appearance).getByRole("radiogroup", {
@@ -219,15 +219,15 @@ describe('route "/settings"', () => {
           (radio as HTMLInputElement).checked,
         ]),
     ).toEqual([
-      ["classic", true],
       ["atlas", false],
+      ["classic", true],
       ["source", false],
     ]);
     expect(
       [...styleCards.querySelectorAll("[data-style-preview]")].map((preview) =>
         preview.getAttribute("data-style-preview"),
       ),
-    ).toEqual(["classic", "atlas", "source"]);
+    ).toEqual(["atlas", "classic", "source"]);
   });
 
   it("switches the style and stores it alone through the API, keeping the theme", async () => {
@@ -280,7 +280,7 @@ describe('route "/settings"', () => {
 
     expect(
       await within(await section("Appearance")).findByText(
-        /The stored style “studio” is not installed here, so Classic is shown\./,
+        /The stored style “studio” is not installed here, so Atlas is shown\./,
       ),
     ).toBeInTheDocument();
   });

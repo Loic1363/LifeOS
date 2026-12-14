@@ -743,7 +743,7 @@ model MilestoneRewardState {
 model AppSettings {
   id        Int      @id @db.SmallInt
   themeId   String   @default("default") @map("theme_id") @db.VarChar(40)
-  styleId   String   @default("classic") @map("style_id") @db.VarChar(40)
+  styleId   String   @default("atlas") @map("style_id") @db.VarChar(40)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

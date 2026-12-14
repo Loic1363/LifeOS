@@ -3,12 +3,15 @@ import { useElementWidth, useTheme } from "../../../ui";
 import type { TodayFrameProps } from "../today-frame";
 import { TodayHero } from "../TodayHero";
 import { atlasFrameSpanAt } from "./atlas-frame";
+import { AtlasDayList } from "./AtlasDayList";
 import { AtlasRail } from "./AtlasRail";
+import { AtlasWeeklyTargets } from "./AtlasWeeklyTargets";
 import styles from "./atlas-frame.module.css";
 
 export function AtlasTodayFrame({
   hero,
-  children,
+  week,
+  day,
 }: TodayFrameProps): ReactElement {
   const [frame, width] = useElementWidth();
   const { sizesPx } = useTheme().scale;
@@ -24,9 +27,22 @@ export function AtlasTodayFrame({
         <TodayHero {...hero} />
       </div>
       <div className={styles["rail"]}>
-        <AtlasRail records={hero.records} today={hero.today} span={span} />
+        <AtlasRail
+          records={hero.records}
+          today={hero.today}
+          span={span}
+          logged={day}
+        />
       </div>
-      <div className={styles["rest"]}>{children}</div>
+      <div className={styles["rest"]}>
+        <AtlasWeeklyTargets
+          isoWeek={week.isoWeek}
+          through={week.through}
+          today={week.today}
+          onEditGoals={week.onEditGoals}
+        />
+        <AtlasDayList {...day} />
+      </div>
     </div>
   );
 }

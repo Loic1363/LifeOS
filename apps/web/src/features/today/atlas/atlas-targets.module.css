@@ -1,0 +1,90 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  padding-bottom: var(--space-10);
+  border-bottom: var(--border-hairline) solid var(--color-hairline);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+
+.heading {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.end {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.action {
+  margin-left: auto;
+}
+
+.targets {
+  --target-columns: 4;
+
+  display: grid;
+  grid-template-columns: repeat(var(--target-columns), minmax(0, 1fr));
+  gap: var(--space-6) var(--space-6);
+  min-width: 0;
+  list-style: none;
+}
+
+.target {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.rest {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.detail {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font: var(--text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail[data-tone="negative"] {
+  color: var(--color-status-problem-text);
+}

@@ -1,6 +1,7 @@
 import { THEME_ID_MAX_LENGTH, THEME_ID_PATTERN } from "./theme-registry";
 
-export const DEFAULT_STYLE_ID = "classic";
+export const DEFAULT_STYLE_ID = "atlas";
+export const CLASSIC_STYLE_ID = "classic";
 export const STYLE_ID_PATTERN = THEME_ID_PATTERN;
 export const STYLE_ID_MAX_LENGTH = THEME_ID_MAX_LENGTH;
 
@@ -40,7 +41,7 @@ function styleOf(path: string, module: InterfaceStyleModule): InterfaceStyle {
   return interfaceStyle;
 }
 
-function classicFirst(first: InterfaceStyle, second: InterfaceStyle): number {
+function defaultFirst(first: InterfaceStyle, second: InterfaceStyle): number {
   if (first.id === DEFAULT_STYLE_ID || second.id === DEFAULT_STYLE_ID) {
     return first.id === DEFAULT_STYLE_ID ? -1 : 1;
   }
@@ -67,7 +68,7 @@ export function interfaceStyleRegistryOf(
   const find = (styleId: string): InterfaceStyle | null =>
     byId.get(styleId) ?? null;
   return {
-    styles: [...byId.values()].sort(classicFirst),
+    styles: [...byId.values()].sort(defaultFirst),
     fallback,
     find,
     resolve: (styleId) => (styleId === null ? null : find(styleId)) ?? fallback,

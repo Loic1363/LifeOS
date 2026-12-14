@@ -33,7 +33,7 @@ function known<Item>(item: Item | null | undefined): Item {
 describe("the level of the character", () => {
   it("states the stage, the level and the experience as the page shows them", () => {
     expect(stageLine(CHARACTER)).toBe("Stage 4 of 7, gathering fruit");
-    expect(levelTitle(CHARACTER)).toBe("Level 12");
+    expect(levelTitle(CHARACTER)).toBe("Character level 12");
     expect(xpOfLevelLine(CHARACTER)).toBe("2,340 / 3,000 XP");
     expect(nextLevelLine(CHARACTER)).toBe("660 XP to level 13");
     expect(levelFraction(CHARACTER)).toBeCloseTo(0.78, 6);
@@ -129,8 +129,12 @@ describe("the next stage, the level-ups and the badges", () => {
 
   it("states a level-up with its date, and the stage it opened", () => {
     expect(CHARACTER.levelUps.map(levelUpRow)).toEqual([
-      { level: 12, title: "Level 12, and stage 4", date: "Thu 22 Oct" },
-      { level: 11, title: "Level 11", date: "Wed 23 Sep" },
+      {
+        level: 12,
+        title: "Character level 12, and stage 4",
+        date: "Thu 22 Oct",
+      },
+      { level: 11, title: "Character level 11", date: "Wed 23 Sep" },
     ]);
   });
 

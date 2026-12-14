@@ -79,7 +79,7 @@ describe("firstAppearance", () => {
     expect(settingsRequests()).toBe(1);
   });
 
-  it("gives up after a second and a half and starts on the default theme and Classic", async () => {
+  it("gives up after a second and a half and starts on the default theme and Atlas", async () => {
     vi.useFakeTimers();
     api.settings = { themeId: "default-dark", styleId: "source" };
     api.holdAnswers();
@@ -99,13 +99,13 @@ describe("firstAppearance", () => {
     await vi.advanceTimersByTimeAsync(1);
     await expect(answer).resolves.toEqual({
       themeId: defaultTheme.id,
-      styleId: "classic",
+      styleId: "atlas",
     });
     expect(FIRST_SETTINGS_WAIT_MILLISECONDS).toBe(1500);
     api.releaseAnswers();
   });
 
-  it("starts on the default theme and Classic when the API cannot be reached", async () => {
+  it("starts on the default theme and Atlas when the API cannot be reached", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     api.offline = true;
 
@@ -114,6 +114,6 @@ describe("firstAppearance", () => {
         storage: memoryStorage(),
         client: createDataClient({ retries: 0 }),
       }),
-    ).resolves.toEqual({ themeId: defaultTheme.id, styleId: "classic" });
+    ).resolves.toEqual({ themeId: defaultTheme.id, styleId: "atlas" });
   });
 });

@@ -10,19 +10,24 @@ export interface HighlightItem {
   detail?: string;
 }
 
+export type HighlightLayout = "inline" | "columns";
+
 export interface HighlightListProps {
   label: string;
   items: readonly HighlightItem[];
   shown?: number;
+  layout?: HighlightLayout;
 }
 
 export function HighlightList({
   label,
   items,
   shown,
+  layout = "inline",
 }: HighlightListProps): ReactElement {
+  const columns = layout === "columns";
   return (
-    <ul className={styles["list"]} aria-label={label}>
+    <ul className={styles["list"]} aria-label={label} data-layout={layout}>
       {items.map((item, index) => (
         <li
           key={item.key}
@@ -32,13 +37,16 @@ export function HighlightList({
           <AreaMarker area={item.marker ?? "neutral"} />
           <span className={styles["title"]}>
             {item.title}
-            {item.value !== undefined && (
+            {!columns && item.value !== undefined && (
               <>
                 {" "}
                 <span className={styles["value"]}>{item.value}</span>
               </>
             )}
           </span>
+          {columns && (
+            <span className={styles["columnValue"]}>{item.value ?? ""}</span>
+          )}
           {item.detail !== undefined && (
             <span className={styles["detail"]}>{item.detail}</span>
           )}

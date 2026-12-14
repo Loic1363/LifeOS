@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { Client } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { testDatabaseUrl } from "../../../test/integration/test-database.js";
-import { DEFAULT_STYLE_ID } from "../../domain/settings/settings.js";
 
 const SCRATCH_SCHEMA = "interface_style_check";
 const EARLIER_MIGRATIONS = [
@@ -84,7 +83,7 @@ describe("the migration of the interface style", () => {
 
     expect(await rows(SETTINGS_ROW)).toEqual(before);
     expect(await rows("SELECT theme_id, style_id FROM app_settings")).toEqual([
-      { theme_id: "default-dark", style_id: DEFAULT_STYLE_ID },
+      { theme_id: "default-dark", style_id: "classic" },
     ]);
   });
 

@@ -24,6 +24,7 @@ export {
   type FirstPaintStorage,
 } from "./first-paint";
 export {
+  CLASSIC_STYLE_ID,
   DEFAULT_STYLE_ID,
   interfaceStyleRegistryOf,
   STYLE_ID_MAX_LENGTH,

@@ -39,9 +39,10 @@ async function storedSettings() {
 }
 
 const CLASSIC = "classic";
+const ATLAS = "atlas";
 
 describe("GET /api/settings", () => {
-  it("answers with the default theme and Classic while nothing was chosen", async () => {
+  it("answers with the default theme and Atlas while nothing was chosen", async () => {
     const response = await request(api.server)
       .get("/api/settings")
       .expect(200)
@@ -49,7 +50,7 @@ describe("GET /api/settings", () => {
 
     expect(parseBody(response, settingsSchema)).toEqual({
       themeId: "default",
-      styleId: CLASSIC,
+      styleId: ATLAS,
     });
   });
 });
@@ -120,7 +121,7 @@ describe("PUT /api/settings", () => {
     expect(issuesOf(refused).map((issue) => issue.path)).toEqual(["themeId"]);
     expect(await storedSettings()).toEqual({
       themeId: "a".repeat(40),
-      styleId: CLASSIC,
+      styleId: ATLAS,
     });
   });
 
@@ -140,7 +141,7 @@ describe("PUT /api/settings", () => {
       ]);
       expect(await storedSettings()).toEqual({
         themeId: "default",
-        styleId: CLASSIC,
+        styleId: ATLAS,
       });
     },
   );
@@ -158,7 +159,7 @@ describe("PUT /api/settings", () => {
       ]);
       expect(await storedSettings()).toEqual({
         themeId: "default",
-        styleId: CLASSIC,
+        styleId: ATLAS,
       });
     },
   );
@@ -183,7 +184,7 @@ describe("PUT /api/settings", () => {
     expect(issuesOf(number).map((issue) => issue.path)).toEqual(["themeId"]);
     expect(await storedSettings()).toEqual({
       themeId: "default",
-      styleId: CLASSIC,
+      styleId: ATLAS,
     });
   });
 });

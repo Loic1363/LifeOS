@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CLASSIC_STYLE_ID,
   DEFAULT_STYLE_ID,
   defaultInterfaceStyle,
   interfaceStyleRegistry,
@@ -14,6 +15,7 @@ const styleFiles = import.meta.glob<InterfaceStyleModule>(
 );
 
 const classic = { interfaceStyle: { id: "classic", label: "Classic" } };
+const atlas = { interfaceStyle: { id: "atlas", label: "Atlas" } };
 
 describe("the style registry", () => {
   it("holds one style per file of the styles folder", () => {
@@ -22,44 +24,54 @@ describe("the style registry", () => {
     );
   });
 
-  it("registers Classic, the default, first, then Atlas and Source", () => {
+  it("registers Atlas, the default, first, then Classic and Source", () => {
     expect(
       interfaceStyleRegistry.styles.map((style) => [style.id, style.label]),
     ).toEqual([
-      ["classic", "Classic"],
       ["atlas", "Atlas"],
+      ["classic", "Classic"],
       ["source", "Source"],
     ]);
-    expect(DEFAULT_STYLE_ID).toBe("classic");
-    expect(defaultInterfaceStyle.id).toBe("classic");
+    expect(DEFAULT_STYLE_ID).toBe("atlas");
+    expect(defaultInterfaceStyle.id).toBe("atlas");
   });
 
-  it("falls back to Classic for a missing or unknown choice", () => {
-    expect(interfaceStyleRegistry.resolve(null).id).toBe("classic");
-    expect(interfaceStyleRegistry.resolve("studio").id).toBe("classic");
+  it("keeps Classic as the reference style of every component", () => {
+    expect(CLASSIC_STYLE_ID).toBe("classic");
+    expect(interfaceStyleRegistry.find(CLASSIC_STYLE_ID)?.label).toBe(
+      "Classic",
+    );
+  });
+
+  it("falls back to Atlas for a missing or unknown choice", () => {
+    expect(interfaceStyleRegistry.resolve(null).id).toBe("atlas");
+    expect(interfaceStyleRegistry.resolve("studio").id).toBe("atlas");
+    expect(interfaceStyleRegistry.resolve("classic").id).toBe("classic");
     expect(interfaceStyleRegistry.resolve("source").id).toBe("source");
     expect(interfaceStyleRegistry.find("studio")).toBeNull();
   });
 
-  it("orders Classic first and the others by their label", () => {
+  it("orders the default first and the others by their label", () => {
     const registry = interfaceStyleRegistryOf({
       "./interface-styles/zen.ts": {
         interfaceStyle: { id: "zen", label: "Zen" },
       },
-      "./interface-styles/atlas.ts": {
-        interfaceStyle: { id: "atlas", label: "Atlas" },
-      },
       "./interface-styles/classic.ts": classic,
+      "./interface-styles/bright.ts": {
+        interfaceStyle: { id: "bright", label: "Bright" },
+      },
+      "./interface-styles/atlas.ts": atlas,
     });
 
     expect(registry.styles.map((style) => style.id)).toEqual([
-      "classic",
       "atlas",
+      "bright",
+      "classic",
       "zen",
     ]);
   });
 
-  it("refuses a file without a style, a malformed id, a duplicate and a missing Classic", () => {
+  it("refuses a file without a style, a malformed id, a duplicate and a missing default", () => {
     expect(() =>
       interfaceStyleRegistryOf({
         "./interface-styles/classic.ts": classic,
@@ -93,10 +105,11 @@ describe("the style registry", () => {
     ).toThrow(/Two style files define the style "classic"/);
     expect(() =>
       interfaceStyleRegistryOf({
+        "./interface-styles/classic.ts": classic,
         "./interface-styles/source.ts": {
           interfaceStyle: { id: "source", label: "Source" },
         },
       }),
-    ).toThrow(/No style file defines the style "classic"/);
+    ).toThrow(/No style file defines the style "atlas"/);
   });
 });

@@ -5,6 +5,11 @@ import {
   KCAL_PER_KG_BODY_WEIGHT,
   dayInputSchema,
   goalsSchema,
+  WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
+  WEEKLY_DRINK_LIMIT_DEFAULT,
+  WEEKLY_ENGLISH_EPISODES_DEFAULT,
+  WEEKLY_GYM_SESSIONS_DEFAULT,
+  WEEKLY_PAGES_READ_DEFAULT,
   profileInputSchema,
   settingsInputSchema,
   type AlcoholFreeStretchResponse,
@@ -36,6 +41,7 @@ import {
   type StreakResponse,
   type WeekFigures,
   type WeekProgressResponse,
+  type WeeklyTargetsResponse,
   type WeightPlanResponse,
   gainsShownRequestSchema,
   type AchievementsResponse,
@@ -284,6 +290,7 @@ export class FakeApi {
   score: ScoreResponse = EMPTY_SCORE;
   scoreHistory: ScoreHistoryResponse = { weeks: [] };
   goals: GoalsResponse = goalsSchema.parse({});
+  weeklyTargets: WeeklyTargetsResponse | null = null;
   corridor: PlannedCorridor = NO_CORRIDOR;
   drinkStatistics: DrinkStatisticsResponse | null = null;
   alcoholFreeStretch: AlcoholFreeStretchResponse | null = null;
@@ -571,6 +578,13 @@ export class FakeApi {
       return json(200, {
         weeks: this.weekRange(query.get("from") ?? "", query.get("to") ?? ""),
       });
+    }
+    const targetsWeek = /^\/weeks\/([^/]+)\/targets$/.exec(path)?.[1];
+    if (method === "GET" && targetsWeek !== undefined) {
+      return json(
+        200,
+        this.weeklyTargetsOf(targetsWeek, query.get("through") ?? undefined),
+      );
     }
     const week = /^\/weeks\/(.+)$/.exec(path)?.[1];
     if (method === "GET" && week !== undefined) {
@@ -908,6 +922,55 @@ export class FakeApi {
       weeks.push(this.weekProgress(week));
     }
     return weeks;
+  }
+
+  private weeklyTargetsOf(
+    isoWeek: IsoWeekText,
+    through?: CalendarDateText,
+  ): WeeklyTargetsResponse {
+    if (this.weeklyTargets !== null) {
+      return this.weeklyTargets;
+    }
+    const progress = this.weekProgress(isoWeek, through);
+    const runningKm = this.goals.weeklyRunningKm;
+    return {
+      isoWeek,
+      from: progress.from,
+      to: progress.to,
+      through: progress.comparison.to,
+      targets: [
+        {
+          key: "gym",
+          amount: 0,
+          target: this.goals.weeklyGymSessions ?? WEEKLY_GYM_SESSIONS_DEFAULT,
+        },
+        {
+          key: "englishEpisodes",
+          amount: 0,
+          target:
+            this.goals.weeklyEnglishEpisodes ?? WEEKLY_ENGLISH_EPISODES_DEFAULT,
+        },
+        {
+          key: "reading",
+          amount: 0,
+          target: this.goals.weeklyPagesRead ?? WEEKLY_PAGES_READ_DEFAULT,
+        },
+        {
+          key: "alcoholFreeDays",
+          amount: progress.alcohol.alcoholFreeDays,
+          target:
+            this.goals.weeklyAlcoholFreeDays ??
+            WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
+        },
+        ...(runningKm === null || runningKm <= 0
+          ? []
+          : [{ key: "running" as const, amount: 0, target: runningKm }]),
+      ],
+      drinks: {
+        count: progress.alcohol.drinks,
+        limit: this.goals.weeklyDrinkLimit ?? WEEKLY_DRINK_LIMIT_DEFAULT,
+      },
+    };
   }
 
   private weekProgress(

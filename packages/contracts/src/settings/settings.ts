@@ -4,7 +4,7 @@ export const DEFAULT_THEME_ID = "default";
 export const THEME_ID_MAX_LENGTH = 40;
 export const THEME_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-export const DEFAULT_STYLE_ID = "classic";
+export const DEFAULT_STYLE_ID = "atlas";
 export const STYLE_ID_MAX_LENGTH = THEME_ID_MAX_LENGTH;
 export const STYLE_ID_PATTERN = THEME_ID_PATTERN;
 

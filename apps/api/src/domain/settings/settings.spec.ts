@@ -79,10 +79,10 @@ describe("createSettings", () => {
     });
   });
 
-  it("starts on the default theme and the Classic style", () => {
+  it("starts on the default theme and the Atlas style", () => {
     expect(DEFAULT_SETTINGS).toEqual({
       themeId: "default",
-      styleId: "classic",
+      styleId: "atlas",
     });
   });
 });

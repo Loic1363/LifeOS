@@ -78,6 +78,7 @@ import {
   WEEKLY_RUNNING_KM_MAX as CONTRACT_WEEKLY_RUNNING_KM_MAX,
   WEEKLY_RUNNING_KM_MIN as CONTRACT_WEEKLY_RUNNING_KM_MIN,
   WEEKLY_RUNNING_KM_STEP,
+  WEEKLY_TARGET_KEYS as CONTRACT_WEEKLY_TARGET_KEYS,
   WEEKLY_WEIGHT_CHANGE_KG_MAX as CONTRACT_WEEKLY_WEIGHT_CHANGE_KG_MAX,
   WEEKLY_WEIGHT_CHANGE_KG_MIN as CONTRACT_WEEKLY_WEIGHT_CHANGE_KG_MIN,
   WEEK_RANGE_MAX_WEEKS as CONTRACT_WEEK_RANGE_MAX_WEEKS,
@@ -94,6 +95,7 @@ import {
   drinkTimesSchema,
 } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
+import { WEEKLY_TARGET_KEYS } from "../domain/goals/weekly-targets.js";
 import { DAY_RANGE_MAX_DAYS } from "../application/day-log/day-date.js";
 import { WEEK_RANGE_MAX_WEEKS } from "../application/goals/list-week-progress.js";
 import { WEIGHT_RANGE_MAX_DAYS } from "../application/weight/list-weights.js";
@@ -213,6 +215,12 @@ const CONTRACT_SIZES_ML = {
   wine: WINE_SIZES_ML,
   spirits: SPIRITS_SIZES_ML,
 } as const;
+
+describe("the weekly targets of the contracts and of the domain", () => {
+  it("are the same list in the same order", () => {
+    expect(CONTRACT_WEEKLY_TARGET_KEYS).toEqual(WEEKLY_TARGET_KEYS);
+  });
+});
 
 describe("the drink types of the contracts and of the domain", () => {
   it("are the same list in the same order", () => {

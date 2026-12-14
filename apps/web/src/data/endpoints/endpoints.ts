@@ -13,6 +13,7 @@ import {
   streakResponseSchema,
   weekProgressResponseSchema,
   weekRangeResponseSchema,
+  weeklyTargetsResponseSchema,
   weightPlanResponseSchema,
   weightsResponseSchema,
   type AlcoholFreeStretchResponse,
@@ -33,6 +34,7 @@ import {
   type StreakResponse,
   type WeekProgressResponse,
   type WeekRangeResponse,
+  type WeeklyTargetsResponse,
   type WeightPlanResponse,
   type WeightsResponse,
 } from "@lifeos/contracts";
@@ -96,6 +98,20 @@ export function fetchWeekProgress(
       ? ""
       : `?${new URLSearchParams({ through }).toString()}`;
   return requestJson(weekProgressResponseSchema, `/weeks/${isoWeek}${query}`);
+}
+
+export function fetchWeeklyTargets(
+  isoWeek: IsoWeekText,
+  through?: CalendarDateText,
+): Promise<WeeklyTargetsResponse> {
+  const query =
+    through === undefined
+      ? ""
+      : `?${new URLSearchParams({ through }).toString()}`;
+  return requestJson(
+    weeklyTargetsResponseSchema,
+    `/weeks/${isoWeek}/targets${query}`,
+  );
 }
 
 export interface WeekRange {

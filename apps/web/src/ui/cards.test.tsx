@@ -397,6 +397,50 @@ describe("HighlightList", () => {
     expect(rows[1]).toHaveTextContent("Longest streak · 39 days");
     expect(rows[1]?.querySelector('[data-area="neutral"]')).not.toBeNull();
   });
+
+  it("keeps the value after the title unless asked for columns", () => {
+    render(
+      <HighlightList
+        label="Records"
+        items={[{ key: "weight", title: "Lowest weight", value: "100.4 kg" }]}
+      />,
+    );
+    const list = screen.getByRole("list", { name: "Records" });
+
+    expect(list).toHaveAttribute("data-layout", "inline");
+    expect(within(list).getByText("Lowest weight").textContent).toBe(
+      "Lowest weight 100.4 kg",
+    );
+  });
+
+  it("puts the value then the date in their own columns, after the name", () => {
+    render(
+      <HighlightList
+        label="Records"
+        layout="columns"
+        items={[
+          {
+            key: "weight",
+            marker: "body",
+            title: "Lowest weight",
+            value: "100.4 kg",
+            detail: "Wed 2 Dec",
+          },
+          { key: "streak", title: "Longest streak", detail: "Sun 8 Nov" },
+        ]}
+      />,
+    );
+    const list = screen.getByRole("list", { name: "Records" });
+    const [first, second] = within(list).getAllByRole("listitem");
+
+    expect(list).toHaveAttribute("data-layout", "columns");
+    expect(
+      [...(first?.children ?? [])].map((cell) => cell.textContent),
+    ).toEqual(["", "Lowest weight", "100.4 kg", "Wed 2 Dec"]);
+    expect(
+      [...(second?.children ?? [])].map((cell) => cell.textContent),
+    ).toEqual(["", "Longest streak", "", "Sun 8 Nov"]);
+  });
 });
 
 describe("MilestoneCard", () => {
