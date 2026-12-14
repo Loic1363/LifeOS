@@ -25,6 +25,7 @@ export interface TodayDayProps extends DayListHandlers {
   readonly day: DayResponse | undefined;
   readonly learning: LearningDayResponse | undefined;
   readonly gym: GymDayResponse | undefined;
+  readonly onPlanRoutine?: (() => void) | undefined;
 }
 
 export interface TodayFrameProps {

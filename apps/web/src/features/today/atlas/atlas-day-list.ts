@@ -9,6 +9,7 @@ export const TO_DO = "To do";
 export const TO_WATCH = "To watch";
 export const CLOSED = "Closed";
 export const NOTHING_TO_DO = "nothing to do";
+export const PLAN_A_ROUTINE = "Plan a routine";
 
 export type AtlasGroupKey = "todo" | "watch" | "closed";
 

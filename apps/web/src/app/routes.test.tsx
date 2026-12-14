@@ -1682,6 +1682,27 @@ describe('route "/routines"', () => {
     expect(router.state.location.pathname).toBe("/routines");
   });
 
+  it("opens the new routine form from an empty day of Today", async () => {
+    api.settings = { themeId: "default", styleId: "atlas" };
+    api.setDay(TODAY, {
+      weightKg: 82.1,
+      drinks: [{ type: "water", quantity: 6 }],
+      mood: 4,
+      energy: 2,
+    });
+    const router = renderAt("/");
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Plan a routine" }),
+    );
+
+    expect(router.state.location.pathname).toBe("/routines");
+    expect(router.state.location.search).toBe("?plan=new");
+    expect(
+      await screen.findByRole("dialog", { name: "New routine" }),
+    ).toBeInTheDocument();
+  });
+
   it("starts the guided gym routine of a routine", async () => {
     const plan = gymPlan();
     api.plans.plans = [

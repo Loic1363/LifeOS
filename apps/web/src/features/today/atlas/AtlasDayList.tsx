@@ -3,7 +3,6 @@ import { useId, type ReactElement } from "react";
 import {
   AreaMarker,
   LinkButton,
-  ListNote,
   ProgressTrack,
   StatusChip,
   useElementWidth,
@@ -16,6 +15,7 @@ import type { TodayDayProps } from "../today-frame";
 import {
   atlasDayList,
   atlasLineLayoutAt,
+  PLAN_A_ROUTINE,
   detailOf,
   type AtlasDayGroup,
 } from "./atlas-day-list";
@@ -108,6 +108,7 @@ export function AtlasDayList({
   onOpenArea,
   onOpenPlans,
   onStartRoutine,
+  onPlanRoutine,
 }: TodayDayProps): ReactElement {
   const headingId = useId();
   const [sheet, width] = useElementWidth();
@@ -143,7 +144,16 @@ export function AtlasDayList({
       )}
       {view !== null && today !== undefined && (
         <div className={styles["groups"]}>
-          {view.emptyNote !== null && <ListNote>{view.emptyNote}</ListNote>}
+          {view.emptyNote !== null && (
+            <div className={styles["empty"]}>
+              <p className={styles["emptyNote"]}>{view.emptyNote}</p>
+              {onPlanRoutine !== undefined && (
+                <LinkButton onClick={onPlanRoutine}>
+                  {PLAN_A_ROUTINE}
+                </LinkButton>
+              )}
+            </div>
+          )}
           {view.groups.map((group) => (
             <AtlasGroup
               key={group.key}
