@@ -61,7 +61,9 @@ describe("CharacterPage", () => {
       screen.getByText("Stage 4 of 7, gathering fruit"),
     ).toBeInTheDocument();
     expect(screen.getByText("2,340 / 3,000 XP")).toBeInTheDocument();
-    expect(screen.getByText("660 XP to level 13")).toBeInTheDocument();
+    expect(
+      screen.getByText("660 XP to Character level 13"),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("progressbar", { name: "Experience of this level" }),
     ).toHaveAttribute("aria-valuetext", "2,340 / 3,000 XP");

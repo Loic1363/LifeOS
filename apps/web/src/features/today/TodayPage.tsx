@@ -74,6 +74,7 @@ export interface TodayPageProps {
   onStartRoutine?: (routineId: number) => void;
   onOpenArea?: (area: AreaName) => void;
   onOpenPlans?: () => void;
+  onPlanRoutine?: () => void;
   editLastDrinkOn?: CalendarDateText | null;
 }
 
@@ -85,6 +86,7 @@ export function TodayPage({
   onStartRoutine,
   onOpenArea,
   onOpenPlans,
+  onPlanRoutine,
   editLastDrinkOn = null,
 }: TodayPageProps = {}): ReactElement {
   const [chosenDay, setChosenDay] = useState<CalendarDateText | null>(
@@ -365,6 +367,7 @@ export function TodayPage({
             onOpenArea,
             onOpenPlans,
             onStartRoutine,
+            onPlanRoutine,
           }}
         />
       </div>

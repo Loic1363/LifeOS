@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { TodayPage } from "../features/today/TodayPage";
 import { lastDrinkEditDay } from "./last-drink-edit";
 import { PLANS_PATH, TODAY_PATH, areaPath, guidedRoutinePath } from "./paths";
+import { plansAddress } from "./PlansRoute";
 
 export function TodayRoute(): ReactElement {
   const navigate = useNavigate();
@@ -27,6 +28,9 @@ export function TodayRoute(): ReactElement {
       }}
       onOpenPlans={() => {
         void navigate(PLANS_PATH);
+      }}
+      onPlanRoutine={() => {
+        void navigate(plansAddress("plans", { kind: "new" }));
       }}
     />
   );

@@ -473,7 +473,7 @@ describe("the Routines page, with routines", () => {
 });
 
 describe("the routine panel", () => {
-  it("opens on fixed days, with no day chosen, the sentence asking for one and no date yet", async () => {
+  it("opens on fixed days, with no day chosen, no sentence and no date yet", async () => {
     renderPlans();
     const panel = await openNewPlan();
 
@@ -488,11 +488,42 @@ describe("the routine panel", () => {
       ["On fixed days", "true"],
       ["A number of times", "false"],
     ]);
-    expect(sentence(panel)).toHaveTextContent(WEEKDAY_NEEDED);
+    expect(sentence(panel)).toBeEmptyDOMElement();
+    expect(sentence(panel)).not.toBeVisible();
+    expect(panel).not.toHaveTextContent(WEEKDAY_NEEDED);
     expect(
       within(panel).queryByRole("region", { name: NEXT_DATES }),
     ).toBeNull();
     expect(api.plans.previews).toEqual([]);
+  });
+
+  it("asks for a day once a save was tried without one", async () => {
+    renderPlans();
+    const panel = await openNewPlan();
+    type(within(panel).getByLabelText("Name"), "Walk");
+
+    expect(panel).not.toHaveTextContent(WEEKDAY_NEEDED);
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
+
+    expect(sentence(panel)).toHaveTextContent(WEEKDAY_NEEDED);
+    expect(sentence(panel)).toBeVisible();
+    expect(within(panel).getByRole("status")).toHaveTextContent(WEEKDAY_NEEDED);
+    expect(api.plans.requestsOf("POST")).toEqual([]);
+  });
+
+  it("asks for a day once the last chosen day was removed", async () => {
+    renderPlans();
+    const panel = await openNewPlan();
+    const days = within(panel).getByRole("group", { name: "Days" });
+
+    fireEvent.click(within(days).getByRole("button", { name: "Monday" }));
+    expect(panel).not.toHaveTextContent(WEEKDAY_NEEDED);
+
+    fireEvent.click(within(days).getByRole("button", { name: "Monday" }));
+
+    expect(sentence(panel)).toHaveTextContent(WEEKDAY_NEEDED);
+    expect(sentence(panel)).toBeVisible();
   });
 
   it("creates a home task from a preset, with its sentence read back and its next five periods", async () => {

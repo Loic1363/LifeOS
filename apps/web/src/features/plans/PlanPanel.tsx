@@ -49,6 +49,8 @@ import {
   isEveryDay,
   periodWeekChoices,
   previewInputOf,
+  reasonShown,
+  removesLastWeekday,
   rhythmOf,
   sentNewPlan,
   sentPlan,
@@ -128,11 +130,15 @@ function useLinkChoices(category: PlanCategory): LinkChoices | null {
   };
 }
 
-function sentenceOf(draft: PlanDraft, today: CalendarDateText): string {
+function sentenceOf(
+  draft: PlanDraft,
+  today: CalendarDateText,
+  dayAsked: boolean,
+): string {
   const rhythm = rhythmOf(draft, today);
   return rhythm.ok
     ? formatRoutineSentence(draft.name, rhythm.rhythm)
-    : rhythm.reason;
+    : reasonShown(rhythm.reason, dayAsked);
 }
 
 function unitLabel(unit: PlanGoalUnit, draft: PlanDraft): string {
@@ -338,6 +344,7 @@ export function PlanPanel({
     plan === null ? emptyDraft("home", weekday ?? null) : draftOfPlan(plan),
   );
   const [tried, setTried] = useState(false);
+  const [lastDayRemoved, setLastDayRemoved] = useState(false);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string>();
   const links = useLinkChoices(draft.category);
@@ -348,6 +355,9 @@ export function PlanPanel({
   const title = isNew ? "New routine" : "Edit routine";
   const sent = sentPlan(draft, today);
   const change = (edit: (current: PlanDraft) => PlanDraft): void => {
+    if (removesLastWeekday(draft, edit(draft))) {
+      setLastDayRemoved(true);
+    }
     setDraft(edit);
   };
 
@@ -429,7 +439,7 @@ export function PlanPanel({
           </p>
         )}
         <p className={styles["rule"]} aria-live="polite" data-testid="sentence">
-          {sentenceOf(draft, today)}
+          {sentenceOf(draft, today, tried || lastDayRemoved)}
         </p>
         <TextField
           label="Name"

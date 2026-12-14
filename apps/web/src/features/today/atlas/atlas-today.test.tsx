@@ -472,6 +472,41 @@ describe("Today in the Atlas style by width", () => {
     expect(atlasDay()).toHaveAttribute("data-layout", "stacked");
   });
 
+  it.each([
+    [1167, "aligned"],
+    [703, "stacked"],
+    [358, "folded"],
+  ])(
+    "spans the whole list with the message of an empty day at %i px, and offers to plan a routine",
+    async (width, layout) => {
+      measuredAt(width);
+      const onPlanRoutine = vi.fn();
+      await openAtlas({ onOpenPlans: vi.fn(), onPlanRoutine });
+      const day = atlasDay();
+      const note = within(day).getByText(
+        "Nothing to do, to watch or done today",
+      );
+      const block = note.parentElement;
+      if (block === null) {
+        throw new Error("The empty message has no block");
+      }
+
+      expect(day).toHaveAttribute("data-layout", layout);
+      expect(day).toHaveTextContent(/^Wednesdaynothing to doAll routines/);
+      expect(within(day).queryByRole("listitem")).toBeNull();
+      expect(block.parentElement?.children).toHaveLength(1);
+      expect(getComputedStyle(block).gridColumnStart).toBe("1");
+      expect(getComputedStyle(block).gridColumnEnd).toBe("-1");
+      expect(getComputedStyle(note).whiteSpace).not.toBe("nowrap");
+
+      fireEvent.click(
+        within(day).getByRole("button", { name: "Plan a routine" }),
+      );
+
+      expect(onPlanRoutine).toHaveBeenCalledOnce();
+    },
+  );
+
   it("stacks the level, the radar, the key figures and the records on a phone", async () => {
     measuredAt(358);
     await openAtlas();

@@ -9,6 +9,8 @@ import {
   PREVIEW_NAME,
   ROUTINE_KINDS,
   WEEKDAY_NEEDED,
+  reasonShown,
+  removesLastWeekday,
   draftOfPlan,
   draftOfPreset,
   emptyDraft,
@@ -324,6 +326,26 @@ describe("the rhythm of a draft on fixed days", () => {
     expect(
       rhythmOf(homeDraft({ weekdays: [1], endsOn: PLANS_TODAY }), PLANS_TODAY),
     ).toMatchObject({ ok: true, rhythm: { endsOn: PLANS_TODAY } });
+  });
+});
+
+describe("when a draft asks for a day", () => {
+  it("sees the last chosen day removed, and only that", () => {
+    const monday = homeDraft({ weekdays: [1] });
+    const none = homeDraft({ weekdays: [] });
+
+    expect(removesLastWeekday(monday, none)).toBe(true);
+    expect(removesLastWeekday(none, none)).toBe(false);
+    expect(removesLastWeekday(none, monday)).toBe(false);
+    expect(removesLastWeekday(homeDraft({ weekdays: [1, 3] }), monday)).toBe(
+      false,
+    );
+  });
+
+  it("keeps the missing day quiet until it was asked for, and every other reason always", () => {
+    expect(reasonShown(WEEKDAY_NEEDED, false)).toBe("");
+    expect(reasonShown(WEEKDAY_NEEDED, true)).toBe(WEEKDAY_NEEDED);
+    expect(reasonShown(END_NEEDS_START, false)).toBe(END_NEEDS_START);
   });
 });
 

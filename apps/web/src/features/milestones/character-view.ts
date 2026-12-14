@@ -121,7 +121,7 @@ export function xpOfLevelLine(character: CharacterResponse): string {
 }
 
 export function nextLevelLine(character: CharacterResponse): string {
-  return `${formatXp(character.xpToNextLevel)} to level ${String(character.level + 1)}`;
+  return `${formatXp(character.xpToNextLevel)} to ${CHARACTER_LEVEL} ${String(character.level + 1)}`;
 }
 
 function pendingDayName(day: PendingDayXp, today: string): string {

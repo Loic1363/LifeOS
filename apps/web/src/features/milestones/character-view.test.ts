@@ -35,7 +35,7 @@ describe("the level of the character", () => {
     expect(stageLine(CHARACTER)).toBe("Stage 4 of 7, gathering fruit");
     expect(levelTitle(CHARACTER)).toBe("Character level 12");
     expect(xpOfLevelLine(CHARACTER)).toBe("2,340 / 3,000 XP");
-    expect(nextLevelLine(CHARACTER)).toBe("660 XP to level 13");
+    expect(nextLevelLine(CHARACTER)).toBe("660 XP to Character level 13");
     expect(levelFraction(CHARACTER)).toBeCloseTo(0.78, 6);
   });
 
