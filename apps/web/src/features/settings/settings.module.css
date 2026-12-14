@@ -80,7 +80,6 @@
   gap: var(--space-2);
   width: var(--size-theme-preview-rail);
   padding: var(--space-3) 0;
-  border-right: var(--border-hairline) solid var(--color-hairline);
   background: var(--color-surface-sidebar);
 }
 
@@ -89,6 +88,7 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
+  border-left: var(--border-hairline) solid var(--color-hairline);
 }
 
 .previewBar {
@@ -195,12 +195,10 @@
   opacity: var(--opacity-layer-fill);
 }
 
-.previewAtlas {
-  display: flex;
-  flex: 1;
+.previewSheet[data-layout="split"] {
+  flex-direction: row;
   gap: var(--space-2);
-  min-height: 0;
-  margin: var(--space-2);
+  padding: var(--space-2);
 }
 
 .previewAtlasMain {
@@ -209,31 +207,43 @@
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-1) 0;
 }
 
-.previewRadar {
+.previewLevel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.previewHexagon {
+  flex: none;
   width: var(--space-10);
   height: var(--space-10);
   fill: none;
-  stroke: var(--color-hairline);
-  stroke-width: var(--border-hairline);
+  stroke: var(--color-text-primary);
+  stroke-width: var(--border-focus);
   vector-effect: non-scaling-stroke;
 }
 
-.previewRadar [data-shape="reading"] {
-  fill: var(--color-surface-raised);
-  stroke: var(--color-text-primary);
+.previewLevelText {
+  display: flex;
+  flex-direction: column;
+}
+
+.previewLevelLabel {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
 }
 
 .previewSegments {
   display: flex;
-  gap: var(--space-1);
+  gap: var(--size-theme-preview-segment-gap);
 }
 
 .previewSegment {
   flex: 1;
-  height: var(--space-1);
+  height: var(--size-theme-preview-segment);
   border-radius: var(--radius-full);
   background: var(--color-hairline);
 }
@@ -248,8 +258,36 @@
   flex-direction: column;
   gap: var(--space-2);
   width: var(--space-16);
-  padding: var(--space-2) 0 var(--space-2) var(--space-2);
+  padding: var(--space-1) 0 0 var(--space-2);
   border-left: var(--border-hairline) solid var(--color-hairline);
+}
+
+.previewMap {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sidebar);
+}
+
+.previewMapDrawing {
+  flex: 1;
+  min-width: 0;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.previewMapDrawing [data-shape="route"] {
+  stroke: var(--color-area-sleep-accent);
+  stroke-width: var(--border-focus);
+  vector-effect: non-scaling-stroke;
+}
+
+.previewMapDrawing [data-shape="route-end"] {
+  stroke: var(--color-text-primary);
+  stroke-width: var(--space-1);
+  vector-effect: non-scaling-stroke;
 }
 
 .previewRecord {
