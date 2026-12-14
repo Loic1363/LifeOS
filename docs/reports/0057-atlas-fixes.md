@@ -118,3 +118,88 @@ Changed:
 - `apps/web/src/features/milestones/character-view.ts`, `character-view.test.ts`, `CharacterPage.test.tsx`
 
 No version change and no new dependency.
+
+## Correction 1
+
+Both points are done and were checked in tests and in the running app.
+
+### 1. Stacked layout
+
+The Part C rule now applies to the stacked layout too. The detail stays on one line, and its text is cut with an ellipsis. The progress track stays beside the text, on the first line of the detail (in the stacked layout that line sits under the name). The full text stays in the `title` and in the text content. The folded layout keeps wrapping. The change is in `atlas-day-list.module.css`: the stacked layout now shares the aligned layout's selectors.
+
+### 2. New routine form
+
+- "Choose at least one day." no longer appears when the form opens. It appears after a first save attempt, or once the user has removed the last selected day.
+- Two pure functions in `plan-draft.ts` decide this:
+  - `removesLastWeekday(before, after)` tells whether an edit left a draft with no day after it had one. Clearing every day with the all-days button counts too.
+  - `reasonShown(reason, dayAsked)` keeps only this message quiet until it is asked for. Every other reason still shows at once.
+- `PlanPanel` keeps a `lastDayRemoved` flag and passes `tried || lastDayRemoved` to the routine sentence.
+- While the sentence has nothing to say, its grey box is hidden (`.rule:empty`).
+- The same form is used from the Routines page and the calendar.
+
+### Tests
+
+| File | Tests | Change |
+|---|---|---|
+| `apps/web/src/features/today/atlas/AtlasDayList.test.tsx` | 5 (was 4) | Ellipsis, no wrap and track beside the text at 1000 px (aligned) and 703 px (stacked), with the longest demo detail; full text in `title` and text content at both widths; the folded layout at 358 px still wraps |
+| `apps/web/src/features/plans/plans-page.test.tsx` | 39 (2 new, 1 changed) | Just opened: the sentence is empty and hidden, and the message is nowhere in the form. After a save attempt: the message is in the sentence and in the footer status, and nothing is sent. After removing the last selected day: the message is in the sentence |
+| `apps/web/src/features/plans/plan-draft.test.ts` | 33 (2 new) | `removesLastWeekday` and `reasonShown` |
+
+The calendar tests also open this form, and they pass unchanged (4 files, 170 tests).
+
+### Final checks (14 December 2026)
+
+| Command | Result |
+|---|---|
+| `npm run build` | passed |
+| `npm run lint` | passed |
+| `npm run format:check` | passed |
+| `npm run test` | passed. Contracts 451; API 4406 and 2 skipped; web 3607; updater 202; release 23 |
+| `npm run test:integration` | passed, 407 tests, on `lifeos_test` |
+
+### Live check
+
+The set-up was the same as for the first run:
+
+- The test API ran on 4100 and the web app on 5174.
+- The target printed was `127.0.0.1:5432 lifeos_test`, with "Outbound variables empty: 12 of 12" and the Garmin sync off.
+- The preview demo data were reloaded for Monday 14 December 2026.
+
+**Day list, 1440 px window (703 px list, stacked)**
+
+- All six watched lines have a one-row detail (20 px high).
+- Each track sits beside its text.
+- Four texts end in an ellipsis: "Runs of the week", "Stretching", "Weekly episodes" and "Weekly reading".
+
+**New routine form at 1920**
+
+| Moment | What the form showed |
+|---|---|
+| Just opened | No message; sentence box hidden |
+| One day chosen | "every Monday" |
+| That day removed | "Choose at least one day." |
+| Save tried on a fresh form | "Choose at least one day." |
+
+**Screenshots**, in `docs/reports/0057-atlas-fixes/`:
+
+| File | Shows |
+|---|---|
+| `day-list-1440-default.png` | Day list, 1440 px window |
+| `new-routine-1920-default.png` | New routine form, just opened |
+
+### Choices
+
+1. **Only this message waits.** Only "Choose at least one day." waits for a save attempt or a removed day. The other reasons of the sentence (time and date rules) still show as soon as they apply, because the correction names only this one.
+2. **Empty sentence box hidden.** When the sentence is empty, its box is hidden rather than left as an empty grey bar.
+
+### Files
+
+Changed:
+
+- `docs/specs/0057-atlas-fixes.md` (correction appended verbatim)
+- `apps/web/src/features/today/atlas/atlas-day-list.module.css`, `AtlasDayList.test.tsx`
+- `apps/web/src/features/plans/plan-draft.ts`, `plan-draft.test.ts`, `PlanPanel.tsx`, `plans.module.css`, `plans-page.test.tsx`
+
+Added:
+
+- `docs/reports/0057-atlas-fixes/day-list-1440-default.png`, `new-routine-1920-default.png`

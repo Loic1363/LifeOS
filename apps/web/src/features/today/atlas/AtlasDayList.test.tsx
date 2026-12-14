@@ -63,48 +63,54 @@ afterEach(() => {
 });
 
 describe("a long detail of the Atlas day list", () => {
-  it("keeps the progress track on the first line at 1000 px and shortens the text with an ellipsis", () => {
-    const line = renderListAt(1000);
-    const detail = detailOfLine(line);
-    const [text, track] = [...detail.children];
-    if (text === undefined) {
-      throw new Error("The detail has no text");
-    }
-
-    expect(screen.getByRole("region", { name: "Monday" })).toHaveAttribute(
-      "data-layout",
-      "aligned",
-    );
-    expect(getComputedStyle(detail).flexWrap).toBe("nowrap");
-    expect(track).toContainElement(
-      within(line).getByRole("progressbar", {
-        name: "Progress of Weekly episodes",
-      }),
-    );
-    expect(text).toHaveTextContent(LONGEST_DEMO_DETAIL);
-    expect(getComputedStyle(text).whiteSpace).toBe("nowrap");
-    expect(getComputedStyle(text).overflow).toBe("hidden");
-    expect(getComputedStyle(text).textOverflow).toBe("ellipsis");
-  });
-
-  it("keeps the full detail for a hover and for a screen reader", () => {
-    const line = renderListAt(1000);
-
-    expect(detailOfLine(line)).toHaveAttribute("title", LONGEST_DEMO_DETAIL);
-    expect(line).toHaveTextContent(LONGEST_DEMO_DETAIL);
-  });
-
-  it.each([703, 358])(
-    "lets the detail wrap under the name at %i px, where it has a row of its own",
-    (width) => {
-      const detail = detailOfLine(renderListAt(width));
-      const [text] = [...detail.children];
+  it.each([
+    [1000, "aligned"],
+    [703, "stacked"],
+  ])(
+    "keeps the progress track on the first line of the detail at %i px and shortens the text with an ellipsis",
+    (width, layout) => {
+      const line = renderListAt(width);
+      const detail = detailOfLine(line);
+      const [text, track] = [...detail.children];
       if (text === undefined) {
         throw new Error("The detail has no text");
       }
 
-      expect(getComputedStyle(detail).flexWrap).toBe("wrap");
-      expect(getComputedStyle(text).whiteSpace).not.toBe("nowrap");
+      expect(screen.getByRole("region", { name: "Monday" })).toHaveAttribute(
+        "data-layout",
+        layout,
+      );
+      expect(getComputedStyle(detail).flexWrap).toBe("nowrap");
+      expect(track).toContainElement(
+        within(line).getByRole("progressbar", {
+          name: "Progress of Weekly episodes",
+        }),
+      );
+      expect(text).toHaveTextContent(LONGEST_DEMO_DETAIL);
+      expect(getComputedStyle(text).whiteSpace).toBe("nowrap");
+      expect(getComputedStyle(text).overflow).toBe("hidden");
+      expect(getComputedStyle(text).textOverflow).toBe("ellipsis");
     },
   );
+
+  it.each([1000, 703])(
+    "keeps the full detail for a hover and for a screen reader at %i px",
+    (width) => {
+      const line = renderListAt(width);
+
+      expect(detailOfLine(line)).toHaveAttribute("title", LONGEST_DEMO_DETAIL);
+      expect(line).toHaveTextContent(LONGEST_DEMO_DETAIL);
+    },
+  );
+
+  it("lets the detail wrap in the folded layout at 358 px", () => {
+    const detail = detailOfLine(renderListAt(358));
+    const [text] = [...detail.children];
+    if (text === undefined) {
+      throw new Error("The detail has no text");
+    }
+
+    expect(getComputedStyle(detail).flexWrap).toBe("wrap");
+    expect(getComputedStyle(text).whiteSpace).not.toBe("nowrap");
+  });
 });

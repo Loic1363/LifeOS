@@ -46,3 +46,14 @@ Out of scope
 - Any other change; any version change.
 
 Save this spec verbatim in docs/specs/0057-atlas-fixes.md, write a short report in docs/reports/0057-atlas-fixes.md, and print it at the end.
+
+Correction 1 — Task 0057
+
+The standing rules of Task 0057 apply.
+
+1. Stacked layout. Apply the Part C rule to the stacked layout too: the detail stays on one line, its text is cut with an ellipsis, and the progress track keeps its place on the first line. The full text stays in the title and in the text content. The folded (mobile) layout keeps wrapping. Test at 703 px with the longest demo detail.
+2. New routine form. "Choose at least one day." appears only after a first save attempt, or once the user has removed the last selected day. It never appears when the form opens. Test the three cases.
+
+Verification: run only the tests of the modules you touch, then the full suites once. Screenshots: day list with a 1440 px window (default theme), and the new routine form just opened at 1920.
+
+Append a "Correction 1" section to docs/reports/0057-atlas-fixes.md and print that section at the end.

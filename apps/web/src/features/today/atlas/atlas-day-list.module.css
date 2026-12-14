@@ -183,11 +183,13 @@
   min-width: 0;
 }
 
-.section[data-layout="aligned"] .detail {
+.section[data-layout="aligned"] .detail,
+.section[data-layout="stacked"] .detail {
   flex-wrap: nowrap;
 }
 
-.section[data-layout="aligned"] .detailText {
+.section[data-layout="aligned"] .detailText,
+.section[data-layout="stacked"] .detailText {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

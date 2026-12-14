@@ -203,6 +203,17 @@ export function mostTimesOf(draft: PlanDraft): number {
   );
 }
 
+export function removesLastWeekday(
+  before: PlanDraft,
+  after: PlanDraft,
+): boolean {
+  return before.weekdays.length > 0 && after.weekdays.length === 0;
+}
+
+export function reasonShown(reason: string, dayAsked: boolean): string {
+  return reason === WEEKDAY_NEEDED && !dayAsked ? "" : reason;
+}
+
 function refused(reason: string): { ok: false; reason: string } {
   return { ok: false, reason };
 }

@@ -358,6 +358,10 @@
   font: var(--text-body-large);
 }
 
+.rule:empty {
+  display: none;
+}
+
 .nextDates {
   display: flex;
   flex-direction: column;
