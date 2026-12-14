@@ -129,6 +129,8 @@ export const sizesPx = {
   themePreview: 240,
   themePreviewHeight: 144,
   themePreviewRail: 48,
+  themePreviewSegment: 3,
+  themePreviewSegmentGap: 2,
   guideMenu: 208,
   fileTile: 176,
   fileThumbnail: 128,

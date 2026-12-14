@@ -554,6 +554,35 @@ describe("the account menu of the top bar", () => {
     expect(document.documentElement.dataset["theme"]).toBe("default-dark");
   });
 
+  it("shows the same style thumbnails in its chooser as in Settings, Atlas with its hexagon and map", async () => {
+    renderAt("/settings");
+    const settingsCards = within(await section("Appearance")).getByRole(
+      "radiogroup",
+      { name: "Style" },
+    );
+    fireEvent.click(await accountChip());
+    fireEvent.click(screen.getByRole("menuitem", { name: /^Style: / }));
+    const menuCards = within(
+      screen.getByRole("group", { name: "Style" }),
+    ).getByRole("radiogroup", { name: "Style" });
+
+    for (const cards of [settingsCards, menuCards]) {
+      expect(
+        [...cards.querySelectorAll("[data-style-preview]")].map((preview) =>
+          preview.getAttribute("data-style-preview"),
+        ),
+      ).toEqual(["atlas", "classic", "source"]);
+      const atlas = cards.querySelector('[data-style-preview="atlas"]');
+      expect(atlas?.querySelector('[data-shape="hexagon"]')).not.toBeNull();
+      expect(atlas?.querySelector('[data-part="map"]')).not.toBeNull();
+    }
+    const previewsOf = (cards: HTMLElement): string[] =>
+      [...cards.querySelectorAll("[data-style-preview]")].map(
+        (preview) => preview.outerHTML,
+      );
+    expect(previewsOf(menuCards)).toEqual(previewsOf(settingsCards));
+  });
+
   it("stays on the avatar alone on a narrow screen, and still opens", async () => {
     setViewportWidth(NARROW_VIEWPORT_WIDTH);
     renderAt("/");
