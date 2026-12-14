@@ -5,6 +5,7 @@ export interface CatalogReply {
   readonly status: number;
   readonly body: string | Uint8Array;
   readonly contentType: string;
+  readonly headers?: Readonly<Record<string, string>>;
 }
 
 export interface CatalogRequest {
@@ -117,7 +118,7 @@ export class FakeCatalogServer {
     return Promise.resolve(
       new Response(route.body, {
         status: route.status,
-        headers: { "content-type": route.contentType },
+        headers: { ...route.headers, "content-type": route.contentType },
       }),
     );
   };

@@ -6,6 +6,8 @@ import {
   HOSTS_NOT_PROXIED,
   LOCAL_ADDRESSES,
   OUTBOUND_VARIABLES_CLEARED,
+  PREVIEW_ROAD_DATA_SOURCE,
+  ROAD_DATA_SOURCE_VARIABLE,
   WEB_PORT,
   YOUTUBE_API_KEY_VARIABLE,
   YOUTUBE_HOSTS_LET_THROUGH,
@@ -72,6 +74,25 @@ describe("the environment of the preview API", () => {
     expect(environment["GARMIN_SYNC_INTERVAL_MINUTES"]).toBe("0");
   });
 
+  it("reads road data from the demo source, never from the Dawarich of .env", () => {
+    const withDawarich = apiEnvironment(
+      {
+        ...DEVELOPMENT,
+        DAWARICH_URL: "http://192.0.2.10:3000",
+        DAWARICH_API_KEY: "real-dawarich",
+        ROAD_DATA_SOURCE: "dawarich",
+      },
+      settings,
+    );
+
+    expect(withDawarich["DAWARICH_URL"]).toBe("");
+    expect(withDawarich["DAWARICH_API_KEY"]).toBe("");
+    expect(withDawarich[ROAD_DATA_SOURCE_VARIABLE]).toBe(
+      PREVIEW_ROAD_DATA_SOURCE,
+    );
+    expect(PREVIEW_ROAD_DATA_SOURCE).toBe("demo");
+  });
+
   it("sends any remaining outbound request to a closed local port", () => {
     expect(environment["NODE_USE_ENV_PROXY"]).toBe("1");
     expect(environment["HTTP_PROXY"]).toBe(CLOSED_PROXY);
@@ -127,6 +148,8 @@ describe("the environment of the preview API", () => {
       "UPDATER_URL",
       "UPDATER_SECRET_FILE",
       "FILES_ROOT",
+      "DAWARICH_URL",
+      "DAWARICH_API_KEY",
     ]);
   });
 

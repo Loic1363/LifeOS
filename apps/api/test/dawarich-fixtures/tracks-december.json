@@ -1,0 +1,106 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [172.68342, -43.55301],
+          [172.65604, -43.55512],
+          [172.62411, -43.56702],
+          [172.58301, -43.58011],
+          [172.57031, -43.58512]
+        ]
+      },
+      "properties": {
+        "id": 813,
+        "color": "#6366F1",
+        "start_at": "2026-12-11T16:10:00Z",
+        "end_at": "2026-12-11T16:41:00Z",
+        "distance": 19030,
+        "avg_speed": 36.83,
+        "duration": 1860,
+        "revision": 0,
+        "dominant_mode": "driving",
+        "dominant_mode_emoji": "🚗",
+        "mode_timeline": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [172.57031, -43.58512],
+          [172.59612, -43.57011],
+          [172.62411, -43.56702],
+          [172.65604, -43.55512],
+          [172.67702, -43.55603]
+        ]
+      },
+      "properties": {
+        "id": 812,
+        "color": "#6366F1",
+        "start_at": "2026-12-11T06:40:00Z",
+        "end_at": "2026-12-11T07:05:00Z",
+        "distance": 18420,
+        "avg_speed": 44.21,
+        "duration": 1500,
+        "revision": 1,
+        "dominant_mode": "driving",
+        "dominant_mode_emoji": "🚗",
+        "mode_timeline": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [172.38302, -43.59011],
+          [172.43012, -43.59512],
+          [172.50013, -43.59003],
+          [172.57031, -43.58512]
+        ]
+      },
+      "properties": {
+        "id": 811,
+        "color": "#6366F1",
+        "start_at": "2026-12-10T22:40:00Z",
+        "end_at": "2026-12-10T23:20:00Z",
+        "distance": 24000,
+        "avg_speed": 36.0,
+        "duration": 2400,
+        "revision": 0,
+        "dominant_mode": "driving",
+        "dominant_mode_emoji": "🚗",
+        "mode_timeline": []
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [172.57031, -43.58512],
+          [172.62411, -43.56702],
+          [172.68342, -43.55301]
+        ]
+      },
+      "properties": {
+        "id": 809,
+        "color": "#6366F1",
+        "start_at": "2026-12-09T07:00:00Z",
+        "end_at": "2026-12-09T07:30:00Z",
+        "distance": 21000,
+        "avg_speed": 42.0,
+        "duration": 1800,
+        "revision": 0,
+        "dominant_mode": "driving",
+        "dominant_mode_emoji": "🚗",
+        "mode_timeline": []
+      }
+    }
+  ]
+}

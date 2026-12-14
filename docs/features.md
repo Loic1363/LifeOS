@@ -225,3 +225,17 @@ The API reads the address of a device from the connection. When the connection c
 | `GET /api/files/trash`                            | The items of the trash                                                                  |
 | `POST /api/files/trash/restore`                   | Put items back                                                                          |
 | `DELETE /api/files/trash/:id`, `/api/files/trash` | Delete one item for good; empty the trash                                               |
+
+## Road data
+
+LifeOS reads the drives recorded by Dawarich 1.23.0, a self-hosted location history on the same Raspberry Pi (ADR-0040). It only reads, and stores nothing: answers are kept in memory for a few minutes at most. No page shows them yet; the route below is what that page will read. Setting it up on the Pi is described in `docs/operations/raspberry-pi.md`, "Dawarich".
+
+| Variable           | Purpose                                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DAWARICH_URL`     | The address of Dawarich, such as `http://<pi-address>:3000`. Without it, or without the key, the API starts normally and answers `not_configured`. |
+| `DAWARICH_API_KEY` | The API key of the Dawarich account. Sent to Dawarich in the `Authorization` header only, never logged, never sent to the browser.                 |
+| `ROAD_DATA_SOURCE` | `dawarich` by default; `demo` reads fictional drives in Christchurch, New Zealand, as the local preview does. Refused in production.                |
+
+| Route                       | Purpose                                                                                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/road/day/:date`   | The state of the day (`ready`, `empty`, `not_configured`, `unavailable` with its reason), and when read: the distance, the time on the road, the track, the stops, the cities, the week, the month and the year |

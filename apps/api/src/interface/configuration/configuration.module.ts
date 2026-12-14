@@ -29,6 +29,10 @@ import {
 } from "./garmin-configuration.js";
 
 import {
+  ROAD_CONFIGURATION,
+  loadRoadConfiguration,
+} from "./road-configuration.js";
+import {
   UPDATES_CONFIGURATION,
   loadUpdatesConfiguration,
 } from "./updates-configuration.js";
@@ -74,6 +78,10 @@ function milestonesConfigurationWithOverridesLogged(): MilestonesConfiguration {
       useFactory: () => loadVideoConfiguration(process.env),
     },
     {
+      provide: ROAD_CONFIGURATION,
+      useFactory: () => loadRoadConfiguration(process.env),
+    },
+    {
       provide: MILESTONES_CONFIGURATION,
       useFactory: milestonesConfigurationWithOverridesLogged,
     },
@@ -100,6 +108,7 @@ function milestonesConfigurationWithOverridesLogged(): MilestonesConfiguration {
     CATALOG_CONFIGURATION,
     DICTIONARY_CONFIGURATION,
     VIDEO_CONFIGURATION,
+    ROAD_CONFIGURATION,
     MILESTONES_CONFIGURATION,
     FILES_CONFIGURATION,
     BUILD_CONFIGURATION,
