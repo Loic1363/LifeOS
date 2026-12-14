@@ -111,6 +111,15 @@ import { VIDEO_REPOSITORY } from "../src/application/learning/video-repository.j
 import { createVideoSources } from "../src/infrastructure/youtube/create-video-sources.js";
 import { FixedClock } from "./fixed-clock.js";
 import {
+  ROAD_ACCESS,
+  type RoadAccess,
+  UNCONFIGURED_ROAD,
+} from "../src/application/road/road-source.js";
+import {
+  ROAD_CONFIGURATION,
+  type RoadConfiguration,
+} from "../src/interface/configuration/road-configuration.js";
+import {
   DISK_PROBE,
   type DiskProbe,
   RELEASES_SOURCE,
@@ -148,6 +157,12 @@ export const TEST_GARMIN_CONFIGURATION: GarminConfiguration = {
   keyExpiresOn: null,
   syncIntervalMinutes: 0,
   baseUrl: "https://garmin.invalid",
+};
+
+export const TEST_ROAD_CONFIGURATION: RoadConfiguration = {
+  source: "dawarich",
+  dawarichUrl: null,
+  dawarichApiKey: null,
 };
 
 export const TEST_SCRYPT_COST = { N: 1024, r: 8, p: 1 };
@@ -203,6 +218,7 @@ export async function startTestApi(parts: {
   readonly updates?: TestUpdates;
   readonly freshStart?: FakeFreshStartRepository;
   readonly plans?: FakePlanRepository;
+  readonly roadAccess?: RoadAccess;
 }): Promise<TestApi> {
   const calendarEvents =
     parts.calendarEvents ?? new FakeCalendarEventRepository();
@@ -262,6 +278,10 @@ export async function startTestApi(parts: {
     })
     .overrideProvider(CLOCK)
     .useValue(parts.clock)
+    .overrideProvider(ROAD_CONFIGURATION)
+    .useValue(TEST_ROAD_CONFIGURATION)
+    .overrideProvider(ROAD_ACCESS)
+    .useValue(parts.roadAccess ?? UNCONFIGURED_ROAD)
     .overrideProvider(UPDATER_CLIENT)
     .useValue(parts.updates?.updater ?? new FakeUpdaterClient(false))
     .overrideProvider(RELEASES_SOURCE)

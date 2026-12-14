@@ -1,0 +1,49 @@
+{
+  "totalDistanceKm": 20532,
+  "totalPointsTracked": 412093,
+  "totalReverseGeocodedPoints": 409871,
+  "totalCountriesVisited": 1,
+  "totalCitiesVisited": 7,
+  "yearlyStats": [
+    {
+      "year": 2026,
+      "totalDistanceKm": 10120,
+      "totalCountriesVisited": 1,
+      "totalCitiesVisited": 7,
+      "monthlyDistanceKm": {
+        "january": 820,
+        "february": 790,
+        "march": 905,
+        "april": 860,
+        "may": 912,
+        "june": 870,
+        "july": 655,
+        "august": 701,
+        "september": 930,
+        "october": 925,
+        "november": 905,
+        "december": 141
+      }
+    },
+    {
+      "year": 2025,
+      "totalDistanceKm": 10412,
+      "totalCountriesVisited": 1,
+      "totalCitiesVisited": 6,
+      "monthlyDistanceKm": {
+        "january": 870,
+        "february": 850,
+        "march": 860,
+        "april": 870,
+        "may": 880,
+        "june": 860,
+        "july": 870,
+        "august": 860,
+        "september": 870,
+        "october": 880,
+        "november": 860,
+        "december": 882
+      }
+    }
+  ]
+}

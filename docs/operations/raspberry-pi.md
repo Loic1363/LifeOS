@@ -118,6 +118,7 @@ nano .env.production
 | `POSTGRES_PASSWORD` | The 48 characters printed by `openssl rand -hex 24`: letters and digits only |
 | `GARMIN_PERSONAL_API_KEY`, `GARMIN_PERSONAL_API_KEY_EXPIRES`, `GARMIN_SYNC_INTERVAL_MINUTES`, `OPEN_LIBRARY_CONTACT`, `DEEPL_API_KEY`, `MYMEMORY_CONTACT` | The values of the `.env` of your PC, typed by hand |
 | `YOUTUBE_API_KEY` | Optional, from the first version with the Videos view of Learning: the YouTube key you received, or nothing. See "The YouTube key" |
+| `DAWARICH_URL`, `DAWARICH_API_KEY` | Optional, from the first version that reads road data: the address of Dawarich on the Pi and the key of your Dawarich account, or nothing. See "Dawarich" |
 | `FILES_CACHE_MAX_MB` | `500` |
 
 The file holds the database password and your keys: it stays on the Pi, readable by you only, and is never copied into the repository.
@@ -452,6 +453,81 @@ Without a key the API writes "YOUTUBE_API_KEY is not set: the duration of a vide
 The setting is read by the versions that have the Videos view; an earlier version ignores the line. A line already written when such a version is installed from Settings → Versions is used at once, with no command. A key with a space in it, or longer than 120 characters, stops the API at its start with a message that names `YOUTUBE_API_KEY` and never shows the key: correct the line and run `lifeos up -d` again.
 
 The key is written in `.env.production` only, which you alone can read. The API sends it to YouTube in a request header, never in an address; it is never sent to the browser and never written to the logs, where a failed call is recorded as the service and the reason only.
+
+### Dawarich
+
+ADR-0040. LifeOS reads your road data (time on the road, distances, the day's track, stops at named places, cities) from Dawarich 1.23.0, which runs on the same Pi in its own containers. LifeOS only reads: it never writes to Dawarich, and it keeps what it reads in memory for a few minutes at most, never in its database or its backups.
+
+| Setting | Value |
+| --- | --- |
+| `DAWARICH_URL` | The address you open Dawarich at on your network: the address of the Pi and the port Dawarich publishes, such as `http://<pi-address>:3000` (`DAWARICH_APP_PORT` in Dawarich's environment, 3000 by default). Add a path only if Dawarich is served under one. Never a user, a password, a `?` or a `#` |
+| `DAWARICH_API_KEY` | The API key of your Dawarich account, shown in Dawarich under Account |
+
+With either setting empty, LifeOS keeps working and says that road data is not set up.
+
+#### How the API reaches Dawarich
+
+The `api` container connects to the port Dawarich publishes on the Pi, through the address of the Pi, exactly as your browser does. The two stacks share nothing: no Docker network is joined, and nothing of Dawarich's containers changes. Two things on the Dawarich side must allow it:
+
+1. **The address must be among Dawarich's hosts.** Dawarich refuses with `403` a request whose host name is not listed in its `APPLICATION_HOSTS` setting (its compose file lists only `localhost,::1,127.0.0.1`), on every path except `/api/v1/health`. If you already open Dawarich in your browser at the address of `DAWARICH_URL`, it is listed. Otherwise add the host name of `DAWARICH_URL` to `APPLICATION_HOSTS` in Dawarich's own environment, separated by a comma, and recreate Dawarich's app container from Dawarich's own folder.
+2. **The port must be published on the address of the Pi.** Dawarich's compose file publishes `"${DAWARICH_APP_PORT:-3000}:3000"`, on every address of the Pi, which works. A port published on `127.0.0.1` only (`127.0.0.1:3000:3000`) answers the Pi itself and no container: publish it on the address of the Pi or on every address instead.
+
+These two commands only read. The first shows how the port is published: `0.0.0.0:3000->3000/tcp` works, `127.0.0.1:3000->3000/tcp` does not. The second must print `200`:
+
+```
+docker ps --format '{{.Names}} {{.Ports}}' | grep -i dawarich
+curl -s -o /dev/null -w '%{http_code}\n' http://<pi-address>:3000/api/v1/health
+```
+
+The health path is the one Dawarich never refuses for its host, so a `200` there does not prove point 1: the check below does.
+
+#### Set, change or remove the settings
+
+With the alias of "Every day":
+
+```
+nano .env.production
+lifeos up -d
+```
+
+Write the two lines `DAWARICH_URL=<address>` and `DAWARICH_API_KEY=<key>`, with nothing around the values, or leave them empty after the `=` to stop reading Dawarich. `lifeos up -d` recreates the API with the new settings; `lifeos restart api` would keep the old ones. Then check:
+
+```
+lifeos logs --tail 50 api | grep RoadData
+curl -s http://localhost/api/road/day/$(date +%F) | head -c 200; echo
+```
+
+Without the settings the API writes `DAWARICH_URL and DAWARICH_API_KEY are not set: road data is not shown` (or names the one missing) at each start; with both, the line is absent. The answer starts with its `state`:
+
+| `state` | Meaning and what to do |
+| --- | --- |
+| `ready` | Dawarich answered, and something was recorded that day |
+| `empty` | Dawarich answered, and nothing was recorded that day |
+| `not_configured` | One of the two settings is empty |
+| `unavailable`, `"reason":"key_refused"` | Dawarich refused the key (`401`): copy it again from Account |
+| `unavailable`, `"reason":"refused"` | Dawarich refused the request (`403`), almost always because the host name is not in `APPLICATION_HOSTS` (point 1) |
+| `unavailable`, `"reason":"unreachable"` | Nothing answers at `DAWARICH_URL`: check the address, that Dawarich runs, and how its port is published (point 2) |
+| `unavailable`, `"reason":"timed_out"` | Dawarich did not answer within 8 seconds |
+| `unavailable`, `"reason":"server_error"` or `"unexpected_response"` | Dawarich failed, or answered something LifeOS cannot read: look at Dawarich's logs and at `lifeos logs api` |
+
+When a call to Dawarich fails, the API writes one warning naming the call and the reason, such as `Dawarich tracks: answered 401`. The key, the address, coordinates, places and cities are never written to the logs, never sent to the browser and never put in an answer; the key travels to Dawarich in a request header only. A key with a space in it or longer than 120 characters, or an address that is not `http` or `https` or carries a user, a password, a query or a fragment, stops the API at its start with a message that names the setting and never shows its value: correct the line and run `lifeos up -d` again.
+
+#### Recommended in Dawarich
+
+- **Split tracks at midnight**, in Dawarich's settings (off by default). LifeOS works either way: a drive that crosses midnight is shared between the two days in proportion to its time.
+- **`TIME_ZONE=Europe/Brussels`** in Dawarich's environment (its compose file sets `Europe/London` by default), and the same time zone in your Dawarich settings. LifeOS counts its days from midnight to midnight in Europe/Brussels, and takes the months before the current one from Dawarich's monthly statistics, which Dawarich counts in its own time zone. LifeOS works with any time zone; the two agree exactly once both are Europe/Brussels.
+
+#### Where the figures come from
+
+| Figure | Source |
+| --- | --- |
+| Distance and time on the road of a day, of each day of the week, of the month | The distance and duration of Dawarich's tracks, added up by LifeOS; a track across midnight is shared by time |
+| Distance of the year | Dawarich's statistics for the months before the current one (whole kilometres, which Dawarich recalculates every hour), plus the current month as LifeOS counts it, so that the day, the week, the month and the year agree. A past year comes from Dawarich's statistics alone |
+| The day's track | The points Dawarich returns, at most 600 per day once simplified, to five decimals. A line that stops short of a stop is normal: you switch the GPS off on arrival |
+| Stops | Dawarich's visits of the day, suggested and confirmed, with the name Dawarich shows; a visit without a place shows its location label, or no name |
+| Cities | The cities Dawarich found for the day's points, in the order they were passed |
+
+Dawarich's privacy zones hide points, track lines and visits only from a request that asks for it; LifeOS does not ask, so it shows your road data whole, as Dawarich's own statistics and exports keep it.
 
 ### The registry token
 

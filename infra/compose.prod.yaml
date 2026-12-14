@@ -75,6 +75,8 @@ services:
       DEEPL_API_KEY: ${DEEPL_API_KEY:-}
       MYMEMORY_CONTACT: ${MYMEMORY_CONTACT:-}
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      DAWARICH_URL: ${DAWARICH_URL:-}
+      DAWARICH_API_KEY: ${DAWARICH_API_KEY:-}
       UPDATER_URL: http://updater:8080
       UPDATER_SECRET_FILE: /updater-secret/secret
       UPDATES_PATH: /updates

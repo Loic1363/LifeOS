@@ -15,6 +15,8 @@ export const HOSTS_NOT_PROXIED = [
   ...YOUTUBE_HOSTS_LET_THROUGH,
 ].join(",");
 export const YOUTUBE_API_KEY_VARIABLE = "YOUTUBE_API_KEY";
+export const ROAD_DATA_SOURCE_VARIABLE = "ROAD_DATA_SOURCE";
+export const PREVIEW_ROAD_DATA_SOURCE = "demo";
 
 export const OUTBOUND_VARIABLES_CLEARED = [
   "GARMIN_PERSONAL_API_KEY",
@@ -28,6 +30,8 @@ export const OUTBOUND_VARIABLES_CLEARED = [
   "UPDATER_URL",
   "UPDATER_SECRET_FILE",
   "FILES_ROOT",
+  "DAWARICH_URL",
+  "DAWARICH_API_KEY",
 ] as const;
 
 const HIGHEST_PORT = 65535;
@@ -81,6 +85,7 @@ export function apiEnvironment(
     DATABASE_URL: settings.databaseUrl,
     API_PORT: String(settings.apiPort),
     GARMIN_SYNC_INTERVAL_MINUTES: "0",
+    [ROAD_DATA_SOURCE_VARIABLE]: PREVIEW_ROAD_DATA_SOURCE,
     NODE_ENV: "development",
     NODE_USE_ENV_PROXY: "1",
     HTTP_PROXY: CLOSED_PROXY,
