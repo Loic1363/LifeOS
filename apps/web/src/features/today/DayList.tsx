@@ -47,13 +47,13 @@ export interface DayListProps extends DayListHandlers {
   today: CalendarDateText;
 }
 
-interface LineProps extends DayListHandlers {
+export interface DayLineProps extends DayListHandlers {
   line: DayLine;
   today: CalendarDateText;
   actionsLayout: ActionsLayout;
 }
 
-function markOf({ mark, markLabel }: DayLine): ReactElement {
+export function markOf({ mark, markLabel }: DayLine): ReactElement {
   if (mark === "watch") {
     return <WatchMark label={markLabel} />;
   }
@@ -67,7 +67,7 @@ function markOf({ mark, markLabel }: DayLine): ReactElement {
   return <StateMark state={mark} label={markLabel} />;
 }
 
-function actionOf(
+export function actionOf(
   action: DayLineAction,
   {
     today,
@@ -77,7 +77,7 @@ function actionOf(
     onStartRoutine,
     occurrenceActionsOf,
     actionsLayout,
-  }: LineProps,
+  }: DayLineProps,
 ): ReactNode {
   switch (action.kind) {
     case "occurrence":
@@ -129,7 +129,7 @@ function actionOf(
   }
 }
 
-function Line(props: LineProps): ReactElement {
+function Line(props: DayLineProps): ReactElement {
   const { line } = props;
   const actions =
     line.action === undefined ? undefined : actionOf(line.action, props);

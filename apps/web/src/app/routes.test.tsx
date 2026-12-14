@@ -1822,7 +1822,10 @@ describe('the "Milestones" section of the sidebar', () => {
       }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Level 12" }),
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Character level 12",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Character" })).toHaveAttribute(
       "aria-current",

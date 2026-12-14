@@ -16,6 +16,10 @@
   background: var(--chart-progress-track);
 }
 
+.meter[data-size="sm"] .segment {
+  height: var(--chart-progress-height);
+}
+
 .segment::after {
   position: absolute;
   inset: 0 auto 0 0;

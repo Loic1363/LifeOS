@@ -130,6 +130,7 @@ export {
   useStreak,
   useWeekProgress,
   useWeekRange,
+  useWeeklyTargets,
   useWeightPlan,
   useWeights,
   type SaveDay,

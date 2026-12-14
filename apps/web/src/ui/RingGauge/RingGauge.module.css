@@ -10,6 +10,11 @@
   height: var(--chart-ring-diameter);
 }
 
+.ring[data-size="sm"] {
+  width: var(--chart-ring-diameter-sm);
+  height: var(--chart-ring-diameter-sm);
+}
+
 .drawing {
   position: absolute;
   inset: 0;
@@ -25,6 +30,12 @@
   r: calc(50% - var(--chart-ring-stroke) / 2);
   fill: none;
   stroke-width: var(--chart-ring-stroke);
+}
+
+.ring[data-size="sm"] .track,
+.ring[data-size="sm"] .value {
+  r: calc(50% - var(--chart-ring-stroke-sm) / 2);
+  stroke-width: var(--chart-ring-stroke-sm);
 }
 
 .track {
@@ -65,6 +76,10 @@
   color: var(--color-text-primary);
   font: var(--text-body-strong);
   font-variant-numeric: tabular-nums;
+}
+
+.ring[data-size="sm"] .text {
+  font: var(--text-caption-strong);
 }
 
 .ring[data-area="body"] {

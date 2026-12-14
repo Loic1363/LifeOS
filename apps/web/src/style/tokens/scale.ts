@@ -163,6 +163,11 @@ export const sizesPx = {
   atlasRadarSm: 264,
   sparklineWidth: 168,
   sparklineHeight: 48,
+  atlasListName: 240,
+  atlasListArea: 120,
+  atlasListCompact: 560,
+  atlasLoggedMeter: 96,
+  atlasTargetShare: 216,
 } as const;
 
 export const chartMetricsPx = {
@@ -195,6 +200,8 @@ export const chartMetricsPx = {
   progressHeightThick: 6,
   ringDiameter: 80,
   ringStroke: 8,
+  ringDiameterSm: 56,
+  ringStrokeSm: 6,
   stackedHeight: 224,
   endDotRadius: 4,
 } as const;

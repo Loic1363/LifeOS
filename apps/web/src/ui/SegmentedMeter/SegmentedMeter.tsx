@@ -8,6 +8,7 @@ export interface SegmentedMeterProps {
   readonly maximum: number;
   readonly segments: number;
   readonly valueText?: string;
+  readonly size?: "md" | "sm";
 }
 
 export function SegmentedMeter({
@@ -16,11 +17,13 @@ export function SegmentedMeter({
   maximum,
   segments,
   valueText,
+  size = "md",
 }: SegmentedMeterProps): ReactElement {
   const fills = segmentFills(value ?? 0, maximum, segments);
   return (
     <div
       className={styles["meter"]}
+      data-size={size}
       role="meter"
       aria-label={label}
       aria-valuemin={0}

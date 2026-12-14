@@ -106,8 +106,10 @@ export function stageLine(character: CharacterResponse): string {
   return `Stage ${String(character.stage.stage)} of ${String(CHARACTER_STAGE_COUNT)}, ${character.stage.name}`;
 }
 
+export const CHARACTER_LEVEL = "Character level";
+
 export function levelTitle(character: CharacterResponse): string {
-  return `Level ${String(character.level)}`;
+  return `${CHARACTER_LEVEL} ${String(character.level)}`;
 }
 
 export function levelFraction(character: CharacterResponse): number {
@@ -186,7 +188,7 @@ export function nextStageDetail(next: CharacterNextStage): string {
 }
 
 export function levelUpRow(levelUp: CharacterLevelUp): LevelUpRow {
-  const level = `Level ${String(levelUp.level)}`;
+  const level = `${CHARACTER_LEVEL} ${String(levelUp.level)}`;
   return {
     level: levelUp.level,
     title:

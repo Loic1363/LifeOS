@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_STYLE_ID, interfaceStyleRegistry } from "../style";
+import { CLASSIC_STYLE_ID, interfaceStyleRegistry } from "../style";
 import { STYLE_OVERRIDES } from "./style-overrides";
 
 describe("the overrides of the styles", () => {
@@ -10,7 +10,7 @@ describe("the overrides of the styles", () => {
   });
 
   it("leave Classic without any override, as the reference of every component", () => {
-    expect(STYLE_OVERRIDES[DEFAULT_STYLE_ID]).toBeUndefined();
+    expect(STYLE_OVERRIDES[CLASSIC_STYLE_ID]).toBeUndefined();
   });
 
   it("override each component at most once per style", () => {

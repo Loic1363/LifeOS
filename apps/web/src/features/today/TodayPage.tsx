@@ -54,14 +54,12 @@ import { useOpenGoals } from "../goals/GoalsPanelProvider";
 import { dayAgenda } from "./day-agenda";
 import { dayKpis } from "./day-kpis";
 import { dayList } from "./day-list";
-import { DayList } from "./DayList";
 import { useEntrance } from "./entrance";
 import { garminHistoryRange, garminKpis, withGarminKpis } from "./garmin-kpis";
 import { SCORE_HISTORY_WEEKS } from "./hero";
 import styles from "./today.module.css";
 import { TodayFrame } from "./TodayFrame";
 import { RUNNING_CHART_WEEKS, weekRecap } from "./week-recap";
-import { WeekRecap } from "./WeekRecap";
 
 interface OpenPanel {
   readonly section: EntrySection;
@@ -338,47 +336,37 @@ export function TodayPage({
             onEditLastDrink: editLastDrink,
             onOpenArea,
           }}
-        >
-          <WeekRecap
-            recap={weekRecap({
+          week={{
+            recap: weekRecap({
               week: week.data,
               plan: plan.data,
               goals: goals.data,
               runningWeeks: runningWeeks.data?.weeks,
               today: latestDay,
-            })}
-            onEditGoals={openGoals}
-          />
-
-          <section
-            className={styles["section"]}
-            aria-labelledby="day-list-label"
-            data-surface="plain"
-          >
-            <div className={styles["sectionHead"]}>
-              <h2 id="day-list-label" className={styles["sectionLabel"]}>
-                Day
-              </h2>
-              {agenda !== null && (
-                <p className={styles["agenda"]} title={agenda}>
-                  {agenda}
-                </p>
-              )}
-            </div>
-            {list !== null && latestDay !== undefined && (
-              <DayList
-                list={list}
-                today={latestDay}
-                onOpenSection={(section) => {
-                  setPanel({ section });
-                }}
-                onOpenArea={onOpenArea}
-                onOpenPlans={onOpenPlans}
-                onStartRoutine={onStartRoutine}
-              />
-            )}
-          </section>
-        </TodayFrame>
+            }),
+            isoWeek: selectedWeek,
+            through: selectedDay,
+            today: latestDay,
+            onEditGoals: openGoals,
+          }}
+          day={{
+            list,
+            agenda,
+            today: latestDay,
+            day: day.data,
+            learning:
+              learningDay.data?.date === shownDay
+                ? learningDay.data
+                : undefined,
+            gym: gymDay.data?.date === shownDay ? gymDay.data : undefined,
+            onOpenSection: (section) => {
+              setPanel({ section });
+            },
+            onOpenArea,
+            onOpenPlans,
+            onStartRoutine,
+          }}
+        />
       </div>
 
       <EntryPanel

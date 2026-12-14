@@ -269,3 +269,98 @@ describe("the actions of an occurrence on a phone", () => {
     ).toEqual(["Postpone", "Not done"]);
   });
 });
+
+describe("the actions of an occurrence led by Done", () => {
+  it("shows Done as the primary button and Postpone, and puts the others under More", () => {
+    renderActions(VACUUM, "lead");
+
+    expect(shownControls()).toEqual([
+      "Done",
+      "Postpone Vacuum",
+      "More actions for Vacuum",
+    ]);
+    expect(screen.getByRole("button", { name: "Done" })).toHaveAttribute(
+      "data-variant",
+      "primary",
+    );
+    expect(
+      within(openMore("Vacuum"))
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Another day", "Decline"]);
+  });
+
+  it("puts Start under More with the others", () => {
+    renderActions(GYM, "lead", vi.fn());
+
+    expect(shownControls()).toEqual([
+      "Done",
+      "Postpone Home routine",
+      "More actions for Home routine",
+    ]);
+    expect(
+      within(openMore("Home routine"))
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Start", "Decline"]);
+  });
+
+  it("marks done and postpones from the visible controls", () => {
+    const onAct = renderActions(VACUUM, "lead");
+
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    expect(onAct).toHaveBeenCalledWith({ action: "done", doneOn: PLANS_TODAY });
+
+    fireEvent.click(screen.getByRole("button", { name: "Postpone Vacuum" }));
+    expect(screen.getByLabelText("Postpone to")).toBeInTheDocument();
+  });
+
+  it("shows Undo alone on a closed occurrence and the rest under More", () => {
+    renderActions(
+      planOccurrence({
+        state: "declined",
+        declinedOn: PLANS_TODAY,
+        resolvedBy: "manual",
+        actions: ["done", "reset"],
+        doneWithin: { from: "2026-11-16", to: PLANS_TODAY },
+      }),
+      "lead",
+    );
+
+    expect(shownControls()).toEqual([
+      "Undo for Vacuum",
+      "More actions for Vacuum",
+    ]);
+    expect(
+      within(openMore("Vacuum"))
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Done", "Another day"]);
+  });
+
+  it("shows Undo without a menu when it is the only action", () => {
+    renderActions(
+      planOccurrence({
+        state: "done",
+        doneOn: PLANS_TODAY,
+        resolvedBy: "manual",
+        actions: ["reset"],
+      }),
+      "lead",
+    );
+
+    expect(shownControls()).toEqual(["Undo for Vacuum"]);
+  });
+
+  it("keeps the first action visible when neither Undo, Done nor Postpone is offered", () => {
+    renderActions(
+      planOccurrence({ actions: ["decline", "miss"], doneWithin: null }),
+      "lead",
+    );
+
+    expect(shownControls()).toEqual([
+      "Decline Vacuum",
+      "More actions for Vacuum",
+    ]);
+  });
+});

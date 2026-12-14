@@ -13,7 +13,7 @@ import {
 } from "./occurrence-view";
 import styles from "./plans.module.css";
 
-export type ActionsLayout = "full" | "compact";
+export type ActionsLayout = "full" | "compact" | "lead";
 
 export interface OccurrenceActionsProps {
   occurrence: PlanOccurrence;
@@ -56,12 +56,18 @@ export function moreActionsLabel(title: string): string {
 function ActionControl({
   action,
   pending,
+  primary = false,
 }: {
   action: OfferedAction;
   pending: boolean;
+  primary?: boolean;
 }): ReactElement {
   return action.emphasis === "button" ? (
-    <Button disabled={pending && action.key !== "start"} onClick={action.run}>
+    <Button
+      variant={primary ? "primary" : "secondary"}
+      disabled={pending && action.key !== "start"}
+      onClick={action.run}
+    >
       {action.text}
     </Button>
   ) : (
@@ -82,6 +88,18 @@ function besideMore(
     actions.find((action) => action.key === "done") ??
     actions[0];
   return [lead, actions.filter((action) => action !== lead)];
+}
+
+const LEAD_KEYS: readonly ActionKey[] = ["done", "postpone"];
+
+function leadAndMore(
+  actions: readonly OfferedAction[],
+): readonly [readonly OfferedAction[], readonly OfferedAction[]] {
+  const undo = actions.filter((action) => action.key === "reset");
+  const lead = actions.filter((action) => LEAD_KEYS.includes(action.key));
+  const shown =
+    undo.length > 0 ? undo : lead.length > 0 ? lead : actions.slice(0, 1);
+  return [shown, actions.filter((action) => !shown.includes(action))];
 }
 
 export function OccurrenceActions({
@@ -247,24 +265,40 @@ export function OccurrenceActionButtons({
   ];
   const folds = layout === "compact" && offered.length > SHOWN_BESIDE_MORE;
   const [lead, underMore] = folds ? besideMore(offered) : [undefined, []];
+  const [leading, besideLeading] = leadAndMore(offered);
+  const moreMenu = (entries: readonly OfferedAction[]): ReactElement => (
+    <MoreMenu
+      label={moreActionsLabel(title)}
+      entries={entries.map((action) => ({
+        kind: "action",
+        id: action.key,
+        label: action.text,
+      }))}
+      onChoose={(key) => {
+        entries.find((action) => action.key === key)?.run();
+      }}
+    />
+  );
 
   return (
     <div className={styles["actions"]}>
       {picking === null || within === null || pickedDay === null ? (
-        folds && lead !== undefined ? (
+        layout === "lead" ? (
+          <>
+            {leading.map((action) => (
+              <ActionControl
+                key={action.key}
+                action={action}
+                pending={pending}
+                primary={action.key === "done"}
+              />
+            ))}
+            {besideLeading.length > 0 && moreMenu(besideLeading)}
+          </>
+        ) : folds && lead !== undefined ? (
           <>
             <ActionControl action={lead} pending={pending} />
-            <MoreMenu
-              label={moreActionsLabel(title)}
-              entries={underMore.map((action) => ({
-                kind: "action",
-                id: action.key,
-                label: action.text,
-              }))}
-              onChoose={(key) => {
-                underMore.find((action) => action.key === key)?.run();
-              }}
-            />
+            {moreMenu(underMore)}
           </>
         ) : (
           offered.map((action) => (

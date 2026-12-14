@@ -35,6 +35,7 @@ const ROUTES = [
   "/api/streak",
   "/api/goals",
   "/api/weeks/2026-W46?through=2026-11-13",
+  "/api/weeks/2026-W46/targets?through=2026-11-13",
   "/api/weeks?from=2025-W43&to=2026-W46",
   "/api/weights?from=2025-10-20&to=2026-11-13",
   "/api/weight-plan",

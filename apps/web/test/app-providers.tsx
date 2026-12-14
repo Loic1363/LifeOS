@@ -4,7 +4,7 @@ import { type DataClient, DataProvider } from "../src/data";
 import { StyleChoiceProvider } from "../src/features/settings/StyleChoiceProvider";
 import { ThemeChoiceProvider } from "../src/features/settings/ThemeChoiceProvider";
 import {
-  DEFAULT_STYLE_ID,
+  CLASSIC_STYLE_ID,
   defaultTheme,
   type FirstPaintStorage,
   type ThemeRegistry,
@@ -22,7 +22,7 @@ export interface AppProvidersProps {
 export function AppProviders({
   client,
   initialThemeId = defaultTheme.id,
-  initialStyleId = DEFAULT_STYLE_ID,
+  initialStyleId = CLASSIC_STYLE_ID,
   registry,
   storage,
   children,

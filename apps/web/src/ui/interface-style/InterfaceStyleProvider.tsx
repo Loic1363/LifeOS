@@ -6,7 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { DEFAULT_STYLE_ID } from "../../style";
+import { CLASSIC_STYLE_ID } from "../../style";
 
 export interface StyleOverride {
   readonly slotName: string;
@@ -29,7 +29,7 @@ interface InterfaceStyleContextValue {
 const NO_OVERRIDES: StyleOverrides = {};
 
 const InterfaceStyleContext = createContext<InterfaceStyleContextValue>({
-  styleId: DEFAULT_STYLE_ID,
+  styleId: CLASSIC_STYLE_ID,
   overrides: NO_OVERRIDES,
 });
 

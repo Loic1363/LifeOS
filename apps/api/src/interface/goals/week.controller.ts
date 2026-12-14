@@ -5,8 +5,10 @@ import type {
   WeekProgressResponse,
   WeekRangeQuery,
   WeekRangeResponse,
+  WeeklyTargetsResponse,
 } from "@lifeos/contracts";
 import { GetWeekProgress } from "../../application/goals/get-week-progress.js";
+import { GetWeeklyTargets } from "../../application/goals/get-weekly-targets.js";
 import { ListWeekProgress } from "../../application/goals/list-week-progress.js";
 import {
   weekPathPipe,
@@ -17,6 +19,7 @@ import {
   toWeekProgressResponse,
   toWeekRangeResponse,
 } from "./goals-mapping.js";
+import { toWeeklyTargetsResponse } from "./weekly-targets-response.js";
 
 @Controller("weeks")
 export class WeekController {
@@ -25,6 +28,8 @@ export class WeekController {
     private readonly getWeekProgress: GetWeekProgress,
     @Inject(ListWeekProgress)
     private readonly listWeekProgress: ListWeekProgress,
+    @Inject(GetWeeklyTargets)
+    private readonly getWeeklyTargets: GetWeeklyTargets,
   ) {}
 
   @Get()
@@ -33,6 +38,16 @@ export class WeekController {
   ): Promise<WeekRangeResponse> {
     return toWeekRangeResponse(
       await this.listWeekProgress.execute(query.from, query.to),
+    );
+  }
+
+  @Get(":isoWeek/targets")
+  async targets(
+    @Param(weekPathPipe) path: WeekPath,
+    @Query(weekProgressQueryPipe) query: WeekProgressQuery,
+  ): Promise<WeeklyTargetsResponse> {
+    return toWeeklyTargetsResponse(
+      await this.getWeeklyTargets.execute(path.isoWeek, query.through),
     );
   }
 

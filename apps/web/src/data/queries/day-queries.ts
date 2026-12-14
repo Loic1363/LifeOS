@@ -17,6 +17,7 @@ import type {
   StreakResponse,
   WeekProgressResponse,
   WeekRangeResponse,
+  WeeklyTargetsResponse,
   WeightPlanResponse,
   WeightsResponse,
 } from "@lifeos/contracts";
@@ -42,6 +43,7 @@ import {
   fetchStreak,
   fetchWeekProgress,
   fetchWeekRange,
+  fetchWeeklyTargets,
   fetchWeightPlan,
   fetchWeights,
   putDay,
@@ -136,6 +138,19 @@ export function useWeekProgress(
       isoWeek === undefined
         ? skipToken
         : () => fetchWeekProgress(isoWeek, through),
+  });
+}
+
+export function useWeeklyTargets(
+  isoWeek: IsoWeekText | undefined,
+  through?: CalendarDateText,
+): ServerState<WeeklyTargetsResponse> {
+  return useQuery({
+    queryKey: queryKeys.weeklyTargets(isoWeek ?? "", through),
+    queryFn:
+      isoWeek === undefined
+        ? skipToken
+        : () => fetchWeeklyTargets(isoWeek, through),
   });
 }
 

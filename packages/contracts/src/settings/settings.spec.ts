@@ -59,6 +59,10 @@ describe("styleIdSchema", () => {
   it("accepts the default style", () => {
     expect(styleIdSchema.safeParse(DEFAULT_STYLE_ID).success).toBe(true);
   });
+
+  it("makes Atlas the default style", () => {
+    expect(DEFAULT_STYLE_ID).toBe("atlas");
+  });
 });
 
 describe("settingsSchema", () => {

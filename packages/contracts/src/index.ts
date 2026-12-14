@@ -276,6 +276,20 @@ export type {
 } from "./week/week-progress.js";
 
 export {
+  WEEKLY_TARGET_KEYS,
+  weeklyDrinksSchema,
+  weeklyTargetKeySchema,
+  weeklyTargetSchema,
+  weeklyTargetsResponseSchema,
+} from "./week/weekly-targets.js";
+export type {
+  WeeklyDrinks,
+  WeeklyTarget,
+  WeeklyTargetKey,
+  WeeklyTargetsResponse,
+} from "./week/weekly-targets.js";
+
+export {
   CORRIDOR_POSITIONS,
   PLAN_HEADLINES,
   PLAN_HEADLINE_TONES,

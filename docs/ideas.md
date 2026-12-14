@@ -69,6 +69,13 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 ### Panels
 - Review the density of the daily entry panel and the goals panel.
 
+### Atlas
+What Classic's "This week" shows on Today and Atlas does not show yet (Task 0056):
+- The weight journey: the weight lost or gained of the planned change, and what is left.
+- The running total and the number of runs of the week when no running goal is set.
+- The week's alcohol energy: the kilocalories and their body weight equivalent.
+- The running chart of the last 12 weeks.
+
 ## Later
 
 - Achievements and milestones page (badges in the gym figure style, experience bar, levels, history and recap, not on Today).

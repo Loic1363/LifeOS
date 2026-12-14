@@ -1,0 +1,87 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.heading {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.action {
+  margin-left: auto;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: var(--size-control-sm);
+}
+
+.name {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font: var(--text-body-large);
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  text-align: right;
+}
+
+.value {
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.detail {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.meter {
+  width: var(--size-atlas-logged-meter);
+}
+
+.empty {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}

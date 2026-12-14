@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { STYLE_OVERRIDES } from "../src/app/style-overrides";
 import { createDataClient, DataProvider } from "../src/data";
 import { GoalsPanelProvider } from "../src/features/goals/GoalsPanelProvider";
-import { DEFAULT_STYLE_ID, type AreaName } from "../src/style";
+import { CLASSIC_STYLE_ID, type AreaName } from "../src/style";
 import { InterfaceStyleProvider } from "../src/ui";
 import { TodayPage } from "../src/features/today/TodayPage";
 
@@ -26,7 +26,7 @@ export function renderToday({
   onOpenPlans,
   editLastDrinkOn,
   strict = false,
-  styleId = DEFAULT_STYLE_ID,
+  styleId = CLASSIC_STYLE_ID,
 }: RenderTodayOptions = {}): void {
   const page = (
     <InterfaceStyleProvider styleId={styleId} overrides={STYLE_OVERRIDES}>

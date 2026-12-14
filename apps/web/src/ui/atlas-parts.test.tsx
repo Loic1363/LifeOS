@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { RadarChart, type RadarAxis } from "./charts/RadarChart";
 import { Sparkline } from "./charts/Sparkline";
 import { SegmentedMeter } from "./SegmentedMeter/SegmentedMeter";
+import { RingGauge } from "./RingGauge/RingGauge";
 
 const AXES: readonly RadarAxis[] = [
   {
@@ -86,6 +87,55 @@ describe("Sparkline", () => {
     );
 
     expect(container.querySelector("svg")).toBeNull();
+  });
+});
+
+describe("RingGauge at its small size", () => {
+  it("marks itself small and keeps its share and its text", () => {
+    const { container } = render(
+      <RingGauge size="sm" fraction={0.33} area="gym" text="33%" />,
+    );
+    const ring = container.firstElementChild as HTMLElement;
+
+    expect(ring).toHaveAttribute("data-size", "sm");
+    expect(ring).toHaveAttribute("data-area", "gym");
+    expect(container.querySelectorAll("circle")[1]).toHaveAttribute(
+      "stroke-dashoffset",
+      "67",
+    );
+    expect(ring).toHaveTextContent("33%");
+  });
+
+  it("is of the usual size unless asked", () => {
+    const { container } = render(
+      <RingGauge fraction={0.5} area="body" text="50%" />,
+    );
+
+    expect(container.firstElementChild).toHaveAttribute("data-size", "md");
+  });
+});
+
+describe("SegmentedMeter at its small size", () => {
+  it("draws five steps for a score out of 5", () => {
+    render(
+      <SegmentedMeter
+        label="Mood"
+        value={3}
+        maximum={5}
+        segments={5}
+        valueText="3 / 5"
+        size="sm"
+      />,
+    );
+    const meter = screen.getByRole("meter", { name: "Mood" });
+
+    expect(meter).toHaveAttribute("data-size", "sm");
+    expect(meter).toHaveAttribute("aria-valuetext", "3 / 5");
+    expect(
+      [...meter.children].map(
+        (segment) => (segment as HTMLElement).dataset["fill"],
+      ),
+    ).toEqual(["full", "full", "full", "empty", "empty"]);
   });
 });
 
