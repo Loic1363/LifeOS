@@ -2,6 +2,12 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.7.0] — 2026-12-14
+
+- 0054 — Community files ([report](docs/reports/0054-community-files.md))
+- 0055 — Atlas style, part 1: Today page frame, level hero and key figures ([report](docs/reports/0055-atlas-today-top.md))
+- 0056 — Atlas style, part 2: weekly targets, day list, Logged today, Atlas as default ([report](docs/reports/0056-atlas-today-complete.md))
+
 ## [0.6.2] — 2026-12-13
 
 - 0053 — Security updates of vulnerable dependencies ([report](docs/reports/0053-security-updates.md))
