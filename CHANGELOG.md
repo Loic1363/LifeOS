@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.7.2] — 2026-12-14
+
+- 0058 — Dawarich, part 1: reading the road data ([report](docs/reports/0058-dawarich-data.md))
+
 ## [0.7.1] — 2026-12-14
 
 - 0057 — Atlas fixes: empty day list, XP line wording, long details ([report](docs/reports/0057-atlas-fixes.md))
