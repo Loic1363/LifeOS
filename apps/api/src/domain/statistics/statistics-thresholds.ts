@@ -1,0 +1,20 @@
+export const STATISTICS_PERIOD_DAYS = [30, 90, 365] as const;
+export const SENTENCE_PERIOD_DAYS = 90;
+export const AVERAGE_WINDOW_DAYS = 7;
+export const AVERAGE_WINDOW_MINIMUM_DAYS = 4;
+export const DAILY_VALUES_UP_TO_DAYS = 30;
+export const WEEKDAY_MINIMUM_DAYS = 3;
+export const LINK_MINIMUM_PAIRED_DAYS = 21;
+export const LINK_MINIMUM_VARIED_DAYS = 7;
+export const LINK_MINIMUM_FREEDOM = 5;
+export const LINK_MINIMUM_STRENGTH = 0.25;
+export const LINK_CLEAR_STRENGTH = 0.4;
+export const LINK_STRONG_STRENGTH = 0.6;
+export const LINK_FALSE_DISCOVERY_RATE = 0.05;
+export const RESEMBLANCE_DAYS = 7;
+export const UNUSUAL_SHARE = 0.2;
+export const RECENT_DAYS = 7;
+export const RECENT_MINIMUM_DAYS = 5;
+export const RECENT_CLEAR_DEVIATIONS = 3.5;
+
+export type StatisticsPeriodDays = (typeof STATISTICS_PERIOD_DAYS)[number];

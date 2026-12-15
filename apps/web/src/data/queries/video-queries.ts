@@ -81,6 +81,7 @@ async function reloadAfterVideoChange(client: QueryClient): Promise<void> {
     client.invalidateQueries({ queryKey: queryKeys.allVideoPreviews }),
     client.invalidateQueries({ queryKey: queryKeys.allScores }),
     client.invalidateQueries({ queryKey: queryKeys.allMilestones }),
+    client.invalidateQueries({ queryKey: queryKeys.allStatistics }),
   ]);
 }
 

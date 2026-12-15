@@ -94,6 +94,16 @@ Each chart of the Body, Sleep, Activity, Heart, Drinks and Gym pages shows one s
 | ------------------------------- | ---------------------------------------------------------------------------------- |
 | `GET /api/insights/:area?date=` | The sentence of each chart of an area page, with its tone, its rule and its period |
 
+## Statistics: Insights
+
+The page at `/statistics/insights` (ADR-0042), under "Statistics" in the sidebar, crosses the daily values of LifeOS over 30, 90 or 365 days. It shows two to four series on one time axis, each on its own scale (7-day averages at 90 and 365 days, daily values at 30), the links between series, a sentence for the day and one for the week, and the average of each chosen series per weekday with its number of days.
+
+A link says that two series go together or opposite, on the same day or one day later, with its strength (light, clear, strong) and the number of days it rests on. It is listed only from 21 paired days and after a protection against chance, so real but weak effects stay out until enough days are recorded; at 30 days almost none can pass. A link is never a cause. Everything is computed by the API when the page is opened, and nothing computed is stored.
+
+| Route                                | Purpose                                                                                                                 |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/statistics/insights?days=` | The nineteen daily series with their weekday averages, the links, the two sentences and the days still needed for a link |
+
 ## Learning
 
 The Learning page at `/areas/learning` (ADR-0021) tracks series and books. Series come from TVmaze and books from Open Library, both without a key; only the API calls them, for a search, an addition or a refresh. What is added is stored with its episodes and cover, so the library works without network access. The findings on both services are in [docs/learning/external-catalogs.md](learning/external-catalogs.md).

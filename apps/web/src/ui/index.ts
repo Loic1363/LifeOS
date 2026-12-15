@@ -79,6 +79,21 @@ export type {
   StackedAreaLayer,
   StackedAreaWeek,
 } from "./charts/stacked-area-model";
+export {
+  OverlayChart,
+  SeriesSwatch,
+  WEEK_AVERAGE_HEADING,
+  type OverlayChartProps,
+  type SeriesSwatchProps,
+} from "./charts/OverlayChart";
+export {
+  LINE_PATTERNS,
+  overlayExtent,
+  type LinePattern,
+  type OverlayArea,
+  type OverlayExtent,
+  type OverlaySeries,
+} from "./charts/overlay-model";
 export { DayBars, type DayBar, type DayBarsProps } from "./charts/DayBars";
 export {
   MAP_CREDIT,

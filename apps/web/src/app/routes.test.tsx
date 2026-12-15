@@ -565,8 +565,8 @@ describe('route "/style-guide"', () => {
   it("shows every chart component and its empty state", () => {
     renderAt("/style-guide/charts-and-insights");
     const charts = screen.getByRole("region", { name: "Charts" });
-    expect(within(charts).getAllByRole("figure")).toHaveLength(11);
-    expect(within(charts).getAllByRole("slider")).toHaveLength(9);
+    expect(within(charts).getAllByRole("figure")).toHaveLength(12);
+    expect(within(charts).getAllByRole("slider")).toHaveLength(10);
     expect(
       [...charts.querySelectorAll('[data-part="insight"]')].map(
         (sentence) => sentence.textContent,
@@ -1539,7 +1539,7 @@ describe('the "Calendars" section of the sidebar', () => {
       within(navigation)
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["Areas", "Calendars", "Milestones", "Others"]);
+    ).toEqual(["Areas", "Calendars", "Milestones", "Statistics", "Others"]);
   });
 
   it("leads to the calendar page from a calendar row", async () => {

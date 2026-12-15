@@ -13,6 +13,8 @@
   flex-direction: column;
   gap: var(--border-hairline);
   min-width: var(--calendar-menu-min);
+  max-height: var(--size-menu-max);
+  overflow-y: auto;
   padding: var(--space-1);
   border: var(--border-hairline) solid var(--color-border-control);
   border-radius: var(--radius-lg);

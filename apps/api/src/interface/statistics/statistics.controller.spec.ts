@@ -1,0 +1,142 @@
+import {
+  apiErrorResponseSchema,
+  statisticsInsightsResponseSchema,
+} from "@lifeos/contracts";
+import request from "supertest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { FakeDayLogRepository } from "../../../test/fake-day-log-repository.js";
+import { FakeGarminRecordRepository } from "../../../test/fake-garmin-records.js";
+import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
+import { FixedClock } from "../../../test/fixed-clock.js";
+import { testSleep } from "../../../test/garmin-records.js";
+import { parseBody } from "../../../test/response-body.js";
+import { beers } from "../../../test/score-days.js";
+import { type TestApi, startTestApi } from "../../../test/start-test-api.js";
+import {
+  TUESDAY_15_DECEMBER,
+  drinksLoweringTheNextNight,
+} from "../../../test/statistics-series.js";
+import { addDays } from "../../domain/calendar/calendar-date.js";
+import { emptyDayLog } from "../../domain/day/day-log.js";
+
+const NOON = new Date("2026-12-15T11:00:00Z");
+const DAYS = 90;
+
+let api: TestApi | undefined;
+
+afterEach(async () => {
+  vi.unstubAllGlobals();
+  await api?.app.close();
+  api = undefined;
+});
+
+async function start(withData = true): Promise<TestApi> {
+  const { drinks, sleepScore } = drinksLoweringTheNextNight(
+    withData ? DAYS : 0,
+  );
+  const dateAt = (day: number) => addDays(TUESDAY_15_DECEMBER, day - DAYS + 1);
+  api = await startTestApi({
+    dayLogs: new FakeDayLogRepository(
+      drinks.map((count, day) => ({
+        ...emptyDayLog(dateAt(day)),
+        mood: 3,
+        drinks: count === null || count === 0 ? [] : [beers(count)],
+      })),
+    ),
+    goals: new FakeGoalsRepository(),
+    clock: new FixedClock(NOON),
+    garminRecords: new FakeGarminRecordRepository({
+      sleeps: sleepScore.map((score, day) => testSleep(dateAt(day), { score })),
+    }),
+  });
+  return api;
+}
+
+async function insights(query = "") {
+  const { server } = api ?? (await start());
+  return parseBody(
+    await request(server)
+      .get(`/api/statistics/insights${query}`)
+      .expect(200)
+      .expect("Content-Type", /json/),
+    statisticsInsightsResponseSchema,
+  );
+}
+
+describe("GET /api/statistics/insights", () => {
+  it("answers for 90 days when nothing is asked", async () => {
+    const answer = await insights();
+
+    expect(answer).toMatchObject({
+      days: 90,
+      from: "2026-09-17",
+      to: "2026-12-15",
+      readiness: { state: "enough" },
+    });
+    expect(answer.links[0]).toMatchObject({
+      first: "alcoholicDrinks",
+      second: "sleepScore",
+      direction: "opposite",
+      delay: "nextNight",
+      text: "More alcoholic drinks go with a lower sleep score",
+      delayText: "the next night",
+    });
+  });
+
+  it("gives every series its area, its unit, its days and its weekdays", async () => {
+    const answer = await insights("?days=30");
+    const sleep = answer.series.find((series) => series.key === "sleepScore");
+
+    expect(answer.series).toHaveLength(19);
+    expect(sleep).toMatchObject({ area: "sleep", unit: "score" });
+    expect(sleep?.values).toHaveLength(30);
+    expect(sleep?.averages).toBeNull();
+    expect(sleep?.weekdays.map((weekday) => weekday.days)).toEqual([
+      5, 5, 4, 4, 4, 4, 4,
+    ]);
+  });
+
+  it("adds the averages at 365 days", async () => {
+    const answer = await insights("?days=365");
+
+    expect(
+      answer.series.every(
+        ({ values, averages }) =>
+          values.length === 365 && averages?.length === 365,
+      ),
+    ).toBe(true);
+  });
+
+  it("answers without any data", async () => {
+    await start(false);
+    const answer = await insights();
+
+    expect(answer.links).toEqual([]);
+    expect(answer.sentences).toMatchObject({ day: null, week: null });
+    expect(answer.readiness.state).toBe("noData");
+  });
+
+  it("asks nothing from any other address", async () => {
+    await start();
+    const outside = vi.fn();
+    vi.stubGlobal("fetch", outside);
+    await insights("?days=365");
+
+    expect(outside).not.toHaveBeenCalled();
+  });
+
+  it.each(["days=60", "days=", "days=abc", "date=2026-12-15"])(
+    "refuses %s",
+    async (query) => {
+      const { server } = await start();
+      const { error } = parseBody(
+        await request(server)
+          .get(`/api/statistics/insights?${query}`)
+          .expect(400),
+        apiErrorResponseSchema,
+      );
+
+      expect(error.code).toBe("validation_failed");
+    },
+  );
+});

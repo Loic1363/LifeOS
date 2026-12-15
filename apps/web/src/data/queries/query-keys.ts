@@ -1,6 +1,7 @@
 import type {
   CalendarDateText,
   InsightArea,
+  StatisticsPeriodDays,
   IsoWeekText,
 } from "@lifeos/contracts";
 import type { DayRange, WeekRange } from "../endpoints/endpoints";
@@ -121,6 +122,12 @@ export const queryKeys = {
     "insights",
     area,
     date,
+  ],
+  allStatistics: ["statistics"],
+  statisticsInsights: (days: StatisticsPeriodDays) => [
+    "statistics",
+    "insights",
+    days,
   ],
   allMilestones: ["milestones"],
   character: ["milestones", "character"],

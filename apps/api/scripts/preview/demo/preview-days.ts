@@ -1,6 +1,7 @@
 import type { ReplaceDayInput } from "../../../src/application/day-log/replace-day.ts";
 import {
   type CalendarDate,
+  addDays,
   formatCalendarDate,
 } from "../../../src/domain/calendar/calendar-date.ts";
 import { instantOfLocalTime } from "../../../src/domain/calendar/local-day.ts";
@@ -15,6 +16,7 @@ import {
   type SeededRandom,
   createSeededRandom,
 } from "../../../src/domain/numbers/seeded-random.ts";
+import { energyLostAfter } from "./preview-links.ts";
 import {
   PREVIEW_DAYS,
   PREVIEW_SEED,
@@ -239,7 +241,11 @@ function isUnlogged(day: PreviewDay, random: SeededRandom): boolean {
   );
 }
 
-function dayLogOf(day: PreviewDay, random: SeededRandom): ReplaceDayInput {
+function dayLogOf(
+  day: PreviewDay,
+  dayBefore: ReplaceDayInput | undefined,
+  random: SeededRandom,
+): ReplaceDayInput {
   const evening = eveningOuting(day, random);
   const daytime = daytimeOuting(day, random);
   const wentOut =
@@ -256,7 +262,9 @@ function dayLogOf(day: PreviewDay, random: SeededRandom): ReplaceDayInput {
       ...(evening === null ? [] : [evening]),
     ],
     mood: scored ? score(random.between(2.8, 4.4) + lift) : null,
-    energy: scored ? score(random.between(2.8, 4.4)) : null,
+    energy: scored
+      ? score(random.between(2.8, 4.4) - energyLostAfter(dayBefore))
+      : null,
     memo: random.chance(MEMO_CHANCE) ? random.pick(PREVIEW_MEMOS) : null,
   };
 }
@@ -265,9 +273,17 @@ export function generatePreviewDays(
   today: CalendarDate,
 ): readonly ReplaceDayInput[] {
   const random = createSeededRandom(DAYS_SEED);
-  return previewDays(today).flatMap((day) =>
-    isUnlogged(day, random) ? [] : [dayLogOf(day, random)],
-  );
+  const logged: ReplaceDayInput[] = [];
+  for (const day of previewDays(today)) {
+    if (!isUnlogged(day, random)) {
+      const yesterday = formatCalendarDate(addDays(day.date, -1));
+      const last = logged.at(-1);
+      logged.push(
+        dayLogOf(day, last?.date === yesterday ? last : undefined, random),
+      );
+    }
+  }
+  return logged;
 }
 
 export function wentOutInTheEvening(day: ReplaceDayInput): boolean {

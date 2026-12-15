@@ -90,9 +90,23 @@ describe("On the road, in Today", () => {
     await findRoadIn("ready");
     const targets = screen.getByRole("region", { name: "Weekly targets" });
 
-    expect(targets.nextElementSibling).toBe(
+    expect(targets.parentElement?.nextElementSibling).toBe(
       screen.getByRole("region", { name: "Wednesday" }),
     );
+  });
+
+  it("tells the rail when there is a map to align with the weekly targets", async () => {
+    openToday();
+    expect(await findRoad()).toHaveAttribute("data-map", "true");
+    expect(await findRoadIn("ready")).toHaveAttribute("data-map", "true");
+  });
+
+  it("has no map to align on a day without a track, or without an answer", async () => {
+    const day = readyRoadDay(TODAY);
+    api.roadDays = { [TODAY]: { ...day, track: { ...day.track, lines: [] } } };
+    openToday();
+
+    expect(await findRoadIn("ready")).toHaveAttribute("data-map", "false");
   });
 
   it("reads in one column: the map, the figures, the stops, the week, then the totals", async () => {

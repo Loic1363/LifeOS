@@ -41,7 +41,7 @@ function DayMap({ route }: { route: RoadRouteView }): ReactElement {
     [answer],
   );
   return (
-    <div className={styles["map"]}>
+    <div className={styles["map"]} data-part="road-map">
       {background === undefined ? (
         <div className={styles["waiting"]} />
       ) : (
@@ -117,11 +117,11 @@ function contentOf(
     case "loading":
       return (
         <>
-          <div className={styles["map"]}>
+          <div className={styles["map"]} data-part="road-map">
             <div className={styles["waiting"]} />
           </div>
           <div className={styles["details"]}>
-            <div className={styles["waiting"]} />
+            <div className={styles["waitingDetails"]} />
           </div>
         </>
       );
@@ -138,12 +138,14 @@ function contentOf(
       return (
         <>
           {view.route !== null && <DayMap route={view.route} />}
-          <div className={styles["row"]}>
-            <p className={styles["value"]}>{view.figures}</p>
-            <p className={styles["quiet"]}>{view.drives}</p>
+          <div className={styles["details"]}>
+            <div className={styles["row"]}>
+              <p className={styles["value"]}>{view.figures}</p>
+              <p className={styles["quiet"]}>{view.drives}</p>
+            </div>
+            {view.stops.length > 0 && <Stops key={date} stops={view.stops} />}
+            <Periods periods={view.periods} />
           </div>
-          {view.stops.length > 0 && <Stops key={date} stops={view.stops} />}
-          <Periods periods={view.periods} />
         </>
       );
   }
@@ -167,15 +169,25 @@ export function AtlasRoad({
   }, [day]);
 
   return view.state === "hidden" ? null : (
-    <RoadSection state={view.state}>{contentOf(view, date)}</RoadSection>
+    <RoadSection state={view.state} holdsMap={holdsMap(view)}>
+      {contentOf(view, date)}
+    </RoadSection>
+  );
+}
+
+function holdsMap(view: RoadView): boolean {
+  return (
+    view.state === "loading" || (view.state === "ready" && view.route !== null)
   );
 }
 
 function RoadSection({
   state,
+  holdsMap: withMap,
   children,
 }: {
   state: RoadView["state"];
+  holdsMap: boolean;
   children: ReactNode;
 }): ReactElement {
   const headingId = useId();
@@ -185,6 +197,7 @@ function RoadSection({
       aria-labelledby={headingId}
       aria-busy={state === "loading"}
       data-state={state}
+      data-map={withMap}
     >
       <h2 id={headingId} className={styles["heading"]}>
         {ROAD_TITLE}
