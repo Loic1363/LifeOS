@@ -228,7 +228,7 @@ The API reads the address of a device from the connection. When the connection c
 
 ## Road data
 
-LifeOS reads the drives recorded by Dawarich 1.23.0, a self-hosted location history on the same Raspberry Pi (ADR-0040). It only reads, and stores nothing: answers are kept in memory for a few minutes at most. Today in the Atlas style shows them under the weekly targets, in "On the road": the day's track on a map, the distance and the time on the road, the stops, the week, the month and the year. The block follows the day shown, and is absent while Dawarich is not configured. Setting it up on the Pi is described in `docs/operations/raspberry-pi.md`, "Dawarich".
+LifeOS reads the drives recorded by Dawarich 1.23.0, a self-hosted location history on the same Raspberry Pi (ADR-0040). It only reads, and stores nothing: answers are kept in memory for a few minutes at most. Today in the Atlas style shows them in the right rail, under the records, in "On the road": the day's track on a map, the distance and the time on the road, the stops, the week, the month and the year. The block follows the day shown, and is absent while Dawarich is not configured. Setting it up on the Pi is described in `docs/operations/raspberry-pi.md`, "Dawarich".
 
 | Variable           | Purpose                                                                                                                                            |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |

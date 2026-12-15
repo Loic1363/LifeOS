@@ -7,6 +7,7 @@ import {
   AtlasLoggedToday,
   type AtlasLoggedTodayProps,
 } from "./AtlasLoggedToday";
+import { AtlasRoad } from "./AtlasRoad";
 import styles from "./atlas-rail.module.css";
 
 export interface AtlasRailProps {
@@ -14,6 +15,7 @@ export interface AtlasRailProps {
   readonly today: CalendarDateText | undefined;
   readonly span: AtlasFrameSpan;
   readonly logged: AtlasLoggedTodayProps;
+  readonly shownDay: CalendarDateText | undefined;
 }
 
 export function AtlasRail({
@@ -21,6 +23,7 @@ export function AtlasRail({
   today,
   span,
   logged,
+  shownDay,
 }: AtlasRailProps): ReactElement {
   const headingId = useId();
   const shown = atlasRecords(records, today, span);
@@ -41,6 +44,7 @@ export function AtlasRail({
           <p className={styles["empty"]}>{shown.message}</p>
         )}
       </section>
+      <AtlasRoad date={shownDay} today={today} />
     </div>
   );
 }

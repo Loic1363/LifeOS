@@ -31,20 +31,6 @@ export const STOPS_SHOWN = 5;
 const SEPARATOR = " · ";
 const SAME_PLACE_DECIMALS = 4;
 
-export type RoadSpan = "wide" | "beside" | "under";
-
-export interface RoadLimits {
-  readonly atlasHeroWide: number;
-  readonly atlasHeroNarrow: number;
-}
-
-export function roadSpanAt(width: number, limits: RoadLimits): RoadSpan {
-  if (width === 0 || width >= limits.atlasHeroWide) {
-    return "wide";
-  }
-  return width < limits.atlasHeroNarrow ? "under" : "beside";
-}
-
 export interface RoadStopView {
   readonly key: string;
   readonly name: string;
