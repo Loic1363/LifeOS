@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.8.0] — 2026-12-15
+
+- 0060 — Atlas "On the road" view ([report](docs/reports/0060-atlas-road-view.md))
+
 ## [0.7.3] — 2026-12-14
 
 - 0059 — Atlas thumbnail and centred rail squares ([report](docs/reports/0059-atlas-thumbnail.md))
