@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.9.1] — 2026-12-15
+
+- 0062 — Statistics: Insights page, and map alignment in the Atlas rail ([report](docs/reports/0062-statistics-insights.md))
+
 ## [0.9.0] — 2026-12-15
 
 - No task report since the version before.
