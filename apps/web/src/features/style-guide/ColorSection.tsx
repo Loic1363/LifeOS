@@ -47,6 +47,10 @@ const NEUTRAL_GROUPS: readonly ColorGroup[] = [
     label: "Pixel palette · character, scenes, badges, chest and coin",
     prefixes: ["--color-pixel-"],
   },
+  {
+    label: "Map · ground, water, green, roads, labels, track and markers",
+    prefixes: ["--color-map-"],
+  },
   { label: "Hatch · ground, line and track line", prefixes: ["--hatch-"] },
 ];
 

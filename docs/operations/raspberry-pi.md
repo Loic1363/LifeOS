@@ -76,13 +76,13 @@ The last two lines give the owner of the share and of what it holds, as a name a
 The folder itself is yours, since it holds the environment file; the data folders belong to the `uid:gid` of the share found in step 1, the account LifeOS acts as (usually yours too):
 
 ```
-sudo mkdir -p /mnt/ssd/lifeos/postgres /mnt/ssd/lifeos/backups /mnt/ssd/lifeos/cache /mnt/ssd/lifeos/config /mnt/ssd/lifeos/artwork
-sudo chown "$(id -u):$(id -g)" /mnt/ssd/lifeos
+sudo mkdir -p /mnt/ssd/lifeos/postgres /mnt/ssd/lifeos/backups /mnt/ssd/lifeos/cache /mnt/ssd/lifeos/config /mnt/ssd/lifeos/artwork /mnt/ssd/lifeos/map
+sudo chown "$(id -u):$(id -g)" /mnt/ssd/lifeos /mnt/ssd/lifeos/map
 sudo chmod 750 /mnt/ssd/lifeos
 sudo chown <uid>:<gid> /mnt/ssd/lifeos/backups /mnt/ssd/lifeos/cache /mnt/ssd/lifeos/config /mnt/ssd/lifeos/artwork
 ```
 
-`postgres/` is left to the database container, which gives it to its own user at the first start. If the share does not belong to you, copy files into `backups/` with `sudo` in step 9.
+`postgres/` is left to the database container, which gives it to its own user at the first start. If the share does not belong to you, copy files into `backups/` with `sudo` in step 9. `map/` is yours and may stay empty: see "The map background".
 
 ### 3. Copy the stack to the Pi
 
@@ -528,6 +528,53 @@ When a call to Dawarich fails, the API writes one warning naming the call and th
 | Cities | The cities Dawarich found for the day's points, in the order they were passed |
 
 Dawarich's privacy zones hide points, track lines and visits only from a request that asks for it; LifeOS does not ask, so it shows your road data whole, as Dawarich's own statistics and exports keep it.
+
+### The map background
+
+ADR-0041. The map of "On the road" (Today, Atlas style) takes its background from one file on the Pi, `/mnt/ssd/lifeos/map/region.pmtiles`, which the API reads and never writes. Nothing else is needed, and nothing is asked of an outside service when you look at a map: LifeOS works offline, and nobody learns from the map where you drive. Without the file, LifeOS works all the same: the track is drawn on a plain background with "Map background not installed".
+
+The file is cut out of the free world map of Protomaps, made from OpenStreetMap data, by the official tool `go-pmtiles`, run once in a container and removed after. Choose:
+
+| Value | Meaning |
+| --- | --- |
+| `<build>` | A day of the list at https://maps.protomaps.com/builds/, as `YYYYMMDD`. The builds of the past week are kept |
+| `<west>,<south>,<east>,<north>` | The rectangle to keep, in degrees. For example `166.0,-47.5,179.0,-34.0` is New Zealand |
+| `<zoom>` | The finest zoom, 15 at most. `13` or `14` suits a day of drives; each step roughly doubles the file |
+
+Take a wide rectangle, such as a whole country with a margin: a drive outside it has no background, and Protomaps sees, this one time, the rectangle you ask for. Keep the values to yourself: they belong neither in the repository nor in an issue.
+
+Create the folder if it is missing, then see how large the file will be, without downloading it:
+
+```
+sudo mkdir -p /mnt/ssd/lifeos/map
+sudo chown "$(id -u):$(id -g)" /mnt/ssd/lifeos/map
+docker run --rm protomaps/go-pmtiles:v1.31.2 extract https://build.protomaps.com/<build>.pmtiles /tmp/region.pmtiles --bbox=<west>,<south>,<east>,<north> --maxzoom=<zoom> --dry-run
+df -h /mnt/ssd
+```
+
+Then download it beside the current file, check it, and put it in place:
+
+```
+docker run --rm --user "$(id -u):$(id -g)" -v /mnt/ssd/lifeos/map:/map protomaps/go-pmtiles:v1.31.2 extract https://build.protomaps.com/<build>.pmtiles /map/incoming.pmtiles --bbox=<west>,<south>,<east>,<north> --maxzoom=<zoom>
+docker run --rm -v /mnt/ssd/lifeos/map:/map:ro protomaps/go-pmtiles:v1.31.2 verify /map/incoming.pmtiles
+chmod 644 /mnt/ssd/lifeos/map/incoming.pmtiles
+mv /mnt/ssd/lifeos/map/incoming.pmtiles /mnt/ssd/lifeos/map/region.pmtiles
+docker image rm protomaps/go-pmtiles:v1.31.2
+```
+
+LifeOS uses the new file at once: reload the page. Nothing needs a restart. Run the same commands again when you want a newer map; once or twice a year is plenty. To remove the background, delete `region.pmtiles`.
+
+To check, on the Pi:
+
+```
+curl -s http://localhost/api/road/map; echo
+```
+
+`"state":"installed"` comes with the zooms and the bounds of your file; `"state":"missing"` means that the file is absent, elsewhere, or cannot be read. In the second case `lifeos logs api | grep "Map file"` gives the reason.
+
+The folder is new: if you update from a version without it and did not create it, Docker creates it empty, owned by `root`, and LifeOS starts as usual. The two first commands above then give it to you. The file is in no backup: it can be downloaded again.
+
+The address of a tile says which place is looked at. Neither the proxy nor the API writes it in its logs: the proxy has its access and error logs off for `/api/road/map` (`infra/images/nginx.conf`), and the API logs the state of the file only. Your browser keeps the tiles it showed in its own cache.
 
 ### The registry token
 

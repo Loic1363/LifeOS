@@ -17,6 +17,9 @@ export const HOSTS_NOT_PROXIED = [
 export const YOUTUBE_API_KEY_VARIABLE = "YOUTUBE_API_KEY";
 export const ROAD_DATA_SOURCE_VARIABLE = "ROAD_DATA_SOURCE";
 export const PREVIEW_ROAD_DATA_SOURCE = "demo";
+export const ROAD_MAP_FILE_VARIABLE = "ROAD_MAP_FILE";
+export const PREVIEW_ROAD_MAP_FILE =
+  "apps/api/scripts/preview/demo/map/christchurch.pmtiles";
 
 export const OUTBOUND_VARIABLES_CLEARED = [
   "GARMIN_PERSONAL_API_KEY",
@@ -86,6 +89,7 @@ export function apiEnvironment(
     API_PORT: String(settings.apiPort),
     GARMIN_SYNC_INTERVAL_MINUTES: "0",
     [ROAD_DATA_SOURCE_VARIABLE]: PREVIEW_ROAD_DATA_SOURCE,
+    [ROAD_MAP_FILE_VARIABLE]: PREVIEW_ROAD_MAP_FILE,
     NODE_ENV: "development",
     NODE_USE_ENV_PROXY: "1",
     HTTP_PROXY: CLOSED_PROXY,

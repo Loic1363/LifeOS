@@ -1,0 +1,45 @@
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+  list-style: none;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.plot {
+  display: flex;
+  align-items: flex-end;
+  height: var(--size-atlas-road-day);
+}
+
+.bar {
+  --bar-height: 0%;
+
+  width: 100%;
+  height: var(--bar-height);
+  min-height: var(--border-focus);
+  border-radius: var(--chart-bar-radius);
+  background: var(--chart-bar);
+}
+
+.day[data-highlighted="true"] .bar {
+  background: var(--color-map-track);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+  text-align: center;
+}
+
+.day[data-highlighted="true"] .label {
+  color: var(--color-text-primary);
+  font: var(--text-caption-strong);
+}

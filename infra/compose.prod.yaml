@@ -77,6 +77,7 @@ services:
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
       DAWARICH_URL: ${DAWARICH_URL:-}
       DAWARICH_API_KEY: ${DAWARICH_API_KEY:-}
+      ROAD_MAP_FILE: /map/region.pmtiles
       UPDATER_URL: http://updater:8080
       UPDATER_SECRET_FILE: /updater-secret/secret
       UPDATES_PATH: /updates
@@ -89,6 +90,7 @@ services:
       - ${LIFEOS_DATA_DIR}/backups:/backups:ro
       - ${LIFEOS_DATA_DIR}/config:/overrides/config:ro
       - ${LIFEOS_DATA_DIR}/artwork:/overrides/artwork:ro
+      - ${LIFEOS_DATA_DIR}/map:/map:ro
       - ${LIFEOS_DATA_DIR}/updates:/updates
       - ${LIFEOS_DATA_DIR}/updater-secret:/updater-secret:ro
     depends_on:

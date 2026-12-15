@@ -241,3 +241,5 @@ export {
   usePlans,
   type PlanActions,
 } from "./queries/plans-queries";
+export { roadMapTilesAddress } from "./endpoints/road-endpoints";
+export { useRoadDay, useRoadMap } from "./queries/road-queries";

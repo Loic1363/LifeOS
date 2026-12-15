@@ -33,6 +33,10 @@ import {
   loadRoadConfiguration,
 } from "./road-configuration.js";
 import {
+  ROAD_MAP_CONFIGURATION,
+  loadRoadMapConfiguration,
+} from "./road-map-configuration.js";
+import {
   UPDATES_CONFIGURATION,
   loadUpdatesConfiguration,
 } from "./updates-configuration.js";
@@ -82,6 +86,10 @@ function milestonesConfigurationWithOverridesLogged(): MilestonesConfiguration {
       useFactory: () => loadRoadConfiguration(process.env),
     },
     {
+      provide: ROAD_MAP_CONFIGURATION,
+      useFactory: () => loadRoadMapConfiguration(process.env),
+    },
+    {
       provide: MILESTONES_CONFIGURATION,
       useFactory: milestonesConfigurationWithOverridesLogged,
     },
@@ -109,6 +117,7 @@ function milestonesConfigurationWithOverridesLogged(): MilestonesConfiguration {
     DICTIONARY_CONFIGURATION,
     VIDEO_CONFIGURATION,
     ROAD_CONFIGURATION,
+    ROAD_MAP_CONFIGURATION,
     MILESTONES_CONFIGURATION,
     FILES_CONFIGURATION,
     BUILD_CONFIGURATION,

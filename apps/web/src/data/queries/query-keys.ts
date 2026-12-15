@@ -25,6 +25,8 @@ export const queryKeys = {
   ],
   scoreHistory: (range: DayRange) => ["score", "history", range.from, range.to],
   goals: ["goals"],
+  roadDay: (date: CalendarDateText) => ["road", "day", date],
+  roadMap: ["road", "map"],
   settings: ["settings"],
   about: ["about"],
   updates: ["updates"],

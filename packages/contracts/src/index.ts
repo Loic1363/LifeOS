@@ -1541,3 +1541,24 @@ export type {
   RoadWeekDay,
   RoadYear,
 } from "./road/road.js";
+
+export {
+  ROAD_MAP_STATES,
+  ROAD_MAP_VERSION_PATTERN,
+  ROAD_MAP_ZOOM_HIGHEST,
+  roadMapBoundsSchema,
+  roadMapInstalledSchema,
+  roadMapMissingSchema,
+  roadMapResponseSchema,
+  roadMapTilePathSchema,
+  roadMapTileQuerySchema,
+  roadMapVersionSchema,
+} from "./road/road-map.js";
+export type {
+  RoadMapBounds,
+  RoadMapInstalled,
+  RoadMapResponse,
+  RoadMapState,
+  RoadMapTilePath,
+  RoadMapTileQuery,
+} from "./road/road-map.js";

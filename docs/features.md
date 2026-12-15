@@ -228,14 +228,20 @@ The API reads the address of a device from the connection. When the connection c
 
 ## Road data
 
-LifeOS reads the drives recorded by Dawarich 1.23.0, a self-hosted location history on the same Raspberry Pi (ADR-0040). It only reads, and stores nothing: answers are kept in memory for a few minutes at most. No page shows them yet; the route below is what that page will read. Setting it up on the Pi is described in `docs/operations/raspberry-pi.md`, "Dawarich".
+LifeOS reads the drives recorded by Dawarich 1.23.0, a self-hosted location history on the same Raspberry Pi (ADR-0040). It only reads, and stores nothing: answers are kept in memory for a few minutes at most. Today in the Atlas style shows them under the weekly targets, in "On the road": the day's track on a map, the distance and the time on the road, the stops, the week, the month and the year. The block follows the day shown, and is absent while Dawarich is not configured. Setting it up on the Pi is described in `docs/operations/raspberry-pi.md`, "Dawarich".
 
 | Variable           | Purpose                                                                                                                                            |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DAWARICH_URL`     | The address of Dawarich, such as `http://<pi-address>:3000`. Without it, or without the key, the API starts normally and answers `not_configured`. |
 | `DAWARICH_API_KEY` | The API key of the Dawarich account. Sent to Dawarich in the `Authorization` header only, never logged, never sent to the browser.                 |
 | `ROAD_DATA_SOURCE` | `dawarich` by default; `demo` reads fictional drives in Christchurch, New Zealand, as the local preview does. Refused in production.                |
+| `ROAD_MAP_FILE` | The map file, from the repository root or absolute. Empty by default: the track is then drawn on a plain background with "Map background not installed". |
 
 | Route                       | Purpose                                                                                                                                                          |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/road/day/:date`   | The state of the day (`ready`, `empty`, `not_configured`, `unavailable` with its reason), and when read: the distance, the time on the road, the track, the stops, the cities, the week, the month and the year |
+| `GET /api/road/map` | Whether a map is installed, with its version, its zooms and its bounds |
+| `GET /api/road/map/tiles/:z/:x/:y` | A tile of the installed map |
+
+
+The background of the map is a single file on the same Raspberry Pi (ADR-0041), so no outside service learns from the map where you drive. The map works offline and stays still. Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, prepared by [Protomaps](https://github.com/protomaps/basemaps); drawn with [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) (BSD-3-Clause).

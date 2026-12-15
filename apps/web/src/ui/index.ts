@@ -79,6 +79,15 @@ export type {
   StackedAreaLayer,
   StackedAreaWeek,
 } from "./charts/stacked-area-model";
+export { DayBars, type DayBar, type DayBarsProps } from "./charts/DayBars";
+export {
+  MAP_CREDIT,
+  MAP_FAILED,
+  RouteMap,
+  type RouteMapProps,
+} from "./RouteMap/RouteMap";
+export type { RouteLine, RoutePoint } from "./RouteMap/route-geometry";
+export type { MapBackground } from "./RouteMap/route-map-style";
 export { RingGauge, type RingGaugeProps } from "./RingGauge/RingGauge";
 export { useCountUp } from "./motion/use-count-up";
 export { useElementWidth } from "./GroupedList/use-element-width";

@@ -9,6 +9,7 @@ import {
   formatHeartRate,
   formatPace,
   formatSteps,
+  formatWholeKilometres,
   kilometresParts,
   stepsParts,
 } from "./quantities";
@@ -67,6 +68,14 @@ describe("formatDistance", () => {
     expect(formatDistance(10000)).toBe("10 km");
     expect(formatDistance(999.6)).toBe("1 km");
     expect(distanceParts(21097)).toEqual({ value: "21.1", unit: "km" });
+  });
+});
+
+describe("formatWholeKilometres", () => {
+  it("rounds to whole kilometres and groups thousands", () => {
+    expect(formatWholeKilometres(14_187_740)).toBe("14,188 km");
+    expect(formatWholeKilometres(613_740)).toBe("614 km");
+    expect(formatWholeKilometres(0)).toBe("0 km");
   });
 });
 

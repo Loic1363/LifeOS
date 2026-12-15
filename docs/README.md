@@ -61,6 +61,7 @@ LifeOS is a self-hosted dashboard for health, habits and learning, built to run 
 - [ADR-0038 — Routines: fixed days or frequency, always in the calendar](decisions/ADR-0038-routines-fixed-days-or-frequency.md)
 - [ADR-0039 — Atlas style and score levels](decisions/ADR-0039-atlas-style-and-score-levels.md)
 - [ADR-0040 — Road data from Dawarich](decisions/ADR-0040-road-data-from-dawarich.md)
+- [ADR-0041 — Map tiles served from the Raspberry Pi](decisions/ADR-0041-map-tiles-served-from-the-raspberry-pi.md)
 
 ## Operations
 
