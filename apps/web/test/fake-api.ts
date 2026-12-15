@@ -34,6 +34,8 @@ import {
   type PeopleSeenResponse,
   type ProfileResponse,
   type RecordsResponse,
+  type RoadDayResponse,
+  type RoadMapResponse,
   type ScoreHistoryResponse,
   type ScoreResponse,
   type SettingsResponse,
@@ -71,6 +73,7 @@ import { FakeUpdatesApi } from "./fake-updates-api";
 import { FakeLearningApi } from "./fake-learning-api";
 import { NEW_CHARACTER, NO_ARTWORK_MANIFEST } from "./character-fixtures";
 import { ACHIEVEMENTS, NO_COINS, NO_GAINS } from "./reward-fixtures";
+import { emptyRoadDay } from "./road-fixtures";
 import { EMPTY_SCORE } from "./score-fixtures";
 
 const ETHANOL_GRAMS_PER_MILLILITRE = 0.789;
@@ -290,6 +293,10 @@ export class FakeApi {
   score: ScoreResponse = EMPTY_SCORE;
   scoreHistory: ScoreHistoryResponse = { weeks: [] };
   goals: GoalsResponse = goalsSchema.parse({});
+  roadDays: Readonly<Record<CalendarDateText, RoadDayResponse>> = {};
+  roadConfigured = false;
+  roadFails = false;
+  roadMap: RoadMapResponse = { state: "missing" };
   weeklyTargets: WeeklyTargetsResponse | null = null;
   corridor: PlannedCorridor = NO_CORRIDOR;
   drinkStatistics: DrinkStatisticsResponse | null = null;
@@ -573,6 +580,15 @@ export class FakeApi {
     }
     if (method === "GET" && path === "/weight-plan") {
       return json(200, this.weightPlan());
+    }
+    const roadDate = /^\/road\/day\/(.+)$/.exec(path)?.[1];
+    if (method === "GET" && roadDate !== undefined) {
+      return this.roadFails
+        ? json(500, INTERNAL_ERROR)
+        : json(200, this.roadDay(roadDate));
+    }
+    if (method === "GET" && path === "/road/map") {
+      return json(200, this.roadMap);
     }
     if (method === "GET" && path === "/weeks") {
       return json(200, {
@@ -922,6 +938,12 @@ export class FakeApi {
       weeks.push(this.weekProgress(week));
     }
     return weeks;
+  }
+
+  private roadDay(date: CalendarDateText): RoadDayResponse {
+    return this.roadConfigured
+      ? (this.roadDays[date] ?? emptyRoadDay(date))
+      : { state: "not_configured", date };
   }
 
   private weeklyTargetsOf(

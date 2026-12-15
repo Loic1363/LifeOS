@@ -108,6 +108,20 @@ export interface ThemeFigure {
   readonly hatch: string;
 }
 
+export interface ThemeMap {
+  readonly ground: string;
+  readonly water: string;
+  readonly green: string;
+  readonly road: string;
+  readonly roadMajor: string;
+  readonly label: string;
+  readonly labelHalo: string;
+  readonly track: string;
+  readonly trackCasing: string;
+  readonly marker: string;
+  readonly markerEdge: string;
+}
+
 export interface ThemeShadows {
   readonly raised: string;
   readonly overlay: string;
@@ -173,6 +187,7 @@ export interface Theme {
   };
   readonly chart: ThemeChart;
   readonly figure: ThemeFigure;
+  readonly map: ThemeMap;
   readonly shadow: ThemeShadows;
   readonly scale: ThemeScale;
   readonly variants: ThemeVariants;

@@ -71,6 +71,8 @@ export function toCustomProperties(theme: Theme): CustomProperties {
     ...flatten("chart", mapValues(scale.chartMetricsPx, px)),
     ...flatten("calendar", mapValues(scale.calendarMetricsPx, px)),
     ...flatten("figure", theme.figure),
+    ...flatten("color-map", theme.map),
+    ...flatten("map", mapValues(scale.mapMetricsPx, px)),
     ...flatten("shadow", theme.shadow),
   ]);
 }

@@ -119,6 +119,7 @@ import {
   ROAD_CONFIGURATION,
   type RoadConfiguration,
 } from "../src/interface/configuration/road-configuration.js";
+import { ROAD_MAP_CONFIGURATION } from "../src/interface/configuration/road-map-configuration.js";
 import {
   DISK_PROBE,
   type DiskProbe,
@@ -219,6 +220,7 @@ export async function startTestApi(parts: {
   readonly freshStart?: FakeFreshStartRepository;
   readonly plans?: FakePlanRepository;
   readonly roadAccess?: RoadAccess;
+  readonly roadMapFile?: string;
 }): Promise<TestApi> {
   const calendarEvents =
     parts.calendarEvents ?? new FakeCalendarEventRepository();
@@ -280,6 +282,8 @@ export async function startTestApi(parts: {
     .useValue(parts.clock)
     .overrideProvider(ROAD_CONFIGURATION)
     .useValue(TEST_ROAD_CONFIGURATION)
+    .overrideProvider(ROAD_MAP_CONFIGURATION)
+    .useValue({ file: parts.roadMapFile ?? null })
     .overrideProvider(ROAD_ACCESS)
     .useValue(parts.roadAccess ?? UNCONFIGURED_ROAD)
     .overrideProvider(UPDATER_CLIENT)

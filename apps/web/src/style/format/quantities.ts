@@ -303,6 +303,10 @@ export function formatDistance(metres: number): string {
   return joined(distanceParts(metres));
 }
 
+export function formatWholeKilometres(metres: number): string {
+  return `${grouped(rounded(metres / METRES_PER_KILOMETRE, 0))} km`;
+}
+
 export function stepsParts(steps: number): QuantityParts {
   const whole = rounded(steps, 0);
   return { value: grouped(whole), unit: whole === 1 ? "step" : "steps" };

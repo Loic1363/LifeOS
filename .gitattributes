@@ -26,4 +26,5 @@
 *.gz binary
 *.tgz binary
 *.tar binary
+*.pmtiles binary
 *.7z binary

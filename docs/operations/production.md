@@ -42,5 +42,6 @@ A backup is a folder named after its UTC time and its kind (`lifeos-2026-11-24T0
 | `UPDATES_PATH`                                           | Folder of the releases token and the update settings; `.cache/updates` by default                                                                          |
 | `UPDATER_URL`, `UPDATER_SECRET_FILE`                     | Where the updater answers and the file of the secret it shares with the API; empty in development, where nothing is installed from LifeOS                  |
 | `LIFEOS_RELEASES_REPOSITORY`, `LIFEOS_RELEASES_API_URL`  | The repository whose releases are read (set in the image) and the GitHub API address (`https://api.github.com` by default)                                 |
+| `ROAD_MAP_FILE` | The map file of "On the road"; set to `/map/region.pmtiles` by `compose.prod.yaml`, empty in development (see [Road data](../features.md#road-data)) |
 | `OVERRIDES_PATH`                                         | Folder whose `config/achievements.json`, `config/missions.json` and `artwork/` replace those of the repository or the image when present. Empty by default |
 | `LIFEOS_VERSION`, `LIFEOS_RELEASE_DATE`, `LIFEOS_COMMIT` | Set in the images; in development the version comes from `package.json`                                                                                    |

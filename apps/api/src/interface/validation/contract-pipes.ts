@@ -55,6 +55,8 @@ import {
   type ReadingProgressInput,
   type ReadingProgressPath,
   type RecordIdPath,
+  type RoadMapTilePath,
+  type RoadMapTileQuery,
   type RunningWeeksQuery,
   type PeopleSeenQuery,
   type ProfileInput,
@@ -134,6 +136,8 @@ import {
   readingProgressInputSchema,
   readingProgressPathSchema,
   recordIdPathSchema,
+  roadMapTilePathSchema,
+  roadMapTileQuerySchema,
   runningWeeksQuerySchema,
   peopleSeenQuerySchema,
   profileInputSchema,
@@ -181,6 +185,14 @@ import {
 import { ZodValidationPipe } from "./zod-validation.pipe.js";
 
 export const dayPathPipe = new ZodValidationPipe<DayPath>(dayPathSchema);
+
+export const roadMapTilePathPipe = new ZodValidationPipe<RoadMapTilePath>(
+  roadMapTilePathSchema,
+);
+
+export const roadMapTileQueryPipe = new ZodValidationPipe<RoadMapTileQuery>(
+  roadMapTileQuerySchema,
+);
 
 export const dayRangeQueryPipe = new ZodValidationPipe<DayRangeQuery>(
   dayRangeQuerySchema,

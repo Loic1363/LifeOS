@@ -1,0 +1,163 @@
+.section {
+  --road-aside: var(--size-atlas-road-aside);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  padding-bottom: var(--space-10);
+  border-bottom: var(--border-hairline) solid var(--color-hairline);
+}
+
+.section[data-span="beside"] {
+  --road-aside: var(--size-atlas-road-aside-sm);
+}
+
+.heading {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.content {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.section[data-span="wide"] .content {
+  gap: var(--space-10);
+}
+
+.section[data-span="under"] .content {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-6);
+}
+
+.map {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-atlas-road-map);
+}
+
+.section[data-span="under"] .map {
+  flex: none;
+  height: var(--size-atlas-road-map-narrow);
+}
+
+.aside {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: var(--road-aside);
+  min-width: 0;
+}
+
+.section[data-span="under"] .aside {
+  width: 100%;
+}
+
+.section[data-state="loading"] .aside {
+  height: var(--size-atlas-road-map);
+}
+
+.section[data-state="loading"][data-span="under"] .aside {
+  height: var(--size-atlas-road-aside-waiting);
+}
+
+.waiting {
+  height: 100%;
+  border-radius: var(--radius-lg);
+  background: var(--color-map-ground);
+}
+
+.figures {
+  color: var(--color-text-primary);
+  font: var(--text-heading-sm);
+}
+
+.quiet {
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}
+
+.stops {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.stop {
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stop[data-named="false"] {
+  color: var(--color-text-muted);
+  font: var(--text-body-large);
+}
+
+.times {
+  flex: none;
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.periods,
+.week {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.periods {
+  gap: var(--space-5);
+}
+
+.week {
+  gap: var(--space-3);
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.total {
+  color: var(--color-text-primary);
+  font: var(--text-body-large-strong);
+  font-variant-numeric: tabular-nums;
+}

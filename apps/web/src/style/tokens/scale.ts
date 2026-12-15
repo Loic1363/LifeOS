@@ -170,6 +170,12 @@ export const sizesPx = {
   atlasListCompact: 560,
   atlasLoggedMeter: 96,
   atlasTargetShare: 216,
+  atlasRoadMap: 440,
+  atlasRoadMapNarrow: 280,
+  atlasRoadAsideWaiting: 360,
+  atlasRoadAside: 320,
+  atlasRoadAsideSm: 280,
+  atlasRoadDay: 56,
 } as const;
 
 export const chartMetricsPx = {
@@ -206,6 +212,18 @@ export const chartMetricsPx = {
   ringStrokeSm: 6,
   stackedHeight: 224,
   endDotRadius: 4,
+} as const;
+
+export const mapMetricsPx = {
+  trackWidth: 4,
+  trackCasingWidth: 7,
+  markerRadius: 5,
+  markerEdgeWidth: 2,
+  roadWidth: 1,
+  highwayWidth: 2,
+  waterwayWidth: 1,
+  labelHaloWidth: 1,
+  fitMargin: 40,
 } as const;
 
 export const calendarMetricsPx = {
@@ -300,6 +318,7 @@ export const defaultScale = {
   gutterPx,
   chartMetricsPx,
   chartProportions,
+  mapMetricsPx,
   calendarMetricsPx,
   proportions,
   opacities,
@@ -324,6 +343,7 @@ export interface ThemeScale {
   readonly gutterPx: Numbers<typeof gutterPx>;
   readonly chartMetricsPx: Numbers<typeof chartMetricsPx>;
   readonly chartProportions: Numbers<typeof chartProportions>;
+  readonly mapMetricsPx: Numbers<typeof mapMetricsPx>;
   readonly calendarMetricsPx: Numbers<typeof calendarMetricsPx>;
   readonly proportions: Texts<typeof proportions>;
   readonly opacities: Texts<typeof opacities>;

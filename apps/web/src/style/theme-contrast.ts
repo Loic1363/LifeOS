@@ -32,7 +32,7 @@ function pairs(
 }
 
 function textPairs(theme: Theme): ContrastPair[] {
-  const { color, hatch } = theme;
+  const { color, hatch, map } = theme;
   const surfaces: Named = Object.entries(color.surface).map(
     ([name, value]) => [`the ${name} surface`, value] as const,
   );
@@ -103,6 +103,11 @@ function textPairs(theme: Theme): ContrastPair[] {
     ...pairs("text", "neutral card link", color.card.neutral.edge, [
       ["the neutral card tint", color.card.neutral.tint],
     ]),
+    ...pairs("text", "map label", map.label, [
+      ["the map ground", map.ground],
+      ["the map water", map.water],
+      ["the map green", map.green],
+    ]),
     ...pairs("text", "home link text", color.home.edge, [
       ["the home tint", color.home.tint],
     ]),
@@ -110,7 +115,7 @@ function textPairs(theme: Theme): ContrastPair[] {
 }
 
 function markPairs(theme: Theme): ContrastPair[] {
-  const { color, chart, figure } = theme;
+  const { color, chart, figure, map } = theme;
   const pages: Named = [
     ["the raised surface", color.surface.raised],
     ["the canvas surface", color.surface.canvas],
@@ -180,6 +185,14 @@ function markPairs(theme: Theme): ContrastPair[] {
     ...pairs("mark", "pixel dark grey", color.pixel.dark, [
       ["the pixel fill", color.pixel.paper],
     ]),
+    ...(["track", "marker"] as const).flatMap((mark) =>
+      pairs("mark", `map ${mark}`, map[mark], [
+        ["the map ground", map.ground],
+        ["the map water", map.water],
+        ["the map green", map.green],
+        ["the map road", map.road],
+      ]),
+    ),
     ...pairs("mark", "character outline", color.pixelFigure.ink, [
       ["the character fill", color.pixelFigure.paper],
     ]),

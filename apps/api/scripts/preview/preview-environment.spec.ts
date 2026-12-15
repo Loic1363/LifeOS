@@ -1,3 +1,4 @@
+import { readFile, stat } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { PreviewDatabaseRefusal } from "./preview-database.ts";
 import {
@@ -7,7 +8,9 @@ import {
   LOCAL_ADDRESSES,
   OUTBOUND_VARIABLES_CLEARED,
   PREVIEW_ROAD_DATA_SOURCE,
+  PREVIEW_ROAD_MAP_FILE,
   ROAD_DATA_SOURCE_VARIABLE,
+  ROAD_MAP_FILE_VARIABLE,
   WEB_PORT,
   YOUTUBE_API_KEY_VARIABLE,
   YOUTUBE_HOSTS_LET_THROUGH,
@@ -91,6 +94,25 @@ describe("the environment of the preview API", () => {
       PREVIEW_ROAD_DATA_SOURCE,
     );
     expect(PREVIEW_ROAD_DATA_SOURCE).toBe("demo");
+  });
+
+  it("draws the road map from the fictional file of the preview, never from the map of .env", () => {
+    const withMap = apiEnvironment(
+      { ...DEVELOPMENT, ROAD_MAP_FILE: "D:\\Maps\\region.pmtiles" },
+      settings,
+    );
+
+    expect(withMap[ROAD_MAP_FILE_VARIABLE]).toBe(PREVIEW_ROAD_MAP_FILE);
+  });
+
+  it("finds that file in the repository, small, with its credit beside it", async () => {
+    const root = new URL("../../../../", import.meta.url);
+    const file = new URL(PREVIEW_ROAD_MAP_FILE, root);
+
+    expect((await stat(file)).size).toBeLessThanOrEqual(5_000_000);
+    expect(await readFile(new URL("README.md", file), "utf8")).toContain(
+      "© OpenStreetMap contributors",
+    );
   });
 
   it("sends any remaining outbound request to a closed local port", () => {

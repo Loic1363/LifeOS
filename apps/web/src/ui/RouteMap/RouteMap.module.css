@@ -1,0 +1,44 @@
+.frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-map-ground);
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+.credit,
+.note {
+  position: absolute;
+  bottom: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-map-ground);
+  color: var(--color-map-label);
+  font: var(--text-tick);
+}
+
+.credit {
+  right: 0;
+  border-top-left-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.credit:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+}
+
+.credit:focus-visible {
+  outline-offset: calc(-1 * var(--border-focus));
+}
+
+.note {
+  left: 0;
+  border-top-right-radius: var(--radius-sm);
+}
