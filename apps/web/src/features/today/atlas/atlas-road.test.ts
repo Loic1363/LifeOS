@@ -6,13 +6,12 @@ import {
   emptyRoadDay,
   readyRoadDay,
 } from "../../../../test/road-fixtures";
-import { defaultScale, formatTime } from "../../../style";
+import { formatTime } from "../../../style";
 import {
   drivesText,
   mapBackgroundOf,
   moreStopsText,
   placesOf,
-  roadSpanAt,
   roadView,
   stopTimes,
   type RoadAnswer,
@@ -188,16 +187,6 @@ describe("the small texts", () => {
       "4 drives",
     ]);
     expect(moreStopsText(3)).toBe("Show 3 more");
-  });
-});
-
-describe("roadSpanAt", () => {
-  it("sets the column beside the map in the main column of 1920 and 1440, and under it on a phone", () => {
-    const { sizesPx } = defaultScale;
-
-    expect(
-      [0, 1167, 703, 358].map((width) => roadSpanAt(width, sizesPx)),
-    ).toEqual(["wide", "wide", "beside", "under"]);
   });
 });
 

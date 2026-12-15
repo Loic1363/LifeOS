@@ -5,7 +5,6 @@ import { TodayHero } from "../TodayHero";
 import { atlasFrameSpanAt } from "./atlas-frame";
 import { AtlasDayList } from "./AtlasDayList";
 import { AtlasRail } from "./AtlasRail";
-import { AtlasRoad } from "./AtlasRoad";
 import { AtlasWeeklyTargets } from "./AtlasWeeklyTargets";
 import styles from "./atlas-frame.module.css";
 
@@ -33,6 +32,7 @@ export function AtlasTodayFrame({
           today={hero.today}
           span={span}
           logged={day}
+          shownDay={week.through}
         />
       </div>
       <div className={styles["rest"]}>
@@ -42,7 +42,6 @@ export function AtlasTodayFrame({
           today={week.today}
           onEditGoals={week.onEditGoals}
         />
-        <AtlasRoad date={week.through} today={week.today} />
         <AtlasDayList {...day} />
       </div>
     </div>

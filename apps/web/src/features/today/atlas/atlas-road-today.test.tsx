@@ -18,6 +18,8 @@ vi.mock("../../../ui/RouteMap/still-map", () => fakeStillMapModule());
 
 const TODAY = "2026-11-11";
 const YESTERDAY = "2026-11-10";
+const FRAME_AT_1920_PX = 1624;
+const FRAME_ON_A_PHONE_PX = 358;
 const NOON_ON_TODAY = (): Date => new Date("2026-11-11T11:00:00.000Z");
 
 let api: FakeApi;
@@ -51,6 +53,12 @@ async function findRoadIn(state: string): Promise<HTMLElement> {
   return findRoad();
 }
 
+function inReadingOrder(one: Element, other: Element): number {
+  return one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING
+    ? -1
+    : 1;
+}
+
 function roadRequests(): readonly string[] {
   return api.requests
     .map((request) => request.path)
@@ -58,14 +66,49 @@ function roadRequests(): readonly string[] {
 }
 
 describe("On the road, in Today", () => {
-  it("sits between the weekly targets and the day list, in Atlas only", async () => {
-    openToday();
-    const road = await findRoadIn("ready");
-    const targets = screen.getByRole("region", { name: "Weekly targets" });
-    const day = screen.getByRole("region", { name: "Wednesday" });
+  it.each([
+    ["split", FRAME_AT_1920_PX],
+    ["stacked", FRAME_ON_A_PHONE_PX],
+  ])(
+    "is the last item of the rail, directly under the records, in a %s frame",
+    async (span, width) => {
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
+        width,
+      );
+      openToday();
+      const road = await findRoadIn("ready");
+      const records = screen.getByRole("region", { name: "Records" });
 
-    expect(targets.nextElementSibling).toBe(road);
-    expect(road.nextElementSibling).toBe(day);
+      expect(road.parentElement).toHaveAttribute("data-span", span);
+      expect(records.nextElementSibling).toBe(road);
+      expect(road.nextElementSibling).toBeNull();
+    },
+  );
+
+  it("leaves the weekly targets directly followed by the day list", async () => {
+    openToday();
+    await findRoadIn("ready");
+    const targets = screen.getByRole("region", { name: "Weekly targets" });
+
+    expect(targets.nextElementSibling).toBe(
+      screen.getByRole("region", { name: "Wednesday" }),
+    );
+  });
+
+  it("reads in one column: the map, the figures, the stops, the week, then the totals", async () => {
+    openToday();
+    const road = within(await findRoadIn("ready"));
+    const parts = [
+      await road.findByRole("img", { name: /^Map of the day's track/ }),
+      road.getByText("65.2 km · 1 h 12 min"),
+      road.getByText("3 drives"),
+      road.getByRole("list", { name: "Stops" }),
+      road.getByRole("list", { name: "Week 46" }),
+      road.getByText("November 2026"),
+      road.getByText("2026"),
+    ];
+
+    expect(parts.toSorted(inReadingOrder)).toEqual(parts);
   });
 
   it.each(["classic", "source"])("is never asked for in %s", async (style) => {
@@ -189,6 +232,9 @@ describe("On the road, in Today", () => {
 
     expect(road).toHaveAttribute("aria-busy", "true");
     expect(road).toHaveAttribute("data-state", "loading");
+    expect(road.parentElement).toContainElement(
+      screen.getByRole("region", { name: "Records" }),
+    );
   });
 
   it("is not shown when road data is not configured, and remembers a yes and nothing else", async () => {

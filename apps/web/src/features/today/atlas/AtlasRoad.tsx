@@ -8,13 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRoadDay, useRoadMap } from "../../../data";
-import {
-  DayBars,
-  LinkButton,
-  RouteMap,
-  useElementWidth,
-  useTheme,
-} from "../../../ui";
+import { DayBars, LinkButton, RouteMap } from "../../../ui";
 import {
   NO_MAP_BACKGROUND,
   ROAD_TITLE,
@@ -22,7 +16,6 @@ import {
   STOPS_SHOWN,
   mapBackgroundOf,
   moreStopsText,
-  roadSpanAt,
   roadView,
   type RoadPeriodsView,
   type RoadRouteView,
@@ -74,13 +67,13 @@ function Stops({ stops }: { stops: readonly RoadStopView[] }): ReactElement {
         {shown.map((stop) => (
           <li key={stop.key} className={styles["row"]}>
             <span
-              className={styles["stop"]}
+              className={styles["name"]}
               data-named={stop.named}
               title={stop.name}
             >
               {stop.name}
             </span>
-            <span className={styles["times"]}>{stop.times}</span>
+            <span className={styles["value"]}>{stop.times}</span>
           </li>
         ))}
       </ol>
@@ -101,14 +94,14 @@ function Periods({ periods }: { periods: RoadPeriodsView }): ReactElement {
   return (
     <div className={styles["periods"]}>
       <div className={styles["week"]}>
-        <h3 className={styles["label"]}>{periods.week}</h3>
+        <h3 className={styles["weekName"]}>{periods.week}</h3>
         <DayBars label={periods.week} bars={periods.days} />
       </div>
-      <dl className={styles["totals"]}>
+      <dl className={styles["rows"]}>
         {periods.totals.map((total) => (
           <div key={total.name} className={styles["row"]}>
-            <dt className={styles["label"]}>{total.name}</dt>
-            <dd className={styles["total"]}>{total.distance}</dd>
+            <dt className={styles["name"]}>{total.name}</dt>
+            <dd className={styles["value"]}>{total.distance}</dd>
           </div>
         ))}
       </dl>
@@ -127,7 +120,7 @@ function contentOf(
           <div className={styles["map"]}>
             <div className={styles["waiting"]} />
           </div>
-          <div className={styles["aside"]}>
+          <div className={styles["details"]}>
             <div className={styles["waiting"]} />
           </div>
         </>
@@ -136,23 +129,21 @@ function contentOf(
       return <p className={styles["quiet"]}>{view.message}</p>;
     case "empty":
       return (
-        <div className={styles["aside"]}>
+        <>
           <p className={styles["quiet"]}>{view.message}</p>
           <Periods periods={view.periods} />
-        </div>
+        </>
       );
     case "ready":
       return (
         <>
           {view.route !== null && <DayMap route={view.route} />}
-          <div className={styles["aside"]}>
-            <div>
-              <p className={styles["figures"]}>{view.figures}</p>
-              <p className={styles["quiet"]}>{view.drives}</p>
-            </div>
-            {view.stops.length > 0 && <Stops key={date} stops={view.stops} />}
-            <Periods periods={view.periods} />
+          <div className={styles["row"]}>
+            <p className={styles["value"]}>{view.figures}</p>
+            <p className={styles["quiet"]}>{view.drives}</p>
           </div>
+          {view.stops.length > 0 && <Stops key={date} stops={view.stops} />}
+          <Periods periods={view.periods} />
         </>
       );
   }
@@ -188,16 +179,12 @@ function RoadSection({
   children: ReactNode;
 }): ReactElement {
   const headingId = useId();
-  const [section, width] = useElementWidth();
-  const { sizesPx } = useTheme().scale;
   return (
     <section
-      ref={section}
       className={styles["section"]}
       aria-labelledby={headingId}
       aria-busy={state === "loading"}
       data-state={state}
-      data-span={roadSpanAt(width, sizesPx)}
     >
       <h2 id={headingId} className={styles["heading"]}>
         {ROAD_TITLE}

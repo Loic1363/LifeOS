@@ -170,11 +170,8 @@ export const sizesPx = {
   atlasListCompact: 560,
   atlasLoggedMeter: 96,
   atlasTargetShare: 216,
-  atlasRoadMap: 440,
-  atlasRoadMapNarrow: 280,
-  atlasRoadAsideWaiting: 360,
-  atlasRoadAside: 320,
-  atlasRoadAsideSm: 280,
+  atlasRoadMap: 280,
+  atlasRoadDetailsWaiting: 325,
   atlasRoadDay: 56,
 } as const;
 
