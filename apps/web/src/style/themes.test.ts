@@ -65,6 +65,10 @@ const NEW_TOKEN_GROUPS = [
   "--size-sparkline-",
   "--map-",
   "--color-map-",
+  "--size-insights-",
+  "--size-series-swatch",
+  "--size-menu-max",
+  "--chart-series-dash-",
 ];
 
 const REMOVED_WITH_THE_HOUR_GRID = [

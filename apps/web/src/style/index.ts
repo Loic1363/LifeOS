@@ -286,3 +286,10 @@ export {
   type PlanRhythmWords,
   type PlanStateName,
 } from "./format/plans";
+export {
+  STATISTIC_UNIT_LABELS,
+  formatShortStatistic,
+  formatStatistic,
+  formatStatisticRange,
+  type StatisticUnit,
+} from "./format/statistics";

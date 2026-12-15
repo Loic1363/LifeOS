@@ -1,0 +1,206 @@
+.chart {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+.summary {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.plot {
+  position: relative;
+  width: 100%;
+  height: var(--chart-height-lg);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gridline {
+  stroke: var(--chart-gridline);
+  stroke-width: var(--border-hairline);
+  shape-rendering: crispEdges;
+}
+
+.tick {
+  fill: var(--color-text-muted);
+  font: var(--text-tick);
+  text-anchor: middle;
+}
+
+.series,
+.swatch {
+  --series-color: var(--color-marker-neutral);
+}
+
+.line {
+  fill: none;
+  stroke: var(--series-color);
+  stroke-width: var(--border-tile-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-pattern="dashed"] > .line {
+  stroke-dasharray: var(--chart-series-dash-second);
+}
+
+[data-pattern="dotted"] > .line {
+  stroke-dasharray: var(--chart-series-dash-third);
+}
+
+.dot {
+  fill: var(--series-color);
+}
+
+.point {
+  fill: var(--series-color);
+  stroke: var(--color-surface-canvas);
+  stroke-width: var(--border-focus);
+}
+
+[data-area="body"] {
+  --series-color: var(--color-area-body-accent);
+}
+
+[data-area="sleep"] {
+  --series-color: var(--color-area-sleep-accent);
+}
+
+[data-area="activity"] {
+  --series-color: var(--color-area-activity-accent);
+}
+
+[data-area="heart"] {
+  --series-color: var(--color-area-heart-accent);
+}
+
+[data-area="drinks"] {
+  --series-color: var(--color-area-drinks-accent);
+}
+
+[data-area="social"] {
+  --series-color: var(--color-area-social-accent);
+}
+
+[data-area="learning"] {
+  --series-color: var(--color-area-learning-accent);
+}
+
+[data-area="gym"] {
+  --series-color: var(--color-area-gym-accent);
+}
+
+.swatch {
+  flex: none;
+  width: var(--size-series-swatch);
+  height: var(--size-marker-sm);
+}
+
+.guide {
+  stroke: var(--chart-marker-color);
+  stroke-dasharray: var(--chart-marker-dash);
+  stroke-width: var(--border-hairline);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.reader:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus-ring);
+  outline-offset: var(--space-1);
+}
+
+.tooltip {
+  --viewport-shift: 0;
+
+  position: absolute;
+  bottom: 100%;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  width: max-content;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  translate: var(--viewport-shift);
+}
+
+.tooltip[data-averaged="true"] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.tooltipDay {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.tooltip[data-averaged="false"] .tooltipDay {
+  grid-column: 1 / -1;
+}
+
+.tooltipHeading {
+  color: var(--color-text-muted);
+  font: var(--text-tick);
+  text-align: right;
+}
+
+.tooltipRow {
+  display: contents;
+}
+
+.tooltipName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.tooltipValue,
+.tooltipAverage {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tooltipValue {
+  color: var(--color-text-primary);
+  font: var(--text-caption-strong);
+}
+
+.tooltipAverage {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--color-text-muted);
+  font: var(--text-body);
+  text-align: center;
+}

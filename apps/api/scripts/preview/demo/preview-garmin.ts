@@ -24,6 +24,7 @@ import {
   createSeededRandom,
 } from "../../../src/domain/numbers/seeded-random.ts";
 import { HIKE_DAYS_AGO, wentOutInTheEvening } from "./preview-days.ts";
+import { minutesSleptAfter, sleepScoreLostAfter } from "./preview-links.ts";
 import {
   PREVIEW_SEED,
   type PreviewDay,
@@ -152,6 +153,7 @@ function previewRun(
 
 function previewSleep(
   day: PreviewDay,
+  dayBefore: ReplaceDayInput | undefined,
   afterEveningOut: boolean,
   random: SeededRandom,
 ): GarminSleep {
@@ -162,7 +164,10 @@ function previewSleep(
       : 22 * MINUTES_PER_HOUR + 45) +
     random.integer(0, 6) * 10;
   const asleepMinutes = rounded(
-    (afterEveningOut ? 365 : 410) + 20 * day.progress + random.between(-30, 30),
+    (afterEveningOut ? 365 : 410) +
+      20 * day.progress +
+      minutesSleptAfter(dayBefore) +
+      random.between(-30, 30),
   );
   const totalSeconds = asleepMinutes * SECONDS_PER_MINUTE;
   const deepSeconds = rounded(totalSeconds * random.between(0.15, 0.22), -1);
@@ -177,7 +182,7 @@ function previewSleep(
       rounded(
         68 +
           12 * day.progress -
-          (afterEveningOut ? 14 : 0) +
+          sleepScoreLostAfter(dayBefore) +
           random.between(-7, 7),
       ),
     ),
@@ -307,6 +312,7 @@ export function generatePreviewGarmin(
   days: readonly ReplaceDayInput[],
 ): GarminRecords {
   const random = createSeededRandom(GARMIN_SEED);
+  const loggedDays = new Map(days.map((day) => [day.date, day]));
   const eveningsOut = new Set(
     days.filter(wentOutInTheEvening).map((day) => day.date),
   );
@@ -314,9 +320,8 @@ export function generatePreviewGarmin(
   const sleeps: GarminSleep[] = [];
   const activities: GarminActivity[] = [];
   for (const day of previewDays(today)) {
-    const afterEveningOut = eveningsOut.has(
-      formatCalendarDate(addDays(day.date, -1)),
-    );
+    const yesterday = formatCalendarDate(addDays(day.date, -1));
+    const afterEveningOut = eveningsOut.has(yesterday);
     const plan = plannedRun(day, random);
     const runs =
       plan === null
@@ -330,7 +335,9 @@ export function generatePreviewGarmin(
             ),
           ];
     activities.push(...runs);
-    sleeps.push(previewSleep(day, afterEveningOut, random));
+    sleeps.push(
+      previewSleep(day, loggedDays.get(yesterday), afterEveningOut, random),
+    );
     dailySummaries.push(
       previewDailySummary(day, runs, afterEveningOut, random),
     );

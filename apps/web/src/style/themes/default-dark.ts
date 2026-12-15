@@ -197,6 +197,8 @@ export const theme: Theme = {
     referenceDash: "2 4",
     projectionColor: strongMark,
     projectionDash: "6 4",
+    seriesDashSecond: "8 5",
+    seriesDashThird: "1 5",
     outsideCorridor: softRed,
     progressTrack: "#343434",
     progressFill: ink,

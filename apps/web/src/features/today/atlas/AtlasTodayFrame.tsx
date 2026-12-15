@@ -7,6 +7,7 @@ import { AtlasDayList } from "./AtlasDayList";
 import { AtlasRail } from "./AtlasRail";
 import { AtlasWeeklyTargets } from "./AtlasWeeklyTargets";
 import styles from "./atlas-frame.module.css";
+import { useLeadHeight } from "./use-lead-height";
 
 export function AtlasTodayFrame({
   hero,
@@ -14,6 +15,7 @@ export function AtlasTodayFrame({
   day,
 }: TodayFrameProps): ReactElement {
   const [frame, width] = useElementWidth();
+  const { rail, top, targets } = useLeadHeight();
   const { sizesPx } = useTheme().scale;
   const span = atlasFrameSpanAt(width, sizesPx);
   return (
@@ -23,11 +25,12 @@ export function AtlasTodayFrame({
       data-style="atlas"
       data-span={span}
     >
-      <div className={styles["top"]}>
+      <div ref={top} className={styles["top"]}>
         <TodayHero {...hero} />
       </div>
       <div className={styles["rail"]}>
         <AtlasRail
+          railRef={rail}
           records={hero.records}
           today={hero.today}
           span={span}
@@ -36,12 +39,14 @@ export function AtlasTodayFrame({
         />
       </div>
       <div className={styles["rest"]}>
-        <AtlasWeeklyTargets
-          isoWeek={week.isoWeek}
-          through={week.through}
-          today={week.today}
-          onEditGoals={week.onEditGoals}
-        />
+        <div ref={targets} data-part="weekly-targets">
+          <AtlasWeeklyTargets
+            isoWeek={week.isoWeek}
+            through={week.through}
+            today={week.today}
+            onEditGoals={week.onEditGoals}
+          />
+        </div>
         <AtlasDayList {...day} />
       </div>
     </div>

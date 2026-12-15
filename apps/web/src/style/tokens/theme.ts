@@ -170,6 +170,8 @@ export interface ThemeChart {
   readonly projectionColor: string;
   readonly projectionDash: string;
   readonly outsideCorridor: string;
+  readonly seriesDashSecond: string;
+  readonly seriesDashThird: string;
   readonly progressTrack: string;
   readonly progressFill: string;
   readonly progressOver: string;

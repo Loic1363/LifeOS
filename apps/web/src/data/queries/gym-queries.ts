@@ -116,6 +116,7 @@ async function reloadGym(client: QueryClient): Promise<void> {
     client.invalidateQueries({ queryKey: queryKeys.allGym }),
     client.invalidateQueries({ queryKey: queryKeys.allScores }),
     client.invalidateQueries({ queryKey: queryKeys.allMilestones }),
+    client.invalidateQueries({ queryKey: queryKeys.allStatistics }),
     client.invalidateQueries({ queryKey: queryKeys.allOccurrences }),
     client.invalidateQueries({ queryKey: queryKeys.allInsights }),
     client.invalidateQueries({ queryKey: queryKeys.allPlans }),

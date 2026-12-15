@@ -2,7 +2,9 @@ import { useState, type ReactElement } from "react";
 import {
   formatDrinks,
   formatDayMonth,
+  formatDuration,
   formatKilocalories,
+  formatSteps,
   formatWeight,
 } from "../../style";
 import {
@@ -17,12 +19,14 @@ import {
   PageHeader,
   ProgressBar,
   RecordList,
+  OverlayChart,
   SegmentedControl,
   TrendChart,
   type ChartBar,
   type ChartInsight,
   type ChartLegendItem,
   type KpiDelta,
+  type OverlaySeries,
   type SegmentedOption,
 } from "../../ui";
 import { GuideGroup, GuideSection } from "./guide-layout";
@@ -105,6 +109,44 @@ const SAMPLE_WEIGHTS = sampleDays.slice(0, 60).map((index) => ({
         10,
     ) / 10,
 }));
+
+const SAMPLE_OVERLAY: readonly OverlaySeries[] = [
+  {
+    key: "steps",
+    label: "Steps",
+    area: "activity",
+    pattern: "solid",
+    values: sampleDays.map(
+      (index) => 8000 + Math.round(Math.sin(index / 5) * 2400),
+    ),
+    averages: null,
+    formatValue: formatSteps,
+  },
+  {
+    key: "sleepScore",
+    label: "Sleep score",
+    area: "sleep",
+    pattern: "solid",
+    values: sampleDays.map((index) =>
+      index > 40 && index < 46
+        ? null
+        : 72 + Math.round(Math.cos(index / 6) * 9),
+    ),
+    averages: null,
+    formatValue: String,
+  },
+  {
+    key: "sleepDuration",
+    label: "Sleep duration",
+    area: "sleep",
+    pattern: "dashed",
+    values: sampleDays.map(
+      (index) => 25200 + Math.round(Math.sin(index / 9) * 2400),
+    ),
+    averages: null,
+    formatValue: formatDuration,
+  },
+];
 
 const LAST_SAMPLE = SAMPLE_WEIGHTS.at(-1) ?? {
   date: sampleDay(59),
@@ -271,6 +313,15 @@ export function ChartSection(): ReactElement {
           size="md"
           emptyMessage="Log two weights to see the curve"
           formatValue={formatWeight}
+        />
+      </GuideGroup>
+      <GuideGroup label="OverlayChart · up to four series on one time axis, each on its own scale, two of one area told apart by the line">
+        <OverlayChart
+          title="Sample series together"
+          summary="Eighty-four sample days of steps, sleep score and sleep duration."
+          emptyMessage="No value for these series"
+          series={SAMPLE_OVERLAY}
+          days={sampleDays.map(sampleDay)}
         />
       </GuideGroup>
       <GuideGroup label="BarChart · large, limit line, last bar emphasized">

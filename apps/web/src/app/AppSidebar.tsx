@@ -1,3 +1,4 @@
+import { ChartIcon } from "@solar-icons/react/linear/chart";
 import { ChecklistMinimalisticIcon } from "@solar-icons/react/linear/checklist-minimalistic";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
 import { HomeIcon } from "@solar-icons/react/linear/home";
@@ -26,6 +27,7 @@ import {
   CALENDAR_PATH,
   CHARACTER_PATH,
   FILES_PATH,
+  INSIGHTS_PATH,
   PLANS_PATH,
   SETTINGS_PATH,
   SHOP_PATH,
@@ -108,6 +110,13 @@ export function AppSidebar(): ReactElement {
           to={SHOP_PATH}
           icon={<Icon glyph={Shop2Icon} />}
           label="Shop"
+        />
+      </SidebarSection>
+      <SidebarSection label="Statistics">
+        <SidebarLink
+          to={INSIGHTS_PATH}
+          icon={<Icon glyph={ChartIcon} />}
+          label="Insights"
         />
       </SidebarSection>
       <SidebarSection label="Others">

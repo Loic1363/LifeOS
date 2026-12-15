@@ -1,5 +1,5 @@
 import type { CalendarDateText, RecordsResponse } from "@lifeos/contracts";
-import { useId, type ReactElement } from "react";
+import { useId, type ReactElement, type RefObject } from "react";
 import { HighlightList } from "../../../ui";
 import type { AtlasFrameSpan } from "./atlas-frame";
 import { RECORDS_LABEL, atlasRecords } from "./atlas-rail";
@@ -11,6 +11,7 @@ import { AtlasRoad } from "./AtlasRoad";
 import styles from "./atlas-rail.module.css";
 
 export interface AtlasRailProps {
+  readonly railRef: RefObject<HTMLDivElement | null>;
   readonly records: RecordsResponse | undefined;
   readonly today: CalendarDateText | undefined;
   readonly span: AtlasFrameSpan;
@@ -19,6 +20,7 @@ export interface AtlasRailProps {
 }
 
 export function AtlasRail({
+  railRef,
   records,
   today,
   span,
@@ -28,7 +30,7 @@ export function AtlasRail({
   const headingId = useId();
   const shown = atlasRecords(records, today, span);
   return (
-    <div className={styles["rail"]} data-span={span}>
+    <div ref={railRef} className={styles["rail"]} data-span={span}>
       <AtlasLoggedToday {...logged} />
       <section className={styles["block"]} aria-labelledby={headingId}>
         <h2 id={headingId} className={styles["heading"]}>

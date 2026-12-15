@@ -40,6 +40,8 @@ import {
   type ScoreResponse,
   type SettingsResponse,
   type AboutResponse,
+  type StatisticsInsightsResponse,
+  type StatisticsPeriodDays,
   type StreakResponse,
   type WeekFigures,
   type WeekProgressResponse,
@@ -58,6 +60,7 @@ import {
   isoWeekOf,
   isoWeekStart,
 } from "../src/data";
+import { noStatistics } from "./statistics-fixtures";
 import { toDaySummary } from "../src/data/queries/saved-day";
 import { foldName, namesOf } from "../src/ui/NamesField/names-entry";
 import { FakeCalendarApi } from "./fake-calendar-api";
@@ -304,6 +307,9 @@ export class FakeApi {
   offline = false;
   insights: Partial<Record<InsightArea, readonly ChartInsight[]>> = {};
   insightsUnavailable = false;
+  statistics: (days: StatisticsPeriodDays) => StatisticsInsightsResponse =
+    noStatistics;
+  statisticsUnavailable = false;
   character: CharacterResponse = NEW_CHARACTER;
   characterUnavailable = false;
   achievements: AchievementsResponse = { ...ACHIEVEMENTS, achievements: [] };
@@ -542,6 +548,16 @@ export class FakeApi {
             date: query.get("date") ?? this.defaultDay,
             charts: this.insights[insightArea] ?? [],
           });
+    }
+    if (method === "GET" && path === "/statistics/insights") {
+      return this.statisticsUnavailable
+        ? json(500, INTERNAL_ERROR)
+        : json(
+            200,
+            this.statistics(
+              Number(query.get("days") ?? 90) as StatisticsPeriodDays,
+            ),
+          );
     }
     if (method === "GET" && path === "/about") {
       return this.aboutUnavailable

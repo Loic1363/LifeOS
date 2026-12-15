@@ -171,8 +171,19 @@ export const sizesPx = {
   atlasLoggedMeter: 96,
   atlasTargetShare: 216,
   atlasRoadMap: 280,
+  atlasRoadMapMin: 200,
   atlasRoadDetailsWaiting: 325,
   atlasRoadDay: 56,
+  insightsSplit: 1120,
+  insightsRail: 376,
+  insightsTwoColumns: 640,
+  insightsSentence: 48,
+  insightsSentenceNarrow: 96,
+  insightsLinksWaiting: 320,
+  insightsWeekdayBar: 56,
+  insightsWeekdays: 148,
+  seriesSwatch: 20,
+  menuMax: 320,
 } as const;
 
 export const chartMetricsPx = {
