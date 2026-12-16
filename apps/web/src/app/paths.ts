@@ -1,3 +1,4 @@
+import { insightsTabPath } from "../features/statistics/insights-tabs";
 import { SETTINGS_TAB_PATHS } from "../features/settings/SettingsTabs";
 import { areaNames, type AreaName } from "../style";
 
@@ -16,9 +17,8 @@ export const PLAN_NEW_VALUE = "new";
 export const CHARACTER_PATH = "/milestones/character";
 export const ACHIEVEMENTS_PATH = "/milestones/achievements";
 export const SHOP_PATH = "/milestones/shop";
-export const INSIGHTS_PATH = "/statistics/insights";
-export const INSIGHTS_PERIOD_PARAMETER = "days";
-export const INSIGHTS_SERIES_PARAMETER = "series";
+export const INSIGHTS_PATH = insightsTabPath("overview");
+export const INSIGHTS_ALL_SERIES_PATH = insightsTabPath("allSeries");
 export const SETTINGS_PATH = SETTINGS_TAB_PATHS.general;
 export const SETTINGS_VERSIONS_PATH = SETTINGS_TAB_PATHS.versions;
 export const SETTINGS_STATUS_PATH = SETTINGS_TAB_PATHS.status;

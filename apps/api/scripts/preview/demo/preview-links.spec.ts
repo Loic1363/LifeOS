@@ -35,6 +35,7 @@ async function insightsOn(today: CalendarDate, days: StatisticsPeriodDays) {
   const goals = new FakeGoalsRepository();
   const gym = new FakeGymRepository();
   const garminRecords = new FakeGarminRecordRepository();
+  const settings = new FakeSettingsRepository();
   const clock = new FixedClock(
     new Date(`${formatCalendarDate(today)}T17:00:00Z`),
   );
@@ -53,12 +54,12 @@ async function insightsOn(today: CalendarDate, days: StatisticsPeriodDays) {
     gym,
     new FakeMilestonesRepository(),
     new FakeRewardsRepository(),
-    new FakeSettingsRepository(),
+    settings,
     new FakeProfileRepository(),
     new FakePlanRepository(),
   ).replaceEverythingWith(generatePreviewData(today));
   return new GetStatisticsInsights(
-    { dayLogs, garminRecords, goals, gym, ...learning },
+    { dayLogs, garminRecords, goals, gym, settings, ...learning },
     clock,
   ).execute(days);
 }

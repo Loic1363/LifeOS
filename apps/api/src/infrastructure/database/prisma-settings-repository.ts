@@ -3,6 +3,7 @@ import {
   DEFAULT_SETTINGS,
   type Settings,
 } from "../../domain/settings/settings.js";
+import { fromDateColumn, toDateColumn } from "./calendar-date-column.js";
 import type { PrismaClient } from "./generated/prisma/client.js";
 
 export const SETTINGS_ROW_ID = 1;
@@ -16,11 +17,25 @@ export class PrismaSettingsRepository implements SettingsRepository {
     });
     return row === null
       ? DEFAULT_SETTINGS
-      : { themeId: row.themeId, styleId: row.styleId };
+      : {
+          themeId: row.themeId,
+          styleId: row.styleId,
+          statisticsFrom:
+            row.statisticsFrom === null
+              ? null
+              : fromDateColumn(row.statisticsFrom),
+        };
   }
 
   async save(settings: Settings): Promise<void> {
-    const columns = { themeId: settings.themeId, styleId: settings.styleId };
+    const columns = {
+      themeId: settings.themeId,
+      styleId: settings.styleId,
+      statisticsFrom:
+        settings.statisticsFrom === null
+          ? null
+          : toDateColumn(settings.statisticsFrom),
+    };
     await this.prisma.appSettings.upsert({
       where: { id: SETTINGS_ROW_ID },
       create: { id: SETTINGS_ROW_ID, ...columns },

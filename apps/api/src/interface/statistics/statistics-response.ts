@@ -1,8 +1,13 @@
 import {
   type StatisticsInsightsResponse,
+  type StatisticsStartResponse,
   statisticsInsightsResponseSchema,
+  statisticsStartResponseSchema,
 } from "@lifeos/contracts";
-import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
+import {
+  type CalendarDate,
+  formatCalendarDate,
+} from "../../domain/calendar/calendar-date.js";
 import { roundTo } from "../../domain/numbers/rounding.js";
 import type { DailyValues } from "../../domain/statistics/daily-values.js";
 import { DELAY_TEXTS, linkText } from "../../domain/statistics/link-wording.js";
@@ -12,6 +17,7 @@ import type {
   StatisticSeries,
   StatisticsInsights,
 } from "../../domain/statistics/statistics-insights.js";
+import type { StatisticsStart } from "../../domain/statistics/statistics-start.js";
 
 const VALUE_DECIMALS = 3;
 
@@ -52,8 +58,25 @@ function toLink(link: SeriesLink) {
   };
 }
 
+function shownDate(date: CalendarDate | null): string | null {
+  return date === null ? null : formatCalendarDate(date);
+}
+
+export function toStatisticsStartResponse({
+  chosen,
+  firstDay,
+  from,
+}: StatisticsStart): StatisticsStartResponse {
+  return statisticsStartResponseSchema.parse({
+    chosen: shownDate(chosen),
+    firstDay: shownDate(firstDay),
+    from: formatCalendarDate(from),
+  });
+}
+
 export function toStatisticsInsightsResponse({
-  days,
+  asked,
+  start,
   period,
   series,
   links,
@@ -61,7 +84,9 @@ export function toStatisticsInsightsResponse({
   sentences,
 }: StatisticsInsights): StatisticsInsightsResponse {
   return statisticsInsightsResponseSchema.parse({
-    days,
+    asked,
+    days: period.days,
+    start: formatCalendarDate(start),
     from: formatCalendarDate(period.from),
     to: formatCalendarDate(period.to),
     series: series.map(toSeries),

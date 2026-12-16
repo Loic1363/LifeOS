@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  STATISTICS_AREAS,
+  STATISTICS_AREA_OF_SERIES,
   STATISTICS_SERIES,
   statisticsInsightsQuerySchema,
   statisticsInsightsResponseSchema,
+  statisticsStartInputSchema,
+  statisticsStartResponseSchema,
 } from "./statistics-insights.js";
 
 const WEEKDAYS = Array.from({ length: 7 }, (_, index) => ({
@@ -11,7 +15,9 @@ const WEEKDAYS = Array.from({ length: 7 }, (_, index) => ({
 }));
 
 const ANSWER = {
+  asked: 90,
   days: 90,
+  start: "2026-01-01",
   from: "2026-09-17",
   to: "2026-12-15",
   series: [
@@ -45,8 +51,8 @@ const ANSWER = {
 };
 
 describe("statisticsInsightsQuerySchema", () => {
-  it("takes 30, 90 or 365 days, and 90 when nothing is asked", () => {
-    expect(statisticsInsightsQuerySchema.parse({})).toEqual({ days: 90 });
+  it("takes 30, 90 or 365 days, or nothing for the whole period since the start", () => {
+    expect(statisticsInsightsQuerySchema.parse({})).toEqual({});
     for (const days of [30, 90, 365]) {
       expect(
         statisticsInsightsQuerySchema.parse({ days: String(days) }),
@@ -70,6 +76,24 @@ describe("statisticsInsightsResponseSchema", () => {
     expect(new Set(STATISTICS_SERIES).size).toBe(19);
   });
 
+  it("gives every series an area, so a page can draw its legend early", () => {
+    expect(Object.keys(STATISTICS_AREA_OF_SERIES)).toEqual([
+      ...STATISTICS_SERIES,
+    ]);
+    expect(
+      new Set([
+        ...STATISTICS_AREAS,
+        ...Object.values(STATISTICS_AREA_OF_SERIES),
+      ]).size,
+    ).toBe(STATISTICS_AREAS.length);
+  });
+
+  it("accepts the period since the start, of any length", () => {
+    const since = { ...ANSWER, asked: null, days: 21, start: "2026-11-25" };
+
+    expect(statisticsInsightsResponseSchema.parse(since)).toEqual(since);
+  });
+
   it("accepts a full answer, and daily values without averages", () => {
     expect(statisticsInsightsResponseSchema.parse(ANSWER)).toEqual(ANSWER);
     const daily = {
@@ -81,7 +105,8 @@ describe("statisticsInsightsResponseSchema", () => {
   });
 
   it.each([
-    ["another period", { days: 60 }],
+    ["another period", { asked: 60 }],
+    ["a period without a day", { days: 0 }],
     [
       "a link under the minimum number of days",
       { links: ANSWER.links.map((link) => ({ ...link, days: 20 })) },
@@ -100,6 +125,28 @@ describe("statisticsInsightsResponseSchema", () => {
   ])("refuses %s", (_, change) => {
     expect(
       statisticsInsightsResponseSchema.safeParse({ ...ANSWER, ...change })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("the start of the statistics", () => {
+  it("takes a date, or null to go back to the first day", () => {
+    for (const date of ["2026-11-25", null]) {
+      expect(statisticsStartInputSchema.parse({ date })).toEqual({ date });
+    }
+    expect(statisticsStartInputSchema.safeParse({}).success).toBe(false);
+    expect(statisticsStartInputSchema.safeParse({ date: "" }).success).toBe(
+      false,
+    );
+  });
+
+  it("always answers the day it counts from", () => {
+    const answer = { chosen: null, firstDay: null, from: "2026-12-15" };
+
+    expect(statisticsStartResponseSchema.parse(answer)).toEqual(answer);
+    expect(
+      statisticsStartResponseSchema.safeParse({ ...answer, from: null })
         .success,
     ).toBe(false);
   });

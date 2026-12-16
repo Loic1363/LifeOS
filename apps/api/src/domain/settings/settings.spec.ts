@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { unsafeCalendarDate } from "../calendar/calendar-date.js";
 import {
   DEFAULT_SETTINGS,
   STYLE_ID_MAX_LENGTH,
@@ -10,6 +11,8 @@ import {
   isStyleId,
   isThemeId,
 } from "./settings.js";
+
+const LATE_NOVEMBER = unsafeCalendarDate(2026, 11, 25);
 
 describe("a theme identifier", () => {
   it("is lower-case words joined by hyphens", () => {
@@ -59,17 +62,22 @@ describe("a style identifier", () => {
 
 describe("createSettings", () => {
   it("accepts a theme and a style the API has never heard of", () => {
-    expect(createSettings({ themeId: "pixel-art", styleId: "studio" })).toEqual(
-      {
-        ok: true,
-        value: { themeId: "pixel-art", styleId: "studio" },
-      },
-    );
+    const draft = {
+      themeId: "pixel-art",
+      styleId: "studio",
+      statisticsFrom: null,
+    };
+
+    expect(createSettings(draft)).toEqual({ ok: true, value: draft });
   });
 
   it("refuses identifiers that are not slugs, naming each of them", () => {
     expect(
-      createSettings({ themeId: "Default Dark", styleId: "Source" }),
+      createSettings({
+        themeId: "Default Dark",
+        styleId: "Source",
+        statisticsFrom: null,
+      }),
     ).toEqual({
       ok: false,
       issues: [
@@ -79,28 +87,33 @@ describe("createSettings", () => {
     });
   });
 
-  it("starts on the default theme and the Atlas style", () => {
+  it("starts on the default theme, the Atlas style and an automatic start of the statistics", () => {
     expect(DEFAULT_SETTINGS).toEqual({
       themeId: "default",
       styleId: "atlas",
+      statisticsFrom: null,
     });
   });
 });
 
 describe("changedSettings", () => {
-  const current = { themeId: "default-dark", styleId: "classic" };
+  const current = {
+    themeId: "default-dark",
+    styleId: "classic",
+    statisticsFrom: LATE_NOVEMBER,
+  };
 
   it("changes the theme only and keeps the style", () => {
     expect(changedSettings(current, { themeId: "default" })).toEqual({
       ok: true,
-      value: { themeId: "default", styleId: "classic" },
+      value: { ...current, themeId: "default" },
     });
   });
 
   it("changes the style only and keeps the theme", () => {
     expect(changedSettings(current, { styleId: "source" })).toEqual({
       ok: true,
-      value: { themeId: "default-dark", styleId: "source" },
+      value: { ...current, styleId: "source" },
     });
   });
 
@@ -109,7 +122,7 @@ describe("changedSettings", () => {
       changedSettings(current, { themeId: "default", styleId: "source" }),
     ).toEqual({
       ok: true,
-      value: { themeId: "default", styleId: "source" },
+      value: { ...current, themeId: "default", styleId: "source" },
     });
     expect(changedSettings(current, { styleId: "Source" })).toEqual({
       ok: false,

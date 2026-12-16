@@ -741,11 +741,12 @@ model MilestoneRewardState {
 }
 
 model AppSettings {
-  id        Int      @id @db.SmallInt
-  themeId   String   @default("default") @map("theme_id") @db.VarChar(40)
-  styleId   String   @default("atlas") @map("style_id") @db.VarChar(40)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id             Int       @id @db.SmallInt
+  themeId        String    @default("default") @map("theme_id") @db.VarChar(40)
+  styleId        String    @default("atlas") @map("style_id") @db.VarChar(40)
+  statisticsFrom DateTime? @map("statistics_from") @db.Date
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("app_settings")
 }
@@ -896,29 +897,29 @@ enum PlanResolver {
 }
 
 model Plan {
-  id            Int               @id @default(autoincrement())
-  category      PlanCategory
-  name          String            @db.VarChar(60)
-  routineId     Int?              @map("routine_id")
-  seriesId      Int?              @map("series_id")
-  bookId        Int?              @map("book_id")
-  rhythmKind    PlanRhythmKind    @map("rhythm_kind")
-  weekdays      Int[]             @db.SmallInt
-  startMinute   Int?              @map("start_minute") @db.SmallInt
-  endMinute     Int?              @map("end_minute") @db.SmallInt
-  everyWeeks    Int               @default(1) @map("every_weeks") @db.SmallInt
-  endsOn        DateTime?         @map("ends_on") @db.Date
-  goalPeriod    PlanGoalPeriod?   @map("goal_period")
-  goalUnit      PlanGoalUnit?     @map("goal_unit")
-  goalAmount    Decimal?          @map("goal_amount") @db.Decimal(7, 1)
-  targetKm      Decimal?          @map("target_km") @db.Decimal(5, 1)
-  activeFrom    DateTime          @map("active_from") @db.Date
-  pausedOn      DateTime?         @map("paused_on") @db.Date
-  archivedOn    DateTime?         @map("archived_on") @db.Date
-  routine       GymRoutine?       @relation(fields: [routineId], references: [id], onDelete: SetNull)
-  series        LearningSeries?   @relation(fields: [seriesId], references: [id], onDelete: SetNull)
-  book          LearningBook?     @relation(fields: [bookId], references: [id], onDelete: SetNull)
-  occurrences   PlanOccurrence[]
+  id          Int              @id @default(autoincrement())
+  category    PlanCategory
+  name        String           @db.VarChar(60)
+  routineId   Int?             @map("routine_id")
+  seriesId    Int?             @map("series_id")
+  bookId      Int?             @map("book_id")
+  rhythmKind  PlanRhythmKind   @map("rhythm_kind")
+  weekdays    Int[]            @db.SmallInt
+  startMinute Int?             @map("start_minute") @db.SmallInt
+  endMinute   Int?             @map("end_minute") @db.SmallInt
+  everyWeeks  Int              @default(1) @map("every_weeks") @db.SmallInt
+  endsOn      DateTime?        @map("ends_on") @db.Date
+  goalPeriod  PlanGoalPeriod?  @map("goal_period")
+  goalUnit    PlanGoalUnit?    @map("goal_unit")
+  goalAmount  Decimal?         @map("goal_amount") @db.Decimal(7, 1)
+  targetKm    Decimal?         @map("target_km") @db.Decimal(5, 1)
+  activeFrom  DateTime         @map("active_from") @db.Date
+  pausedOn    DateTime?        @map("paused_on") @db.Date
+  archivedOn  DateTime?        @map("archived_on") @db.Date
+  routine     GymRoutine?      @relation(fields: [routineId], references: [id], onDelete: SetNull)
+  series      LearningSeries?  @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  book        LearningBook?    @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  occurrences PlanOccurrence[]
 
   @@index([routineId])
   @@index([seriesId])

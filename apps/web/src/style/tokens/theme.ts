@@ -172,6 +172,7 @@ export interface ThemeChart {
   readonly outsideCorridor: string;
   readonly seriesDashSecond: string;
   readonly seriesDashThird: string;
+  readonly seriesDashFourth: string;
   readonly progressTrack: string;
   readonly progressFill: string;
   readonly progressOver: string;

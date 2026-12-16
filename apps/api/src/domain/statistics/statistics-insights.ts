@@ -29,15 +29,14 @@ import {
   type StatisticSeriesKey,
 } from "./statistic-series.js";
 import {
+  type AskedPeriod,
   type StatisticsPeriod,
-  periodEndingOn,
-  withAverageLead,
+  loadedPeriod,
+  sentencePeriod,
+  sentencePeriodText,
+  shownPeriod,
 } from "./statistics-period.js";
-import {
-  DAILY_VALUES_UP_TO_DAYS,
-  SENTENCE_PERIOD_DAYS,
-  type StatisticsPeriodDays,
-} from "./statistics-thresholds.js";
+import { DAILY_VALUES_UP_TO_DAYS } from "./statistics-thresholds.js";
 
 export interface StatisticSeries {
   readonly key: StatisticSeriesKey;
@@ -47,7 +46,8 @@ export interface StatisticSeries {
 }
 
 export interface StatisticsInsights {
-  readonly days: StatisticsPeriodDays;
+  readonly asked: AskedPeriod;
+  readonly start: CalendarDate;
   readonly period: StatisticsPeriod;
   readonly series: readonly StatisticSeries[];
   readonly links: readonly SeriesLink[];
@@ -57,7 +57,8 @@ export interface StatisticsInsights {
 
 export interface StatisticsInput {
   readonly today: CalendarDate;
-  readonly days: StatisticsPeriodDays;
+  readonly asked: AskedPeriod;
+  readonly start: CalendarDate;
   readonly sources: StatisticsSources;
   readonly goals: Goals;
   readonly week: Pick<WeeklyTargets, "targets" | "drinks">;
@@ -70,46 +71,40 @@ interface CrossedPeriod {
   readonly readiness: Readiness;
 }
 
-export function loadedPeriod(
-  today: CalendarDate,
-  days: StatisticsPeriodDays,
-): StatisticsPeriod {
-  return withAverageLead(
-    periodEndingOn(today, Math.max(days, SENTENCE_PERIOD_DAYS)),
-  );
-}
-
 export function statisticsInsights({
   today,
-  days,
+  asked,
+  start,
   sources,
   goals,
   week,
   milestone,
 }: StatisticsInput): StatisticsInsights {
-  const loaded = dailySeries(loadedPeriod(today, days), sources);
-  const crossed = (periodDays: number): CrossedPeriod => {
-    const series = latestDaysOf(loaded, periodDays);
+  const loaded = dailySeries(loadedPeriod(asked, start, today), sources);
+  const crossed = (over: StatisticsPeriod): CrossedPeriod => {
+    const series = latestDaysOf(loaded, over.days);
     return {
       series,
-      links: strongestLinks(periodEndingOn(today, periodDays), series),
+      links: strongestLinks(over, series),
       readiness: readinessOf(series),
     };
   };
-  const period = periodEndingOn(today, days);
-  const shown = crossed(days);
+  const period = shownPeriod(asked, start, today);
+  const spokenPeriod = sentencePeriod(start, today);
+  const shown = crossed(period);
   const spoken =
-    days === SENTENCE_PERIOD_DAYS ? shown : crossed(SENTENCE_PERIOD_DAYS);
+    period.days === spokenPeriod.days ? shown : crossed(spokenPeriod);
   return {
-    days,
+    asked,
+    start,
     period,
     series: STATISTIC_SERIES_KEYS.map((key) => ({
       key,
       values: shown.series[key],
       averages:
-        days <= DAILY_VALUES_UP_TO_DAYS
+        period.days <= DAILY_VALUES_UP_TO_DAYS
           ? null
-          : weekAverages(loaded[key]).slice(-days),
+          : weekAverages(loaded[key]).slice(-period.days),
       weekdays: weekdayAverages(period, shown.series[key]),
     })),
     links: shown.links,
@@ -117,6 +112,7 @@ export function statisticsInsights({
     sentences: {
       ...insightSentences({
         today,
+        periodText: sentencePeriodText(spokenPeriod),
         series: spoken.series,
         links: spoken.links,
         goals,

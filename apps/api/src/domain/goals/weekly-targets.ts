@@ -66,6 +66,7 @@ export interface WeeklyTargets {
 export interface WeeklyTargetsInput {
   readonly week: IsoWeek;
   readonly through: CalendarDate;
+  readonly countedFrom?: CalendarDate;
   readonly goals: Goals;
   readonly days: readonly DayLog[];
   readonly gymDays: readonly DaySets[];
@@ -145,11 +146,18 @@ function runningTarget(
       ];
 }
 
+function latestOf(first: CalendarDate, second: CalendarDate): CalendarDate {
+  return compareCalendarDates(first, second) < 0 ? second : first;
+}
+
 export function weeklyTargets(input: WeeklyTargetsInput): WeeklyTargets {
   const { week, through, goals } = input;
   const from = isoWeekStart(week);
   const to = isoWeekEnd(week);
-  const span: Span = { from, to: through };
+  const span: Span = {
+    from: latestOf(from, input.countedFrom ?? from),
+    to: through,
+  };
   const days = input.days.filter((day) => holds(span, day.date));
   return {
     week,
@@ -159,7 +167,7 @@ export function weeklyTargets(input: WeeklyTargetsInput): WeeklyTargets {
     targets: [
       {
         key: "gym",
-        amount: sessionsBetween(input.gymDays, from, through),
+        amount: sessionsBetween(input.gymDays, span.from, through),
         target: goals.weeklyGymSessions ?? WEEKLY_GYM_SESSIONS_DEFAULT,
       },
       {

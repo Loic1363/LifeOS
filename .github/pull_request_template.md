@@ -1,19 +1,3 @@
-## Linked issue
+Delivered through the task workflow: the spec, the report and the screenshots are in `docs/specs/` and `docs/reports/`, under the task number in the title.
 
-Closes #
-
-A pull request is only accepted for a change agreed in an issue first.
-
-## What changed
-
-## How it was checked
-
-- [ ] `npm run build`
-- [ ] `npm run lint`
-- [ ] `npm run format:check`
-- [ ] `npm run test`
-- [ ] `npm run test:integration`
-
-## Screenshots
-
-For a change to the interface: before and after, on a wide and a narrow screen, taken on the demo data.
+Build, lint, format check, unit and integration tests run in CI on this pull request.

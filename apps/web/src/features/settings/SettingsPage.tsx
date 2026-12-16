@@ -1,4 +1,4 @@
-import { useId, type ReactElement, type ReactNode } from "react";
+import type { ReactElement } from "react";
 import {
   useAbout,
   useFilesLock,
@@ -24,7 +24,9 @@ import {
   syncIntervalText,
 } from "./garmin-settings-view";
 import styles from "./settings.module.css";
+import { SettingsSection } from "./SettingsSection";
 import { SettingsTabs, type SettingsTabKey } from "./SettingsTabs";
+import { StatisticsStartSection } from "./StatisticsStartSection";
 import { useAppearanceChoosers } from "./appearance-choosers";
 import { useStyleChoice } from "./StyleChoiceProvider";
 import { useThemeChoice } from "./ThemeChoiceProvider";
@@ -35,13 +37,6 @@ export interface SettingsPageProps {
   onTab: (key: SettingsTabKey) => void;
 }
 
-interface SectionProps {
-  title: string;
-  description: string;
-  action?: ReactNode;
-  children: ReactNode;
-}
-
 interface Row {
   readonly label: string;
   readonly value: string;
@@ -50,31 +45,6 @@ interface Row {
 
 const NO_BIRTH_DATE = "No birth date set";
 const LOADING = "Loading…";
-
-function Section({
-  title,
-  description,
-  action,
-  children,
-}: SectionProps): ReactElement {
-  const titleId = useId();
-  return (
-    <section className={styles["section"]} aria-labelledby={titleId}>
-      <header className={styles["sectionHead"]}>
-        <div className={styles["sectionText"]}>
-          <h2 id={titleId} className={styles["sectionTitle"]}>
-            {title}
-          </h2>
-          <p className={styles["sectionDescription"]}>{description}</p>
-        </div>
-        {action !== undefined && (
-          <div className={styles["sectionAction"]}>{action}</div>
-        )}
-      </header>
-      {children}
-    </section>
-  );
-}
 
 function Rows({ rows }: { rows: readonly Row[] }): ReactElement {
   return (
@@ -100,7 +70,7 @@ function Appearance(): ReactElement {
   } = useStyleChoice();
   const choosers = useAppearanceChoosers();
   return (
-    <Section
+    <SettingsSection
       title="Appearance"
       description="The theme changes the colors and the style changes the arrangement of the interface, on every device."
     >
@@ -135,7 +105,7 @@ function Appearance(): ReactElement {
             </p>
           ),
       )}
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -156,7 +126,7 @@ function Goals({ onEditGoals }: { onEditGoals: () => void }): ReactElement {
           { label: "Weekly weight change", value: summaries.weeklyChange },
         ];
   return (
-    <Section
+    <SettingsSection
       title="Goals"
       description="The weekly targets and the weight plan behind the score."
       action={<Button onClick={onEditGoals}>Edit goals</Button>}
@@ -166,7 +136,7 @@ function Goals({ onEditGoals }: { onEditGoals: () => void }): ReactElement {
       ) : (
         <Rows rows={rows} />
       )}
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -196,7 +166,7 @@ function Garmin(): ReactElement {
         ]),
   ];
   return (
-    <Section
+    <SettingsSection
       title="Garmin"
       description="The key and the sync interval are set on the server and shown here as configured."
       action={
@@ -209,7 +179,7 @@ function Garmin(): ReactElement {
       }
     >
       <Rows rows={rows} />
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -220,7 +190,7 @@ function Profile({
 }): ReactElement {
   const profile = useProfile().data;
   return (
-    <Section
+    <SettingsSection
       title="Profile"
       description="Your name and photo in the top bar, and the birth date behind the birthday achievement."
       action={<Button onClick={onEditProfile}>Edit profile</Button>}
@@ -244,14 +214,14 @@ function Profile({
           </div>
         </div>
       )}
-    </Section>
+    </SettingsSection>
   );
 }
 
 function Files(): ReactElement {
   const status = useFilesLock().data;
   return (
-    <Section
+    <SettingsSection
       title="Files"
       description="The password that opens Files. The password of the drive itself stays in the operating system of the server."
     >
@@ -269,7 +239,7 @@ function Files(): ReactElement {
           <FilesPasswordForm status={status} />
         </>
       )}
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -279,7 +249,7 @@ function About(): ReactElement {
   const about = useAbout();
   const warning = about.data === undefined ? null : backupWarning(about.data);
   return (
-    <Section
+    <SettingsSection
       title="About"
       description="The version running on the server, its database and its backups."
     >
@@ -293,7 +263,7 @@ function About(): ReactElement {
           <Rows rows={aboutRows(about.data)} />
         </>
       )}
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -309,6 +279,7 @@ export function SettingsPage({
       <Appearance />
       <Profile onEditProfile={onEditProfile} />
       <Goals onEditGoals={onEditGoals} />
+      <StatisticsStartSection />
       <Garmin />
       <Files />
       <About />

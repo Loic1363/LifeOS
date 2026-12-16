@@ -197,14 +197,17 @@ function garminValues(
   };
 }
 
-function enteredByHandOn({
+export function enteredByHandOn({
   days,
   gymDays,
   viewings,
   videos,
   books,
   newWordDays,
-}: StatisticsSources): readonly CalendarDate[] {
+}: Omit<
+  StatisticsSources,
+  "sleeps" | "summaries" | "activities"
+>): readonly CalendarDate[] {
   return [
     ...days.filter(isLogged).map((day) => day.date),
     ...gymDays.map((day) => day.date),

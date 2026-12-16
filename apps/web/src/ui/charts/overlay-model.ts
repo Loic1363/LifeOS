@@ -1,5 +1,6 @@
 import { scaleLinear } from "d3-scale";
 import { curveLinear, curveMonotoneX, line } from "d3-shape";
+import { timeDay } from "d3-time";
 import type { AreaName } from "../../style";
 import {
   DEFAULT_CHART_STYLE,
@@ -7,10 +8,16 @@ import {
   timeTicksOf,
   type ChartStyle,
   type PlotBox,
+  type TimeScale,
   type TimeTick,
 } from "./chart-geometry";
 
-export const LINE_PATTERNS = ["solid", "dashed", "dotted"] as const;
+export const LINE_PATTERNS = [
+  "solid",
+  "dashed",
+  "dotted",
+  "dashDotted",
+] as const;
 
 export type LinePattern = (typeof LINE_PATTERNS)[number];
 export type OverlayArea = AreaName | "neutral";
@@ -57,6 +64,8 @@ export interface OverlayInput {
   readonly days: readonly Date[];
   readonly width: number;
   readonly style?: ChartStyle;
+  readonly box?: PlotBox;
+  readonly longestJoinedGap?: number;
 }
 
 export const LONGEST_JOINED_GAP_DAYS = 3;
@@ -65,6 +74,16 @@ const CURVES = {
   smooth: curveMonotoneX,
   straight: curveLinear,
 } as const;
+
+export function dayTicksOf(
+  scale: TimeScale,
+  box: PlotBox,
+  tickSpacing: number,
+): TimeTick[] {
+  return timeTicksOf(scale, box, tickSpacing).filter(
+    ({ date }) => timeDay.floor(date).getTime() === date.getTime(),
+  );
+}
 
 interface IndexedPoint extends OverlayPoint {
   readonly index: number;
@@ -108,6 +127,7 @@ export function overlayBoxOf(
 
 function joinedRuns(
   points: readonly IndexedPoint[],
+  longestJoinedGap: number,
 ): readonly (readonly IndexedPoint[])[] {
   const runs: IndexedPoint[][] = [];
   for (const point of points) {
@@ -116,7 +136,7 @@ function joinedRuns(
     if (
       run !== undefined &&
       last !== undefined &&
-      point.index - last.index - 1 <= LONGEST_JOINED_GAP_DAYS
+      point.index - last.index - 1 <= longestJoinedGap
     ) {
       run.push(point);
     } else {
@@ -126,11 +146,48 @@ function joinedRuns(
   return runs;
 }
 
+export interface LineThrough {
+  readonly series: Pick<OverlaySeries, "key" | "area" | "pattern">;
+  readonly positions: readonly number[];
+  readonly heights: readonly (number | null)[];
+  readonly longestJoinedGap: number;
+  readonly curve: ChartStyle["curve"];
+}
+
+export function overlayLine({
+  series: { key, area, pattern },
+  positions,
+  heights,
+  longestJoinedGap,
+  curve,
+}: LineThrough): OverlayLine {
+  const pathOf = line<IndexedPoint>()
+    .x((point) => point.x)
+    .y((point) => point.y)
+    .curve(CURVES[curve]);
+  const points = heights.flatMap((height, day) =>
+    height === null ? [] : [{ index: day, x: positions[day] ?? 0, y: height }],
+  );
+  const runs = joinedRuns(points, longestJoinedGap);
+  return {
+    key,
+    area,
+    pattern,
+    paths: runs
+      .filter((run) => run.length > 1)
+      .map((run) => pathOf([...run]) ?? ""),
+    dots: runs.filter((run) => run.length === 1).flat(),
+    heights,
+  };
+}
+
 export function overlayModel({
   series,
   days,
   width,
   style = DEFAULT_CHART_STYLE,
+  box = overlayBoxOf(width, style),
+  longestJoinedGap = LONGEST_JOINED_GAP_DAYS,
 }: OverlayInput): OverlayModel | null {
   const from = days[0];
   const to = days.at(-1);
@@ -142,18 +199,13 @@ export function overlayModel({
   ) {
     return null;
   }
-  const box = overlayBoxOf(width, style);
   const x = timeScaleOf({ from, to }, box);
   const positions = days.map((day) => x(day));
-  const pathOf = line<IndexedPoint>()
-    .x((point) => point.x)
-    .y((point) => point.y)
-    .curve(CURVES[style.curve]);
   return {
     box,
     positions,
     guides: [box.top, box.top + box.height / 2, box.bottom],
-    timeTicks: timeTicksOf(x, box, style.metrics.tickSpacing),
+    timeTicks: dayTicksOf(x, box, style.metrics.tickSpacing),
     lines: series.map((each, index) => {
       const extent = extents[index] ?? null;
       const flat = extent !== null && extent.lowest === extent.highest;
@@ -166,22 +218,13 @@ export function overlayModel({
         }
         return flat ? box.top + box.height / 2 : y(value);
       });
-      const points = heights.flatMap((height, day) =>
-        height === null
-          ? []
-          : [{ index: day, x: positions[day] ?? 0, y: height }],
-      );
-      const runs = joinedRuns(points);
-      return {
-        key: each.key,
-        area: each.area,
-        pattern: each.pattern,
-        paths: runs
-          .filter((run) => run.length > 1)
-          .map((run) => pathOf([...run]) ?? ""),
-        dots: runs.filter((run) => run.length === 1).flat(),
+      return overlayLine({
+        series: each,
+        positions,
         heights,
-      };
+        longestJoinedGap,
+        curve: style.curve,
+      });
     }),
   };
 }

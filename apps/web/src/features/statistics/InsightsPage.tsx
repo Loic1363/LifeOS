@@ -1,80 +1,62 @@
-import {
-  STATISTICS_DEFAULT_PERIOD,
-  STATISTICS_PERIODS,
-  type StatisticsInsightsResponse,
-  type StatisticsPeriodDays,
-  type StatisticsSeriesKey,
+import type {
+  StatisticsInsightsResponse,
+  StatisticsSeriesKey,
 } from "@lifeos/contracts";
 import { useMemo, useRef, type ReactElement } from "react";
 import { useStatisticsInsights } from "../../data";
-import {
-  EmptySurface,
-  OverlayChart,
-  PageHeader,
-  SegmentedControl,
-  useElementWidth,
-  useTheme,
-} from "../../ui";
-import { LoadFailure } from "../areas/LoadFailure";
+import { EmptySurface, OverlayChart, useTheme } from "../../ui";
 import {
   CHART_NOTE,
   CHART_TITLE,
   EMPTY_CHART,
   FEWEST_SERIES,
-  LOAD_FAILURE,
-  PAGE_TITLE,
-  SECTION_NAME,
   chartSummary,
   chosenViews,
   daysOf,
   firstSeriesOf,
   insightsSpanAt,
   noDataMessage,
-  periodOf,
   sentenceViews,
 } from "./insights-view";
 import styles from "./insights.module.css";
 import { InsightsColumns, type InsightsLayout } from "./InsightsColumns";
+import { InsightsFrame, type InsightsNavigation } from "./InsightsFrame";
 import { InsightSentences } from "./InsightSentences";
 import { InsightsWaiting } from "./InsightsWaiting";
 import { LinksPanel } from "./LinksPanel";
 import { SeriesPicker } from "./SeriesPicker";
 import { WeekdayAverages } from "./WeekdayAverages";
 
-export interface InsightsPageProps {
-  days: StatisticsPeriodDays;
+export interface InsightsPageProps extends InsightsNavigation {
   series: readonly StatisticsSeriesKey[] | null;
-  onDays: (days: StatisticsPeriodDays) => void;
   onSeries: (series: readonly StatisticsSeriesKey[]) => void;
 }
 
-const PERIOD_OPTIONS = STATISTICS_PERIODS.map((days) => ({
-  value: String(days),
-  label: `${String(days)} days`,
-}));
-
-interface ContentProps extends Pick<InsightsPageProps, "onDays" | "onSeries"> {
+interface ContentProps extends Pick<InsightsPageProps, "onAsked" | "onSeries"> {
   answer: StatisticsInsightsResponse;
-  asked: readonly StatisticsSeriesKey[] | null;
+  chosenSeries: readonly StatisticsSeriesKey[] | null;
   layout: InsightsLayout;
   refreshing: boolean;
 }
 
 function Content({
   answer,
-  asked,
+  chosenSeries,
   layout,
   refreshing,
-  onDays,
+  onAsked,
   onSeries,
 }: ContentProps): ReactElement {
   const chart = useRef<HTMLElement>(null);
-  const chosen = useMemo(() => asked ?? firstSeriesOf(answer), [asked, answer]);
+  const chosen = useMemo(
+    () => chosenSeries ?? firstSeriesOf(answer),
+    [chosenSeries, answer],
+  );
   const views = useMemo(() => chosenViews(answer, chosen), [answer, chosen]);
   const days = useMemo(() => daysOf(answer), [answer]);
 
   if (answer.readiness.state === "noData") {
-    return <EmptySurface message={noDataMessage(answer.days)} size="lg" />;
+    return <EmptySurface message={noDataMessage(answer)} size="lg" />;
   }
   return (
     <div
@@ -97,7 +79,7 @@ function Content({
               }
             }}
             onShowLongerPeriod={() => {
-              onDays(STATISTICS_DEFAULT_PERIOD);
+              onAsked(null);
             }}
           />
         }
@@ -125,52 +107,49 @@ function Content({
 }
 
 export function InsightsPage({
-  days,
+  asked,
   series,
-  onDays,
+  onAsked,
+  onTab,
   onSeries,
 }: InsightsPageProps): ReactElement {
-  const query = useStatisticsInsights(days);
-  const [page, width] = useElementWidth();
+  const query = useStatisticsInsights(asked);
   const { sizesPx } = useTheme().scale;
-  const layout: InsightsLayout = {
-    span: insightsSpanAt(width, sizesPx),
-    columns: width > 0 && width < sizesPx.insightsTwoColumns ? "one" : "two",
-  };
   return (
-    <div ref={page} className={styles["page"]} data-columns={layout.columns}>
-      <PageHeader
-        title={PAGE_TITLE}
-        actions={
-          <SegmentedControl
-            label="Period"
-            options={PERIOD_OPTIONS}
-            value={String(days)}
-            onChange={(chosen) => {
-              onDays(periodOf(chosen));
-            }}
-          />
-        }
-      >
-        <span className={styles["quiet"]}>{SECTION_NAME}</span>
-      </PageHeader>
-      <LoadFailure queries={[query]} message={LOAD_FAILURE} />
-      {query.data !== undefined && (
-        <Content
-          answer={query.data}
-          asked={series}
-          layout={layout}
-          refreshing={query.isPlaceholderData}
-          onDays={onDays}
-          onSeries={onSeries}
-        />
-      )}
-      {query.isPending && (
-        <InsightsWaiting
-          layout={layout}
-          seriesCount={series?.length ?? FEWEST_SERIES}
-        />
-      )}
-    </div>
+    <InsightsFrame
+      tab="overview"
+      query={query}
+      asked={asked}
+      onAsked={onAsked}
+      onTab={onTab}
+    >
+      {(width) => {
+        const layout: InsightsLayout = {
+          span: insightsSpanAt(width, sizesPx),
+          columns:
+            width > 0 && width < sizesPx.insightsTwoColumns ? "one" : "two",
+        };
+        return (
+          <>
+            {query.data !== undefined && (
+              <Content
+                answer={query.data}
+                chosenSeries={series}
+                layout={layout}
+                refreshing={query.isPlaceholderData}
+                onAsked={onAsked}
+                onSeries={onSeries}
+              />
+            )}
+            {query.isPending && (
+              <InsightsWaiting
+                layout={layout}
+                seriesCount={series?.length ?? FEWEST_SERIES}
+              />
+            )}
+          </>
+        );
+      }}
+    </InsightsFrame>
   );
 }

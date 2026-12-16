@@ -21,10 +21,10 @@ describe("the words of a link", () => {
   });
 
   it("add the period and the delay in a sentence, from either side", () => {
-    expect(linkSentence(testLink(), 90)).toBe(
+    expect(linkSentence(testLink(), "over the last 90 days")).toBe(
       "Over the last 90 days, more alcoholic drinks go with a lower sleep score the next night.",
     );
-    expect(linkSentence(testLink(), 90, "low")).toBe(
+    expect(linkSentence(testLink(), "over the last 90 days", "low")).toBe(
       "Over the last 90 days, fewer alcoholic drinks go with a higher sleep score the next night.",
     );
   });

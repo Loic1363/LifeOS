@@ -56,6 +56,36 @@ function input(
   };
 }
 
+describe("a week that starts before the first counted day", () => {
+  it("counts from that day, and keeps the dates of the week", () => {
+    const result = weeklyTargets(
+      input({
+        countedFrom: date("2026-12-10"),
+        days: [dayWithBeers("2026-12-08", 3), dayWithBeers("2026-12-11", 2)],
+        gymDays: [
+          { date: date("2026-12-09"), sets: 12 },
+          { date: date("2026-12-10"), sets: 9 },
+        ],
+      }),
+    );
+
+    expect(result.from).toEqual(date("2026-12-07"));
+    expect(result.drinks.count).toBe(2);
+    expect(result.targets.find(({ key }) => key === "gym")?.amount).toBe(1);
+  });
+
+  it("counts the whole week when that day is before Monday", () => {
+    const result = weeklyTargets(
+      input({
+        countedFrom: date("2026-11-25"),
+        days: [dayWithBeers("2026-12-08", 3)],
+      }),
+    );
+
+    expect(result.drinks.count).toBe(3);
+  });
+});
+
 function targetOf(overrides: Partial<WeeklyTargetsInput>, key: string) {
   return weeklyTargets(input(overrides)).targets.find(
     (target) => target.key === key,

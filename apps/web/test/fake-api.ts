@@ -42,6 +42,8 @@ import {
   type AboutResponse,
   type StatisticsInsightsResponse,
   type StatisticsPeriodDays,
+  type StatisticsStartResponse,
+  statisticsStartInputSchema,
   type StreakResponse,
   type WeekFigures,
   type WeekProgressResponse,
@@ -60,7 +62,7 @@ import {
   isoWeekOf,
   isoWeekStart,
 } from "../src/data";
-import { noStatistics } from "./statistics-fixtures";
+import { STATISTICS_START, noStatistics } from "./statistics-fixtures";
 import { toDaySummary } from "../src/data/queries/saved-day";
 import { foldName, namesOf } from "../src/ui/NamesField/names-entry";
 import { FakeCalendarApi } from "./fake-calendar-api";
@@ -307,8 +309,15 @@ export class FakeApi {
   offline = false;
   insights: Partial<Record<InsightArea, readonly ChartInsight[]>> = {};
   insightsUnavailable = false;
-  statistics: (days: StatisticsPeriodDays) => StatisticsInsightsResponse =
-    noStatistics;
+  statistics: (
+    asked: StatisticsPeriodDays | null,
+  ) => StatisticsInsightsResponse = noStatistics;
+  statisticsStart: StatisticsStartResponse = {
+    chosen: null,
+    firstDay: STATISTICS_START,
+    from: STATISTICS_START,
+  };
+  statisticsStartRefused = false;
   statisticsUnavailable = false;
   character: CharacterResponse = NEW_CHARACTER;
   characterUnavailable = false;
@@ -555,9 +564,17 @@ export class FakeApi {
         : json(
             200,
             this.statistics(
-              Number(query.get("days") ?? 90) as StatisticsPeriodDays,
+              query.has("days")
+                ? (Number(query.get("days")) as StatisticsPeriodDays)
+                : null,
             ),
           );
+    }
+    if (method === "GET" && path === "/statistics/start") {
+      return json(200, this.statisticsStart);
+    }
+    if (method === "PUT" && path === "/statistics/start") {
+      return this.replaceStatisticsStart(body);
     }
     if (method === "GET" && path === "/about") {
       return this.aboutUnavailable
@@ -814,6 +831,19 @@ export class FakeApi {
       photoUrl: `/api/profile/photos/${String(this.photoUploads.length)}`,
     };
     return json(200, this.profile);
+  }
+
+  private replaceStatisticsStart(body: unknown): Response {
+    if (this.statisticsStartRefused) {
+      return json(500, INTERNAL_ERROR);
+    }
+    const { date } = statisticsStartInputSchema.parse(body);
+    this.statisticsStart = {
+      ...this.statisticsStart,
+      chosen: date,
+      from: date ?? this.statisticsStart.firstDay ?? this.defaultDay,
+    };
+    return json(200, this.statisticsStart);
   }
 
   private replaceGoals(body: unknown): Response {

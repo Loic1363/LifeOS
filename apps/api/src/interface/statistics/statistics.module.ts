@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { type InjectionToken, Module } from "@nestjs/common";
 import { CLOCK, type Clock } from "../../application/clock.js";
 import {
   DAY_LOG_REPOSITORY,
@@ -32,17 +32,28 @@ import {
   VOCABULARY_REPOSITORY,
   type VocabularyRepository,
 } from "../../application/learning/vocabulary-repository.js";
-import { GetStatisticsInsights } from "../../application/statistics/get-statistics-insights.js";
+import {
+  SETTINGS_REPOSITORY,
+  type SettingsRepository,
+} from "../../application/settings/settings-repository.js";
+import { ChangeStatisticsStart } from "../../application/statistics/change-statistics-start.js";
+import {
+  GetStatisticsInsights,
+  type StatisticsReaders,
+} from "../../application/statistics/get-statistics-insights.js";
+import { GetStatisticsStart } from "../../application/statistics/get-statistics-start.js";
 import { ClockModule } from "../clock/clock.module.js";
 import { RepositoryModule } from "../repository/repository.module.js";
 import { StatisticsController } from "./statistics.controller.js";
+
+const STATISTICS_READERS: InjectionToken = Symbol("StatisticsReaders");
 
 @Module({
   imports: [RepositoryModule, ClockModule],
   controllers: [StatisticsController],
   providers: [
     {
-      provide: GetStatisticsInsights,
+      provide: STATISTICS_READERS,
       useFactory: (
         dayLogs: DayLogRepository,
         garminRecords: GarminRecordRepository,
@@ -52,21 +63,18 @@ import { StatisticsController } from "./statistics.controller.js";
         videos: VideoRepository,
         books: BookRepository,
         vocabulary: VocabularyRepository,
-        clock: Clock,
-      ) =>
-        new GetStatisticsInsights(
-          {
-            dayLogs,
-            garminRecords,
-            goals,
-            gym,
-            series,
-            videos,
-            books,
-            vocabulary,
-          },
-          clock,
-        ),
+        settings: SettingsRepository,
+      ): StatisticsReaders => ({
+        dayLogs,
+        garminRecords,
+        goals,
+        gym,
+        series,
+        videos,
+        books,
+        vocabulary,
+        settings,
+      }),
       inject: [
         DAY_LOG_REPOSITORY,
         GARMIN_RECORD_REPOSITORY,
@@ -76,8 +84,26 @@ import { StatisticsController } from "./statistics.controller.js";
         VIDEO_REPOSITORY,
         BOOK_REPOSITORY,
         VOCABULARY_REPOSITORY,
-        CLOCK,
+        SETTINGS_REPOSITORY,
       ],
+    },
+    {
+      provide: GetStatisticsInsights,
+      useFactory: (readers: StatisticsReaders, clock: Clock) =>
+        new GetStatisticsInsights(readers, clock),
+      inject: [STATISTICS_READERS, CLOCK],
+    },
+    {
+      provide: GetStatisticsStart,
+      useFactory: (readers: StatisticsReaders, clock: Clock) =>
+        new GetStatisticsStart(readers, clock),
+      inject: [STATISTICS_READERS, CLOCK],
+    },
+    {
+      provide: ChangeStatisticsStart,
+      useFactory: (settings: SettingsRepository, clock: Clock) =>
+        new ChangeStatisticsStart(settings, clock),
+      inject: [SETTINGS_REPOSITORY, CLOCK],
     },
   ],
 })

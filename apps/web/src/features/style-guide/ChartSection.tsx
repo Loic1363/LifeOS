@@ -19,8 +19,10 @@ import {
   PageHeader,
   ProgressBar,
   RecordList,
+  LINE_PATTERNS,
   OverlayChart,
   SegmentedControl,
+  SeriesSwatch,
   TrendChart,
   type ChartBar,
   type ChartInsight,
@@ -323,6 +325,11 @@ export function ChartSection(): ReactElement {
           series={SAMPLE_OVERLAY}
           days={sampleDays.map(sampleDay)}
         />
+      </GuideGroup>
+      <GuideGroup label="SeriesSwatch · the four lines of one area, in order">
+        {LINE_PATTERNS.map((pattern) => (
+          <SeriesSwatch key={pattern} area="sleep" pattern={pattern} />
+        ))}
       </GuideGroup>
       <GuideGroup label="BarChart · large, limit line, last bar emphasized">
         <BarChart

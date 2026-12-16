@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 describe('route "/settings"', () => {
-  it("shows Appearance, Profile, Goals, Garmin, Files and About inside the shell", async () => {
+  it("shows Appearance, Profile, Goals, Statistics, Garmin, Files and About inside the shell", async () => {
     renderAt("/settings");
     const main = screen.getByRole("main");
 
@@ -83,6 +83,7 @@ describe('route "/settings"', () => {
       "Appearance",
       "Profile",
       "Goals",
+      "Statistics",
       "Garmin",
       "Files",
       "About",

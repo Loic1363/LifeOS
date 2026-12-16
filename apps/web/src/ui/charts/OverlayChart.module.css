@@ -59,6 +59,10 @@
   stroke-dasharray: var(--chart-series-dash-third);
 }
 
+[data-pattern="dashDotted"] > .line {
+  stroke-dasharray: var(--chart-series-dash-fourth);
+}
+
 .dot {
   fill: var(--series-color);
 }
