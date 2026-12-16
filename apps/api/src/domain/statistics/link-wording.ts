@@ -15,7 +15,7 @@ function opposite(side: SeriesSide): SeriesSide {
   return side === "high" ? "low" : "high";
 }
 
-function withCapital(text: string): string {
+export function withCapital(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
@@ -34,8 +34,8 @@ export function linkText(link: WordedLink): string {
 
 export function linkSentence(
   link: WordedLink & Pick<SeriesLink, "delay">,
-  periodDays: number,
+  periodText: string,
   leading: SeriesSide = "high",
 ): string {
-  return `Over the last ${String(periodDays)} days, ${linkClause(link, leading)} ${DELAY_TEXTS[link.delay]}.`;
+  return `${withCapital(periodText)}, ${linkClause(link, leading)} ${DELAY_TEXTS[link.delay]}.`;
 }

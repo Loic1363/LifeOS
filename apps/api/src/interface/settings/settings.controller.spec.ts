@@ -7,8 +7,10 @@ import { FakeSettingsRepository } from "../../../test/fake-settings-repository.j
 import { FixedClock } from "../../../test/fixed-clock.js";
 import { parseBody } from "../../../test/response-body.js";
 import { type TestApi, startTestApi } from "../../../test/start-test-api.js";
+import { unsafeCalendarDate } from "../../domain/calendar/calendar-date.js";
 
 const NOON = new Date("2026-11-18T11:00:00Z");
+const STATISTICS_FROM = unsafeCalendarDate(2026, 11, 2);
 
 let settings: FakeSettingsRepository;
 let api: TestApi;
@@ -56,8 +58,12 @@ describe("GET /api/settings", () => {
 });
 
 describe("PUT /api/settings", () => {
-  it("stores the theme alone, keeps the style and answers with both", async () => {
-    await settings.save({ themeId: "default", styleId: "source" });
+  it("stores the theme alone, keeps the rest and answers with the theme and the style", async () => {
+    await settings.save({
+      themeId: "default",
+      styleId: "source",
+      statisticsFrom: STATISTICS_FROM,
+    });
 
     const response = await request(api.server)
       .put("/api/settings")
@@ -67,11 +73,18 @@ describe("PUT /api/settings", () => {
     const expected = { themeId: "default-dark", styleId: "source" };
     expect(parseBody(response, settingsSchema)).toEqual(expected);
     expect(await storedSettings()).toEqual(expected);
-    expect(await settings.load()).toEqual(expected);
+    expect(await settings.load()).toEqual({
+      ...expected,
+      statisticsFrom: STATISTICS_FROM,
+    });
   });
 
   it("stores the style alone and keeps the theme", async () => {
-    await settings.save({ themeId: "default-dark", styleId: CLASSIC });
+    await settings.save({
+      themeId: "default-dark",
+      styleId: CLASSIC,
+      statisticsFrom: null,
+    });
 
     const response = await request(api.server)
       .put("/api/settings")

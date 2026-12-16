@@ -97,8 +97,9 @@ export const STATISTIC_SERIES: Readonly<
 
 const LINKED_BY_CONSTRUCTION: readonly (readonly StatisticSeriesKey[])[] = [
   ["sleepScore", "sleepDuration", "deepSleep", "bodyBattery"],
-  ["stress", "bodyBattery"],
-  ["steps", "runningDistance"],
+  ["restingHeartRate", "stress", "bodyBattery"],
+  ["stress", "sleepScore"],
+  ["steps", "runningDistance", "bodyBattery"],
 ];
 
 export function areLinkedByConstruction(

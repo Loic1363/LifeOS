@@ -78,13 +78,18 @@ describe("the pairs that are tested", () => {
     ["bodyBattery", "sleepScore"],
     ["bodyBattery", "sleepDuration"],
     ["bodyBattery", "deepSleep"],
+    ["bodyBattery", "restingHeartRate"],
+    ["bodyBattery", "steps"],
+    ["bodyBattery", "runningDistance"],
+    ["restingHeartRate", "stress"],
+    ["sleepScore", "stress"],
   ])("never hold %s with %s, linked by construction", (first, second) => {
     expect(pairs).not.toContain(pairName(first, second));
   });
 
   it("hold every other pair", () => {
     const series = STATISTIC_SERIES_KEYS.length;
-    const others = (series * (series - 1)) / 2 - 8;
+    const others = (series * (series - 1)) / 2 - 13;
 
     expect(pairs.size).toBe(others);
     expect(LINK_CANDIDATES).toHaveLength(others * 3);

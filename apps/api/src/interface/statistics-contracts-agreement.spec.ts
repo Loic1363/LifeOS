@@ -1,5 +1,6 @@
 import {
   STATISTICS_AREAS,
+  STATISTICS_AREA_OF_SERIES,
   STATISTICS_LINK_DELAYS,
   STATISTICS_LINK_DIRECTIONS,
   STATISTICS_LINK_MINIMUM_DAYS,
@@ -20,6 +21,7 @@ import {
 } from "../domain/statistics/series-links.js";
 import {
   STATISTIC_AREAS,
+  STATISTIC_SERIES,
   STATISTIC_SERIES_KEYS,
   STATISTIC_UNITS,
 } from "../domain/statistics/statistic-series.js";
@@ -35,6 +37,11 @@ describe("statistics contracts and domain", () => {
     expect(STATISTICS_SERIES).toEqual(STATISTIC_SERIES_KEYS);
     expect(STATISTICS_AREAS).toEqual(STATISTIC_AREAS);
     expect(STATISTICS_UNITS).toEqual(STATISTIC_UNITS);
+    expect(STATISTICS_AREA_OF_SERIES).toEqual(
+      Object.fromEntries(
+        STATISTIC_SERIES_KEYS.map((key) => [key, STATISTIC_SERIES[key].area]),
+      ),
+    );
     expect(STATISTICS_LINK_DIRECTIONS).toEqual(LINK_DIRECTIONS);
     expect(STATISTICS_LINK_STRENGTHS).toEqual(LINK_STRENGTHS);
     expect(STATISTICS_LINK_DELAYS).toEqual(LINK_DELAYS);

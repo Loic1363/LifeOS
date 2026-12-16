@@ -182,12 +182,17 @@ export const sizesPx = {
   insightsLinksWaiting: 320,
   insightsWeekdayBar: 56,
   insightsWeekdays: 148,
+  insightsPeriod: 20,
+  insightsPeriodNarrow: 40,
+  insightsSeriesGroup: 160,
   seriesSwatch: 20,
   menuMax: 320,
 } as const;
 
 export const chartMetricsPx = {
   heightXl: 716,
+  heightBoard: 480,
+  heightSeriesRow: 96,
   heightLg: 320,
   heightMd: 200,
   heightSm: 132,

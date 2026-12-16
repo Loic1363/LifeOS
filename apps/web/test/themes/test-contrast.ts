@@ -164,6 +164,7 @@ export const theme: Theme = {
     projectionDash: "6 4",
     seriesDashSecond: "8 5",
     seriesDashThird: "1 5",
+    seriesDashFourth: "9 5 1 5",
     outsideCorridor: "#9b1c12",
     progressTrack: "#e2dac0",
     progressFill: ink,

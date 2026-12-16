@@ -10,28 +10,22 @@ import {
   statisticsSeries,
 } from "../../../test/statistics-fixtures";
 import { sizesPx } from "../../style/tokens/scale";
+import { SERIES_LABELS } from "./series-catalogue";
 import {
-  SERIES_LABELS,
   chosenSeriesOf,
   chosenViews,
   daysOf,
   firstSeriesOf,
   insightsSpanAt,
   linkViews,
+  longerPeriodText,
+  noDataMessage,
   noLinkMessage,
-  periodOf,
   sentenceViews,
   shortPeriodNote,
 } from "./insights-view";
 
 describe("what the address asks for", () => {
-  it("reads the period, 90 days when it is missing or unknown", () => {
-    expect(periodOf("30")).toBe(30);
-    expect(periodOf("365")).toBe(365);
-    expect(periodOf(null)).toBe(90);
-    expect(periodOf("60")).toBe(90);
-  });
-
   it("reads two to four known series, each once", () => {
     expect(chosenSeriesOf("steps,mood")).toEqual(["steps", "mood"]);
     expect(chosenSeriesOf("steps,nothing,steps,mood")).toEqual([
@@ -195,8 +189,17 @@ describe("the messages without a link", () => {
 
   it("say that nothing is reliable, and nothing when there are links", () => {
     expect(
-      noLinkMessage(statisticsAnswer(365, { readiness: ENOUGH_DAYS })),
+      noLinkMessage(
+        statisticsAnswer(365, {
+          readiness: ENOUGH_DAYS,
+          days: 365,
+          start: "2024-01-01",
+        }),
+      ),
     ).toContain("No reliable link over the last 365 days.");
+    expect(
+      noLinkMessage(statisticsAnswer(null, { readiness: ENOUGH_DAYS })),
+    ).toContain("No reliable link since 17 Sep.");
     expect(noLinkMessage(linkedStatistics(90))).toBeNull();
   });
 
@@ -209,6 +212,35 @@ describe("the messages without a link", () => {
       "30 days are too few for most links.",
     );
     expect(shortPeriodNote(linkedStatistics(90))).toBeNull();
+    expect(longerPeriodText(short)).toBe("Show since 17 Sep");
+  });
+
+  it("offers nothing longer when the start date is closer than the period asked", () => {
+    const since = statisticsAnswer(90, {
+      days: 25,
+      start: "2026-11-21",
+      readiness: ENOUGH_DAYS,
+    });
+
+    expect(shortPeriodNote(since)).toBe("25 days are too few for links.");
+    expect(longerPeriodText(since)).toBeNull();
+    expect(
+      shortPeriodNote({
+        ...since,
+        days: 12,
+        readiness: TWELVE_DAYS,
+        from: "2026-11-21",
+      }),
+    ).toBeNull();
+  });
+
+  it("say since when there is no value", () => {
+    expect(noDataMessage(statisticsAnswer(30))).toMatch(
+      /^No daily value over the last 30 days\./,
+    );
+    expect(noDataMessage(statisticsAnswer(null))).toMatch(
+      /^No daily value since 17 Sep\./,
+    );
   });
 });
 
@@ -227,9 +259,11 @@ describe("the sentences", () => {
 
   it("say plainly that nothing reliable can be said", () => {
     const texts = (readiness: typeof ENOUGH_DAYS) =>
-      sentenceViews({ sentences: { day: null, week: null, readiness } }).map(
-        ({ text }) => text,
-      );
+      sentenceViews(
+        statisticsAnswer(null, {
+          sentences: { day: null, week: null, readiness },
+        }),
+      ).map(({ text }) => text);
 
     expect(texts(ENOUGH_DAYS)).toEqual([
       "Nothing reliable to say today.",
@@ -237,6 +271,16 @@ describe("the sentences", () => {
     ]);
     expect(texts(TWELVE_DAYS)[0]).toBe(
       "Nothing reliable to say today. Links over the last 90 days need 9 more days.",
+    );
+    expect(
+      sentenceViews(
+        statisticsAnswer(null, {
+          start: "2026-11-25",
+          sentences: { day: null, week: null, readiness: TWELVE_DAYS },
+        }),
+      )[0]?.text,
+    ).toBe(
+      "Nothing reliable to say today. Links since 25 Nov need 9 more days.",
     );
   });
 });

@@ -1,6 +1,6 @@
 import {
+  STATISTICS_AREA_OF_SERIES,
   STATISTICS_SERIES,
-  type StatisticsArea,
   type StatisticsInsightsResponse,
   type StatisticsLink,
   type StatisticsPeriodDays,
@@ -12,29 +12,31 @@ import {
 import { addDays } from "../src/data";
 
 export const STATISTICS_LAST_DAY = "2026-12-15";
+export const STATISTICS_START = "2026-09-17";
 
-const KINDS: Readonly<
-  Record<StatisticsSeriesKey, readonly [StatisticsArea, StatisticsUnit]>
-> = {
-  weight: ["body", "kilograms"],
-  sleepScore: ["sleep", "score"],
-  sleepDuration: ["sleep", "seconds"],
-  deepSleep: ["sleep", "seconds"],
-  steps: ["activity", "steps"],
-  runningDistance: ["activity", "metres"],
-  restingHeartRate: ["heart", "beatsPerMinute"],
-  stress: ["heart", "score"],
-  bodyBattery: ["heart", "score"],
-  alcoholicDrinks: ["drinks", "drinks"],
-  coffee: ["drinks", "cups"],
-  water: ["drinks", "millilitres"],
-  outings: ["social", "outings"],
-  mood: ["neutral", "outOfFive"],
-  energy: ["neutral", "outOfFive"],
-  gymSets: ["gym", "sets"],
-  englishTime: ["learning", "seconds"],
-  pagesRead: ["learning", "pages"],
-  newWords: ["learning", "words"],
+const DAYS_SINCE_START = 90;
+const LONGEST_DAILY = 30;
+
+const UNITS: Readonly<Record<StatisticsSeriesKey, StatisticsUnit>> = {
+  weight: "kilograms",
+  sleepScore: "score",
+  sleepDuration: "seconds",
+  deepSleep: "seconds",
+  steps: "steps",
+  runningDistance: "metres",
+  restingHeartRate: "beatsPerMinute",
+  stress: "score",
+  bodyBattery: "score",
+  alcoholicDrinks: "drinks",
+  coffee: "cups",
+  water: "millilitres",
+  outings: "outings",
+  mood: "outOfFive",
+  energy: "outOfFive",
+  gymSets: "sets",
+  englishTime: "seconds",
+  pagesRead: "pages",
+  newWords: "words",
 };
 
 export const ENOUGH_DAYS: StatisticsReadiness = {
@@ -55,17 +57,16 @@ export const NO_DAY: StatisticsReadiness = {
 
 export function statisticsSeries(
   key: StatisticsSeriesKey,
-  days: StatisticsPeriodDays,
+  days: number,
   valueAt: (index: number) => number | null = () => null,
 ): StatisticsSeries {
-  const [area, unit] = KINDS[key];
   const values = Array.from({ length: days }, (_, index) => valueAt(index));
   return {
     key,
-    area,
-    unit,
+    area: STATISTICS_AREA_OF_SERIES[key],
+    unit: UNITS[key],
     values,
-    averages: days === 30 ? null : values,
+    averages: days <= LONGEST_DAILY ? null : values,
     weekdays: Array.from({ length: 7 }, () => ({ average: null, days: 0 })),
   };
 }
@@ -92,12 +93,19 @@ export const COFFEE_LINK: StatisticsLink = {
   delayText: "the next night",
 };
 
+export function shownDays(asked: StatisticsPeriodDays | null): number {
+  return Math.min(asked ?? DAYS_SINCE_START, DAYS_SINCE_START);
+}
+
 export function statisticsAnswer(
-  days: StatisticsPeriodDays,
+  asked: StatisticsPeriodDays | null,
   changes: Partial<StatisticsInsightsResponse> = {},
 ): StatisticsInsightsResponse {
+  const days = changes.days ?? shownDays(asked);
   return {
+    asked,
     days,
+    start: STATISTICS_START,
     from: addDays(STATISTICS_LAST_DAY, 1 - days),
     to: STATISTICS_LAST_DAY,
     series: STATISTICS_SERIES.map((key) => statisticsSeries(key, days)),
@@ -109,8 +117,9 @@ export function statisticsAnswer(
 }
 
 export function linkedStatistics(
-  days: StatisticsPeriodDays,
+  asked: StatisticsPeriodDays | null,
 ): StatisticsInsightsResponse {
+  const days = shownDays(asked);
   const valueOf: Partial<
     Record<StatisticsSeriesKey, (index: number) => number | null>
   > = {
@@ -123,7 +132,7 @@ export function linkedStatistics(
     average: index === 0 ? null : index,
     days: index === 0 ? 1 : 12,
   }));
-  return statisticsAnswer(days, {
+  return statisticsAnswer(asked, {
     series: STATISTICS_SERIES.map((key) => ({
       ...statisticsSeries(key, days, valueOf[key]),
       ...(valueOf[key] === undefined ? {} : { weekdays }),
@@ -138,8 +147,20 @@ export function linkedStatistics(
   });
 }
 
-export function noStatistics(
-  days: StatisticsPeriodDays,
+export function fullStatistics(
+  asked: StatisticsPeriodDays | null,
 ): StatisticsInsightsResponse {
-  return statisticsAnswer(days);
+  const days = shownDays(asked);
+  return statisticsAnswer(asked, {
+    series: STATISTICS_SERIES.map((key, position) =>
+      statisticsSeries(key, days, (index) => position + (index % 5)),
+    ),
+    readiness: ENOUGH_DAYS,
+  });
+}
+
+export function noStatistics(
+  asked: StatisticsPeriodDays | null,
+): StatisticsInsightsResponse {
+  return statisticsAnswer(asked);
 }

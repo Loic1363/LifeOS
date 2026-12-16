@@ -1565,7 +1565,7 @@ export type {
 
 export {
   STATISTICS_AREAS,
-  STATISTICS_DEFAULT_PERIOD,
+  STATISTICS_AREA_OF_SERIES,
   STATISTICS_LINK_DELAYS,
   STATISTICS_LINK_DIRECTIONS,
   STATISTICS_LINK_MINIMUM_DAYS,
@@ -1589,6 +1589,8 @@ export {
   statisticsSentencesSchema,
   statisticsSeriesKeySchema,
   statisticsSeriesSchema,
+  statisticsStartInputSchema,
+  statisticsStartResponseSchema,
   statisticsUnitSchema,
   statisticsWeekdaySchema,
 } from "./statistics/statistics-insights.js";
@@ -1605,6 +1607,8 @@ export type {
   StatisticsSentences,
   StatisticsSeries,
   StatisticsSeriesKey,
+  StatisticsStartInput,
+  StatisticsStartResponse,
   StatisticsUnit,
   StatisticsWeekday,
 } from "./statistics/statistics-insights.js";

@@ -4,6 +4,7 @@ import { FakeGarminRecordRepository } from "../../../test/fake-garmin-records.js
 import { FakeGoalsRepository } from "../../../test/fake-goals-repository.js";
 import { FakeGymRepository } from "../../../test/fake-gym-repository.js";
 import { createFakeLearningStore } from "../../../test/fake-learning-repositories.js";
+import { FakeSettingsRepository } from "../../../test/fake-settings-repository.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import { testSleep } from "../../../test/garmin-records.js";
 import { PUSH_UP, repsSet, setsOf } from "../../../test/gym-records.js";
@@ -18,6 +19,7 @@ import {
 } from "../../domain/calendar/calendar-date.js";
 import { emptyDayLog } from "../../domain/day/day-log.js";
 import { EMPTY_GOALS } from "../../domain/goals/goals.js";
+import { DEFAULT_SETTINGS } from "../../domain/settings/settings.js";
 import type { StatisticSeriesKey } from "../../domain/statistics/statistic-series.js";
 import type { StatisticsInsights } from "../../domain/statistics/statistics-insights.js";
 import {
@@ -28,9 +30,17 @@ import {
 const NOON = new Date("2026-12-15T11:00:00Z");
 const THREE_AT_NIGHT = new Date("2026-12-15T02:00:00Z");
 const DAYS = 90;
+const LONG_AGO = 500;
 
 function ago(days: number): CalendarDate {
   return addDays(TUESDAY_15_DECEMBER, -days);
+}
+
+function startingOn(date: CalendarDate | null): FakeSettingsRepository {
+  return new FakeSettingsRepository({
+    ...DEFAULT_SETTINGS,
+    statisticsFrom: date,
+  });
 }
 
 function readersWith(
@@ -46,6 +56,7 @@ function readersWith(
     videos: learning.videos,
     books: learning.books,
     vocabulary: learning.vocabulary,
+    settings: startingOn(ago(LONG_AGO)),
     ...parts,
   };
 }
@@ -193,6 +204,86 @@ describe("GetStatisticsInsights", () => {
     expect((await useCase().execute(90)).readiness.state).toBe("noData");
   });
 
+  it("runs from the start date to today when no length is asked", async () => {
+    const settings = startingOn(ago(40));
+    const view = await useCase({ ...linkedReaders(), settings }).execute(null);
+
+    expect(view.asked).toBeNull();
+    expect(view.start).toEqual(ago(40));
+    expect(view.period).toEqual({
+      from: ago(40),
+      to: TUESDAY_15_DECEMBER,
+      days: 41,
+    });
+    expect(view.series.every(({ values }) => values.length === 41)).toBe(true);
+  });
+
+  it("starts by itself on the first day with a manual entry", async () => {
+    const settings = startingOn(null);
+    const view = await useCase({ ...linkedReaders(), settings }).execute(null);
+
+    expect(view.start).toEqual(ago(DAYS - 1));
+  });
+
+  it("ignores every day before the start date, in every computation", async () => {
+    const settings = startingOn(ago(29));
+    const everything = { ...linkedReaders(), settings };
+    const view = await useCase(everything).execute(365);
+    const { dayLogs, garminRecords } = linkedReaders();
+    const onlyCounted: Partial<StatisticsReaders> = {
+      settings,
+      dayLogs: new FakeDayLogRepository(
+        await (dayLogs as FakeDayLogRepository).findRange(ago(29), ago(0)),
+      ),
+      garminRecords: new FakeGarminRecordRepository({
+        sleeps: await (garminRecords as FakeGarminRecordRepository).findSleeps(
+          ago(29),
+          ago(0),
+        ),
+      }),
+    };
+
+    expect(view.period).toMatchObject({ from: ago(29), days: 30 });
+    expect(view).toEqual(await useCase(onlyCounted).execute(365));
+    expect(view.sentences.day).toContain("ince 16 Nov");
+  });
+
+  it("averages no day before the start date", async () => {
+    const dayLogs = new FakeDayLogRepository(
+      Array.from({ length: 100 }, (_, day) => weighedDay(ago(day), 90)),
+    );
+    const view = await useCase({
+      dayLogs,
+      settings: startingOn(ago(39)),
+    }).execute(null);
+
+    expect(valuesOf(view, "weight")?.averages?.slice(0, 4)).toEqual([
+      null,
+      null,
+      null,
+      90,
+    ]);
+  });
+
+  it("forgets the weights before the start date in the next milestone", async () => {
+    const dayLogs = new FakeDayLogRepository(
+      Array.from({ length: 20 }, (_, day) =>
+        weighedDay(ago(day), 101 + day * 0.05),
+      ),
+    );
+    const goals = new FakeGoalsRepository({
+      ...EMPTY_GOALS,
+      targetWeightKg: 92,
+    });
+    const { sentences } = await useCase({
+      dayLogs,
+      goals,
+      settings: startingOn(ago(9)),
+    }).execute(90);
+
+    expect(sentences.week).toBeNull();
+  });
+
   it("only reads: no method that stores anything is ever called", async () => {
     const called: string[] = [];
     const watched = Object.fromEntries(
@@ -214,6 +305,7 @@ describe("GetStatisticsInsights", () => {
 
     expect(new Set(called)).toEqual(
       new Set([
+        "listLoggedDates",
         "findRange",
         "findSleeps",
         "findDailySummaries",

@@ -2,20 +2,21 @@ import { useId, type ReactElement } from "react";
 import { formatLongDate } from "../../style";
 import styles from "./OverlayChart.module.css";
 import {
+  DAY_VALUE_HEADING,
+  WEEK_AVERAGE_HEADING,
+  readingText,
+  valueAt,
+} from "./day-readings";
+import {
   overlayModel,
-  type LinePattern,
-  type OverlayArea,
   type OverlayModel,
   type OverlaySeries,
 } from "./overlay-model";
+import { SeriesSwatch } from "./SeriesSwatch";
 import { useActivePoint } from "./use-active-point";
 import { useChartStyle } from "./use-chart-style";
 import { useChartWidth } from "./use-chart-width";
 import { useInsideViewport } from "./use-inside-viewport";
-
-export const NO_VALUE_THAT_DAY = "No value";
-export const DAY_VALUE_HEADING = "That day";
-export const WEEK_AVERAGE_HEADING = "7-day average";
 
 export interface OverlayChartProps {
   title: string;
@@ -23,55 +24,6 @@ export interface OverlayChartProps {
   emptyMessage: string;
   series: readonly OverlaySeries[];
   days: readonly Date[];
-}
-
-export interface SeriesSwatchProps {
-  area: OverlayArea;
-  pattern: LinePattern;
-}
-
-export function SeriesSwatch({
-  area,
-  pattern,
-}: SeriesSwatchProps): ReactElement {
-  return (
-    <svg
-      className={styles["swatch"]}
-      data-area={area}
-      data-pattern={pattern}
-      aria-hidden="true"
-    >
-      <line className={styles["line"]} x1="0" x2="100%" y1="50%" y2="50%" />
-    </svg>
-  );
-}
-
-function valueAt(
-  values: readonly (number | null)[],
-  index: number,
-  formatValue: (value: number) => string,
-): string {
-  const value = values[index] ?? null;
-  return value === null ? NO_VALUE_THAT_DAY : formatValue(value);
-}
-
-function readingText(
-  series: readonly OverlaySeries[],
-  days: readonly Date[],
-  index: number,
-): string | undefined {
-  const day = days[index];
-  if (day === undefined) {
-    return undefined;
-  }
-  const readings = series.map(({ label, values, averages, formatValue }) => {
-    const average =
-      averages === null
-        ? ""
-        : `, ${WEEK_AVERAGE_HEADING} ${valueAt(averages, index, formatValue)}`;
-    return `${label} ${valueAt(values, index, formatValue)}${average}`;
-  });
-  return `${formatLongDate(day)}: ${readings.join("; ")}`;
 }
 
 interface TooltipProps {

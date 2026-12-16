@@ -79,13 +79,21 @@ export type {
   StackedAreaLayer,
   StackedAreaWeek,
 } from "./charts/stacked-area-model";
+export { OverlayChart, type OverlayChartProps } from "./charts/OverlayChart";
+export { SeriesSwatch, type SeriesSwatchProps } from "./charts/SeriesSwatch";
 export {
-  OverlayChart,
-  SeriesSwatch,
-  WEEK_AVERAGE_HEADING,
-  type OverlayChartProps,
-  type SeriesSwatchProps,
-} from "./charts/OverlayChart";
+  BoardChart,
+  type BoardChartProps,
+  type BoardSpan,
+} from "./charts/BoardChart";
+export type { RowSeries } from "./charts/board-model";
+export { useDayCursor, type DayCursor } from "./charts/day-cursor";
+export {
+  SeriesRow,
+  SeriesRowFrame,
+  type SeriesRowFrameProps,
+  type SeriesRowProps,
+} from "./charts/SeriesRow";
 export {
   LINE_PATTERNS,
   overlayExtent,

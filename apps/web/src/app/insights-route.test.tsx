@@ -55,7 +55,7 @@ describe("the place of Insights", () => {
     "opens from Statistics in the sidebar in the style %s",
     async (styleId) => {
       api.settings = { themeId: "default", styleId };
-      const router = renderAt("/settings");
+      const router = renderAt("/routines");
       const section = screen.getByRole("region", { name: "Statistics" });
       const entries = within(section).getAllByRole("link");
 
@@ -81,13 +81,16 @@ describe("the place of Insights", () => {
 });
 
 describe("the chart", () => {
-  it("starts with the strongest link over 90 days, smoothed and said so", async () => {
+  it("starts with the strongest link since the start date, smoothed and said so", async () => {
     renderAt();
     await links();
 
     expect(shownSeries()).toEqual(["Alcoholic drinks", "Sleep score"]);
     expect(within(chart()).getByText("7-day average")).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "90 days" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Since 17 Sep" })).toBeChecked();
+    expect(
+      screen.getByText("17 Sep to 15 Dec 2026, 90 days."),
+    ).toBeInTheDocument();
   });
 
   it("draws daily values at 30 days", async () => {
@@ -174,11 +177,11 @@ describe("the strongest links", () => {
     ).toBe("coffee,sleepDuration");
   });
 
-  it("offer 90 days in one click when 30 days are too few", async () => {
-    api.statistics = (days) =>
-      days === 30
+  it("offer the whole period in one click when 30 days are too few", async () => {
+    api.statistics = (asked) =>
+      asked === 30
         ? statisticsAnswer(30, { readiness: ENOUGH_DAYS })
-        : linkedStatistics(days);
+        : linkedStatistics(asked);
     const router = renderAt(`${PATH}?days=30`);
 
     expect(
@@ -188,7 +191,7 @@ describe("the strongest links", () => {
     expect(
       screen.getByRole("region", { name: "Weekday averages" }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Show 90 days" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show since 17 Sep" }));
 
     expect(
       await screen.findByText(
@@ -287,7 +290,7 @@ describe("the states of the page", () => {
     renderAt();
 
     expect(
-      await screen.findByText(/^No daily value in the last 90 days\./),
+      await screen.findByText(/^No daily value since 17 Sep\./),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("region", { name: "Strongest links" }),
@@ -305,5 +308,63 @@ describe("the states of the page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await links()).toBeInTheDocument();
+  });
+});
+
+describe("the tabs", () => {
+  const tabs = (): HTMLElement =>
+    screen.getByRole("navigation", { name: "Insights" });
+
+  it("opens Overview first, and lists only the two tabs", async () => {
+    renderAt();
+    await links();
+
+    expect(
+      within(tabs())
+        .getAllByRole("link")
+        .map((tab) => [
+          tab.textContent,
+          tab.getAttribute("href"),
+          tab.getAttribute("aria-current"),
+        ]),
+    ).toEqual([
+      ["Overview", PATH, "page"],
+      ["All series", `${PATH}/all-series`, null],
+    ]);
+  });
+
+  it("keeps the period from one tab to the other, and the sidebar item lit", async () => {
+    const router = renderAt(`${PATH}?days=30&series=mood,energy`);
+    await links();
+    fireEvent.click(within(tabs()).getByRole("link", { name: "All series" }));
+
+    expect(router.state.location.pathname).toBe(`${PATH}/all-series`);
+    expect(router.state.location.search).toBe("?days=30");
+    expect(
+      await screen.findByRole("region", { name: "All series together" }),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Statistics" })).getByRole(
+        "link",
+        { name: "Insights" },
+      ),
+    ).toHaveAttribute("aria-current", "page");
+    expect(api.requestsTo("GET", "/api/statistics/insights")).toHaveLength(1);
+  });
+});
+
+describe("the period", () => {
+  it("says that a quick period starts at the start date when it is longer", async () => {
+    renderAt(`${PATH}?days=365`);
+
+    expect(
+      await screen.findByText(
+        "17 Sep to 15 Dec 2026, 90 days. The period starts at your start date.",
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "30 days" }));
+    expect(
+      await screen.findByText("16 Nov to 15 Dec 2026, 30 days."),
+    ).toBeInTheDocument();
   });
 });

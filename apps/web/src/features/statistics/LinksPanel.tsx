@@ -8,10 +8,10 @@ import {
   LINKS_SHOWN,
   LINKS_TITLE,
   SHOW_FEWER_LINKS,
-  SHOW_LONGER_PERIOD,
   linkViews,
   moreLinksText,
   noLinkMessage,
+  longerPeriodText,
   shortPeriodNote,
   type LinkView,
 } from "./insights-view";
@@ -65,6 +65,7 @@ export function LinksPanel({
   const hidden = links.length - LINKS_SHOWN;
   const message = noLinkMessage(answer);
   const shortNote = shortPeriodNote(answer);
+  const longerPeriod = longerPeriodText(answer);
   return (
     <section className={styles["block"]} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles["heading"]}>
@@ -98,10 +99,15 @@ export function LinksPanel({
       )}
       {shortNote !== null && (
         <p className={styles["quiet"]}>
-          {shortNote}{" "}
-          <LinkButton onClick={onShowLongerPeriod}>
-            {SHOW_LONGER_PERIOD}
-          </LinkButton>
+          {shortNote}
+          {longerPeriod !== null && (
+            <>
+              {" "}
+              <LinkButton onClick={onShowLongerPeriod}>
+                {longerPeriod}
+              </LinkButton>
+            </>
+          )}
         </p>
       )}
     </section>

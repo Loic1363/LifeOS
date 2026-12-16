@@ -96,13 +96,18 @@ Each chart of the Body, Sleep, Activity, Heart, Drinks and Gym pages shows one s
 
 ## Statistics: Insights
 
-The page at `/statistics/insights` (ADR-0042), under "Statistics" in the sidebar, crosses the daily values of LifeOS over 30, 90 or 365 days. It shows two to four series on one time axis, each on its own scale (7-day averages at 90 and 365 days, daily values at 30), the links between series, a sentence for the day and one for the week, and the average of each chosen series per weekday with its number of days.
+Insights (ADR-0042), under "Statistics" in the sidebar, crosses the daily values of LifeOS since a start date, the default, or over the last 30, 90 or 365 days, never before the start date. The start date is the first day with an entry made by hand, or the one chosen in Settings, "Count statistics from".
+
+**Overview**, at `/statistics/insights`, shows two to four series on one time axis, each on its own scale (7-day averages beyond 30 days, daily values up to 30), the links between series, a sentence for the day and one for the week, and the average of each chosen series per weekday with its number of days.
+
+**All series**, at `/statistics/insights/all-series`, shows any of the nineteen series on one large chart, chosen one by one or by preset (Main, Sleep, Body, Habits, Learning, All, None), then one row per series in real units. Pointing at a series brings its line forward; pointing at a day, with the mouse, a finger or the keyboard, reads that day on every chart. A missing day is a gap.
 
 A link says that two series go together or opposite, on the same day or one day later, with its strength (light, clear, strong) and the number of days it rests on. It is listed only from 21 paired days and after a protection against chance, so real but weak effects stay out until enough days are recorded; at 30 days almost none can pass. A link is never a cause. Everything is computed by the API when the page is opened, and nothing computed is stored.
 
 | Route                                | Purpose                                                                                                                 |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/statistics/insights?days=` | The nineteen daily series with their weekday averages, the links, the two sentences and the days still needed for a link |
+| `GET /api/statistics/insights?days=` | The nineteen daily series with their weekday averages, the links, the two sentences and the days still needed for a link; since the start date without `days` |
+| `GET`, `PUT /api/statistics/start` | The start date: the one chosen or null, the first day with an entry, and the day counted from |
 
 ## Learning
 

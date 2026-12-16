@@ -6,10 +6,10 @@ import { Icon, IconButton, PillMenu, SeriesSwatch } from "../../ui";
 import {
   FEWEST_SERIES,
   MOST_SERIES,
-  SERIES_LABELS,
   SMOOTHED_NOTE,
   type SeriesView,
 } from "./insights-view";
+import { SERIES_LABELS } from "./series-catalogue";
 import styles from "./insights.module.css";
 
 const ADD_SERIES = "Add series";

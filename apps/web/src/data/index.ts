@@ -65,7 +65,12 @@ export {
   type VideoActions,
 } from "./queries/video-queries";
 export { useAreaInsights } from "./queries/insights-queries";
-export { useStatisticsInsights } from "./queries/statistics-queries";
+export {
+  useSaveStatisticsStart,
+  useStatisticsInsights,
+  useStatisticsStart,
+  type SaveStatisticsStart,
+} from "./queries/statistics-queries";
 export {
   artworkFilesOf,
   useAchievements,

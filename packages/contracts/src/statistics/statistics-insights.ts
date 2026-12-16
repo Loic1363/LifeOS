@@ -2,7 +2,6 @@ import { z } from "zod";
 import { calendarDateSchema } from "../common/calendar.js";
 
 export const STATISTICS_PERIODS = [30, 90, 365] as const;
-export const STATISTICS_DEFAULT_PERIOD = 90;
 export const STATISTICS_SENTENCE_DAYS = 90;
 export const STATISTICS_WEEKDAYS = 7;
 export const STATISTICS_LINK_MINIMUM_DAYS = 21;
@@ -41,6 +40,30 @@ export const STATISTICS_AREAS = [
   "gym",
   "learning",
 ] as const;
+
+export const STATISTICS_AREA_OF_SERIES: Readonly<
+  Record<(typeof STATISTICS_SERIES)[number], (typeof STATISTICS_AREAS)[number]>
+> = {
+  weight: "body",
+  sleepScore: "sleep",
+  sleepDuration: "sleep",
+  deepSleep: "sleep",
+  steps: "activity",
+  runningDistance: "activity",
+  restingHeartRate: "heart",
+  stress: "heart",
+  bodyBattery: "heart",
+  alcoholicDrinks: "drinks",
+  coffee: "drinks",
+  water: "drinks",
+  outings: "social",
+  mood: "neutral",
+  energy: "neutral",
+  gymSets: "gym",
+  englishTime: "learning",
+  pagesRead: "learning",
+  newWords: "learning",
+};
 
 export const STATISTICS_UNITS = [
   "kilograms",
@@ -88,9 +111,19 @@ export const statisticsPeriodDaysSchema = z.union(
 export const statisticsInsightsQuerySchema = z.strictObject({
   days: z
     .enum(STATISTICS_PERIODS.map(String))
-    .default(String(STATISTICS_DEFAULT_PERIOD))
     .transform(Number)
-    .pipe(statisticsPeriodDaysSchema),
+    .pipe(statisticsPeriodDaysSchema)
+    .optional(),
+});
+
+export const statisticsStartInputSchema = z.strictObject({
+  date: calendarDateSchema.nullable(),
+});
+
+export const statisticsStartResponseSchema = z.strictObject({
+  chosen: calendarDateSchema.nullable(),
+  firstDay: calendarDateSchema.nullable(),
+  from: calendarDateSchema,
 });
 
 const dailyValuesSchema = z.array(z.number().min(0).nullable());
@@ -133,7 +166,9 @@ export const statisticsSentencesSchema = z.strictObject({
 });
 
 export const statisticsInsightsResponseSchema = z.strictObject({
-  days: statisticsPeriodDaysSchema,
+  asked: statisticsPeriodDaysSchema.nullable(),
+  days: z.int().min(1),
+  start: calendarDateSchema,
   from: calendarDateSchema,
   to: calendarDateSchema,
   series: z.array(statisticsSeriesSchema),
@@ -155,6 +190,10 @@ export type StatisticsLinkStrength = z.infer<
 export type StatisticsLinkDelay = z.infer<typeof statisticsLinkDelaySchema>;
 export type StatisticsInsightsQuery = z.infer<
   typeof statisticsInsightsQuerySchema
+>;
+export type StatisticsStartInput = z.infer<typeof statisticsStartInputSchema>;
+export type StatisticsStartResponse = z.infer<
+  typeof statisticsStartResponseSchema
 >;
 export type StatisticsWeekday = z.infer<typeof statisticsWeekdaySchema>;
 export type StatisticsSeries = z.infer<typeof statisticsSeriesSchema>;

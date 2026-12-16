@@ -24,6 +24,7 @@ import {
 import { STATISTIC_SERIES_KEYS } from "./statistic-series.js";
 
 const DAYS = 90;
+const LAST_90_DAYS = "over the last 90 days";
 const { drinks, sleepScore } = drinksLoweringTheNextNight(DAYS);
 
 const WEEK: SentenceSources["week"] = {
@@ -61,6 +62,7 @@ const STRESS_LINK = testLink({
 function sentences(parts: Partial<SentenceSources> = {}): InsightSentences {
   return insightSentences({
     today: TUESDAY_15_DECEMBER,
+    periodText: LAST_90_DAYS,
     series: seriesWith(DAYS),
     links: [],
     goals: EMPTY_GOALS,
@@ -110,6 +112,22 @@ describe("the sentence of the day", () => {
     expect(sentences({ series, links: [STRESS_LINK, testLink()] }).day).toBe(
       "Over the last 90 days, more alcoholic drinks go with a lower sleep score the next night. Your weekly maximum: 7 drinks.",
     );
+  });
+
+  it("says since when it counts under 90 days", () => {
+    const steps = Array.from({ length: DAYS }, (_, day) =>
+      day >= DAYS - 8 ? 4000 : 8000 + (day % 5) * 100,
+    );
+    const since = sentences({
+      periodText: "since 25 Nov",
+      links: [STRESS_LINK],
+      series: seriesWith(DAYS, { steps: endingWith(steps, [null]) }),
+    });
+
+    expect(since.day).toBe(
+      "Since 25 Nov, higher stress goes with a lower mood the same day.",
+    );
+    expect(since.week).toMatch(/against 7,\d{3} steps since 25 Nov\.$/);
   });
 
   it("falls back to the strongest link, then to nothing", () => {
@@ -236,7 +254,7 @@ describe("the wording rules", () => {
     LINK_DELAYS.flatMap((delay) =>
       LINK_DIRECTIONS.flatMap((direction) =>
         (["high", "low"] as const).map((side) =>
-          linkSentence({ first, second, delay, direction }, DAYS, side),
+          linkSentence({ first, second, delay, direction }, LAST_90_DAYS, side),
         ),
       ),
     ),

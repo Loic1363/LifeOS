@@ -20,6 +20,16 @@ export interface ActivePoint {
   readonly reader: PointReader;
 }
 
+export function pointedIndex(
+  positions: readonly number[],
+  { currentTarget, clientX }: PointerEvent<HTMLElement>,
+): number {
+  return nearestIndex(
+    positions,
+    clientX - currentTarget.getBoundingClientRect().left,
+  );
+}
+
 const KEY_STEPS: Readonly<Record<string, number>> = {
   ArrowLeft: -1,
   ArrowDown: -1,
@@ -27,48 +37,61 @@ const KEY_STEPS: Readonly<Record<string, number>> = {
   ArrowUp: 1,
 };
 
-export function useActivePoint(positions: readonly number[]): ActivePoint {
-  const [chosen, setChosen] = useState<number | null>(null);
+export interface PointChoice {
+  readonly positions: readonly number[];
+  readonly index: number | null;
+  readonly choose: (index: number | null) => void;
+}
+
+export function pointReader({
+  positions,
+  index,
+  choose,
+}: PointChoice): PointReader {
   const last = positions.length - 1;
-  const index = chosen === null ? null : Math.min(chosen, last);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     const step = KEY_STEPS[event.key];
     if (step !== undefined) {
       event.preventDefault();
-      setChosen(Math.min(last, Math.max(0, (index ?? last) + step)));
+      choose(Math.min(last, Math.max(0, (index ?? last) + step)));
     } else if (event.key === "Home") {
       event.preventDefault();
-      setChosen(0);
+      choose(0);
     } else if (event.key === "End") {
       event.preventDefault();
-      setChosen(last);
+      choose(last);
     }
   };
 
   return {
-    index,
-    reader: {
-      role: "slider",
-      tabIndex: 0,
-      "aria-orientation": "horizontal",
-      "aria-valuemin": 1,
-      "aria-valuemax": positions.length,
-      "aria-valuenow": (index ?? last) + 1,
-      onPointerMove: (event) => {
-        const { left } = event.currentTarget.getBoundingClientRect();
-        setChosen(nearestIndex(positions, event.clientX - left));
-      },
-      onPointerLeave: () => {
-        setChosen(null);
-      },
-      onFocus: () => {
-        setChosen((current) => current ?? last);
-      },
-      onBlur: () => {
-        setChosen(null);
-      },
-      onKeyDown,
+    role: "slider",
+    tabIndex: 0,
+    "aria-orientation": "horizontal",
+    "aria-valuemin": 1,
+    "aria-valuemax": positions.length,
+    "aria-valuenow": (index ?? last) + 1,
+    onPointerMove: (event) => {
+      choose(pointedIndex(positions, event));
     },
+    onPointerLeave: () => {
+      choose(null);
+    },
+    onFocus: () => {
+      choose(index ?? last);
+    },
+    onBlur: () => {
+      choose(null);
+    },
+    onKeyDown,
+  };
+}
+
+export function useActivePoint(positions: readonly number[]): ActivePoint {
+  const [chosen, setChosen] = useState<number | null>(null);
+  const index = chosen === null ? null : Math.min(chosen, positions.length - 1);
+  return {
+    index,
+    reader: pointReader({ positions, index, choose: setChosen }),
   };
 }

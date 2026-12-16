@@ -124,10 +124,12 @@ export const queryKeys = {
     date,
   ],
   allStatistics: ["statistics"],
-  statisticsInsights: (days: StatisticsPeriodDays) => [
+  statisticsStart: ["statistics", "start"],
+  allStatisticsInsights: ["statistics", "insights"],
+  statisticsInsights: (asked: StatisticsPeriodDays | null) => [
     "statistics",
     "insights",
-    days,
+    asked ?? "sinceStart",
   ],
   allMilestones: ["milestones"],
   character: ["milestones", "character"],

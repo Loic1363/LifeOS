@@ -3,11 +3,18 @@ import {
   createTestPrismaClient,
   truncateAll,
 } from "../../../test/integration/test-database.js";
+import { unsafeCalendarDate } from "../../domain/calendar/calendar-date.js";
 import { DEFAULT_SETTINGS } from "../../domain/settings/settings.js";
 import { PrismaSettingsRepository } from "./prisma-settings-repository.js";
 
 const prisma = createTestPrismaClient();
 const repository = new PrismaSettingsRepository(prisma);
+
+const DARK_SOURCE = {
+  themeId: "default-dark",
+  styleId: "source",
+  statisticsFrom: unsafeCalendarDate(2026, 11, 25),
+};
 
 beforeEach(async () => {
   await truncateAll(prisma);
@@ -24,17 +31,18 @@ describe("PrismaSettingsRepository", () => {
     expect(DEFAULT_SETTINGS).toEqual({
       themeId: "default",
       styleId: "atlas",
+      statisticsFrom: null,
     });
     expect(await prisma.appSettings.count()).toBe(1);
   });
 
-  it("round trips the theme and the style and keeps a single row", async () => {
-    await repository.save({ themeId: "default-dark", styleId: "source" });
-    await repository.save({ themeId: "pixel-art", styleId: "source" });
+  it("round trips the theme, the style and the start of the statistics and keeps a single row", async () => {
+    await repository.save(DARK_SOURCE);
+    await repository.save({ ...DARK_SOURCE, themeId: "pixel-art" });
 
     expect(await repository.load()).toEqual({
+      ...DARK_SOURCE,
       themeId: "pixel-art",
-      styleId: "source",
     });
     expect(await prisma.appSettings.count()).toBe(1);
   });
@@ -43,21 +51,25 @@ describe("PrismaSettingsRepository", () => {
     await prisma.appSettings.deleteMany();
 
     expect(await repository.load()).toEqual(DEFAULT_SETTINGS);
-    await repository.save({ themeId: "default-dark", styleId: "source" });
+    await repository.save(DARK_SOURCE);
 
-    expect(await repository.load()).toEqual({
-      themeId: "default-dark",
-      styleId: "source",
-    });
+    expect(await repository.load()).toEqual(DARK_SOURCE);
   });
 
   it("is back on the default theme and Classic once the test database is emptied", async () => {
-    await repository.save({ themeId: "default-dark", styleId: "source" });
+    await repository.save(DARK_SOURCE);
 
     await truncateAll(prisma);
 
     expect(await repository.load()).toEqual(DEFAULT_SETTINGS);
     expect(await prisma.appSettings.count()).toBe(1);
+  });
+
+  it("goes back to an automatic start of the statistics", async () => {
+    await repository.save(DARK_SOURCE);
+    await repository.save({ ...DARK_SOURCE, statisticsFrom: null });
+
+    expect((await repository.load()).statisticsFrom).toBeNull();
   });
 
   it("refuses a second settings row in the database itself", async () => {

@@ -67,6 +67,7 @@ import {
   type SeriesUpdateInput,
   type SettingsInput,
   type StatisticsInsightsQuery,
+  type StatisticsStartInput,
   type SightingInput,
   type SightingUpdateInput,
   type VocabularyLookupQuery,
@@ -149,6 +150,7 @@ import {
   seriesUpdateInputSchema,
   settingsInputSchema,
   statisticsInsightsQuerySchema,
+  statisticsStartInputSchema,
   sightingInputSchema,
   sightingUpdateInputSchema,
   vocabularyLookupQuerySchema,
@@ -392,6 +394,10 @@ export const insightsQueryPipe = new ZodValidationPipe<InsightsQuery>(
 
 export const statisticsInsightsQueryPipe =
   new ZodValidationPipe<StatisticsInsightsQuery>(statisticsInsightsQuerySchema);
+
+export const statisticsStartPipe = new ZodValidationPipe<StatisticsStartInput>(
+  statisticsStartInputSchema,
+);
 
 export const filesContentQueryPipe = new ZodValidationPipe<FilesContentQuery>(
   filesContentQuerySchema,

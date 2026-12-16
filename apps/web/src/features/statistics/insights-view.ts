@@ -1,17 +1,15 @@
 import {
-  STATISTICS_DEFAULT_PERIOD,
   STATISTICS_LINK_MINIMUM_DAYS,
   STATISTICS_PERIODS,
   STATISTICS_SENTENCE_DAYS,
   STATISTICS_SERIES,
   type StatisticsInsightsResponse,
   type StatisticsLinkStrength,
-  type StatisticsPeriodDays,
   type StatisticsReadiness,
   type StatisticsSeries,
   type StatisticsSeriesKey,
 } from "@lifeos/contracts";
-import { addDays, toLocalDate } from "../../data";
+import { addDays, daysBetween, toLocalDate } from "../../data";
 import {
   STATISTIC_UNIT_LABELS,
   formatDayRange,
@@ -26,6 +24,13 @@ import {
   type OverlayArea,
   type OverlaySeries,
 } from "../../ui";
+import {
+  daysText,
+  periodInWords,
+  startText,
+  type AnsweredPeriod,
+} from "./insights-period";
+import { SERIES_LABELS } from "./series-catalogue";
 
 export const FEWEST_SERIES = 2;
 export const MOST_SERIES = 4;
@@ -44,32 +49,9 @@ export const TODAY_TITLE = "Today";
 export const WEEK_TITLE = "This week";
 export const LOAD_FAILURE = "Couldn't load the insights";
 export const SHOW_FEWER_LINKS = "Show fewer";
-export const SHOW_LONGER_PERIOD = `Show ${String(STATISTICS_DEFAULT_PERIOD)} days`;
 export const NOTHING_FOR_TODAY = "Nothing reliable to say today.";
 export const NOTHING_FOR_THE_WEEK = "Nothing reliable to say this week.";
 export const EMPTY_CHART = "No value for these series in this period";
-
-export const SERIES_LABELS: Readonly<Record<StatisticsSeriesKey, string>> = {
-  weight: "Weight",
-  sleepScore: "Sleep score",
-  sleepDuration: "Sleep duration",
-  deepSleep: "Deep sleep",
-  steps: "Steps",
-  runningDistance: "Running",
-  restingHeartRate: "Resting heart rate",
-  stress: "Stress",
-  bodyBattery: "Body Battery",
-  alcoholicDrinks: "Alcoholic drinks",
-  coffee: "Coffee",
-  water: "Water",
-  outings: "Outings",
-  mood: "Mood",
-  energy: "Energy",
-  gymSets: "Gym sets",
-  englishTime: "English time",
-  pagesRead: "Pages read",
-  newWords: "New words",
-};
 
 const FIRST_CHOICE: readonly StatisticsSeriesKey[] = [
   "alcoholicDrinks",
@@ -96,13 +78,6 @@ export function insightsSpanAt(
   limits: InsightsLimits,
 ): InsightsSpan {
   return width > 0 && width < limits.insightsSplit ? "stacked" : "split";
-}
-
-export function periodOf(text: string | null): StatisticsPeriodDays {
-  return (
-    STATISTICS_PERIODS.find((days) => String(days) === text) ??
-    STATISTICS_DEFAULT_PERIOD
-  );
 }
 
 export function chosenSeriesOf(
@@ -152,10 +127,6 @@ export interface SeriesView extends OverlaySeries {
   readonly weekdays: readonly WeekdayView[];
 }
 
-export function daysText(days: number): string {
-  return `${String(days)} ${days === 1 ? "day" : "days"}`;
-}
-
 function moreDaysText(days: number): string {
   return `${String(days)} more ${days === 1 ? "day" : "days"}`;
 }
@@ -173,7 +144,7 @@ function weekdayViews({
   }));
 }
 
-function rangeText(series: StatisticsSeries): string {
+export function rangeText(series: StatisticsSeries): string {
   const extent = overlayExtent(series);
   return extent === null
     ? "no value"
@@ -225,7 +196,7 @@ export function daysOf({
 }
 
 export function chartSummary(
-  views: readonly SeriesView[],
+  views: readonly Pick<SeriesView, "label" | "range">[],
   { from, to }: Pick<StatisticsInsightsResponse, "from" | "to">,
 ): string {
   const series = views.map(({ label, range }) => `${label}, ${range}`);
@@ -279,36 +250,44 @@ function missingDaysText({
     : `The closest pair has ${String(pairedDays)}: ${moreDaysText(daysNeeded)}.`;
 }
 
-export function noLinkMessage({
-  days,
-  links,
-  readiness,
-}: Pick<StatisticsInsightsResponse, "days" | "links" | "readiness">):
-  string | null {
+export function noLinkMessage(
+  answer: AnsweredPeriod &
+    Pick<StatisticsInsightsResponse, "links" | "readiness">,
+): string | null {
+  const { days, links, readiness } = answer;
   if (links.length > 0) {
     return null;
   }
   if (readiness.state !== "enough") {
     return `Links need ${String(STATISTICS_LINK_MINIMUM_DAYS)} days with both values. ${missingDaysText(readiness)}`;
   }
-  return days === SHORTEST_PERIOD
+  return days <= SHORTEST_PERIOD
     ? null
-    : `No reliable link over the last ${String(days)} days. A link is listed only when chance is an unlikely explanation.`;
+    : `No reliable link ${periodInWords(answer)}. A link is listed only when chance is an unlikely explanation.`;
+}
+
+export function longerPeriodText(answer: AnsweredPeriod): string | null {
+  return answer.start < answer.from ? `Show since ${startText(answer)}` : null;
 }
 
 export function shortPeriodNote({
   days,
   links,
-}: Pick<StatisticsInsightsResponse, "days" | "links">): string | null {
-  if (days !== SHORTEST_PERIOD) {
+  readiness,
+  ...period
+}: AnsweredPeriod & Pick<StatisticsInsightsResponse, "links" | "readiness">):
+  string | null {
+  const saidByReadiness =
+    readiness.state !== "enough" && period.start === period.from;
+  if (days > SHORTEST_PERIOD || saidByReadiness) {
     return null;
   }
   const which = links.length === 0 ? "links" : "most links";
-  return `${String(SHORTEST_PERIOD)} days are too few for ${which}.`;
+  return `${daysText(days)} ${days === 1 ? "is" : "are"} too few for ${which}.`;
 }
 
-export function noDataMessage(days: StatisticsPeriodDays): string {
-  return `No daily value in the last ${String(days)} days. Log a day or sync Garmin, and the series appear here.`;
+export function noDataMessage(answer: AnsweredPeriod): string {
+  return `No daily value ${periodInWords(answer)}. Log a day or sync Garmin, and the series appear here.`;
 }
 
 export interface SentenceView {
@@ -317,13 +296,27 @@ export interface SentenceView {
   readonly said: boolean;
 }
 
+function sentencePeriodInWords({
+  start,
+  to,
+}: Pick<AnsweredPeriod, "start" | "to">): string {
+  return daysBetween(start, to) + 1 < STATISTICS_SENTENCE_DAYS
+    ? `since ${startText({ start, to })}`
+    : `over the last ${daysText(STATISTICS_SENTENCE_DAYS)}`;
+}
+
 export function sentenceViews({
+  start,
+  to,
   sentences: { day, week, readiness },
-}: Pick<StatisticsInsightsResponse, "sentences">): readonly SentenceView[] {
+}: Pick<
+  StatisticsInsightsResponse,
+  "sentences" | "start" | "to"
+>): readonly SentenceView[] {
   const missing =
     readiness.state === "enough"
       ? ""
-      : ` Links over the last ${String(STATISTICS_SENTENCE_DAYS)} days need ${moreDaysText(readiness.daysNeeded)}.`;
+      : ` Links ${sentencePeriodInWords({ start, to })} need ${moreDaysText(readiness.daysNeeded)}.`;
   return [
     {
       title: TODAY_TITLE,

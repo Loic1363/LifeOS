@@ -69,6 +69,8 @@ const NEW_TOKEN_GROUPS = [
   "--size-series-swatch",
   "--size-menu-max",
   "--chart-series-dash-",
+  "--chart-height-board",
+  "--chart-height-series-row",
 ];
 
 const REMOVED_WITH_THE_HOUR_GRID = [

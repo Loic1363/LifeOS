@@ -1,0 +1,116 @@
+.plot {
+  position: relative;
+  width: 100%;
+  height: var(--chart-height-board);
+}
+
+.plot[data-span="narrow"] {
+  height: var(--chart-height-lg);
+}
+
+.lines,
+.pointed {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pointed {
+  pointer-events: none;
+}
+
+.lines [data-brought] {
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+.lines[data-dense="true"] [data-brought="false"] > path {
+  stroke-width: var(--chart-line-width);
+}
+
+.lines[data-dimming="true"] [data-brought="false"] {
+  opacity: var(--opacity-layer-dimmed);
+}
+
+.panel {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  width: max-content;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.panel[data-averaged="true"] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.panel[data-side="right"] {
+  margin-left: var(--space-3);
+}
+
+.panel[data-side="left"] {
+  margin-left: calc(var(--space-3) * -1);
+  transform: translateX(-100%);
+}
+
+.panel[data-side="under"] {
+  top: 100%;
+  right: 0;
+  left: 0;
+  width: auto;
+}
+
+.panelDay {
+  color: var(--color-text-muted);
+  font: var(--text-caption);
+}
+
+.panel[data-averaged="false"] .panelDay {
+  grid-column: 1 / -1;
+}
+
+.panelHeading {
+  color: var(--color-text-muted);
+  font: var(--text-tick);
+  text-align: right;
+}
+
+.panelRow {
+  display: contents;
+}
+
+.panelName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
+
+.panelValue,
+.panelAverage {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.panelValue {
+  color: var(--color-text-primary);
+  font: var(--text-caption-strong);
+}
+
+.panelAverage {
+  color: var(--color-text-secondary);
+  font: var(--text-caption);
+}
