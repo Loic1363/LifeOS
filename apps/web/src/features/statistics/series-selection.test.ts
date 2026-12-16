@@ -37,17 +37,25 @@ describe("the catalogue", () => {
       "solid",
       "dashed",
       "dotted",
+      "dashDotted",
+      "shortDashed",
+      "dotDotDashed",
     ]);
   });
 });
 
 describe("the presets", () => {
-  it("together reach every series", () => {
+  it("together reach every series but the phases after deep sleep, which All adds", () => {
     const named = SERIES_PRESETS.filter(
       ({ key }) => !["main", "all", "none"].includes(key),
     ).flatMap(({ series }) => series);
 
-    expect([...named].sort()).toEqual([...STATISTICS_SERIES].sort());
+    expect([...named, "lightSleep", "remSleep", "awakeTime"].sort()).toEqual(
+      [...STATISTICS_SERIES].sort(),
+    );
+    expect([...presetSeries("all")].sort()).toEqual(
+      [...STATISTICS_SERIES].sort(),
+    );
   });
 
   it("start with five solid lines of five areas", () => {

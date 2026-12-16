@@ -84,9 +84,16 @@ export interface ThemeColors {
     readonly unknown: DeltaColors;
   };
   readonly area: Readonly<Record<AreaName, AreaColors>>;
+  readonly strength: Readonly<Record<AreaName | "neutral", AreaStrengths>>;
   readonly home: AreaColors;
   readonly pixel: Readonly<Record<PixelColorName, string>>;
   readonly pixelFigure: Readonly<Record<PixelColorName, string>>;
+}
+
+export interface AreaStrengths {
+  readonly second: string;
+  readonly third: string;
+  readonly fourth: string;
 }
 
 export interface ThemeHatch {
@@ -173,6 +180,8 @@ export interface ThemeChart {
   readonly seriesDashSecond: string;
   readonly seriesDashThird: string;
   readonly seriesDashFourth: string;
+  readonly seriesDashFifth: string;
+  readonly seriesDashSixth: string;
   readonly progressTrack: string;
   readonly progressFill: string;
   readonly progressOver: string;

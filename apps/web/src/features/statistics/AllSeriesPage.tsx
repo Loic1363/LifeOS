@@ -19,7 +19,10 @@ import {
 } from "./all-series-view";
 import styles from "./all-series.module.css";
 import type { AskedPeriod } from "./insights-period";
-import { InsightsFrame, type InsightsNavigation } from "./InsightsFrame";
+import {
+  InsightsPeriodFrame,
+  type InsightsNavigation,
+} from "./InsightsPeriodFrame";
 import { chartSummary, daysOf, noDataMessage } from "./insights-view";
 import { SeriesLegend } from "./SeriesLegend";
 import { SeriesRows } from "./SeriesRows";
@@ -137,7 +140,7 @@ export function AllSeriesPage({
   const { sizesPx } = useTheme().scale;
   const { data } = query;
   return (
-    <InsightsFrame
+    <InsightsPeriodFrame
       tab="allSeries"
       query={query}
       asked={asked}
@@ -165,6 +168,6 @@ export function AllSeriesPage({
           )
         );
       }}
-    </InsightsFrame>
+    </InsightsPeriodFrame>
   );
 }

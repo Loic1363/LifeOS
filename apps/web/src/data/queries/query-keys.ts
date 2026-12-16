@@ -125,6 +125,7 @@ export const queryKeys = {
   ],
   allStatistics: ["statistics"],
   statisticsStart: ["statistics", "start"],
+  statisticsCharts: ["statistics", "charts"],
   allStatisticsInsights: ["statistics", "insights"],
   statisticsInsights: (asked: StatisticsPeriodDays | null) => [
     "statistics",

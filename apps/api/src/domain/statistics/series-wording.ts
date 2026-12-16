@@ -95,6 +95,17 @@ export const SERIES_WORDING: Readonly<
     low: "a shorter night",
   },
   deepSleep: amountOfSomething("deep sleep", formatted("duration")),
+  lightSleep: amountOfSomething("light sleep", formatted("duration")),
+  remSleep: amountOfSomething("REM sleep", formatted("duration")),
+  awakeTime: {
+    ...amountOfSomething("time awake", formatted("duration")),
+    high: "more time awake in the night",
+    low: "less time awake in the night",
+    readingOf: (value) =>
+      value === 0
+        ? "no time awake"
+        : `${formatInsightValue(value, "duration")} awake`,
+  },
   steps: {
     ...counted("step", "steps"),
     amountOf: formatted("steps"),

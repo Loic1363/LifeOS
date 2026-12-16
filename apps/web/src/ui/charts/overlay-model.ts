@@ -17,6 +17,8 @@ export const LINE_PATTERNS = [
   "dashed",
   "dotted",
   "dashDotted",
+  "shortDashed",
+  "dotDotDashed",
 ] as const;
 
 export type LinePattern = (typeof LINE_PATTERNS)[number];
@@ -70,7 +72,7 @@ export interface OverlayInput {
 
 export const LONGEST_JOINED_GAP_DAYS = 3;
 
-const CURVES = {
+export const CURVES = {
   smooth: curveMonotoneX,
   straight: curveLinear,
 } as const;
@@ -85,7 +87,7 @@ export function dayTicksOf(
   );
 }
 
-interface IndexedPoint extends OverlayPoint {
+export interface IndexedPoint extends OverlayPoint {
   readonly index: number;
 }
 
@@ -125,7 +127,7 @@ export function overlayBoxOf(
   };
 }
 
-function joinedRuns(
+export function joinedRuns(
   points: readonly IndexedPoint[],
   longestJoinedGap: number,
 ): readonly (readonly IndexedPoint[])[] {
@@ -144,6 +146,15 @@ function joinedRuns(
     }
   }
   return runs;
+}
+
+export function pointsAt(
+  positions: readonly number[],
+  heights: readonly (number | null)[],
+): readonly IndexedPoint[] {
+  return heights.flatMap((height, day) =>
+    height === null ? [] : [{ index: day, x: positions[day] ?? 0, y: height }],
+  );
 }
 
 export interface LineThrough {
@@ -165,10 +176,7 @@ export function overlayLine({
     .x((point) => point.x)
     .y((point) => point.y)
     .curve(CURVES[curve]);
-  const points = heights.flatMap((height, day) =>
-    height === null ? [] : [{ index: day, x: positions[day] ?? 0, y: height }],
-  );
-  const runs = joinedRuns(points, longestJoinedGap);
+  const runs = joinedRuns(pointsAt(positions, heights), longestJoinedGap);
   return {
     key,
     area,

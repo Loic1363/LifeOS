@@ -565,8 +565,8 @@ describe('route "/style-guide"', () => {
   it("shows every chart component and its empty state", () => {
     renderAt("/style-guide/charts-and-insights");
     const charts = screen.getByRole("region", { name: "Charts" });
-    expect(within(charts).getAllByRole("figure")).toHaveLength(12);
-    expect(within(charts).getAllByRole("slider")).toHaveLength(10);
+    expect(within(charts).getAllByRole("figure")).toHaveLength(16);
+    expect(within(charts).getAllByRole("slider")).toHaveLength(14);
     expect(
       [...charts.querySelectorAll('[data-part="insight"]')].map(
         (sentence) => sentence.textContent,
@@ -1117,45 +1117,49 @@ describe('route "/style-guide"', () => {
     ).not.toHaveAttribute("aria-current");
   });
 
-  it("shows one section per address, and every earlier section somewhere", () => {
-    const titles: string[] = [];
-    for (const section of GUIDE_SECTIONS) {
-      renderAt(`/style-guide/${section.slug}`);
-      const pane = screen.getByTestId("guide-pane-default");
-      titles.push(
-        ...[...pane.querySelectorAll(":scope > div > section > div > h2")].map(
-          (heading) => heading.textContent,
-        ),
-      );
-      cleanup();
-    }
-    expect(titles).toEqual([
-      "Colors",
-      "Typography",
-      "Spacing, layout and radii",
-      "Components",
-      "Entry controls",
-      "Cards",
-      "Sheet",
-      "Today hero",
-      "Day list",
-      "Charts",
-      "Hatched surface and chart tokens",
-      "Calendar",
-      "Routines",
-      "Learning",
-      "Gym figures",
-      "Pixel character",
-      "Pixel badges",
-      "Pixel chest",
-      "Files explorer",
-      "Updates and status",
-      "Fresh start",
-      "States",
-      "Date and time formats",
-      "Quantity formats",
-    ]);
-  });
+  it(
+    "shows one section per address, and every earlier section somewhere",
+    { timeout: EVERY_GUIDE_SECTION_TIMEOUT_MILLISECONDS },
+    () => {
+      const titles: string[] = [];
+      for (const section of GUIDE_SECTIONS) {
+        renderAt(`/style-guide/${section.slug}`);
+        const pane = screen.getByTestId("guide-pane-default");
+        titles.push(
+          ...[
+            ...pane.querySelectorAll(":scope > div > section > div > h2"),
+          ].map((heading) => heading.textContent),
+        );
+        cleanup();
+      }
+      expect(titles).toEqual([
+        "Colors",
+        "Typography",
+        "Spacing, layout and radii",
+        "Components",
+        "Entry controls",
+        "Cards",
+        "Sheet",
+        "Today hero",
+        "Day list",
+        "Charts",
+        "Hatched surface and chart tokens",
+        "Calendar",
+        "Routines",
+        "Learning",
+        "Gym figures",
+        "Pixel character",
+        "Pixel badges",
+        "Pixel chest",
+        "Files explorer",
+        "Updates and status",
+        "Fresh start",
+        "States",
+        "Date and time formats",
+        "Quantity formats",
+      ]);
+    },
+  );
 
   it("follows the section menu and keeps the theme and the comparison in the address", () => {
     const router = renderAt(

@@ -129,6 +129,52 @@ describe("the daily values of Garmin", () => {
     ]);
   });
 
+  it("gives each phase of a plausible night, and nothing for a phase Garmin did not give", () => {
+    const sleeps = [
+      testSleep(ago(3), {
+        totalSeconds: 25000,
+        deepSeconds: 5000,
+        lightSeconds: 14000,
+        remSeconds: 6000,
+        awakeSeconds: 900,
+      }),
+      testSleep(ago(2), {
+        totalSeconds: 3600,
+        lightSeconds: 2000,
+        remSeconds: 700,
+        awakeSeconds: 60,
+      }),
+      testSleep(ago(0), {
+        totalSeconds: 25000,
+        lightSeconds: 15000,
+        remSeconds: null,
+        awakeSeconds: 0,
+      }),
+    ];
+
+    expect(valuesOf("lightSleep", { sleeps })).toEqual([
+      null,
+      14000,
+      null,
+      null,
+      15000,
+    ]);
+    expect(valuesOf("remSleep", { sleeps })).toEqual([
+      null,
+      6000,
+      null,
+      null,
+      null,
+    ]);
+    expect(valuesOf("awakeTime", { sleeps })).toEqual([
+      null,
+      900,
+      null,
+      null,
+      0,
+    ]);
+  });
+
   it("keeps today's resting heart rate and drops what today still changes", () => {
     const summaries = [
       testDailySummary(ago(1), {

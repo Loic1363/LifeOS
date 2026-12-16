@@ -152,6 +152,9 @@ function garminValues(
   | "sleepScore"
   | "sleepDuration"
   | "deepSleep"
+  | "lightSleep"
+  | "remSleep"
+  | "awakeTime"
   | "steps"
   | "runningDistance"
   | "restingHeartRate"
@@ -165,6 +168,10 @@ function garminValues(
       period,
       sleeps.map((sleep) => ({ date: sleep.date, amount: amountOf(sleep) })),
     );
+  const plausibleNights = (
+    amountOf: (sleep: GarminSleep) => number | null,
+  ): DailyValues =>
+    nights((sleep) => (isPlausibleNight(sleep) ? amountOf(sleep) : null));
   const summaryDays = (
     amountOf: (summary: GarminDailySummary) => number | null,
   ): DailyValues =>
@@ -177,12 +184,11 @@ function garminValues(
     );
   return {
     sleepScore: nights((sleep) => sleep.score),
-    sleepDuration: nights((sleep) =>
-      isPlausibleNight(sleep) ? sleep.totalSeconds : null,
-    ),
-    deepSleep: nights((sleep) =>
-      isPlausibleNight(sleep) ? sleep.deepSeconds : null,
-    ),
+    sleepDuration: plausibleNights((sleep) => sleep.totalSeconds),
+    deepSleep: plausibleNights((sleep) => sleep.deepSeconds),
+    lightSleep: plausibleNights((sleep) => sleep.lightSeconds),
+    remSleep: plausibleNights((sleep) => sleep.remSeconds),
+    awakeTime: plausibleNights((sleep) => sleep.awakeSeconds),
     steps: summaryDays((summary) => summary.steps),
     runningDistance: summed(
       period,

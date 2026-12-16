@@ -20,7 +20,10 @@ import {
 } from "./insights-view";
 import styles from "./insights.module.css";
 import { InsightsColumns, type InsightsLayout } from "./InsightsColumns";
-import { InsightsFrame, type InsightsNavigation } from "./InsightsFrame";
+import {
+  InsightsPeriodFrame,
+  type InsightsNavigation,
+} from "./InsightsPeriodFrame";
 import { InsightSentences } from "./InsightSentences";
 import { InsightsWaiting } from "./InsightsWaiting";
 import { LinksPanel } from "./LinksPanel";
@@ -116,7 +119,7 @@ export function InsightsPage({
   const query = useStatisticsInsights(asked);
   const { sizesPx } = useTheme().scale;
   return (
-    <InsightsFrame
+    <InsightsPeriodFrame
       tab="overview"
       query={query}
       asked={asked}
@@ -150,6 +153,6 @@ export function InsightsPage({
           </>
         );
       }}
-    </InsightsFrame>
+    </InsightsPeriodFrame>
   );
 }

@@ -3,6 +3,7 @@ import { CALENDAR_EVENT_REPOSITORY } from "../../application/calendars/calendar-
 import { CALENDAR_REPOSITORY } from "../../application/calendars/calendar-repository.js";
 import { DAY_LOG_REPOSITORY } from "../../application/day-log/day-log-repository.js";
 import { FILES_LOCK_REPOSITORY } from "../../application/files/files-lock-ports.js";
+import { STATISTICS_CHART_REPOSITORY } from "../../application/statistics/statistics-chart-repository.js";
 import { QUICK_ACCESS_REPOSITORY } from "../../application/files/quick-access-repository.js";
 import { FRESH_START_REPOSITORY } from "../../application/fresh-start/fresh-start-repository.js";
 import { TRACKING_START_READER } from "../../application/fresh-start/tracking-start-reader.js";
@@ -38,6 +39,7 @@ import { PrismaRewardsRepository } from "../../infrastructure/database/prisma-re
 import { PrismaPeopleRepository } from "../../infrastructure/database/prisma-people-repository.js";
 import { PrismaPlanRepository } from "../../infrastructure/database/prisma-plan-repository.js";
 import { PrismaProfileRepository } from "../../infrastructure/database/prisma-profile-repository.js";
+import { PrismaStatisticsChartRepository } from "../../infrastructure/database/prisma-statistics-chart-repository.js";
 import { PrismaQuickAccessRepository } from "../../infrastructure/database/prisma-quick-access-repository.js";
 import { PrismaSeriesRepository } from "../../infrastructure/database/prisma-series-repository.js";
 import { PrismaSettingsRepository } from "../../infrastructure/database/prisma-settings-repository.js";
@@ -163,6 +165,12 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
         new PrismaQuickAccessRepository(prisma),
       inject: [PRISMA_CLIENT],
     },
+    {
+      provide: STATISTICS_CHART_REPOSITORY,
+      useFactory: (prisma: PrismaClient) =>
+        new PrismaStatisticsChartRepository(prisma),
+      inject: [PRISMA_CLIENT],
+    },
   ],
   exports: [
     FRESH_START_REPOSITORY,
@@ -186,6 +194,7 @@ import { DatabaseModule, PRISMA_CLIENT } from "../database/database.module.js";
     PROFILE_REPOSITORY,
     FILES_LOCK_REPOSITORY,
     QUICK_ACCESS_REPOSITORY,
+    STATISTICS_CHART_REPOSITORY,
     PLAN_REPOSITORY,
   ],
 })

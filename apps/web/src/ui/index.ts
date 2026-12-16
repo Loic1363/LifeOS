@@ -87,6 +87,20 @@ export {
   type BoardSpan,
 } from "./charts/BoardChart";
 export type { RowSeries } from "./charts/board-model";
+export {
+  ChartSwatch,
+  SeriesChart,
+  type ChartSwatchProps,
+  type SeriesChartProps,
+} from "./charts/SeriesChart";
+export {
+  SERIES_STRENGTHS,
+  withEveryPart,
+  type ChartedSeries,
+  type SeriesChartKind,
+  type SeriesStrength,
+} from "./charts/series-chart-model";
+export type { SlotStep } from "./charts/day-slots";
 export { useDayCursor, type DayCursor } from "./charts/day-cursor";
 export {
   SeriesRow,

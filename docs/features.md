@@ -100,14 +100,19 @@ Insights (ADR-0042), under "Statistics" in the sidebar, crosses the daily values
 
 **Overview**, at `/statistics/insights`, shows two to four series on one time axis, each on its own scale (7-day averages beyond 30 days, daily values up to 30), the links between series, a sentence for the day and one for the week, and the average of each chosen series per weekday with its number of days.
 
-**All series**, at `/statistics/insights/all-series`, shows any of the nineteen series on one large chart, chosen one by one or by preset (Main, Sleep, Body, Habits, Learning, All, None), then one row per series in real units. Pointing at a series brings its line forward; pointing at a day, with the mouse, a finger or the keyboard, reads that day on every chart. A missing day is a gap.
+**All series**, at `/statistics/insights/all-series`, shows any of the twenty-two series on one large chart, chosen one by one or by preset (Main, Sleep, Body, Habits, Learning, All, None), then one row per series in real units. Pointing at a series brings its line forward; pointing at a day, with the mouse, a finger or the keyboard, reads that day on every chart. A missing day is a gap.
+
+**My charts**, at `/statistics/insights/my-charts` (ADR-0043), holds the charts you define once and find again every time: a title, a type (lines, area, bars or stacked bars), one to four series and a period of their own. "New chart" opens the editor, where a series that does not fit the type stays visible with the reason. Each chart can be moved up or down, edited and deleted. An empty tab offers two ready-made charts, "Sleep" and "Weight". A chart whose bars would be too thin shows one bar per week or per month, with the daily average.
 
 A link says that two series go together or opposite, on the same day or one day later, with its strength (light, clear, strong) and the number of days it rests on. It is listed only from 21 paired days and after a protection against chance, so real but weak effects stay out until enough days are recorded; at 30 days almost none can pass. A link is never a cause. Everything is computed by the API when the page is opened, and nothing computed is stored.
 
 | Route                                | Purpose                                                                                                                 |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/statistics/insights?days=` | The nineteen daily series with their weekday averages, the links, the two sentences and the days still needed for a link; since the start date without `days` |
+| `GET /api/statistics/insights?days=` | The twenty-two daily series with their weekday averages, the links, the two sentences and the days still needed for a link; since the start date without `days` |
 | `GET`, `PUT /api/statistics/start` | The start date: the one chosen or null, the first day with an entry, and the day counted from |
+| `GET`, `POST /api/statistics/charts` | The charts of My charts in order; add a chart after the others |
+| `PUT /api/statistics/charts/order` | Reorder the charts; every chart is named once |
+| `PUT`, `DELETE /api/statistics/charts/:id` | Change or delete a chart |
 
 ## Learning
 

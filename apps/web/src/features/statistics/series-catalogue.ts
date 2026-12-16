@@ -16,6 +16,9 @@ export const SERIES_LABELS: Readonly<Record<StatisticsSeriesKey, string>> = {
   sleepScore: "Sleep score",
   sleepDuration: "Sleep duration",
   deepSleep: "Deep sleep",
+  lightSleep: "Light sleep",
+  remSleep: "REM sleep",
+  awakeTime: "Time awake",
   steps: "Steps",
   runningDistance: "Running",
   restingHeartRate: "Resting heart rate",
@@ -72,6 +75,7 @@ export const SERIES_IN_ORDER: readonly StatisticsSeriesKey[] =
   SERIES_GROUPS.flatMap(({ series }) => series.map(({ key }) => key));
 
 const MEASURED_FROM_ZERO: ReadonlySet<StatisticsSeriesKey> = new Set([
+  "awakeTime",
   "steps",
   "runningDistance",
   "alcoholicDrinks",

@@ -86,6 +86,9 @@ export function ColorSection(): ReactElement {
           <ColorTokens tokens={tokensStartingWith(...group.prefixes)} />
         </GuideGroup>
       ))}
+      <GuideGroup label="Area strengths · the lighter bars and stacked parts of one area">
+        <ColorTokens tokens={tokensStartingWith("--color-strength-")} />
+      </GuideGroup>
       {areaNames.map((area) => (
         <GuideGroup key={area} label={`Area · ${areaLabels[area]}`}>
           <ColorTokens tokens={tokensStartingWith(`--color-area-${area}-`)} />

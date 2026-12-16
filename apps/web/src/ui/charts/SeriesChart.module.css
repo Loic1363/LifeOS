@@ -1,0 +1,129 @@
+.plot {
+  position: relative;
+  width: 100%;
+  height: var(--chart-height-lg);
+}
+
+.marks,
+.pointed {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pointed {
+  pointer-events: none;
+}
+
+.valueTick {
+  fill: var(--color-text-muted);
+  font: var(--text-tick);
+  font-variant-numeric: tabular-nums;
+  text-anchor: end;
+  dominant-baseline: central;
+}
+
+.marks [data-area="neutral"],
+.strengthSwatch[data-area="neutral"] {
+  --strength-first: var(--color-marker-neutral);
+  --strength-second: var(--color-strength-neutral-second);
+  --strength-third: var(--color-strength-neutral-third);
+  --strength-fourth: var(--color-strength-neutral-fourth);
+}
+
+.marks [data-area="body"],
+.strengthSwatch[data-area="body"] {
+  --strength-first: var(--color-area-body-accent);
+  --strength-second: var(--color-strength-body-second);
+  --strength-third: var(--color-strength-body-third);
+  --strength-fourth: var(--color-strength-body-fourth);
+}
+
+.marks [data-area="sleep"],
+.strengthSwatch[data-area="sleep"] {
+  --strength-first: var(--color-area-sleep-accent);
+  --strength-second: var(--color-strength-sleep-second);
+  --strength-third: var(--color-strength-sleep-third);
+  --strength-fourth: var(--color-strength-sleep-fourth);
+}
+
+.marks [data-area="activity"],
+.strengthSwatch[data-area="activity"] {
+  --strength-first: var(--color-area-activity-accent);
+  --strength-second: var(--color-strength-activity-second);
+  --strength-third: var(--color-strength-activity-third);
+  --strength-fourth: var(--color-strength-activity-fourth);
+}
+
+.marks [data-area="heart"],
+.strengthSwatch[data-area="heart"] {
+  --strength-first: var(--color-area-heart-accent);
+  --strength-second: var(--color-strength-heart-second);
+  --strength-third: var(--color-strength-heart-third);
+  --strength-fourth: var(--color-strength-heart-fourth);
+}
+
+.marks [data-area="drinks"],
+.strengthSwatch[data-area="drinks"] {
+  --strength-first: var(--color-area-drinks-accent);
+  --strength-second: var(--color-strength-drinks-second);
+  --strength-third: var(--color-strength-drinks-third);
+  --strength-fourth: var(--color-strength-drinks-fourth);
+}
+
+.marks [data-area="social"],
+.strengthSwatch[data-area="social"] {
+  --strength-first: var(--color-area-social-accent);
+  --strength-second: var(--color-strength-social-second);
+  --strength-third: var(--color-strength-social-third);
+  --strength-fourth: var(--color-strength-social-fourth);
+}
+
+.marks [data-area="learning"],
+.strengthSwatch[data-area="learning"] {
+  --strength-first: var(--color-area-learning-accent);
+  --strength-second: var(--color-strength-learning-second);
+  --strength-third: var(--color-strength-learning-third);
+  --strength-fourth: var(--color-strength-learning-fourth);
+}
+
+.marks [data-area="gym"],
+.strengthSwatch[data-area="gym"] {
+  --strength-first: var(--color-area-gym-accent);
+  --strength-second: var(--color-strength-gym-second);
+  --strength-third: var(--color-strength-gym-third);
+  --strength-fourth: var(--color-strength-gym-fourth);
+}
+
+.bar {
+  fill: var(--strength-first);
+}
+
+[data-strength="second"] > .bar {
+  fill: var(--strength-second);
+}
+
+[data-strength="third"] > .bar {
+  fill: var(--strength-third);
+}
+
+[data-strength="fourth"] > .bar {
+  fill: var(--strength-fourth);
+}
+
+.strengthSwatch {
+  flex: none;
+  width: var(--size-marker-md);
+  height: var(--size-marker-md);
+  border-radius: var(--radius-marker);
+}
+
+.note {
+  min-height: var(--size-insights-chart-note);
+  padding-top: var(--space-3);
+  color: var(--color-text-muted);
+  font: var(--text-body);
+}

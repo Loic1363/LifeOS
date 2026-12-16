@@ -140,7 +140,7 @@ describe("the chart", () => {
       within(chart()).getByRole("button", { name: /Add series/ }),
     );
 
-    expect(within(chart()).getAllByRole("option")).toHaveLength(17);
+    expect(within(chart()).getAllByRole("option")).toHaveLength(20);
     expect(
       within(chart()).queryByRole("option", { name: "Sleep score" }),
     ).toBeNull();
@@ -315,7 +315,7 @@ describe("the tabs", () => {
   const tabs = (): HTMLElement =>
     screen.getByRole("navigation", { name: "Insights" });
 
-  it("opens Overview first, and lists only the two tabs", async () => {
+  it("opens Overview first, and lists the three tabs", async () => {
     renderAt();
     await links();
 
@@ -330,6 +330,7 @@ describe("the tabs", () => {
     ).toEqual([
       ["Overview", PATH, "page"],
       ["All series", `${PATH}/all-series`, null],
+      ["My charts", `${PATH}/my-charts`, null],
     ]);
   });
 

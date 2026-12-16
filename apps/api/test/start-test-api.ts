@@ -27,6 +27,7 @@ import {
   PASSWORD_HASHER,
   PAUSE,
 } from "../src/application/files/files-lock-ports.js";
+import { STATISTICS_CHART_REPOSITORY } from "../src/application/statistics/statistics-chart-repository.js";
 import { QUICK_ACCESS_REPOSITORY } from "../src/application/files/quick-access-repository.js";
 import { FRESH_START_REPOSITORY } from "../src/application/fresh-start/fresh-start-repository.js";
 import { GARMIN_RECORD_REPOSITORY } from "../src/application/garmin/garmin-record-repository.js";
@@ -89,6 +90,7 @@ import { FakeDatabaseProbe } from "./fake-database-probe.js";
 import { FakeDayLogRepository } from "./fake-day-log-repository.js";
 import { FakeFilesLockRepository } from "./fake-files-lock-repository.js";
 import { FakeFreshStartRepository } from "./fake-fresh-start-repository.js";
+import { FakeStatisticsChartRepository } from "./fake-statistics-chart-repository.js";
 import { FakeQuickAccessRepository } from "./fake-quick-access-repository.js";
 import { FakeGarminRecordRepository } from "./fake-garmin-records.js";
 import { FakeGarminSyncLog } from "./fake-garmin-sync-log.js";
@@ -212,6 +214,7 @@ export async function startTestApi(parts: {
   readonly files?: Partial<FilesConfiguration>;
   readonly filesLock?: FakeFilesLockRepository;
   readonly quickAccess?: FakeQuickAccessRepository;
+  readonly statisticsCharts?: FakeStatisticsChartRepository;
   readonly pauses?: number[];
   readonly build?: BuildInfo;
   readonly migrationLevel?: MigrationLevelProbe;
@@ -271,6 +274,8 @@ export async function startTestApi(parts: {
     .useValue(parts.filesLock ?? new FakeFilesLockRepository())
     .overrideProvider(QUICK_ACCESS_REPOSITORY)
     .useValue(parts.quickAccess ?? new FakeQuickAccessRepository())
+    .overrideProvider(STATISTICS_CHART_REPOSITORY)
+    .useValue(parts.statisticsCharts ?? new FakeStatisticsChartRepository())
     .overrideProvider(PASSWORD_HASHER)
     .useValue(new ScryptPasswordHasher(TEST_SCRYPT_COST))
     .overrideProvider(PAUSE)

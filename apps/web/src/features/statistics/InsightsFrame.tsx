@@ -1,21 +1,13 @@
-import type { StatisticsInsightsResponse } from "@lifeos/contracts";
 import type { ReactElement, ReactNode } from "react";
-import type { ServerState } from "../../data";
 import {
   PageHeader,
   SectionTabs,
-  SegmentedControl,
   useElementWidth,
   useTheme,
+  type BoardSpan,
 } from "../../ui";
-import { LoadFailure } from "../areas/LoadFailure";
-import {
-  SINCE_START,
-  askedPeriodOf,
-  periodLine,
-  periodOptions,
-  type AskedPeriod,
-} from "./insights-period";
+import { LoadFailure, type RetryableQuery } from "../areas/LoadFailure";
+import type { AskedPeriod } from "./insights-period";
 import {
   INSIGHTS_TABS,
   insightsTabAddress,
@@ -24,30 +16,33 @@ import {
 import { LOAD_FAILURE, PAGE_TITLE, SECTION_NAME } from "./insights-view";
 import styles from "./insights.module.css";
 
-export interface InsightsNavigation {
+export interface InsightsTabNavigation {
   readonly asked: AskedPeriod;
-  readonly onAsked: (asked: AskedPeriod) => void;
   readonly onTab: (key: InsightsTabKey) => void;
 }
 
-export interface InsightsFrameProps extends InsightsNavigation {
+export interface InsightsFrameProps extends InsightsTabNavigation {
   tab: InsightsTabKey;
-  query: ServerState<StatisticsInsightsResponse>;
+  queries: readonly RetryableQuery[];
+  actions: (span: BoardSpan) => ReactNode;
+  line: string;
+  lineMayWrap?: boolean;
   children: (width: number) => ReactNode;
 }
 
 export function InsightsFrame({
   tab,
-  query,
+  queries,
   asked,
-  onAsked,
   onTab,
+  actions,
+  line,
+  lineMayWrap = false,
   children,
 }: InsightsFrameProps): ReactElement {
   const [page, width] = useElementWidth();
   const { sizesPx } = useTheme().scale;
   const narrow = width > 0 && width < sizesPx.insightsTwoColumns;
-  const { data } = query;
   return (
     <div
       ref={page}
@@ -56,16 +51,7 @@ export function InsightsFrame({
     >
       <PageHeader
         title={PAGE_TITLE}
-        actions={
-          <SegmentedControl
-            label="Period"
-            options={periodOptions(data, narrow ? "narrow" : "regular")}
-            value={asked === null ? SINCE_START : String(asked)}
-            onChange={(chosen) => {
-              onAsked(askedPeriodOf(chosen));
-            }}
-          />
-        }
+        actions={actions(narrow ? "narrow" : "regular")}
       >
         <span className={styles["quiet"]}>{SECTION_NAME}</span>
       </PageHeader>
@@ -85,11 +71,11 @@ export function InsightsFrame({
             }
           }}
         />
-        <p className={styles["period"]} data-quick={asked !== null}>
-          {data === undefined ? "" : periodLine(data)}
+        <p className={styles["period"]} data-quick={lineMayWrap}>
+          {line}
         </p>
       </div>
-      <LoadFailure queries={[query]} message={LOAD_FAILURE} />
+      <LoadFailure queries={queries} message={LOAD_FAILURE} />
       {children(width)}
     </div>
   );

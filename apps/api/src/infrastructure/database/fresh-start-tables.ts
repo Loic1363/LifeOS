@@ -63,6 +63,7 @@ export const TABLE_FATES: Readonly<Record<string, TableFate>> = {
   plan_occurrence: emptiedBy("plans"),
   profile: KEPT,
   profile_photo: KEPT,
+  statistics_chart: KEPT,
   tracking_start: { kind: "written" },
 };
 

@@ -69,6 +69,9 @@ const NEW_TOKEN_GROUPS = [
   "--size-series-swatch",
   "--size-menu-max",
   "--chart-series-dash-",
+  "--color-strength-",
+  "--chart-bar-min",
+  "--chart-segment-gap",
   "--chart-height-board",
   "--chart-height-series-row",
 ];
@@ -118,6 +121,7 @@ const DEFAULT_MARKS_BELOW_THREE_TO_ONE = [
 const GYM_COLOR_DISTANCE = 45;
 const DARK_PAIR_DISTANCE = 40;
 const OUTLINE_CONTRAST = 7;
+const STRENGTH_STEP_CONTRAST = 1.2;
 
 const themes = themeRegistry.themes.map((theme) => ({
   id: theme.id,
@@ -317,6 +321,26 @@ describe.each(themes)("the $id theme", ({ id, theme }) => {
     );
     for (const [name, value] of Object.entries(properties)) {
       expect(value.trim(), name).not.toBe("");
+    }
+  });
+
+  it("gives each area four strengths that stay apart", () => {
+    const { strength, area, marker, surface } = theme.color;
+
+    expect(Object.keys(strength)).toEqual([...areaNames, "neutral"]);
+    for (const [name, { second, third, fourth }] of Object.entries(strength)) {
+      const accent =
+        name === "neutral"
+          ? marker.neutral
+          : area[name as keyof typeof area].accent;
+      const steps = [accent, second, third, fourth, surface.canvas];
+
+      steps.slice(1).forEach((color, index) => {
+        expect(
+          contrastRatio(steps[index] ?? "", color),
+          `${name}, step ${String(index + 1)}`,
+        ).toBeGreaterThanOrEqual(STRENGTH_STEP_CONTRAST);
+      });
     }
   });
 

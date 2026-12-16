@@ -63,6 +63,19 @@
   stroke-dasharray: var(--chart-series-dash-fourth);
 }
 
+[data-pattern="shortDashed"] > .line {
+  stroke-dasharray: var(--chart-series-dash-fifth);
+}
+
+[data-pattern="dotDotDashed"] > .line {
+  stroke-dasharray: var(--chart-series-dash-sixth);
+}
+
+.fill {
+  fill: var(--series-color);
+  fill-opacity: var(--opacity-layer-fill);
+}
+
 .dot {
   fill: var(--series-color);
 }

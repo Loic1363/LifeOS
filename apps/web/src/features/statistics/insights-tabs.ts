@@ -10,6 +10,11 @@ export const INSIGHTS_TABS = [
     label: "All series",
     path: "/statistics/insights/all-series",
   },
+  {
+    key: "myCharts",
+    label: "My charts",
+    path: "/statistics/insights/my-charts",
+  },
 ] as const;
 
 export type InsightsTab = (typeof INSIGHTS_TABS)[number];

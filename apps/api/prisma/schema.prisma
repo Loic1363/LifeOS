@@ -952,3 +952,23 @@ model PlanOccurrence {
   @@index([plannedOn])
   @@map("plan_occurrence")
 }
+
+enum StatisticsChartType {
+  lines
+  area
+  bars
+  stackedBars @map("stacked_bars")
+
+  @@map("statistics_chart_type")
+}
+
+model StatisticsChart {
+  id         Int                 @id @default(autoincrement())
+  title      String              @db.VarChar(60)
+  type       StatisticsChartType
+  series     String[]            @db.VarChar(40)
+  periodDays Int?                @map("period_days") @db.SmallInt
+  position   Int
+
+  @@map("statistics_chart")
+}
