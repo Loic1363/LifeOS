@@ -6,6 +6,7 @@ import {
   type StatisticsSources,
   enteredByHandOn,
 } from "../../domain/statistics/daily-values.js";
+import type { StatisticsPeriod } from "../../domain/statistics/statistics-period.js";
 import {
   STATISTICS_EARLIEST_DATE,
   type StatisticsStart,
@@ -41,6 +42,28 @@ export type StoredEntries = Pick<
   StatisticsSources,
   "gymDays" | "viewings" | "videos" | "books" | "newWordDays"
 >;
+
+export interface SourceReaders {
+  readonly dayLogs: Pick<DayLogRepository, "findRange">;
+  readonly garminRecords: Pick<
+    GarminRecordRepository,
+    "findSleeps" | "findDailySummaries" | "findActivities"
+  >;
+}
+
+export async function loadSources(
+  { dayLogs, garminRecords }: SourceReaders,
+  entries: StoredEntries,
+  { from, to }: Pick<StatisticsPeriod, "from" | "to">,
+): Promise<StatisticsSources> {
+  const [days, sleeps, summaries, activities] = await Promise.all([
+    dayLogs.findRange(from, to),
+    garminRecords.findSleeps(from, to),
+    garminRecords.findDailySummaries(from, to),
+    garminRecords.findActivities(from, to),
+  ]);
+  return { ...entries, days, sleeps, summaries, activities };
+}
 
 export async function loadEntries(
   readers: EntryReaders,

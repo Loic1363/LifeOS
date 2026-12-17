@@ -285,10 +285,13 @@ export function strongestLinks(
   );
 }
 
-export function readinessOf(series: DailySeries): Readiness {
-  const holdsValues = STATISTIC_SERIES_KEYS.some((key) =>
+export function hasAnyValue(series: DailySeries): boolean {
+  return STATISTIC_SERIES_KEYS.some((key) =>
     series[key].some((value) => value !== null),
   );
+}
+
+export function readinessOf(series: DailySeries): Readiness {
   const paired = Math.max(
     ...LINK_CANDIDATES.map(
       ({ first, second, lagDays }) =>
@@ -297,7 +300,11 @@ export function readinessOf(series: DailySeries): Readiness {
   );
   const daysNeeded = Math.max(0, LINK_MINIMUM_PAIRED_DAYS - paired);
   return {
-    state: !holdsValues ? "noData" : daysNeeded > 0 ? "tooFewDays" : "enough",
+    state: !hasAnyValue(series)
+      ? "noData"
+      : daysNeeded > 0
+        ? "tooFewDays"
+        : "enough",
     pairedDays: paired,
     daysNeeded,
   };

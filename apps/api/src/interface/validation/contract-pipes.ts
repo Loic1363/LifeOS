@@ -68,6 +68,9 @@ import {
   type SettingsInput,
   type StatisticsChartInput,
   type StatisticsChartOrderInput,
+  type StatisticsAftermathQuery,
+  type StatisticsBestDaysQuery,
+  type StatisticsDriversQuery,
   type StatisticsInsightsQuery,
   type StatisticsStartInput,
   type SightingInput,
@@ -151,8 +154,11 @@ import {
   senseUpdateInputSchema,
   seriesUpdateInputSchema,
   settingsInputSchema,
+  statisticsAftermathQuerySchema,
+  statisticsBestDaysQuerySchema,
   statisticsChartInputSchema,
   statisticsChartOrderInputSchema,
+  statisticsDriversQuerySchema,
   statisticsInsightsQuerySchema,
   statisticsStartInputSchema,
   sightingInputSchema,
@@ -398,6 +404,17 @@ export const insightsQueryPipe = new ZodValidationPipe<InsightsQuery>(
 
 export const statisticsInsightsQueryPipe =
   new ZodValidationPipe<StatisticsInsightsQuery>(statisticsInsightsQuerySchema);
+
+export const statisticsDriversQueryPipe =
+  new ZodValidationPipe<StatisticsDriversQuery>(statisticsDriversQuerySchema);
+
+export const statisticsBestDaysQueryPipe =
+  new ZodValidationPipe<StatisticsBestDaysQuery>(statisticsBestDaysQuerySchema);
+
+export const statisticsAftermathQueryPipe =
+  new ZodValidationPipe<StatisticsAftermathQuery>(
+    statisticsAftermathQuerySchema,
+  );
 
 export const statisticsStartPipe = new ZodValidationPipe<StatisticsStartInput>(
   statisticsStartInputSchema,

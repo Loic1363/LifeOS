@@ -104,11 +104,22 @@ Insights (ADR-0042), under "Statistics" in the sidebar, crosses the daily values
 
 **My charts**, at `/statistics/insights/my-charts` (ADR-0043), holds the charts you define once and find again every time: a title, a type (lines, area, bars or stacked bars), one to four series and a period of their own. "New chart" opens the editor, where a series that does not fit the type stays visible with the reason. Each chart can be moved up or down, edited and deleted. An empty tab offers two ready-made charts, "Sleep" and "Weight". A chart whose bars would be too thin shows one bar per week or per month, with the daily average.
 
+Four tabs answer one simple question each, by comparing days since the start date in real units. Each figure gives its number of days and each difference its 90 % interval; a line whose interval crosses zero reads "Uncertain", and a line without enough days says how many are missing.
+
+- **Drivers**, at `/statistics/insights/drivers`: what goes with a better or worse value of one series. Ten habits, such as "3 or more alcoholic drinks", "A run" or "A night under 6 hours", each with the average after it and without it.
+- **Best days**, at `/statistics/insights/best-days`: what is different on the best days for mood, energy or the sleep score, against the worst.
+- **Aftermath**, at `/statistics/insights/aftermath`: one habit, one to four outcomes, and the difference on the day, the next day, the day after and the third day.
+- **Progress**, at `/statistics/insights/progress`: the first 14 days against the last 14 for every series, better first. It needs 28 days since the start date.
+
 A link says that two series go together or opposite, on the same day or one day later, with its strength (light, clear, strong) and the number of days it rests on. It is listed only from 21 paired days and after a protection against chance, so real but weak effects stay out until enough days are recorded; at 30 days almost none can pass. A link is never a cause. Everything is computed by the API when the page is opened, and nothing computed is stored.
 
 | Route                                | Purpose                                                                                                                 |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/statistics/insights?days=` | The twenty-two daily series with their weekday averages, the links, the two sentences and the days still needed for a link; since the start date without `days` |
+| `GET /api/statistics/drivers?measure=` | The ten habits compared for one series, `sleepScore` by default |
+| `GET /api/statistics/best-days?measure=` | Every series on best and worst days for `mood` (the default), `energy` or `sleepScore` |
+| `GET /api/statistics/aftermath?trigger=&outcomes=` | The four days after a habit, for one to four series |
+| `GET /api/statistics/progress` | Every series, first 14 days against last 14, by area |
 | `GET`, `PUT /api/statistics/start` | The start date: the one chosen or null, the first day with an entry, and the day counted from |
 | `GET`, `POST /api/statistics/charts` | The charts of My charts in order; add a chart after the others |
 | `PUT /api/statistics/charts/order` | Reorder the charts; every chart is named once |

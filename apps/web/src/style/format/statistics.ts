@@ -77,6 +77,20 @@ export function formatStatistic(value: number, unit: StatisticUnit): string {
   }
 }
 
+export function formatStatisticAverage(
+  value: number,
+  unit: StatisticUnit,
+): string {
+  switch (unit) {
+    case "score":
+      return withOneDecimal(value);
+    case "beatsPerMinute":
+      return `${withOneDecimal(value)} bpm`;
+    default:
+      return formatStatistic(value, unit);
+  }
+}
+
 function unitOf(text: string): string {
   return text.slice(text.indexOf(" ") + 1).replace(/s$/, "");
 }

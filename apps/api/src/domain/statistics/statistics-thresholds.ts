@@ -16,5 +16,17 @@ export const UNUSUAL_SHARE = 0.2;
 export const RECENT_DAYS = 7;
 export const RECENT_MINIMUM_DAYS = 5;
 export const RECENT_CLEAR_DEVIATIONS = 3.5;
+export const COMPARISON_MINIMUM_DAYS = 5;
+export const COMPARISON_CONFIDENCE = 0.9;
+export const COMPARISON_RESAMPLES = 2000;
+export const COMPARISON_SEED = 65;
+export const BEST_DAYS_SHARE = 0.25;
+export const BEST_DAYS_MINIMUM_DAYS = COMPARISON_MINIMUM_DAYS / BEST_DAYS_SHARE;
+export const AFTERMATH_DAYS = 4;
+export const AFTERMATH_CALM_DAYS_BEFORE = 3;
+export const AFTERMATH_MOST_OUTCOMES = 4;
+export const PROGRESS_WINDOW_DAYS = 14;
+export const PROGRESS_MINIMUM_DAYS = 7;
+export const MOST_NAMED_DIFFERENCES = 3;
 
 export type StatisticsPeriodDays = (typeof STATISTICS_PERIOD_DAYS)[number];

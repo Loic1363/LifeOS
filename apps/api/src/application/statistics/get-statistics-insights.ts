@@ -5,7 +5,6 @@ import {
 } from "../../domain/calendar/calendar-date.js";
 import { isoWeekOf } from "../../domain/calendar/iso-week.js";
 import { weeklyTargets } from "../../domain/goals/weekly-targets.js";
-import type { StatisticsSources } from "../../domain/statistics/daily-values.js";
 import {
   type StatisticsInsights,
   statisticsInsights,
@@ -26,8 +25,8 @@ import type { GoalsRepository } from "../goals/goals-repository.js";
 import {
   type EntryReaders,
   type StartReaders,
-  type StoredEntries,
   loadEntries,
+  loadSources,
   loadStart,
 } from "./statistics-start-loading.js";
 
@@ -60,10 +59,11 @@ export class GetStatisticsInsights {
       this.readers.goals.load(),
     ]);
     const { from: start } = await loadStart(this.readers, entries, today);
-    const sources = await this.sources(entries, {
-      from: loadedPeriod(asked, start, today).from,
-      today,
-    });
+    const sources = await loadSources(
+      this.readers,
+      entries,
+      loadedPeriod(asked, start, today),
+    );
     const week = isoWeekOf(today);
     return statisticsInsights({
       today,
@@ -80,23 +80,6 @@ export class GetStatisticsInsights {
       }),
       milestone: await this.milestone(today, start, goals.targetWeightKg),
     });
-  }
-
-  private async sources(
-    entries: StoredEntries,
-    {
-      from,
-      today,
-    }: { readonly from: CalendarDate; readonly today: CalendarDate },
-  ): Promise<StatisticsSources> {
-    const { dayLogs, garminRecords } = this.readers;
-    const [days, sleeps, summaries, activities] = await Promise.all([
-      dayLogs.findRange(from, today),
-      garminRecords.findSleeps(from, today),
-      garminRecords.findDailySummaries(from, today),
-      garminRecords.findActivities(from, today),
-    ]);
-    return { ...entries, days, sleeps, summaries, activities };
   }
 
   private async milestone(

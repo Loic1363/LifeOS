@@ -10,6 +10,7 @@ import {
   type DailyValues,
   presentValues,
 } from "./daily-values.js";
+import { spreadOf } from "./averages.js";
 import { goalSentence, weekSoFarSentence } from "./goal-wording.js";
 import { linkSentence } from "./link-wording.js";
 import type { SeriesLink } from "./series-links.js";
@@ -130,14 +131,6 @@ function sentenceOfTheDay({
     }) ??
     firstSentence(links, (link) => linkSentence(link, periodText))
   );
-}
-
-function spreadOf(values: readonly number[], average: number): number {
-  const squares = values.reduce(
-    (total, value) => total + (value - average) ** 2,
-    0,
-  );
-  return Math.sqrt(squares / Math.max(1, values.length - 1));
 }
 
 interface RecentChange {

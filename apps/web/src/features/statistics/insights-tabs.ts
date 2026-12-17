@@ -2,6 +2,9 @@ import type { StatisticsPeriodDays } from "@lifeos/contracts";
 
 export const INSIGHTS_PERIOD_PARAMETER = "days";
 export const INSIGHTS_SERIES_PARAMETER = "series";
+export const INSIGHTS_MEASURE_PARAMETER = "measure";
+export const INSIGHTS_TRIGGER_PARAMETER = "trigger";
+export const INSIGHTS_OUTCOMES_PARAMETER = "outcomes";
 
 export const INSIGHTS_TABS = [
   { key: "overview", label: "Overview", path: "/statistics/insights" },
@@ -14,6 +17,26 @@ export const INSIGHTS_TABS = [
     key: "myCharts",
     label: "My charts",
     path: "/statistics/insights/my-charts",
+  },
+  {
+    key: "drivers",
+    label: "Drivers",
+    path: "/statistics/insights/drivers",
+  },
+  {
+    key: "bestDays",
+    label: "Best days",
+    path: "/statistics/insights/best-days",
+  },
+  {
+    key: "aftermath",
+    label: "Aftermath",
+    path: "/statistics/insights/aftermath",
+  },
+  {
+    key: "progress",
+    label: "Progress",
+    path: "/statistics/insights/progress",
   },
 ] as const;
 

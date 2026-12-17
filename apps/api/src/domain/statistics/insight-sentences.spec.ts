@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CAUSAL_OR_MEDICAL } from "../../../test/cautious-words.js";
 import {
   TUESDAY_15_DECEMBER,
   drinksLoweringTheNextNight,
@@ -247,9 +248,6 @@ describe("the goals in the sentences", () => {
 });
 
 describe("the wording rules", () => {
-  const CAUSAL_OR_MEDICAL =
-    /\b(caus\w*|because|due to|leads? to|makes?|improv\w*|harm\w*|should|must|avoid|try|doctor|health\w*|risk\w*|symptom\w*|treat\w*|disease|recommend\w*|advice)\b/i;
-
   const linkSentences = LINK_CANDIDATES.flatMap(({ first, second }) =>
     LINK_DELAYS.flatMap((delay) =>
       LINK_DIRECTIONS.flatMap((direction) =>

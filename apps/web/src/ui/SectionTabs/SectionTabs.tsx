@@ -1,4 +1,9 @@
-import type { MouseEvent, ReactElement } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type MouseEvent,
+  type ReactElement,
+} from "react";
 import styles from "./SectionTabs.module.css";
 
 export interface SectionTab {
@@ -24,14 +29,47 @@ function isPlainClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   );
 }
 
+export function centeredShift(
+  bar: Pick<DOMRect, "left" | "width">,
+  tab: Pick<DOMRect, "left" | "width">,
+): number {
+  return tab.left + tab.width / 2 - (bar.left + bar.width / 2);
+}
+
 export function SectionTabs({
   label,
   tabs,
   current,
   onFollow,
 }: SectionTabsProps): ReactElement {
+  const bar = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const scrolled = bar.current;
+    const tab = scrolled?.querySelector('[aria-current="page"]');
+    if (scrolled == null || tab == null) {
+      return undefined;
+    }
+    const center = (): void => {
+      scrolled.scrollLeft += centeredShift(
+        scrolled.getBoundingClientRect(),
+        tab.getBoundingClientRect(),
+      );
+    };
+    center();
+    if (typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
+    const observer = new ResizeObserver(center);
+    for (const each of scrolled.children) {
+      observer.observe(each);
+    }
+    return () => {
+      observer.disconnect();
+    };
+  }, [current]);
+
   return (
-    <nav className={styles["tabs"]} aria-label={label}>
+    <nav ref={bar} className={styles["tabs"]} aria-label={label}>
       {tabs.map((tab) => (
         <a
           key={tab.key}
