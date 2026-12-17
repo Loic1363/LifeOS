@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.11.0] — 2026-12-17
+
+- 0064 — Insights: My charts ([report](docs/reports/0064-my-charts.md))
+
 ## [0.10.0] — 2026-12-16
 
 - 0063 — Insights: tabs, start date, All series ([report](docs/reports/0063-insights-all-series.md))
