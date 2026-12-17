@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.12.0] — 2026-12-17
+
+- 0065 — Insights: Drivers, Best days, Aftermath, Progress ([report](docs/reports/0065-insights-reading-tabs.md))
+
 ## [0.11.0] — 2026-12-17
 
 - 0064 — Insights: My charts ([report](docs/reports/0064-my-charts.md))
