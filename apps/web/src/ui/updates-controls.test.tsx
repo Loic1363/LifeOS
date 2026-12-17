@@ -1,11 +1,18 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Dialog } from "./Dialog/Dialog";
-import { SectionTabs } from "./SectionTabs/SectionTabs";
+import { SectionTabs, centeredShift } from "./SectionTabs/SectionTabs";
 import { StatusList } from "./StatusList/StatusList";
 import { StepList } from "./StepList/StepList";
 
 describe("SectionTabs", () => {
+  it("brings the current tab to the middle of a bar that is too narrow", () => {
+    const bar = { left: 16, width: 358 };
+
+    expect(centeredShift(bar, { left: 500, width: 60 })).toBe(335);
+    expect(centeredShift(bar, { left: 165, width: 60 })).toBe(0);
+  });
+
   it("marks the current tab and follows a plain click without leaving the page", () => {
     const onFollow = vi.fn();
     render(

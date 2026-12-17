@@ -3,6 +3,7 @@ import {
   STATISTIC_UNIT_LABELS,
   formatShortStatistic,
   formatStatistic,
+  formatStatisticAverage,
   formatStatisticRange,
   type StatisticUnit,
 } from "./statistics";
@@ -29,6 +30,18 @@ describe("formatStatistic", () => {
     expect(formatStatistic(value, unit)).toBe(full);
     expect(formatShortStatistic(value, unit)).toBe(short);
     expect(STATISTIC_UNIT_LABELS[unit]).not.toBe("");
+  });
+});
+
+describe("formatStatisticAverage", () => {
+  it.each<[number, StatisticUnit, string]>([
+    [71.43, "score", "71.4"],
+    [58, "beatsPerMinute", "58 bpm"],
+    [57.64, "beatsPerMinute", "57.6 bpm"],
+    [25800, "seconds", "7 h 10 min"],
+    [3.25, "outOfFive", "3.3 / 5"],
+  ])("writes %d %s as %s", (value, unit, text) => {
+    expect(formatStatisticAverage(value, unit)).toBe(text);
   });
 });
 

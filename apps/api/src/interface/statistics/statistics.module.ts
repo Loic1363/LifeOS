@@ -43,6 +43,7 @@ import {
 } from "../../application/statistics/get-statistics-insights.js";
 import { GetStatisticsStart } from "../../application/statistics/get-statistics-start.js";
 import { ManageStatisticsCharts } from "../../application/statistics/manage-statistics-charts.js";
+import { ReadDaysSinceStart } from "../../application/statistics/read-days-since-start.js";
 import {
   STATISTICS_CHART_REPOSITORY,
   type StatisticsChartRepository,
@@ -50,13 +51,18 @@ import {
 import { ClockModule } from "../clock/clock.module.js";
 import { RepositoryModule } from "../repository/repository.module.js";
 import { StatisticsChartsController } from "./statistics-charts.controller.js";
+import { StatisticsReadingsController } from "./statistics-readings.controller.js";
 import { StatisticsController } from "./statistics.controller.js";
 
 const STATISTICS_READERS: InjectionToken = Symbol("StatisticsReaders");
 
 @Module({
   imports: [RepositoryModule, ClockModule],
-  controllers: [StatisticsController, StatisticsChartsController],
+  controllers: [
+    StatisticsController,
+    StatisticsReadingsController,
+    StatisticsChartsController,
+  ],
   providers: [
     {
       provide: STATISTICS_READERS,
@@ -97,6 +103,12 @@ const STATISTICS_READERS: InjectionToken = Symbol("StatisticsReaders");
       provide: GetStatisticsInsights,
       useFactory: (readers: StatisticsReaders, clock: Clock) =>
         new GetStatisticsInsights(readers, clock),
+      inject: [STATISTICS_READERS, CLOCK],
+    },
+    {
+      provide: ReadDaysSinceStart,
+      useFactory: (readers: StatisticsReaders, clock: Clock) =>
+        new ReadDaysSinceStart(readers, clock),
       inject: [STATISTICS_READERS, CLOCK],
     },
     {

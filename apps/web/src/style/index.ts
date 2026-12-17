@@ -290,6 +290,7 @@ export {
   STATISTIC_UNIT_LABELS,
   formatShortStatistic,
   formatStatistic,
+  formatStatisticAverage,
   formatStatisticRange,
   type StatisticUnit,
 } from "./format/statistics";

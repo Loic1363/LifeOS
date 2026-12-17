@@ -39,3 +39,11 @@ export function weekdayAverages(
     };
   });
 }
+
+export function spreadOf(values: readonly number[], average: number): number {
+  const squares = values.reduce(
+    (total, value) => total + (value - average) ** 2,
+    0,
+  );
+  return Math.sqrt(squares / Math.max(1, values.length - 1));
+}

@@ -315,7 +315,7 @@ describe("the tabs", () => {
   const tabs = (): HTMLElement =>
     screen.getByRole("navigation", { name: "Insights" });
 
-  it("opens Overview first, and lists the three tabs", async () => {
+  it("opens Overview first, and lists the seven tabs", async () => {
     renderAt();
     await links();
 
@@ -331,6 +331,10 @@ describe("the tabs", () => {
       ["Overview", PATH, "page"],
       ["All series", `${PATH}/all-series`, null],
       ["My charts", `${PATH}/my-charts`, null],
+      ["Drivers", `${PATH}/drivers`, null],
+      ["Best days", `${PATH}/best-days`, null],
+      ["Aftermath", `${PATH}/aftermath`, null],
+      ["Progress", `${PATH}/progress`, null],
     ]);
   });
 

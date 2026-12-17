@@ -101,6 +101,10 @@ describe("the empty tab", () => {
       "Overview",
       "All series",
       "My charts",
+      "Drivers",
+      "Best days",
+      "Aftermath",
+      "Progress",
     ]);
     expect(links[2]).toHaveAttribute("aria-current", "page");
     expect(links[0]).toHaveAttribute("href", "/statistics/insights?days=90");

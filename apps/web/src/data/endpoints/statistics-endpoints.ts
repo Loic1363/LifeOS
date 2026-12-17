@@ -1,13 +1,24 @@
 import {
+  statisticsAftermathResponseSchema,
+  statisticsBestDaysResponseSchema,
   statisticsChartSchema,
   statisticsChartsResponseSchema,
+  statisticsDriversResponseSchema,
   statisticsInsightsResponseSchema,
+  statisticsProgressResponseSchema,
   statisticsStartResponseSchema,
+  type StatisticsAftermathResponse,
+  type StatisticsBestDayMeasure,
+  type StatisticsBestDaysResponse,
   type StatisticsChart,
   type StatisticsChartInput,
   type StatisticsChartsResponse,
+  type StatisticsDriversResponse,
+  type StatisticsHabit,
   type StatisticsInsightsResponse,
   type StatisticsPeriodDays,
+  type StatisticsProgressResponse,
+  type StatisticsSeriesKey,
   type StatisticsStartInput,
   type StatisticsStartResponse,
 } from "@lifeos/contracts";
@@ -21,6 +32,10 @@ import {
 const INSIGHTS = "/statistics/insights";
 const START = "/statistics/start";
 const CHARTS = "/statistics/charts";
+const DRIVERS = "/statistics/drivers";
+const BEST_DAYS = "/statistics/best-days";
+const AFTERMATH = "/statistics/aftermath";
+const PROGRESS = "/statistics/progress";
 
 export function fetchStatisticsInsights(
   asked: StatisticsPeriodDays | null,
@@ -29,6 +44,38 @@ export function fetchStatisticsInsights(
     statisticsInsightsResponseSchema,
     asked === null ? INSIGHTS : `${INSIGHTS}?days=${String(asked)}`,
   );
+}
+
+export function fetchStatisticsDrivers(
+  measure: StatisticsSeriesKey,
+): Promise<StatisticsDriversResponse> {
+  return requestJson(
+    statisticsDriversResponseSchema,
+    `${DRIVERS}?measure=${measure}`,
+  );
+}
+
+export function fetchStatisticsBestDays(
+  measure: StatisticsBestDayMeasure,
+): Promise<StatisticsBestDaysResponse> {
+  return requestJson(
+    statisticsBestDaysResponseSchema,
+    `${BEST_DAYS}?measure=${measure}`,
+  );
+}
+
+export function fetchStatisticsAftermath(
+  trigger: StatisticsHabit,
+  outcomes: readonly StatisticsSeriesKey[],
+): Promise<StatisticsAftermathResponse> {
+  return requestJson(
+    statisticsAftermathResponseSchema,
+    `${AFTERMATH}?trigger=${trigger}&outcomes=${outcomes.join(",")}`,
+  );
+}
+
+export function fetchStatisticsProgress(): Promise<StatisticsProgressResponse> {
+  return requestJson(statisticsProgressResponseSchema, PROGRESS);
 }
 
 export function fetchStatisticsStart(): Promise<StatisticsStartResponse> {

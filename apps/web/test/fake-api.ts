@@ -313,6 +313,7 @@ export class FakeApi {
   statistics: (
     asked: StatisticsPeriodDays | null,
   ) => StatisticsInsightsResponse = noStatistics;
+  readings: Readonly<Record<string, (query: URLSearchParams) => unknown>> = {};
   statisticsStart: StatisticsStartResponse = {
     chosen: null,
     firstDay: STATISTICS_START,
@@ -577,6 +578,12 @@ export class FakeApi {
                 : null,
             ),
           );
+    }
+    if (method === "GET" && path in this.readings) {
+      const answer = this.readings[path]?.(query);
+      return this.statisticsUnavailable || answer === undefined
+        ? json(500, INTERNAL_ERROR)
+        : json(200, answer);
     }
     if (method === "GET" && path === "/statistics/start") {
       return json(200, this.statisticsStart);

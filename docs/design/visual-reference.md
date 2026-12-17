@@ -111,7 +111,7 @@ The "Day" section of Today, after "This week", is the grouped list of direction 
 - **Widths.** Six columns when the sheet is 960 px wide or more, which on Today is a window of about 1240 px. Below, a line folds to two rows: the mark, the name, the area and the value at the end of the first; the context, cut with an ellipsis, and the actions at the end of the second. Every line keeps these two rows at 390 px; only while a day is being chosen in a line does its date field take a row of its own. On a phone the area keeps only its colour square and the actions are 40 px high.
 
 ## Insights
-The page under "Statistics" follows Atlas in every style: no sheet, blocks drawn on the page and separated by hairlines (`docs/reports/0062-statistics-insights/`, `docs/reports/0063-insights-all-series/`, `docs/reports/0064-my-charts/`).
+The page under "Statistics" follows Atlas in every style: no sheet, blocks drawn on the page and separated by hairlines (`docs/reports/0062-statistics-insights/`, `docs/reports/0063-insights-all-series/`, `docs/reports/0064-my-charts/`, `docs/reports/0065-insights-reading-tabs/`).
 
 - **Tabs.** The tabs of Settings under the title, then the dates of the period and its number of days at 13 px in the muted colour. The period chooser ends with "Since" and the start date.
 
@@ -128,6 +128,12 @@ The page under "Statistics" follows Atlas in every style: no sheet, blocks drawn
 - **My charts, marks.** Lines as elsewhere; an area is the line over its colour at 22 % opacity. Bars take the colour of their area in four strengths, from the full accent to the lightest, in the order of the series; two parts of a stack are 1 px apart. A value axis at the left, except for lines of different units. Never an axis above the highest possible value (5 for mood and energy, 100 for a score).
 - **My charts, reading a day.** The panel of All series. A stack ends with its total over a hairline, "Missing" when a part is missing.
 - **My charts, editor.** The dialog of 560 px: title, type with one line on what it accepts, series by area in two columns (one on a phone), period. The reason a series does not fit is under its name at 12 px, in the error colour when the series is ticked.
+- **Tabs on a phone.** One line that scrolls sideways; the current tab is brought to the middle.
+- **Drivers, Best days, Aftermath, Progress, head.** The question at 16 px with its picker beside it, a sentence at 16 px, then the table. Short notes in the muted colour at the end. No period chooser.
+- **Comparison table.** Rows of 64 px between hairlines: the area square and the name, the difference at weight 500 over its interval, then the two averages over their number of days. "Uncertain" and missing days are muted. On a phone, the name and the difference share the first line and the averages the second.
+- **Drivers, bars.** On each side of one zero line, 12 px high, in the colour of the area, all on one scale; a thin line shows the interval. The bar of an uncertain line falls to 20 % opacity.
+- **Progress, marks.** The word "Better" or "Worse" after the change, in the positive or negative text colour; "Changed" in the muted colour when no direction is better. A title per area.
+- **Aftermath, grid.** One row per outcome, four cells (two by two on a phone). The cell of a clear difference takes the colour of the area, at most at 22 % opacity, and fades with the size of the difference; an uncertain cell has no colour. The pill menu of the outcome is its row title, with the baseline under it.
 
 ## Gym
 Gym is the eighth area (ADR-0025). Its accent is the moss green `#6e9d0e`, its card edge `#4d6f06` and its tint `#f6fbe9`. Every area accent, and the positive green, stays at a distance ΔE (CIE76) of at least 45 from the Gym accent, which reads at 3 : 1 or more on white.

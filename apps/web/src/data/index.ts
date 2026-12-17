@@ -72,6 +72,12 @@ export {
   type SaveStatisticsStart,
 } from "./queries/statistics-queries";
 export {
+  useStatisticsAftermath,
+  useStatisticsBestDays,
+  useStatisticsDrivers,
+  useStatisticsProgress,
+} from "./queries/statistics-reading-queries";
+export {
   useStatisticsChartActions,
   useStatisticsCharts,
   type StatisticsChartActions,

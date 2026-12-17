@@ -411,6 +411,24 @@ A Garmin night carries the date of its morning: a drink on Monday and the night 
 
 The sentences always read the last 90 days. The day: an unusual value of yesterday (or of last night) that has a link, otherwise the strongest link that touches a goal, otherwise the strongest link. The week: a weekly target with a link that the day did not use, otherwise the series whose last 7 days differ most clearly from its 90 days, otherwise the next weight milestone at the current pace. Otherwise the page says that nothing reliable can be said. A test refuses causal and medical words in every sentence.
 
+### Drivers, Best days, Aftermath, Progress
+ADR-0042. Four tabs that compare groups of days since the start date, each with its own address and its own route. They take no period.
+
+| Layer | Content |
+|---|---|
+| Domain | `domain/statistics`. `habits` holds the ten yes-or-no conditions of a day, each with its series and its limit; a day without a value is neither yes nor no. `group-comparison` gives the averages of two groups, their difference and its 90 % interval, from 2,000 bootstrap draws with a fixed seed; an interval that touches zero is uncertain. `drivers`, `best-days`, `aftermath` and `progress` form the groups and write the sentence of their tab; `better-direction` says which way is better for a series, from the goals first; `difference-wording` writes a difference in real units. |
+| Application and interface | `ReadDaysSinceStart` only has read methods and shares its loading with `GetStatisticsInsights`. `StatisticsReadingsController` answers `GET /api/statistics/drivers`, `best-days`, `aftermath` and `progress`. |
+| Contracts | `packages/contracts/src/statistics/statistics-readings.ts`; `statistics-contracts-agreement.spec` keeps its lists and limits equal to the domain. |
+| Web | `data`: `useStatisticsDrivers`, `useStatisticsBestDays`, `useStatisticsAftermath`, `useStatisticsProgress`, under the key of the insights, so they reload with them. `features/statistics`: `ReadingFrame` (question, picker, sentence, notes and states), `ComparisonTable`, one page per tab, `reading-choices` (the labels and the address) and `readings-view`. `app/InsightsRoutes` keeps the choices in the address (`measure`, `trigger`, `outcomes`). |
+
+**Which day is read.** Drivers compares a habit of one day with the night and the day dated one day later, and a night under 6 hours with the day of the same date. Best days reads the habits of the day before, the night that ends on the day itself and the other series of the same day. Aftermath counts the days from the last trigger, so a day after a new trigger leaves the count of the earlier one; for a night, the first column is the night that follows the trigger.
+
+**Groups.** Five days on each side (seven in Progress). Best and worst days are the values nearest to a quarter of the days, and days with the same value are never parted. Baseline days have no trigger on the day nor on the three days before; a day without a value breaks the calm. Progress compares the first 14 days with the last 14 once the start is 28 days away.
+
+**Pairs linked by construction** are skipped in Drivers and Aftermath. Best days lists them last, outside the ranking and the sentence.
+
+These are plain averages. Unlike the links, they remove neither the slow trend nor the weekday habit, and nothing corrects for the number of lines: on random data about one line in ten reads as clear. The notes of the pages say so.
+
 ### My charts
 ADR-0043. A chart is a title, a type, one to four series, a period of its own and a position.
 

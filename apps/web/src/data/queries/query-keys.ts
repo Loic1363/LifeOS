@@ -1,7 +1,10 @@
 import type {
   CalendarDateText,
   InsightArea,
+  StatisticsBestDayMeasure,
+  StatisticsHabit,
   StatisticsPeriodDays,
+  StatisticsSeriesKey,
   IsoWeekText,
 } from "@lifeos/contracts";
 import type { DayRange, WeekRange } from "../endpoints/endpoints";
@@ -132,6 +135,23 @@ export const queryKeys = {
     "insights",
     asked ?? "sinceStart",
   ],
+  statisticsDrivers: (measure: StatisticsSeriesKey) => [
+    "statistics",
+    "insights",
+    "drivers",
+    measure,
+  ],
+  statisticsBestDays: (measure: StatisticsBestDayMeasure) => [
+    "statistics",
+    "insights",
+    "bestDays",
+    measure,
+  ],
+  statisticsAftermath: (
+    trigger: StatisticsHabit,
+    outcomes: readonly StatisticsSeriesKey[],
+  ) => ["statistics", "insights", "aftermath", trigger, ...outcomes],
+  statisticsProgress: ["statistics", "insights", "progress"],
   allMilestones: ["milestones"],
   character: ["milestones", "character"],
   achievements: ["milestones", "achievements"],
