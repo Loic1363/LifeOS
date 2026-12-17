@@ -81,3 +81,29 @@ Out of scope
 - Drivers, Best days, Aftermath and Progress (Task 0065); charts on Today; sharing or exporting charts; the sidebar; any version change.
 
 Save this spec verbatim in docs/specs/0064-my-charts.md, write the report in docs/reports/0064-my-charts.md, and print the full report at the end.
+
+Correction 1 — Task 0064
+
+Read docs/specs/0064-my-charts.md first; its standing rules apply.
+
+Problem: the CI job fails before any step runs. GitHub's runner cannot pull the PostgreSQL service image from Docker Hub (anonymous pulls are refused: "too many failed login attempts", then "unauthorized: incorrect username or password"). The workflows send no credentials.
+
+Fix:
+1. In .github/workflows/ci.yml (and in any other workflow or reusable workflow that starts the same service), pull the same image from the public mirror of Docker official images: public.ecr.aws/docker/library/postgres, keeping the tag 18.6-trixie and the exact same sha256 digest.
+2. Before changing anything, check with a local docker pull of public.ecr.aws/docker/library/postgres:18.6-trixie@<digest> that the mirror serves this exact digest. If it does not, stop and report; do not change the digest.
+3. Production files (infra/compose.prod.yaml and the Raspberry Pi runbook) stay unchanged.
+4. Mention the mirror in docs/operations where the CI is described, in one sentence.
+
+Checks: lint and format:check. Append a "Correction 1" section to docs/reports/0064-my-charts.md and print that section.
+
+Correction 2 — Task 0064
+
+Same problem for the release images: infra/Dockerfile takes its four base images (Node, PostgreSQL, nginx and the Docker CLI) from Docker Hub, and the images job of release.yml would hit the same refusal.
+
+Fix:
+1. For each base image of infra/Dockerfile, check with the mirror public.ecr.aws/docker/library/<name> that it serves the exact same tag and digest for linux/amd64 and linux/arm64, as in Correction 1. Change the reference only when both platforms are served with the same digest.
+2. If an image is not on that mirror, or not with the same digest, leave it unchanged and report it with the reason.
+3. Nothing else changes: same tags, same digests, same build steps. infra/compose.prod.yaml and the runbook stay unchanged.
+4. Update the sentence added in docs/operations/releases.md so that it covers the release images too.
+
+Checks: lint and format:check, and one local build of infra/Dockerfile for the platform of this PC. Append a "Correction 2" section to docs/reports/0064-my-charts.md and print that section.

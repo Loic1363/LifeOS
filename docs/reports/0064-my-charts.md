@@ -122,3 +122,72 @@ Changed:
 - Docs: `README.md`, `architecture.md`, `features.md`, `design/visual-reference.md`
 
 No version change. The CHANGELOG is left to the release.
+
+## Correction 1
+
+Done on 17 December 2026. The CI job now pulls its PostgreSQL image from the public mirror of Docker official images. **The fix is not proven on GitHub yet**: only the next push can show that the runner pulls the image.
+
+### The mirror, checked before any change
+
+- `docker pull public.ecr.aws/docker/library/postgres:18.6-trixie@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42` succeeded without credentials and returned this exact digest.
+- The image index downloaded from the mirror has this same SHA-256.
+- The layers were already on this PC, so the pull did not download them. I asked the mirror for the first byte of the configuration and of each of the 13 layers of the `linux/amd64` image, the platform of the runner: it served all 14.
+
+### What changed
+
+| File | Change |
+| --- | --- |
+| `.github/workflows/ci.yml` | The `postgres` service uses the mirror, with the same tag and digest |
+| `docs/operations/releases.md` | One sentence on the mirror, under "The checks" |
+| `docs/specs/0064-my-charts.md` | This correction, added verbatim |
+
+`release.yml` starts no PostgreSQL service of its own. It calls `ci.yml`, so it gets the fix too. `infra/compose.prod.yaml` and the Raspberry Pi runbook are unchanged.
+
+### Checks
+
+`npm run lint` and `npm run format:check` pass. No test was run, since no code changed. I started Docker Desktop for the pull, removed the mirror's image reference, and stopped it again.
+
+### Still exposed: the release images
+
+The next release may fail for the same reason. The `images` job of `release.yml` builds `infra/Dockerfile`, whose four base images (Node, PostgreSQL, nginx and the Docker CLI) come from Docker Hub, and the job logs in to `ghcr.io` only. I left this alone, because the correction covers the service image only. A later correction could take these four images from the same mirror, after the same digest check for `linux/amd64` and `linux/arm64`.
+
+## Correction 2
+
+Done on 17 December 2026. The four base images of `infra/Dockerfile` now come from the mirror. **The release is still exposed at one point**: the builder that `release.yml` creates is itself a Docker Hub image, which this correction does not cover (see the end of this section).
+
+### The mirror, checked before any change
+
+| Image | Pinned digest served | linux/amd64 | linux/arm64 | Reference |
+| --- | --- | --- | --- | --- |
+| `node:26.13.1-trixie-slim` | Yes | Yes, 5 of 5 files | Yes, 5 of 5 | Changed |
+| `postgres:18.6-trixie` | Yes | Yes, 14 of 14 | Yes, 14 of 14 | Changed |
+| `nginx:1.30.7-alpine` | Yes | Yes, 9 of 9 | Yes, 9 of 9 | Changed |
+| `docker:29.10.1-cli` | Yes | Yes, 11 of 11 | Yes, 11 of 11 | Changed |
+
+- The files are the configuration and the layers of each image. I asked the mirror for the first byte of each, and compared the SHA-256 of every index and platform manifest with its digest.
+- `docker pull` of each `tag@digest` for `linux/amd64` also succeeded without credentials and returned the pinned digest.
+- **The `node` and `docker` tags have moved since they were pinned.** Alone, they now give a newer digest, the same one on the mirror and on Docker Hub. This changes nothing here: the digest decides which image is pulled.
+- **The mirror limits anonymous requests.** My first, rapid checks got some "429 Rate exceeded" answers; a slower run got none, and neither did the build.
+
+### What changed
+
+| File | Change |
+| --- | --- |
+| `infra/Dockerfile` | The four image references start with `public.ecr.aws/docker/library/`; same tags, digests and build steps |
+| `docs/operations/releases.md` | The sentence on the mirror covers the release images too |
+| `docs/specs/0064-my-charts.md` | This correction, added verbatim |
+
+`infra/compose.prod.yaml`, the Raspberry Pi runbook and the workflows are unchanged.
+
+### Checks
+
+- `npm run lint` and `npm run format:check` pass. No test was run, since no application code changed.
+- `api`, `web`, `tools` and `updater` build for `linux/amd64`, the platform of this PC. I used a new, empty builder of the same type as the release job, so the base layers were downloaded from the mirror. Nothing was published, and the built images were not started.
+- The `linux/arm64` images were not built: only their base images were checked.
+- The test builder and its image are removed, and Docker Desktop is stopped again.
+
+### Still exposed: the builder
+
+The step "Prepare a multi-platform builder" of `release.yml` runs `docker buildx create --driver docker-container`. This starts `moby/buildkit:buildx-stable-1`, which is pulled from Docker Hub without credentials, so the `images` job may still be refused before it builds anything. I left it alone, because the correction asks that nothing else changes.
+
+This image is not on `public.ecr.aws/docker/library`, which holds only Docker official images. `public.ecr.aws/vend/moby/buildkit:buildx-stable-1` serves the same digest as Docker Hub today, `sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c`. A later correction could add `--driver-opt image=<that reference>@<digest>` to the step. I did not check who maintains that repository, nor test a build with it.
