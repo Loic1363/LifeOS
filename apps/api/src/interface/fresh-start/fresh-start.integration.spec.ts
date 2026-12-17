@@ -199,6 +199,9 @@ async function seedRealisticData(): Promise<void> {
     `INSERT INTO "garmin_sync" ("trigger", "started_at", "finished_at", "range_from", "range_to", "outcome") VALUES ('scheduled', TIMESTAMPTZ '2026-11-15 06:00:00+00', TIMESTAMPTZ '2026-11-15 06:00:20+00', DATE '2026-11-12', DATE '2026-11-15', 'succeeded')`,
   );
   await prisma.$executeRawUnsafe(
+    `INSERT INTO "statistics_chart" ("title", "type", "series", "period_days", "position") VALUES ('Sleep', 'stacked_bars', ARRAY['deepSleep', 'remSleep'], 30, 0)`,
+  );
+  await prisma.$executeRawUnsafe(
     `INSERT INTO "profile_photo" ("media_type", "content") VALUES ('image/png', decode('89504e470d0a1a0a', 'hex'))`,
   );
   await prisma.$executeRawUnsafe(
@@ -296,7 +299,7 @@ describe("a reset of every category", () => {
     const after = await fingerprints();
     const kept = tablesWithFate("kept");
 
-    expect(kept).toHaveLength(32);
+    expect(kept).toHaveLength(33);
     expectUnchanged(after, before, kept);
   });
 

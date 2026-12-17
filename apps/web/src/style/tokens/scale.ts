@@ -185,6 +185,7 @@ export const sizesPx = {
   insightsPeriod: 20,
   insightsPeriodNarrow: 40,
   insightsSeriesGroup: 160,
+  insightsChartNote: 52,
   seriesSwatch: 20,
   menuMax: 320,
 } as const;
@@ -205,6 +206,8 @@ export const chartMetricsPx = {
   markerRadius: 4,
   barRadius: 2,
   barMax: 40,
+  barMin: 3,
+  segmentGap: 1,
   hatchStep: 6,
   tickSpacing: 96,
   labelGap: 6,

@@ -3,6 +3,9 @@ export const STATISTIC_SERIES_KEYS = [
   "sleepScore",
   "sleepDuration",
   "deepSleep",
+  "lightSleep",
+  "remSleep",
+  "awakeTime",
   "steps",
   "runningDistance",
   "restingHeartRate",
@@ -78,6 +81,9 @@ export const STATISTIC_SERIES: Readonly<
   sleepScore: nightly("score"),
   sleepDuration: nightly("seconds"),
   deepSleep: nightly("seconds"),
+  lightSleep: nightly("seconds"),
+  remSleep: nightly("seconds"),
+  awakeTime: nightly("seconds"),
   steps: daily("activity", "steps"),
   runningDistance: daily("activity", "metres"),
   restingHeartRate: { ...daily("heart", "beatsPerMinute"), knownToday: true },
@@ -95,8 +101,20 @@ export const STATISTIC_SERIES: Readonly<
   newWords: daily("learning", "words"),
 };
 
+export function isStatisticSeriesKey(text: string): text is StatisticSeriesKey {
+  return Object.hasOwn(STATISTIC_SERIES, text);
+}
+
 const LINKED_BY_CONSTRUCTION: readonly (readonly StatisticSeriesKey[])[] = [
-  ["sleepScore", "sleepDuration", "deepSleep", "bodyBattery"],
+  [
+    "sleepScore",
+    "sleepDuration",
+    "deepSleep",
+    "lightSleep",
+    "remSleep",
+    "awakeTime",
+    "bodyBattery",
+  ],
   ["restingHeartRate", "stress", "bodyBattery"],
   ["stress", "sleepScore"],
   ["steps", "runningDistance", "bodyBattery"],

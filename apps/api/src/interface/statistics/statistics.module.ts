@@ -42,15 +42,21 @@ import {
   type StatisticsReaders,
 } from "../../application/statistics/get-statistics-insights.js";
 import { GetStatisticsStart } from "../../application/statistics/get-statistics-start.js";
+import { ManageStatisticsCharts } from "../../application/statistics/manage-statistics-charts.js";
+import {
+  STATISTICS_CHART_REPOSITORY,
+  type StatisticsChartRepository,
+} from "../../application/statistics/statistics-chart-repository.js";
 import { ClockModule } from "../clock/clock.module.js";
 import { RepositoryModule } from "../repository/repository.module.js";
+import { StatisticsChartsController } from "./statistics-charts.controller.js";
 import { StatisticsController } from "./statistics.controller.js";
 
 const STATISTICS_READERS: InjectionToken = Symbol("StatisticsReaders");
 
 @Module({
   imports: [RepositoryModule, ClockModule],
-  controllers: [StatisticsController],
+  controllers: [StatisticsController, StatisticsChartsController],
   providers: [
     {
       provide: STATISTICS_READERS,
@@ -104,6 +110,12 @@ const STATISTICS_READERS: InjectionToken = Symbol("StatisticsReaders");
       useFactory: (settings: SettingsRepository, clock: Clock) =>
         new ChangeStatisticsStart(settings, clock),
       inject: [SETTINGS_REPOSITORY, CLOCK],
+    },
+    {
+      provide: ManageStatisticsCharts,
+      useFactory: (charts: StatisticsChartRepository) =>
+        new ManageStatisticsCharts(charts),
+      inject: [STATISTICS_CHART_REPOSITORY],
     },
   ],
 })

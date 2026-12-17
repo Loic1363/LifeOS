@@ -1612,3 +1612,26 @@ export type {
   StatisticsUnit,
   StatisticsWeekday,
 } from "./statistics/statistics-insights.js";
+
+export {
+  STATISTICS_CHART_MOST_SERIES,
+  STATISTICS_CHART_SERIES_COUNTS,
+  STATISTICS_CHART_TITLE_MAX_LENGTH,
+  STATISTICS_CHART_TITLE_MIN_LENGTH,
+  STATISTICS_CHART_TYPES,
+  STATISTICS_SERIES_FAR_FROM_ZERO,
+  STATISTICS_STACKABLE_SERIES,
+  STATISTICS_UNIT_OF_SERIES,
+  statisticsChartInputSchema,
+  statisticsChartOrderInputSchema,
+  statisticsChartSchema,
+  statisticsChartTypeSchema,
+  statisticsChartsResponseSchema,
+} from "./statistics/statistics-charts.js";
+export type {
+  StatisticsChart,
+  StatisticsChartInput,
+  StatisticsChartOrderInput,
+  StatisticsChartType,
+  StatisticsChartsResponse,
+} from "./statistics/statistics-charts.js";

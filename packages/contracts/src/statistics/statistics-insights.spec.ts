@@ -71,9 +71,9 @@ describe("statisticsInsightsQuerySchema", () => {
 });
 
 describe("statisticsInsightsResponseSchema", () => {
-  it("knows nineteen series, each once", () => {
-    expect(STATISTICS_SERIES).toHaveLength(19);
-    expect(new Set(STATISTICS_SERIES).size).toBe(19);
+  it("knows twenty-two series, each once", () => {
+    expect(STATISTICS_SERIES).toHaveLength(22);
+    expect(new Set(STATISTICS_SERIES).size).toBe(22);
   });
 
   it("gives every series an area, so a page can draw its legend early", () => {

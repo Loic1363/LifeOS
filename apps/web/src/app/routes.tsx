@@ -5,7 +5,7 @@ import { AreaRoute } from "./AreaRoute";
 import { CalendarRoute } from "./CalendarRoute";
 import { FilesRoute } from "./FilesRoute";
 import { GuidedRoute } from "./GymRoutes";
-import { AllSeriesRoute, InsightsRoute } from "./InsightsRoutes";
+import { AllSeriesRoute, InsightsRoute, MyChartsRoute } from "./InsightsRoutes";
 import { AchievementsRoute, CharacterRoute } from "./MilestonesRoutes";
 import { NotFoundRoute } from "./NotFoundRoute";
 import { FormerPlansRoute, PlansRoute } from "./PlansRoute";
@@ -20,6 +20,7 @@ import {
   GUIDED_ROUTINE_PATH,
   FORMER_PLANS_PATH,
   INSIGHTS_ALL_SERIES_PATH,
+  INSIGHTS_MY_CHARTS_PATH,
   INSIGHTS_PATH,
   PLANS_PATH,
   SERIES_VOCABULARY_PATH,
@@ -75,6 +76,7 @@ export const appRoutes: RouteObject[] = [
           { path: SHOP_PATH, element: <ShopPage /> },
           { path: INSIGHTS_PATH, element: <InsightsRoute /> },
           { path: INSIGHTS_ALL_SERIES_PATH, element: <AllSeriesRoute /> },
+          { path: INSIGHTS_MY_CHARTS_PATH, element: <MyChartsRoute /> },
           { path: SETTINGS_PATH, element: <SettingsRoute /> },
           { path: SETTINGS_VERSIONS_PATH, element: <VersionsRoute /> },
           { path: SETTINGS_STATUS_PATH, element: <SystemStatusRoute /> },

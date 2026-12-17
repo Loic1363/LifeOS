@@ -78,7 +78,7 @@ describe("the selection", () => {
     await ready();
     choosePreset("All");
 
-    expect(drawn()).toHaveLength(19);
+    expect(drawn()).toHaveLength(22);
     expect(router.state.location.search).toBe("?days=90&series=all");
     choosePreset("Sleep");
     expect(drawn()).toEqual(["sleepScore", "sleepDuration", "deepSleep"]);
@@ -89,7 +89,7 @@ describe("the selection", () => {
       ),
     ).toBeInTheDocument();
     expect(router.state.location.search).toBe("?days=90&series=none");
-    expect(within(rows()).getAllByRole("figure")).toHaveLength(19);
+    expect(within(rows()).getAllByRole("figure")).toHaveLength(22);
     choosePreset("Main");
     expect(router.state.location.search).toBe("?days=90");
   });
@@ -153,7 +153,7 @@ describe("the highlight", () => {
 });
 
 describe("the rows", () => {
-  it("show the nineteen series by area, in the order of the sidebar", async () => {
+  it("show every series by area, in the order of the sidebar", async () => {
     renderAt();
     await ready();
 
@@ -172,7 +172,7 @@ describe("the rows", () => {
       "Gym",
       "Mood and energy",
     ]);
-    expect(within(rows()).getAllByRole("figure")).toHaveLength(19);
+    expect(within(rows()).getAllByRole("figure")).toHaveLength(22);
   });
 
   it("all follow the day read on the large chart", async () => {
@@ -182,7 +182,7 @@ describe("the rows", () => {
     fireEvent.focus(reader);
     fireEvent.keyDown(reader, { key: "Home" });
 
-    expect(rows().querySelectorAll('[data-part="day-line"]')).toHaveLength(19);
+    expect(rows().querySelectorAll('[data-part="day-line"]')).toHaveLength(22);
     expect(
       within(rows()).getByRole("figure", { name: "Weight" }),
     ).toHaveTextContent("Thu 17 Sep 0 kg");
@@ -231,12 +231,12 @@ describe("the smoothing", () => {
 });
 
 describe("the states of All series", () => {
-  it("loads with the legend, the chart and the nineteen rows in place", () => {
+  it("loads with the legend, the chart and every row in place", () => {
     renderAt();
 
-    expect(within(board()).getAllByRole("button").length).toBe(19);
-    expect(within(rows()).getAllByRole("figure")).toHaveLength(19);
-    expect(rows().querySelectorAll('[data-waiting="true"]')).toHaveLength(19);
+    expect(within(board()).getAllByRole("button").length).toBe(22);
+    expect(within(rows()).getAllByRole("figure")).toHaveLength(22);
+    expect(rows().querySelectorAll('[data-waiting="true"]')).toHaveLength(22);
   });
 
   it("says how few days there are", async () => {

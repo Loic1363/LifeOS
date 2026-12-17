@@ -11,6 +11,7 @@ export interface CheckboxProps {
   indeterminate?: boolean;
   disabled?: boolean;
   tabIndex?: number;
+  describedBy?: string;
   onChange: (checked: boolean, modifiers: CheckboxModifiers) => void;
 }
 
@@ -24,6 +25,7 @@ export function Checkbox({
   indeterminate = false,
   disabled = false,
   tabIndex,
+  describedBy,
   onChange,
 }: CheckboxProps): ReactElement {
   const input = useRef<HTMLInputElement>(null);
@@ -40,6 +42,7 @@ export function Checkbox({
       type="checkbox"
       className={styles["checkbox"]}
       aria-label={label}
+      aria-describedby={describedBy}
       checked={checked}
       disabled={disabled}
       tabIndex={tabIndex}

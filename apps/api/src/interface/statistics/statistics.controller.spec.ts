@@ -95,7 +95,7 @@ describe("GET /api/statistics/insights", () => {
     const answer = await insights("?days=30");
     const sleep = answer.series.find((series) => series.key === "sleepScore");
 
-    expect(answer.series).toHaveLength(19);
+    expect(answer.series).toHaveLength(22);
     expect(sleep).toMatchObject({ area: "sleep", unit: "score" });
     expect(sleep?.values).toHaveLength(30);
     expect(sleep?.averages).toBeNull();

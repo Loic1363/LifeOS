@@ -72,6 +72,7 @@ import {
   fakeXmlHttpRequestOf,
 } from "./fake-files-api";
 import { FakeGarminApi } from "./fake-garmin-api";
+import { FakeChartsApi } from "./fake-charts-api";
 import { FakeGymApi } from "./fake-gym-api";
 import { FakePlansApi } from "./fake-plans-api";
 import { FakeUpdatesApi } from "./fake-updates-api";
@@ -358,6 +359,7 @@ export class FakeApi {
   readonly calendar = new FakeCalendarApi();
   readonly learning = new FakeLearningApi(() => this.defaultDay);
   readonly gym = new FakeGymApi(() => this.defaultDay);
+  readonly charts = new FakeChartsApi();
   readonly plans = new FakePlansApi(() => this.defaultDay);
   readonly files = new FakeFilesApi();
   readonly updates = new FakeUpdatesApi();
@@ -468,6 +470,12 @@ export class FakeApi {
       return gymAnswer.status === NO_CONTENT_STATUS
         ? new Response(null, { status: NO_CONTENT_STATUS })
         : json(gymAnswer.status, gymAnswer.body);
+    }
+    const chartsAnswer = this.charts.route(method, path, body);
+    if (chartsAnswer !== null) {
+      return chartsAnswer.status === NO_CONTENT_STATUS
+        ? new Response(null, { status: NO_CONTENT_STATUS })
+        : json(chartsAnswer.status, chartsAnswer.body);
     }
     const plansAnswer = this.plans.route(method, path, query, body);
     if (plansAnswer !== null) {

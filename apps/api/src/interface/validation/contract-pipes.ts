@@ -66,6 +66,8 @@ import {
   type SenseUpdateInput,
   type SeriesUpdateInput,
   type SettingsInput,
+  type StatisticsChartInput,
+  type StatisticsChartOrderInput,
   type StatisticsInsightsQuery,
   type StatisticsStartInput,
   type SightingInput,
@@ -149,6 +151,8 @@ import {
   senseUpdateInputSchema,
   seriesUpdateInputSchema,
   settingsInputSchema,
+  statisticsChartInputSchema,
+  statisticsChartOrderInputSchema,
   statisticsInsightsQuerySchema,
   statisticsStartInputSchema,
   sightingInputSchema,
@@ -398,6 +402,14 @@ export const statisticsInsightsQueryPipe =
 export const statisticsStartPipe = new ZodValidationPipe<StatisticsStartInput>(
   statisticsStartInputSchema,
 );
+
+export const statisticsChartInputPipe =
+  new ZodValidationPipe<StatisticsChartInput>(statisticsChartInputSchema);
+
+export const statisticsChartOrderInputPipe =
+  new ZodValidationPipe<StatisticsChartOrderInput>(
+    statisticsChartOrderInputSchema,
+  );
 
 export const filesContentQueryPipe = new ZodValidationPipe<FilesContentQuery>(
   filesContentQuerySchema,

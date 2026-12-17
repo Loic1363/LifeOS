@@ -75,6 +75,8 @@ describe("the demo Garmin data", () => {
           (night.remSeconds ?? 0),
       );
       expect(night.lightSeconds).toBeGreaterThan(0);
+      expect(night.remSeconds).toBeGreaterThan(0);
+      expect(night.awakeSeconds).toBeGreaterThan(0);
       expect(night.endLocal).not.toBeNull();
       if (night.endLocal !== null) {
         expect(dateOfLocalDateTime(night.endLocal)).toEqual(night.date);

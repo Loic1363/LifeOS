@@ -83,13 +83,28 @@ describe("the pairs that are tested", () => {
     ["bodyBattery", "runningDistance"],
     ["restingHeartRate", "stress"],
     ["sleepScore", "stress"],
+    ["lightSleep", "sleepScore"],
+    ["lightSleep", "sleepDuration"],
+    ["deepSleep", "lightSleep"],
+    ["bodyBattery", "lightSleep"],
+    ["remSleep", "sleepScore"],
+    ["remSleep", "sleepDuration"],
+    ["deepSleep", "remSleep"],
+    ["bodyBattery", "remSleep"],
+    ["awakeTime", "sleepScore"],
+    ["awakeTime", "sleepDuration"],
+    ["awakeTime", "deepSleep"],
+    ["awakeTime", "bodyBattery"],
+    ["lightSleep", "remSleep"],
+    ["awakeTime", "lightSleep"],
+    ["awakeTime", "remSleep"],
   ])("never hold %s with %s, linked by construction", (first, second) => {
     expect(pairs).not.toContain(pairName(first, second));
   });
 
   it("hold every other pair", () => {
     const series = STATISTIC_SERIES_KEYS.length;
-    const others = (series * (series - 1)) / 2 - 13;
+    const others = (series * (series - 1)) / 2 - 28;
 
     expect(pairs.size).toBe(others);
     expect(LINK_CANDIDATES).toHaveLength(others * 3);
@@ -263,7 +278,7 @@ describe("strongestLinks", () => {
   });
 
   it.each([1, 2, 3, 4, 5, 6, 7, 8])(
-    "shows nothing for nineteen random series, draw %i",
+    "shows nothing for random values in every series, draw %i",
     (seed) => {
       const random = createSeededRandom(seed * 1000);
       const values = Object.fromEntries(

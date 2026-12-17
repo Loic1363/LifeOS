@@ -72,6 +72,11 @@ export {
   type SaveStatisticsStart,
 } from "./queries/statistics-queries";
 export {
+  useStatisticsChartActions,
+  useStatisticsCharts,
+  type StatisticsChartActions,
+} from "./queries/statistics-chart-queries";
+export {
   artworkFilesOf,
   useAchievements,
   useArtworkFiles,

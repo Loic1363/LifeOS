@@ -99,12 +99,30 @@ describe("GetStatisticsInsights", () => {
       from: ago(29),
       to: TUESDAY_15_DECEMBER,
     });
-    expect(view.series).toHaveLength(19);
+    expect(view.series).toHaveLength(22);
     expect(view.series.every(({ values }) => values.length === 30)).toBe(true);
     expect((await useCase({}, THREE_AT_NIGHT).execute(30)).period.to).toEqual(
       ago(1),
     );
   });
+
+  it.each([30, 90, 365] as const)(
+    "gives over %i days the end of the whole period, value for value",
+    async (asked) => {
+      const readers = linkedReaders();
+      const whole = await useCase(readers).execute(null);
+      const { period, series } = await useCase(readers).execute(asked);
+
+      expect(period.days).toBe(Math.min(asked, whole.period.days));
+      for (const { key, values, averages } of series) {
+        const all = valuesOf(whole, key);
+        expect(values, key).toEqual(all?.values.slice(-period.days));
+        expect(averages, key).toEqual(
+          asked === 30 ? null : all?.averages?.slice(-period.days),
+        );
+      }
+    },
+  );
 
   it("finds the link between the drinks and the next night, and speaks of it", async () => {
     const view = await useCase(linkedReaders()).execute(90);

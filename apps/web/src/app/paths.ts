@@ -19,6 +19,7 @@ export const ACHIEVEMENTS_PATH = "/milestones/achievements";
 export const SHOP_PATH = "/milestones/shop";
 export const INSIGHTS_PATH = insightsTabPath("overview");
 export const INSIGHTS_ALL_SERIES_PATH = insightsTabPath("allSeries");
+export const INSIGHTS_MY_CHARTS_PATH = insightsTabPath("myCharts");
 export const SETTINGS_PATH = SETTINGS_TAB_PATHS.general;
 export const SETTINGS_VERSIONS_PATH = SETTINGS_TAB_PATHS.versions;
 export const SETTINGS_STATUS_PATH = SETTINGS_TAB_PATHS.status;

@@ -22,10 +22,17 @@ import {
   LINE_PATTERNS,
   OverlayChart,
   SegmentedControl,
+  SERIES_STRENGTHS,
+  ChartSwatch,
+  SeriesChart,
   SeriesSwatch,
   TrendChart,
   type ChartBar,
   type ChartInsight,
+  type ChartedSeries,
+  type LinePattern,
+  type SeriesChartKind,
+  type SeriesStrength,
   type ChartLegendItem,
   type KpiDelta,
   type OverlaySeries,
@@ -111,6 +118,76 @@ const SAMPLE_WEIGHTS = sampleDays.slice(0, 60).map((index) => ({
         10,
     ) / 10,
 }));
+
+const SAMPLE_CHART_DAYS = 30;
+const SECONDS_PER_HOUR = 3600;
+
+function sampleSeries(
+  label: string,
+  strength: SeriesStrength,
+  pattern: LinePattern,
+  hours: number,
+): ChartedSeries {
+  return {
+    key: label,
+    label,
+    area: "sleep",
+    pattern,
+    strength,
+    values: sampleDays
+      .slice(0, SAMPLE_CHART_DAYS)
+      .map((index) =>
+        index === 12
+          ? null
+          : Math.round(
+              SECONDS_PER_HOUR * hours * (1 + Math.sin(index / 3 + hours) / 5),
+            ),
+      ),
+    averages: null,
+    tickUnit: SECONDS_PER_HOUR,
+    highestPossible: null,
+    formatValue: formatDuration,
+    formatTick: formatDuration,
+  };
+}
+
+const SAMPLE_SERIES_CHARTS: readonly {
+  readonly kind: SeriesChartKind;
+  readonly title: string;
+  readonly series: readonly ChartedSeries[];
+}[] = [
+  {
+    kind: "lines",
+    title: "Sample lines of one unit",
+    series: [
+      sampleSeries("Sample deep sleep", "first", "solid", 1.5),
+      sampleSeries("Sample light sleep", "second", "dashed", 4),
+    ],
+  },
+  {
+    kind: "area",
+    title: "Sample area",
+    series: [sampleSeries("Sample sleep", "first", "solid", 7)],
+  },
+  {
+    kind: "bars",
+    title: "Sample bars side by side",
+    series: [
+      sampleSeries("Sample deep sleep", "first", "solid", 1.5),
+      sampleSeries("Sample light sleep", "second", "dashed", 4),
+    ],
+  },
+  {
+    kind: "stackedBars",
+    title: "Sample stacked bars",
+    series: [
+      sampleSeries("Sample deep sleep", "first", "solid", 1.5),
+      sampleSeries("Sample light sleep", "second", "dashed", 4),
+      sampleSeries("Sample REM sleep", "third", "dotted", 1.7),
+      sampleSeries("Sample time awake", "fourth", "dashDotted", 0.3),
+    ],
+  },
+];
 
 const SAMPLE_OVERLAY: readonly OverlaySeries[] = [
   {
@@ -326,11 +403,36 @@ export function ChartSection(): ReactElement {
           days={sampleDays.map(sampleDay)}
         />
       </GuideGroup>
-      <GuideGroup label="SeriesSwatch · the four lines of one area, in order">
+      <GuideGroup label="SeriesSwatch · the six lines of one area, in order">
         {LINE_PATTERNS.map((pattern) => (
           <SeriesSwatch key={pattern} area="sleep" pattern={pattern} />
         ))}
       </GuideGroup>
+      <GuideGroup label="ChartSwatch · the four strengths of one area, in order">
+        {SERIES_STRENGTHS.map((strength) => (
+          <ChartSwatch
+            key={strength}
+            kind="stackedBars"
+            series={{ area: "sleep", pattern: "solid", strength }}
+          />
+        ))}
+      </GuideGroup>
+      {SAMPLE_SERIES_CHARTS.map(({ kind, title, series }) => (
+        <GuideGroup key={kind} label={`SeriesChart · ${kind}`}>
+          <SeriesChart
+            title={title}
+            summary={`${title}, thirty sample days.`}
+            emptyMessage="No value for these series"
+            kind={kind}
+            series={series}
+            days={sampleDays.slice(0, SAMPLE_CHART_DAYS).map(sampleDay)}
+            sharesScale
+            totalLabel="Total"
+            span="regular"
+            noteAt={(step) => `One mark per ${step}.`}
+          />
+        </GuideGroup>
+      ))}
       <GuideGroup label="BarChart · large, limit line, last bar emphasized">
         <BarChart
           title="Sample alcoholic drinks per week · last 8 weeks"

@@ -3,12 +3,8 @@ import { formatLongDate } from "../../style";
 import styles from "./BoardChart.module.css";
 import { boardModel } from "./board-model";
 import { dayPointing, usePointedDay, type DayCursor } from "./day-cursor";
-import {
-  DAY_VALUE_HEADING,
-  WEEK_AVERAGE_HEADING,
-  readingText,
-  valueAt,
-} from "./day-readings";
+import { readingText, valueAt } from "./day-readings";
+import { DayPanel, type PanelReading, type PanelSide } from "./DayPanel";
 import shared from "./OverlayChart.module.css";
 import type { OverlayLine, OverlayModel, OverlaySeries } from "./overlay-model";
 import { SeriesSwatch } from "./SeriesSwatch";
@@ -19,8 +15,6 @@ import { useChartWidth } from "./use-chart-width";
 export const MOST_THICK_LINES = 8;
 
 export type BoardSpan = "regular" | "narrow";
-
-type PanelSide = "left" | "right" | "under";
 
 export interface BoardChartProps {
   title: string;
@@ -122,65 +116,31 @@ interface DayProps {
   span: BoardSpan;
 }
 
-function sideOf({ box }: OverlayModel, x: number, span: BoardSpan): PanelSide {
+export function panelSideOf(
+  { box }: Pick<OverlayModel, "box">,
+  x: number,
+  span: BoardSpan,
+): PanelSide {
   if (span === "narrow") {
     return "under";
   }
   return x > box.left + box.width / 2 ? "left" : "right";
 }
 
-interface DayPanelProps {
-  series: readonly OverlaySeries[];
-  day: Date;
-  index: number;
-  x: number;
-  side: PanelSide;
-}
-
-function DayPanel({
-  series,
-  day,
-  index,
-  x,
-  side,
-}: DayPanelProps): ReactElement {
-  const averaged = series.some((each) => each.averages !== null);
-  return (
-    <div
-      className={styles["panel"]}
-      data-part="panel"
-      data-side={side}
-      data-averaged={averaged}
-      style={side === "under" ? undefined : { left: x }}
-      aria-hidden="true"
-    >
-      <span className={styles["panelDay"]}>{formatLongDate(day)}</span>
-      {averaged && (
-        <>
-          <span className={styles["panelHeading"]}>{DAY_VALUE_HEADING}</span>
-          <span className={styles["panelHeading"]}>{WEEK_AVERAGE_HEADING}</span>
-        </>
-      )}
-      {series.map((each) => (
-        <span key={each.key} className={styles["panelRow"]}>
-          <span className={styles["panelName"]}>
-            <SeriesSwatch area={each.area} pattern={each.pattern} />
-            {each.label}
-          </span>
-          <span className={styles["panelValue"]}>
-            {valueAt(each.values, index, each.formatValue)}
-          </span>
-          {averaged && (
-            <span className={styles["panelAverage"]}>
-              {each.averages === null
-                ? ""
-                : valueAt(each.averages, index, each.formatValue)}
-            </span>
-          )}
-        </span>
-      ))}
-    </div>
-  );
+function readingsAt(
+  series: readonly OverlaySeries[],
+  index: number,
+): readonly PanelReading[] {
+  return series.map((each) => ({
+    key: each.key,
+    label: each.label,
+    swatch: <SeriesSwatch area={each.area} pattern={each.pattern} />,
+    value: valueAt(each.values, index, each.formatValue),
+    average:
+      each.averages === null
+        ? null
+        : valueAt(each.averages, index, each.formatValue),
+  }));
 }
 
 function BoardDay({
@@ -232,11 +192,10 @@ function BoardDay({
             })}
           </svg>
           <DayPanel
-            series={series}
-            day={day}
-            index={index}
+            heading={formatLongDate(day)}
+            readings={readingsAt(series, index)}
             x={x}
-            side={sideOf(model, x, span)}
+            side={panelSideOf(model, x, span)}
           />
         </>
       )}

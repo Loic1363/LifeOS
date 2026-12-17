@@ -74,14 +74,25 @@ export function reachesStart({
   return asked === null || days < asked;
 }
 
+function datesText({ from, to }: Pick<AnsweredPeriod, "from" | "to">): string {
+  const first = toLocalDate(from);
+  const last = toLocalDate(to);
+  const firstText =
+    first.getFullYear() === last.getFullYear()
+      ? formatDayMonth(first)
+      : formatDayMonthYear(first);
+  return `${firstText} to ${formatDayMonthYear(last)}`;
+}
+
+export function chartPeriodText(answer: AnsweredPeriod): string {
+  const { asked, days } = answer;
+  return isCutAtStart(answer)
+    ? `${datesText(answer)}, ${String(days)} of ${String(asked)} days`
+    : `${datesText(answer)}, ${daysText(days)}`;
+}
+
 export function periodLine(answer: AnsweredPeriod): string {
-  const from = toLocalDate(answer.from);
-  const to = toLocalDate(answer.to);
-  const first =
-    from.getFullYear() === to.getFullYear()
-      ? formatDayMonth(from)
-      : formatDayMonthYear(from);
-  const dates = `${first} to ${formatDayMonthYear(to)}, ${daysText(answer.days)}.`;
+  const dates = `${datesText(answer)}, ${daysText(answer.days)}.`;
   return isCutAtStart(answer) ? `${dates} ${PERIOD_STARTS_AT_START}` : dates;
 }
 

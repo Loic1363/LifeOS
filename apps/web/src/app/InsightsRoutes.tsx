@@ -1,8 +1,9 @@
 import type { ReactElement } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { AllSeriesPage } from "../features/statistics/AllSeriesPage";
-import type { InsightsNavigation } from "../features/statistics/InsightsFrame";
+import type { InsightsNavigation } from "../features/statistics/InsightsPeriodFrame";
 import { InsightsPage } from "../features/statistics/InsightsPage";
+import { MyChartsPage } from "../features/statistics/MyChartsPage";
 import { askedPeriodOf } from "../features/statistics/insights-period";
 import {
   INSIGHTS_PERIOD_PARAMETER,
@@ -84,4 +85,9 @@ export function AllSeriesRoute(): ReactElement {
       }}
     />
   );
+}
+
+export function MyChartsRoute(): ReactElement {
+  const { asked, onTab } = useInsightsAddress().navigation;
+  return <MyChartsPage asked={asked} onTab={onTab} />;
 }

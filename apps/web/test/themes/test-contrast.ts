@@ -1,4 +1,4 @@
-import { hatchPatternsOf } from "../../src/style/color/derive";
+import { areaStrengthsOf, hatchPatternsOf } from "../../src/style/color/derive";
 import { mixColors } from "../../src/style/color/mix";
 import { areaNames, type AreaName } from "../../src/style/tokens/areas";
 import { defaultScale } from "../../src/style/tokens/scale";
@@ -101,6 +101,11 @@ export const theme: Theme = {
       unknown: { text: "#2f3a44", surface: "#ece6d2" },
     },
     area: areaColors,
+    strength: areaStrengthsOf(areaColors, "#6f6a5c", paper, {
+      second: 0.7,
+      third: 0.45,
+      fourth: 0.25,
+    }),
     home: {
       accent: "#6f6a5c",
       edge: "#4e4a40",
@@ -165,6 +170,8 @@ export const theme: Theme = {
     seriesDashSecond: "8 5",
     seriesDashThird: "1 5",
     seriesDashFourth: "9 5 1 5",
+    seriesDashFifth: "4 5",
+    seriesDashSixth: "1 5 1 5 9 5",
     outsideCorridor: "#9b1c12",
     progressTrack: "#e2dac0",
     progressFill: ink,

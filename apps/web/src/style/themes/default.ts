@@ -1,4 +1,4 @@
-import { hatchPatternsOf } from "../color/derive";
+import { areaStrengthsOf, hatchPatternsOf } from "../color/derive";
 import type { AreaName } from "../tokens/areas";
 import { defaultScale } from "../tokens/scale";
 import type { AreaColors, Theme, ThemeHatch } from "../tokens/theme";
@@ -106,6 +106,12 @@ const neutralTone: AreaColors = {
   tintLine: "#dedede",
 };
 
+const STRENGTH_SHARES = {
+  second: 0.68,
+  third: 0.44,
+  fourth: 0.24,
+} as const;
+
 export const theme: Theme = {
   id: "default",
   label: "Default",
@@ -169,6 +175,12 @@ export const theme: Theme = {
       unknown: { text: secondaryGray, surface: hoverGray },
     },
     area: areaColors,
+    strength: areaStrengthsOf(
+      areaColors,
+      neutralMarker,
+      canvas,
+      STRENGTH_SHARES,
+    ),
     home: neutralTone,
     pixel,
     pixelFigure: pixel,
@@ -200,6 +212,8 @@ export const theme: Theme = {
     seriesDashSecond: "8 5",
     seriesDashThird: "1 5",
     seriesDashFourth: "9 5 1 5",
+    seriesDashFifth: "4 5",
+    seriesDashSixth: "1 5 1 5 9 5",
     outsideCorridor: dangerRed,
     progressTrack: "#ececec",
     progressFill: nearBlack,

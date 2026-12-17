@@ -1,13 +1,13 @@
 import {
   STATISTICS_AREA_OF_SERIES,
   STATISTICS_SERIES,
+  STATISTICS_UNIT_OF_SERIES,
   type StatisticsInsightsResponse,
   type StatisticsLink,
   type StatisticsPeriodDays,
   type StatisticsReadiness,
   type StatisticsSeries,
   type StatisticsSeriesKey,
-  type StatisticsUnit,
 } from "@lifeos/contracts";
 import { addDays } from "../src/data";
 
@@ -16,28 +16,6 @@ export const STATISTICS_START = "2026-09-17";
 
 const DAYS_SINCE_START = 90;
 const LONGEST_DAILY = 30;
-
-const UNITS: Readonly<Record<StatisticsSeriesKey, StatisticsUnit>> = {
-  weight: "kilograms",
-  sleepScore: "score",
-  sleepDuration: "seconds",
-  deepSleep: "seconds",
-  steps: "steps",
-  runningDistance: "metres",
-  restingHeartRate: "beatsPerMinute",
-  stress: "score",
-  bodyBattery: "score",
-  alcoholicDrinks: "drinks",
-  coffee: "cups",
-  water: "millilitres",
-  outings: "outings",
-  mood: "outOfFive",
-  energy: "outOfFive",
-  gymSets: "sets",
-  englishTime: "seconds",
-  pagesRead: "pages",
-  newWords: "words",
-};
 
 export const ENOUGH_DAYS: StatisticsReadiness = {
   state: "enough",
@@ -64,7 +42,7 @@ export function statisticsSeries(
   return {
     key,
     area: STATISTICS_AREA_OF_SERIES[key],
-    unit: UNITS[key],
+    unit: STATISTICS_UNIT_OF_SERIES[key],
     values,
     averages: days <= LONGEST_DAILY ? null : values,
     weekdays: Array.from({ length: 7 }, () => ({ average: null, days: 0 })),
@@ -163,4 +141,28 @@ export function noStatistics(
   asked: StatisticsPeriodDays | null,
 ): StatisticsInsightsResponse {
   return statisticsAnswer(asked);
+}
+
+export function phasedNights(
+  asked: StatisticsPeriodDays | null,
+): StatisticsInsightsResponse {
+  const days = shownDays(asked);
+  const valueOf: Partial<
+    Record<StatisticsSeriesKey, (index: number) => number | null>
+  > = {
+    weight: (index) => 102 - index * 0.02,
+    deepSleep: () => 5400,
+    lightSleep: () => 14400,
+    remSleep: (index) => (index === days - 2 ? null : 6120),
+    awakeTime: () => 600,
+    steps: (index) => 8000 + index,
+    sleepScore: (index) => 60 + (index % 10),
+    stress: (index) => 30 + (index % 4),
+  };
+  return statisticsAnswer(asked, {
+    series: STATISTICS_SERIES.map((key) =>
+      statisticsSeries(key, days, valueOf[key]),
+    ),
+    readiness: ENOUGH_DAYS,
+  });
 }
