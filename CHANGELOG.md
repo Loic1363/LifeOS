@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.12.1] — 2026-12-18
+
+- 0066 — Insights: reliable Drivers, Best days and Aftermath ([report](docs/reports/0066-reading-tabs-reliability.md))
+
 ## [0.12.0] — 2026-12-17
 
 - 0065 — Insights: Drivers, Best days, Aftermath, Progress ([report](docs/reports/0065-insights-reading-tabs.md))
