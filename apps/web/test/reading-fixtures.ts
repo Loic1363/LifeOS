@@ -53,6 +53,9 @@ export const NO_CHANGE: StatisticsDifference = {
 export const DRIVERS_SENTENCE =
   "Unfavorable: 3 or more alcoholic drinks go with a lower sleep score the next night (−9 points).";
 
+export const AFTERMATH_SENTENCE =
+  "Clear after 3 or more alcoholic drinks: a lower sleep score until the night that follows. Nothing is clear for the other outcomes.";
+
 export function driversAnswer(
   measure: StatisticsSeriesKey,
   changes: Partial<StatisticsDriversResponse> = {},
@@ -144,6 +147,7 @@ export function aftermathAnswer(
     ...COUNTED,
     trigger,
     triggerDays: 12,
+    sentence: AFTERMATH_SENTENCE,
     rows: outcomes.map((outcome) => {
       const measuredTogether =
         trigger === "shortNight" &&

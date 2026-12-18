@@ -10,11 +10,11 @@ import type { InsightsTabNavigation } from "./InsightsFrame";
 import { BEST_DAY_CHOICES } from "./reading-choices";
 import { ReadingFrame } from "./ReadingFrame";
 import {
+  ADJUSTED_DIFFERENCE_NOTE,
+  ADJUSTED_INTERVAL_NOTE,
   BEST_DAYS_NOTE,
   BEST_DAYS_QUESTION,
   BEST_DAYS_TITLE,
-  INTERVAL_NOTE,
-  SLOW_CHANGE_NOTE,
   bestDaysCounts,
   bestDaysGroups,
   bestDaysHeadings,
@@ -57,8 +57,8 @@ export function BestDaysPage({
       notes={(answer) => [
         answer === undefined ? null : bestDaysCounts(answer),
         BEST_DAYS_NOTE,
-        INTERVAL_NOTE,
-        SLOW_CHANGE_NOTE,
+        ADJUSTED_DIFFERENCE_NOTE,
+        ADJUSTED_INTERVAL_NOTE,
       ]}
     >
       {(answer) =>

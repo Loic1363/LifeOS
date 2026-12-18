@@ -10,7 +10,7 @@ import styles from "./readings.module.css";
 import { sinceStart, type CountedPeriod } from "./readings-view";
 
 export type ReadingSpan = "wide" | "narrow";
-export type SentenceLength = "short" | "regular" | "long";
+export type SentenceLength = "regular" | "long";
 
 type ReadingAnswer = CountedPeriod & {
   readonly state: StatisticsReadingState;

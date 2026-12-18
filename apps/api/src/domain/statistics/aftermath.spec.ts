@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAUSAL_OR_MEDICAL } from "../../../test/cautious-words.js";
-import { seriesWith } from "../../../test/statistics-series.js";
+import { periodOf, seriesWith } from "../../../test/statistics-series.js";
 import {
   DAY_MOMENTS,
   NIGHT_MOMENTS,
@@ -8,6 +8,17 @@ import {
   baselinePositions,
   positionsAfter,
 } from "./aftermath.js";
+import type { DailySeries } from "./daily-values.js";
+import type { HabitKey } from "./habits.js";
+import type { StatisticSeriesKey } from "./statistic-series.js";
+
+function aftermathFor(
+  trigger: HabitKey,
+  outcomes: readonly StatisticSeriesKey[],
+  series: DailySeries,
+) {
+  return aftermathOf(periodOf(series), trigger, outcomes, series);
+}
 
 const TRIGGERS = 8;
 const GAP = 8;
@@ -50,7 +61,7 @@ describe("baselinePositions", () => {
 
 describe("aftermathOf", () => {
   it("follows the effect from the trigger day to the third day", () => {
-    const { rows, triggerDays, state } = aftermathOf(
+    const { rows, triggerDays, state } = aftermathFor(
       "severalAlcoholicDrinks",
       ["energy"],
       seriesWith(DAYS, {
@@ -69,7 +80,7 @@ describe("aftermathOf", () => {
     expect(
       row?.cells.map(({ after, difference }) => [
         after.days,
-        difference?.value,
+        Math.round((difference?.value ?? 0) * 10) / 10 + 0,
         difference?.clear,
       ]),
     ).toEqual([
@@ -81,7 +92,7 @@ describe("aftermathOf", () => {
   });
 
   it("reads the night that follows the trigger in the first column", () => {
-    const [row] = aftermathOf(
+    const [row] = aftermathFor(
       "severalAlcoholicDrinks",
       ["sleepScore"],
       seriesWith(DAYS, {
@@ -93,13 +104,15 @@ describe("aftermathOf", () => {
     expect(row?.cells.map(({ momentText }) => momentText)).toEqual([
       ...NIGHT_MOMENTS,
     ]);
-    expect(row?.cells.map(({ difference }) => difference?.value)).toEqual([
-      -20, -5, 0, 0,
-    ]);
+    expect(
+      row?.cells.map(
+        ({ difference }) => Math.round(difference?.value ?? 0) + 0,
+      ),
+    ).toEqual([-20, -5, 0, 0]);
   });
 
   it("fades with the size of the effect, and has no strength when uncertain", () => {
-    const [row] = aftermathOf(
+    const [row] = aftermathFor(
       "severalAlcoholicDrinks",
       ["energy"],
       seriesWith(DAYS, {
@@ -116,7 +129,7 @@ describe("aftermathOf", () => {
   });
 
   it("does not compare an outcome measured together with the trigger", () => {
-    const { rows, state } = aftermathOf(
+    const { rows, state } = aftermathFor(
       "shortNight",
       ["sleepScore"],
       seriesWith(DAYS, { sleepScore: drinks, sleepDuration: drinks }),
@@ -134,7 +147,7 @@ describe("aftermathOf", () => {
   });
 
   it("counts the days it has while there are fewer than five", () => {
-    const { rows, state } = aftermathOf(
+    const { rows, state } = aftermathFor(
       "severalAlcoholicDrinks",
       ["mood"],
       seriesWith(24, {
@@ -150,7 +163,7 @@ describe("aftermathOf", () => {
       difference: null,
       strength: 0,
     });
-    expect(aftermathOf("run", ["mood"], seriesWith(24)).state).toBe("noData");
+    expect(aftermathFor("run", ["mood"], seriesWith(24)).state).toBe("noData");
   });
 
   it("uses no causal or medical word", () => {

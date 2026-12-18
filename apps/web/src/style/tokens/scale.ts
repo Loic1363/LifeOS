@@ -186,7 +186,6 @@ export const sizesPx = {
   insightsPeriodNarrow: 40,
   insightsSeriesGroup: 160,
   insightsChartNote: 52,
-  insightsReadingSentenceShort: 24,
   insightsReadingSentenceNarrow: 120,
   insightsReadingSentenceLongNarrow: 144,
   insightsReadingRow: 64,

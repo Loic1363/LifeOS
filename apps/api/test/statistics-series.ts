@@ -13,6 +13,10 @@ import {
   STATISTIC_SERIES_KEYS,
   type StatisticSeriesKey,
 } from "../src/domain/statistics/statistic-series.js";
+import {
+  type StatisticsPeriod,
+  periodEndingOn,
+} from "../src/domain/statistics/statistics-period.js";
 
 export const TUESDAY_15_DECEMBER = unsafeCalendarDate(2026, 12, 15);
 
@@ -38,6 +42,10 @@ export function seriesWith(
       values[key] ?? Array.from({ length: days }, () => null),
     ]),
   ) as unknown as DailySeries;
+}
+
+export function periodOf({ mood }: DailySeries): StatisticsPeriod {
+  return periodEndingOn(TUESDAY_15_DECEMBER, mood.length);
 }
 
 export function noise(random: SeededRandom, days: number): readonly number[] {

@@ -20,11 +20,12 @@ import { ReadingFrame } from "./ReadingFrame";
 import styles from "./readings.module.css";
 import {
   ADD_OUTCOME,
+  ADJUSTED_DIFFERENCE_NOTE,
+  ADJUSTED_INTERVAL_NOTE,
   AFTERMATH_NOTE,
   AFTERMATH_QUESTION,
   AFTERMATH_TITLE,
   DAY_COLUMNS,
-  INTERVAL_NOTE,
   aftermathCells,
   baselineText,
   measuredTogetherText,
@@ -114,9 +115,14 @@ export function AftermathPage({
           onChange={onTrigger}
         />
       }
-      sentenceLength="short"
-      sentenceOf={({ triggerDays }) => triggerDaysText(triggerDays)}
-      notes={() => [AFTERMATH_NOTE, INTERVAL_NOTE]}
+      sentenceLength="long"
+      sentenceOf={({ sentence }) => sentence}
+      notes={(answer) => [
+        answer === undefined ? null : triggerDaysText(answer.triggerDays),
+        AFTERMATH_NOTE,
+        ADJUSTED_DIFFERENCE_NOTE,
+        ADJUSTED_INTERVAL_NOTE,
+      ]}
     >
       {(answer) => (
         <>

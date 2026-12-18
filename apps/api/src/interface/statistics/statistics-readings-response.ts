@@ -121,6 +121,7 @@ export function toAftermathResponse({
   state,
   trigger,
   triggerDays,
+  sentence,
   rows,
 }: SinceStart<Aftermath>): StatisticsAftermathResponse {
   return statisticsAftermathResponseSchema.parse({
@@ -128,6 +129,7 @@ export function toAftermathResponse({
     state,
     trigger,
     triggerDays,
+    sentence,
     rows: rows.map(({ outcome, measuredTogether, baseline, cells }) => ({
       outcome,
       measuredTogether,

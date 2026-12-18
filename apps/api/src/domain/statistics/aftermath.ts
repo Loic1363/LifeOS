@@ -1,8 +1,14 @@
-import type { DailySeries, DailyValues } from "./daily-values.js";
+import {
+  adjustedSeries,
+  compareDays,
+  protectionOver,
+  valuesAt,
+} from "./adjusted-comparison.js";
+import { aftermathSentence } from "./aftermath-wording.js";
+import type { DailySeries } from "./daily-values.js";
 import {
   type Difference,
   type GroupAverage,
-  compareGroups,
   groupAverage,
   readingState,
   sizeAgainst,
@@ -20,6 +26,7 @@ import {
   STATISTIC_SERIES,
   type StatisticSeriesKey,
 } from "./statistic-series.js";
+import type { StatisticsPeriod } from "./statistics-period.js";
 import {
   AFTERMATH_CALM_DAYS_BEFORE,
   AFTERMATH_DAYS,
@@ -56,6 +63,7 @@ export interface Aftermath {
   readonly trigger: HabitKey;
   readonly triggerDays: number;
   readonly state: ReadinessState;
+  readonly sentence: string;
   readonly rows: readonly AftermathRow[];
 }
 
@@ -93,66 +101,78 @@ export function baselinePositions(trigger: HabitDays): readonly number[] {
   );
 }
 
-function valuesAt(
-  positions: readonly number[],
-  values: DailyValues,
-  shiftedBy: number,
-): readonly number[] {
-  return positions.flatMap((position) => {
-    const value = values[position + shiftedBy] ?? null;
-    return value === null ? [] : [value];
-  });
-}
-
-function rowOf(
+function compareOutcome(
   outcome: StatisticSeriesKey,
   trigger: HabitKey,
   days: HabitDays,
+  period: StatisticsPeriod,
   series: DailySeries,
-): AftermathRow {
-  const values = series[outcome];
-  if (isHabitMeasuredWith(trigger, outcome)) {
-    return {
-      outcome,
-      measuredTogether: true,
-      baseline: groupAverage([]),
-      cells: [],
-    };
-  }
+) {
   const isNight = STATISTIC_SERIES[outcome].ofTheNight;
-  const shiftedBy = isNight ? lagAfterHabit(trigger) : 0;
+  const shift = isNight ? lagAfterHabit(trigger) : 0;
+  const shifted = (positions: readonly number[]): readonly number[] =>
+    positions.map((position) => position + shift);
+  const measured = adjustedSeries(period, series[outcome]);
+  const usual = shifted(baselinePositions(days));
   const moments = isNight ? NIGHT_MOMENTS : DAY_MOMENTS;
-  const usual = valuesAt(baselinePositions(days), values, shiftedBy);
-  const spread = usualSpread(values);
   return {
     outcome,
-    measuredTogether: false,
-    baseline: groupAverage(usual),
+    baseline: groupAverage(valuesAt(usual, series[outcome])),
+    spread: usualSpread(series[outcome]),
     cells: DAYS_AFTER.map((daysAfter) => {
-      const { one, difference } = compareGroups(
-        valuesAt(positionsAfter(days, daysAfter), values, shiftedBy),
+      const { one, difference } = compareDays(
+        measured,
+        shifted(positionsAfter(days, daysAfter)),
         usual,
       );
-      return {
-        momentText: moments[daysAfter] ?? "",
-        after: one,
-        difference,
-        strength:
-          difference?.clear === true
-            ? Math.min(1, sizeAgainst(difference, spread))
-            : 0,
-      };
+      return { momentText: moments[daysAfter] ?? "", after: one, difference };
     }),
   };
 }
 
+function notCompared(outcome: StatisticSeriesKey): AftermathRow {
+  return {
+    outcome,
+    measuredTogether: true,
+    baseline: groupAverage([]),
+    cells: [],
+  };
+}
+
 export function aftermathOf(
+  period: StatisticsPeriod,
   trigger: HabitKey,
   outcomes: readonly StatisticSeriesKey[],
   series: DailySeries,
 ): Aftermath {
   const days = habitDays(trigger, series);
-  const rows = outcomes.map((outcome) => rowOf(outcome, trigger, days, series));
+  const compared = outcomes
+    .filter((outcome) => !isHabitMeasuredWith(trigger, outcome))
+    .map((outcome) => compareOutcome(outcome, trigger, days, period, series));
+  const withProtection = protectionOver(
+    compared.flatMap(({ cells }) => cells.map(({ difference }) => difference)),
+  );
+  const rows = outcomes.map((outcome): AftermathRow => {
+    const line = compared.find((each) => each.outcome === outcome);
+    return line === undefined
+      ? notCompared(outcome)
+      : {
+          outcome,
+          measuredTogether: false,
+          baseline: line.baseline,
+          cells: line.cells.map((cell) => {
+            const difference = withProtection(cell.difference);
+            return {
+              ...cell,
+              difference,
+              strength:
+                difference?.clear === true
+                  ? Math.min(1, sizeAgainst(difference, line.spread))
+                  : 0,
+            };
+          }),
+        };
+  });
   return {
     trigger,
     triggerDays: days.filter((held) => held === true).length,
@@ -160,6 +180,7 @@ export function aftermathOf(
       hasAnyValue(series),
       rows.flatMap(({ cells }) => cells.map(({ difference }) => difference)),
     ),
+    sentence: aftermathSentence(trigger, rows),
     rows,
   };
 }

@@ -5,6 +5,7 @@ import { AppProviders } from "../../test/app-providers";
 import { CAUSAL_OR_MEDICAL } from "../../test/cautious-words";
 import { FakeApi } from "../../test/fake-api";
 import {
+  AFTERMATH_SENTENCE,
   DRIVERS_SENTENCE,
   aftermathAnswer,
   bestDaysAnswer,
@@ -152,6 +153,35 @@ describe("the four reading tabs", () => {
   );
 });
 
+describe("the notes of the reading tabs", () => {
+  const ADJUSTED =
+    "Differences leave out the slow trend and the weekday habit of each series; averages keep them.";
+
+  it.each(TABS.slice(0, 3))(
+    "say in %s what a difference leaves out and when a line reads Uncertain",
+    async (path, _, title) => {
+      renderAt(path);
+      await rows(title);
+
+      expect(screen.getByText(ADJUSTED)).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /95 % interval\. A line reads Uncertain when its range crosses zero, or when chance alone/,
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/90 % interval|slow change/)).toBeNull();
+    },
+  );
+
+  it("keep the 90 % interval of Progress, which measures change over time", async () => {
+    renderAt("progress");
+    await rows("First days against last days");
+
+    expect(screen.getByText(/90 % interval/)).toBeInTheDocument();
+    expect(screen.queryByText(ADJUSTED)).toBeNull();
+  });
+});
+
 describe("Drivers", () => {
   it("shows each habit with its difference, its interval and its days", async () => {
     renderAt("drivers");
@@ -179,6 +209,22 @@ describe("Drivers", () => {
     expect((await screen.findAllByText("62.1 / 5")).length).toBeGreaterThan(0);
     expect(router.state.location.search).toBe("?days=30&measure=mood");
     expect(api.requestsTo("GET", "/api/statistics/drivers")).toHaveLength(2);
+  });
+
+  it("says that the series itself needs two weeks of values", async () => {
+    const answer = driversAnswer("sleepScore");
+    const run = answer.habits.filter(({ habit }) => habit === "run");
+    api.readings = {
+      "/statistics/drivers": () => ({
+        ...answer,
+        habits: run.map((line) => ({ ...line, difference: null })),
+      }),
+    };
+    renderAt("drivers");
+
+    expect((await rows("Habits compared"))[1]).toContain(
+      "Needs 14 days with a value",
+    );
   });
 
   it("says how many days are missing for every habit at the start", async () => {
@@ -251,6 +297,7 @@ describe("Aftermath", () => {
     expect(shown[1]).toBe(
       "Sleep scoreBaseline 71.3, 48 daysThe trigger day−9 points−12 to −6 points12 daysThe next dayUncertain−2 to +5 points9 daysThe day afterNeeds 1 more day4 daysThe third dayNeeds 5 more days0 days",
     );
+    expect(screen.getByText(AFTERMATH_SENTENCE)).toBeInTheDocument();
     expect(screen.getByText("Trigger found on 12 days.")).toBeInTheDocument();
   });
 

@@ -8,6 +8,7 @@ import {
 } from "./statistics-insights.js";
 
 export const STATISTICS_COMPARISON_MINIMUM_DAYS = 5;
+export const STATISTICS_ADJUSTMENT_MINIMUM_DAYS = 14;
 export const STATISTICS_BEST_DAYS_MINIMUM_DAYS = 20;
 export const STATISTICS_AFTERMATH_DAYS = 4;
 export const STATISTICS_AFTERMATH_MOST_OUTCOMES = 4;
@@ -186,6 +187,7 @@ export const statisticsAftermathResponseSchema = z.strictObject({
   ...countedSince,
   trigger: statisticsHabitSchema,
   triggerDays: z.int().min(0),
+  sentence: z.string().min(1),
   rows: z
     .array(statisticsAftermathRowSchema)
     .max(STATISTICS_AFTERMATH_MOST_OUTCOMES),

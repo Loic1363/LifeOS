@@ -52,10 +52,6 @@
   min-height: var(--size-insights-reading-sentence-long-narrow);
 }
 
-.content .sentence[data-length="short"] {
-  min-height: var(--size-insights-reading-sentence-short);
-}
-
 .notes {
   gap: var(--space-1);
 }

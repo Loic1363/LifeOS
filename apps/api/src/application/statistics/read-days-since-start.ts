@@ -54,12 +54,12 @@ export class ReadDaysSinceStart {
 
   async drivers(measure: StatisticSeriesKey): Promise<SinceStart<Drivers>> {
     const { period, series, goals } = await this.load();
-    return { period, ...driversOf(measure, series, goals) };
+    return { period, ...driversOf(period, measure, series, goals) };
   }
 
   async bestDays(measure: BestDayMeasure): Promise<SinceStart<BestDays>> {
     const { period, series } = await this.load();
-    return { period, ...bestDaysOf(measure, series) };
+    return { period, ...bestDaysOf(period, measure, series) };
   }
 
   async aftermath(
@@ -67,7 +67,7 @@ export class ReadDaysSinceStart {
     outcomes: readonly StatisticSeriesKey[],
   ): Promise<SinceStart<Aftermath>> {
     const { period, series } = await this.load();
-    return { period, ...aftermathOf(trigger, outcomes, series) };
+    return { period, ...aftermathOf(period, trigger, outcomes, series) };
   }
 
   async progress(): Promise<SinceStart<Progress>> {

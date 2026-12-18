@@ -1,8 +1,12 @@
+import {
+  adjustedSeries,
+  compareDays,
+  protectedLines,
+} from "./adjusted-comparison.js";
 import { type DailySeries, type DailyValues } from "./daily-values.js";
 import { differenceTexts, listed, sideAtMoment } from "./difference-wording.js";
 import {
   type GroupComparison,
-  compareGroups,
   inOrderOfSize,
   sizeAgainst,
   usualSpread,
@@ -19,6 +23,7 @@ import {
   type StatisticArea,
   type StatisticSeriesKey,
 } from "./statistic-series.js";
+import type { StatisticsPeriod } from "./statistics-period.js";
 import {
   BEST_DAYS_MINIMUM_DAYS,
   BEST_DAYS_SHARE,
@@ -130,15 +135,33 @@ function momentText(key: StatisticSeriesKey, measure: BestDayMeasure): string {
   return afterANight ? "the following day" : "the same day";
 }
 
-function valuesOn(
-  { positions }: DayGroup,
+function positionsFor(
   key: StatisticSeriesKey,
-  series: DailySeries,
+  { positions }: DayGroup,
 ): readonly number[] {
-  return positions.flatMap((position) => {
-    const value = series[key][position - lagBeforeGoodDay(key)] ?? null;
-    return value === null ? [] : [value];
-  });
+  return positions.map((position) => position - lagBeforeGoodDay(key));
+}
+
+function compareSeries(
+  period: StatisticsPeriod,
+  measure: BestDayMeasure,
+  series: DailySeries,
+  best: DayGroup,
+  worst: DayGroup,
+): readonly BestDaySeries[] {
+  const compared = STATISTIC_SERIES_KEYS.filter((key) => key !== measure).map(
+    (key) => ({
+      key,
+      momentText: momentText(key, measure),
+      measuredTogether: isMeasuredTogether(key, measure),
+      ...compareDays(
+        adjustedSeries(period, series[key]),
+        positionsFor(key, best),
+        positionsFor(key, worst),
+      ),
+    }),
+  );
+  return protectedLines(compared);
 }
 
 export const NO_SERIES_CLEAR =
@@ -170,6 +193,7 @@ function groupsInWords(
 }
 
 export function bestDaysOf(
+  period: StatisticsPeriod,
   measure: BestDayMeasure,
   series: DailySeries,
 ): BestDays {
@@ -190,19 +214,9 @@ export function bestDaysOf(
     };
   }
   const { best, worst } = groups;
-  const compared = STATISTIC_SERIES_KEYS.filter((key) => key !== measure).map(
-    (key) => ({
-      key,
-      momentText: momentText(key, measure),
-      measuredTogether: isMeasuredTogether(key, measure),
-      ...compareGroups(
-        valuesOn(best, key, series),
-        valuesOn(worst, key, series),
-      ),
-    }),
-  );
-  const ranked = inOrderOfSize(compared, ({ key, difference }) =>
-    sizeAgainst(difference, usualSpread(series[key])),
+  const ranked = inOrderOfSize(
+    compareSeries(period, measure, series, best, worst),
+    ({ key, difference }) => sizeAgainst(difference, usualSpread(series[key])),
   );
   const apart = ranked.filter(({ measuredTogether }) => !measuredTogether);
   const clearest = apart

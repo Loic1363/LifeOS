@@ -1,4 +1,5 @@
 import {
+  STATISTICS_ADJUSTMENT_MINIMUM_DAYS,
   STATISTICS_AREA_OF_SERIES,
   STATISTICS_COMPARISON_MINIMUM_DAYS,
   STATISTICS_PROGRESS_MINIMUM_DAYS,
@@ -36,8 +37,10 @@ export const TOGETHER_LABEL = "Measured together with the sleep score";
 
 export const INTERVAL_NOTE =
   "The range under a difference is its 90 % interval. When it crosses zero, the line reads Uncertain. Even so, about one line in ten can look clear by chance.";
-export const SLOW_CHANGE_NOTE =
-  "A slow change over the whole period, such as a weight going down, can also show here.";
+export const ADJUSTED_INTERVAL_NOTE =
+  "The range under a difference is its 95 % interval. A line reads Uncertain when its range crosses zero, or when chance alone could give it among all the lines shown together.";
+export const ADJUSTED_DIFFERENCE_NOTE =
+  "Differences leave out the slow trend and the weekday habit of each series; averages keep them.";
 export const DRIVERS_NOTE = `A habit is compared with the night and the day that follow it, from ${String(STATISTICS_COMPARISON_MINIMUM_DAYS)} days on each side.`;
 export const BEST_DAYS_NOTE =
   "Best and worst days are the top and the bottom quarter, as near as days with the same value allow. Habits are those of the day before.";
@@ -138,7 +141,9 @@ export function neededText(
         ? `${String(days)} more ${days === 1 ? "day" : "days"} ${place}`
         : `${String(days)} ${place}`,
     );
-  return `Needs ${missing.join(" and ")}`.trim();
+  return missing.length === 0
+    ? `Needs ${String(STATISTICS_ADJUSTMENT_MINIMUM_DAYS)} days with a value`
+    : `Needs ${missing.join(" and ")}`.trim();
 }
 
 interface ComparedLine {
