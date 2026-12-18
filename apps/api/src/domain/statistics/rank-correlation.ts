@@ -1,3 +1,5 @@
+import { RESEMBLANCE_DAYS } from "./statistics-thresholds.js";
+
 export type Vector = readonly number[];
 
 const NEGLIGIBLE_LENGTH = 1e-6;
@@ -74,4 +76,21 @@ export function resemblanceAfter(
   );
   const scale = dot(residuals, residuals);
   return scale < NEGLIGIBLE_LENGTH ? 0 : together / scale;
+}
+
+export function independentDays(
+  first: Vector,
+  second: Vector,
+  positions: readonly number[],
+): number {
+  const days = positions.length;
+  let inflation = 1;
+  for (let gap = 1; gap <= RESEMBLANCE_DAYS; gap += 1) {
+    inflation +=
+      2 *
+      (1 - gap / days) *
+      resemblanceAfter(first, positions, gap) *
+      resemblanceAfter(second, positions, gap);
+  }
+  return days / Math.max(1, inflation);
 }

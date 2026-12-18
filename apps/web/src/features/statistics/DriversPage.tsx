@@ -7,11 +7,11 @@ import type { InsightsTabNavigation } from "./InsightsFrame";
 import { MEASURE_CHOICES } from "./reading-choices";
 import { ReadingFrame } from "./ReadingFrame";
 import {
+  ADJUSTED_DIFFERENCE_NOTE,
+  ADJUSTED_INTERVAL_NOTE,
   DRIVERS_NOTE,
   DRIVERS_QUESTION,
   DRIVERS_TITLE,
-  INTERVAL_NOTE,
-  SLOW_CHANGE_NOTE,
   driversGroups,
   skippedText,
 } from "./readings-view";
@@ -59,8 +59,8 @@ export function DriversPage({
       notes={(answer) => [
         answer === undefined ? null : skippedText(answer),
         DRIVERS_NOTE,
-        INTERVAL_NOTE,
-        SLOW_CHANGE_NOTE,
+        ADJUSTED_DIFFERENCE_NOTE,
+        ADJUSTED_INTERVAL_NOTE,
       ]}
     >
       {() => (

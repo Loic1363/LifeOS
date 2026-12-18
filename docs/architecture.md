@@ -416,7 +416,7 @@ ADR-0042. Four tabs that compare groups of days since the start date, each with 
 
 | Layer | Content |
 |---|---|
-| Domain | `domain/statistics`. `habits` holds the ten yes-or-no conditions of a day, each with its series and its limit; a day without a value is neither yes nor no. `group-comparison` gives the averages of two groups, their difference and its 90 % interval, from 2,000 bootstrap draws with a fixed seed; an interval that touches zero is uncertain. `drivers`, `best-days`, `aftermath` and `progress` form the groups and write the sentence of their tab; `better-direction` says which way is better for a series, from the goals first; `difference-wording` writes a difference in real units. |
+| Domain | `domain/statistics`. `habits` holds the ten yes-or-no conditions of a day, each with its series and its limit; a day without a value is neither yes nor no. `time-patterns` removes the slow trend and the weekday habit of a series, for the links and for Drivers, Best days and Aftermath. `adjusted-comparison` compares two groups of days in these three tabs; `group-comparison` compares the plain values in Progress, with a 90 % interval. Both draw 2,000 bootstrap samples with a fixed seed. `drivers`, `best-days`, `aftermath` and `progress` form the groups and write the sentence of their tab; `aftermath-wording` writes the sentence of Aftermath, with the last day of the first clear stretch of each outcome; `better-direction` says which way is better for a series, from the goals first; `difference-wording` writes a difference in real units. |
 | Application and interface | `ReadDaysSinceStart` only has read methods and shares its loading with `GetStatisticsInsights`. `StatisticsReadingsController` answers `GET /api/statistics/drivers`, `best-days`, `aftermath` and `progress`. |
 | Contracts | `packages/contracts/src/statistics/statistics-readings.ts`; `statistics-contracts-agreement.spec` keeps its lists and limits equal to the domain. |
 | Web | `data`: `useStatisticsDrivers`, `useStatisticsBestDays`, `useStatisticsAftermath`, `useStatisticsProgress`, under the key of the insights, so they reload with them. `features/statistics`: `ReadingFrame` (question, picker, sentence, notes and states), `ComparisonTable`, one page per tab, `reading-choices` (the labels and the address) and `readings-view`. `app/InsightsRoutes` keeps the choices in the address (`measure`, `trigger`, `outcomes`). |
@@ -427,7 +427,11 @@ ADR-0042. Four tabs that compare groups of days since the start date, each with 
 
 **Pairs linked by construction** are skipped in Drivers and Aftermath. Best days lists them last, outside the ranking and the sentence.
 
-These are plain averages. Unlike the links, they remove neither the slow trend nor the weekday habit, and nothing corrects for the number of lines: on random data about one line in ten reads as clear. The notes of the pages say so.
+**Differences in Drivers, Best days and Aftermath.** The averages shown are plain. The difference and its interval use the adjusted values: what remains of the series once its slow trend (a straight line) and its weekday habit are removed, in its own unit. This needs 14 days with a value. The groups of days themselves stay as recorded, so part of a real effect is removed too when a habit keeps to the same weekdays.
+
+The 95 % interval is a studentized bootstrap: each draw is compared with its own spread, which keeps small groups honest. It is widened for the days used by the adjustment and, with the measure the links use, for neighbouring days that resemble each other. The share of draws at least as far as the difference is its chance. All the chances of one tab and one choice then go through the Benjamini-Hochberg procedure at 10 %. A line is clear when its interval stays away from zero and it passes this protection; otherwise it reads "Uncertain".
+
+Progress measures change over time, so it keeps plain values, its 90 % interval and no protection over its lines.
 
 ### My charts
 ADR-0043. A chart is a title, a type, one to four series, a period of its own and a position.

@@ -4,8 +4,8 @@ import {
   type Vector,
   averageRanks,
   cosineOf,
+  independentDays,
   independentDirections,
-  resemblanceAfter,
   residualsOf,
 } from "./rank-correlation.js";
 import {
@@ -14,7 +14,7 @@ import {
   type StatisticSeriesKey,
   areLinkedByConstruction,
 } from "./statistic-series.js";
-import { type StatisticsPeriod, weekdayAt } from "./statistics-period.js";
+import type { StatisticsPeriod } from "./statistics-period.js";
 import {
   LINK_CLEAR_STRENGTH,
   LINK_FALSE_DISCOVERY_RATE,
@@ -23,8 +23,8 @@ import {
   LINK_MINIMUM_STRENGTH,
   LINK_MINIMUM_VARIED_DAYS,
   LINK_STRONG_STRENGTH,
-  RESEMBLANCE_DAYS,
 } from "./statistics-thresholds.js";
+import { timePatterns } from "./time-patterns.js";
 
 export const LINK_DIRECTIONS = ["together", "opposite"] as const;
 export const LINK_STRENGTHS = ["light", "clear", "strong"] as const;
@@ -81,13 +81,6 @@ interface LinkCandidate {
 
 type MeasuredLink = LinkCandidate & LinkMeasure;
 
-const MONDAY = 1;
-const SUNDAY = 7;
-const WEEKDAYS_AFTER_MONDAY = Array.from(
-  { length: SUNDAY - MONDAY },
-  (_, index) => MONDAY + 1 + index,
-);
-
 export function pairedDays(
   first: DailyValues,
   second: DailyValues,
@@ -112,23 +105,6 @@ function daysAwayFromMostCommon(values: Vector): number {
   return values.length - Math.max(0, ...counts.values());
 }
 
-function independentDays(
-  first: Vector,
-  second: Vector,
-  positions: readonly number[],
-): number {
-  const days = positions.length;
-  let inflation = 1;
-  for (let gap = 1; gap <= RESEMBLANCE_DAYS; gap += 1) {
-    inflation +=
-      2 *
-      (1 - gap / days) *
-      resemblanceAfter(first, positions, gap) *
-      resemblanceAfter(second, positions, gap);
-  }
-  return days / Math.max(1, inflation);
-}
-
 export function measureLink(
   period: StatisticsPeriod,
   { positions, first, second }: PairedDays,
@@ -141,15 +117,7 @@ export function measureLink(
   ) {
     return null;
   }
-  const level = positions.map(() => 1);
-  const weekdays = positions.map((position) => weekdayAt(period, position));
-  const habits = independentDirections([
-    level,
-    positions,
-    ...WEEKDAYS_AFTER_MONDAY.map((weekday) =>
-      weekdays.map((each) => (each === weekday ? 1 : 0)),
-    ),
-  ]);
+  const habits = timePatterns(period, positions);
   const firstRanks = averageRanks(first);
   const secondRanks = averageRanks(second);
   const firstRest = residualsOf(firstRanks, habits);
@@ -160,7 +128,7 @@ export function measureLink(
     return null;
   }
   const coefficient = cosineOf(firstRest, secondRest);
-  const centred = independentDirections([level]);
+  const centred = independentDirections([positions.map(() => 1)]);
   return {
     coefficient,
     plainCoefficient: cosineOf(

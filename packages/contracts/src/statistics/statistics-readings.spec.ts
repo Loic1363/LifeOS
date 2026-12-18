@@ -73,6 +73,7 @@ const AFTERMATH = {
   ...COUNTED,
   trigger: "severalAlcoholicDrinks",
   triggerDays: 12,
+  sentence: "Nothing is clear yet.",
   rows: [
     {
       outcome: "sleepScore",
@@ -174,6 +175,12 @@ describe("the answers of the reading tabs", () => {
   });
 
   it("refuse an empty sentence, a best group under five days and an extra field", () => {
+    expect(
+      statisticsAftermathResponseSchema.safeParse({
+        ...AFTERMATH,
+        sentence: "",
+      }).success,
+    ).toBe(false);
     expect(
       statisticsDriversResponseSchema.safeParse({ ...DRIVERS, sentence: "" })
         .success,

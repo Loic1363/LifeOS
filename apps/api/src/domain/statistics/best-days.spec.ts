@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CAUSAL_OR_MEDICAL } from "../../../test/cautious-words.js";
-import { seriesWith } from "../../../test/statistics-series.js";
+import { periodOf, seriesWith } from "../../../test/statistics-series.js";
+import type { DailySeries } from "./daily-values.js";
 import {
+  type BestDayMeasure,
   DAYS_TOO_ALIKE,
   NO_SERIES_CLEAR,
   bestAndWorstDays,
@@ -10,6 +12,10 @@ import {
   tooFewBestDays,
 } from "./best-days.js";
 import { STATISTIC_SERIES_KEYS } from "./statistic-series.js";
+
+function bestDaysFor(measure: BestDayMeasure, series: DailySeries) {
+  return bestDaysOf(periodOf(series), measure, series);
+}
 
 function repeated(counts: readonly (readonly [number, number])[]) {
   return counts.flatMap(([value, days]) =>
@@ -83,7 +89,7 @@ describe("bestDaysOf", () => {
     mood.map((value, day) => (value === 5 ? best : worst) + (day % 3) / 10);
 
   it("reads habits on the day before and sleep on the night before", () => {
-    const { series, sentence, state, best, worst } = bestDaysOf(
+    const { series, sentence, state, best, worst } = bestDaysFor(
       "mood",
       seriesWith(DAYS, {
         mood,
@@ -101,7 +107,7 @@ describe("bestDaysOf", () => {
       momentText: "the day before",
       one: { average: 0, days: 19 },
       other: { average: 3, days: 20 },
-      difference: { value: -3, clear: true },
+      difference: { clear: true },
     });
     expect(lineOf("sleepScore")).toMatchObject({
       momentText: "the night before",
@@ -118,7 +124,7 @@ describe("bestDaysOf", () => {
   });
 
   it("ranks every other series by its difference against its usual spread", () => {
-    const { series } = bestDaysOf(
+    const { series } = bestDaysFor(
       "mood",
       seriesWith(DAYS, {
         mood,
@@ -136,7 +142,7 @@ describe("bestDaysOf", () => {
   });
 
   it("puts the series measured together with the sleep score last, out of the sentence", () => {
-    const { series, sentence } = bestDaysOf(
+    const { series, sentence } = bestDaysFor(
       "sleepScore",
       seriesWith(DAYS, {
         sleepScore: mood.map((value) => value * 15),
@@ -156,7 +162,7 @@ describe("bestDaysOf", () => {
   });
 
   it("says how many days are missing, and when the days are too alike", () => {
-    const short = bestDaysOf(
+    const short = bestDaysFor(
       "mood",
       seriesWith(18, { mood: mood.slice(0, 18) }),
     );
@@ -169,13 +175,13 @@ describe("bestDaysOf", () => {
       series: [],
     });
     expect(
-      bestDaysOf("mood", seriesWith(30, { mood: repeated([[4, 30]]) })),
+      bestDaysFor("mood", seriesWith(30, { mood: repeated([[4, 30]]) })),
     ).toMatchObject({ state: "tooAlike", sentence: DAYS_TOO_ALIKE });
-    expect(bestDaysOf("mood", seriesWith(30)).state).toBe("noData");
+    expect(bestDaysFor("mood", seriesWith(30)).state).toBe("noData");
   });
 
   it("says that nothing is clear when no series differs", () => {
-    expect(bestDaysOf("mood", seriesWith(DAYS, { mood })).sentence).toBe(
+    expect(bestDaysFor("mood", seriesWith(DAYS, { mood })).sentence).toBe(
       NO_SERIES_CLEAR,
     );
   });

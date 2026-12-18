@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { CAUSAL_OR_MEDICAL } from "../../../test/cautious-words.js";
 import {
   drinksLoweringTheNextNight,
+  periodOf,
   seriesWith,
 } from "../../../test/statistics-series.js";
 import { EMPTY_GOALS } from "../goals/goals.js";
+import type { DailySeries } from "./daily-values.js";
 import {
   NO_HABIT_CLEAR,
   NO_HABIT_READY,
@@ -12,10 +14,17 @@ import {
   habitSentence,
 } from "./drivers.js";
 import { HABIT_KEYS } from "./habits.js";
-import { STATISTIC_SERIES_KEYS } from "./statistic-series.js";
+import {
+  STATISTIC_SERIES_KEYS,
+  type StatisticSeriesKey,
+} from "./statistic-series.js";
 
 const DAYS = 90;
 const HOUR = 3600;
+
+function driversFor(measure: StatisticSeriesKey, series: DailySeries) {
+  return driversOf(periodOf(series), measure, series, EMPTY_GOALS);
+}
 
 function everyFew(days: number, yes: number, no: number, gap = 3) {
   return Array.from({ length: days }, (_, day) => (day % gap === 0 ? yes : no));
@@ -30,10 +39,9 @@ function dayAfterEvery(days: number, gap: number, after: number, no: number) {
 describe("driversOf", () => {
   it("compares a habit of the day with the following night", () => {
     const { drinks, sleepScore } = drinksLoweringTheNextNight(DAYS);
-    const { habits, state } = driversOf(
+    const { habits, state } = driversFor(
       "sleepScore",
       seriesWith(DAYS, { alcoholicDrinks: drinks, sleepScore }),
-      EMPTY_GOALS,
     );
     const [first, second] = habits;
 
@@ -46,28 +54,24 @@ describe("driversOf", () => {
   });
 
   it("compares a short night with the day that follows it", () => {
-    const shortNight = driversOf(
+    const shortNight = driversFor(
       "energy",
       seriesWith(30, {
         sleepDuration: everyFew(30, 5 * HOUR, 8 * HOUR),
         energy: everyFew(30, 2, 4),
       }),
-      EMPTY_GOALS,
     ).habits.find(({ habit }) => habit === "shortNight");
 
     expect(shortNight).toMatchObject({
       one: { average: 2, days: 10 },
       other: { average: 4, days: 20 },
-      difference: { value: -2, low: -2, high: -2, clear: true },
+      difference: { clear: true },
     });
+    expect(shortNight?.difference?.value).toBeCloseTo(-2, 0);
   });
 
   it("skips the habits measured together with the measure", () => {
-    const { habits, skipped } = driversOf(
-      "steps",
-      seriesWith(DAYS),
-      EMPTY_GOALS,
-    );
+    const { habits, skipped } = driversFor("steps", seriesWith(DAYS));
 
     expect(skipped).toEqual(["manySteps", "run"]);
     expect(habits.map(({ habit }) => habit)).not.toContain("run");
@@ -80,14 +84,13 @@ describe("driversOf", () => {
       (_, day) =>
         3 + ((day - 1) % 4 === 0 ? 1 : 0) - ((day - 1) % 5 === 0 ? 1 : 0),
     );
-    const { sentence } = driversOf(
+    const { sentence } = driversFor(
       "mood",
       seriesWith(60, {
         mood,
         runningDistance: everyFew(60, 5000, 0, 4),
         coffee: everyFew(60, 3, 1, 5),
       }),
-      EMPTY_GOALS,
     );
 
     expect(sentence).toBe(
@@ -96,13 +99,12 @@ describe("driversOf", () => {
   });
 
   it("calls a lower value favourable when lower is better", () => {
-    const { sentence } = driversOf(
+    const { sentence } = driversFor(
       "restingHeartRate",
       seriesWith(40, {
         restingHeartRate: dayAfterEvery(40, 4, 50, 55),
         gymSets: everyFew(40, 12, 0, 4),
       }),
-      EMPTY_GOALS,
     );
 
     expect(sentence).toBe(
@@ -111,13 +113,12 @@ describe("driversOf", () => {
   });
 
   it("takes no side for a measure without a better direction", () => {
-    const { sentence } = driversOf(
+    const { sentence } = driversFor(
       "water",
       seriesWith(40, {
         water: dayAfterEvery(40, 4, 2500, 1500),
         gymSets: everyFew(40, 12, 0, 4),
       }),
-      EMPTY_GOALS,
     );
 
     expect(sentence).toBe(
@@ -126,13 +127,12 @@ describe("driversOf", () => {
   });
 
   it("says that nothing is clear when every interval crosses zero", () => {
-    const { sentence, habits } = driversOf(
+    const { sentence, habits } = driversFor(
       "mood",
       seriesWith(40, {
         mood: everyFew(40, 4, 2, 2),
         coffee: everyFew(40, 3, 1),
       }),
-      EMPTY_GOALS,
     );
 
     expect(habits[0]?.difference?.clear).toBe(false);
@@ -140,13 +140,12 @@ describe("driversOf", () => {
   });
 
   it("counts the days it has while there are too few, and knows when there is nothing", () => {
-    const short = driversOf(
+    const short = driversFor(
       "sleepScore",
       seriesWith(8, {
         sleepScore: everyFew(8, 70, 60),
         coffee: everyFew(8, 3, 1),
       }),
-      EMPTY_GOALS,
     );
     const coffee = short.habits.find(({ habit }) => habit === "severalCoffees");
 
@@ -157,9 +156,7 @@ describe("driversOf", () => {
       other: { days: 4 },
       difference: null,
     });
-    expect(driversOf("sleepScore", seriesWith(8), EMPTY_GOALS).state).toBe(
-      "noData",
-    );
+    expect(driversFor("sleepScore", seriesWith(8)).state).toBe("noData");
   });
 });
 
