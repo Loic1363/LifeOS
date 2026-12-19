@@ -4,6 +4,7 @@ import {
   type FilesLockStatus,
   type FilesPasswordInput,
 } from "@lifeos/contracts";
+import type { Wording } from "../../style";
 
 export interface PasswordDraft {
   readonly current: string;
@@ -23,28 +24,22 @@ export const EMPTY_PASSWORD_DRAFT: PasswordDraft = {
   repeat: "",
 };
 
-export const PASSWORD_LENGTH_HINT = `At least ${String(FILES_PASSWORD_MIN_LENGTH)} characters`;
-export const PASSWORD_TOO_LONG = `At most ${String(FILES_PASSWORD_MAX_LENGTH)} characters`;
-export const PASSWORDS_DIFFER = "The two passwords differ";
-export const CURRENT_PASSWORD_MISSING = "Enter the current password";
-export const WRONG_CURRENT_PASSWORD = "Wrong current password";
-export const PASSWORD_SAVED =
-  "Password saved. Files are now locked on every device.";
-
 export function passwordDraftErrors(
   draft: PasswordDraft,
   needsCurrent: boolean,
+  { messages }: Wording,
 ): PasswordDraftErrors {
+  const words = messages.settings.files;
   return {
     ...(needsCurrent && draft.current === ""
-      ? { current: CURRENT_PASSWORD_MISSING }
+      ? { current: words.currentMissing }
       : {}),
     ...(draft.next.length < FILES_PASSWORD_MIN_LENGTH
-      ? { next: PASSWORD_LENGTH_HINT }
+      ? { next: words.atLeast(FILES_PASSWORD_MIN_LENGTH) }
       : draft.next.length > FILES_PASSWORD_MAX_LENGTH
-        ? { next: PASSWORD_TOO_LONG }
+        ? { next: words.atMost(FILES_PASSWORD_MAX_LENGTH) }
         : {}),
-    ...(draft.repeat === draft.next ? {} : { repeat: PASSWORDS_DIFFER }),
+    ...(draft.repeat === draft.next ? {} : { repeat: words.passwordsDiffer }),
   };
 }
 
@@ -62,16 +57,26 @@ export function passwordInputOf(
   };
 }
 
-export function driveText(status: FilesLockStatus): string {
-  return status.configured
-    ? "Set up on the server"
-    : "Not set up: no FILES_ROOT on the server";
+export function driveText(
+  status: FilesLockStatus,
+  { messages }: Wording,
+): string {
+  const { driveNotSetUp, driveSetUp } = messages.settings.files;
+  return status.configured ? driveSetUp : driveNotSetUp;
 }
 
-export function passwordText(status: FilesLockStatus): string {
-  return status.passwordSet ? "Set" : "Not set";
+export function passwordText(
+  status: FilesLockStatus,
+  { messages }: Wording,
+): string {
+  const { passwordNotSet, passwordSet } = messages.settings.files;
+  return status.passwordSet ? passwordSet : passwordNotSet;
 }
 
-export function sessionText(status: FilesLockStatus): string {
-  return status.unlocked ? "Unlocked on this browser" : "Locked";
+export function sessionText(
+  status: FilesLockStatus,
+  { messages }: Wording,
+): string {
+  const { locked, unlocked } = messages.settings.files;
+  return status.unlocked ? unlocked : locked;
 }

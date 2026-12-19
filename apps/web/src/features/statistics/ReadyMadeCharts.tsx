@@ -1,8 +1,7 @@
 import type { StatisticsChartInput } from "@lifeos/contracts";
 import type { ReactElement } from "react";
-import { Button } from "../../ui";
+import { Button, useWording } from "../../ui";
 import type { ReadyMadeChart } from "./chart-draft";
-import { EMPTY_INVITATION, EMPTY_TITLE, OFFERED_TITLE } from "./my-charts-view";
 import styles from "./my-charts.module.css";
 
 export interface ReadyMadeChartsProps {
@@ -18,7 +17,8 @@ export function ReadyMadeCharts({
   busy,
   onAdd,
 }: ReadyMadeChartsProps): ReactElement {
-  const title = empty ? EMPTY_TITLE : OFFERED_TITLE;
+  const words = useWording().messages.statistics.myCharts;
+  const title = empty ? words.none : words.readyMade;
   return (
     <section
       className={styles["offers"]}
@@ -26,7 +26,7 @@ export function ReadyMadeCharts({
       data-after-charts={!empty}
     >
       <h2 className={styles["title"]}>{title}</h2>
-      {empty && <p className={styles["invitation"]}>{EMPTY_INVITATION}</p>}
+      {empty && <p className={styles["invitation"]}>{words.invitation}</p>}
       <ul className={styles["offerList"]}>
         {offers.map(({ chart, description }) => (
           <li key={chart.title} className={styles["offer"]}>
@@ -35,13 +35,13 @@ export function ReadyMadeCharts({
               <span className={styles["offerText"]}>{description}</span>
             </div>
             <Button
-              label={`Add ${chart.title}`}
+              label={words.addChart(chart.title)}
               disabled={busy}
               onClick={() => {
                 onAdd(chart);
               }}
             >
-              Add
+              {words.add}
             </Button>
           </li>
         ))}

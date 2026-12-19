@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Button, StatePanel } from "../../ui";
+import { Button, StatePanel, useWording } from "../../ui";
 
 export interface ErrorPageProps {
   details?: string;
@@ -7,13 +7,14 @@ export interface ErrorPageProps {
 }
 
 export function ErrorPage({ details, onReload }: ErrorPageProps): ReactElement {
+  const words = useWording().messages.frame.errors;
   return (
     <StatePanel
-      title="Something went wrong"
-      message="LifeOS hit an unexpected error. Reloading the page usually brings it back."
+      title={words.title}
+      message={words.message}
       actions={
         <Button variant="primary" onClick={onReload}>
-          Reload
+          {words.reload}
         </Button>
       }
       {...(details === undefined ? {} : { details })}

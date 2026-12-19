@@ -12,8 +12,9 @@ import { AppProviders } from "../../test/app-providers";
 import { FakeApi } from "../../test/fake-api";
 import { noStatistics, phasedNights } from "../../test/statistics-fixtures";
 import { createDataClient } from "../data";
-import { READY_MADE_CHARTS } from "../features/statistics/chart-draft";
+import { readyMadeCharts } from "../features/statistics/chart-draft";
 import { appRoutes } from "./routes";
+import { englishWording } from "../style";
 
 const PATH = "/statistics/insights/my-charts";
 const STEPS: StatisticsChartInput = {
@@ -36,7 +37,10 @@ function renderAt(path = PATH): ReturnType<typeof createMemoryRouter> {
 }
 
 function holdThree(): void {
-  api.charts.hold(...READY_MADE_CHARTS.map(({ chart }) => chart), STEPS);
+  api.charts.hold(
+    ...readyMadeCharts(englishWording).map(({ chart }) => chart),
+    STEPS,
+  );
 }
 
 const chart = (name: string): Promise<HTMLElement> =>

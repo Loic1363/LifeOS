@@ -1,12 +1,13 @@
 import type { CalendarDateText, DrinkTimes } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
-import { formatAbv, formatVolume } from "../../style";
+import type { Wording } from "../../style";
 import {
   ChipGroup,
   CounterRow,
   InlineNumberEdit,
   PanelSection,
   TimeField,
+  useWording,
 } from "../../ui";
 import { isAbvText, parseDecimal } from "./day-draft";
 import {
@@ -36,6 +37,7 @@ import {
 } from "./drink-times";
 import {
   alcoholLine,
+  currentPeriod,
   drinkTotal,
   drinksSummary,
   sizePillLabel,
@@ -74,7 +76,7 @@ interface DrinkTileProps {
   onChange: DrinksChange;
 }
 
-export const LAST_DRINK_AT = "Last drink at";
+const ABV_UNKNOWN = "– %";
 
 const currentTime = (): Date => new Date();
 
@@ -119,18 +121,20 @@ function LastDrink({
   startsEditing,
   onChange,
 }: LastDrinkProps): ReactElement | null {
+  const wording = useWording();
+  const words = wording.messages.entry.drinks;
   if (!holdsAlcohol(lines)) {
     return null;
   }
   return (
     <p className={styles["lastDrink"]}>
       <span aria-hidden="true">·</span>
-      {LAST_DRINK_AT}{" "}
+      {words.lastDrinkAt}{" "}
       <TimeField
-        label={LAST_DRINK_AT}
+        label={words.lastDrinkAt}
         value={lastDrinkOfDay(times)}
         startsEditing={startsEditing}
-        validate={(time) => laterThanNow(date, time, now())}
+        validate={(time) => laterThanNow(date, time, now(), wording)}
         onCommit={(time) => {
           onChange(lines, moveLastDrinkOfDay(times, lines, date, time));
         }}
@@ -139,10 +143,10 @@ function LastDrink({
   );
 }
 
-const ABV_NEEDED = "Enter a number";
-const ABV_UNKNOWN = "– %";
-
-function subLineName(line: DrinkLine): string {
+function subLineName(
+  line: DrinkLine,
+  { formats: { formatAbv, formatVolume } }: Wording,
+): string {
   const size = line.sizeMl === null ? "" : formatVolume(line.sizeMl);
   const abv = line.abvPercent === null ? "" : formatAbv(line.abvPercent);
   return [size, abv].filter((part) => part !== "").join(" · ");
@@ -163,13 +167,15 @@ function SizePills({
   abvMissing: boolean;
   onSelect: (sizeMl: number) => void;
 }): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.drinks;
   return (
     <ChipGroup
-      label={`${kind.label} size`}
+      label={words.size(words.kinds[kind.type])}
       value={String(sizeMl)}
       options={kind.sizesMl.map((size) => ({
         value: String(size),
-        ...sizePillLabel(kind.type, size),
+        ...sizePillLabel(kind.type, size, wording),
         count:
           abvMissing || size === sizeMl
             ? 0
@@ -188,7 +194,9 @@ function OtherServings({
 }: DrinkTileProps & {
   otherLines: readonly DrinkLine[];
 }): ReactElement {
+  const wording = useWording();
   const { kind, lines, errors } = tile;
+  const kindName = wording.messages.entry.drinks.kinds[kind.type];
   return (
     <>
       {otherLines.map((line) => {
@@ -196,8 +204,8 @@ function OtherServings({
         return (
           <div key={lineKey(line)} className={styles["subLine"]}>
             <CounterRow
-              label={`${kind.label} ${subLineName(line)}`}
-              name={subLineName(line)}
+              label={`${kindName} ${subLineName(line, wording)}`}
+              name={subLineName(line, wording)}
               density="sub"
               quantity={line.quantity}
               canIncrease={canAddServing(lines, line)}
@@ -221,12 +229,17 @@ function OtherServings({
 }
 
 function DrinkTile(tile: DrinkTileProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.drinks;
   const { kind, lines, errors } = tile;
+  const kindName = words.kinds[kind.type];
   const [sizeMl, setSizeMl] = useState(() =>
     usualSize(lines, kind.type, kind.defaultAbvPercent, kind.defaultSizeMl),
   );
   const [abvText, setAbvText] = useState(
-    kind.defaultAbvPercent === null ? "" : String(kind.defaultAbvPercent),
+    kind.defaultAbvPercent === null
+      ? ""
+      : wording.formats.formatFieldNumber(kind.defaultAbvPercent),
   );
   const alcoholic = isAlcoholic(kind);
   const abvPercent = alcoholic ? parseDecimal(abvText) : null;
@@ -237,17 +250,17 @@ function DrinkTile(tile: DrinkTileProps): ReactElement {
     (line) => abvMissing || line.abvPercent !== abvPercent,
   );
   const activeError = errors[fieldKeys.drinkLine(lineKey(active))];
-  const total = drinkTotal(kind, lines);
+  const total = drinkTotal(kind, lines, wording);
   const hasPills = kind.sizesMl.length > 0;
   const lineErrors = [
-    ...(abvMissing ? [ABV_NEEDED] : []),
+    ...(abvMissing ? [words.numberNeeded] : []),
     ...(activeError === undefined ? [] : [activeError]),
   ];
 
   return (
     <div className={styles["tile"]}>
       <CounterRow
-        label={kind.label}
+        label={kindName}
         density="tile"
         {...(total === null ? {} : { detail: total, highlight: "drinks" })}
         quantity={abvMissing ? 0 : quantityOf(lines, active)}
@@ -280,10 +293,12 @@ function DrinkTile(tile: DrinkTileProps): ReactElement {
             )}
             {alcoholic && (
               <InlineNumberEdit
-                label={`${kind.label} ABV`}
+                label={words.abv(kindName)}
                 value={abvText}
                 display={
-                  abvPercent === null ? ABV_UNKNOWN : formatAbv(abvPercent)
+                  abvPercent === null
+                    ? ABV_UNKNOWN
+                    : wording.formats.formatAbv(abvPercent)
                 }
                 suffix="%"
                 invalid={abvMissing}
@@ -313,10 +328,11 @@ function DrinkGroupTiles({
   editsLastDrink,
   ...props
 }: DrinkGroupTilesProps): ReactElement {
+  const { groups } = useWording().messages.entry.drinks;
   return (
     <div className={styles["drinkGroup"]}>
       <div className={styles["groupHead"]}>
-        <h4 className={styles["groupLabel"]}>{group.label}</h4>
+        <h4 className={styles["groupLabel"]}>{groups[group.name]}</h4>
         {group.name === "alcohol" && (
           <LastDrink {...props} startsEditing={editsLastDrink} />
         )}
@@ -338,7 +354,13 @@ function AlcoholSummaryLine({
   DrinksSectionProps,
   "alcoholDay" | "alcoholWeek" | "alcoholPeriod"
 >): ReactElement {
-  const line = alcoholLine(alcoholDay, alcoholWeek, alcoholPeriod);
+  const wording = useWording();
+  const line = alcoholLine(
+    alcoholDay,
+    alcoholWeek,
+    alcoholPeriod ?? currentPeriod(wording),
+    wording,
+  );
   return (
     <p className={styles["alcoholLine"]} aria-live="polite">
       <span>
@@ -363,13 +385,14 @@ export function DrinksSection({
   now = currentTime,
   onChange,
 }: DrinksSectionProps): ReactElement {
+  const wording = useWording();
   const sectionError = errors[fieldKeys.drinks];
   const tileProps = { date, lines, times, errors, now, onChange };
   return (
     <PanelSection
       marker="drinks"
-      title="Drinks"
-      summary={drinksSummary(lines)}
+      title={wording.messages.entry.drinks.title}
+      summary={drinksSummary(lines, wording)}
       anchor="drinks"
       {...(sectionError === undefined ? {} : { error: sectionError })}
     >

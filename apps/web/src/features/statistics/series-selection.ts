@@ -3,9 +3,11 @@ import { SERIES_IN_ORDER } from "./series-catalogue";
 
 export type SeriesSelection = readonly StatisticsSeriesKey[];
 
+export type PresetKey =
+  "main" | "sleep" | "body" | "habits" | "learning" | "all" | "none";
+
 export interface SeriesPreset {
-  readonly key: string;
-  readonly label: string;
+  readonly key: PresetKey;
   readonly series: SeriesSelection;
 }
 
@@ -27,10 +29,9 @@ export const MAIN_SERIES: SeriesSelection = inOrder([
 ] satisfies StatisticsSeriesKey[]);
 
 export const SERIES_PRESETS: readonly SeriesPreset[] = [
-  { key: "main", label: "Main", series: MAIN_SERIES },
+  { key: "main", series: MAIN_SERIES },
   {
     key: "sleep",
-    label: "Sleep",
     series: inOrder([
       "sleepScore",
       "sleepDuration",
@@ -39,7 +40,6 @@ export const SERIES_PRESETS: readonly SeriesPreset[] = [
   },
   {
     key: "body",
-    label: "Body",
     series: inOrder([
       "weight",
       "restingHeartRate",
@@ -51,7 +51,6 @@ export const SERIES_PRESETS: readonly SeriesPreset[] = [
   },
   {
     key: "habits",
-    label: "Habits",
     series: inOrder([
       "steps",
       "runningDistance",
@@ -64,15 +63,14 @@ export const SERIES_PRESETS: readonly SeriesPreset[] = [
   },
   {
     key: "learning",
-    label: "Learning",
     series: inOrder([
       "englishTime",
       "pagesRead",
       "newWords",
     ] satisfies StatisticsSeriesKey[]),
   },
-  { key: ALL_PRESET, label: "All", series: SERIES_IN_ORDER },
-  { key: NONE_PRESET, label: "None", series: [] },
+  { key: ALL_PRESET, series: SERIES_IN_ORDER },
+  { key: NONE_PRESET, series: [] },
 ];
 
 function isSameSelection(

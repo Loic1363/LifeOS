@@ -21,6 +21,7 @@ import {
   type DrinkLine,
 } from "./drink-lines";
 import { fieldKeys, toFieldErrors } from "./field-errors";
+import { englishWording } from "../../style";
 
 const DAY = "2026-11-10";
 const BEER_HALF = { type: "beer", sizeMl: 500, abvPercent: 5 } as const;
@@ -28,7 +29,7 @@ const BEER_STRONG = { type: "beer", sizeMl: 330, abvPercent: 8.5 } as const;
 const COFFEE = { type: "coffee", sizeMl: null, abvPercent: null } as const;
 const WATER = { type: "water", sizeMl: 250, abvPercent: null } as const;
 
-const EMPTY_DRAFT: DayDraft = draftOf(dayResponse(DAY));
+const EMPTY_DRAFT: DayDraft = draftOf(dayResponse(DAY), englishWording);
 
 describe("drink lines", () => {
   it("groups identical servings into one line, in catalog order", () => {
@@ -143,6 +144,7 @@ describe("draftOf", () => {
         energy: 2,
         memo: "Late",
       }),
+      englishWording,
     );
 
     expect(draft).toEqual({
@@ -202,7 +204,9 @@ describe("toSentDay", () => {
       },
     });
 
-    expect(toSentDay(draftOf(day)).input.drinkTimes).toEqual(day.drinkTimes);
+    expect(toSentDay(draftOf(day, englishWording)).input.drinkTimes).toEqual(
+      day.drinkTimes,
+    );
   });
 
   it("round-trips a filled day", () => {
@@ -226,7 +230,7 @@ describe("toSentDay", () => {
       memo: "Late",
     });
 
-    const { input, outingKeys } = toSentDay(draftOf(day));
+    const { input, outingKeys } = toSentDay(draftOf(day, englishWording));
 
     expect(outingKeys).toEqual([0, 1]);
 
@@ -346,6 +350,7 @@ describe("toFieldErrors", () => {
         ],
         lineKeys,
         [4, 7],
+        englishWording,
       ),
     ).toEqual({
       [fieldKeys.weight]: "Too big",
@@ -366,6 +371,8 @@ describe("toFieldErrors", () => {
       toFieldErrors(
         [{ path: "drinks.1.abvPercent", message: "Too big" }],
         lineKeys,
+        [],
+        englishWording,
       ),
     ).toEqual({ [fieldKeys.drinkLine(lineKey(BEER_HALF))]: "Too big" });
   });
@@ -380,6 +387,8 @@ describe("toFieldErrors", () => {
           { path: "", message: "Unexpected token" },
         ],
         lineKeys,
+        [],
+        englishWording,
       ),
     ).toEqual({
       [fieldKeys.drinks]: "Too many",
@@ -395,6 +404,8 @@ describe("toFieldErrors", () => {
           { path: "weightKg", message: "second" },
         ],
         [],
+        [],
+        englishWording,
       ),
     ).toEqual({ [fieldKeys.weight]: "first" });
   });

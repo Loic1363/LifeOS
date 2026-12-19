@@ -1,14 +1,9 @@
 import type { CalendarDateText, GymWorkout } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
 import { useGymDay, useGymRoutines } from "../../data";
-import {
-  formatGymDay,
-  formatWorkoutDuration,
-  formatWorkoutSize,
-} from "../../style";
-import { Button, PanelSection } from "../../ui";
+import type { Wording } from "../../style";
+import { Button, PanelSection, useWording } from "../../ui";
 import styles from "./gym.module.css";
-import { WORKOUT_WITHOUT_ROUTINE } from "./gym-view";
 
 export interface GymEntrySectionProps {
   date: CalendarDateText;
@@ -16,11 +11,8 @@ export interface GymEntrySectionProps {
   onStartRoutine: (routineId: number) => void;
 }
 
-export const GYM_DAY_FAILED = "Couldn't load the workouts of this day";
-export const NO_ROUTINE_TO_START =
-  "No routine yet. Create one on the Gym page.";
-
-function workoutDetail(workout: GymWorkout): string {
+function workoutDetail(workout: GymWorkout, wording: Wording): string {
+  const { formatWorkoutDuration, formatWorkoutSize } = wording.formats;
   return [
     formatWorkoutSize(workout.totals.exercises, workout.totals.sets),
     ...(workout.start === null ? [] : [workout.start]),
@@ -35,6 +27,8 @@ export function GymEntrySection({
   onLogWorkout,
   onStartRoutine,
 }: GymEntrySectionProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.gym;
   const day = useGymDay(date);
   const routines = useGymRoutines();
   const [choosing, setChoosing] = useState(false);
@@ -53,33 +47,33 @@ export function GymEntrySection({
   return (
     <PanelSection
       marker="gym"
-      title="Gym"
+      title={words.title}
       summary={
         data === undefined
           ? ""
-          : formatGymDay({
+          : wording.formats.formatGymDay({
               exercises: data.summary.exercises,
               sets: data.summary.sets,
               workouts: data.summary.workouts,
             })
       }
       anchor="gym"
-      {...(day.isError ? { error: GYM_DAY_FAILED } : {})}
+      {...(day.isError ? { error: words.dayFailed } : {})}
     >
       {data !== undefined && data.workouts.length > 0 && (
         <ul
           className={styles["entryWorkouts"]}
-          aria-label="Workouts of the day"
+          aria-label={words.workoutsOfTheDay}
         >
           {data.workouts.map((workout) => {
-            const title = workout.routineName ?? WORKOUT_WITHOUT_ROUTINE;
-            const detail = workoutDetail(workout);
+            const title = workout.routineName ?? words.workout;
+            const detail = workoutDetail(workout, wording);
             return (
               <li key={workout.id}>
                 <button
                   type="button"
                   className={styles["entryWorkout"]}
-                  aria-label={`Open ${title}: ${detail}`}
+                  aria-label={words.open(title, detail)}
                   onClick={() => {
                     onLogWorkout(workout);
                   }}
@@ -98,24 +92,24 @@ export function GymEntrySection({
             onLogWorkout(null);
           }}
         >
-          Log workout
+          {words.logWorkout}
         </Button>
         <Button disabled={routines.data === undefined} onClick={start}>
-          Start routine
+          {words.startRoutine}
         </Button>
       </div>
       {choosing &&
         (available.length === 0 ? (
           <p className={styles["note"]} role="status">
-            {NO_ROUTINE_TO_START}
+            {words.noRoutine}
           </p>
         ) : (
           <div
             className={styles["routineChoice"]}
             role="group"
-            aria-label="Routine to start"
+            aria-label={words.routineToStart}
           >
-            <p className={styles["note"]}>Which routine?</p>
+            <p className={styles["note"]}>{words.whichRoutine}</p>
             <div className={styles["rowActions"]}>
               {available.map((routine) => (
                 <Button

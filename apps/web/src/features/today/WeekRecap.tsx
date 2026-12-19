@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
-import { kilometresParts } from "../../style";
-import { BarChart, LinkButton, ProgressBar } from "../../ui";
+import { BarChart, LinkButton, ProgressBar, useWording } from "../../ui";
 import styles from "./today.module.css";
 import type { WeekRecap as WeekRecapView } from "./week-recap";
 
@@ -12,13 +11,11 @@ export interface WeekRecapProps {
 const METRES_PER_KILOMETRE = 1000;
 const FIRST_ENTRANCE_ORDER = 4;
 
-const kilometreTick = (metres: number): string =>
-  kilometresParts(metres / METRES_PER_KILOMETRE).value;
-
 export function WeekRecap({
   recap,
   onEditGoals,
 }: WeekRecapProps): ReactElement {
+  const wording = useWording();
   const { chart } = recap;
   return (
     <section
@@ -34,7 +31,9 @@ export function WeekRecap({
           <span className={styles["recapSpan"]}>{recap.span}</span>
         )}
         <span className={styles["recapAction"]}>
-          <LinkButton onClick={onEditGoals}>Edit goals</LinkButton>
+          <LinkButton onClick={onEditGoals}>
+            {wording.messages.today.editGoals}
+          </LinkButton>
         </span>
       </div>
       <div className={styles["weekRow"]}>
@@ -55,7 +54,9 @@ export function WeekRecap({
           emptyMessage={chart.emptyMessage}
           {...(chart.limit === undefined ? {} : { limit: chart.limit })}
           {...(chart.note === undefined ? {} : { note: chart.note })}
-          formatTick={kilometreTick}
+          formatTick={(metres) =>
+            wording.formats.kilometresParts(metres / METRES_PER_KILOMETRE).value
+          }
         />
       </div>
     </section>

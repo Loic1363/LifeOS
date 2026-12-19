@@ -1,14 +1,5 @@
 import { toLocalDate } from "../../data";
-import {
-  daysParts,
-  formatDrinks,
-  formatKilometres,
-  formatMonthYear,
-  formatWeeklyEnglishGoal,
-  formatWeeklyTarget,
-  formatWeeklyWeightChange,
-  formatWeightPath,
-} from "../../style";
+import type { Wording } from "../../style";
 import { toGoalsInput, type GoalsDraft } from "./goals-draft";
 
 export interface GoalSummaries {
@@ -21,41 +12,39 @@ export interface GoalSummaries {
   readonly weeklyChange: string;
 }
 
-const NOT_SET = "Not set";
 const SEPARATOR = " · ";
-const NO_MAX_SET = "No max set";
 const DATE_TEXT = /^\d{4}-\d{2}-\d{2}$/;
 
 function planSummary(
   startWeightKg: number | null,
   targetWeightKg: number | null,
   targetDate: string | null,
+  { messages, formats }: Wording,
 ): string {
+  const { formatMonthYear, formatWeightPath } = formats;
   if (startWeightKg === null || targetWeightKg === null) {
     return targetWeightKg === null
-      ? NOT_SET
-      : `Target ${formatWeightPath([targetWeightKg])}`;
+      ? messages.common.notSet
+      : messages.goals.target(formatWeightPath([targetWeightKg]));
   }
   const path = formatWeightPath([startWeightKg, targetWeightKg]);
   return targetDate !== null && DATE_TEXT.test(targetDate)
-    ? `${path} by ${formatMonthYear(toLocalDate(targetDate))}`
+    ? messages.goals.by(path, formatMonthYear(toLocalDate(targetDate)))
     : path;
 }
 
 function alcoholSummary(
   drinkLimit: number | null,
   alcoholFreeDays: number | null,
+  { messages, formats }: Wording,
 ): string {
+  const { alcoholFree, max, noMax } = messages.goals;
   const freeDays =
-    alcoholFreeDays === null
-      ? []
-      : [
-          `${String(alcoholFreeDays)} alcohol-free ${daysParts(alcoholFreeDays).unit}`,
-        ];
+    alcoholFreeDays === null ? [] : [alcoholFree(alcoholFreeDays)];
   return [
-    drinkLimit === null ? NO_MAX_SET : `${formatDrinks(drinkLimit)} max`,
+    drinkLimit === null ? noMax : max(formats.formatDrinks(drinkLimit)),
     ...freeDays,
-  ].join(" · ");
+  ].join(SEPARATOR);
 }
 
 function learningSummary(
@@ -63,7 +52,9 @@ function learningSummary(
   englishHours: number | null,
   pages: number | null,
   senses: number | null,
+  { messages, formats }: Wording,
 ): string {
+  const { formatWeeklyEnglishGoal, formatWeeklyTarget } = formats;
   const parts = [
     ...(episodes === null
       ? []
@@ -72,10 +63,15 @@ function learningSummary(
     ...(pages === null ? [] : [formatWeeklyTarget("reading", pages)]),
     ...(senses === null ? [] : [formatWeeklyTarget("vocabulary", senses)]),
   ];
-  return parts.length === 0 ? NOT_SET : parts.join(SEPARATOR);
+  return parts.length === 0 ? messages.common.notSet : parts.join(SEPARATOR);
 }
 
-export function goalSummaries(draft: GoalsDraft): GoalSummaries {
+export function goalSummaries(
+  draft: GoalsDraft,
+  wording: Wording,
+): GoalSummaries {
+  const { messages, formats } = wording;
+  const { notSet } = messages.common;
   const goals = toGoalsInput(draft);
   const runningKm = goals.weeklyRunningKm ?? null;
   const weeklyChangeKg = goals.weeklyWeightChangeKg ?? null;
@@ -85,31 +81,36 @@ export function goalSummaries(draft: GoalsDraft): GoalSummaries {
     alcohol: alcoholSummary(
       goals.weeklyDrinkLimit ?? null,
       goals.weeklyAlcoholFreeDays ?? null,
+      wording,
     ),
     running:
-      runningKm === null ? NOT_SET : `${formatKilometres(runningKm)} a week`,
+      runningKm === null
+        ? notSet
+        : messages.goals.perWeek(formats.formatKilometres(runningKm)),
     gym:
       weeklyGymSessions === null
-        ? NOT_SET
-        : formatWeeklyTarget("gym", weeklyGymSessions),
+        ? notSet
+        : formats.formatWeeklyTarget("gym", weeklyGymSessions),
     learning: learningSummary(
       goals.weeklyEnglishEpisodes ?? null,
       goals.weeklyEnglishHours ?? null,
       goals.weeklyPagesRead ?? null,
       goals.weeklyNewSenses ?? null,
+      wording,
     ),
     social:
       weeklyOutings === null
-        ? NOT_SET
-        : formatWeeklyTarget("outings", weeklyOutings),
+        ? notSet
+        : formats.formatWeeklyTarget("outings", weeklyOutings),
     plan: planSummary(
       goals.planStartWeightKg ?? null,
       goals.targetWeightKg ?? null,
       goals.targetWeightDate ?? null,
+      wording,
     ),
     weeklyChange:
       weeklyChangeKg === null
-        ? NOT_SET
-        : formatWeeklyWeightChange(weeklyChangeKg),
+        ? notSet
+        : formats.formatWeeklyWeightChange(weeklyChangeKg),
   };
 }

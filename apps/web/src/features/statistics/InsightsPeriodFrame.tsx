@@ -1,7 +1,7 @@
 import type { StatisticsInsightsResponse } from "@lifeos/contracts";
 import type { ReactElement, ReactNode } from "react";
 import type { ServerState } from "../../data";
-import { SegmentedControl } from "../../ui";
+import { SegmentedControl, useWording } from "../../ui";
 import { InsightsFrame, type InsightsTabNavigation } from "./InsightsFrame";
 import {
   SINCE_START,
@@ -30,6 +30,7 @@ export function InsightsPeriodFrame({
   onTab,
   children,
 }: InsightsPeriodFrameProps): ReactElement {
+  const wording = useWording();
   const { data } = query;
   return (
     <InsightsFrame
@@ -39,15 +40,15 @@ export function InsightsPeriodFrame({
       onTab={onTab}
       actions={(span) => (
         <SegmentedControl
-          label="Period"
-          options={periodOptions(data, span)}
+          label={wording.messages.statistics.period.label}
+          options={periodOptions(data, span, wording)}
           value={asked === null ? SINCE_START : String(asked)}
           onChange={(chosen) => {
             onAsked(askedPeriodOf(chosen));
           }}
         />
       )}
-      line={data === undefined ? "" : periodLine(data)}
+      line={data === undefined ? "" : periodLine(data, wording)}
       lineMayWrap={asked !== null}
     >
       {children}

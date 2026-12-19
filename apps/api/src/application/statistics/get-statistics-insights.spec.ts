@@ -93,7 +93,7 @@ function linkedReaders(): Partial<StatisticsReaders> {
 
 describe("GetStatisticsInsights", () => {
   it("covers the days asked, up to the current log day", async () => {
-    const view = await useCase().execute(30);
+    const view = await useCase().execute(30, "en");
 
     expect(view.period).toMatchObject({
       from: ago(29),
@@ -101,17 +101,17 @@ describe("GetStatisticsInsights", () => {
     });
     expect(view.series).toHaveLength(22);
     expect(view.series.every(({ values }) => values.length === 30)).toBe(true);
-    expect((await useCase({}, THREE_AT_NIGHT).execute(30)).period.to).toEqual(
-      ago(1),
-    );
+    expect(
+      (await useCase({}, THREE_AT_NIGHT).execute(30, "en")).period.to,
+    ).toEqual(ago(1));
   });
 
   it.each([30, 90, 365] as const)(
     "gives over %i days the end of the whole period, value for value",
     async (asked) => {
       const readers = linkedReaders();
-      const whole = await useCase(readers).execute(null);
-      const { period, series } = await useCase(readers).execute(asked);
+      const whole = await useCase(readers).execute(null, "en");
+      const { period, series } = await useCase(readers).execute(asked, "en");
 
       expect(period.days).toBe(Math.min(asked, whole.period.days));
       for (const { key, values, averages } of series) {
@@ -125,7 +125,7 @@ describe("GetStatisticsInsights", () => {
   );
 
   it("finds the link between the drinks and the next night, and speaks of it", async () => {
-    const view = await useCase(linkedReaders()).execute(90);
+    const view = await useCase(linkedReaders()).execute(90, "en");
 
     expect(view.links[0]).toMatchObject({
       first: "alcoholicDrinks",
@@ -142,7 +142,9 @@ describe("GetStatisticsInsights", () => {
   it("keeps the same sentences whatever the period shown", async () => {
     const readers = linkedReaders();
     const [short, middle, long] = await Promise.all(
-      ([30, 90, 365] as const).map((days) => useCase(readers).execute(days)),
+      ([30, 90, 365] as const).map((days) =>
+        useCase(readers).execute(days, "en"),
+      ),
     );
 
     expect(middle?.sentences.day).not.toBeNull();
@@ -154,8 +156,14 @@ describe("GetStatisticsInsights", () => {
     const dayLogs = new FakeDayLogRepository(
       Array.from({ length: 100 }, (_, day) => weighedDay(ago(day), 90)),
     );
-    const ninety = valuesOf(await useCase({ dayLogs }).execute(90), "weight");
-    const thirty = valuesOf(await useCase({ dayLogs }).execute(30), "weight");
+    const ninety = valuesOf(
+      await useCase({ dayLogs }).execute(90, "en"),
+      "weight",
+    );
+    const thirty = valuesOf(
+      await useCase({ dayLogs }).execute(30, "en"),
+      "weight",
+    );
 
     expect(ninety?.averages).toHaveLength(90);
     expect(ninety?.averages?.[0]).toBe(90);
@@ -178,7 +186,7 @@ describe("GetStatisticsInsights", () => {
       { ...emptyDayLog(ago(20)), mood: 3 },
     ]);
     const sets = valuesOf(
-      await useCase({ gym, dayLogs }).execute(30),
+      await useCase({ gym, dayLogs }).execute(30, "en"),
       "gymSets",
     );
 
@@ -197,7 +205,7 @@ describe("GetStatisticsInsights", () => {
       ...EMPTY_GOALS,
       targetWeightKg: 92,
     });
-    const { sentences } = await useCase({ dayLogs, goals }).execute(90);
+    const { sentences } = await useCase({ dayLogs, goals }).execute(90, "en");
 
     expect(sentences.day).toBeNull();
     expect(sentences.week).toMatch(
@@ -214,17 +222,20 @@ describe("GetStatisticsInsights", () => {
       })),
     );
 
-    expect((await useCase({ dayLogs }).execute(90)).readiness).toEqual({
+    expect((await useCase({ dayLogs }).execute(90, "en")).readiness).toEqual({
       state: "tooFewDays",
       pairedDays: 12,
       daysNeeded: 9,
     });
-    expect((await useCase().execute(90)).readiness.state).toBe("noData");
+    expect((await useCase().execute(90, "en")).readiness.state).toBe("noData");
   });
 
   it("runs from the start date to today when no length is asked", async () => {
     const settings = startingOn(ago(40));
-    const view = await useCase({ ...linkedReaders(), settings }).execute(null);
+    const view = await useCase({ ...linkedReaders(), settings }).execute(
+      null,
+      "en",
+    );
 
     expect(view.asked).toBeNull();
     expect(view.start).toEqual(ago(40));
@@ -238,7 +249,10 @@ describe("GetStatisticsInsights", () => {
 
   it("starts by itself on the first day with a manual entry", async () => {
     const settings = startingOn(null);
-    const view = await useCase({ ...linkedReaders(), settings }).execute(null);
+    const view = await useCase({ ...linkedReaders(), settings }).execute(
+      null,
+      "en",
+    );
 
     expect(view.start).toEqual(ago(DAYS - 1));
   });
@@ -246,7 +260,7 @@ describe("GetStatisticsInsights", () => {
   it("ignores every day before the start date, in every computation", async () => {
     const settings = startingOn(ago(29));
     const everything = { ...linkedReaders(), settings };
-    const view = await useCase(everything).execute(365);
+    const view = await useCase(everything).execute(365, "en");
     const { dayLogs, garminRecords } = linkedReaders();
     const onlyCounted: Partial<StatisticsReaders> = {
       settings,
@@ -262,7 +276,7 @@ describe("GetStatisticsInsights", () => {
     };
 
     expect(view.period).toMatchObject({ from: ago(29), days: 30 });
-    expect(view).toEqual(await useCase(onlyCounted).execute(365));
+    expect(view).toEqual(await useCase(onlyCounted).execute(365, "en"));
     expect(view.sentences.day).toContain("ince 16 Nov");
   });
 
@@ -273,7 +287,7 @@ describe("GetStatisticsInsights", () => {
     const view = await useCase({
       dayLogs,
       settings: startingOn(ago(39)),
-    }).execute(null);
+    }).execute(null, "en");
 
     expect(valuesOf(view, "weight")?.averages?.slice(0, 4)).toEqual([
       null,
@@ -297,7 +311,7 @@ describe("GetStatisticsInsights", () => {
       dayLogs,
       goals,
       settings: startingOn(ago(9)),
-    }).execute(90);
+    }).execute(90, "en");
 
     expect(sentences.week).toBeNull();
   });
@@ -319,7 +333,10 @@ describe("GetStatisticsInsights", () => {
       ]),
     ) as unknown as StatisticsReaders;
 
-    await new GetStatisticsInsights(watched, new FixedClock(NOON)).execute(365);
+    await new GetStatisticsInsights(watched, new FixedClock(NOON)).execute(
+      365,
+      "en",
+    );
 
     expect(new Set(called)).toEqual(
       new Set([

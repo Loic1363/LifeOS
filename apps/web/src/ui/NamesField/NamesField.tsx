@@ -6,6 +6,7 @@ import {
   suggestedNames,
   withSuggestedName,
 } from "./names-entry";
+import { useWording } from "../wording/WordingProvider";
 
 export interface NamesFieldProps {
   label: string;
@@ -30,6 +31,7 @@ export function NamesField({
   error,
   onChange,
 }: NamesFieldProps): ReactElement {
+  const { suggestions: suggestionsOf } = useWording().messages.entry.outings;
   const inputId = useId();
   const listId = useId();
   const messageId = useId();
@@ -130,7 +132,7 @@ export function NamesField({
           id={listId}
           className={styles["list"]}
           role="listbox"
-          aria-label={`${label} suggestions`}
+          aria-label={suggestionsOf(label)}
           hidden={!open}
         >
           {suggestions.map((name, index) => (

@@ -100,6 +100,11 @@ const UI_LAYER = {
 
 const WEB_LAYERS = [
   {
+    layer: "language",
+    forbiddenLayers: ["style", "ui", "data", "features", "app"],
+    forbiddenPackages: ["@lifeos/contracts", SERVER_STATE_LIBRARY, "react"],
+  },
+  {
     layer: "style",
     forbiddenLayers: ["ui", "data", "features", "app"],
     forbiddenPackages: ["@lifeos/contracts", SERVER_STATE_LIBRARY],

@@ -5,19 +5,8 @@ import {
   stretchParts,
   toLocalDate,
 } from "../../data";
-import {
-  formatLongestStretch,
-  formatStretch,
-  formatStretchDates,
-  stretchSlots,
-} from "../../style";
+import type { Wording } from "../../style";
 import type { StretchTimerSlot } from "../../ui";
-
-export const ALCOHOL_FREE_LABEL = "Alcohol-free for";
-export const LONGEST_STRETCH_LABEL = "Longest stretch";
-export const NO_DRINK_LOGGED = "No drink logged yet";
-export const SINCE_FRESH_START = "since your fresh start";
-export const SECONDS_UNIT = "s";
 
 export interface LongestStretchView {
   readonly duration: string;
@@ -43,7 +32,9 @@ function longestStretchView(
   startText: string,
   endText: string | null,
   now: Date,
+  wording: Wording,
 ): LongestStretchView {
+  const { formatLongestStretch, formatStretchDates } = wording.formats;
   const start = new Date(startText);
   const end = endText === null ? null : new Date(endText);
   return {
@@ -59,12 +50,15 @@ function longestStretchView(
 export function alcoholFreeView(
   stretch: AlcoholFreeStretchResponse | undefined,
   now: Date,
+  wording: Wording,
 ): AlcoholFreeView {
+  const { formatStretch, stretchSlots } = wording.formats;
+  const words = wording.messages.today.alcoholFree;
   if (stretch === undefined) {
     return { state: "loading" };
   }
   if (stretch.state === "no_data") {
-    return { state: "no_data", message: NO_DRINK_LOGGED };
+    return { state: "no_data", message: words.noDrink };
   }
   const elapsed = stretchParts(new Date(stretch.currentStretchStart), now);
   const { start, end } = stretch.longestStretch;
@@ -73,9 +67,10 @@ export function alcoholFreeView(
     reading: formatStretch(elapsed),
     slots: stretchSlots(elapsed).map((slot) => ({
       ...slot,
-      steady: slot.unit === SECONDS_UNIT,
+      steady: slot.unit === wording.messages.formats.stretch.units.seconds,
     })),
-    longest: longestStretchView(start, end, now),
-    origin: stretch.countedFrom === "fresh_start" ? SINCE_FRESH_START : null,
+    longest: longestStretchView(start, end, now, wording),
+    origin:
+      stretch.countedFrom === "fresh_start" ? words.sinceFreshStart : null,
   };
 }

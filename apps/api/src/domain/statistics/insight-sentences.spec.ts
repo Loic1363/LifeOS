@@ -16,13 +16,14 @@ import {
   type SentenceSources,
   insightSentences,
 } from "./insight-sentences.js";
-import { DELAY_TEXTS, linkSentence } from "./link-wording.js";
+import { linkSentence } from "./link-wording.js";
 import {
   LINK_CANDIDATES,
   LINK_DELAYS,
   LINK_DIRECTIONS,
 } from "./series-links.js";
 import { STATISTIC_SERIES_KEYS } from "./statistic-series.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 
 const DAYS = 90;
 const LAST_90_DAYS = "over the last 90 days";
@@ -62,6 +63,7 @@ const STRESS_LINK = testLink({
 
 function sentences(parts: Partial<SentenceSources> = {}): InsightSentences {
   return insightSentences({
+    language: "en",
     today: TUESDAY_15_DECEMBER,
     periodText: LAST_90_DAYS,
     series: seriesWith(DAYS),
@@ -206,27 +208,31 @@ describe("the sentence of the week", () => {
 
 describe("the goals in the sentences", () => {
   it("are the ones that are set, or the defaults the score counts with", () => {
-    expect(goalSentence("gymSets", EMPTY_GOALS)).toBe(
+    expect(goalSentence("gymSets", EMPTY_GOALS, "en")).toBe(
       "Your weekly target: 3 gym sessions.",
     );
     expect(
-      goalSentence("pagesRead", { ...EMPTY_GOALS, weeklyPagesRead: 70 }),
+      goalSentence("pagesRead", { ...EMPTY_GOALS, weeklyPagesRead: 70 }, "en"),
     ).toBe("Your weekly target: 70 pages.");
     expect(
-      goalSentence("alcoholicDrinks", { ...EMPTY_GOALS, weeklyDrinkLimit: 1 }),
+      goalSentence(
+        "alcoholicDrinks",
+        { ...EMPTY_GOALS, weeklyDrinkLimit: 1 },
+        "en",
+      ),
     ).toBe("Your weekly maximum: 1 drink.");
-    expect(goalSentence("weight", { ...EMPTY_GOALS, targetWeightKg: 92 })).toBe(
-      "Your target weight: 92 kg.",
-    );
+    expect(
+      goalSentence("weight", { ...EMPTY_GOALS, targetWeightKg: 92 }, "en"),
+    ).toBe("Your target weight: 92 kg.");
   });
 
   it("are left out when there is none", () => {
-    expect(goalSentence("weight", EMPTY_GOALS)).toBeNull();
-    expect(goalSentence("runningDistance", EMPTY_GOALS)).toBeNull();
-    expect(goalSentence("mood", EMPTY_GOALS)).toBeNull();
-    expect(weekSoFarSentence("mood", WEEK)).toBeNull();
+    expect(goalSentence("weight", EMPTY_GOALS, "en")).toBeNull();
+    expect(goalSentence("runningDistance", EMPTY_GOALS, "en")).toBeNull();
+    expect(goalSentence("mood", EMPTY_GOALS, "en")).toBeNull();
+    expect(weekSoFarSentence("mood", WEEK, "en")).toBeNull();
     expect(
-      weekSoFarSentence("runningDistance", { ...WEEK, targets: [] }),
+      weekSoFarSentence("runningDistance", { ...WEEK, targets: [] }, "en"),
     ).toBeNull();
   });
 
@@ -238,7 +244,7 @@ describe("the goals in the sentences", () => {
       "runningDistance",
     ] as const;
 
-    expect(keys.map((key) => weekSoFarSentence(key, WEEK))).toEqual([
+    expect(keys.map((key) => weekSoFarSentence(key, WEEK, "en"))).toEqual([
       "This week so far: 1 of 3 gym sessions.",
       "This week so far: 2 of 5 English episodes.",
       "This week so far: 18 of 70 pages.",
@@ -252,7 +258,12 @@ describe("the wording rules", () => {
     LINK_DELAYS.flatMap((delay) =>
       LINK_DIRECTIONS.flatMap((direction) =>
         (["high", "low"] as const).map((side) =>
-          linkSentence({ first, second, delay, direction }, LAST_90_DAYS, side),
+          linkSentence(
+            { first, second, delay, direction },
+            LAST_90_DAYS,
+            "en",
+            side,
+          ),
         ),
       ),
     ),
@@ -263,10 +274,10 @@ describe("the wording rules", () => {
     const texts = [
       ...linkSentences,
       ...STATISTIC_SERIES_KEYS.flatMap((key) => [
-        goalSentence(key, goals),
-        weekSoFarSentence(key, WEEK),
+        goalSentence(key, goals, "en"),
+        weekSoFarSentence(key, WEEK, "en"),
       ]),
-      ...Object.values(DELAY_TEXTS),
+      ...Object.values(statisticsWordsOf("en").delays),
       sentences({ milestone: MILESTONE }).week,
     ].filter((text) => text !== null);
 

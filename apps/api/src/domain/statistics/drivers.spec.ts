@@ -7,23 +7,19 @@ import {
 } from "../../../test/statistics-series.js";
 import { EMPTY_GOALS } from "../goals/goals.js";
 import type { DailySeries } from "./daily-values.js";
-import {
-  NO_HABIT_CLEAR,
-  NO_HABIT_READY,
-  driversOf,
-  habitSentence,
-} from "./drivers.js";
+import { habitNotReady, driversOf, habitSentence } from "./drivers.js";
 import { HABIT_KEYS } from "./habits.js";
 import {
   STATISTIC_SERIES_KEYS,
   type StatisticSeriesKey,
 } from "./statistic-series.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 
 const DAYS = 90;
 const HOUR = 3600;
 
 function driversFor(measure: StatisticSeriesKey, series: DailySeries) {
-  return driversOf(periodOf(series), measure, series, EMPTY_GOALS);
+  return driversOf(periodOf(series), measure, series, EMPTY_GOALS, "en");
 }
 
 function everyFew(days: number, yes: number, no: number, gap = 3) {
@@ -136,7 +132,7 @@ describe("driversOf", () => {
     );
 
     expect(habits[0]?.difference?.clear).toBe(false);
-    expect(sentence).toBe(NO_HABIT_CLEAR);
+    expect(sentence).toBe(statisticsWordsOf("en").noHabitClear);
   });
 
   it("counts the days it has while there are too few, and knows when there is nothing", () => {
@@ -150,7 +146,7 @@ describe("driversOf", () => {
     const coffee = short.habits.find(({ habit }) => habit === "severalCoffees");
 
     expect(short.state).toBe("tooFewDays");
-    expect(short.sentence).toBe(NO_HABIT_READY);
+    expect(short.sentence).toBe(habitNotReady("en"));
     expect(coffee).toMatchObject({
       one: { days: 3 },
       other: { days: 4 },
@@ -164,19 +160,25 @@ describe("the wording of a habit", () => {
   const habitSentences = HABIT_KEYS.flatMap((habit) =>
     STATISTIC_SERIES_KEYS.flatMap((measure) =>
       [-2, 2].map((value) =>
-        habitSentence(measure, {
-          habit,
-          difference: { value, low: value, high: value, clear: true },
-        }),
+        habitSentence(
+          measure,
+          {
+            habit,
+            difference: { value, low: value, high: value, clear: true },
+          },
+          "en",
+        ),
       ),
     ),
   );
 
   it("says that it goes with a value, and never gives a reason or advice", () => {
     expect(
-      [NO_HABIT_CLEAR, NO_HABIT_READY, ...habitSentences].filter((text) =>
-        CAUSAL_OR_MEDICAL.test(text),
-      ),
+      [
+        statisticsWordsOf("en").noHabitClear,
+        habitNotReady("en"),
+        ...habitSentences,
+      ].filter((text) => CAUSAL_OR_MEDICAL.test(text)),
     ).toEqual([]);
     expect(habitSentences.every((text) => /\bgo(es)? with\b/.test(text))).toBe(
       true,

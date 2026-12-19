@@ -1,6 +1,6 @@
 import type { ScorePillarKey } from "@lifeos/contracts";
 import { useId, useState, type ReactElement } from "react";
-import { ProgressBreakdownPanel, RingGauge } from "../../../ui";
+import { ProgressBreakdownPanel, RingGauge, useWording } from "../../../ui";
 import type { PillarRingView } from "./source-hero";
 import styles from "./source-hero.module.css";
 
@@ -69,8 +69,9 @@ export function PillarRings({
   rings,
   onIsolate,
 }: PillarRingsProps): ReactElement {
+  const { pillars } = useWording().messages.today.regions;
   return (
-    <div className={styles["rings"]} aria-label="Pillars" role="group">
+    <div className={styles["rings"]} aria-label={pillars} role="group">
       {rings.map((ring) => (
         <PillarRing key={ring.key} ring={ring} onIsolate={onIsolate} />
       ))}

@@ -1,4 +1,7 @@
+import type { Language } from "../language/language.js";
+import { toolsOf } from "../language/language-tools.js";
 import { roundTo } from "../numbers/rounding.js";
+import { type CountedUnit, insightWordsOf } from "./insight-words.js";
 
 export const INSIGHT_UNITS = [
   "score",
@@ -29,113 +32,115 @@ const MINUTES_PER_HOUR = 60;
 const METRES_PER_KILOMETRE = 1000;
 const MILLILITRES_PER_CENTILITRE = 10;
 const MILLILITRES_PER_LITRE = 1000;
-const THOUSANDS_GROUP = /\B(?=(\d{3})+(?!\d))/g;
-
-function grouped(value: number): string {
-  const [whole = "0", decimals] = String(Math.abs(value)).split(".");
-  const groupedWhole = whole.replace(THOUSANDS_GROUP, ",");
-  return decimals === undefined ? groupedWhole : `${groupedWhole}.${decimals}`;
-}
-
-function counted(
-  value: number,
-  decimals: number,
-  one: string,
-  several: string,
-): ValueText {
-  const shown = roundTo(value, decimals);
-  return { figure: grouped(shown), unit: ` ${shown === 1 ? one : several}` };
-}
 
 function alone(figure: string): ValueText {
   return { figure, unit: "" };
 }
 
-function durationText(seconds: number): string {
+function durationText(seconds: number, space: string): string {
   const minutes = Math.round(Math.max(0, seconds) / SECONDS_PER_MINUTE);
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
   const rest = minutes % MINUTES_PER_HOUR;
   if (hours === 0) {
-    return `${String(rest)} min`;
+    return `${String(rest)}${space}min`;
   }
   return rest === 0
-    ? `${String(hours)} h`
-    : `${String(hours)} h ${String(rest)} min`;
+    ? `${String(hours)}${space}h`
+    : [String(hours), "h", String(rest), "min"].join(space);
 }
 
-function holdText(seconds: number): string {
+function holdText(seconds: number, space: string): string {
   const whole = Math.round(Math.max(0, seconds));
   return whole < SECONDS_PER_MINUTE
-    ? `${String(whole)} s`
-    : `${String(Math.floor(whole / SECONDS_PER_MINUTE))} min ${String(whole % SECONDS_PER_MINUTE).padStart(2, "0")} s`;
+    ? `${String(whole)}${space}s`
+    : [
+        String(Math.floor(whole / SECONDS_PER_MINUTE)),
+        "min",
+        String(whole % SECONDS_PER_MINUTE).padStart(2, "0"),
+        "s",
+      ].join(space);
 }
 
-function distanceText(metres: number): ValueText {
-  const wholeMetres = roundTo(metres, 0);
-  return wholeMetres < METRES_PER_KILOMETRE
-    ? { figure: String(wholeMetres), unit: " m" }
-    : {
-        figure: String(roundTo(metres / METRES_PER_KILOMETRE, 1)),
-        unit: " km",
-      };
-}
-
-function volumeText(millilitres: number): ValueText {
-  return millilitres < MILLILITRES_PER_LITRE
-    ? {
-        figure: String(roundTo(millilitres / MILLILITRES_PER_CENTILITRE, 1)),
-        unit: " cl",
-      }
-    : {
-        figure: String(roundTo(millilitres / MILLILITRES_PER_LITRE, 2)),
-        unit: " L",
-      };
-}
-
-export function valueText(value: number, unit: InsightUnit): ValueText {
+export function valueText(
+  value: number,
+  unit: InsightUnit,
+  language: Language,
+): ValueText {
+  const { figure, grouped, nounFor, unitSpace } = toolsOf(language);
+  const { units } = insightWordsOf(language);
+  const measured = (amount: number, symbol: string): ValueText => ({
+    figure: figure(amount),
+    unit: `${unitSpace}${symbol}`,
+  });
+  const counted = (decimals: number, counts: CountedUnit): ValueText => {
+    const shown = roundTo(value, decimals);
+    return {
+      figure: grouped(Math.abs(shown)),
+      unit: ` ${nounFor(shown, units[counts])}`,
+    };
+  };
   switch (unit) {
     case "score":
-      return alone(String(roundTo(value, 0)));
+      return alone(figure(roundTo(value, 0)));
     case "duration":
-      return alone(durationText(value));
+      return alone(durationText(value, unitSpace));
     case "steps":
-      return counted(value, 0, "step", "steps");
+      return counted(0, "step");
     case "distance":
-      return distanceText(value);
+      return roundTo(value, 0) < METRES_PER_KILOMETRE
+        ? measured(roundTo(value, 0), "m")
+        : measured(roundTo(value / METRES_PER_KILOMETRE, 1), "km");
     case "heartRate":
-      return { figure: String(roundTo(value, 0)), unit: " bpm" };
+      return measured(roundTo(value, 0), "bpm");
     case "drinks":
-      return counted(value, 1, "drink", "drinks");
+      return counted(1, "drink");
     case "days":
-      return counted(value, 1, "day", "days");
+      return counted(1, "day");
     case "kilocalories":
-      return { figure: grouped(roundTo(value, 0)), unit: " kcal" };
+      return {
+        figure: grouped(roundTo(value, 0)),
+        unit: `${unitSpace}kcal`,
+      };
     case "volume":
-      return volumeText(value);
+      return value < MILLILITRES_PER_LITRE
+        ? measured(roundTo(value / MILLILITRES_PER_CENTILITRE, 1), "cl")
+        : measured(roundTo(value / MILLILITRES_PER_LITRE, 2), "L");
     case "cups":
-      return counted(value, 1, "cup", "cups");
+      return counted(1, "cup");
     case "weight":
-      return { figure: String(roundTo(value, 2)), unit: " kg" };
+      return measured(roundTo(value, 2), "kg");
     case "load":
-      return { figure: grouped(roundTo(value, 2)), unit: " kg" };
+      return { figure: grouped(roundTo(value, 2)), unit: `${unitSpace}kg` };
     case "reps":
-      return counted(value, 0, "rep", "reps");
+      return counted(0, "rep");
     case "hold":
-      return alone(holdText(value));
+      return alone(holdText(value, unitSpace));
   }
 }
 
-export function averageText(value: number, unit: InsightUnit): ValueText {
-  if (unit === "weight") {
-    return { figure: String(roundTo(value, 1)), unit: " kg" };
-  }
-  if (unit === "load") {
-    return { figure: grouped(roundTo(value, 0)), unit: " kg" };
-  }
-  return valueText(value, unit);
+const AVERAGE_DECIMALS: Partial<Record<InsightUnit, number>> = {
+  weight: 1,
+  load: 0,
+};
+
+export function averageText(
+  value: number,
+  unit: InsightUnit,
+  language: Language,
+): ValueText {
+  const decimals = AVERAGE_DECIMALS[unit];
+  return valueText(
+    decimals === undefined ? value : roundTo(value, decimals),
+    unit,
+    language,
+  );
 }
 
-export function formatInsightValue(value: number, unit: InsightUnit): string {
-  const text = valueText(value, unit);
+export function formatInsightValue(
+  value: number,
+  unit: InsightUnit,
+  language: Language,
+): string {
+  const text = valueText(value, unit, language);
   return `${text.figure}${text.unit}`;
 }

@@ -18,6 +18,7 @@ import {
   IconButton,
   SeriesChart,
   type BoardSpan,
+  useWording,
 } from "../../ui";
 import {
   myChartView,
@@ -26,7 +27,7 @@ import {
   type MyChartView,
 } from "./my-charts-view";
 import styles from "./my-charts.module.css";
-import { SERIES_LABELS } from "./series-catalogue";
+import { seriesLabel } from "./series-catalogue";
 
 export interface ChartMove {
   readonly id: number;
@@ -59,8 +60,10 @@ function DeleteQuestion({
   onCancel: () => void;
   onDelete: () => void;
 }): ReactElement {
+  const { common, statistics } = useWording().messages;
+  const words = statistics.myCharts;
   const group = useRef<HTMLDivElement>(null);
-  const question = `Delete “${title}”?`;
+  const question = words.deleteQuestion(title);
   useEffect(() => {
     group.current?.querySelector("button")?.focus();
   }, []);
@@ -77,9 +80,9 @@ function DeleteQuestion({
       }}
     >
       <span className={styles["questionText"]}>{question}</span>
-      <Button onClick={onCancel}>Cancel</Button>
+      <Button onClick={onCancel}>{common.cancel}</Button>
       <Button variant="danger" onClick={onDelete}>
-        Delete
+        {words.confirmDelete}
       </Button>
     </div>
   );
@@ -95,6 +98,7 @@ function ChartActions({
   onEdit,
   onDelete,
 }: ActionsProps): ReactElement {
+  const words = useWording().messages.statistics.myCharts;
   const [asking, setAsking] = useState(false);
   const returnsToDelete = useRef(false);
   const buttons = useRef<HTMLDivElement>(null);
@@ -140,11 +144,11 @@ function ChartActions({
       ref={buttons}
       className={styles["actions"]}
       role="group"
-      aria-label={`Actions of ${title}`}
+      aria-label={words.actionsOf(title)}
     >
       <IconButton
         icon={<Icon glyph={AltArrowUpIcon} />}
-        label={`Move ${title} up`}
+        label={words.moveUp(title)}
         disabled={first}
         onClick={() => {
           onMove(-1);
@@ -152,7 +156,7 @@ function ChartActions({
       />
       <IconButton
         icon={<Icon glyph={AltArrowDownIcon} />}
-        label={`Move ${title} down`}
+        label={words.moveDown(title)}
         disabled={last}
         onClick={() => {
           onMove(1);
@@ -160,12 +164,12 @@ function ChartActions({
       />
       <IconButton
         icon={<Icon glyph={PenIcon} />}
-        label={`Edit ${title}`}
+        label={words.edit(title)}
         onClick={onEdit}
       />
       <IconButton
         icon={<Icon glyph={TrashBinMinimalisticIcon} />}
-        label={`Delete ${title}`}
+        label={words.delete(title)}
         onClick={() => {
           setAsking(true);
         }}
@@ -181,9 +185,11 @@ function Legend({
   chart: StatisticsChart;
   view: MyChartView | null;
 }): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.statistics.myCharts;
   const looks = seriesLooks(chart.series);
   return (
-    <ul className={styles["legend"]} aria-label={`Series of ${chart.title}`}>
+    <ul className={styles["legend"]} aria-label={words.seriesOf(chart.title)}>
       {chart.series.map((key, index) => {
         const look = looks[index];
         return (
@@ -191,7 +197,7 @@ function Legend({
             {look !== undefined && (
               <ChartSwatch kind={chart.type} series={look} />
             )}
-            {SERIES_LABELS[key]}
+            {seriesLabel(key, wording)}
             <span className={styles["range"]}>
               {view?.series.find((each) => each.key === key)?.range}
             </span>
@@ -208,10 +214,11 @@ export function MyChart({
   span,
   ...actions
 }: MyChartProps): ReactElement {
+  const wording = useWording();
   const titleId = useId();
   const view = useMemo(
-    () => (answer === undefined ? null : myChartView(chart, answer)),
-    [chart, answer],
+    () => (answer === undefined ? null : myChartView(chart, answer, wording)),
+    [chart, answer, wording],
   );
   return (
     <li className={styles["chart"]}>

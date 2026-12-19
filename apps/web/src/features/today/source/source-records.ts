@@ -1,5 +1,5 @@
 import type { CalendarDateText, RecordsResponse } from "@lifeos/contracts";
-import { formatDistance, formatWeight, stepsParts } from "../../../style";
+import type { Wording } from "../../../style";
 import type { HighlightItem, HighlightsFit } from "../../../ui";
 import { recordDate, recordHighlights } from "../milestone";
 import type { HeroSpan } from "./source-hero";
@@ -10,18 +10,6 @@ export const WEAKEST_RECORDS_SHOWN = {
   gymSessionsInBestWeek: 3,
   bestRunningWeekM: 5000,
 } as const;
-
-export const RECORD_TITLES = {
-  bestSleep: "Best sleep, 30 nights",
-  lowestWeight: "Lowest weight",
-  mostSteps: "Most steps in a day",
-  bestRunningWeek: "Best running week",
-  mostGymSessions: "Gym sessions, best week",
-} as const;
-
-const SHORTER_TITLES: Readonly<Record<string, string>> = {
-  "best-sleep": RECORD_TITLES.bestSleep,
-};
 
 interface DatedHighlight {
   readonly date: CalendarDateText;
@@ -36,8 +24,10 @@ export interface SourceRecords {
 function shared(
   records: RecordsResponse,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): readonly DatedHighlight[] {
-  const highlights = recordHighlights(records, today);
+  const titles = wording.messages.today.milestone.shortTitles;
+  const highlights = recordHighlights(records, today, wording);
   const dated: readonly [string, CalendarDateText | undefined][] = [
     ["longest-run", records.longestRun?.date],
     ["best-sleep", records.bestSleep?.date],
@@ -46,14 +36,25 @@ function shared(
     const item = highlights.find((highlight) => highlight.key === key);
     return item === undefined || date === undefined
       ? []
-      : [{ date, item: { ...item, title: SHORTER_TITLES[key] ?? item.title } }];
+      : [
+          {
+            date,
+            item:
+              key === "best-sleep"
+                ? { ...item, title: titles.bestSleep }
+                : item,
+          },
+        ];
   });
 }
 
 function added(
   records: RecordsResponse,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): readonly DatedHighlight[] {
+  const { formatDistance, formatWeight, stepsParts } = wording.formats;
+  const titles = wording.messages.today.milestone.shortTitles;
   const { lowestWeight, mostSteps, bestRunningWeek, mostGymSessions } = records;
   const candidates: readonly (DatedHighlight | null)[] = [
     lowestWeight === null || lowestWeight.date === today
@@ -63,9 +64,9 @@ function added(
           item: {
             key: "lowest-weight",
             marker: "body",
-            title: RECORD_TITLES.lowestWeight,
+            title: titles.lowestWeight,
             value: formatWeight(lowestWeight.weightKg),
-            detail: recordDate(lowestWeight.date, today),
+            detail: recordDate(lowestWeight.date, today, wording),
           },
         },
     mostSteps === null
@@ -75,9 +76,9 @@ function added(
           item: {
             key: "most-steps",
             marker: "activity",
-            title: RECORD_TITLES.mostSteps,
+            title: titles.mostSteps,
             value: stepsParts(mostSteps.steps).value,
-            detail: recordDate(mostSteps.date, today),
+            detail: recordDate(mostSteps.date, today, wording),
           },
         },
     bestRunningWeek === null ||
@@ -88,9 +89,9 @@ function added(
           item: {
             key: "best-running-week",
             marker: "activity",
-            title: RECORD_TITLES.bestRunningWeek,
+            title: titles.bestRunningWeek,
             value: formatDistance(bestRunningWeek.distanceM),
-            detail: recordDate(bestRunningWeek.date, today),
+            detail: recordDate(bestRunningWeek.date, today, wording),
           },
         },
     mostGymSessions === null ||
@@ -101,9 +102,9 @@ function added(
           item: {
             key: "most-gym-sessions",
             marker: "gym",
-            title: RECORD_TITLES.mostGymSessions,
+            title: titles.mostGymSessions,
             value: String(mostGymSessions.sessions),
-            detail: recordDate(mostGymSessions.date, today),
+            detail: recordDate(mostGymSessions.date, today, wording),
           },
         },
   ];
@@ -115,11 +116,12 @@ function added(
 export function sourceRecordHighlights(
   records: RecordsResponse | undefined,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): readonly HighlightItem[] {
   if (records === undefined) {
     return [];
   }
-  return [...shared(records, today), ...added(records, today)]
+  return [...shared(records, today, wording), ...added(records, today, wording)]
     .map((entry, order) => ({ ...entry, order }))
     .sort((left, right) =>
       left.date === right.date
@@ -133,8 +135,9 @@ export function sourceRecords(
   records: RecordsResponse | undefined,
   today: CalendarDateText | undefined,
   span: HeroSpan,
+  wording: Wording,
 ): SourceRecords {
-  const highlights = sourceRecordHighlights(records, today);
+  const highlights = sourceRecordHighlights(records, today, wording);
   return span === "wide"
     ? { highlights, fit: "space" }
     : { highlights: highlights.slice(0, ONE_COLUMN_RECORDS), fit: "all" };

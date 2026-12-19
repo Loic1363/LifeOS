@@ -1,4 +1,5 @@
 import type { Goals } from "../goals/goals.js";
+import type { Language } from "../language/language.js";
 import {
   type AdjustedSeries,
   adjustedSeries,
@@ -7,7 +8,7 @@ import {
 } from "./adjusted-comparison.js";
 import { betterSide } from "./better-direction.js";
 import { type DailySeries, presentValues } from "./daily-values.js";
-import { differenceTexts, listed, sideAtMoment } from "./difference-wording.js";
+import { differenceTexts, sideAtMoment } from "./difference-wording.js";
 import {
   type GroupComparison,
   inOrderOfSize,
@@ -22,20 +23,20 @@ import {
   isHabitMeasuredWith,
   lagAfterHabit,
 } from "./habits.js";
-import { DELAY_TEXTS } from "./link-wording.js";
+import { delayText } from "./link-wording.js";
 import {
   type LagDays,
   type ReadinessState,
   delayOf,
   hasAnyValue,
 } from "./series-links.js";
-import type { SeriesSide } from "./series-wording.js";
 import type { StatisticSeriesKey } from "./statistic-series.js";
 import type { StatisticsPeriod } from "./statistics-period.js";
 import {
   ADJUSTMENT_MINIMUM_DAYS,
   COMPARISON_MINIMUM_DAYS,
 } from "./statistics-thresholds.js";
+import { type SeriesSide, statisticsWordsOf } from "./statistics-words.js";
 
 export interface HabitComparison extends GroupComparison {
   readonly habit: HabitKey;
@@ -91,30 +92,45 @@ function compareHabits(
 export function habitSentence(
   measure: StatisticSeriesKey,
   { habit, difference }: Pick<HabitComparison, "habit" | "difference">,
+  language: Language,
 ): string {
   if (difference === null) {
     return "";
   }
-  const { name, plural, series } = HABITS[habit];
+  const { habits, goWith, withDifference } = statisticsWordsOf(language);
+  const { name, plural } = habits[habit];
   const delay = delayOf({
-    first: series,
+    first: HABITS[habit].series,
     second: measure,
     lagDays: lagAfterHabit(habit),
   });
-  return `${name} ${plural ? "go" : "goes"} with ${sideAtMoment(measure, difference, DELAY_TEXTS[delay])} (${differenceTexts(measure, difference).text})`;
+  return withDifference(
+    goWith(
+      name,
+      plural,
+      sideAtMoment(measure, difference, delayText(delay, language), language),
+    ),
+    differenceTexts(measure, difference, language).text,
+  );
 }
 
-export const NO_HABIT_READY = `Nothing is clear yet. A habit is compared once it has ${String(COMPARISON_MINIMUM_DAYS)} days with it and ${String(COMPARISON_MINIMUM_DAYS)} days without it, and the measure ${String(ADJUSTMENT_MINIMUM_DAYS)} days with a value.`;
-export const NO_HABIT_CLEAR =
-  "Nothing is clear yet: no habit goes with a reliable difference.";
+export function habitNotReady(language: Language): string {
+  return statisticsWordsOf(language).habitNotReady(
+    COMPARISON_MINIMUM_DAYS,
+    ADJUSTMENT_MINIMUM_DAYS,
+  );
+}
 
 function driversSentence(
   measure: StatisticSeriesKey,
   habits: readonly HabitComparison[],
   better: SeriesSide | null,
+  language: Language,
 ): string {
+  const { clearest, favorable, labelled, noHabitClear, unfavorable } =
+    statisticsWordsOf(language);
   if (habits.every(({ difference }) => difference === null)) {
-    return NO_HABIT_READY;
+    return habitNotReady(language);
   }
   const clear = habits.filter(({ difference }) => difference?.clear === true);
   const higher = clear.find(({ difference }) => (difference?.value ?? 0) > 0);
@@ -122,22 +138,24 @@ function driversSentence(
   const said = (
     better === "low"
       ? [
-          { label: "Favorable", line: lower },
-          { label: "Unfavorable", line: higher },
+          { label: favorable, line: lower },
+          { label: unfavorable, line: higher },
         ]
       : [
-          { label: "Favorable", line: higher },
-          { label: "Unfavorable", line: lower },
+          { label: favorable, line: higher },
+          { label: unfavorable, line: lower },
         ]
   ).flatMap(({ label, line }) =>
-    line === undefined ? [] : [{ label, text: habitSentence(measure, line) }],
+    line === undefined
+      ? []
+      : [{ label, text: habitSentence(measure, line, language) }],
   );
   if (said.length === 0) {
-    return NO_HABIT_CLEAR;
+    return noHabitClear;
   }
   return better === null
-    ? `Clearest: ${listed(said.map(({ text }) => text))}.`
-    : said.map(({ label, text }) => `${label}: ${text}.`).join(" ");
+    ? clearest(said.map(({ text }) => text))
+    : said.map(({ label, text }) => labelled(label, text)).join(" ");
 }
 
 export function driversOf(
@@ -145,6 +163,7 @@ export function driversOf(
   measure: StatisticSeriesKey,
   series: DailySeries,
   goals: Goals,
+  language: Language,
 ): Drivers {
   const habits = inOrderOfSize(
     compareHabits(period, measure, series),
@@ -160,6 +179,7 @@ export function driversOf(
       measure,
       habits,
       betterSide(measure, goals, presentValues(series[measure]).at(-1) ?? null),
+      language,
     ),
     habits,
     skipped: HABIT_KEYS.filter((habit) => isHabitMeasuredWith(habit, measure)),

@@ -3,7 +3,6 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   OccurrenceActionButtons,
-  moreActionsLabel,
   type ActionsLayout,
 } from "./OccurrenceActions";
 import {
@@ -51,9 +50,9 @@ function shownControls(): (string | null)[] {
 
 function openMore(title: string): HTMLElement {
   fireEvent.click(
-    screen.getByRole("button", { name: moreActionsLabel(title) }),
+    screen.getByRole("button", { name: `More actions for ${title}` }),
   );
-  return screen.getByRole("menu", { name: moreActionsLabel(title) });
+  return screen.getByRole("menu", { name: `More actions for ${title}` });
 }
 
 describe("the actions of an occurrence, every one visible", () => {

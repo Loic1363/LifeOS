@@ -1,30 +1,10 @@
 import {
   GARMIN_KEY_EXPIRY_WARNING_DAYS,
   type GarminStatusResponse,
-  type GarminSyncErrorCode,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../data";
-import { formatDayMonthYear, formatTimeAgo } from "../../style";
+import type { Wording } from "../../style";
 import type { SyncState } from "../../ui";
-
-export const SYNC_ACTION_LABEL = "Sync Garmin";
-export const SYNCING = "Syncing…";
-export const CHECKING = "Checking Garmin…";
-export const NEVER_SYNCED = "Never synced";
-export const NOT_SET_UP = "Garmin not set up";
-export const STATUS_UNAVAILABLE = "Garmin status unavailable";
-export const START_FAILED = "Couldn't start the sync";
-
-export const SYNC_ERROR_MESSAGES: Readonly<
-  Record<GarminSyncErrorCode, string>
-> = {
-  not_configured: "No Garmin key on the server",
-  key_rejected: "Garmin key rejected",
-  rate_limited: "Garmin asked to wait",
-  garmin_unavailable: "Garmin unavailable",
-  unexpected_response: "Unexpected answer from Garmin",
-  interrupted: "Sync interrupted",
-};
 
 export interface SyncViewSources {
   readonly status: GarminStatusResponse | undefined;
@@ -39,45 +19,43 @@ export interface SyncView {
   readonly status: string;
 }
 
-function failureText(code: GarminSyncErrorCode | null): string {
-  return `Sync failed: ${SYNC_ERROR_MESSAGES[code ?? "unexpected_response"]}`;
-}
-
-export function syncView({
-  status,
-  statusFailed,
-  starting,
-  startFailed,
-  now,
-}: SyncViewSources): SyncView {
+export function syncView(
+  { status, statusFailed, starting, startFailed, now }: SyncViewSources,
+  { messages, formats }: Wording,
+): SyncView {
+  const words = messages.garmin;
   if (starting || status?.state === "running") {
-    return { state: "running", status: SYNCING };
+    return { state: "running", status: words.syncing };
   }
   if (startFailed) {
-    return { state: "error", status: START_FAILED };
+    return { state: "error", status: words.startFailed };
   }
   if (status === undefined) {
     return statusFailed
-      ? { state: "error", status: STATUS_UNAVAILABLE }
-      : { state: "idle", status: CHECKING };
+      ? { state: "error", status: words.statusUnavailable }
+      : { state: "idle", status: words.checking };
   }
   if (status.lastSync?.outcome === "failed") {
-    return { state: "error", status: failureText(status.lastSync.errorCode) };
+    const reason = status.lastSync.errorCode ?? "unexpected_response";
+    return { state: "error", status: words.failed(words.errors[reason]) };
   }
   if (status.lastSuccessAt !== null) {
     return {
       state: "idle",
-      status: `Synced ${formatTimeAgo(new Date(status.lastSuccessAt), now)}`,
+      status: words.synced(
+        formats.formatTimeAgo(new Date(status.lastSuccessAt), now),
+      ),
     };
   }
   return {
     state: "idle",
-    status: status.configured ? NEVER_SYNCED : NOT_SET_UP,
+    status: status.configured ? words.neverSynced : words.notSetUp,
   };
 }
 
 export function keyExpiryNotice(
   status: GarminStatusResponse | undefined,
+  { messages, formats }: Wording,
 ): string | null {
   if (
     status?.keyExpiresOn === undefined ||
@@ -87,8 +65,8 @@ export function keyExpiryNotice(
   ) {
     return null;
   }
-  const date = formatDayMonthYear(toLocalDate(status.keyExpiresOn));
-  const when =
-    status.keyDaysLeft < 0 ? `expired on ${date}` : `expires on ${date}`;
-  return `Your Garmin key ${when}. Create a new one in Garmin Connect and update the server.`;
+  const date = formats.formatDayMonthYear(toLocalDate(status.keyExpiresOn));
+  return status.keyDaysLeft < 0
+    ? messages.garmin.keyExpired(date)
+    : messages.garmin.keyExpires(date);
 }

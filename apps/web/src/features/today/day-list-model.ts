@@ -1,8 +1,7 @@
 import type { CalendarDateText, PlanOccurrence } from "@lifeos/contracts";
 import { daysBetween } from "../../data";
-import type { AreaName } from "../../style";
+import type { AreaName, Wording } from "../../style";
 import {
-  areaLabels,
   type ListGroupTone,
   type MarkedState,
   type MarkerArea,
@@ -60,37 +59,46 @@ export interface DayListGroup {
   readonly lines: readonly DayLine[];
 }
 
-export const HOME_LABEL = "Home";
-export const DAY_LABEL = "Day";
 export const SEPARATOR = " · ";
 
-export function areaLabelOf(area: MarkerArea): string {
+export function areaLabelOf(area: MarkerArea, wording: Wording): string {
+  const words = wording.messages.today.list;
+  const areas = wording.messages.common.areas;
   if (area === "home") {
-    return HOME_LABEL;
+    return words.home;
   }
-  return area === "neutral" ? DAY_LABEL : areaLabels[area];
+  return area === "neutral" ? words.day : areas[area];
 }
 
-export function areaOf(area: MarkerArea): Pick<DayLine, "area" | "areaLabel"> {
-  return { area, areaLabel: areaLabelOf(area) };
+export function areaOf(
+  area: MarkerArea,
+  wording: Wording,
+): Pick<DayLine, "area" | "areaLabel"> {
+  return { area, areaLabel: areaLabelOf(area, wording) };
 }
 
-export function openAreaAction(area: AreaName): DayLineAction {
-  return { kind: "area", area, label: `Open ${areaLabels[area]}` };
+export function openAreaAction(
+  area: AreaName,
+  wording: Wording,
+): DayLineAction {
+  const words = wording.messages.today.list;
+  const areas = wording.messages.common.areas;
+  return { kind: "area", area, label: words.openArea(areas[area]) };
 }
-
-export const ENDS_TODAY = "Ends today";
-export const ENDS_TOMORROW = "Ends tomorrow";
 
 export function periodEndChip(
   today: CalendarDateText,
   periodEnd: CalendarDateText,
+  wording: Wording,
 ): DayLineChip | undefined {
+  const words = wording.messages.today.list;
   const daysLeft = daysBetween(today, periodEnd);
   if (daysLeft === 0) {
-    return { text: ENDS_TODAY, tone: "warning" };
+    return { text: words.endsToday, tone: "warning" };
   }
-  return daysLeft === 1 ? { text: ENDS_TOMORROW, tone: "neutral" } : undefined;
+  return daysLeft === 1
+    ? { text: words.endsTomorrow, tone: "neutral" }
+    : undefined;
 }
 
 export function withChip(chip: DayLineChip | undefined): Pick<DayLine, "chip"> {

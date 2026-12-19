@@ -6,14 +6,7 @@ import type {
   RunningWeek,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../data";
-import {
-  formatDate,
-  formatKilometres,
-  formatPlanAmount,
-  formatPlanPercent,
-  formatPlanProgress,
-  formatSessions,
-} from "../../style";
+import { formatCapitalized, type Wording } from "../../style";
 import { stateLabelOf } from "../plans/occurrence-view";
 import {
   SEPARATOR,
@@ -31,10 +24,6 @@ import {
   routineAreaOf,
 } from "./day-list-plans";
 
-export const TO_WATCH_MARK = "To watch";
-export const GOAL_REACHED = "Goal reached";
-export const GYM_THIS_WEEK = "Gym this week";
-export const RUNNING_THIS_WEEK = "Running this week";
 export const GYM_WEEK_KEY = "gym-week";
 export const RUNNING_WEEK_KEY = "running-week";
 
@@ -67,29 +56,24 @@ function toTenths(value: number): number {
   return Math.round(value * TENTHS) / TENTHS;
 }
 
-function toGo(amount: string): string {
-  return `${amount} to go`;
-}
-
-function endsOn(periodEnd: CalendarDateText): string {
-  return `ends ${formatDate(toLocalDate(periodEnd))}`;
-}
-
-function capitalised(text: string): string {
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+function endsOn(periodEnd: CalendarDateText, wording: Wording): string {
+  const { formatDate } = wording.formats;
+  const words = wording.messages.today.list;
+  return words.endsOn(formatDate(toLocalDate(periodEnd)));
 }
 
 function watchedContext(
   progress: string | null,
   periodEnd: CalendarDateText,
   endChip: DayLineChip | undefined,
+  wording: Wording,
 ): string | undefined {
   if (endChip !== undefined) {
     return progress ?? undefined;
   }
   return progress === null
-    ? capitalised(endsOn(periodEnd))
-    : `${progress}${SEPARATOR}${endsOn(periodEnd)}`;
+    ? formatCapitalized(endsOn(periodEnd, wording))
+    : `${progress}${SEPARATOR}${endsOn(periodEnd, wording)}`;
 }
 
 function fractionOf(amount: number, target: number): number {
@@ -103,44 +87,53 @@ function holdsToday(
   return period.from <= today && today <= period.to;
 }
 
-function sessionsText(sessions: number): string {
-  return `${String(sessions)} ${sessions === 1 ? "session" : "sessions"}`;
-}
-
-function watchedGymWeek(week: GymWeek, today: CalendarDateText): WatchedGoal {
-  const endChip = periodEndChip(today, week.to);
+function watchedGymWeek(
+  week: GymWeek,
+  today: CalendarDateText,
+  wording: Wording,
+): WatchedGoal {
+  const { formatCount, formatToGo, formatSessions } = wording.formats;
+  const words = wording.messages.today.list;
+  const endChip = periodEndChip(today, week.to, wording);
   const sessions = formatSessions(week.sessions, week.target);
   return {
     periodEnd: week.to,
     line: {
       key: GYM_WEEK_KEY,
       mark: "watch",
-      markLabel: TO_WATCH_MARK,
-      name: GYM_THIS_WEEK,
-      ...areaOf("gym"),
-      value: toGo(sessionsText(week.target - week.sessions)),
+      markLabel: words.toWatch,
+      name: words.gymThisWeek,
+      ...areaOf("gym", wording),
+      value: formatToGo(
+        formatCount(
+          week.target - week.sessions,
+          wording.messages.formats.nouns.session,
+        ),
+      ),
       ...withChip(endChip),
       progress: {
         fraction: fractionOf(week.sessions, week.target),
         text: sessions,
       },
-      ...withContext(watchedContext(sessions, week.to, endChip)),
-      action: openAreaAction("gym"),
+      ...withContext(watchedContext(sessions, week.to, endChip, wording)),
+      action: openAreaAction("gym", wording),
     },
   };
 }
 
-function reachedGymWeek(week: GymWeek): DayLine {
+function reachedGymWeek(week: GymWeek, wording: Wording): DayLine {
+  const { formatSessions } = wording.formats;
+  const words = wording.messages.today.list;
   return {
     key: GYM_WEEK_KEY,
     mark: "done",
-    markLabel: GOAL_REACHED,
-    name: GYM_THIS_WEEK,
-    ...areaOf("gym"),
+    markLabel: words.goalReached,
+    name: words.gymThisWeek,
+    ...areaOf("gym", wording),
     value: formatSessions(week.sessions, week.target),
-    chip: { text: GOAL_REACHED, tone: "ok" },
-    context: capitalised(endsOn(week.to)),
-    action: openAreaAction("gym"),
+    chip: { text: words.goalReached, tone: "ok" },
+    context: formatCapitalized(endsOn(week.to, wording)),
+    action: openAreaAction("gym", wording),
   };
 }
 
@@ -148,7 +141,10 @@ function watchedRunningWeek(
   week: RunningWeek,
   goalKm: number | null,
   today: CalendarDateText,
+  wording: Wording,
 ): readonly WatchedGoal[] {
+  const { formatToGo, formatKilometres } = wording.formats;
+  const words = wording.messages.today.list;
   if (goalKm === null || goalKm <= 0) {
     return [];
   }
@@ -156,22 +152,22 @@ function watchedRunningWeek(
   if (kilometres >= goalKm) {
     return [];
   }
-  const endChip = periodEndChip(today, week.to);
-  const missing = toGo(formatKilometres(toTenths(goalKm - kilometres)));
+  const endChip = periodEndChip(today, week.to, wording);
+  const missing = formatToGo(formatKilometres(toTenths(goalKm - kilometres)));
   return [
     {
       periodEnd: week.to,
       line: {
         key: RUNNING_WEEK_KEY,
         mark: "watch",
-        markLabel: TO_WATCH_MARK,
-        name: RUNNING_THIS_WEEK,
-        ...areaOf("activity"),
+        markLabel: words.toWatch,
+        name: words.runningThisWeek,
+        ...areaOf("activity", wording),
         value: missing,
         ...withChip(endChip),
         progress: { fraction: fractionOf(kilometres, goalKm), text: missing },
-        ...withContext(watchedContext(null, week.to, endChip)),
-        action: openAreaAction("activity"),
+        ...withContext(watchedContext(null, week.to, endChip, wording)),
+        action: openAreaAction("activity", wording),
       },
     },
   ];
@@ -196,11 +192,12 @@ function isOpen(occurrence: PlanOccurrence): boolean {
 function goalLine(
   occurrence: GoalOccurrence,
   today: CalendarDateText,
+  wording: Wording,
 ): Pick<DayLine, "key" | "name" | "area" | "areaLabel" | "action"> {
   return {
     key: occurrenceKey(occurrence),
     name: occurrence.title,
-    ...routineAreaOf(occurrence.category),
+    ...routineAreaOf(occurrence.category, wording),
     ...occurrenceAction(occurrence, today),
   };
 }
@@ -219,46 +216,48 @@ export function reachedDayOf(
     : null;
 }
 
-export const MISSED_PERIOD = "Missed";
-export const DECLINED_PERIOD = "Declined";
-
 function timesLine(
   period: PlanPeriod,
   today: CalendarDateText,
-  actedOn: PlanOccurrence | null = period.toActOn,
+  actedOn: PlanOccurrence | null,
+  wording: Wording,
 ): Pick<DayLine, "key" | "name" | "area" | "areaLabel" | "action"> {
   return {
     key: `period-${String(period.planId)}@${period.to}`,
     name: period.title,
-    ...routineAreaOf(period.category),
+    ...routineAreaOf(period.category, wording),
     ...(actedOn === null ? {} : occurrenceAction(actedOn, today)),
   };
 }
 
-function timesProgress(period: PlanPeriod): string {
+function timesProgress(period: PlanPeriod, wording: Wording): string {
+  const { formatPlanProgress } = wording.formats;
   return formatPlanProgress(period.amount, period.target, period.unit);
 }
 
 function watchedTimes(
   period: PlanPeriod,
   today: CalendarDateText,
+  wording: Wording,
 ): WatchedGoal {
-  const endChip = periodEndChip(today, period.to);
-  const progress = timesProgress(period);
+  const { formatToGo, formatPlanAmount } = wording.formats;
+  const words = wording.messages.today.list;
+  const endChip = periodEndChip(today, period.to, wording);
+  const progress = timesProgress(period, wording);
   const left = period.target - period.amount - period.declined - period.missed;
   return {
     periodEnd: period.to,
     line: {
-      ...timesLine(period, today),
+      ...timesLine(period, today, period.toActOn, wording),
       mark: "watch",
-      markLabel: TO_WATCH_MARK,
-      value: toGo(formatPlanAmount(left, period.unit)),
+      markLabel: words.toWatch,
+      value: formatToGo(formatPlanAmount(left, period.unit)),
       ...withChip(endChip),
       progress: {
         fraction: fractionOf(period.amount, period.target),
         text: progress,
       },
-      ...withContext(watchedContext(progress, period.to, endChip)),
+      ...withContext(watchedContext(progress, period.to, endChip, wording)),
     },
   };
 }
@@ -267,15 +266,17 @@ function keptTimes(
   period: PlanPeriod,
   today: CalendarDateText,
   folded: PlanOccurrence | undefined,
+  wording: Wording,
 ): DayLine {
+  const words = wording.messages.today.list;
   const complete = period.amount >= period.target;
   return {
-    ...timesLine(period, today, folded ?? period.toActOn),
+    ...timesLine(period, today, folded ?? period.toActOn, wording),
     mark: "done",
-    markLabel: complete ? GOAL_REACHED : timesProgress(period),
-    value: timesProgress(period),
-    ...withChip(complete ? { text: GOAL_REACHED, tone: "ok" } : undefined),
-    context: capitalised(endsOn(period.to)),
+    markLabel: complete ? words.goalReached : timesProgress(period, wording),
+    value: timesProgress(period, wording),
+    ...withChip(complete ? { text: words.goalReached, tone: "ok" } : undefined),
+    context: formatCapitalized(endsOn(period.to, wording)),
   };
 }
 
@@ -283,43 +284,51 @@ function leftTimes(
   period: PlanPeriod,
   today: CalendarDateText,
   folded: PlanOccurrence | undefined,
+  wording: Wording,
 ): DayLine {
+  const words = wording.messages.today.list;
   const missed = period.standing === "missed";
   return {
-    ...timesLine(period, today, folded ?? period.toActOn),
+    ...timesLine(period, today, folded ?? period.toActOn, wording),
     mark: missed ? "missed" : "declined",
-    markLabel: missed ? MISSED_PERIOD : DECLINED_PERIOD,
-    value: timesProgress(period),
+    markLabel: missed ? words.missed : words.declined,
+    value: timesProgress(period, wording),
     ...(missed ? { flagged: true } : {}),
-    context: missed ? MISSED_PERIOD : DECLINED_PERIOD,
+    context: missed ? words.missed : words.declined,
   };
 }
 
-function progressOf({ goal }: GoalOccurrence): string {
+function progressOf({ goal }: GoalOccurrence, wording: Wording): string {
+  const { formatPlanProgress } = wording.formats;
   return formatPlanProgress(goal.amount, goal.target, goal.unit);
 }
 
 function watchedPlanGoal(
   occurrence: GoalOccurrence,
   today: CalendarDateText,
+  wording: Wording,
 ): WatchedGoal {
+  const { formatToGo, formatPlanAmount } = wording.formats;
+  const words = wording.messages.today.list;
   const { goal } = occurrence;
   const missing = toTenths(goal.target - goal.amount);
-  const endChip = periodEndChip(today, occurrence.windowEnd);
-  const progress = progressOf(occurrence);
+  const endChip = periodEndChip(today, occurrence.windowEnd, wording);
+  const progress = progressOf(occurrence, wording);
   return {
     periodEnd: occurrence.windowEnd,
     line: {
-      ...goalLine(occurrence, today),
+      ...goalLine(occurrence, today, wording),
       mark: "watch",
-      markLabel: TO_WATCH_MARK,
-      value: toGo(formatPlanAmount(missing, goal.unit)),
+      markLabel: words.toWatch,
+      value: formatToGo(formatPlanAmount(missing, goal.unit)),
       ...withChip(endChip),
       progress: {
         fraction: fractionOf(goal.amount, goal.target),
         text: progress,
       },
-      ...withContext(watchedContext(progress, occurrence.windowEnd, endChip)),
+      ...withContext(
+        watchedContext(progress, occurrence.windowEnd, endChip, wording),
+      ),
     },
   };
 }
@@ -327,35 +336,39 @@ function watchedPlanGoal(
 function settledPlanGoal(
   occurrence: GoalOccurrence,
   today: CalendarDateText,
+  wording: Wording,
 ): DayLine {
+  const { formatPlanPercent } = wording.formats;
+  const words = wording.messages.today.list;
   const open = isOpen(occurrence);
   return {
-    ...goalLine(occurrence, today),
+    ...goalLine(occurrence, today, wording),
     mark: open ? "done" : occurrence.state,
-    markLabel: open ? GOAL_REACHED : stateLabelOf(occurrence),
-    value: progressOf(occurrence),
+    markLabel: open ? words.goalReached : stateLabelOf(occurrence, wording),
+    value: progressOf(occurrence, wording),
     ...withChip(
       occurrence.state === "declined"
         ? undefined
         : { text: formatPlanPercent(occurrence.goal.percent), tone: "ok" },
     ),
     context: open
-      ? capitalised(endsOn(occurrence.windowEnd))
-      : stateLabelOf(occurrence),
+      ? formatCapitalized(endsOn(occurrence.windowEnd, wording))
+      : stateLabelOf(occurrence, wording),
   };
 }
 
 function leftPlanGoal(
   occurrence: GoalOccurrence,
   today: CalendarDateText,
+  wording: Wording,
 ): DayLine {
   return {
-    ...goalLine(occurrence, today),
+    ...goalLine(occurrence, today, wording),
     mark: occurrence.state,
-    markLabel: stateLabelOf(occurrence),
-    value: progressOf(occurrence),
+    markLabel: stateLabelOf(occurrence, wording),
+    value: progressOf(occurrence, wording),
     ...(occurrence.state === "missed" ? { flagged: true } : {}),
-    context: stateLabelOf(occurrence),
+    context: stateLabelOf(occurrence, wording),
   };
 }
 
@@ -367,7 +380,7 @@ function byPeriodEnd(left: WatchedGoal, right: WatchedGoal): number {
   return left.periodEnd.localeCompare(right.periodEnd);
 }
 
-export function goalLines(sources: GoalSources): GoalLines {
+export function goalLines(sources: GoalSources, wording: Wording): GoalLines {
   const { today, onToday } = sources;
   const planGoals = sources.goalOccurrences
     .filter(hasGoal)
@@ -408,32 +421,43 @@ export function goalLines(sources: GoalSources): GoalLines {
   const watched: readonly WatchedGoal[] = [
     ...(gymWeek === undefined || gymReached
       ? []
-      : [watchedGymWeek(gymWeek, today)]),
-    ...openTimes.map((period) => watchedTimes(period, today)),
+      : [watchedGymWeek(gymWeek, today, wording)]),
+    ...openTimes.map((period) => watchedTimes(period, today, wording)),
     ...(runningWeek === undefined
       ? []
-      : watchedRunningWeek(runningWeek, sources.weeklyRunningKm, today)),
-    ...watchedPlans.map((occurrence) => watchedPlanGoal(occurrence, today)),
+      : watchedRunningWeek(
+          runningWeek,
+          sources.weeklyRunningKm,
+          today,
+          wording,
+        )),
+    ...watchedPlans.map((occurrence) =>
+      watchedPlanGoal(occurrence, today, wording),
+    ),
   ];
   return {
     todo: [
       ...unreached
         .filter((occurrence) => !watchedPlans.includes(occurrence))
-        .map((occurrence) => leftPlanGoal(occurrence, today)),
+        .map((occurrence) => leftPlanGoal(occurrence, today, wording)),
       ...times
         .filter((period) => period.standing === "missed")
-        .map((period) => leftTimes(period, today, foldedOf(period))),
+        .map((period) => leftTimes(period, today, foldedOf(period), wording)),
     ],
     watch: [...watched].sort(byPeriodEnd).map(({ line }) => line),
     done: [
-      ...(gymWeek !== undefined && gymReached ? [reachedGymWeek(gymWeek)] : []),
-      ...settled.map((occurrence) => settledPlanGoal(occurrence, today)),
+      ...(gymWeek !== undefined && gymReached
+        ? [reachedGymWeek(gymWeek, wording)]
+        : []),
+      ...settled.map((occurrence) =>
+        settledPlanGoal(occurrence, today, wording),
+      ),
       ...times
         .filter((period) => period.standing === "done")
-        .map((period) => keptTimes(period, today, foldedOf(period))),
+        .map((period) => keptTimes(period, today, foldedOf(period), wording)),
       ...times
         .filter((period) => period.standing === "declined")
-        .map((period) => leftTimes(period, today, foldedOf(period))),
+        .map((period) => leftTimes(period, today, foldedOf(period), wording)),
     ],
   };
 }

@@ -1,16 +1,12 @@
 import type { GarminStatusResponse } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
 import {
-  AUTOMATIC_SYNC_OFF,
-  CHECKING_CONNECTION,
-  KEY_REJECTED,
-  KEY_SET,
-  NOT_SET_UP,
   canSyncNow,
   connectionText,
   keyExpiryText,
   syncIntervalText,
 } from "./garmin-settings-view";
+import { englishWording } from "../../style";
 
 const STATUS: GarminStatusResponse = {
   configured: true,
@@ -42,41 +38,54 @@ const FAILED_SYNC: NonNullable<GarminStatusResponse["lastSync"]> = {
 
 describe("connectionText", () => {
   it("says whether a key is set, missing or rejected", () => {
-    expect(connectionText(undefined)).toBe(CHECKING_CONNECTION);
-    expect(connectionText({ ...STATUS, configured: false })).toBe(NOT_SET_UP);
-    expect(connectionText(STATUS)).toBe(KEY_SET);
-    expect(connectionText({ ...STATUS, lastSync: FAILED_SYNC })).toBe(
-      KEY_REJECTED,
+    expect(connectionText(undefined, englishWording)).toBe("Checking…");
+    expect(
+      connectionText({ ...STATUS, configured: false }, englishWording),
+    ).toBe("Not set up: no Garmin key on the server");
+    expect(connectionText(STATUS, englishWording)).toBe(
+      "Key set on the server",
     );
     expect(
-      connectionText({
-        ...STATUS,
-        lastSync: { ...FAILED_SYNC, errorCode: "rate_limited" },
-      }),
-    ).toBe(KEY_SET);
+      connectionText({ ...STATUS, lastSync: FAILED_SYNC }, englishWording),
+    ).toBe("Key rejected by Garmin");
+    expect(
+      connectionText(
+        {
+          ...STATUS,
+          lastSync: { ...FAILED_SYNC, errorCode: "rate_limited" },
+        },
+        englishWording,
+      ),
+    ).toBe("Key set on the server");
   });
 });
 
 describe("keyExpiryText", () => {
   it("gives the expiry date of the key when the server knows it", () => {
-    expect(keyExpiryText(undefined)).toBeNull();
-    expect(keyExpiryText(STATUS)).toBeNull();
+    expect(keyExpiryText(undefined, englishWording)).toBeNull();
+    expect(keyExpiryText(STATUS, englishWording)).toBeNull();
     expect(
-      keyExpiryText({ ...STATUS, keyExpiresOn: "2027-01-12", keyDaysLeft: 55 }),
+      keyExpiryText(
+        { ...STATUS, keyExpiresOn: "2027-01-12", keyDaysLeft: 55 },
+        englishWording,
+      ),
     ).toBe("Expires on 12 Jan 2027");
     expect(
-      keyExpiryText({
-        ...STATUS,
-        keyExpiresOn: "2026-11-01",
-        keyDaysLeft: -17,
-      }),
+      keyExpiryText(
+        {
+          ...STATUS,
+          keyExpiresOn: "2026-11-01",
+          keyDaysLeft: -17,
+        },
+        englishWording,
+      ),
     ).toBe("Expired on 1 Nov 2026");
   });
 });
 
 describe("syncIntervalText", () => {
   it.each([
-    [0, AUTOMATIC_SYNC_OFF],
+    [0, "Off"],
     [1, "Every minute"],
     [45, "Every 45 minutes"],
     [60, "Every hour"],
@@ -84,7 +93,7 @@ describe("syncIntervalText", () => {
     [90, "Every 1 h 30 min"],
     [10080, "Every 168 hours"],
   ])("reads %i minutes as %s", (minutes, text) => {
-    expect(syncIntervalText(minutes)).toBe(text);
+    expect(syncIntervalText(minutes, englishWording)).toBe(text);
   });
 });
 

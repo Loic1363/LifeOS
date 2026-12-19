@@ -1,7 +1,6 @@
 import type { ScorePillarKey } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
 import {
-  areaLabels,
   DeltaText,
   KpiCard,
   MarkerShapeProvider,
@@ -10,6 +9,7 @@ import {
   useCountUp,
   useElementWidth,
   useTheme,
+  useWording,
 } from "../../../ui";
 import { AlcoholFreeTimer } from "../AlcoholFreeTimer";
 import { NO_VALUE } from "../day-kpis";
@@ -17,10 +17,7 @@ import type { Entrance } from "../entrance";
 import type { TodayHeroProps } from "../today-hero";
 import { PillarRings } from "./PillarRings";
 import {
-  BIGGEST_GAIN,
-  HISTORY_TITLE,
   heroSpanAt,
-  TOTAL_LABEL,
   keyFigures,
   pillarRings,
   scoreLayers,
@@ -37,6 +34,7 @@ function ScoreBlock({
   summary: ScoreSummary;
   entrance: Entrance;
 }): ReactElement {
+  const wording = useWording();
   const shown = useCountUp(summary.value ?? 0, entrance === "play");
   return (
     <div className={styles["summary"]}>
@@ -67,7 +65,7 @@ function ScoreBlock({
             {summary.gain !== null && (
               <>
                 {" · "}
-                {BIGGEST_GAIN}{" "}
+                {wording.messages.today.score.biggestGain}{" "}
                 <span
                   className={styles["gain"]}
                   data-direction={summary.gain.delta.direction}
@@ -100,11 +98,13 @@ export function SourceTodayHero({
   onEditLastDrink,
   onOpenArea,
 }: TodayHeroProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.today;
   const [isolated, setIsolated] = useState<ScorePillarKey | null>(null);
   const [sheet, width] = useElementWidth();
   const { sizesPx } = useTheme().scale;
   const span = heroSpanAt(width, sizesPx);
-  const layers = scoreLayers(history);
+  const layers = scoreLayers(history, wording);
   return (
     <MarkerShapeProvider shape="dot">
       <div
@@ -113,27 +113,30 @@ export function SourceTodayHero({
         data-style="source"
         data-span={span}
       >
-        <section className={styles["main"]} aria-label="Progress">
+        <section className={styles["main"]} aria-label={words.regions.progress}>
           <div className={styles["top"]}>
             <ScoreBlock
-              summary={scoreSummary(score, buildUp)}
+              summary={scoreSummary(score, buildUp, wording)}
               entrance={entrance}
             />
-            <PillarRings rings={pillarRings(score)} onIsolate={setIsolated} />
+            <PillarRings
+              rings={pillarRings(score, wording)}
+              onIsolate={setIsolated}
+            />
           </div>
           <StackedAreaChart
-            title={HISTORY_TITLE}
+            title={words.score.historyTitle}
             summary={layers.summary}
             emptyMessage={layers.emptyMessage}
             layers={layers.layers}
             weeks={layers.weeks}
-            totalLabel={TOTAL_LABEL}
+            totalLabel={words.score.total}
             isolated={isolated}
           />
         </section>
 
         <div className={styles["aside"]}>
-          <section aria-label="Alcohol-free stretch">
+          <section aria-label={words.regions.alcoholFree}>
             <AlcoholFreeTimer
               stretch={stretch}
               now={now}
@@ -142,16 +145,19 @@ export function SourceTodayHero({
           </section>
           <section
             className={styles["records"]}
-            aria-label="Milestone and records"
+            aria-label={words.regions.milestoneAndRecords}
           >
             <MilestoneCard
-              {...sourceMilestoneCard({ plan, records, today }, span)}
+              {...sourceMilestoneCard({ plan, records, today }, span, wording)}
               surface="plain"
             />
           </section>
         </div>
 
-        <section className={styles["band"]} aria-label="Key figures">
+        <section
+          className={styles["band"]}
+          aria-label={words.regions.keyFigures}
+        >
           {keyFigures(kpis).map(({ area, kpi }) => (
             <div key={kpi.label} className={styles["figure"]}>
               <div
@@ -163,7 +169,10 @@ export function SourceTodayHero({
                   <button
                     type="button"
                     className={styles["figureLink"]}
-                    aria-label={`${kpi.label}: open ${areaLabels[area]}`}
+                    aria-label={words.openArea(
+                      kpi.label,
+                      wording.messages.common.areas[area],
+                    )}
                     onClick={() => {
                       onOpenArea(area);
                     }}

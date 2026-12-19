@@ -17,6 +17,11 @@ import {
   type GymRepository,
 } from "../../application/gym/gym-repository.js";
 import { GetAreaInsights } from "../../application/insights/get-area-insights.js";
+import { ChooseLanguage } from "../../application/settings/choose-language.js";
+import {
+  SETTINGS_REPOSITORY,
+  type SettingsRepository,
+} from "../../application/settings/settings-repository.js";
 import { ClockModule } from "../clock/clock.module.js";
 import { RepositoryModule } from "../repository/repository.module.js";
 import { InsightsController } from "./insights.controller.js";
@@ -25,6 +30,12 @@ import { InsightsController } from "./insights.controller.js";
   imports: [RepositoryModule, ClockModule],
   controllers: [InsightsController],
   providers: [
+    {
+      provide: ChooseLanguage,
+      useFactory: (settings: SettingsRepository) =>
+        new ChooseLanguage(settings),
+      inject: [SETTINGS_REPOSITORY],
+    },
     {
       provide: GetAreaInsights,
       useFactory: (

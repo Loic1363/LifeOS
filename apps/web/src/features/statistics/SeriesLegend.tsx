@@ -1,10 +1,9 @@
 import type { StatisticsSeriesKey } from "@lifeos/contracts";
 import { useId, useRef, type ReactElement } from "react";
-import { AreaMarker, SeriesSwatch } from "../../ui";
-import { LEGEND_LABEL } from "./all-series-view";
+import { AreaMarker, SeriesSwatch, useWording } from "../../ui";
 import styles from "./all-series.module.css";
 import {
-  SERIES_GROUPS,
+  seriesGroups,
   type CatalogueSeries,
   type SeriesGroup,
 } from "./series-catalogue";
@@ -107,10 +106,15 @@ export function SeriesLegend({
   note,
   onSelect,
 }: SeriesLegendProps): ReactElement {
+  const wording = useWording();
   return (
-    <div className={styles["legend"]} role="group" aria-label={LEGEND_LABEL}>
+    <div
+      className={styles["legend"]}
+      role="group"
+      aria-label={wording.messages.statistics.overview.seriesOfChart}
+    >
       <div className={styles["groups"]}>
-        {SERIES_GROUPS.map((group) => (
+        {seriesGroups(wording).map((group) => (
           <LegendGroup
             key={group.area}
             group={group}

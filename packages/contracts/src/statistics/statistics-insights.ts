@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { calendarDateSchema } from "../common/calendar.js";
+import { languageSchema } from "../settings/settings.js";
 
 export const STATISTICS_PERIODS = [30, 90, 365] as const;
 export const STATISTICS_SENTENCE_DAYS = 90;
@@ -120,6 +121,7 @@ export const statisticsInsightsQuerySchema = z.strictObject({
     .transform(Number)
     .pipe(statisticsPeriodDaysSchema)
     .optional(),
+  language: languageSchema.optional(),
 });
 
 export const statisticsStartInputSchema = z.strictObject({

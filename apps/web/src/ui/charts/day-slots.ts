@@ -1,11 +1,5 @@
 import { timeMonday, timeMonth } from "d3-time";
-import {
-  formatDayMonth,
-  formatDayRange,
-  formatLongDate,
-  formatMonth,
-  formatMonthYear,
-} from "../../style";
+import type { Wording } from "../../style";
 
 export const SLOT_STEPS = ["day", "week", "month"] as const;
 
@@ -24,7 +18,6 @@ const SLOT_STARTS: Readonly<Record<SlotStep, (day: Date) => Date>> = {
   month: (day) => timeMonth.floor(day),
 };
 
-const DAILY_AVERAGE = "daily average";
 const JANUARY = 0;
 
 export function slotsOf(
@@ -64,14 +57,20 @@ export function averagesOver(
   });
 }
 
-export function slotHeading({ from, to }: DaySlot, step: SlotStep): string {
+export function slotHeading(
+  { from, to }: DaySlot,
+  step: SlotStep,
+  wording: Wording,
+): string {
+  const { formatDayRange, formatLongDate, formatMonthYear } = wording.formats;
+  const words = wording.messages.charts;
   switch (step) {
     case "day":
       return formatLongDate(from);
     case "week":
-      return `${formatDayRange(from, to)}, ${DAILY_AVERAGE}`;
+      return `${formatDayRange(from, to)}, ${words.dailyAverage}`;
     case "month":
-      return `${formatMonthYear(from)}, ${DAILY_AVERAGE}`;
+      return `${formatMonthYear(from)}, ${words.dailyAverage}`;
   }
 }
 
@@ -79,7 +78,9 @@ export function slotLabel(
   { from }: DaySlot,
   step: SlotStep,
   isFirstLabel: boolean,
+  wording: Wording,
 ): string {
+  const { formatDayMonth, formatMonth, formatMonthYear } = wording.formats;
   if (step !== "month") {
     return formatDayMonth(from);
   }

@@ -10,7 +10,6 @@ import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { toLocalDate, usePeople, type EarlierWeight } from "../../data";
 import { SaveStatusNote } from "../autosave/SaveStatusNote";
-import { formatDate } from "../../style";
 import {
   Button,
   Icon,
@@ -20,6 +19,7 @@ import {
   SidePanel,
   TextArea,
   TextField,
+  useWording,
 } from "../../ui";
 import {
   isWeightText,
@@ -133,9 +133,6 @@ interface SectionsProps {
   onStartRoutine: (routineId: number) => void;
 }
 
-export const ESTIMATED_WEIGHT_NOTE =
-  "Estimated weight. Type your real weight to replace it.";
-
 function BodySection({
   date,
   draft,
@@ -143,21 +140,24 @@ function BodySection({
   edit,
   context,
 }: SectionsProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.body;
   const difference = weightDifference(
     parseDecimal(draft.weight),
     context.earlierWeight,
     date,
+    wording,
   );
   return (
     <PanelSection
       marker="body"
-      title="Body"
-      summary={weighInSummary(context.earlierWeight, date)}
+      title={words.title}
+      summary={weighInSummary(context.earlierWeight, date, wording)}
       anchor="body"
     >
       <div className={styles["weight"]}>
         <TextField
-          label="Weight"
+          label={words.weight}
           labelHidden
           value={draft.weight}
           width="weight"
@@ -172,7 +172,7 @@ function BodySection({
           }}
         />
         {draft.weightEstimated === true ? (
-          <p className={styles["weightDifference"]}>{ESTIMATED_WEIGHT_NOTE}</p>
+          <p className={styles["weightDifference"]}>{words.estimated}</p>
         ) : (
           difference !== null && (
             <p className={styles["weightDifference"]}>{difference}</p>
@@ -184,11 +184,12 @@ function BodySection({
 }
 
 function FeelingSection({ draft, errors, edit }: SectionsProps): ReactElement {
+  const words = useWording().messages.entry.feeling;
   return (
-    <PanelSection marker="neutral" title="How do you feel?" anchor="scores">
+    <PanelSection marker="neutral" title={words.title} anchor="scores">
       <div className={styles["scores"]}>
         <ScoreRow
-          label="Mood"
+          label={words.mood}
           score={draft.mood}
           error={errors[fieldKeys.mood]}
           onChange={(mood) => {
@@ -196,7 +197,7 @@ function FeelingSection({ draft, errors, edit }: SectionsProps): ReactElement {
           }}
         />
         <ScoreRow
-          label="Energy"
+          label={words.energy}
           score={draft.energy}
           error={errors[fieldKeys.energy]}
           onChange={(energy) => {
@@ -204,8 +205,8 @@ function FeelingSection({ draft, errors, edit }: SectionsProps): ReactElement {
           }}
         />
         <p className={styles["scaleEnds"]} aria-hidden="true">
-          <span>Low</span>
-          <span>High</span>
+          <span>{words.low}</span>
+          <span>{words.high}</span>
         </p>
       </div>
     </PanelSection>
@@ -213,15 +214,16 @@ function FeelingSection({ draft, errors, edit }: SectionsProps): ReactElement {
 }
 
 function MemoSection({ draft, errors, edit }: SectionsProps): ReactElement {
+  const words = useWording().messages.entry.memo;
   const memoLength = draft.memo.length;
   return (
-    <PanelSection marker="neutral" title="Memo" anchor="memo">
+    <PanelSection marker="neutral" title={words.title} anchor="memo">
       <TextArea
-        label="Memo"
+        label={words.title}
         value={draft.memo}
         maxLength={MEMO_MAX_LENGTH}
         labelHidden
-        placeholder="Anything worth remembering about today…"
+        placeholder={words.placeholder}
         {...(memoLength >= MEMO_COUNTER_FROM_LENGTH
           ? { counter: `${String(memoLength)}/${String(MEMO_MAX_LENGTH)}` }
           : {})}
@@ -235,6 +237,7 @@ function MemoSection({ draft, errors, edit }: SectionsProps): ReactElement {
 }
 
 function Sections(props: SectionsProps): ReactElement {
+  const wording = useWording();
   const { date, draft, errors, edit, context, now, learningDelayMilliseconds } =
     props;
   return (
@@ -253,7 +256,7 @@ function Sections(props: SectionsProps): ReactElement {
         errors={errors}
         alcoholDay={context.alcoholDay}
         alcoholWeek={context.alcoholWeek}
-        alcoholPeriod={alcoholPeriod(date, context.today)}
+        alcoholPeriod={alcoholPeriod(date, context.today, wording)}
         editsLastDrink={props.editsLastDrink}
         {...(now === undefined ? {} : { now })}
         onChange={(drinks, drinkTimes) => {
@@ -358,13 +361,19 @@ function DayHeading({
   date: CalendarDateText | undefined;
   today: CalendarDateText | undefined;
 }): ReactElement {
+  const wording = useWording();
+  const { formats } = wording;
   return (
     <div className={styles["dayHeading"]}>
       <h2 className={styles["day"]}>
-        {date === undefined ? "" : formatDate(toLocalDate(date))}
+        {date === undefined
+          ? ""
+          : formats.formatCapitalized(formats.formatDate(toLocalDate(date)))}
       </h2>
       {date !== undefined && today !== undefined && (
-        <p className={styles["distance"]}>{dayDistance(date, today)}</p>
+        <p className={styles["distance"]}>
+          {dayDistance(date, today, wording)}
+        </p>
       )}
     </div>
   );
@@ -384,6 +393,7 @@ export function EntryPanel({
   onNextDay,
   onClose,
 }: EntryPanelProps): ReactElement {
+  const { common, entry: words } = useWording().messages;
   const [wordPlace, setWordPlace] = useState<WordPlace | null>(null);
   const [loggedWorkout, setLoggedWorkout] = useState<LoggedWorkout | null>(
     null,
@@ -424,20 +434,20 @@ export function EntryPanel({
   return (
     <SidePanel
       open={open}
-      label="Log day"
-      closeLabel="Close the entry panel"
+      label={words.title}
+      closeLabel={words.closePanel}
       onClose={onClose}
       header={
         <>
           <IconButton
             icon={<Icon glyph={AltArrowLeftIcon} />}
-            label="Previous day"
+            label={words.previousDay}
             onClick={onPreviousDay}
           />
           <DayHeading date={entry.date} today={context.today} />
           <IconButton
             icon={<Icon glyph={AltArrowRightIcon} />}
-            label="Next day"
+            label={words.nextDay}
             disabled={!canGoToNextDay}
             onClick={onNextDay}
           />
@@ -448,9 +458,11 @@ export function EntryPanel({
       }
       footer={
         <>
-          <span className={styles["footnote"]}>Changes save automatically</span>
+          <span className={styles["footnote"]}>
+            {common.changesSaveAutomatically}
+          </span>
           <Button variant="primary" onClick={done}>
-            Done
+            {common.done}
           </Button>
         </>
       }

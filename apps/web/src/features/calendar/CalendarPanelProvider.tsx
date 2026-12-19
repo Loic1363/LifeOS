@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useCalendarActions, useCalendars } from "../../data";
 import { CalendarPanel } from "./CalendarPanel";
+import { EnglishScope } from "../../ui";
 
 export interface CalendarPanelControl {
   readonly openNew: () => void;
@@ -49,15 +50,17 @@ export function CalendarPanelProvider({
     <CalendarPanelContext.Provider value={control}>
       {children}
       {target !== null && (
-        <CalendarPanel
-          key={target.calendar?.id ?? "new"}
-          calendar={target.calendar}
-          sources={sources}
-          actions={actions}
-          onClose={() => {
-            setTarget(null);
-          }}
-        />
+        <EnglishScope>
+          <CalendarPanel
+            key={target.calendar?.id ?? "new"}
+            calendar={target.calendar}
+            sources={sources}
+            actions={actions}
+            onClose={() => {
+              setTarget(null);
+            }}
+          />
+        </EnglishScope>
       )}
     </CalendarPanelContext.Provider>
   );

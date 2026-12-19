@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  FIRST_LANGUAGE_STORAGE_KEY,
   FIRST_PAINT_STORAGE_KEY,
   FIRST_STYLE_STORAGE_KEY,
   browserFirstPaintStorage,
   defaultTheme,
   firstPaintOf,
+  readFirstLanguage,
   readFirstPaint,
   readFirstStyle,
   themeRegistry,
+  writeFirstLanguage,
   writeFirstPaint,
   writeFirstStyle,
   type FirstPaintStorage,
@@ -116,6 +119,41 @@ describe("the local copy of the style for the first paint", () => {
     expect(readFirstStyle(refusing)).toBeNull();
     expect(() => {
       writeFirstStyle(refusing, "source");
+    }).not.toThrow();
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+});
+
+describe("the local copy of the language for the first paint", () => {
+  it("is kept under its own key, written and read back", () => {
+    const storage = memoryStorage();
+
+    expect(FIRST_LANGUAGE_STORAGE_KEY).toBe("lifeos.first-language");
+    expect(readFirstLanguage(storage)).toBeNull();
+    writeFirstLanguage(storage, "fr");
+
+    expect(readFirstLanguage(storage)).toBe("fr");
+  });
+
+  it.each(["de", "", "FR"])("is ignored when it holds %j", (stored) => {
+    expect(readFirstLanguage(memoryStorage(stored))).toBeNull();
+  });
+
+  it("survives a storage that refuses to read or to write", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const refusing: FirstPaintStorage = {
+      getItem: () => {
+        throw new Error("denied");
+      },
+      setItem: () => {
+        throw new Error("full");
+      },
+    };
+
+    expect(readFirstLanguage(refusing)).toBeNull();
+    expect(() => {
+      writeFirstLanguage(refusing, "fr");
     }).not.toThrow();
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();

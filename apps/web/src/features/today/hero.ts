@@ -2,7 +2,6 @@ import {
   SCORE_WINDOW_DAYS,
   type ScoreBuildUp,
   type ScoreCriterion,
-  type ScoreCriterionKey,
   type ScoreHistoryResponse,
   type ScorePillar,
   type ScorePillarKey,
@@ -10,14 +9,7 @@ import {
   type ScoreWeek,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../data";
-import {
-  formatCountChange,
-  formatLongDate,
-  formatPointsOutOf,
-  formatHomeUpkeep,
-  formatWeeklyHabit,
-  pointsOutOfParts,
-} from "../../style";
+import type { Wording } from "../../style";
 import type {
   HeroCardProps,
   KpiDelta,
@@ -29,21 +21,18 @@ import type {
 import { NO_VALUE } from "./day-kpis";
 
 export const SCORE_HISTORY_WEEKS = 26;
-export const SCORE_LABEL = "Evolution score";
-export const SCORE_PERIOD = "last 30 days of habits";
-export const SCORE_CHANGE_PERIOD = `over the ${SCORE_PERIOD}`;
-export const NOT_TRACKED = "Not tracked yet";
-export const NO_DATA_SOURCE = "No data source yet";
-export const NO_SCORE_HISTORY = "No score history yet";
-
 export interface HeroSources {
   readonly score: ScoreResponse | undefined;
   readonly history: ScoreHistoryResponse | undefined;
   readonly buildUp?: ScoreBuildUp | null | undefined;
 }
 
-export function scoreBuildUpLine(buildUp: ScoreBuildUp): string {
-  return `Your score builds up over the ${String(buildUp.days)} days after your fresh start (day ${String(buildUp.day)} of ${String(buildUp.days)}).`;
+export function scoreBuildUpLine(
+  buildUp: ScoreBuildUp,
+  wording: Wording,
+): string {
+  const words = wording.messages.today.score;
+  return words.buildUp(buildUp.day, buildUp.days);
 }
 
 export interface HeroChart {
@@ -57,45 +46,21 @@ export interface Hero {
   readonly chart: HeroChart;
 }
 
-export interface PillarText {
-  readonly label: string;
-  readonly description: string;
-}
-
 const PILLAR_ORDER: readonly ScorePillarKey[] = [
   "health",
   "learning",
   "social",
 ];
 
-export const PILLAR_TEXT: Readonly<Record<ScorePillarKey, PillarText>> = {
-  health: {
-    label: "Health",
-    description: "Sleep, alcohol, running, weight, gym, home",
-  },
-  learning: {
-    label: "Learning",
-    description: "English, reading, vocabulary",
-  },
-  social: { label: "Social", description: "People seen" },
-};
-
-const CRITERION_LABELS: Readonly<Record<ScoreCriterionKey, string>> = {
-  sleep: "Sleep",
-  alcohol: "Alcohol",
-  running: "Running",
-  weight: "Weight plan",
-  gym: "Gym",
-  homeUpkeep: "Home upkeep",
-  englishEpisodes: "English watching",
-  reading: "Reading",
-  vocabulary: "Vocabulary",
-  outings: "Outings",
-};
-
-function criterionRow(criterion: ScoreCriterion): ProgressBreakdownRow {
+function criterionRow(
+  criterion: ScoreCriterion,
+  wording: Wording,
+): ProgressBreakdownRow {
+  const { formatPointsOutOf, formatHomeUpkeep, formatWeeklyHabit } =
+    wording.formats;
+  const words = wording.messages.today.score;
   const row = {
-    label: CRITERION_LABELS[criterion.key],
+    label: words.criteria[criterion.key],
     value: formatPointsOutOf(criterion.points, criterion.maximum),
   };
   switch (criterion.key) {
@@ -116,13 +81,14 @@ function criterionRow(criterion: ScoreCriterion): ProgressBreakdownRow {
     case "homeUpkeep":
       return criterion.inputs.tracked
         ? { ...row, detail: formatHomeUpkeep(criterion.inputs) }
-        : { ...row, value: NOT_TRACKED };
+        : { ...row, value: words.notTracked };
     default:
       return row;
   }
 }
 
-export function changeDelta(change: number): KpiDelta {
+export function changeDelta(change: number, wording: Wording): KpiDelta {
+  const { formatCountChange } = wording.formats;
   if (change === 0) {
     return { direction: "neutral", trend: "flat", label: formatCountChange(0) };
   }
@@ -138,25 +104,29 @@ export function changeDelta(change: number): KpiDelta {
 export function breakdownOf(
   pillar: ScorePillar,
   label: string,
+  wording: Wording,
 ): ProgressBreakdown {
+  const words = wording.messages.today.score;
   if (pillar.state === "not_tracked") {
-    return { title: label, rows: [], note: NO_DATA_SOURCE };
+    return { title: label, rows: [], note: words.noDataSource };
   }
   return {
-    title: `${label} · ${SCORE_PERIOD}`,
-    rows: pillar.criteria.map(criterionRow),
+    title: `${label} · ${words.period}`,
+    rows: pillar.criteria.map((criterion) => criterionRow(criterion, wording)),
   };
 }
 
-function pillarBar(pillar: ScorePillar): ProgressBarProps {
-  const { label, description } = PILLAR_TEXT[pillar.key];
+function pillarBar(pillar: ScorePillar, wording: Wording): ProgressBarProps {
+  const { pointsOutOfParts } = wording.formats;
+  const words = wording.messages.today.score;
+  const { label, description } = words.pillars[pillar.key];
   const bar = {
     label,
     detail: description,
-    breakdown: breakdownOf(pillar, label),
+    breakdown: breakdownOf(pillar, label, wording),
   };
   return pillar.state === "not_tracked"
-    ? { ...bar, value: NOT_TRACKED, fraction: null, missing: true }
+    ? { ...bar, value: words.notTracked, fraction: null, missing: true }
     : {
         ...bar,
         ...pointsOutOfParts(pillar.points, pillar.maximum),
@@ -164,34 +134,45 @@ function pillarBar(pillar: ScorePillar): ProgressBarProps {
       };
 }
 
-function loadingBar(key: ScorePillarKey): ProgressBarProps {
-  const { label, description } = PILLAR_TEXT[key];
+function loadingBar(key: ScorePillarKey, wording: Wording): ProgressBarProps {
+  const words = wording.messages.today.score;
+  const { label, description } = words.pillars[key];
   return { label, detail: description, value: NO_VALUE, fraction: null };
 }
 
-function heroCard(score: ScoreResponse | undefined): Hero["card"] {
+function heroCard(
+  score: ScoreResponse | undefined,
+  wording: Wording,
+): Hero["card"] {
+  const words = wording.messages.today.score;
   if (score === undefined) {
     return {
-      label: SCORE_LABEL,
+      label: words.label,
       value: NO_VALUE,
-      bars: PILLAR_ORDER.map(loadingBar),
+      bars: PILLAR_ORDER.map((key) => loadingBar(key, wording)),
     };
   }
   return {
-    label: SCORE_LABEL,
-    value: String(score.total),
-    unit: `/ ${String(score.maximum)}`,
-    delta: changeDelta(score.change),
-    comparison: SCORE_CHANGE_PERIOD,
-    bars: score.pillars.map(pillarBar),
+    label: words.label,
+    value: wording.formats.formatFigure(score.total),
+    unit: `/ ${wording.formats.formatFigure(score.maximum)}`,
+    delta: changeDelta(score.change, wording),
+    comparison: words.changePeriod,
+    bars: score.pillars.map((pillar) => pillarBar(pillar, wording)),
   };
 }
 
-function scoredOn({ date, total }: ScoreWeek): string {
-  return `${String(total)} on ${formatLongDate(toLocalDate(date))}`;
+function scoredOn({ date, total }: ScoreWeek, wording: Wording): string {
+  const { formatLongDate } = wording.formats;
+  const words = wording.messages.today.score;
+  return words.weekOn(total, formatLongDate(toLocalDate(date)));
 }
 
-function heroChart(history: ScoreHistoryResponse | undefined): HeroChart {
+function heroChart(
+  history: ScoreHistoryResponse | undefined,
+  wording: Wording,
+): HeroChart {
+  const words = wording.messages.today.score;
   const weeks = history?.weeks ?? [];
   const first = weeks.at(0);
   const latest = weeks.at(-1);
@@ -203,8 +184,8 @@ function heroChart(history: ScoreHistoryResponse | undefined): HeroChart {
   ) {
     return {
       points: [],
-      summary: "Not enough score history to draw the trend yet.",
-      emptyMessage: history === undefined ? NO_VALUE : NO_SCORE_HISTORY,
+      summary: words.notEnoughHistory,
+      emptyMessage: history === undefined ? NO_VALUE : words.noHistory,
     };
   }
   return {
@@ -212,18 +193,22 @@ function heroChart(history: ScoreHistoryResponse | undefined): HeroChart {
       date: toLocalDate(date),
       value: total,
     })),
-    summary: `Evolution score per week over ${String(weeks.length)} weeks: from ${scoredOn(first)} to ${scoredOn(latest)}.`,
-    emptyMessage: NO_SCORE_HISTORY,
+    summary: words.history(
+      weeks.length,
+      scoredOn(first, wording),
+      scoredOn(latest, wording),
+    ),
+    emptyMessage: words.noHistory,
   };
 }
 
-export function hero(sources: HeroSources): Hero {
-  const card = heroCard(sources.score);
+export function hero(sources: HeroSources, wording: Wording): Hero {
+  const card = heroCard(sources.score, wording);
   return {
     card:
       sources.buildUp == null
         ? card
-        : { ...card, note: scoreBuildUpLine(sources.buildUp) },
-    chart: heroChart(sources.history),
+        : { ...card, note: scoreBuildUpLine(sources.buildUp, wording) },
+    chart: heroChart(sources.history, wording),
   };
 }

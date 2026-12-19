@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
 import { createDataClient, DataProvider } from "../../data";
 import { ImageFileError, UNREADABLE_IMAGE } from "../images/shrink-image";
-import { PHOTO_NOT_CHANGED } from "./ProfilePanel";
 import { ProfilePanelProvider, useOpenProfile } from "./ProfilePanelProvider";
 import type { PhotoSquarer } from "./square-photo";
 
@@ -139,7 +138,7 @@ describe("the photo of the profile panel", () => {
     choose(panel, picture("portrait.png", "image/png"));
 
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      PHOTO_NOT_CHANGED,
+      "The photo couldn't be changed.",
     );
   });
 

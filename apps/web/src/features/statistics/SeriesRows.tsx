@@ -4,14 +4,11 @@ import {
   SeriesRow,
   SeriesRowFrame,
   type DayCursor,
+  useWording,
 } from "../../ui";
-import {
-  NO_VALUE_IN_PERIOD,
-  ROWS_TITLE,
-  type BoardSeries,
-} from "./all-series-view";
+import type { BoardSeries } from "./all-series-view";
 import styles from "./all-series.module.css";
-import { SERIES_GROUPS, type SeriesGroup } from "./series-catalogue";
+import { seriesGroups, type SeriesGroup } from "./series-catalogue";
 
 export interface SeriesRowsProps {
   series: readonly BoardSeries[] | null;
@@ -25,6 +22,7 @@ function RowsOfArea({
   days,
   cursor,
 }: SeriesRowsProps & { group: SeriesGroup }): ReactElement {
+  const words = useWording().messages.statistics.board;
   const titleId = useId();
   return (
     <section className={styles["rowsOfArea"]} aria-labelledby={titleId}>
@@ -49,7 +47,7 @@ function RowsOfArea({
             key={entry.key}
             series={shown}
             range={shown.range}
-            emptyMessage={NO_VALUE_IN_PERIOD}
+            emptyMessage={words.noValueInPeriod}
             days={days}
             cursor={cursor}
             dated={dated}
@@ -65,13 +63,14 @@ export function SeriesRows({
   days,
   cursor,
 }: SeriesRowsProps): ReactElement {
+  const wording = useWording();
   const titleId = useId();
   return (
     <section className={styles["rows"]} aria-labelledby={titleId}>
       <h2 id={titleId} className={styles["title"]}>
-        {ROWS_TITLE}
+        {wording.messages.statistics.board.rows}
       </h2>
-      {SERIES_GROUPS.map((group) => (
+      {seriesGroups(wording).map((group) => (
         <RowsOfArea
           key={group.area}
           group={group}

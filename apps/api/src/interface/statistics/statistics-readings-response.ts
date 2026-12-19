@@ -10,6 +10,7 @@ import {
 } from "@lifeos/contracts";
 import type { SinceStart } from "../../application/statistics/read-days-since-start.js";
 import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
+import type { Language } from "../../domain/language/language.js";
 import { roundTo } from "../../domain/numbers/rounding.js";
 import type { Aftermath } from "../../domain/statistics/aftermath.js";
 import type { BestDays, DayGroup } from "../../domain/statistics/best-days.js";
@@ -41,7 +42,11 @@ function toGroup({ average, days }: GroupAverage) {
   };
 }
 
-function toDifference(key: StatisticSeriesKey, difference: Difference | null) {
+function toDifference(
+  key: StatisticSeriesKey,
+  difference: Difference | null,
+  language: Language,
+) {
   if (difference === null) {
     return null;
   }
@@ -51,7 +56,7 @@ function toDifference(key: StatisticSeriesKey, difference: Difference | null) {
     low: roundTo(low, VALUE_DECIMALS),
     high: roundTo(high, VALUE_DECIMALS),
     clear,
-    ...differenceTexts(key, difference),
+    ...differenceTexts(key, difference, language),
   };
 }
 
@@ -61,14 +66,10 @@ function toDayGroup(group: DayGroup | null) {
     : { limit: group.limit, days: group.positions.length };
 }
 
-export function toDriversResponse({
-  period,
-  state,
-  measure,
-  sentence,
-  habits,
-  skipped,
-}: SinceStart<Drivers>): StatisticsDriversResponse {
+export function toDriversResponse(
+  { period, state, measure, sentence, habits, skipped }: SinceStart<Drivers>,
+  language: Language,
+): StatisticsDriversResponse {
   return statisticsDriversResponseSchema.parse({
     ...countedSince(period),
     state,
@@ -79,22 +80,25 @@ export function toDriversResponse({
       area: habitArea(habit),
       after: toGroup(one),
       without: toGroup(other),
-      difference: toDifference(measure, difference),
+      difference: toDifference(measure, difference, language),
     })),
     skipped,
   });
 }
 
-export function toBestDaysResponse({
-  period,
-  state,
-  measure,
-  sentence,
-  daysNeeded,
-  best,
-  worst,
-  series,
-}: SinceStart<BestDays>): StatisticsBestDaysResponse {
+export function toBestDaysResponse(
+  {
+    period,
+    state,
+    measure,
+    sentence,
+    daysNeeded,
+    best,
+    worst,
+    series,
+  }: SinceStart<BestDays>,
+  language: Language,
+): StatisticsBestDaysResponse {
   return statisticsBestDaysResponseSchema.parse({
     ...countedSince(period),
     state,
@@ -110,20 +114,23 @@ export function toBestDaysResponse({
         measuredTogether,
         best: toGroup(one),
         worst: toGroup(other),
-        difference: toDifference(key, difference),
+        difference: toDifference(key, difference, language),
       }),
     ),
   });
 }
 
-export function toAftermathResponse({
-  period,
-  state,
-  trigger,
-  triggerDays,
-  sentence,
-  rows,
-}: SinceStart<Aftermath>): StatisticsAftermathResponse {
+export function toAftermathResponse(
+  {
+    period,
+    state,
+    trigger,
+    triggerDays,
+    sentence,
+    rows,
+  }: SinceStart<Aftermath>,
+  language: Language,
+): StatisticsAftermathResponse {
   return statisticsAftermathResponseSchema.parse({
     ...countedSince(period),
     state,
@@ -137,20 +144,17 @@ export function toAftermathResponse({
       cells: cells.map(({ momentText, after, difference, strength }) => ({
         momentText,
         after: toGroup(after),
-        difference: toDifference(outcome, difference),
+        difference: toDifference(outcome, difference, language),
         strength: roundTo(strength, VALUE_DECIMALS),
       })),
     })),
   });
 }
 
-export function toProgressResponse({
-  period,
-  state,
-  daysRemaining,
-  sentence,
-  areas,
-}: SinceStart<Progress>): StatisticsProgressResponse {
+export function toProgressResponse(
+  { period, state, daysRemaining, sentence, areas }: SinceStart<Progress>,
+  language: Language,
+): StatisticsProgressResponse {
   return statisticsProgressResponseSchema.parse({
     ...countedSince(period),
     state,
@@ -162,7 +166,7 @@ export function toProgressResponse({
         key,
         first: toGroup(other),
         last: toGroup(one),
-        difference: toDifference(key, difference),
+        difference: toDifference(key, difference, language),
         verdict,
       })),
     })),

@@ -1,6 +1,6 @@
 import type { CalendarDateText, GarminDay } from "@lifeos/contracts";
 import { addDays, isBefore } from "../../data";
-import { formatPercentage, heartRateParts, stepsParts } from "../../style";
+import type { Wording } from "../../style";
 import type {
   DeltaDirection,
   DeltaTrend,
@@ -9,13 +9,10 @@ import type {
 } from "../../ui";
 import { NO_VALUE } from "./day-kpis";
 
-export const NO_GARMIN_VALUE = "No data";
 export const SLEEP_AVERAGE_NIGHTS = 7;
 export const STEPS_COMPARED_DAYS = 7;
 export const RESTING_COMPARED_DAYS = 30;
 export const GARMIN_KPI_HISTORY_DAYS = RESTING_COMPARED_DAYS + 1;
-export const SO_FAR_TODAY = "so far today";
-
 export interface GarminKpiSources {
   readonly days: readonly GarminDay[] | undefined;
   readonly selectedDay: CalendarDateText | undefined;
@@ -77,7 +74,7 @@ function averageBefore(
 }
 
 interface Measure {
-  readonly label: string;
+  readonly name: "sleepScore" | "steps" | "restingHeartRate";
   readonly valueOf: (day: GarminDay) => number | null;
 }
 
@@ -111,32 +108,42 @@ function current(
 }
 
 const SLEEP_SCORE: Measure = {
-  label: "Sleep score",
+  name: "sleepScore",
   valueOf: (day) => day.sleep?.score ?? null,
 };
 
-const STEPS: Measure = { label: "Steps", valueOf: (day) => day.steps };
+const STEPS: Measure = { name: "steps", valueOf: (day) => day.steps };
 
 const RESTING_HEART_RATE: Measure = {
-  label: "Resting heart rate",
+  name: "restingHeartRate",
   valueOf: (day) => day.restingHeartRate,
 };
 
 function unknownKpi(
   measure: Measure,
   state: { readonly kind: "pending" } | { readonly kind: "missing" },
+  wording: Wording,
 ): KpiCardProps {
+  const words = wording.messages.today.kpis;
   return state.kind === "pending"
-    ? { label: measure.label, value: NO_VALUE }
-    : { label: measure.label, value: NO_VALUE, placeholder: NO_GARMIN_VALUE };
+    ? { label: words[measure.name], value: NO_VALUE }
+    : {
+        label: words[measure.name],
+        value: NO_VALUE,
+        placeholder: words.noData,
+      };
 }
 
-export function sleepScoreKpi(sources: GarminKpiSources): KpiCardProps {
+export function sleepScoreKpi(
+  sources: GarminKpiSources,
+  wording: Wording,
+): KpiCardProps {
+  const words = wording.messages.today.kpis;
   const state = current(sources, SLEEP_SCORE);
   if (state.kind !== "known") {
-    return unknownKpi(SLEEP_SCORE, state);
+    return unknownKpi(SLEEP_SCORE, state, wording);
   }
-  const label = SLEEP_SCORE.label;
+  const label = words.sleepScore;
   const value = String(state.value);
   const average = averageBefore(
     state.days,
@@ -145,26 +152,31 @@ export function sleepScoreKpi(sources: GarminKpiSources): KpiCardProps {
     SLEEP_SCORE.valueOf,
   );
   if (average === null) {
-    return { label, value, comparison: "No earlier nights" };
+    return { label, value, comparison: words.noEarlierNights };
   }
   const change = Math.round(state.value - average);
   return {
     label,
     value,
     delta: deltaOf(change, "higher", String(Math.abs(change))),
-    comparison: "vs 7-day average",
+    comparison: words.versusSevenDays,
   };
 }
 
-export function stepsKpi(sources: GarminKpiSources): KpiCardProps {
+export function stepsKpi(
+  sources: GarminKpiSources,
+  wording: Wording,
+): KpiCardProps {
+  const { formatPercentage, stepsParts } = wording.formats;
+  const words = wording.messages.today.kpis;
   const state = current(sources, STEPS);
   if (state.kind !== "known") {
-    return unknownKpi(STEPS, state);
+    return unknownKpi(STEPS, state, wording);
   }
-  const label = STEPS.label;
+  const label = words.steps;
   const { value } = stepsParts(state.value);
   if (isStillAccumulating(sources)) {
-    return { label, value, comparison: SO_FAR_TODAY };
+    return { label, value, comparison: words.soFarToday };
   }
   const average = averageBefore(
     state.days,
@@ -173,7 +185,7 @@ export function stepsKpi(sources: GarminKpiSources): KpiCardProps {
     STEPS.valueOf,
   );
   if (average === null || average === 0) {
-    return { label, value, comparison: "No steps last week" };
+    return { label, value, comparison: words.noStepsLastWeek };
   }
   const fraction = (state.value - average) / average;
   const shown = Math.round(fraction * 1000) / 1000;
@@ -181,16 +193,21 @@ export function stepsKpi(sources: GarminKpiSources): KpiCardProps {
     label,
     value,
     delta: deltaOf(shown, "higher", formatPercentage(Math.abs(fraction))),
-    comparison: "vs last week",
+    comparison: words.versusLastWeek,
   };
 }
 
-export function restingHeartRateKpi(sources: GarminKpiSources): KpiCardProps {
+export function restingHeartRateKpi(
+  sources: GarminKpiSources,
+  wording: Wording,
+): KpiCardProps {
+  const { heartRateParts } = wording.formats;
+  const words = wording.messages.today.kpis;
   const state = current(sources, RESTING_HEART_RATE);
   if (state.kind !== "known") {
-    return unknownKpi(RESTING_HEART_RATE, state);
+    return unknownKpi(RESTING_HEART_RATE, state, wording);
   }
-  const label = RESTING_HEART_RATE.label;
+  const label = words.restingHeartRate;
   const figure = heartRateParts(state.value);
   const average = averageBefore(
     state.days,
@@ -199,22 +216,25 @@ export function restingHeartRateKpi(sources: GarminKpiSources): KpiCardProps {
     RESTING_HEART_RATE.valueOf,
   );
   if (average === null) {
-    return { label, ...figure, comparison: "No earlier days" };
+    return { label, ...figure, comparison: words.noEarlierDays };
   }
   const change = Math.round(state.value - average);
   return {
     label,
     ...figure,
     delta: deltaOf(change, "lower", String(Math.abs(change))),
-    comparison: "vs last month",
+    comparison: words.versusLastMonth,
   };
 }
 
-export function garminKpis(sources: GarminKpiSources): readonly KpiCardProps[] {
+export function garminKpis(
+  sources: GarminKpiSources,
+  wording: Wording,
+): readonly KpiCardProps[] {
   return [
-    { ...sleepScoreKpi(sources), marker: "sleep" },
-    { ...stepsKpi(sources), marker: "activity" },
-    { ...restingHeartRateKpi(sources), marker: "heart" },
+    { ...sleepScoreKpi(sources, wording), marker: "sleep" },
+    { ...stepsKpi(sources, wording), marker: "activity" },
+    { ...restingHeartRateKpi(sources, wording), marker: "heart" },
   ];
 }
 

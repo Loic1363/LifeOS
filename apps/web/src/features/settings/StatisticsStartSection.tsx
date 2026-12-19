@@ -4,32 +4,23 @@ import type {
 } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
 import { useSaveStatisticsStart, useStatisticsStart } from "../../data";
-import { Button, DateField } from "../../ui";
+import { Button, DateField, useWording } from "../../ui";
 import { SettingsSection } from "./SettingsSection";
 import styles from "./settings.module.css";
 import {
-  EARLIER_DATE_HINT,
   EARLIEST_START,
-  FUTURE_DATE,
-  SAVE_START,
-  START_LABEL,
-  START_NOT_SAVED,
-  STATISTICS_DESCRIPTION,
-  STATISTICS_TITLE,
-  USE_FIRST_DAY,
   isStartInRange,
   latestStartAt,
   startExplanation,
 } from "./statistics-start-view";
-
-const LOADING = "Loading…";
-const UNAVAILABLE = "The server did not answer. Try again later.";
 
 function StartForm({
   start,
 }: {
   start: StatisticsStartResponse;
 }): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.settings.statistics;
   const save = useSaveStatisticsStart();
   const [draft, setDraft] = useState<CalendarDateText | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,10 +49,10 @@ function StartForm({
     <div className={styles["start"]}>
       <div className={styles["startControls"]}>
         <span className={styles["startLabel"]} aria-hidden="true">
-          {START_LABEL}
+          {words.countFrom}
         </span>
         <DateField
-          label={START_LABEL}
+          label={words.countFrom}
           value={shown}
           min={EARLIEST_START}
           max={today}
@@ -77,7 +68,7 @@ function StartForm({
             store(shown);
           }}
         >
-          {SAVE_START}
+          {wording.messages.common.save}
         </Button>
         {start.chosen !== null && (
           <Button
@@ -86,21 +77,21 @@ function StartForm({
               store(null);
             }}
           >
-            {USE_FIRST_DAY}
+            {words.useFirstDay}
           </Button>
         )}
       </div>
       <p className={styles["note"]}>
-        {startExplanation(start)} {EARLIER_DATE_HINT}
+        {startExplanation(start, wording)} {words.earlierHint}
       </p>
       {!inRange && (
         <p className={styles["error"]} role="alert">
-          {FUTURE_DATE}
+          {words.futureDate}
         </p>
       )}
       {failed && (
         <p className={styles["error"]} role="alert">
-          {START_NOT_SAVED}
+          {words.notSaved}
         </p>
       )}
     </div>
@@ -108,15 +99,16 @@ function StartForm({
 }
 
 export function StatisticsStartSection(): ReactElement {
+  const { common, settings } = useWording().messages;
   const start = useStatisticsStart();
   return (
     <SettingsSection
-      title={STATISTICS_TITLE}
-      description={STATISTICS_DESCRIPTION}
+      title={settings.statistics.title}
+      description={settings.statistics.description}
     >
       {start.data === undefined ? (
         <p className={styles["note"]}>
-          {start.isError ? UNAVAILABLE : LOADING}
+          {start.isError ? common.serverSilent : common.loading}
         </p>
       ) : (
         <StartForm start={start.data} />

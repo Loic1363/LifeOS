@@ -1,12 +1,6 @@
 import { useId, type ReactElement } from "react";
-import { formatLongDate } from "../../style";
 import styles from "./OverlayChart.module.css";
-import {
-  DAY_VALUE_HEADING,
-  WEEK_AVERAGE_HEADING,
-  readingText,
-  valueAt,
-} from "./day-readings";
+import { readingText, valueAt } from "./day-readings";
 import {
   overlayModel,
   type OverlayModel,
@@ -17,6 +11,7 @@ import { useActivePoint } from "./use-active-point";
 import { useChartStyle } from "./use-chart-style";
 import { useChartWidth } from "./use-chart-width";
 import { useInsideViewport } from "./use-inside-viewport";
+import { useWording } from "../wording/WordingProvider";
 
 export interface OverlayChartProps {
   title: string;
@@ -34,6 +29,8 @@ interface TooltipProps {
 }
 
 function Tooltip({ series, day, index, x }: TooltipProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.charts;
   const panel = useInsideViewport<HTMLDivElement>(true);
   const averaged = series.some((each) => each.averages !== null);
   return (
@@ -45,13 +42,13 @@ function Tooltip({ series, day, index, x }: TooltipProps): ReactElement {
       style={{ left: x }}
       aria-hidden="true"
     >
-      <span className={styles["tooltipDay"]}>{formatLongDate(day)}</span>
+      <span className={styles["tooltipDay"]}>
+        {wording.formats.formatLongDate(day)}
+      </span>
       {averaged && (
         <>
-          <span className={styles["tooltipHeading"]}>{DAY_VALUE_HEADING}</span>
-          <span className={styles["tooltipHeading"]}>
-            {WEEK_AVERAGE_HEADING}
-          </span>
+          <span className={styles["tooltipHeading"]}>{words.thatDay}</span>
+          <span className={styles["tooltipHeading"]}>{words.weekAverage}</span>
         </>
       )}
       {series.map(({ key, label, area, pattern, ...each }) => (
@@ -61,13 +58,13 @@ function Tooltip({ series, day, index, x }: TooltipProps): ReactElement {
             {label}
           </span>
           <span className={styles["tooltipValue"]}>
-            {valueAt(each.values, index, each.formatValue)}
+            {valueAt(each.values, index, each.formatValue, wording)}
           </span>
           {averaged && (
             <span className={styles["tooltipAverage"]}>
               {each.averages === null
                 ? ""
-                : valueAt(each.averages, index, each.formatValue)}
+                : valueAt(each.averages, index, each.formatValue, wording)}
             </span>
           )}
         </span>
@@ -91,7 +88,7 @@ function Plot({
   series,
   days,
 }: PlotProps): ReactElement {
-  const { metrics } = useChartStyle();
+  const { metrics, wording } = useChartStyle();
   const { index, reader } = useActivePoint(model.positions);
   const { box } = model;
   const x = index === null ? undefined : model.positions[index];
@@ -166,9 +163,14 @@ function Plot({
       )}
       <div
         className={styles["reader"]}
-        aria-label={`${title}, day by day`}
+        aria-label={wording.messages.charts.dayByDay(title)}
         aria-describedby={summaryId}
-        aria-valuetext={readingText(series, days, index ?? days.length - 1)}
+        aria-valuetext={readingText(
+          series,
+          days,
+          index ?? days.length - 1,
+          wording,
+        )}
         {...reader}
       />
     </>

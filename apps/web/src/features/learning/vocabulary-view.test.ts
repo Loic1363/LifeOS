@@ -6,8 +6,6 @@ import type {
 } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
 import {
-  MEANING_MISSING,
-  PAGE_INVALID,
   draftOfLookupSense,
   draftOfSense,
   draftProblem,
@@ -39,6 +37,7 @@ import {
   whereOptions,
   wordRemovalQuestion,
 } from "./vocabulary-view";
+import { englishWording } from "../../style";
 
 const SALESMEN: SightingPlace = {
   kind: "episode",
@@ -335,9 +334,15 @@ describe("the meaning being written", () => {
   it("needs a French translation or an own note", () => {
     const draft = draftOfLookupSense(offered);
 
-    expect(draftProblem(draft)).toBe(MEANING_MISSING);
-    expect(draftProblem({ ...draft, translation: " s'entraîner " })).toBeNull();
-    expect(draftProblem({ ...draft, ownNote: "à la salle" })).toBeNull();
+    expect(draftProblem(draft, englishWording)).toBe(
+      "Write a French translation or an own note.",
+    );
+    expect(
+      draftProblem({ ...draft, translation: " s'entraîner " }, englishWording),
+    ).toBeNull();
+    expect(
+      draftProblem({ ...draft, ownNote: "à la salle" }, englishWording),
+    ).toBeNull();
   });
 
   it("is sent with trimmed texts and empty ones as missing", () => {
@@ -427,9 +432,11 @@ describe("where a word is being met", () => {
     expect(isPageText("54")).toBe(true);
     expect(isPageText("0")).toBe(false);
     expect(isPageText("5a")).toBe(false);
-    expect(pageProblem(inBook, "54")).toBeNull();
-    expect(pageProblem(inBook, "")).toBeNull();
-    expect(pageProblem(inBook, "20001")).toBe(PAGE_INVALID);
-    expect(pageProblem(inEpisode, "20001")).toBeNull();
+    expect(pageProblem(inBook, "54", englishWording)).toBeNull();
+    expect(pageProblem(inBook, "", englishWording)).toBeNull();
+    expect(pageProblem(inBook, "20001", englishWording)).toBe(
+      "The page is a number from 1 to 20000.",
+    );
+    expect(pageProblem(inEpisode, "20001", englishWording)).toBeNull();
   });
 });

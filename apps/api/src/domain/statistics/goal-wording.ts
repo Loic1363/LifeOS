@@ -11,80 +11,67 @@ import type {
   WeeklyTargetKey,
   WeeklyTargets,
 } from "../goals/weekly-targets.js";
-import { roundTo } from "../numbers/rounding.js";
-import { countText } from "./series-wording.js";
+import type { Language } from "../language/language.js";
 import type { StatisticSeriesKey } from "./statistic-series.js";
-
-interface TargetWords {
-  readonly one: string;
-  readonly several: string;
-}
-
-const GYM: TargetWords = { one: "gym session", several: "gym sessions" };
-const EPISODES: TargetWords = {
-  one: "English episode",
-  several: "English episodes",
-};
-const PAGES: TargetWords = { one: "page", several: "pages" };
-const DRINKS: TargetWords = { one: "drink", several: "drinks" };
-const KILOMETRES: TargetWords = { one: "km", several: "km" };
+import { type TargetNoun, statisticsWordsOf } from "./statistics-words.js";
 
 const WEEKLY_TARGET_OF_SERIES: Partial<
   Record<
     StatisticSeriesKey,
-    { readonly key: WeeklyTargetKey; readonly words: TargetWords }
+    { readonly key: WeeklyTargetKey; readonly noun: TargetNoun }
   >
 > = {
-  gymSets: { key: "gym", words: GYM },
-  englishTime: { key: "englishEpisodes", words: EPISODES },
-  pagesRead: { key: "reading", words: PAGES },
-  runningDistance: { key: "running", words: KILOMETRES },
+  gymSets: { key: "gym", noun: "gymSession" },
+  englishTime: { key: "englishEpisodes", noun: "englishEpisode" },
+  pagesRead: { key: "reading", noun: "page" },
+  runningDistance: { key: "running", noun: "kilometre" },
 };
-
-function weeklyTarget(target: number, { one, several }: TargetWords): string {
-  return `Your weekly target: ${countText(target, one, several)}.`;
-}
 
 export function goalSentence(
   key: StatisticSeriesKey,
   goals: Goals,
+  language: Language,
 ): string | null {
+  const { weeklyTarget, weeklyMaximum, targetWeight } =
+    statisticsWordsOf(language);
   switch (key) {
     case "alcoholicDrinks":
-      return `Your weekly maximum: ${countText(goals.weeklyDrinkLimit ?? WEEKLY_DRINK_LIMIT_DEFAULT, DRINKS.one, DRINKS.several)}.`;
+      return weeklyMaximum(
+        goals.weeklyDrinkLimit ?? WEEKLY_DRINK_LIMIT_DEFAULT,
+      );
     case "gymSets":
       return weeklyTarget(
         goals.weeklyGymSessions ?? WEEKLY_GYM_SESSIONS_DEFAULT,
-        GYM,
+        "gymSession",
       );
     case "englishTime":
       return weeklyTarget(
         goals.weeklyEnglishEpisodes ?? WEEKLY_ENGLISH_EPISODES_DEFAULT,
-        EPISODES,
+        "englishEpisode",
       );
     case "pagesRead":
       return weeklyTarget(
         goals.weeklyPagesRead ?? WEEKLY_PAGES_READ_DEFAULT,
-        PAGES,
+        "page",
       );
     case "newWords":
-      return weeklyTarget(goals.weeklyNewSenses ?? WEEKLY_NEW_SENSES_DEFAULT, {
-        one: "new word",
-        several: "new words",
-      });
+      return weeklyTarget(
+        goals.weeklyNewSenses ?? WEEKLY_NEW_SENSES_DEFAULT,
+        "newWord",
+      );
     case "outings":
-      return weeklyTarget(goals.weeklyOutings ?? WEEKLY_OUTINGS_DEFAULT, {
-        one: "outing",
-        several: "outings",
-      });
+      return weeklyTarget(
+        goals.weeklyOutings ?? WEEKLY_OUTINGS_DEFAULT,
+        "outing",
+      );
     case "runningDistance":
       return goals.weeklyRunningKm === null || goals.weeklyRunningKm <= 0
         ? null
-        : weeklyTarget(goals.weeklyRunningKm, KILOMETRES);
+        : weeklyTarget(goals.weeklyRunningKm, "kilometre");
     case "weight":
       return goals.targetWeightKg === null
         ? null
-        : `Your target weight: ${String(goals.targetWeightKg)} kg.`;
+        : targetWeight(goals.targetWeightKg);
     default:
       return null;
   }
@@ -93,13 +80,15 @@ export function goalSentence(
 export function weekSoFarSentence(
   key: StatisticSeriesKey,
   { targets, drinks }: Pick<WeeklyTargets, "targets" | "drinks">,
+  language: Language,
 ): string | null {
+  const { weekSoFar, weekSoFarAtMost } = statisticsWordsOf(language);
   if (key === "alcoholicDrinks") {
-    return `This week so far: ${String(drinks.count)} of ${countText(drinks.limit, DRINKS.one, DRINKS.several)} at most.`;
+    return weekSoFarAtMost(drinks.count, drinks.limit);
   }
   const weekly = WEEKLY_TARGET_OF_SERIES[key];
   const target = targets.find((each) => each.key === weekly?.key);
   return weekly === undefined || target === undefined
     ? null
-    : `This week so far: ${String(roundTo(target.amount, 1))} of ${countText(target.target, weekly.words.one, weekly.words.several)}.`;
+    : weekSoFar(target.amount, target.target, weekly.noun);
 }

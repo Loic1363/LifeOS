@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { AlertBanner } from "../../ui";
+import { AlertBanner, useWording } from "../../ui";
 
 export interface RetryableQuery {
   readonly isError: boolean;
@@ -15,6 +15,7 @@ export function LoadFailure({
   queries,
   message,
 }: LoadFailureProps): ReactElement | null {
+  const { common } = useWording().messages;
   if (!queries.some((query) => query.isError)) {
     return null;
   }
@@ -28,7 +29,7 @@ export function LoadFailure({
   return (
     <AlertBanner
       message={message}
-      action={{ label: "Retry", onClick: retry }}
+      action={{ label: common.retry, onClick: retry }}
     />
   );
 }

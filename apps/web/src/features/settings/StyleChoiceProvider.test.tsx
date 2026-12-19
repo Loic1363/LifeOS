@@ -6,7 +6,7 @@ import { FakeApi } from "../../../test/fake-api";
 import { createDataClient } from "../../data";
 import { readFirstStyle, type FirstPaintStorage } from "../../style";
 import { useInterfaceStyleId } from "../../ui";
-import { STYLE_SAVE_FAILED, useStyleChoice } from "./StyleChoiceProvider";
+import { useStyleChoice } from "./StyleChoiceProvider";
 import { useThemeChoice } from "./ThemeChoiceProvider";
 
 let api: FakeApi;
@@ -142,7 +142,7 @@ describe("StyleChoiceProvider", () => {
         firstPaint: readFirstStyle(storage),
         stored: api.settings.styleId,
       }).toEqual({
-        error: STYLE_SAVE_FAILED,
+        error: "Couldn't save the style. It was put back.",
         style: "classic",
         firstPaint: "classic",
         stored: "classic",

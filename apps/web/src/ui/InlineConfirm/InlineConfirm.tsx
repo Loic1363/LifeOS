@@ -2,6 +2,7 @@ import { useState, type ReactElement } from "react";
 import { Button } from "../Button/Button";
 import { LinkButton } from "../LinkButton/LinkButton";
 import styles from "./InlineConfirm.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface InlineConfirmProps {
   action: string;
@@ -18,6 +19,7 @@ export function InlineConfirm({
   confirm = action,
   onConfirm,
 }: InlineConfirmProps): ReactElement {
+  const { common } = useWording().messages;
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
@@ -39,7 +41,7 @@ export function InlineConfirm({
           setAsking(false);
         }}
       >
-        Cancel
+        {common.cancel}
       </Button>
       <Button
         variant="danger"

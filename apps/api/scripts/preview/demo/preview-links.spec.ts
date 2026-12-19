@@ -61,7 +61,7 @@ async function insightsOn(today: CalendarDate, days: StatisticsPeriodDays) {
   return new GetStatisticsInsights(
     { dayLogs, garminRecords, goals, gym, settings, ...learning },
     clock,
-  ).execute(days);
+  ).execute(days, "en");
 }
 
 const TUESDAY = unsafeCalendarDate(2026, 12, 15);

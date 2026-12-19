@@ -1,6 +1,7 @@
 import type { CalendarDate } from "../calendar/calendar-date.js";
 import type { Goals } from "../goals/goals.js";
 import type { WeeklyTargets } from "../goals/weekly-targets.js";
+import type { Language } from "../language/language.js";
 import type { NextThreshold } from "../weight/next-threshold.js";
 import {
   type WeekdayAverage,
@@ -57,6 +58,7 @@ export interface StatisticsInsights {
 
 export interface StatisticsInput {
   readonly today: CalendarDate;
+  readonly language: Language;
   readonly asked: AskedPeriod;
   readonly start: CalendarDate;
   readonly sources: StatisticsSources;
@@ -73,6 +75,7 @@ interface CrossedPeriod {
 
 export function statisticsInsights({
   today,
+  language,
   asked,
   start,
   sources,
@@ -112,7 +115,8 @@ export function statisticsInsights({
     sentences: {
       ...insightSentences({
         today,
-        periodText: sentencePeriodText(spokenPeriod),
+        language,
+        periodText: sentencePeriodText(spokenPeriod, language),
         series: spoken.series,
         links: spoken.links,
         goals,

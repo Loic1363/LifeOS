@@ -58,7 +58,7 @@ export async function squarePhoto(file: Blob): Promise<Blob> {
       },
     );
     if (photo.size > PROFILE_PHOTO_MAX_BYTES) {
-      throw new ImageFileError(PHOTO_STILL_TOO_LARGE);
+      throw new ImageFileError(PHOTO_STILL_TOO_LARGE, "tooLarge");
     }
     return photo;
   } finally {

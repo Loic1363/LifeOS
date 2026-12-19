@@ -7,14 +7,7 @@ import type {
   WeekProgressResponse,
 } from "@lifeos/contracts";
 import { isoWeekOf, type EarlierWeight } from "../../data";
-import {
-  daysParts,
-  drinksParts,
-  formatDays,
-  formatWeekName,
-  formatWeight,
-  weightParts,
-} from "../../style";
+import type { Wording } from "../../style";
 import type {
   DeltaDirection,
   DeltaTrend,
@@ -23,8 +16,6 @@ import type {
 } from "../../ui";
 
 export const NO_VALUE = "–";
-export const NOT_LOGGED = "Not logged";
-
 export interface DayKpiSources {
   readonly day: DayResponse | undefined;
   readonly goals: GoalsResponse | undefined;
@@ -72,7 +63,9 @@ function weightChangeDelta(
   changeKg: number,
   fromWeightKg: number | null,
   goals: GoalsResponse | undefined,
+  wording: Wording,
 ): KpiDelta {
+  const { formatWeight } = wording.formats;
   const change = roundedTo(changeKg, HUNDREDTHS);
   return {
     direction: weightDirection(
@@ -88,31 +81,37 @@ export function weightDelta(
   weightKg: number,
   earlier: EarlierWeight,
   goals: GoalsResponse | undefined,
+  wording: Wording,
 ): KpiDelta {
   return weightChangeDelta(
     weightKg - earlier.weightKg,
     earlier.weightKg,
     goals,
+    wording,
   );
 }
 
 export function weekWeightDelta(
   week: WeekProgressResponse,
   goals: GoalsResponse | undefined,
+  wording: Wording,
 ): KpiDelta | null {
   const changeKg = week.comparison.current.weightChangeKg;
   return changeKg === null
     ? null
-    : weightChangeDelta(changeKg, week.weight.startWeightKg, goals);
+    : weightChangeDelta(changeKg, week.weight.startWeightKg, goals, wording);
 }
 
 export function weekPhrase(
   week: WeekProgressResponse,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): string {
+  const { formatWeekName } = wording.formats;
+  const words = wording.messages.today.kpis;
   return isCurrentWeek(week, today)
-    ? "this week"
-    : `in ${formatWeekName(week.isoWeek)}`;
+    ? words.thisWeek
+    : words.inWeek(formatWeekName(week.isoWeek));
 }
 
 export function isCurrentWeek(
@@ -132,28 +131,35 @@ export function isWeekOver(
 export function previousWeekName(
   week: WeekProgressResponse,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): string {
+  const { formatWeekName } = wording.formats;
+  const words = wording.messages.today.kpis;
   return isCurrentWeek(week, today)
-    ? "last week"
+    ? words.lastWeek
     : formatWeekName(week.comparison.previous.isoWeek);
 }
 
 function weekWeightFooter(
   { day, week, goals, today }: DayKpiSources,
   weighed: boolean,
+  wording: Wording,
 ): Pick<KpiCardProps, "delta" | "comparison"> {
+  const words = wording.messages.today.kpis;
   if (day === undefined || week === undefined) {
     return {};
   }
-  const delta = weekWeightDelta(week, goals);
+  const delta = weekWeightDelta(week, goals, wording);
   if (delta !== null) {
-    return { delta, comparison: weekPhrase(week, today) };
+    return { delta, comparison: weekPhrase(week, today, wording) };
   }
-  return weighed ? { comparison: "No earlier weight" } : {};
+  return weighed ? { comparison: words.noEarlierWeight } : {};
 }
 
-function weightKpi(sources: DayKpiSources): KpiCardProps {
-  const label = "Weight";
+function weightKpi(sources: DayKpiSources, wording: Wording): KpiCardProps {
+  const { weightParts } = wording.formats;
+  const words = wording.messages.today.kpis;
+  const label = words.weight;
   const { day } = sources;
   if (day === undefined) {
     return { label, value: NO_VALUE };
@@ -162,14 +168,14 @@ function weightKpi(sources: DayKpiSources): KpiCardProps {
     return {
       label,
       value: NO_VALUE,
-      placeholder: NOT_LOGGED,
-      ...weekWeightFooter(sources, false),
+      placeholder: words.notLogged,
+      ...weekWeightFooter(sources, false, wording),
     };
   }
   return {
     label,
     ...weightParts(day.weightKg),
-    ...weekWeightFooter(sources, true),
+    ...weekWeightFooter(sources, true, wording),
   };
 }
 
@@ -182,12 +188,14 @@ export type DrinksComparison = Pick<KpiCardProps, "delta" | "comparison">;
 export function drinksComparison(
   comparison: WeekComparison,
   previousWeek: string,
-  weekOver = false,
+  weekOver: boolean,
+  wording: Wording,
 ): DrinksComparison {
+  const words = wording.messages.today.kpis;
   const { current, previous } = comparison;
   if (isAlcoholFreeSoFar(comparison)) {
     return {
-      comparison: weekOver ? "Alcohol-free week" : "Alcohol-free so far",
+      comparison: weekOver ? words.alcoholFreeWeek : words.alcoholFreeSoFar,
     };
   }
   if (current.loggedDays === 0 || previous.loggedDays === 0) {
@@ -195,7 +203,7 @@ export function drinksComparison(
   }
   const change = current.drinks - previous.drinks;
   if (change === 0) {
-    return { comparison: `Same as ${previousWeek}` };
+    return { comparison: words.sameAs(previousWeek) };
   }
   return {
     delta:
@@ -203,70 +211,94 @@ export function drinksComparison(
         ? {
             direction: "positive",
             trend: "down",
-            label: `${String(-change)} fewer`,
+            label: words.fewer(-change),
           }
         : {
             direction: "negative",
             trend: "up",
-            label: `${String(change)} more`,
+            label: words.more(change),
           },
-    comparison: `than ${previousWeek}`,
+    comparison: words.than(previousWeek),
   };
 }
 
 export function alcoholFreeDaysText(
   alcoholFreeDays: number,
   target: number | null,
+  wording: Wording,
 ): string {
-  const { value, unit } = daysParts(alcoholFreeDays);
+  const words = wording.messages.today.kpis;
   return target === null
-    ? `${value} alcohol-free ${unit}`
-    : `${value} of ${String(target)} alcohol-free days`;
+    ? words.alcoholFreeDays(alcoholFreeDays)
+    : words.alcoholFreeDaysOf(alcoholFreeDays, target);
 }
 
-function alcoholKpi({ week, today }: DayKpiSources): KpiCardProps {
+function alcoholKpi(
+  { week, today }: DayKpiSources,
+  wording: Wording,
+): KpiCardProps {
+  const { drinksParts } = wording.formats;
+  const words = wording.messages.today.kpis;
   if (week === undefined) {
-    return { label: "Alcohol this week", value: NO_VALUE };
+    return { label: words.alcohol(words.thisWeek), value: NO_VALUE };
   }
   const { current } = week.comparison;
   return {
-    label: `Alcohol ${weekPhrase(week, today)}`,
+    label: words.alcohol(weekPhrase(week, today, wording)),
     ...drinksParts(current.drinks),
     ...drinksComparison(
       week.comparison,
-      previousWeekName(week, today),
+      previousWeekName(week, today, wording),
       isWeekOver(week, today),
+      wording,
     ),
     note: alcoholFreeDaysText(
       current.alcoholFreeDays,
       week.alcohol.alcoholFreeDaysTarget,
+      wording,
     ),
   };
 }
 
 export function loggedInWeek(
   week: WeekProgressResponse,
-  today?: CalendarDateText,
+  today: CalendarDateText | undefined,
+  wording: Wording,
 ): string {
-  return `${formatDays(week.comparison.current.loggedDays)} logged ${weekPhrase(week, today)}`;
+  const { formatDays } = wording.formats;
+  const words = wording.messages.today.kpis;
+  return words.daysLogged(
+    formatDays(week.comparison.current.loggedDays),
+    weekPhrase(week, today, wording),
+  );
 }
 
-function streakKpi({ streak, week, today }: DayKpiSources): KpiCardProps {
-  const label = "Streak";
+function streakKpi(
+  { streak, week, today }: DayKpiSources,
+  wording: Wording,
+): KpiCardProps {
+  const { daysParts } = wording.formats;
+  const words = wording.messages.today.kpis;
+  const label = words.streak;
   if (streak === undefined) {
     return { label, value: NO_VALUE };
   }
   return {
     label,
     ...daysParts(streak.current),
-    ...(week === undefined ? {} : { comparison: loggedInWeek(week, today) }),
+    ...(week === undefined
+      ? {}
+      : { comparison: loggedInWeek(week, today, wording) }),
   };
 }
 
-export function dayKpis(sources: DayKpiSources): readonly KpiCardProps[] {
+export function dayKpis(
+  sources: DayKpiSources,
+  wording: Wording,
+): readonly KpiCardProps[] {
   return [
-    { ...weightKpi(sources), marker: "body" },
-    { ...alcoholKpi(sources), marker: "drinks" },
-    { ...streakKpi(sources), marker: "neutral" },
+    { ...weightKpi(sources, wording), marker: "body" },
+    { ...alcoholKpi(sources, wording), marker: "drinks" },
+    { ...streakKpi(sources, wording), marker: "neutral" },
   ];
 }

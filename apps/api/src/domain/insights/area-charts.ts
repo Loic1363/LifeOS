@@ -8,6 +8,7 @@ import type {
   GarminDailySummary,
   GarminSleep,
 } from "../garmin/garmin-records.js";
+import type { Language } from "../language/language.js";
 import type { Exercise } from "../gym/exercise.js";
 import { datedSetsOf, volumeUnitOf } from "../gym/exercise-progress.js";
 import type { Workout } from "../gym/workout.js";
@@ -67,27 +68,37 @@ function sentence(
   chart: InsightChart,
   candidates: readonly MetricSeries[],
   today: CalendarDate,
+  language: Language,
   exerciseId: number | null = null,
 ): ChartSentence {
-  return { chart, exerciseId, insight: chartInsight(candidates, today) };
+  return {
+    chart,
+    exerciseId,
+    insight: chartInsight(candidates, today, language),
+  };
 }
 
 export function bodyCharts(
   history: WeightHistory,
   today: CalendarDate,
+  language: Language,
 ): readonly ChartSentence[] {
-  return [sentence("weight", weightCandidates(history, today), today)];
+  return [
+    sentence("weight", weightCandidates(history, today), today, language),
+  ];
 }
 
 export function sleepCharts(
   sleeps: readonly GarminSleep[],
   today: CalendarDate,
+  language: Language,
 ): readonly ChartSentence[] {
   return [
     sentence(
       "sleepScore",
       [candidate(SLEEP_SCORE, sleepScoreValues(sleeps), today)],
       today,
+      language,
     ),
     sentence(
       "sleepStages",
@@ -96,6 +107,7 @@ export function sleepCharts(
         candidate(DEEP_SLEEP, deepSleepValues(sleeps), today),
       ],
       today,
+      language,
     ),
   ];
 }
@@ -104,6 +116,7 @@ export function activityCharts(
   activities: readonly GarminActivity[],
   summaries: readonly GarminDailySummary[],
   today: CalendarDate,
+  language: Language,
 ): readonly ChartSentence[] {
   return [
     sentence(
@@ -116,30 +129,40 @@ export function activityCharts(
         ),
       ],
       today,
+      language,
     ),
-    sentence("steps", [candidate(STEPS, stepsValues(summaries), today)], today),
+    sentence(
+      "steps",
+      [candidate(STEPS, stepsValues(summaries), today)],
+      today,
+      language,
+    ),
   ];
 }
 
 export function heartCharts(
   summaries: readonly GarminDailySummary[],
   today: CalendarDate,
+  language: Language,
 ): readonly ChartSentence[] {
   return [
     sentence(
       "restingHeartRate",
       [candidate(RESTING_HEART_RATE, restingHeartRateValues(summaries), today)],
       today,
+      language,
     ),
     sentence(
       "stress",
       [candidate(STRESS, stressValues(summaries), today)],
       today,
+      language,
     ),
     sentence(
       "bodyBattery",
       [candidate(BODY_BATTERY, bodyBatteryValues(summaries), today)],
       today,
+      language,
     ),
   ];
 }
@@ -155,6 +178,7 @@ function withinDailyHistory(
 export function drinksCharts(
   days: readonly DayLog[],
   today: CalendarDate,
+  language: Language,
 ): readonly ChartSentence[] {
   const weekly = weeklyDrinkValues(days, weeklyHistory(today));
   const recentDays = withinDailyHistory(days, today);
@@ -163,26 +187,31 @@ export function drinksCharts(
       "alcoholicDrinks",
       [candidate(ALCOHOLIC_DRINKS, weekly.drinks, today)],
       today,
+      language,
     ),
     sentence(
       "alcoholFreeDays",
       [candidate(ALCOHOL_FREE_DAYS, weekly.alcoholFreeDays, today)],
       today,
+      language,
     ),
     sentence(
       "alcoholEnergy",
       [candidate(ALCOHOL_ENERGY, weekly.energy, today)],
       today,
+      language,
     ),
     sentence(
       "water",
       [candidate(WATER, waterValues(recentDays), today)],
       today,
+      language,
     ),
     sentence(
       "coffee",
       [candidate(COFFEE, coffeeValues(recentDays), today)],
       today,
+      language,
     ),
   ];
 }
@@ -191,6 +220,7 @@ export function gymCharts(
   exercises: readonly Exercise[],
   workouts: readonly Workout[],
   today: CalendarDate,
+  language: Language,
 ): readonly ChartSentence[] {
   return exercises.flatMap((exercise) => {
     const sets = datedSetsOf(workouts, exercise.id);
@@ -207,6 +237,7 @@ export function gymCharts(
               ),
             ],
             today,
+            language,
             exercise.id,
           ),
         ];

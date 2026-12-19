@@ -5,18 +5,9 @@ import type {
   WeeklyTargetsResponse,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../../data";
-import {
-  formatDate,
-  formatWholeNumber,
-  kilometresParts,
-  type AreaName,
-} from "../../../style";
+import type { AreaName, Wording } from "../../../style";
 import { NO_VALUE } from "../day-kpis";
 import { atlasHeroSpanAt, type AtlasHeroLimits } from "./atlas-frame";
-
-export const WEEKLY_TARGETS_TITLE = "Weekly targets";
-export const EDIT_GOALS = "Edit goals";
-export const REACHED = "Reached";
 
 export type TargetTone = "default" | "negative";
 
@@ -37,43 +28,12 @@ export interface WeeklyTargetsView {
   readonly targets: readonly TargetView[];
 }
 
-interface Unit {
-  readonly one: string;
-  readonly several: string;
-}
-
-interface TargetKind {
-  readonly area: AreaName;
-  readonly name: string;
-  readonly unit: Unit;
-}
-
-const TARGET_KINDS: Readonly<Record<WeeklyTargetKey, TargetKind>> = {
-  gym: {
-    area: "gym",
-    name: "Gym",
-    unit: { one: "session", several: "sessions" },
-  },
-  englishEpisodes: {
-    area: "learning",
-    name: "English episodes",
-    unit: { one: "episode", several: "episodes" },
-  },
-  reading: {
-    area: "learning",
-    name: "Reading",
-    unit: { one: "page", several: "pages" },
-  },
-  alcoholFreeDays: {
-    area: "drinks",
-    name: "Alcohol-free days",
-    unit: { one: "day", several: "days" },
-  },
-  running: {
-    area: "activity",
-    name: "Running",
-    unit: { one: "km", several: "km" },
-  },
+const TARGET_AREAS: Readonly<Record<WeeklyTargetKey, AreaName>> = {
+  gym: "gym",
+  englishEpisodes: "learning",
+  reading: "learning",
+  alcoholFreeDays: "drinks",
+  running: "activity",
 };
 
 const LOADING_KEYS: readonly WeeklyTargetKey[] = [
@@ -86,72 +46,113 @@ const LOADING_KEYS: readonly WeeklyTargetKey[] = [
 const PERCENT = 100;
 const TENTHS = 10;
 
-function amountText(key: WeeklyTargetKey, amount: number): string {
+function amountText(
+  key: WeeklyTargetKey,
+  amount: number,
+  wording: Wording,
+): string {
+  const { formatWholeNumber, kilometresParts } = wording.formats;
   return key === "running"
     ? kilometresParts(amount).value
     : formatWholeNumber(amount);
 }
 
-function withUnit(key: WeeklyTargetKey, amount: number): string {
-  const { unit } = TARGET_KINDS[key];
-  return `${amountText(key, amount)} ${amount === 1 ? unit.one : unit.several}`;
+function withUnit(
+  key: WeeklyTargetKey,
+  amount: number,
+  wording: Wording,
+): string {
+  const {
+    formatDays,
+    formatEpisodeCount,
+    formatKilometres,
+    formatPageCount,
+    formatSessionCount,
+  } = wording.formats;
+  switch (key) {
+    case "gym":
+      return formatSessionCount(amount);
+    case "englishEpisodes":
+      return formatEpisodeCount(amount);
+    case "reading":
+      return formatPageCount(amount);
+    case "alcoholFreeDays":
+      return formatDays(amount);
+    case "running":
+      return formatKilometres(amount);
+  }
 }
 
 export function shareOf(amount: number, target: number): number {
   return target <= 0 ? 1 : Math.min(1, amount / target);
 }
 
-export function percentOf(amount: number, target: number): string {
-  return `${String(Math.round(shareOf(amount, target) * PERCENT))}%`;
+export function percentOf(
+  amount: number,
+  target: number,
+  wording: Wording,
+): string {
+  const { formatShare } = wording.formats;
+  return formatShare(Math.round(shareOf(amount, target) * PERCENT));
 }
 
 export function leftText(
   key: WeeklyTargetKey,
   amount: number,
   target: number,
+  wording: Wording,
 ): string {
+  const { formatToGo } = wording.formats;
+  const words = wording.messages.today.targets;
   if (amount >= target) {
-    return REACHED;
+    return words.reached;
   }
   const left =
     key === "running"
       ? Math.round((target - amount) * TENTHS) / TENTHS
       : target - amount;
-  return `${withUnit(key, left)} to go`;
+  return formatToGo(withUnit(key, left, wording));
 }
 
-export function drinksText(count: number, limit: number): string {
-  return `${formatWholeNumber(count)} of ${formatWholeNumber(limit)} ${limit === 1 ? "drink" : "drinks"} max`;
+export function drinksText(
+  count: number,
+  limit: number,
+  wording: Wording,
+): string {
+  const { formatWholeNumber } = wording.formats;
+  const words = wording.messages.today.targets;
+  return words.drinksOfMax(formatWholeNumber(count), limit);
 }
 
 function targetView(
   target: WeeklyTarget,
   drinks: WeeklyTargetsResponse["drinks"],
+  wording: Wording,
 ): TargetView {
+  const words = wording.messages.today.targets;
   const { key, amount } = target;
-  const kind = TARGET_KINDS[key];
   const alcohol = key === "alcoholFreeDays";
   return {
     key,
-    area: kind.area,
-    name: kind.name,
+    area: TARGET_AREAS[key],
+    name: words.names[key],
     fraction: shareOf(amount, target.target),
-    percent: percentOf(amount, target.target),
-    value: amountText(key, amount),
-    valueRest: `/ ${withUnit(key, target.target)}`,
+    percent: percentOf(amount, target.target, wording),
+    value: amountText(key, amount, wording),
+    valueRest: `/ ${withUnit(key, target.target, wording)}`,
     detail: alcohol
-      ? drinksText(drinks.count, drinks.limit)
-      : leftText(key, amount, target.target),
+      ? drinksText(drinks.count, drinks.limit, wording)
+      : leftText(key, amount, target.target, wording),
     detailTone: alcohol && drinks.count > drinks.limit ? "negative" : "default",
   };
 }
 
-function loadingView(key: WeeklyTargetKey): TargetView {
-  const kind = TARGET_KINDS[key];
+function loadingView(key: WeeklyTargetKey, wording: Wording): TargetView {
+  const words = wording.messages.today.targets;
   return {
     key,
-    area: kind.area,
-    name: kind.name,
+    area: TARGET_AREAS[key],
+    name: words.names[key],
     fraction: null,
     percent: NO_VALUE,
     value: NO_VALUE,
@@ -164,22 +165,31 @@ function loadingView(key: WeeklyTargetKey): TargetView {
 export function weekEndText(
   to: CalendarDateText,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): string {
+  const { formatDate } = wording.formats;
+  const list = wording.messages.today.list;
   const day = formatDate(toLocalDate(to));
-  return today !== undefined && to < today ? `ended ${day}` : `ends ${day}`;
+  return today !== undefined && to < today
+    ? list.endedOn(day)
+    : list.endsOn(day);
 }
 
 export function weeklyTargetsView(
   targets: WeeklyTargetsResponse | undefined,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): WeeklyTargetsView {
   if (targets === undefined) {
-    return { end: null, targets: LOADING_KEYS.map(loadingView) };
+    return {
+      end: null,
+      targets: LOADING_KEYS.map((key) => loadingView(key, wording)),
+    };
   }
   return {
-    end: weekEndText(targets.to, today),
+    end: weekEndText(targets.to, today, wording),
     targets: targets.targets.map((target) =>
-      targetView(target, targets.drinks),
+      targetView(target, targets.drinks, wording),
     ),
   };
 }

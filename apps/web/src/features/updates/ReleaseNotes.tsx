@@ -1,12 +1,11 @@
 import { useState, type ReactElement } from "react";
-import { LinkButton } from "../../ui";
+import { LinkButton, useWording } from "../../ui";
 import {
   type NotesInline,
-  SHOW_LESS_LABEL,
   foldedNotes,
   isFoldable,
+  noteItemCount,
   parseReleaseNotes,
-  showAllLabel,
 } from "./release-notes";
 import styles from "./updates.module.css";
 
@@ -15,8 +14,6 @@ export interface ReleaseNotesProps {
   sourceUrl: string;
   scroll?: boolean;
 }
-
-export const EMPTY_NOTES = "This version has no notes.";
 
 function Inline({ parts }: { parts: readonly NotesInline[] }): ReactElement {
   return (
@@ -59,6 +56,7 @@ export function ReleaseNotes({
   sourceUrl,
   scroll = false,
 }: ReleaseNotesProps): ReactElement {
+  const words = useWording().messages.updates.dialogs;
   const [expanded, setExpanded] = useState(false);
   const allBlocks = parseReleaseNotes(notes, sourceUrl);
   const foldable = isFoldable(allBlocks);
@@ -67,7 +65,7 @@ export function ReleaseNotes({
     <div
       className={`${styles["notes"] ?? ""} ${scroll ? (styles["notesScroll"] ?? "") : ""}`}
     >
-      {blocks.length === 0 && <p className={styles["note"]}>{EMPTY_NOTES}</p>}
+      {blocks.length === 0 && <p className={styles["note"]}>{words.noNotes}</p>}
       {blocks.map((block, index) => {
         const key = `${String(index)}-${block.kind}`;
         switch (block.kind) {
@@ -102,7 +100,9 @@ export function ReleaseNotes({
               setExpanded(!expanded);
             }}
           >
-            {expanded ? SHOW_LESS_LABEL : showAllLabel(allBlocks)}
+            {expanded
+              ? words.showLess
+              : words.showAllNotes(noteItemCount(allBlocks))}
           </LinkButton>
         </p>
       )}

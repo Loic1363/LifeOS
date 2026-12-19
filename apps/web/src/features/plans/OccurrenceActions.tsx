@@ -5,7 +5,7 @@ import type {
 } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
 import { usePlanActions } from "../../data";
-import { Button, DateField, LinkButton, MoreMenu } from "../../ui";
+import { Button, DateField, LinkButton, MoreMenu, useWording } from "../../ui";
 import {
   defaultDoneOn,
   defaultPostponeTo,
@@ -33,7 +33,6 @@ export interface OccurrenceActionButtonsProps {
   onStartRoutine?: ((routineId: number) => void) | undefined;
 }
 
-export const ACTION_FAILED = "That couldn't be saved.";
 export const SHOWN_BESIDE_MORE = 2;
 
 type Picking = "done" | "postpone";
@@ -47,10 +46,6 @@ interface OfferedAction {
   readonly label?: string;
   readonly emphasis: "button" | "link";
   readonly run: () => void;
-}
-
-export function moreActionsLabel(title: string): string {
-  return `More actions for ${title}`;
 }
 
 function ActionControl({
@@ -134,6 +129,7 @@ export function OccurrenceActionButtons({
   onAct,
   onStartRoutine,
 }: OccurrenceActionButtonsProps): ReactElement | null {
+  const { common, routines: words } = useWording().messages;
   const [picking, setPicking] = useState<Picking | null>(null);
   const [pickedDay, setPickedDay] = useState<CalendarDateText | null>(null);
   const [pending, setPending] = useState(false);
@@ -175,7 +171,7 @@ export function OccurrenceActionButtons({
       ? [
           {
             key: "start" as const,
-            text: "Start",
+            text: words.start,
             emphasis: "button" as const,
             run: () => {
               onStartRoutine(occurrence.routineId ?? 0);
@@ -187,7 +183,7 @@ export function OccurrenceActionButtons({
       ? [
           {
             key: "done" as const,
-            text: "Done",
+            text: words.done,
             emphasis: "button" as const,
             run: () => {
               void act({ action: "done", doneOn });
@@ -201,8 +197,8 @@ export function OccurrenceActionButtons({
       ? [
           {
             key: "anotherDay" as const,
-            text: "Another day",
-            label: `Mark ${title} as done on another day`,
+            text: words.anotherDay,
+            label: words.doneAnotherDay(title),
             emphasis: "link" as const,
             run: () => {
               pick("done", doneOn);
@@ -214,8 +210,8 @@ export function OccurrenceActionButtons({
       ? [
           {
             key: "decline" as const,
-            text: "Decline",
-            label: `Decline ${title}`,
+            text: words.decline,
+            label: words.declineNamed(title),
             emphasis: "link" as const,
             run: () => {
               void act({ action: "decline" });
@@ -227,8 +223,8 @@ export function OccurrenceActionButtons({
       ? [
           {
             key: "postpone" as const,
-            text: "Postpone",
-            label: `Postpone ${title}`,
+            text: words.postpone,
+            label: words.postponeNamed(title),
             emphasis: "link" as const,
             run: () => {
               pick("postpone", postponeTo);
@@ -240,8 +236,8 @@ export function OccurrenceActionButtons({
       ? [
           {
             key: "miss" as const,
-            text: "Not done",
-            label: `Mark ${title} as not done`,
+            text: words.notDone,
+            label: words.notDoneNamed(title),
             emphasis: "link" as const,
             run: () => {
               void act({ action: "miss" });
@@ -253,8 +249,8 @@ export function OccurrenceActionButtons({
       ? [
           {
             key: "reset" as const,
-            text: "Undo",
-            label: `Undo for ${title}`,
+            text: words.undo,
+            label: words.undoNamed(title),
             emphasis: "link" as const,
             run: () => {
               void act({ action: "reset" });
@@ -268,7 +264,7 @@ export function OccurrenceActionButtons({
   const [leading, besideLeading] = leadAndMore(offered);
   const moreMenu = (entries: readonly OfferedAction[]): ReactElement => (
     <MoreMenu
-      label={moreActionsLabel(title)}
+      label={words.more(title)}
       entries={entries.map((action) => ({
         kind: "action",
         id: action.key,
@@ -308,7 +304,7 @@ export function OccurrenceActionButtons({
       ) : (
         <>
           <DateField
-            label={picking === "done" ? "Done on" : "Postpone to"}
+            label={picking === "done" ? words.doneOn : words.postponeTo}
             value={pickedDay}
             min={within.from}
             max={within.to}
@@ -329,20 +325,20 @@ export function OccurrenceActionButtons({
               );
             }}
           >
-            {picking === "done" ? "Mark done" : "Move"}
+            {picking === "done" ? words.markDone : words.move}
           </Button>
           <LinkButton
             onClick={() => {
               setPicking(null);
             }}
           >
-            Cancel
+            {common.cancel}
           </LinkButton>
         </>
       )}
       {failed && (
         <span className={styles["actionFailure"]} role="alert">
-          {ACTION_FAILED}
+          {words.failed}
         </span>
       )}
     </div>

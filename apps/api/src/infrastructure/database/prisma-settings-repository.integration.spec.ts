@@ -13,6 +13,7 @@ const repository = new PrismaSettingsRepository(prisma);
 const DARK_SOURCE = {
   themeId: "default-dark",
   styleId: "source",
+  language: "fr" as const,
   statisticsFrom: unsafeCalendarDate(2026, 11, 25),
 };
 
@@ -31,12 +32,13 @@ describe("PrismaSettingsRepository", () => {
     expect(DEFAULT_SETTINGS).toEqual({
       themeId: "default",
       styleId: "atlas",
+      language: "en",
       statisticsFrom: null,
     });
     expect(await prisma.appSettings.count()).toBe(1);
   });
 
-  it("round trips the theme, the style and the start of the statistics and keeps a single row", async () => {
+  it("round trips the theme, the style, the language and the start of the statistics and keeps a single row", async () => {
     await repository.save(DARK_SOURCE);
     await repository.save({ ...DARK_SOURCE, themeId: "pixel-art" });
 
@@ -70,6 +72,15 @@ describe("PrismaSettingsRepository", () => {
     await repository.save({ ...DARK_SOURCE, statisticsFrom: null });
 
     expect((await repository.load()).statisticsFrom).toBeNull();
+  });
+
+  it("reads a language it does not know as English", async () => {
+    await prisma.appSettings.update({
+      where: { id: 1 },
+      data: { language: "xx" },
+    });
+
+    expect((await repository.load()).language).toBe("en");
   });
 
   it("refuses a second settings row in the database itself", async () => {

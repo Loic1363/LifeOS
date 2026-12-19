@@ -8,18 +8,7 @@ import {
   type WeightPlanResponse,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../data";
-import {
-  formatBodyWeightEquivalent,
-  formatDistance,
-  formatDrinks,
-  formatKilocalories,
-  formatKilometres,
-  formatWeekName,
-  formatWeekdaySpan,
-  formatWeightToGo,
-  kilometresParts,
-  weightJourneyParts,
-} from "../../style";
+import type { Wording } from "../../style";
 import type { ChartBar, ChartLimit, ProgressBarProps } from "../../ui";
 import { runningLimit, runningWeekBar } from "../areas/activity-view";
 import {
@@ -62,9 +51,11 @@ function roundedTo(value: number, scale: number): number {
   return Math.round(value * scale) / scale;
 }
 
-export const THIS_WEEK = "This week";
-
-export function elapsedSpan(comparison: WeekComparison): string {
+export function elapsedSpan(
+  comparison: WeekComparison,
+  wording: Wording,
+): string {
+  const { formatWeekdaySpan } = wording.formats;
   return formatWeekdaySpan(
     toLocalDate(comparison.from),
     toLocalDate(comparison.to),
@@ -74,23 +65,32 @@ export function elapsedSpan(comparison: WeekComparison): string {
 export function recapTitle(
   week: WeekProgressResponse | undefined,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): string {
+  const { formatWeekName } = wording.formats;
+  const words = wording.messages.today.week;
   return week === undefined || isCurrentWeek(week, today)
-    ? THIS_WEEK
+    ? words.thisWeek
     : formatWeekName(week.isoWeek);
 }
 
 function periodOf(
   week: WeekProgressResponse | undefined,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): string {
-  return week === undefined ? "this week" : weekPhrase(week, today);
+  return week === undefined
+    ? wording.messages.today.kpis.thisWeek
+    : weekPhrase(week, today, wording);
 }
 
 export function journeyBar(
   plan: WeightPlanResponse | undefined,
+  wording: Wording,
 ): ProgressBarProps {
-  const label = "Weight journey";
+  const { formatWeightToGo, weightJourneyParts } = wording.formats;
+  const words = wording.messages.today.week;
+  const label = words.journey;
   if (plan === undefined) {
     return { label, value: NO_VALUE, fraction: null };
   }
@@ -100,7 +100,7 @@ export function journeyBar(
       label,
       value: NO_VALUE,
       fraction: null,
-      detail: "No weight logged",
+      detail: words.noWeight,
     };
   }
   if (targetWeightKg === null) {
@@ -108,7 +108,7 @@ export function journeyBar(
       label,
       value: NO_VALUE,
       fraction: null,
-      detail: "No target weight",
+      detail: words.noTarget,
     };
   }
   const losing = targetWeightKg <= startWeightKg;
@@ -125,15 +125,20 @@ export function journeyBar(
     label,
     ...weightJourneyParts(movedKg, totalKg, losing ? "lost" : "gained"),
     fraction: totalKg === 0 ? 1 : movedKg / totalKg,
-    detail: toGoKg === 0 ? "Target reached" : formatWeightToGo(toGoKg),
+    detail: toGoKg === 0 ? words.targetReached : formatWeightToGo(toGoKg),
   };
 }
 
 export function alcoholBar(
   week: WeekProgressResponse | undefined,
-  today?: CalendarDateText,
+  today: CalendarDateText | undefined,
+  wording: Wording,
 ): ProgressBarProps {
-  const label = `Alcohol ${periodOf(week, today)}`;
+  const { formatDrinks } = wording.formats;
+  const words = wording.messages.today.week;
+  const label = wording.messages.today.kpis.alcohol(
+    periodOf(week, today, wording),
+  );
   if (week === undefined) {
     return { label, value: NO_VALUE, fraction: null };
   }
@@ -142,6 +147,7 @@ export function alcoholBar(
   const detail = alcoholFreeDaysText(
     alcoholFreeDays,
     week.alcohol.alcoholFreeDaysTarget,
+    wording,
   );
   if (limit === null) {
     return { label, value: formatDrinks(drinks), fraction: null, detail };
@@ -149,26 +155,22 @@ export function alcoholBar(
   return {
     label,
     value: String(drinks),
-    valueRest: `of ${String(limit)} max`,
+    valueRest: words.ofMax(limit),
     valueTone: drinks > limit ? "negative" : "default",
     fraction: limit === 0 ? Math.sign(drinks) : drinks / limit,
     detail,
   };
 }
 
-function runsText(runs: number): string {
-  if (runs === 0) {
-    return "No run yet";
-  }
-  return runs === 1 ? "1 run" : `${String(runs)} runs`;
-}
-
 export function runningBar(
   running: RunningWeek | undefined,
   goals: GoalsResponse | undefined,
-  period = "this week",
+  period: string,
+  wording: Wording,
 ): ProgressBarProps {
-  const label = `Running ${period}`;
+  const { formatKilometres, kilometresParts } = wording.formats;
+  const words = wording.messages.today.week;
+  const label = words.running(period);
   if (running === undefined || goals === undefined) {
     return { label, value: NO_VALUE, fraction: null };
   }
@@ -177,7 +179,7 @@ export function runningBar(
     TENTHS,
   );
   const goalKm = goals.weeklyRunningKm;
-  const detail = runsText(running.runs);
+  const detail = words.runs(running.runs);
   if (goalKm === null) {
     return {
       label,
@@ -189,24 +191,25 @@ export function runningBar(
   return {
     label,
     value: kilometresParts(kilometres).value,
-    valueRest: `of ${formatKilometres(goalKm)}`,
+    valueRest: words.of(formatKilometres(goalKm)),
     fraction: goalKm === 0 ? 1 : kilometres / goalKm,
     detail,
   };
 }
 
-export const ALCOHOL_ENERGY = "Alcohol energy";
-
 export function energyBar(
   week: WeekProgressResponse | undefined,
-  today?: CalendarDateText,
+  today: CalendarDateText | undefined,
+  wording: Wording,
 ): ProgressBarProps {
+  const { formatBodyWeightEquivalent, formatKilocalories } = wording.formats;
+  const words = wording.messages.today.week;
   if (week === undefined) {
-    return { label: ALCOHOL_ENERGY, value: NO_VALUE, fraction: null };
+    return { label: words.alcoholEnergy, value: NO_VALUE, fraction: null };
   }
   const label = isCurrentWeek(week, today)
-    ? ALCOHOL_ENERGY
-    : `${ALCOHOL_ENERGY} ${weekPhrase(week, today)}`;
+    ? words.alcoholEnergy
+    : words.alcoholEnergyIn(weekPhrase(week, today, wording));
   const kcal = week.comparison.current.alcoholicKcal;
   const previousKcal = Math.round(week.comparison.previous.alcoholicKcal);
   return {
@@ -220,27 +223,32 @@ export function energyBar(
 function runningNote(
   weeks: readonly RunningWeek[],
   goalKm: number | null,
+  wording: Wording,
 ): string {
+  const { formatDistance } = wording.formats;
+  const words = wording.messages.today.week;
   const total = weeks.reduce((sum, week) => sum + week.distanceM, 0);
-  const average = `${formatDistance(total / weeks.length)} a week on average`;
+  const average = words.averageDistance(formatDistance(total / weeks.length));
   if (goalKm === null) {
-    return `${average} · No weekly goal set`;
+    return `${average} · ${words.noGoal}`;
   }
   const reached = weeks.filter(
     (week) => week.distanceM >= goalKm * METRES_PER_KILOMETRE,
   ).length;
-  return `${average} · goal reached in ${String(reached)} of ${String(weeks.length)} weeks`;
+  return `${average} · ${words.goalReached(reached, weeks.length)}`;
 }
 
 export function runningChart(
   weeks: readonly RunningWeek[] | undefined,
   goals: GoalsResponse | undefined,
+  wording: Wording,
 ): RunningChart {
-  const title = `Running · ${String(RUNNING_CHART_WEEKS)} weeks`;
+  const words = wording.messages.today.week;
+  const title = words.chartTitle(RUNNING_CHART_WEEKS);
   if (weeks === undefined) {
     return {
       title,
-      summary: "Loading the running weeks.",
+      summary: words.chartLoading,
       bars: [],
       emptyMessage: NO_VALUE,
     };
@@ -248,35 +256,43 @@ export function runningChart(
   if (!weeks.some((week) => week.runs > 0)) {
     return {
       title,
-      summary: `No run in these ${String(weeks.length)} weeks.`,
+      summary: `${words.noRunIn(weeks.length)}.`,
       bars: [],
-      emptyMessage: `No run in these ${String(weeks.length)} weeks`,
+      emptyMessage: words.noRunIn(weeks.length),
     };
   }
   const goalKm = goals?.weeklyRunningKm ?? null;
-  const note = runningNote(weeks, goalKm);
-  const limit = runningLimit(goalKm);
+  const note = runningNote(weeks, goalKm, wording);
+  const limit = runningLimit(goalKm, wording);
   return {
     title,
-    summary: `Running distance per week over ${String(weeks.length)} weeks: ${note}.`,
-    bars: weeks.map(runningWeekBar),
+    summary: words.chartSummary(weeks.length, note),
+    bars: weeks.map((week) => runningWeekBar(week, wording)),
     ...(limit === undefined ? {} : { limit }),
     note,
-    emptyMessage: "Not enough data yet",
+    emptyMessage: wording.messages.charts.notEnoughData,
   };
 }
 
-export function weekRecap(sources: WeekRecapSources): WeekRecap {
+export function weekRecap(
+  sources: WeekRecapSources,
+  wording: Wording,
+): WeekRecap {
   const { week, plan, goals, runningWeeks, today } = sources;
   return {
-    title: recapTitle(week, today),
-    span: week === undefined ? null : elapsedSpan(week.comparison),
+    title: recapTitle(week, today, wording),
+    span: week === undefined ? null : elapsedSpan(week.comparison, wording),
     bars: [
-      journeyBar(plan),
-      runningBar(runningWeeks?.at(-1), goals, periodOf(week, today)),
-      alcoholBar(week, today),
-      energyBar(week, today),
+      journeyBar(plan, wording),
+      runningBar(
+        runningWeeks?.at(-1),
+        goals,
+        periodOf(week, today, wording),
+        wording,
+      ),
+      alcoholBar(week, today, wording),
+      energyBar(week, today, wording),
     ],
-    chart: runningChart(runningWeeks, goals),
+    chart: runningChart(runningWeeks, goals, wording),
   };
 }

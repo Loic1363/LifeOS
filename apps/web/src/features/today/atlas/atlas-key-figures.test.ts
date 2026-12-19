@@ -2,12 +2,12 @@ import type { AlcoholFreeStretchResponse } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
 import type { KpiCardProps } from "../../../ui";
 import {
-  LONGEST_STRETCH_YET,
   alcoholFreeFigure,
   measuredFigures,
   shortDuration,
   stretchFigure,
 } from "./atlas-key-figures";
+import { englishWording } from "../../../style";
 
 const NOW = new Date("2026-12-03T12:00:00.000Z");
 
@@ -41,36 +41,40 @@ function counting(
 
 describe("the figure of a stretch", () => {
   it("shows days and hours as the figure and the minutes as its unit, never the seconds", () => {
-    expect(stretchFigure(parts(6, 4, 12))).toEqual({
+    expect(stretchFigure(parts(6, 4, 12), englishWording)).toEqual({
       value: "6 d 4 h",
       unit: "12 min",
     });
-    expect(stretchFigure(parts(8, 0, 5))).toEqual({
+    expect(stretchFigure(parts(8, 0, 5), englishWording)).toEqual({
       value: "8 d 0 h",
       unit: "5 min",
     });
   });
 
   it("shows months, days and hours after a month", () => {
-    expect(stretchFigure(parts(3, 4, 10, 1))).toEqual({
+    expect(stretchFigure(parts(3, 4, 10, 1), englishWording)).toEqual({
       value: "1 mo 3 d",
       unit: "4 h",
     });
   });
 
   it("shows hours and minutes under a day, and the minutes alone under an hour", () => {
-    expect(stretchFigure(parts(0, 4, 12))).toEqual({
+    expect(stretchFigure(parts(0, 4, 12), englishWording)).toEqual({
       value: "4 h",
       unit: "12 min",
     });
-    expect(stretchFigure(parts(0, 0, 12))).toEqual({ value: "12 min" });
-    expect(stretchFigure(parts(0, 0, 0))).toEqual({ value: "0 min" });
+    expect(stretchFigure(parts(0, 0, 12), englishWording)).toEqual({
+      value: "12 min",
+    });
+    expect(stretchFigure(parts(0, 0, 0), englishWording)).toEqual({
+      value: "0 min",
+    });
   });
 
   it("gives a duration with its two largest units", () => {
-    expect(shortDuration(parts(3, 1, 48))).toBe("3 d 1 h");
-    expect(shortDuration(parts(0, 3, 5))).toBe("3 h 5 min");
-    expect(shortDuration(parts(0, 0, 12))).toBe("12 min");
+    expect(shortDuration(parts(3, 1, 48), englishWording)).toBe("3 d 1 h");
+    expect(shortDuration(parts(0, 3, 5), englishWording)).toBe("3 h 5 min");
+    expect(shortDuration(parts(0, 0, 12), englishWording)).toBe("12 min");
   });
 });
 
@@ -82,6 +86,7 @@ describe("alcoholFreeFigure", () => {
         end: "2026-08-10T06:00:00.000Z",
       }),
       NOW,
+      englishWording,
     );
 
     expect(figure).toEqual({
@@ -101,8 +106,9 @@ describe("alcoholFreeFigure", () => {
           end: null,
         }),
         NOW,
+        englishWording,
       ).comparison,
-    ).toBe(LONGEST_STRETCH_YET);
+    ).toBe("Your longest stretch yet");
   });
 
   it("says when less than a minute is left", () => {
@@ -113,17 +119,20 @@ describe("alcoholFreeFigure", () => {
           end: "2026-10-01T01:00:30.000Z",
         }),
         NOW,
+        englishWording,
       ).comparison,
     ).toBe("Under a minute to beat your record");
   });
 
   it("waits for the stretch, and says when no drink was logged", () => {
-    expect(alcoholFreeFigure(undefined, NOW)).toEqual({
+    expect(alcoholFreeFigure(undefined, NOW, englishWording)).toEqual({
       label: "Alcohol-free for",
       marker: "drinks",
       value: "–",
     });
-    expect(alcoholFreeFigure({ state: "no_data" }, NOW)).toEqual({
+    expect(
+      alcoholFreeFigure({ state: "no_data" }, NOW, englishWording),
+    ).toEqual({
       label: "Alcohol-free for",
       marker: "drinks",
       value: "–",

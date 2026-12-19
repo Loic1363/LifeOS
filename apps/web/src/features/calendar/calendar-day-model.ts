@@ -15,6 +15,7 @@ import {
   formatTimeRange,
   formatWeekday,
   formatWeight,
+  englishWording,
 } from "../../style";
 import type {
   CalendarDay,
@@ -124,10 +125,10 @@ function detailOf(
 ): string {
   if (occurrence.plan !== null) {
     return [
-      whenTextOf(occurrence.plan),
-      ...(lineContextOf(occurrence.plan) === undefined
+      whenTextOf(occurrence.plan, englishWording),
+      ...(lineContextOf(occurrence.plan, englishWording) === undefined
         ? []
-        : [lineContextOf(occurrence.plan) ?? ""]),
+        : [lineContextOf(occurrence.plan, englishWording) ?? ""]),
     ].join(SEPARATOR);
   }
   if (occurrence.kind === "holiday") {
@@ -159,7 +160,9 @@ function itemOf(
       occurrence.title,
       ...(time === "" ? [] : [time]),
       calendar.name,
-      ...(occurrence.plan === null ? [] : [stateLabelOf(occurrence.plan)]),
+      ...(occurrence.plan === null
+        ? []
+        : [stateLabelOf(occurrence.plan, englishWording)]),
     ].join(", "),
     occurrence,
     detail: detailOf(occurrence, day, calendar.name),

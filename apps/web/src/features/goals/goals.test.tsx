@@ -14,12 +14,12 @@ import {
   draftOfGoals,
   heldBackErrors,
   isGoalText,
-  TARGET_DATE_TOO_EARLY,
   toGoalErrors,
   toGoalsInput,
 } from "./goals-draft";
 import { GoalsPanelProvider, useOpenGoals } from "./GoalsPanelProvider";
 import { goalSummaries } from "./goals-summaries";
+import { englishWording } from "../../style";
 
 const TODAY = "2026-11-12";
 const AUTOSAVE_DELAY_MILLISECONDS = 20;
@@ -43,7 +43,7 @@ const PLAN = {
 
 describe("goals draft", () => {
   it("writes saved goals as text, with a true minus sign", () => {
-    expect(draftOfGoals(goalsSchema.parse(PLAN))).toEqual({
+    expect(draftOfGoals(goalsSchema.parse(PLAN), englishWording)).toEqual({
       weeklyDrinkLimit: "7",
       weeklyAlcoholFreeDays: "5",
       weeklyRunningKm: "25.5",
@@ -63,14 +63,14 @@ describe("goals draft", () => {
 
   it("writes missing goals as empty fields", () => {
     expect(
-      Object.values(draftOfGoals(goalsSchema.parse({}))).every(
+      Object.values(draftOfGoals(goalsSchema.parse({}), englishWording)).every(
         (text) => text === "",
       ),
     ).toBe(true);
   });
 
   it("reads the text back, whatever the decimal or minus sign typed", () => {
-    const draft = draftOfGoals(goalsSchema.parse(PLAN));
+    const draft = draftOfGoals(goalsSchema.parse(PLAN), englishWording);
     expect(toGoalsInput(draft)).toEqual(PLAN);
     expect(
       toGoalsInput({
@@ -140,21 +140,29 @@ describe("goals draft", () => {
   });
 
   it("holds back a target date that is not after the start date", () => {
-    const draft = draftOfGoals(goalsSchema.parse(PLAN));
-    expect(heldBackErrors(draft)).toEqual({});
+    const draft = draftOfGoals(goalsSchema.parse(PLAN), englishWording);
+    expect(heldBackErrors(draft, englishWording)).toEqual({});
     expect(
-      heldBackErrors({ ...draft, targetWeightDate: "2026-09-07" }),
-    ).toEqual({ targetWeightDate: TARGET_DATE_TOO_EARLY });
-    expect(heldBackErrors({ ...draft, planStartDate: "" })).toEqual({});
+      heldBackErrors(
+        { ...draft, targetWeightDate: "2026-09-07" },
+        englishWording,
+      ),
+    ).toEqual({ targetWeightDate: "Must be after the start date" });
+    expect(
+      heldBackErrors({ ...draft, planStartDate: "" }, englishWording),
+    ).toEqual({});
   });
 
   it("puts each issue of the API under its field, the others on the form", () => {
     expect(
-      toGoalErrors([
-        { path: "weeklyDrinkLimit", message: "Too big" },
-        { path: "weeklyDrinkLimit", message: "Second" },
-        { path: "", message: "Unexpected" },
-      ]),
+      toGoalErrors(
+        [
+          { path: "weeklyDrinkLimit", message: "Too big" },
+          { path: "weeklyDrinkLimit", message: "Second" },
+          { path: "", message: "Unexpected" },
+        ],
+        englishWording,
+      ),
     ).toEqual({ weeklyDrinkLimit: "Too big", goals: "Unexpected" });
   });
 });
@@ -457,7 +465,7 @@ describe("goals panel", () => {
 
     expect(
       within(panel).getByLabelText("Target date"),
-    ).toHaveAccessibleDescription(TARGET_DATE_TOO_EARLY);
+    ).toHaveAccessibleDescription("Must be after the start date");
     await new Promise((resolve) => {
       setTimeout(resolve, AUTOSAVE_DELAY_MILLISECONDS * 3);
     });
@@ -556,10 +564,10 @@ describe("goals panel", () => {
 });
 
 describe("goal summaries", () => {
-  const empty = draftOfGoals(goalsSchema.parse({}));
+  const empty = draftOfGoals(goalsSchema.parse({}), englishWording);
 
   it("says what is not set", () => {
-    expect(goalSummaries(empty)).toEqual({
+    expect(goalSummaries(empty, englishWording)).toEqual({
       alcohol: "No max set",
       running: "Not set",
       gym: "Not set",
@@ -572,12 +580,15 @@ describe("goal summaries", () => {
 
   it("joins the weekly targets of Learning that are set, and gives the outings of Social", () => {
     expect(
-      goalSummaries({
-        ...empty,
-        weeklyEnglishEpisodes: "5",
-        weeklyNewSenses: "30",
-        weeklyOutings: "1",
-      }),
+      goalSummaries(
+        {
+          ...empty,
+          weeklyEnglishEpisodes: "5",
+          weeklyNewSenses: "30",
+          weeklyOutings: "1",
+        },
+        englishWording,
+      ),
     ).toMatchObject({
       learning: "5 episodes a week · 30 meanings a week",
       social: "1 outing a week",
@@ -586,62 +597,75 @@ describe("goal summaries", () => {
 
   it("gives the weekly English time among the targets of Learning", () => {
     expect(
-      goalSummaries({
-        ...empty,
-        weeklyEnglishEpisodes: "5",
-        weeklyEnglishHours: "7,5",
-        weeklyNewSenses: "30",
-      }).learning,
+      goalSummaries(
+        {
+          ...empty,
+          weeklyEnglishEpisodes: "5",
+          weeklyEnglishHours: "7,5",
+          weeklyNewSenses: "30",
+        },
+        englishWording,
+      ).learning,
     ).toBe(
       "5 episodes a week · 7 h 30 min of English a week · 30 meanings a week",
     );
-    expect(goalSummaries({ ...empty, weeklyEnglishHours: "5" }).learning).toBe(
-      "5 h of English a week",
-    );
+    expect(
+      goalSummaries({ ...empty, weeklyEnglishHours: "5" }, englishWording)
+        .learning,
+    ).toBe("5 h of English a week");
   });
 
   it("gives the gym sessions a week", () => {
-    expect(goalSummaries({ ...empty, weeklyGymSessions: "3" }).gym).toBe(
-      "3 sessions a week",
-    );
-    expect(goalSummaries({ ...empty, weeklyGymSessions: "1" }).gym).toBe(
-      "1 session a week",
-    );
+    expect(
+      goalSummaries({ ...empty, weeklyGymSessions: "3" }, englishWording).gym,
+    ).toBe("3 sessions a week");
+    expect(
+      goalSummaries({ ...empty, weeklyGymSessions: "1" }, englishWording).gym,
+    ).toBe("1 session a week");
   });
 
   it("joins the drink max and the alcohol-free days, in the singular for one", () => {
     expect(
-      goalSummaries({
-        ...empty,
-        weeklyDrinkLimit: "7",
-        weeklyAlcoholFreeDays: "5",
-      }).alcohol,
+      goalSummaries(
+        {
+          ...empty,
+          weeklyDrinkLimit: "7",
+          weeklyAlcoholFreeDays: "5",
+        },
+        englishWording,
+      ).alcohol,
     ).toBe("7 drinks max · 5 alcohol-free days");
-    expect(goalSummaries({ ...empty, weeklyDrinkLimit: "1" }).alcohol).toBe(
-      "1 drink max",
-    );
     expect(
-      goalSummaries({ ...empty, weeklyAlcoholFreeDays: "1" }).alcohol,
+      goalSummaries({ ...empty, weeklyDrinkLimit: "1" }, englishWording)
+        .alcohol,
+    ).toBe("1 drink max");
+    expect(
+      goalSummaries({ ...empty, weeklyAlcoholFreeDays: "1" }, englishWording)
+        .alcohol,
     ).toBe("No max set · 1 alcohol-free day");
-    expect(goalSummaries({ ...empty, weeklyDrinkLimit: "0" }).alcohol).toBe(
-      "0 drinks max",
-    );
+    expect(
+      goalSummaries({ ...empty, weeklyDrinkLimit: "0" }, englishWording)
+        .alcohol,
+    ).toBe("0 drinks max");
   });
 
   it("names the target alone while the plan has no start weight", () => {
-    expect(goalSummaries({ ...empty, targetWeightKg: "80" }).plan).toBe(
-      "Target 80 kg",
-    );
+    expect(
+      goalSummaries({ ...empty, targetWeightKg: "80" }, englishWording).plan,
+    ).toBe("Target 80 kg");
   });
 
   it("leaves the date out of the plan while it is not a full date", () => {
     expect(
-      goalSummaries({
-        ...empty,
-        planStartWeightKg: "101",
-        targetWeightKg: "80",
-        targetWeightDate: "2027-0",
-      }).plan,
+      goalSummaries(
+        {
+          ...empty,
+          planStartWeightKg: "101",
+          targetWeightKg: "80",
+          targetWeightDate: "2027-0",
+        },
+        englishWording,
+      ).plan,
     ).toBe("101 → 80 kg");
   });
 });

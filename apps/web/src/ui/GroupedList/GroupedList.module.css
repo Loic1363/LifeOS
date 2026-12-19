@@ -194,6 +194,16 @@
   column-gap: var(--space-3);
 }
 
+.sheet[data-columns="aligned"]:lang(fr) {
+  grid-template-columns:
+    calc(var(--size-icon) + var(--space-5))
+    var(--size-grouped-list-name)
+    calc(var(--size-grouped-list-area) + var(--space-2))
+    minmax(0, 1.25fr)
+    minmax(0, 1fr)
+    auto;
+}
+
 .sheet[data-columns="aligned"] .group,
 .sheet[data-columns="aligned"] .lines,
 .sheet[data-columns="aligned"] .line {

@@ -8,6 +8,9 @@ export const DEFAULT_STYLE_ID = "atlas";
 export const STYLE_ID_MAX_LENGTH = THEME_ID_MAX_LENGTH;
 export const STYLE_ID_PATTERN = THEME_ID_PATTERN;
 
+export const LANGUAGES = ["en", "fr"] as const;
+export const DEFAULT_LANGUAGE = "en";
+
 const SLUG_MESSAGE = "must be lower-case words joined by hyphens";
 
 export const themeIdSchema = z
@@ -20,22 +23,27 @@ export const styleIdSchema = z
   .max(STYLE_ID_MAX_LENGTH)
   .regex(STYLE_ID_PATTERN, SLUG_MESSAGE);
 
+export const languageSchema = z.enum(LANGUAGES);
+
 export const settingsSchema = z.strictObject({
   themeId: themeIdSchema,
   styleId: styleIdSchema,
+  language: languageSchema,
 });
 
 export const settingsInputSchema = z
   .strictObject({
     themeId: themeIdSchema.optional(),
     styleId: styleIdSchema.optional(),
+    language: languageSchema.optional(),
   })
   .refine(
-    (input) => input.themeId !== undefined || input.styleId !== undefined,
-    { error: "must hold a theme, a style or both" },
+    (input) => Object.values(input).some((value) => value !== undefined),
+    { error: "must hold a theme, a style or a language" },
   );
 
 export type ThemeId = z.infer<typeof themeIdSchema>;
 export type StyleId = z.infer<typeof styleIdSchema>;
+export type Language = z.infer<typeof languageSchema>;
 export type SettingsInput = z.infer<typeof settingsInputSchema>;
 export type SettingsResponse = z.infer<typeof settingsSchema>;

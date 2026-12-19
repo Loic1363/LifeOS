@@ -1,6 +1,7 @@
-import { listed, sideOfDifference } from "./difference-wording.js";
+import type { Language } from "../language/language.js";
+import { sideOfDifference } from "./difference-wording.js";
 import type { Difference } from "./group-comparison.js";
-import { HABITS, type HabitKey } from "./habits.js";
+import type { HabitKey } from "./habits.js";
 import {
   STATISTIC_SERIES,
   type StatisticSeriesKey,
@@ -9,9 +10,9 @@ import {
   ADJUSTMENT_MINIMUM_DAYS,
   COMPARISON_MINIMUM_DAYS,
 } from "./statistics-thresholds.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 
 interface WordedCell {
-  readonly momentText: string;
   readonly difference: Difference | null;
 }
 
@@ -33,7 +34,12 @@ const TRIGGER_DAY = 0;
 const USUAL_FIRST_DAY = 1;
 const USUAL_FIRST_NIGHT = 0;
 
-export const NO_AFTERMATH_READY = `Nothing is clear yet. A day after the trigger is compared once it has ${String(COMPARISON_MINIMUM_DAYS)} days, against ${String(COMPARISON_MINIMUM_DAYS)} baseline days, and its outcome ${String(ADJUSTMENT_MINIMUM_DAYS)} days with a value.`;
+export function aftermathNotReady(language: Language): string {
+  return statisticsWordsOf(language).aftermathNotReady(
+    COMPARISON_MINIMUM_DAYS,
+    ADJUSTMENT_MINIMUM_DAYS,
+  );
+}
 
 function isClear(cell: WordedCell | undefined): cell is ClearCell {
   return cell?.difference?.clear === true;
@@ -61,48 +67,54 @@ function firstClearStretch(cells: readonly WordedCell[]): ClearStretch | null {
 function durationText(
   outcome: StatisticSeriesKey,
   { first, cells }: ClearStretch,
+  language: Language,
 ): string {
   const { ofTheNight } = STATISTIC_SERIES[outcome];
-  const from = cells[0]?.momentText ?? "";
-  const until = cells.at(-1)?.momentText ?? "";
+  const { dayMoments, nightMoments, onlyAt, onlyBetween, until } =
+    statisticsWordsOf(language);
+  const moments = ofTheNight ? nightMoments : dayMoments;
+  const start = moments[first];
+  const end = moments[first + cells.length - 1];
+  if (start === undefined || end === undefined) {
+    return "";
+  }
   const isOneMoment = cells.length === 1;
   if (isOneMoment && !ofTheNight && first === TRIGGER_DAY) {
-    return `on ${from} only`;
+    return onlyAt(start);
   }
   if (first <= (ofTheNight ? USUAL_FIRST_NIGHT : USUAL_FIRST_DAY)) {
-    return `until ${until}`;
+    return until(end);
   }
-  return isOneMoment ? `only ${from}` : `only from ${from} until ${until}`;
+  return isOneMoment ? onlyAt(start) : onlyBetween(start, end);
 }
 
 export function aftermathSentence(
   trigger: HabitKey,
   rows: readonly WordedRow[],
+  language: Language,
 ): string {
   const compared = rows.filter(({ cells }) =>
     cells.some(({ difference }) => difference !== null),
   );
   if (compared.length === 0) {
-    return NO_AFTERMATH_READY;
+    return aftermathNotReady(language);
   }
-  const said = compared.flatMap(({ outcome, cells }) => {
+  const effects = compared.flatMap(({ outcome, cells }) => {
     const stretch = firstClearStretch(cells);
     const start = stretch?.cells[0];
     return stretch === null || start === undefined
       ? []
       : [
-          `${sideOfDifference(outcome, start.difference)} ${durationText(outcome, stretch)}`,
+          `${sideOfDifference(outcome, start.difference, language)} ${durationText(outcome, stretch, language)}`,
         ];
   });
-  const { name } = HABITS[trigger];
-  if (said.length === 0) {
-    return `Nothing is clear yet after ${name}: no outcome shows a reliable difference.`;
-  }
-  const others =
-    rows.filter(({ cells }) => cells.length > 0).length - said.length;
-  const rest =
-    others === 0
-      ? ""
-      : ` Nothing is clear for the other ${others === 1 ? "outcome" : "outcomes"}.`;
-  return `Clear after ${name}: ${listed(said)}.${rest}`;
+  const { habits, clearAfter, nothingClearAfter } = statisticsWordsOf(language);
+  const { name } = habits[trigger];
+  return effects.length === 0
+    ? nothingClearAfter(name)
+    : clearAfter(
+        name,
+        effects,
+        rows.filter(({ cells }) => cells.length > 0).length - effects.length,
+      );
 }

@@ -1,20 +1,13 @@
 import type { VolumeUnit } from "../gym/exercise-progress.js";
 import type { InsightUnit } from "./insight-values.js";
-import type { Direction, Metric, Polarity } from "./metric.js";
-
-type Words = Readonly<Record<Direction, string>>;
-
-const HIGHEST_LOWEST: Words = { high: "highest", low: "lowest" };
-const MOST_FEWEST: Words = { high: "most", low: "fewest" };
-const LONGEST_SHORTEST: Words = { high: "longest", low: "shortest" };
-const MOST_LEAST: Words = { high: "most", low: "least" };
+import type { Metric, Polarity } from "./metric.js";
 
 export const SLEEP_SCORE: Metric = {
   period: "night",
   polarity: "higher",
   growth: "complete",
   unit: "score",
-  words: HIGHEST_LOWEST,
+  extremes: "highestLowest",
   comparedWithAverage: true,
 };
 
@@ -23,7 +16,7 @@ export const SLEEP_DURATION: Metric = {
   polarity: "higher",
   growth: "complete",
   unit: "duration",
-  words: LONGEST_SHORTEST,
+  extremes: "longestShortest",
   comparedWithAverage: true,
 };
 
@@ -32,8 +25,8 @@ export const DEEP_SLEEP: Metric = {
   polarity: "higher",
   growth: "complete",
   unit: "duration",
-  words: MOST_LEAST,
-  subject: { leading: "Deep sleep", following: "deep sleep" },
+  extremes: "mostLeast",
+  subject: "deepSleep",
   comparedWithAverage: false,
 };
 
@@ -42,7 +35,7 @@ export const RUNNING_DISTANCE: Metric = {
   polarity: "higher",
   growth: "accumulating",
   unit: "distance",
-  words: HIGHEST_LOWEST,
+  extremes: "highestLowest",
   comparedWithAverage: true,
 };
 
@@ -51,7 +44,7 @@ export const STEPS: Metric = {
   polarity: "higher",
   growth: "accumulating",
   unit: "steps",
-  words: HIGHEST_LOWEST,
+  extremes: "highestLowest",
   comparedWithAverage: true,
 };
 
@@ -60,7 +53,7 @@ export const RESTING_HEART_RATE: Metric = {
   polarity: "lower",
   growth: "complete",
   unit: "heartRate",
-  words: HIGHEST_LOWEST,
+  extremes: "highestLowest",
   comparedWithAverage: true,
 };
 
@@ -69,7 +62,7 @@ export const STRESS: Metric = {
   polarity: "lower",
   growth: "running",
   unit: "score",
-  words: HIGHEST_LOWEST,
+  extremes: "highestLowest",
   comparedWithAverage: true,
 };
 
@@ -78,7 +71,7 @@ export const BODY_BATTERY: Metric = {
   polarity: "higher",
   growth: "accumulating",
   unit: "score",
-  words: HIGHEST_LOWEST,
+  extremes: "highestLowest",
   comparedWithAverage: true,
 };
 
@@ -87,7 +80,7 @@ export const ALCOHOLIC_DRINKS: Metric = {
   polarity: "lower",
   growth: "accumulating",
   unit: "drinks",
-  words: MOST_FEWEST,
+  extremes: "mostFewest",
   comparedWithAverage: true,
 };
 
@@ -96,7 +89,7 @@ export const ALCOHOL_FREE_DAYS: Metric = {
   polarity: "higher",
   growth: "accumulating",
   unit: "days",
-  words: MOST_FEWEST,
+  extremes: "mostFewest",
   comparedWithAverage: true,
 };
 
@@ -105,7 +98,7 @@ export const ALCOHOL_ENERGY: Metric = {
   polarity: "lower",
   growth: "accumulating",
   unit: "kilocalories",
-  words: HIGHEST_LOWEST,
+  extremes: "highestLowest",
   comparedWithAverage: true,
 };
 
@@ -114,7 +107,7 @@ export const WATER: Metric = {
   polarity: "higher",
   growth: "accumulating",
   unit: "volume",
-  words: HIGHEST_LOWEST,
+  extremes: "highestLowest",
   comparedWithAverage: true,
 };
 
@@ -123,7 +116,7 @@ export const COFFEE: Metric = {
   polarity: "neutral",
   growth: "accumulating",
   unit: "cups",
-  words: MOST_FEWEST,
+  extremes: "mostFewest",
   comparedWithAverage: true,
 };
 
@@ -139,7 +132,7 @@ export function gymVolumeMetric(unit: VolumeUnit): Metric {
     polarity: "higher",
     growth: "accumulating",
     unit: GYM_VOLUME_UNITS[unit],
-    words: HIGHEST_LOWEST,
+    extremes: "highestLowest",
     comparedWithAverage: true,
   };
 }
@@ -150,7 +143,7 @@ export function weightMetric(polarity: Polarity): Metric {
     polarity,
     growth: "complete",
     unit: "weight",
-    words: HIGHEST_LOWEST,
+    extremes: "highestLowest",
     comparedWithAverage: true,
   };
 }

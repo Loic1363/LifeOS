@@ -41,6 +41,7 @@ import {
   volumeTick,
   weekHeadline,
 } from "./gym-view";
+import { englishWording } from "../../style";
 
 const CUSTOM = {
   ...PUSH_UP,
@@ -77,23 +78,25 @@ describe("exercise labels", () => {
   it("draw a built-in exercise with its figure and a custom one with the neutral figure", () => {
     expect(figureOf(CURL)).toBe("curl");
     expect(figureOf(CUSTOM)).toBeNull();
-    expect(figureLabelOf(CURL)).toBe("Dumbbell biceps curl");
-    expect(figureLabelOf(CUSTOM)).toBe("Lunge, no drawing");
+    expect(figureLabelOf(CURL, englishWording)).toBe("Dumbbell biceps curl");
+    expect(figureLabelOf(CUSTOM, englishWording)).toBe("Lunge, no drawing");
   });
 
   it('count the curl "per arm" and other exercises per side', () => {
-    expect(sideNounOf(CURL)).toBe("arm");
-    expect(sideNounOf({ ...CUSTOM, measure: "reps_per_side" })).toBe("side");
-    expect(sideNounOf(PUSH_UP)).toBeNull();
+    expect(sideNounOf(CURL, englishWording)).toBe("arm");
+    expect(
+      sideNounOf({ ...CUSTOM, measure: "reps_per_side" }, englishWording),
+    ).toBe("side");
+    expect(sideNounOf(PUSH_UP, englishWording)).toBeNull();
   });
 
   it("label the amount field after the measure", () => {
-    expect(amountLabelOf(PUSH_UP)).toBe("Reps");
-    expect(amountLabelOf(CURL)).toBe("Reps per arm");
-    expect(amountLabelOf(PLANK)).toBe("Seconds");
-    expect(amountUnitOf(PUSH_UP)).toBe("reps");
-    expect(amountUnitOf(CURL)).toBe("per arm");
-    expect(amountUnitOf(PLANK)).toBe("s");
+    expect(amountLabelOf(PUSH_UP, englishWording)).toBe("Reps");
+    expect(amountLabelOf(CURL, englishWording)).toBe("Reps per arm");
+    expect(amountLabelOf(PLANK, englishWording)).toBe("Seconds");
+    expect(amountUnitOf(PUSH_UP, englishWording)).toBe("reps");
+    expect(amountUnitOf(CURL, englishWording)).toBe("per arm");
+    expect(amountUnitOf(PLANK, englishWording)).toBe("s");
   });
 });
 

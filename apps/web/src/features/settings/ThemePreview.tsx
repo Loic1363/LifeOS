@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactElement } from "react";
 import { areaNames, type Theme } from "../../style";
-import { AreaMarker, ThemeScope } from "../../ui";
+import { AreaMarker, ThemeScope, useWording } from "../../ui";
 import styles from "./settings.module.css";
 
 export interface ThemePreviewProps {
@@ -8,7 +8,6 @@ export interface ThemePreviewProps {
 }
 
 const SAMPLE_SCORE = "838";
-const SAMPLE_CAPTION = "Evolution score";
 const SAMPLE_BARS = [4, 6, 5, 8, 7, 10] as const;
 const HIGHEST_BAR = Math.max(...SAMPLE_BARS);
 const RAIL_AREAS = areaNames.slice(0, 5);
@@ -18,6 +17,7 @@ function barShare(value: number): CSSProperties {
 }
 
 export function ThemePreview({ theme }: ThemePreviewProps): ReactElement {
+  const { label } = useWording().messages.today.score;
   return (
     <ThemeScope theme={theme} className={styles["preview"]}>
       <span className={styles["previewRail"]} aria-hidden="true">
@@ -29,7 +29,7 @@ export function ThemePreview({ theme }: ThemePreviewProps): ReactElement {
         <span className={styles["previewBar"]} />
         <span className={styles["previewSheet"]}>
           <span className={styles["previewFigure"]}>{SAMPLE_SCORE}</span>
-          <span className={styles["previewCaption"]}>{SAMPLE_CAPTION}</span>
+          <span className={styles["previewCaption"]}>{label}</span>
           <span className={styles["previewSquares"]}>
             {areaNames.map((area) => (
               <AreaMarker key={area} area={area} size="sm" />

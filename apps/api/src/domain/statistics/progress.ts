@@ -1,12 +1,9 @@
 import type { Goals } from "../goals/goals.js";
 import { shortDate } from "../insights/insight-when.js";
+import type { Language } from "../language/language.js";
 import { betterSide } from "./better-direction.js";
 import { type DailySeries, presentValues } from "./daily-values.js";
-import {
-  differenceTexts,
-  listed,
-  sideOfDifference,
-} from "./difference-wording.js";
+import { differenceTexts, sideOfDifference } from "./difference-wording.js";
 import {
   type Difference,
   type GroupComparison,
@@ -15,7 +12,6 @@ import {
   usualSpread,
 } from "./group-comparison.js";
 import { type ReadinessState, hasAnyValue } from "./series-links.js";
-import type { SeriesSide } from "./series-wording.js";
 import {
   STATISTIC_AREAS,
   STATISTIC_SERIES,
@@ -29,6 +25,7 @@ import {
   PROGRESS_MINIMUM_DAYS,
   PROGRESS_WINDOW_DAYS,
 } from "./statistics-thresholds.js";
+import { type SeriesSide, statisticsWordsOf } from "./statistics-words.js";
 
 export const VERDICTS = [
   "better",
@@ -122,16 +119,15 @@ function groupedByArea(
   })).sort((left, right) => bestOf(right) - bestOf(left));
 }
 
-export function tooEarlyForProgress(daysRemaining: number): string {
-  return `Progress compares your first ${String(PROGRESS_WINDOW_DAYS)} days with your last ${String(PROGRESS_WINDOW_DAYS)} days: ${String(daysRemaining)} more ${daysRemaining === 1 ? "day" : "days"} before it can compare.`;
-}
-
 function progressSentence(
   { from, to }: StatisticsPeriod,
   lines: readonly SeriesProgress[],
+  language: Language,
 ): string {
+  const { betterSince, nothingBetterSince, since, withDifference } =
+    statisticsWordsOf(language);
   const year = from.year === to.year ? "" : ` ${String(from.year)}`;
-  const since = `since ${shortDate(from)}${year}`;
+  const sinceStart = since(`${shortDate(from, language)}${year}`);
   const clearest = [...lines]
     .sort(inOrderOfVerdict)
     .filter(({ verdict }) => verdict === "better")
@@ -139,17 +135,21 @@ function progressSentence(
     .map(({ key, difference }) =>
       difference === null
         ? ""
-        : `${sideOfDifference(key, difference)} (${differenceTexts(key, difference).text})`,
+        : withDifference(
+            sideOfDifference(key, difference, language),
+            differenceTexts(key, difference, language).text,
+          ),
     );
   return clearest.length === 0
-    ? `Nothing is clearly better ${since}.`
-    : `Better ${since}: ${listed(clearest)}.`;
+    ? nothingBetterSince(sinceStart)
+    : betterSince(sinceStart, clearest);
 }
 
 export function progressOf(
   period: StatisticsPeriod,
   series: DailySeries,
   goals: Goals,
+  language: Language,
 ): Progress {
   const daysSinceStart = period.days - 1;
   const daysRemaining = Math.max(0, 2 * PROGRESS_WINDOW_DAYS - daysSinceStart);
@@ -157,7 +157,10 @@ export function progressOf(
     return {
       state: hasAnyValue(series) ? "tooFewDays" : "noData",
       daysRemaining,
-      sentence: tooEarlyForProgress(daysRemaining),
+      sentence: statisticsWordsOf(language).progressTooEarly(
+        PROGRESS_WINDOW_DAYS,
+        daysRemaining,
+      ),
       areas: [],
     };
   }
@@ -167,7 +170,7 @@ export function progressOf(
   return {
     state: hasAnyValue(series) ? "enough" : "noData",
     daysRemaining,
-    sentence: progressSentence(period, lines),
+    sentence: progressSentence(period, lines, language),
     areas: groupedByArea(lines),
   };
 }

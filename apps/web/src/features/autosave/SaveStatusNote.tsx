@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { StatusNote, type StatusIndicator } from "../../ui";
+import { StatusNote, useWording, type StatusIndicator } from "../../ui";
 import type { AutosaveStatus } from "./autosave";
 
 export interface SaveState {
@@ -17,20 +17,25 @@ export function SaveStatusNote({
   entry,
   indicator = "icon",
 }: SaveStatusNoteProps): ReactElement | null {
+  const { common } = useWording().messages;
   if (entry.status === "saving") {
-    return <StatusNote tone="progress" text="Saving…" indicator={indicator} />;
+    return (
+      <StatusNote tone="progress" text={common.saving} indicator={indicator} />
+    );
   }
   if (entry.status === "saved") {
-    return <StatusNote tone="success" text="Saved" indicator={indicator} />;
+    return (
+      <StatusNote tone="success" text={common.saved} indicator={indicator} />
+    );
   }
   if (entry.status === "failed") {
     return (
       <StatusNote
         tone="error"
-        text="Couldn't save"
+        text={common.saveFailed}
         indicator={indicator}
         {...(entry.canRetry
-          ? { action: { label: "Retry", onClick: entry.retry } }
+          ? { action: { label: common.retry, onClick: entry.retry } }
           : {})}
       />
     );

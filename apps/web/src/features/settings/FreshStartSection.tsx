@@ -2,21 +2,19 @@ import type { FreshStartReset, FreshStartResponse } from "@lifeos/contracts";
 import { RESET_CONFIRMATION } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
 import { useFreshStart, useFreshStartActions } from "../../data";
-import { Button, DangerZone, OptionList, TextField } from "../../ui";
+import {
+  Button,
+  DangerZone,
+  OptionList,
+  TextField,
+  useWording,
+} from "../../ui";
 import { isWeightText } from "../daily-entry/day-draft";
 import { errorText } from "../updates/PasswordStep";
 import { useWatchOperation } from "../updates/UpdatesProvider";
 import { ResetConfirmDialog, UndoResetDialog } from "./FreshStartDialogs";
 import {
-  CATEGORIES_LABEL,
-  CONTINUE_LABEL,
   EVERY_CATEGORY,
-  FRESH_START_DESCRIPTION,
-  FRESH_START_TITLE,
-  LAST_RESET_TITLE,
-  RESULT_TITLE,
-  UNDO_LABEL,
-  WEIGHT_LABEL,
   categoryOptions,
   chosenCategories,
   isResetCategory,
@@ -30,9 +28,6 @@ import {
 } from "./fresh-start-view";
 import styles from "./settings.module.css";
 
-const LOADING = "Loading…";
-const UNAVAILABLE = "The server did not answer. Try again later.";
-
 export interface LastResetProps {
   reset: FreshStartReset;
   justDone: boolean;
@@ -44,6 +39,8 @@ export function LastReset({
   justDone,
   onUndo,
 }: LastResetProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.freshStart;
   return (
     <div
       className={styles["resetResult"]}
@@ -51,15 +48,15 @@ export function LastReset({
       role={justDone ? "status" : undefined}
     >
       <p className={styles["resetResultTitle"]}>
-        {justDone ? RESULT_TITLE : LAST_RESET_TITLE}
+        {justDone ? words.done : words.last}
       </p>
       <p className={styles["resetResultText"]}>
-        {startDateText(reset)} {resetSummary(reset)}
+        {startDateText(reset, wording)} {resetSummary(reset, wording)}
       </p>
       <div className={styles["resetUndo"]}>
-        <p className={styles["resetResultText"]}>{undoText(reset)}</p>
+        <p className={styles["resetResultText"]}>{undoText(reset, wording)}</p>
         {reset.undo.state === "available" && onUndo !== undefined && (
-          <Button onClick={onUndo}>{UNDO_LABEL}</Button>
+          <Button onClick={onUndo}>{words.undo}</Button>
         )}
       </div>
     </div>
@@ -83,12 +80,14 @@ export function FreshStartForm({
   onWeight,
   onContinue,
 }: FreshStartFormProps): ReactElement {
-  const error = weightError(weight);
+  const wording = useWording();
+  const words = wording.messages.freshStart;
+  const error = weightError(weight, wording);
   return (
     <div className={styles["resetForm"]}>
       <OptionList
-        label={CATEGORIES_LABEL}
-        items={categoryOptions(choice)}
+        label={words.whatToReset}
+        items={categoryOptions(choice, wording)}
         onToggle={(key, checked) => {
           if (isResetCategory(key)) {
             onChoice({ ...choice, [key]: checked });
@@ -97,13 +96,15 @@ export function FreshStartForm({
       />
       <div className={styles["resetWeight"]}>
         <TextField
-          label={WEIGHT_LABEL}
+          label={words.todayWeight}
           value={weight}
           width="weight"
           scale="roomy"
           suffix="kg"
           inputMode="decimal"
-          {...(error === undefined ? { hint: weightHint(state) } : { error })}
+          {...(error === undefined
+            ? { hint: weightHint(state, wording) }
+            : { error })}
           onChange={(text) => {
             if (isWeightText(text)) {
               onWeight(text);
@@ -113,7 +114,7 @@ export function FreshStartForm({
       </div>
       {!state.available && state.unavailableReason !== null && (
         <p className={styles["note"]} role="note">
-          {state.unavailableReason}
+          {words.unavailable(state.unavailableReason)}
         </p>
       )}
       <div className={styles["resetActions"]}>
@@ -122,7 +123,7 @@ export function FreshStartForm({
           disabled={!state.available || weightOf(weight) === null}
           onClick={onContinue}
         >
-          {CONTINUE_LABEL}
+          {words.continue}
         </Button>
       </div>
     </div>
@@ -132,6 +133,8 @@ export function FreshStartForm({
 type Step = "form" | "confirm" | "undo";
 
 export function FreshStartSection(): ReactElement {
+  const wording = useWording();
+  const { common, freshStart: words } = wording.messages;
   const freshStart = useFreshStart();
   const actions = useFreshStartActions();
   const watch = useWatchOperation();
@@ -144,7 +147,9 @@ export function FreshStartSection(): ReactElement {
   const state = freshStart.data;
   const weight =
     typedWeight ??
-    (state?.todayWeightKg == null ? "" : String(state.todayWeightKg));
+    (state?.todayWeightKg == null
+      ? ""
+      : wording.formats.formatFieldNumber(state.todayWeightKg));
   const weightKg = weightOf(weight);
   const close = (): void => {
     if (!busy) {
@@ -153,14 +158,14 @@ export function FreshStartSection(): ReactElement {
     }
   };
   const failed = (failure: unknown): void => {
-    setError(errorText(failure));
+    setError(errorText(failure, wording));
     setBusy(false);
   };
   return (
-    <DangerZone title={FRESH_START_TITLE} description={FRESH_START_DESCRIPTION}>
+    <DangerZone title={words.title} description={words.description}>
       {state === undefined ? (
         <p className={styles["note"]}>
-          {freshStart.isError ? UNAVAILABLE : LOADING}
+          {freshStart.isError ? common.serverSilent : common.loading}
         </p>
       ) : (
         <>

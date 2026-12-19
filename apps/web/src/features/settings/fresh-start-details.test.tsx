@@ -15,7 +15,7 @@ import {
 import { lineChartModel } from "../../ui/charts/line-chart-model";
 import { bodyChart, bodyHeader } from "../areas/body-view";
 import { draftOf, toSentDay, withTypedWeight } from "../daily-entry/day-draft";
-import { ESTIMATED_WEIGHT, promptLines } from "../today/day-list-log";
+import { promptLines } from "../today/day-list-log";
 import { hero, scoreBuildUpLine } from "../today/hero";
 import { ReleaseNotes } from "../updates/ReleaseNotes";
 import {
@@ -62,13 +62,16 @@ import {
   weightHint,
   weightOf,
 } from "./fresh-start-view";
+import { englishWording } from "../../style";
 
 const BASE = "https://github.com/owner/lifeos/blob/v0.2.1/";
 
 describe("the view of the Fresh start section", () => {
   it("offers the six categories, all checked at first", () => {
     expect(
-      categoryOptions(EVERY_CATEGORY).map((option) => option.title),
+      categoryOptions(EVERY_CATEGORY, englishWording).map(
+        (option) => option.title,
+      ),
     ).toEqual([
       "Drinks and alcohol",
       "Outings",
@@ -92,27 +95,35 @@ describe("the view of the Fresh start section", () => {
     expect(weightOf("")).toBeNull();
     expect(weightOf("19")).toBeNull();
     expect(weightOf("301")).toBeNull();
-    expect(weightError("")).toBeUndefined();
-    expect(weightError("5")).toBe("Enter a weight between 20 and 300 kg.");
+    expect(weightError("", englishWording)).toBeUndefined();
+    expect(weightError("5", englishWording)).toBe(
+      "Enter a weight between 20 and 300 kg.",
+    );
   });
 
   it("says how many days will be estimated, or that today's weight is the first", () => {
-    expect(weightHint(NEVER_RESET_STATE)).toBe(
+    expect(weightHint(NEVER_RESET_STATE, englishWording)).toBe(
       "Last recorded weight: 101 kg on Sun 15 Nov 2026. The 11 days since then get an estimated weight, shown as estimated.",
     );
     expect(
-      weightHint({
-        ...NEVER_RESET_STATE,
-        lastWeight: null,
-        missingWeightDays: 0,
-      }),
+      weightHint(
+        {
+          ...NEVER_RESET_STATE,
+          lastWeight: null,
+          missingWeightDays: 0,
+        },
+        englishWording,
+      ),
     ).toBe(
       "No weight was recorded before today: today's weight will be the first.",
     );
-    expect(weightHint({ ...NEVER_RESET_STATE, missingWeightDays: 0 })).toBe(
-      "Last recorded weight: 101 kg on Sun 15 Nov 2026.",
-    );
-    expect(estimateSummary(NEVER_RESET_STATE, 99.4)).toBe(
+    expect(
+      weightHint(
+        { ...NEVER_RESET_STATE, missingWeightDays: 0 },
+        englishWording,
+      ),
+    ).toBe("Last recorded weight: 101 kg on Sun 15 Nov 2026.");
+    expect(estimateSummary(NEVER_RESET_STATE, 99.4, englishWording)).toBe(
       "Today's weight: 99.4 kg. 11 days between Sun 15 Nov 2026 and today get an estimated weight.",
     );
   });
@@ -125,45 +136,51 @@ describe("the view of the Fresh start section", () => {
   });
 
   it("tells the result, the undo and its warning", () => {
-    expect(startDateText(SAMPLE_RESET)).toBe(
+    expect(startDateText(SAMPLE_RESET, englishWording)).toBe(
       "LifeOS counts from Fri 27 Nov 2026.",
     );
-    expect(resetSummary(SAMPLE_RESET)).toBe(
+    expect(resetSummary(SAMPLE_RESET, englishWording)).toBe(
       "Reset: drinks and alcohol, outings, gym sessions, other daily entries, milestones. 11 days got an estimated weight.",
     );
     expect(
-      resetSummary({ ...SAMPLE_RESET, categories: [], estimatedDays: 0 }),
+      resetSummary(
+        { ...SAMPLE_RESET, categories: [], estimatedDays: 0 },
+        englishWording,
+      ),
     ).toBe("Nothing was deleted.");
-    expect(undoText(SAMPLE_RESET)).toBe(
+    expect(undoText(SAMPLE_RESET, englishWording)).toBe(
       "You can undo it until 4 Dec 2026, 22:10.",
     );
-    expect(undoText(EXPIRED_RESET)).toBe(
+    expect(undoText(EXPIRED_RESET, englishWording)).toBe(
       "It can no longer be undone: more than 7 days have passed.",
     );
     expect(
-      undoText({
-        ...SAMPLE_RESET,
-        undo: {
-          ...SAMPLE_RESET.undo,
-          state: "unavailable",
-          reason: "The updater does not answer.",
+      undoText(
+        {
+          ...SAMPLE_RESET,
+          undo: {
+            ...SAMPLE_RESET.undo,
+            state: "unavailable",
+            reason: "The updater does not answer.",
+          },
         },
-      }),
+        englishWording,
+      ),
     ).toBe("It cannot be undone right now. The updater does not answer.");
-    expect(undoWarning(SAMPLE_RESET)).toContain(
+    expect(undoWarning(SAMPLE_RESET, englishWording)).toContain(
       "Everything entered in LifeOS since 27 Nov 2026, 22:10 will be lost from LifeOS.",
     );
   });
 
   it("writes the row of System status", () => {
-    expect(lastResetStatus(null)).toBe(
+    expect(lastResetStatus(null, englishWording)).toBe(
       "No fresh start was done on this installation.",
     );
-    expect(lastResetAction(null)).toBeNull();
-    expect(lastResetStatus(AFTER_RESET_STATE.lastReset)).toContain(
-      "27 Nov 2026, 22:10: LifeOS counts from Fri 27 Nov 2026.",
-    );
-    expect(lastResetAction(EXPIRED_RESET)).toBe(
+    expect(lastResetAction(null, englishWording)).toBeNull();
+    expect(
+      lastResetStatus(AFTER_RESET_STATE.lastReset, englishWording),
+    ).toContain("27 Nov 2026, 22:10: LifeOS counts from Fri 27 Nov 2026.");
+    expect(lastResetAction(EXPIRED_RESET, englishWording)).toBe(
       "It can no longer be undone: more than 7 days have passed.",
     );
   });
@@ -183,44 +200,58 @@ describe("the undo among the operations", () => {
   };
 
   it("has its own titles, summaries and words", () => {
-    expect(operationTitle(UNDO_OPERATION)).toBe("Undoing the fresh start");
-    expect(operationOverline(UNDO_OPERATION)).toBe("Restore in progress");
-    expect(operationTitle(done)).toBe("The fresh start was undone");
-    expect(operationOverline(done)).toBe("Restore finished");
-    expect(operationSummary(done)).toBe(
+    expect(operationTitle(UNDO_OPERATION, englishWording)).toBe(
+      "Undoing the fresh start",
+    );
+    expect(operationOverline(UNDO_OPERATION, englishWording)).toBe(
+      "Restore in progress",
+    );
+    expect(operationTitle(done, englishWording)).toBe(
+      "The fresh start was undone",
+    );
+    expect(operationOverline(done, englishWording)).toBe("Restore finished");
+    expect(operationSummary(done, englishWording)).toBe(
       "Your data is back as it was just before the fresh start. Reload the page to see it.",
     );
-    expect(resultLine(done)).toBe(
+    expect(resultLine(done, englishWording)).toBe(
       "The data from before the fresh start is back.",
     );
-    expect(operationSummary(notUndone)).toBe(
+    expect(operationSummary(notUndone, englishWording)).toBe(
       "Nothing changed: the fresh start is still in place. The row counts differ.",
     );
-    expect(stateWord(done)).toBe("Undone");
-    expect(stateWord(notUndone)).toBe("Not undone");
-    expect(historyTitle(done)).toBe("Undo of the fresh start");
-    expect(historyLine(done)).toContain("Undo of the fresh start, from LifeOS");
+    expect(stateWord(done, englishWording)).toBe("Undone");
+    expect(stateWord(notUndone, englishWording)).toBe("Not undone");
+    expect(historyTitle(done, englishWording)).toBe("Undo of the fresh start");
+    expect(historyLine(done, englishWording)).toContain(
+      "Undo of the fresh start, from LifeOS",
+    );
   });
 
   it("names its steps without a version", () => {
-    expect(stepLabel("start", UNDO_OPERATION)).toBe("Start LifeOS again");
-    expect(stepLabel("check-health", UNDO_OPERATION)).toBe(
+    expect(stepLabel("start", UNDO_OPERATION, englishWording)).toBe(
+      "Start LifeOS again",
+    );
+    expect(stepLabel("check-health", UNDO_OPERATION, englishWording)).toBe(
       "Check that LifeOS is healthy",
     );
-    expect(stepLabel("restore-backup", UNDO_OPERATION)).toBe(
+    expect(stepLabel("restore-backup", UNDO_OPERATION, englishWording)).toBe(
       "Restore the backup of 27 Nov 2026, 22:10",
     );
     expect(
-      stepLabel("restore-backup", { ...UNDO_OPERATION, restored: null }),
+      stepLabel(
+        "restore-backup",
+        { ...UNDO_OPERATION, restored: null },
+        englishWording,
+      ),
     ).toBe("Restore the backup taken before the fresh start");
   });
 
   it("leaves the words of an installation as they were", () => {
-    expect(operationOverline(SUCCEEDED_OPERATION)).toBe(
+    expect(operationOverline(SUCCEEDED_OPERATION, englishWording)).toBe(
       "Installation finished",
     );
-    expect(stateWord(SUCCEEDED_OPERATION)).toBe("Installed");
-    expect(historyTitle(SUCCEEDED_OPERATION)).toBe(
+    expect(stateWord(SUCCEEDED_OPERATION, englishWording)).toBe("Installed");
+    expect(historyTitle(SUCCEEDED_OPERATION, englishWording)).toBe(
       `${SUCCEEDED_OPERATION.fromVersion} → ${SUCCEEDED_OPERATION.toVersion}`,
     );
   });
@@ -234,11 +265,14 @@ describe("the screen fixes of version 0.2.0", () => {
 
   it("says Installed once: the badge, not a second text", () => {
     expect(
-      releaseRefusalText({
-        ...SAMPLE_OLDER_RELEASE,
-        relation: "installed",
-        refusal: "installed",
-      }),
+      releaseRefusalText(
+        {
+          ...SAMPLE_OLDER_RELEASE,
+          relation: "installed",
+          refusal: "installed",
+        },
+        englishWording,
+      ),
     ).toBeNull();
   });
 
@@ -388,6 +422,7 @@ describe("estimated weights", () => {
   it("stay estimated while the weight is not typed again, and become real once it is", () => {
     const draft = draftOf(
       dayResponse("2026-11-16", { weightKg: 100.8, weightEstimated: true }),
+      englishWording,
     );
 
     expect(draft.weightEstimated).toBe(true);
@@ -401,7 +436,10 @@ describe("estimated weights", () => {
   });
 
   it("leave the draft of a real weight as it was", () => {
-    const draft = draftOf(dayResponse("2026-11-15", { weightKg: 101 }));
+    const draft = draftOf(
+      dayResponse("2026-11-15", { weightKg: 101 }),
+      englishWording,
+    );
 
     expect(draft).not.toHaveProperty("weightEstimated");
     expect(toSentDay(draft).input).not.toHaveProperty("weightEstimated");
@@ -410,12 +448,16 @@ describe("estimated weights", () => {
   it("are still asked for in the list of the day, and say that they are estimated", () => {
     const [estimated] = promptLines(
       dayResponse("2026-11-16", { weightKg: 100.8, weightEstimated: true }),
+      englishWording,
     );
-    const real = promptLines(dayResponse("2026-11-15", { weightKg: 101 }));
+    const real = promptLines(
+      dayResponse("2026-11-15", { weightKg: 101 }),
+      englishWording,
+    );
 
     expect(estimated).toMatchObject({
       name: "Weight",
-      value: ESTIMATED_WEIGHT,
+      value: "Estimated",
     });
     expect(real.map((line) => line.name)).not.toContain("Weight");
   });
@@ -494,15 +536,18 @@ describe("the line chart with soft points and a marker", () => {
 
 describe("the score building up", () => {
   it("adds one line to the score card during the thirty days", () => {
-    expect(scoreBuildUpLine({ day: 3, days: 30 })).toBe(
+    expect(scoreBuildUpLine({ day: 3, days: 30 }, englishWording)).toBe(
       "Your score builds up over the 30 days after your fresh start (day 3 of 30).",
     );
     expect(
-      hero({
-        score: undefined,
-        history: undefined,
-        buildUp: { day: 1, days: 30 },
-      }).card.note,
+      hero(
+        {
+          score: undefined,
+          history: undefined,
+          buildUp: { day: 1, days: 30 },
+        },
+        englishWording,
+      ).card.note,
     ).toBe(
       "Your score builds up over the 30 days after your fresh start (day 1 of 30).",
     );
@@ -510,10 +555,13 @@ describe("the score building up", () => {
 
   it("adds nothing otherwise", () => {
     expect(
-      hero({ score: undefined, history: undefined }).card,
+      hero({ score: undefined, history: undefined }, englishWording).card,
     ).not.toHaveProperty("note");
     expect(
-      hero({ score: undefined, history: undefined, buildUp: null }).card,
+      hero(
+        { score: undefined, history: undefined, buildUp: null },
+        englishWording,
+      ).card,
     ).not.toHaveProperty("note");
   });
 });

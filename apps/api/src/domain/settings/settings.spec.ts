@@ -65,8 +65,9 @@ describe("createSettings", () => {
     const draft = {
       themeId: "pixel-art",
       styleId: "studio",
+      language: "en",
       statisticsFrom: null,
-    };
+    } as const;
 
     expect(createSettings(draft)).toEqual({ ok: true, value: draft });
   });
@@ -76,6 +77,7 @@ describe("createSettings", () => {
       createSettings({
         themeId: "Default Dark",
         styleId: "Source",
+        language: "en",
         statisticsFrom: null,
       }),
     ).toEqual({
@@ -87,10 +89,11 @@ describe("createSettings", () => {
     });
   });
 
-  it("starts on the default theme, the Atlas style and an automatic start of the statistics", () => {
+  it("starts on the default theme, the Atlas style, English and an automatic start of the statistics", () => {
     expect(DEFAULT_SETTINGS).toEqual({
       themeId: "default",
       styleId: "atlas",
+      language: "en",
       statisticsFrom: null,
     });
   });
@@ -100,8 +103,9 @@ describe("changedSettings", () => {
   const current = {
     themeId: "default-dark",
     styleId: "classic",
+    language: "en",
     statisticsFrom: LATE_NOVEMBER,
-  };
+  } as const;
 
   it("changes the theme only and keeps the style", () => {
     expect(changedSettings(current, { themeId: "default" })).toEqual({
@@ -114,6 +118,13 @@ describe("changedSettings", () => {
     expect(changedSettings(current, { styleId: "source" })).toEqual({
       ok: true,
       value: { ...current, styleId: "source" },
+    });
+  });
+
+  it("changes the language only and keeps the theme and the style", () => {
+    expect(changedSettings(current, { language: "fr" })).toEqual({
+      ok: true,
+      value: { ...current, language: "fr" },
     });
   });
 

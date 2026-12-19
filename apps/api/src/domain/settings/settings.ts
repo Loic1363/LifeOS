@@ -1,4 +1,5 @@
 import type { CalendarDate } from "../calendar/calendar-date.js";
+import { DEFAULT_LANGUAGE, type Language } from "../language/language.js";
 import { IssueCollector, type Validated } from "../validation/issue.js";
 
 export const DEFAULT_THEME_ID = "default";
@@ -14,14 +15,18 @@ export const STYLE_ID_MESSAGE = `must be lower-case words joined by hyphens, at 
 export interface Settings {
   readonly themeId: string;
   readonly styleId: string;
+  readonly language: Language;
   readonly statisticsFrom: CalendarDate | null;
 }
 
-export type SettingsChange = Partial<Pick<Settings, "themeId" | "styleId">>;
+export type SettingsChange = Partial<
+  Pick<Settings, "themeId" | "styleId" | "language">
+>;
 
 export const DEFAULT_SETTINGS: Settings = {
   themeId: DEFAULT_THEME_ID,
   styleId: DEFAULT_STYLE_ID,
+  language: DEFAULT_LANGUAGE,
   statisticsFrom: null,
 };
 
@@ -51,6 +56,7 @@ export function createSettings(draft: Settings): Validated<Settings> {
   return issues.result(() => ({
     themeId: draft.themeId,
     styleId: draft.styleId,
+    language: draft.language,
     statisticsFrom: draft.statisticsFrom,
   }));
 }
@@ -62,6 +68,7 @@ export function changedSettings(
   return createSettings({
     themeId: change.themeId ?? current.themeId,
     styleId: change.styleId ?? current.styleId,
+    language: change.language ?? current.language,
     statisticsFrom: current.statisticsFrom,
   });
 }

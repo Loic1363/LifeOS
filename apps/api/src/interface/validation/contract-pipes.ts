@@ -72,6 +72,7 @@ import {
   type StatisticsBestDaysQuery,
   type StatisticsDriversQuery,
   type StatisticsInsightsQuery,
+  type StatisticsProgressQuery,
   type StatisticsStartInput,
   type SightingInput,
   type SightingUpdateInput,
@@ -160,6 +161,7 @@ import {
   statisticsChartOrderInputSchema,
   statisticsDriversQuerySchema,
   statisticsInsightsQuerySchema,
+  statisticsProgressQuerySchema,
   statisticsStartInputSchema,
   sightingInputSchema,
   sightingUpdateInputSchema,
@@ -567,3 +569,6 @@ export const planOccurrenceActionInputPipe =
   new ZodValidationPipe<PlanOccurrenceActionInput>(
     planOccurrenceActionInputSchema,
   );
+
+export const statisticsProgressQueryPipe =
+  new ZodValidationPipe<StatisticsProgressQuery>(statisticsProgressQuerySchema);

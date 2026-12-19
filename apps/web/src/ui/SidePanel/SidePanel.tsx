@@ -11,6 +11,7 @@ import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
 import { Icon } from "../Icon/Icon";
 import { IconButton } from "../IconButton/IconButton";
 import styles from "./SidePanel.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface SidePanelProps {
   open: boolean;
@@ -45,10 +46,11 @@ function OpenSidePanel({
   label,
   header,
   footer,
-  closeLabel = "Close",
+  closeLabel,
   onClose,
   children,
 }: Omit<SidePanelProps, "open">): ReactElement {
+  const { common } = useWording().messages;
   const narrow = useNarrowViewport();
   const panel = useRef<HTMLDivElement>(null);
   const [trigger] = useState(focusedElement);
@@ -126,7 +128,7 @@ function OpenSidePanel({
           <div className={styles["headerContent"]}>{header}</div>
           <IconButton
             icon={<Icon glyph={CloseIcon} />}
-            label={closeLabel}
+            label={closeLabel ?? common.close}
             onClick={onClose}
           />
         </header>

@@ -1,49 +1,54 @@
+import type { Language } from "../language/language.js";
+import { type Noun, toolsOf } from "../language/language-tools.js";
 import { roundTo } from "../numbers/rounding.js";
 import type { Difference } from "./group-comparison.js";
-import { SERIES_WORDING } from "./series-wording.js";
 import {
   STATISTIC_SERIES,
   type StatisticSeriesKey,
   type StatisticUnit,
 } from "./statistic-series.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 
 interface DifferenceUnit {
-  readonly one: string;
-  readonly several: string;
+  readonly noun: Noun;
   readonly decimals: number;
   readonly size: number;
 }
 
 const MINUTES_PER_HOUR = 60;
 const SECONDS_PER_MINUTE = 60;
-const THOUSANDS_GROUP = /\B(?=(\d{3})+(?!\d))/g;
 const MINUS = "−";
 
-function unitOf(
-  one: string,
-  several = one,
-  decimals = 1,
-  size = 1,
-): DifferenceUnit {
-  return { one, several, decimals, size };
-}
-
-const DIFFERENCE_UNITS: Readonly<Record<StatisticUnit, DifferenceUnit>> = {
-  kilograms: unitOf("kg"),
-  score: unitOf("point", "points", 0),
-  seconds: unitOf("min", "min", 0, SECONDS_PER_MINUTE),
-  steps: unitOf("step", "steps", 0),
-  metres: unitOf("km", "km", 1, 1000),
-  beatsPerMinute: unitOf("bpm", "bpm", 0),
-  drinks: unitOf("drink", "drinks"),
-  cups: unitOf("cup", "cups"),
-  millilitres: unitOf("L", "L", 1, 1000),
-  outings: unitOf("outing", "outings"),
-  outOfFive: unitOf("on 5"),
-  sets: unitOf("set", "sets"),
-  pages: unitOf("page", "pages"),
-  words: unitOf("word", "words"),
+const DECIMALS: Readonly<Record<StatisticUnit, number>> = {
+  kilograms: 1,
+  score: 0,
+  seconds: 0,
+  steps: 0,
+  metres: 1,
+  beatsPerMinute: 0,
+  drinks: 1,
+  cups: 1,
+  millilitres: 1,
+  outings: 1,
+  outOfFive: 1,
+  sets: 1,
+  pages: 1,
+  words: 1,
 };
+
+const SIZES: Partial<Record<StatisticUnit, number>> = {
+  seconds: SECONDS_PER_MINUTE,
+  metres: 1000,
+  millilitres: 1000,
+};
+
+const SYMBOL_UNITS: ReadonlySet<StatisticUnit> = new Set([
+  "kilograms",
+  "seconds",
+  "metres",
+  "beatsPerMinute",
+  "millilitres",
+]);
 
 function signOf(value: number): string {
   if (value === 0) {
@@ -63,30 +68,24 @@ function decimalsFor(
     : decimals;
 }
 
-function figureOf(amount: number, decimals: number): string {
+function figureOf(
+  amount: number,
+  decimals: number,
+  language: Language,
+): string {
   const shown = roundTo(amount, decimals);
-  const [whole = "0", rest] = String(Math.abs(shown)).split(".");
-  const grouped = whole.replace(THOUSANDS_GROUP, ",");
-  return `${signOf(shown)}${rest === undefined ? grouped : `${grouped}.${rest}`}`;
+  return `${signOf(shown)}${toolsOf(language).grouped(Math.abs(shown))}`;
 }
 
-function hoursAndMinutes(minutes: number): string | null {
+function hoursAndMinutes(minutes: number, language: Language): string | null {
   const whole = Math.round(Math.abs(minutes));
   if (whole < MINUTES_PER_HOUR) {
     return null;
   }
+  const { unitSpace } = toolsOf(language);
   const rest = whole % MINUTES_PER_HOUR;
-  const hours = `${signOf(minutes)}${String(Math.floor(whole / MINUTES_PER_HOUR))} h`;
-  return rest === 0 ? hours : `${hours} ${String(rest)} min`;
-}
-
-function amountText(
-  amount: number,
-  decimals: number,
-  { one, several }: DifferenceUnit,
-): string {
-  const isOne = Math.abs(roundTo(amount, decimals)) === 1;
-  return `${figureOf(amount, decimals)} ${isOne ? one : several}`;
+  const hours = `${signOf(minutes)}${String(Math.floor(whole / MINUTES_PER_HOUR))}${unitSpace}h`;
+  return rest === 0 ? hours : [hours, String(rest), "min"].join(unitSpace);
 }
 
 export interface DifferenceTexts {
@@ -97,45 +96,56 @@ export interface DifferenceTexts {
 export function differenceTexts(
   key: StatisticSeriesKey,
   { value, low, high }: Pick<Difference, "value" | "low" | "high">,
+  language: Language,
 ): DifferenceTexts {
   const { unit } = STATISTIC_SERIES[key];
-  const definition = DIFFERENCE_UNITS[unit];
+  const { nounFor, unitSpace } = toolsOf(language);
+  const { differenceUnits, interval } = statisticsWordsOf(language);
+  const definition: DifferenceUnit = {
+    noun: differenceUnits[unit],
+    decimals: DECIMALS[unit],
+    size: SIZES[unit] ?? 1,
+  };
   const inUnit = (each: number): number => each / definition.size;
   const decimals = decimalsFor([value, low, high].map(inUnit), definition);
   const longText = (each: number): string | null =>
-    unit === "seconds" ? hoursAndMinutes(inUnit(each)) : null;
+    unit === "seconds" ? hoursAndMinutes(inUnit(each), language) : null;
+  const amountText = (amount: number): string =>
+    [
+      figureOf(amount, decimals, language),
+      nounFor(roundTo(amount, decimals), definition.noun),
+    ].join(SYMBOL_UNITS.has(unit) ? unitSpace : " ");
   const textOf = (each: number): string =>
-    longText(each) ?? amountText(inUnit(each), decimals, definition);
+    longText(each) ?? amountText(inUnit(each));
   const isLong = longText(low) !== null || longText(high) !== null;
-  const ends = [low, high].map((end) =>
-    isLong ? textOf(end) : figureOf(inUnit(end), decimals),
-  );
+  const endText = (end: number): string =>
+    isLong ? textOf(end) : figureOf(inUnit(end), decimals, language);
   return {
     text: textOf(value),
-    intervalText: `${ends.join(" to ")}${isLong ? "" : ` ${definition.several}`}`,
+    intervalText: interval(
+      endText(low),
+      endText(high),
+      isLong ? null : definition.noun.several,
+    ),
   };
-}
-
-const WITHIN_THE_NIGHT = " in the night";
-
-export function sideAtMoment(
-  key: StatisticSeriesKey,
-  { value }: Pick<Difference, "value">,
-  momentText: string,
-): string {
-  const side = SERIES_WORDING[key][value > 0 ? "high" : "low"];
-  return `${side.replace(WITHIN_THE_NIGHT, "")} ${momentText}`;
 }
 
 export function sideOfDifference(
   key: StatisticSeriesKey,
   { value }: Pick<Difference, "value">,
+  language: Language,
 ): string {
-  return SERIES_WORDING[key][value > 0 ? "high" : "low"];
+  return statisticsWordsOf(language).series[key][value > 0 ? "high" : "low"];
 }
 
-export function listed(texts: readonly string[]): string {
-  return texts.length < 2
-    ? texts.join("")
-    : `${texts.slice(0, -1).join(", ")} and ${texts.at(-1) ?? ""}`;
+export function sideAtMoment(
+  key: StatisticSeriesKey,
+  { value }: Pick<Difference, "value">,
+  momentText: string,
+  language: Language,
+): string {
+  const { high, low, highAtMoment, lowAtMoment } =
+    statisticsWordsOf(language).series[key];
+  const side = value > 0 ? (highAtMoment ?? high) : (lowAtMoment ?? low);
+  return `${side} ${momentText}`;
 }

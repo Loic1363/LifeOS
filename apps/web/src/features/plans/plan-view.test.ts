@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  ALL_DAY,
   anyDayUntil,
   calendarTitleOf,
   defaultDoneOn,
@@ -46,6 +45,7 @@ import {
   plansSummary,
   ruleOf,
 } from "./plan-view";
+import { englishWording } from "../../style";
 
 const GYM = gymPlan().next ?? planOccurrence();
 const GOAL = readingGoalPlan().next ?? planOccurrence();
@@ -74,13 +74,17 @@ describe("an occurrence", () => {
   });
 
   it("says its state, with the day it was done or the day it was moved from", () => {
-    expect(stateLabelOf(planOccurrence())).toBe("Planned");
+    expect(stateLabelOf(planOccurrence(), englishWording)).toBe("Planned");
     expect(
-      stateLabelOf(planOccurrence({ state: "done", doneOn: "2026-11-17" })),
+      stateLabelOf(
+        planOccurrence({ state: "done", doneOn: "2026-11-17" }),
+        englishWording,
+      ),
     ).toBe("Done on Tue 17 Nov");
     expect(
       stateLabelOf(
         planOccurrence({ state: "postponed", postponedFrom: "2026-11-16" }),
+        englishWording,
       ),
     ).toBe("Postponed from Mon 16 Nov");
     expect(
@@ -91,39 +95,55 @@ describe("an occurrence", () => {
           state: "postponed",
           postponedFrom: "2026-11-30",
         }),
+        englishWording,
       ),
     ).toBe("Postponed");
-    expect(stateLabelOf(planOccurrence({ state: "declined" }))).toBe(
-      "Declined",
-    );
-    expect(stateLabelOf(planOccurrence({ state: "missed" }))).toBe("Missed");
+    expect(
+      stateLabelOf(planOccurrence({ state: "declined" }), englishWording),
+    ).toBe("Declined");
+    expect(
+      stateLabelOf(planOccurrence({ state: "missed" }), englishWording),
+    ).toBe("Missed");
   });
 
   it("says when it happens: its time, its distance, its progress or any time", () => {
-    expect(whenTextOf(planOccurrence())).toBe(ALL_DAY);
-    expect(whenTextOf(GYM)).toBe("18:30–19:30");
-    expect(whenTextOf(planOccurrence({ startTime: "09:00" }))).toBe("09:00");
-    expect(whenTextOf(planOccurrence({ targetKm: 8 }))).toBe("8 km or more");
-    expect(whenTextOf(GOAL)).toBe("40 of 100 pages · 40 %");
+    expect(whenTextOf(planOccurrence(), englishWording)).toBe(
+      "Any time of the day",
+    );
+    expect(whenTextOf(GYM, englishWording)).toBe("18:30–19:30");
+    expect(
+      whenTextOf(planOccurrence({ startTime: "09:00" }), englishWording),
+    ).toBe("09:00");
+    expect(whenTextOf(planOccurrence({ targetKm: 8 }), englishWording)).toBe(
+      "8 km or more",
+    );
+    expect(whenTextOf(GOAL, englishWording)).toBe("40 of 100 pages · 40 %");
   });
 
   it("says until when one time of a frequency can be done, while it is open", () => {
-    expect(anyDayUntil(WEEK_END)).toBe("Any day until Sun 22 Nov");
-    expect(whenTextOf(TIME)).toBe("Any day until Sun 22 Nov");
+    expect(anyDayUntil(WEEK_END, englishWording)).toBe(
+      "Any day until Sun 22 Nov",
+    );
+    expect(whenTextOf(TIME, englishWording)).toBe("Any day until Sun 22 Nov");
     expect(
-      whenTextOf(timeOfTheWeek({ state: "done", doneOn: "2026-11-17" })),
-    ).toBe(ALL_DAY);
+      whenTextOf(
+        timeOfTheWeek({ state: "done", doneOn: "2026-11-17" }),
+        englishWording,
+      ),
+    ).toBe("Any time of the day");
   });
 
   it("gives its line the same words, whatever the day", () => {
-    expect(lineValueOf(GYM)).toBe("18:30–19:30");
-    expect(lineValueOf(TIME)).toBe("Any day until Sun 22 Nov");
-    expect(lineValueOf(planOccurrence({ dueOn: "2026-11-10" }))).toBe(ALL_DAY);
+    expect(lineValueOf(GYM, englishWording)).toBe("18:30–19:30");
+    expect(lineValueOf(TIME, englishWording)).toBe("Any day until Sun 22 Nov");
+    expect(
+      lineValueOf(planOccurrence({ dueOn: "2026-11-10" }), englishWording),
+    ).toBe("Any time of the day");
   });
 
   it("details its state and its distance beside a time", () => {
-    expect(lineContextOf(planOccurrence())).toBeUndefined();
-    expect(lineContextOf(TIME)).toBeUndefined();
+    expect(lineContextOf(planOccurrence(), englishWording)).toBeUndefined();
+    expect(lineContextOf(TIME, englishWording)).toBeUndefined();
     expect(
       lineContextOf(
         planOccurrence({
@@ -132,20 +152,25 @@ describe("an occurrence", () => {
           startTime: "09:00",
           targetKm: 8,
         }),
+        englishWording,
       ),
     ).toBe("Done on Wed 18 Nov · 8 km or more");
-    expect(lineContextOf(planOccurrence({ state: "missed" }))).toBe("Missed");
+    expect(
+      lineContextOf(planOccurrence({ state: "missed" }), englishWording),
+    ).toBe("Missed");
   });
 
   it("is titled with its percentage on the calendar when it carries an amount", () => {
-    expect(calendarTitleOf(GYM)).toBe("Home routine");
-    expect(calendarTitleOf(TIME)).toBe("Stretching");
-    expect(calendarTitleOf(GOAL)).toBe("Weekly reading · 40 %");
-    expect(detailLinesOf(GOAL)).toEqual(["40 of 100 pages · 40 %"]);
-    expect(detailLinesOf(TIME)).toEqual([]);
-    expect(detailLinesOf(planOccurrence({ targetKm: 8 }))).toEqual([
-      "8 km or more",
+    expect(calendarTitleOf(GYM, englishWording)).toBe("Home routine");
+    expect(calendarTitleOf(TIME, englishWording)).toBe("Stretching");
+    expect(calendarTitleOf(GOAL, englishWording)).toBe("Weekly reading · 40 %");
+    expect(detailLinesOf(GOAL, englishWording)).toEqual([
+      "40 of 100 pages · 40 %",
     ]);
+    expect(detailLinesOf(TIME, englishWording)).toEqual([]);
+    expect(
+      detailLinesOf(planOccurrence({ targetKm: 8 }), englishWording),
+    ).toEqual(["8 km or more"]);
   });
 
   it("is done today when today is allowed, and on the last allowed day otherwise", () => {

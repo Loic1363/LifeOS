@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { DayList } from "./DayList";
 import type { TodayDayProps } from "./today-frame";
 import styles from "./today.module.css";
+import { useWording } from "../../ui";
 
 export function DaySection({
   list,
@@ -12,6 +13,7 @@ export function DaySection({
   onOpenPlans,
   onStartRoutine,
 }: TodayDayProps): ReactElement {
+  const { heading } = useWording().messages.today.list;
   return (
     <section
       className={styles["section"]}
@@ -20,7 +22,7 @@ export function DaySection({
     >
       <div className={styles["sectionHead"]}>
         <h2 id="day-list-label" className={styles["sectionLabel"]}>
-          Day
+          {heading}
         </h2>
         {agenda !== null && (
           <p className={styles["agenda"]} title={agenda}>

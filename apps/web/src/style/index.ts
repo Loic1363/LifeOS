@@ -13,11 +13,14 @@ export {
 } from "./custom-properties";
 export {
   browserFirstPaintStorage,
+  FIRST_LANGUAGE_STORAGE_KEY,
   FIRST_PAINT_STORAGE_KEY,
   FIRST_STYLE_STORAGE_KEY,
   firstPaintOf,
+  readFirstLanguage,
   readFirstPaint,
   readFirstStyle,
+  writeFirstLanguage,
   writeFirstPaint,
   writeFirstStyle,
   type FirstPaint,
@@ -124,7 +127,6 @@ export {
   stretchSlots,
   type StretchDuration,
   type StretchSlot,
-  type StretchUnit,
 } from "./format/stretch";
 export {
   formatCapitalized,
@@ -209,6 +211,8 @@ export {
   type OutingTexts,
   type WeeklyHabit,
 } from "./format/outings";
+export type { Formats } from "./format/formats";
+export { englishWording, wordingOf, type Wording } from "./format/wording";
 export { defaultTheme, themeRegistry } from "./registered-themes";
 export {
   DEFAULT_THEME_ID,

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_LANGUAGE,
   DEFAULT_STYLE_ID,
   DEFAULT_THEME_ID,
   STYLE_ID_MAX_LENGTH,
+  LANGUAGES,
   THEME_ID_MAX_LENGTH,
+  languageSchema,
   settingsInputSchema,
   settingsSchema,
   styleIdSchema,
@@ -65,11 +68,26 @@ describe("styleIdSchema", () => {
   });
 });
 
+describe("languageSchema", () => {
+  it("knows English, the default, and French", () => {
+    expect(LANGUAGES).toEqual(["en", "fr"]);
+    expect(DEFAULT_LANGUAGE).toBe("en");
+    expect(languageSchema.safeParse("fr").success).toBe(true);
+    expect(languageSchema.safeParse("FR").success).toBe(false);
+  });
+});
+
 describe("settingsSchema", () => {
-  it("holds the theme and the style of the installation and nothing else", () => {
+  it("holds the theme, the style and the language of the installation and nothing else", () => {
+    const settings = {
+      themeId: "default-dark",
+      styleId: "source",
+      language: "fr",
+    };
+    expect(settingsSchema.parse(settings)).toEqual(settings);
     expect(
-      settingsSchema.parse({ themeId: "default-dark", styleId: "source" }),
-    ).toEqual({ themeId: "default-dark", styleId: "source" });
+      settingsSchema.safeParse({ ...settings, language: "de" }).success,
+    ).toBe(false);
     expect(settingsSchema.safeParse({ themeId: "default" }).success).toBe(
       false,
     );
@@ -78,6 +96,7 @@ describe("settingsSchema", () => {
       settingsSchema.safeParse({
         themeId: "default",
         styleId: "classic",
+        language: "en",
         scheme: "dark",
       }).success,
     ).toBe(false);
@@ -85,7 +104,10 @@ describe("settingsSchema", () => {
 });
 
 describe("settingsInputSchema", () => {
-  it("takes the theme, the style or both", () => {
+  it("takes the theme, the style, the language or several of them", () => {
+    expect(settingsInputSchema.parse({ language: "fr" })).toEqual({
+      language: "fr",
+    });
     expect(settingsInputSchema.parse({ themeId: "default-dark" })).toEqual({
       themeId: "default-dark",
     });

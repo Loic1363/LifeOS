@@ -8,8 +8,7 @@ import {
 } from "@lifeos/contracts";
 import { instantOfLogTime, isWithinLogDay, logTimeOf } from "../../data";
 import type { DrinkLine } from "./drink-lines";
-
-export const LATER_THAN_NOW = "Can't be later than now";
+import type { Wording } from "../../style";
 
 export function isAlcoholicType(type: DrinkType): type is AlcoholicDrinkType {
   return (ALCOHOLIC_DRINK_TYPES as readonly DrinkType[]).includes(type);
@@ -108,8 +107,10 @@ export function laterThanNow(
   date: CalendarDateText,
   time: TimeOfDayText,
   now: Date,
+  wording: Wording,
 ): string | undefined {
+  const words = wording.messages.entry.drinks;
   return instantOfLogTime(date, time).getTime() > now.getTime()
-    ? LATER_THAN_NOW
+    ? words.laterThanNow
     : undefined;
 }

@@ -5,6 +5,7 @@ import type {
   InsightsQuery,
 } from "@lifeos/contracts";
 import { GetAreaInsights } from "../../application/insights/get-area-insights.js";
+import { ChooseLanguage } from "../../application/settings/choose-language.js";
 import {
   insightsPathPipe,
   insightsQueryPipe,
@@ -16,6 +17,7 @@ export class InsightsController {
   constructor(
     @Inject(GetAreaInsights)
     private readonly getAreaInsights: GetAreaInsights,
+    @Inject(ChooseLanguage) private readonly chooseLanguage: ChooseLanguage,
   ) {}
 
   @Get(":area")
@@ -24,7 +26,11 @@ export class InsightsController {
     @Query(insightsQueryPipe) query: InsightsQuery,
   ): Promise<AreaInsightsResponse> {
     return toAreaInsightsResponse(
-      await this.getAreaInsights.execute(path.area, query.date),
+      await this.getAreaInsights.execute(
+        path.area,
+        await this.chooseLanguage.execute(query.language),
+        query.date,
+      ),
     );
   }
 }

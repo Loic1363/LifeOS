@@ -10,7 +10,6 @@ import {
   statisticsSeries,
 } from "../../../test/statistics-fixtures";
 import { sizesPx } from "../../style/tokens/scale";
-import { SERIES_LABELS } from "./series-catalogue";
 import {
   chosenSeriesOf,
   chosenViews,
@@ -24,6 +23,7 @@ import {
   sentenceViews,
   shortPeriodNote,
 } from "./insights-view";
+import { englishWording } from "../../style";
 
 describe("what the address asks for", () => {
   it("reads two to four known series, each once", () => {
@@ -74,18 +74,17 @@ describe("the series shown first", () => {
 
 describe("the views of the chosen series", () => {
   it("names every series", () => {
-    expect(new Set(Object.values(SERIES_LABELS)).size).toBe(
-      STATISTICS_SERIES.length,
-    );
+    expect(
+      new Set(Object.values(englishWording.messages.statistics.series)).size,
+    ).toBe(STATISTICS_SERIES.length);
   });
 
   it("tells apart the series of one area by their line", () => {
-    const views = chosenViews(linkedStatistics(90), [
-      "sleepScore",
-      "alcoholicDrinks",
-      "sleepDuration",
-      "deepSleep",
-    ]);
+    const views = chosenViews(
+      linkedStatistics(90),
+      ["sleepScore", "alcoholicDrinks", "sleepDuration", "deepSleep"],
+      englishWording,
+    );
 
     expect(views.map(({ area, pattern }) => [area, pattern])).toEqual([
       ["sleep", "solid"],
@@ -96,12 +95,11 @@ describe("the views of the chosen series", () => {
   });
 
   it("gives both ends of a line in real units", () => {
-    const ranges = chosenViews(linkedStatistics(90), [
-      "sleepDuration",
-      "alcoholicDrinks",
-      "coffee",
-      "steps",
-    ]).map((view) => view.range);
+    const ranges = chosenViews(
+      linkedStatistics(90),
+      ["sleepDuration", "alcoholicDrinks", "coffee", "steps"],
+      englishWording,
+    ).map((view) => view.range);
 
     expect(ranges).toEqual([
       "7 h to 7 h 30 min",
@@ -112,7 +110,11 @@ describe("the views of the chosen series", () => {
   });
 
   it("gives each weekday its average, its days and its share of the highest", () => {
-    const [view] = chosenViews(linkedStatistics(90), ["sleepScore"]);
+    const [view] = chosenViews(
+      linkedStatistics(90),
+      ["sleepScore"],
+      englishWording,
+    );
 
     expect(view?.weekdays[0]).toEqual({
       name: "Mon",
@@ -140,10 +142,11 @@ describe("the views of the chosen series", () => {
 
 describe("the links", () => {
   it("say the strength, the delay and the days, and which one is shown", () => {
-    const links = linkViews(linkedStatistics(90), [
-      "sleepScore",
-      "alcoholicDrinks",
-    ]);
+    const links = linkViews(
+      linkedStatistics(90),
+      ["sleepScore", "alcoholicDrinks"],
+      englishWording,
+    );
 
     expect(links[0]).toMatchObject({
       text: "More alcoholic drinks go with a lower sleep score",
@@ -157,11 +160,11 @@ describe("the links", () => {
 
   it("are not selected when a third series is on the chart", () => {
     expect(
-      linkViews(linkedStatistics(90), [
-        "sleepScore",
-        "alcoholicDrinks",
-        "mood",
-      ]).some((link) => link.selected),
+      linkViews(
+        linkedStatistics(90),
+        ["sleepScore", "alcoholicDrinks", "mood"],
+        englishWording,
+      ).some((link) => link.selected),
     ).toBe(false);
   });
 });
@@ -169,7 +172,10 @@ describe("the links", () => {
 describe("the messages without a link", () => {
   it("say how many days are still needed", () => {
     expect(
-      noLinkMessage(statisticsAnswer(90, { readiness: TWELVE_DAYS })),
+      noLinkMessage(
+        statisticsAnswer(90, { readiness: TWELVE_DAYS }),
+        englishWording,
+      ),
     ).toBe(
       "Links need 21 days with both values. The closest pair has 12: 9 more days.",
     );
@@ -178,11 +184,13 @@ describe("the messages without a link", () => {
         statisticsAnswer(90, {
           readiness: { ...TWELVE_DAYS, pairedDays: 20, daysNeeded: 1 },
         }),
+        englishWording,
       ),
     ).toContain("The closest pair has 20: 1 more day.");
     expect(
       noLinkMessage(
         statisticsAnswer(90, { readiness: { ...NO_DAY, state: "tooFewDays" } }),
+        englishWording,
       ),
     ).toContain("No two series share a day yet: 21 more days.");
   });
@@ -195,24 +203,30 @@ describe("the messages without a link", () => {
           days: 365,
           start: "2024-01-01",
         }),
+        englishWording,
       ),
     ).toContain("No reliable link over the last 365 days.");
     expect(
-      noLinkMessage(statisticsAnswer(null, { readiness: ENOUGH_DAYS })),
+      noLinkMessage(
+        statisticsAnswer(null, { readiness: ENOUGH_DAYS }),
+        englishWording,
+      ),
     ).toContain("No reliable link since 17 Sep.");
-    expect(noLinkMessage(linkedStatistics(90))).toBeNull();
+    expect(noLinkMessage(linkedStatistics(90), englishWording)).toBeNull();
   });
 
   it("explain at 30 days that the period is too short", () => {
     const short = statisticsAnswer(30, { readiness: ENOUGH_DAYS });
 
-    expect(noLinkMessage(short)).toBeNull();
-    expect(shortPeriodNote(short)).toBe("30 days are too few for links.");
-    expect(shortPeriodNote(linkedStatistics(30))).toBe(
+    expect(noLinkMessage(short, englishWording)).toBeNull();
+    expect(shortPeriodNote(short, englishWording)).toBe(
+      "30 days are too few for links.",
+    );
+    expect(shortPeriodNote(linkedStatistics(30), englishWording)).toBe(
       "30 days are too few for most links.",
     );
-    expect(shortPeriodNote(linkedStatistics(90))).toBeNull();
-    expect(longerPeriodText(short)).toBe("Show since 17 Sep");
+    expect(shortPeriodNote(linkedStatistics(90), englishWording)).toBeNull();
+    expect(longerPeriodText(short, englishWording)).toBe("Show since 17 Sep");
   });
 
   it("offers nothing longer when the start date is closer than the period asked", () => {
@@ -222,23 +236,28 @@ describe("the messages without a link", () => {
       readiness: ENOUGH_DAYS,
     });
 
-    expect(shortPeriodNote(since)).toBe("25 days are too few for links.");
-    expect(longerPeriodText(since)).toBeNull();
+    expect(shortPeriodNote(since, englishWording)).toBe(
+      "25 days are too few for links.",
+    );
+    expect(longerPeriodText(since, englishWording)).toBeNull();
     expect(
-      shortPeriodNote({
-        ...since,
-        days: 12,
-        readiness: TWELVE_DAYS,
-        from: "2026-11-21",
-      }),
+      shortPeriodNote(
+        {
+          ...since,
+          days: 12,
+          readiness: TWELVE_DAYS,
+          from: "2026-11-21",
+        },
+        englishWording,
+      ),
     ).toBeNull();
   });
 
   it("say since when there is no value", () => {
-    expect(noDataMessage(statisticsAnswer(30))).toMatch(
+    expect(noDataMessage(statisticsAnswer(30), englishWording)).toMatch(
       /^No daily value over the last 30 days\./,
     );
-    expect(noDataMessage(statisticsAnswer(null))).toMatch(
+    expect(noDataMessage(statisticsAnswer(null), englishWording)).toMatch(
       /^No daily value since 17 Sep\./,
     );
   });
@@ -247,10 +266,9 @@ describe("the messages without a link", () => {
 describe("the sentences", () => {
   it("are shown as the API wrote them", () => {
     expect(
-      sentenceViews(linkedStatistics(90)).map(({ title, said }) => [
-        title,
-        said,
-      ]),
+      sentenceViews(linkedStatistics(90), englishWording).map(
+        ({ title, said }) => [title, said],
+      ),
     ).toEqual([
       ["Today", true],
       ["This week", true],
@@ -263,6 +281,7 @@ describe("the sentences", () => {
         statisticsAnswer(null, {
           sentences: { day: null, week: null, readiness },
         }),
+        englishWording,
       ).map(({ text }) => text);
 
     expect(texts(ENOUGH_DAYS)).toEqual([
@@ -278,6 +297,7 @@ describe("the sentences", () => {
           start: "2026-11-25",
           sentences: { day: null, week: null, readiness: TWELVE_DAYS },
         }),
+        englishWording,
       )[0]?.text,
     ).toBe(
       "Nothing reliable to say today. Links since 25 Nov need 9 more days.",

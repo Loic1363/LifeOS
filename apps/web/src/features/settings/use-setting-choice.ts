@@ -1,38 +1,34 @@
-import type { SettingsInput } from "@lifeos/contracts";
+import type { SettingsResponse } from "@lifeos/contracts";
 import { useCallback, useState } from "react";
 import { useSaveSettings, useSettings } from "../../data";
 
-export type SettingKey = "themeId" | "styleId";
+export type SettingKey = "themeId" | "styleId" | "language";
 
 const SETTING_NAMES: Readonly<Record<SettingKey, string>> = {
   themeId: "theme",
   styleId: "style",
+  language: "language",
 };
 
-export interface SettingChoice {
-  readonly chosenId: string;
+export interface SettingChoice<Key extends SettingKey> {
+  readonly chosenId: SettingsResponse[Key];
   readonly saving: boolean;
-  readonly error: string | null;
-  readonly choose: (id: string) => void;
+  readonly failed: boolean;
+  readonly choose: (id: SettingsResponse[Key]) => void;
 }
 
-function changeOf(key: SettingKey, id: string): SettingsInput {
-  return key === "themeId" ? { themeId: id } : { styleId: id };
-}
-
-export function useSettingChoice(
-  key: SettingKey,
-  initialId: string,
-  failure: string,
-): SettingChoice {
+export function useSettingChoice<Key extends SettingKey>(
+  key: Key,
+  initialId: SettingsResponse[Key],
+): SettingChoice<Key> {
   const stored = useSettings().data?.[key];
   const save = useSaveSettings();
-  const [chosenId, setChosenId] = useState(initialId);
-  const [reconciledWith, setReconciledWith] = useState<string | undefined>(
-    undefined,
-  );
+  const [chosenId, setChosenId] = useState<SettingsResponse[Key]>(initialId);
+  const [reconciledWith, setReconciledWith] = useState<
+    SettingsResponse[Key] | undefined
+  >(undefined);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   if (stored !== undefined && stored !== reconciledWith && !saving) {
     setReconciledWith(stored);
@@ -40,15 +36,15 @@ export function useSettingChoice(
   }
 
   const choose = useCallback(
-    (id: string): void => {
+    (id: SettingsResponse[Key]): void => {
       const previous = chosenId;
       if (id === previous) {
         return;
       }
       setChosenId(id);
-      setError(null);
+      setFailed(false);
       setSaving(true);
-      save(changeOf(key, id))
+      save({ [key]: id })
         .then((saved) => {
           setReconciledWith(saved[key]);
           setChosenId(saved[key]);
@@ -56,14 +52,14 @@ export function useSettingChoice(
         .catch((reason: unknown) => {
           console.warn(`The ${SETTING_NAMES[key]} could not be saved`, reason);
           setChosenId(previous);
-          setError(failure);
+          setFailed(true);
         })
         .finally(() => {
           setSaving(false);
         });
     },
-    [chosenId, save, key, failure],
+    [chosenId, save, key],
   );
 
-  return { chosenId, saving, error, choose };
+  return { chosenId, saving, failed, choose };
 }

@@ -1,5 +1,4 @@
 import { memo, useMemo, type ReactElement, type ReactNode } from "react";
-import { formatDate } from "../../style";
 import {
   seriesRowModel,
   type RowSeries,
@@ -12,6 +11,7 @@ import styles from "./SeriesRow.module.css";
 import { SeriesSwatch, type SeriesSwatchProps } from "./SeriesSwatch";
 import { useChartStyle } from "./use-chart-style";
 import { useChartWidth } from "./use-chart-width";
+import { useWording } from "../wording/WordingProvider";
 
 export interface SeriesRowFrameProps extends SeriesSwatchProps {
   label: string;
@@ -61,15 +61,16 @@ function RowReading({
   days,
   cursor,
 }: Pick<SeriesRowProps, "series" | "range" | "days" | "cursor">): ReactElement {
+  const wording = useWording();
   const index = usePointedDay(cursor, days.length);
   const day = index === null ? undefined : days[index];
   return index === null || day === undefined ? (
     <>{range}</>
   ) : (
     <>
-      {formatDate(day)}{" "}
+      {wording.formats.formatDate(day)}{" "}
       <span className={styles["value"]} data-part="day-value">
-        {valueAt(series.values, index, series.formatValue)}
+        {valueAt(series.values, index, series.formatValue, wording)}
       </span>
     </>
   );

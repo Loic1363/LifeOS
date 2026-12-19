@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { differenceTexts, listed, sideAtMoment } from "./difference-wording.js";
+import { differenceTexts, sideAtMoment } from "./difference-wording.js";
 import type { StatisticSeriesKey } from "./statistic-series.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 
 describe("differenceTexts", () => {
   it.each<
@@ -22,7 +23,7 @@ describe("differenceTexts", () => {
     ["coffee", [0.04, -0.3, 0.4], "+0.04 cups", "−0.3 to +0.4 cups"],
     ["water", [0, -200, 300], "0 L", "−0.2 to +0.3 L"],
   ])("writes a %s of %j as %s", (key, [value, low, high], text, interval) => {
-    expect(differenceTexts(key, { value, low, high })).toEqual({
+    expect(differenceTexts(key, { value, low, high }, "en")).toEqual({
       text,
       intervalText: interval,
     });
@@ -31,10 +32,10 @@ describe("differenceTexts", () => {
 
 describe("sideAtMoment", () => {
   it("says the night only once", () => {
-    expect(sideAtMoment("awakeTime", { value: -240 }, "the night before")).toBe(
-      "less time awake the night before",
-    );
-    expect(sideAtMoment("energy", { value: 1 }, "the next day")).toBe(
+    expect(
+      sideAtMoment("awakeTime", { value: -240 }, "the night before", "en"),
+    ).toBe("less time awake the night before");
+    expect(sideAtMoment("energy", { value: 1 }, "the next day", "en")).toBe(
       "more energy the next day",
     );
   });
@@ -42,8 +43,8 @@ describe("sideAtMoment", () => {
 
 describe("listed", () => {
   it("joins names as in a sentence", () => {
-    expect(listed([])).toBe("");
-    expect(listed(["a"])).toBe("a");
-    expect(listed(["a", "b", "c"])).toBe("a, b and c");
+    expect(statisticsWordsOf("en").listed([])).toBe("");
+    expect(statisticsWordsOf("en").listed(["a"])).toBe("a");
+    expect(statisticsWordsOf("en").listed(["a", "b", "c"])).toBe("a, b and c");
   });
 });

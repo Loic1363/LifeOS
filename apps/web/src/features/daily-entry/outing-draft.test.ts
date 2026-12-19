@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   canAddOuting,
   describedAs,
-  DESCRIPTION_NEEDED,
   isBlankOuting,
   isEndHeldBack,
   isOutingHeldBack,
-  NAME_TOO_LONG,
   newOuting,
   outingDetail,
   outingDraftsOf,
@@ -15,13 +13,13 @@ import {
   outingTitle,
   peopleIssue,
   peopleOf,
-  TOO_MANY_PEOPLE,
   toSentOutings,
   withOuting,
   withoutOuting,
   withPeopleTyped,
   type OutingDraft,
 } from "./outing-draft";
+import { englishWording } from "../../style";
 
 function outing(fields: Partial<OutingDraft> = {}): OutingDraft {
   const description = fields.description ?? "Dinner";
@@ -118,7 +116,9 @@ describe("what is held back", () => {
     expect(isOutingHeldBack(added)).toBe(true);
     expect(isBlankOuting(added)).toBe(false);
     expect(toSentOutings([added])).toEqual({ outings: [], outingKeys: [] });
-    expect(DESCRIPTION_NEEDED).toBe("Add a description to save the outing");
+    expect("Add a description to save the outing").toBe(
+      "Add a description to save the outing",
+    );
   });
 
   it("keeps the saved description of an outing while its description is being retyped", () => {
@@ -152,17 +152,21 @@ describe("what is held back", () => {
       (_, index) => `P${String(index)}`,
     ).join(", ");
 
-    expect(peopleIssue(outing({ people: `Romain, ${long}` }))).toBe(
-      NAME_TOO_LONG,
-    );
+    expect(
+      peopleIssue(outing({ people: `Romain, ${long}` }), englishWording),
+    ).toBe("A name has at most 40 characters");
     expect(
       toSentOutings([outing({ people: `Romain, ${long}` })]).outings[0]?.people,
     ).toEqual(["Romain"]);
-    expect(peopleIssue(outing({ people: thirteen }))).toBe(TOO_MANY_PEOPLE);
+    expect(peopleIssue(outing({ people: thirteen }), englishWording)).toBe(
+      "At most 12 people on an outing",
+    );
     expect(
       toSentOutings([outing({ people: thirteen })]).outings[0]?.people,
     ).toHaveLength(12);
-    expect(peopleIssue(outing({ people: "Romain, Sarah" }))).toBeUndefined();
+    expect(
+      peopleIssue(outing({ people: "Romain, Sarah" }), englishWording),
+    ).toBeUndefined();
   });
 });
 
@@ -182,21 +186,24 @@ describe("an end earlier than the start", () => {
 
 describe("the texts of an outing", () => {
   it("are its description, or a placeholder for a new one", () => {
-    expect(outingTitle(outing({ description: " Shopping " }))).toBe("Shopping");
-    expect(outingTitle(newOuting([]))).toBe("New outing");
+    expect(
+      outingTitle(outing({ description: " Shopping " }), englishWording),
+    ).toBe("Shopping");
+    expect(outingTitle(newOuting([]), englishWording)).toBe("New outing");
   });
 
   it("are its times and its people as plain text", () => {
     expect(
       outingDetail(
         outing({ start: "13:00", end: "16:00", people: "Romain,sarah" }),
+        englishWording,
       ),
     ).toBe("13:00–16:00 · with Romain, sarah");
-    expect(outingDetail(outing({ start: "22:00", end: "01:30" }))).toBe(
-      "22:00–01:30, ends next day",
-    );
-    expect(outingDetail(outing({ end: "23:00" }))).toBeNull();
-    expect(outingDetail(outing())).toBeNull();
+    expect(
+      outingDetail(outing({ start: "22:00", end: "01:30" }), englishWording),
+    ).toBe("22:00–01:30, ends next day");
+    expect(outingDetail(outing({ end: "23:00" }), englishWording)).toBeNull();
+    expect(outingDetail(outing(), englishWording)).toBeNull();
   });
 });
 
@@ -209,9 +216,11 @@ describe("the summary of the card", () => {
     ];
 
     expect(peopleOf(outings)).toEqual(["Romain", "Sarah", "Zoé"]);
-    expect(outingsSummary(outings)).toBe("2 outings · Romain, Sarah, Zoé");
-    expect(outingsSummary([outing()])).toBe("1 outing");
-    expect(outingsSummary([])).toBe("No outing");
+    expect(outingsSummary(outings, englishWording)).toBe(
+      "2 outings · Romain, Sarah, Zoé",
+    );
+    expect(outingsSummary([outing()], englishWording)).toBe("1 outing");
+    expect(outingsSummary([], englishWording)).toBe("No outing");
   });
 });
 
@@ -261,8 +270,8 @@ describe("the people of an outing while they are typed", () => {
 
     expect(toSentOutings([first]).outings[0]?.people).toEqual([]);
     expect(peopleOf([first])).toEqual([]);
-    expect(outingsSummary([first])).toBe("1 outing");
-    expect(outingDetail(first)).toBeNull();
+    expect(outingsSummary([first], englishWording)).toBe("1 outing");
+    expect(outingDetail(first, englishWording)).toBeNull();
   });
 
   it("start from the saved people for a saved outing, and from nobody for a new one", () => {

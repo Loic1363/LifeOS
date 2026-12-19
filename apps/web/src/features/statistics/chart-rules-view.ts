@@ -7,49 +7,42 @@ import {
   type StatisticsChartType,
   type StatisticsSeriesKey,
 } from "@lifeos/contracts";
+import type { Wording } from "../../style";
 
-export const TYPE_LABELS: Readonly<Record<StatisticsChartType, string>> = {
-  lines: "Lines",
-  area: "Area",
-  bars: "Bars",
-  stackedBars: "Stacked bars",
-};
+export interface TypeOption {
+  readonly value: StatisticsChartType;
+  readonly label: string;
+}
 
-export const TYPE_HINTS: Readonly<Record<StatisticsChartType, string>> = {
-  lines:
-    "Up to 4 series of any kind. Different units each get their own scale.",
-  area: "1 or 2 series of the same unit, filled from zero.",
-  bars: "Up to 4 series of the same unit, side by side, from zero.",
-  stackedBars:
-    "2 to 4 parts that add up to one whole: the sleep phases, or sleep and time awake.",
-};
-
-export const TYPE_OPTIONS = STATISTICS_CHART_TYPES.map((type) => ({
-  value: type,
-  label: TYPE_LABELS[type],
-}));
-
-export const FAR_FROM_ZERO = "Never near zero: use Lines";
-export const OTHER_UNIT = "Another unit: use Lines";
-export const NOT_A_PART = "Not part of a whole: use Lines or Bars";
-export const COUNTED_TWICE = "Already counted in Sleep duration";
-export const HOLDS_THE_PHASES = "Already holds the phases";
+export function typeOptions({ messages }: Wording): readonly TypeOption[] {
+  const { types } = messages.statistics.editor;
+  return STATISTICS_CHART_TYPES.map((type) => ({
+    value: type,
+    label: types[type],
+  }));
+}
 
 const SLEEP_AS_A_WHOLE: StatisticsSeriesKey = "sleepDuration";
 
-export function mostSeriesText(type: StatisticsChartType): string {
-  return `${String(STATISTICS_CHART_SERIES_COUNTS[type].most)} series at most`;
+export function mostSeriesText(
+  type: StatisticsChartType,
+  wording: Wording,
+): string {
+  const words = wording.messages.statistics.editor;
+  return words.mostSeries(STATISTICS_CHART_SERIES_COUNTS[type].most);
 }
 
 function stackReason(
   key: StatisticsSeriesKey,
   others: readonly StatisticsSeriesKey[],
+  wording: Wording,
 ): string | null {
+  const words = wording.messages.statistics.editor;
   const stacks = STATISTICS_STACKABLE_SERIES.filter((stack) =>
     stack.includes(key),
   );
   if (stacks.length === 0) {
-    return NOT_A_PART;
+    return words.notAPart;
   }
   const stackable = others.filter((other) =>
     STATISTICS_STACKABLE_SERIES.some((stack) => stack.includes(other)),
@@ -57,15 +50,17 @@ function stackReason(
   if (stacks.some((stack) => stackable.every((each) => stack.includes(each)))) {
     return null;
   }
-  return key === SLEEP_AS_A_WHOLE ? HOLDS_THE_PHASES : COUNTED_TWICE;
+  return key === SLEEP_AS_A_WHOLE ? words.holdsThePhases : words.countedTwice;
 }
 
 function unitReason(
   key: StatisticsSeriesKey,
   others: readonly StatisticsSeriesKey[],
+  wording: Wording,
 ): string | null {
+  const words = wording.messages.statistics.editor;
   if (STATISTICS_SERIES_FAR_FROM_ZERO.includes(key)) {
-    return FAR_FROM_ZERO;
+    return words.farFromZero;
   }
   const [first] = others.filter(
     (other) => !STATISTICS_SERIES_FAR_FROM_ZERO.includes(other),
@@ -73,29 +68,30 @@ function unitReason(
   return first === undefined ||
     STATISTICS_UNIT_OF_SERIES[first] === STATISTICS_UNIT_OF_SERIES[key]
     ? null
-    : OTHER_UNIT;
+    : words.otherUnit;
 }
 
 export function misfitReason(
   type: StatisticsChartType,
   key: StatisticsSeriesKey,
   chosen: readonly StatisticsSeriesKey[],
+  wording: Wording,
 ): string | null {
   const place = chosen.indexOf(key);
   const others = place < 0 ? chosen : chosen.slice(0, place);
   if (type === "stackedBars") {
-    const reason = stackReason(key, others);
+    const reason = stackReason(key, others, wording);
     if (reason !== null) {
       return reason;
     }
   } else if (type !== "lines") {
-    const reason = unitReason(key, others);
+    const reason = unitReason(key, others, wording);
     if (reason !== null) {
       return reason;
     }
   }
   return others.length >= STATISTICS_CHART_SERIES_COUNTS[type].most
-    ? mostSeriesText(type)
+    ? mostSeriesText(type, wording)
     : null;
 }
 

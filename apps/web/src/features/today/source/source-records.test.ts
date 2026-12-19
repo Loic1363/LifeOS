@@ -6,6 +6,7 @@ import {
   sourceRecordHighlights,
   sourceRecords,
 } from "./source-records";
+import { englishWording } from "../../../style";
 
 const TODAY = "2026-12-01";
 
@@ -32,7 +33,7 @@ const NONE: RecordsResponse = {
 describe("sourceRecordHighlights", () => {
   it("lists the six records, the most recent first, the same day in the order of the list", () => {
     expect(
-      sourceRecordHighlights(RECORDS, TODAY).map((item) => [
+      sourceRecordHighlights(RECORDS, TODAY, englishWording).map((item) => [
         item.title,
         item.value,
         item.detail,
@@ -54,7 +55,9 @@ describe("sourceRecordHighlights", () => {
     };
 
     expect(
-      sourceRecordHighlights(records, TODAY).map((item) => item.title),
+      sourceRecordHighlights(records, TODAY, englishWording).map(
+        (item) => item.title,
+      ),
     ).toEqual([
       "Longest run",
       "Best running week",
@@ -63,7 +66,7 @@ describe("sourceRecordHighlights", () => {
       "Most steps in a day",
     ]);
     expect(
-      sourceRecords(records, TODAY, "narrow").highlights.map(
+      sourceRecords(records, TODAY, "narrow", englishWording).highlights.map(
         (item) => item.title,
       ),
     ).toEqual(["Longest run", "Best running week"]);
@@ -81,6 +84,7 @@ describe("sourceRecordHighlights", () => {
       const titles = sourceRecordHighlights(
         { ...RECORDS, mostGymSessions: { date: "2026-11-22", sessions } },
         TODAY,
+        englishWording,
       ).map((item) => item.title);
 
       expect(titles).toEqual([
@@ -97,6 +101,7 @@ describe("sourceRecordHighlights", () => {
     const gym = sourceRecordHighlights(
       { ...NONE, mostGymSessions: { date: "2026-11-22", sessions: 3 } },
       TODAY,
+      englishWording,
     );
 
     expect(gym.map((item) => [item.title, item.value])).toEqual([
@@ -111,7 +116,9 @@ describe("sourceRecordHighlights", () => {
     };
 
     expect(
-      sourceRecordHighlights(records, TODAY).map((item) => item.title),
+      sourceRecordHighlights(records, TODAY, englishWording).map(
+        (item) => item.title,
+      ),
     ).toEqual([
       "Lowest weight",
       "Longest run",
@@ -124,6 +131,7 @@ describe("sourceRecordHighlights", () => {
         { ...records, lowestWeight: { date: TODAY, weightKg: 100.6 } },
         TODAY,
         "narrow",
+        englishWording,
       ).highlights.map((item) => item.title),
     ).toEqual(["Longest run", "Best sleep, 30 nights"]);
   });
@@ -132,6 +140,7 @@ describe("sourceRecordHighlights", () => {
     const running = sourceRecordHighlights(
       { ...NONE, bestRunningWeek: { date: "2026-11-29", distanceM: 5000 } },
       TODAY,
+      englishWording,
     );
 
     expect(running.map((item) => [item.title, item.value])).toEqual([
@@ -148,6 +157,7 @@ describe("sourceRecordHighlights", () => {
           mostGymSessions: { date: "2026-11-22", sessions: 1 },
         },
         TODAY,
+        englishWording,
       ).map((item) => item.title),
     ).toEqual([
       "Lowest weight",
@@ -161,6 +171,7 @@ describe("sourceRecordHighlights", () => {
     const [first] = sourceRecordHighlights(
       { ...NONE, lowestWeight: { date: TODAY, weightKg: 100.6 } },
       "2026-12-02",
+      englishWording,
     );
 
     expect(first?.title).toBe("Lowest weight");
@@ -168,7 +179,7 @@ describe("sourceRecordHighlights", () => {
   });
 
   it("leaves out the logging streak and the alcohol-free stretch, which the hero already shows", () => {
-    const titles = sourceRecordHighlights(RECORDS, TODAY).map(
+    const titles = sourceRecordHighlights(RECORDS, TODAY, englishWording).map(
       (item) => item.title,
     );
 
@@ -180,10 +191,12 @@ describe("sourceRecordHighlights", () => {
     const [today] = sourceRecordHighlights(
       { ...NONE, mostSteps: { date: TODAY, steps: 30001 } },
       TODAY,
+      englishWording,
     );
     const [lastYear] = sourceRecordHighlights(
       { ...NONE, lowestWeight: { date: "2025-12-20", weightKg: 98.6 } },
       TODAY,
+      englishWording,
     );
 
     expect(today?.detail).toBe("Tue 1 Dec");
@@ -192,7 +205,7 @@ describe("sourceRecordHighlights", () => {
 
   it("marks each record with the color of its area", () => {
     expect(
-      sourceRecordHighlights(RECORDS, TODAY).map((item) => [
+      sourceRecordHighlights(RECORDS, TODAY, englishWording).map((item) => [
         item.key,
         item.marker,
       ]),
@@ -207,14 +220,16 @@ describe("sourceRecordHighlights", () => {
   });
 
   it("is empty while the records load and without any record", () => {
-    expect(sourceRecordHighlights(undefined, TODAY)).toEqual([]);
-    expect(sourceRecordHighlights(NONE, TODAY)).toEqual([]);
+    expect(sourceRecordHighlights(undefined, TODAY, englishWording)).toEqual(
+      [],
+    );
+    expect(sourceRecordHighlights(NONE, TODAY, englishWording)).toEqual([]);
   });
 });
 
 describe("sourceRecords", () => {
   it("offers every record to the free space of the wide layout", () => {
-    const records = sourceRecords(RECORDS, TODAY, "wide");
+    const records = sourceRecords(RECORDS, TODAY, "wide", englishWording);
 
     expect(records.fit).toBe("space");
     expect(records.highlights).toHaveLength(6);
@@ -222,7 +237,7 @@ describe("sourceRecords", () => {
 
   it("keeps the two most recent records in one column", () => {
     for (const span of ["regular", "narrow"] as const) {
-      const records = sourceRecords(RECORDS, TODAY, span);
+      const records = sourceRecords(RECORDS, TODAY, span, englishWording);
 
       expect(records.fit).toBe("all");
       expect(records.highlights.map((item) => item.title)).toEqual([

@@ -4,7 +4,9 @@ import {
   protectionOver,
   valuesAt,
 } from "./adjusted-comparison.js";
+import type { Language } from "../language/language.js";
 import { aftermathSentence } from "./aftermath-wording.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 import type { DailySeries } from "./daily-values.js";
 import {
   type Difference,
@@ -31,19 +33,6 @@ import {
   AFTERMATH_CALM_DAYS_BEFORE,
   AFTERMATH_DAYS,
 } from "./statistics-thresholds.js";
-
-export const DAY_MOMENTS = [
-  "the trigger day",
-  "the next day",
-  "the day after",
-  "the third day",
-] as const;
-export const NIGHT_MOMENTS = [
-  "the night that follows",
-  "the second night",
-  "the third night",
-  "the fourth night",
-] as const;
 
 export interface AftermathCell {
   readonly momentText: string;
@@ -107,6 +96,7 @@ function compareOutcome(
   days: HabitDays,
   period: StatisticsPeriod,
   series: DailySeries,
+  language: Language,
 ) {
   const isNight = STATISTIC_SERIES[outcome].ofTheNight;
   const shift = isNight ? lagAfterHabit(trigger) : 0;
@@ -114,7 +104,8 @@ function compareOutcome(
     positions.map((position) => position + shift);
   const measured = adjustedSeries(period, series[outcome]);
   const usual = shifted(baselinePositions(days));
-  const moments = isNight ? NIGHT_MOMENTS : DAY_MOMENTS;
+  const { dayMoments, nightMoments } = statisticsWordsOf(language);
+  const moments = isNight ? nightMoments : dayMoments;
   return {
     outcome,
     baseline: groupAverage(valuesAt(usual, series[outcome])),
@@ -125,7 +116,11 @@ function compareOutcome(
         shifted(positionsAfter(days, daysAfter)),
         usual,
       );
-      return { momentText: moments[daysAfter] ?? "", after: one, difference };
+      return {
+        momentText: moments[daysAfter]?.text ?? "",
+        after: one,
+        difference,
+      };
     }),
   };
 }
@@ -144,11 +139,14 @@ export function aftermathOf(
   trigger: HabitKey,
   outcomes: readonly StatisticSeriesKey[],
   series: DailySeries,
+  language: Language,
 ): Aftermath {
   const days = habitDays(trigger, series);
   const compared = outcomes
     .filter((outcome) => !isHabitMeasuredWith(trigger, outcome))
-    .map((outcome) => compareOutcome(outcome, trigger, days, period, series));
+    .map((outcome) =>
+      compareOutcome(outcome, trigger, days, period, series, language),
+    );
   const withProtection = protectionOver(
     compared.flatMap(({ cells }) => cells.map(({ difference }) => difference)),
   );
@@ -180,7 +178,7 @@ export function aftermathOf(
       hasAnyValue(series),
       rows.flatMap(({ cells }) => cells.map(({ difference }) => difference)),
     ),
-    sentence: aftermathSentence(trigger, rows),
+    sentence: aftermathSentence(trigger, rows, language),
     rows,
   };
 }

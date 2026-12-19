@@ -6,7 +6,14 @@ import {
   useStatisticsCharts,
   useStatisticsInsights,
 } from "../../data";
-import { AlertBanner, Button, Icon, useTheme, type BoardSpan } from "../../ui";
+import {
+  AlertBanner,
+  Button,
+  Icon,
+  useTheme,
+  type BoardSpan,
+  useWording,
+} from "../../ui";
 import {
   NEW_CHART,
   draftOf,
@@ -15,15 +22,7 @@ import {
 } from "./chart-draft";
 import { ChartEditor } from "./ChartEditor";
 import { InsightsFrame, type InsightsTabNavigation } from "./InsightsFrame";
-import {
-  MY_CHARTS_LINE,
-  NEW_CHART_LABEL,
-  addFailed,
-  deleteFailed,
-  moveFailed,
-  movedIds,
-  placeText,
-} from "./my-charts-view";
+import { movedIds } from "./my-charts-view";
 import styles from "./my-charts.module.css";
 import { MyChart, type ChartMove } from "./MyChart";
 import { ReadyMadeCharts } from "./ReadyMadeCharts";
@@ -39,8 +38,10 @@ export function MyChartsPage({
   asked,
   onTab,
 }: InsightsTabNavigation): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.statistics.myCharts;
   const list = useStatisticsCharts();
-  const insights = useStatisticsInsights(null);
+  const insights = useStatisticsInsights(null, wording.language);
   const actions = useStatisticsChartActions();
   const { sizesPx } = useTheme().scale;
   const content = useRef<HTMLDivElement>(null);
@@ -77,10 +78,10 @@ export function MyChartsPage({
     const ids = movedIds(charts, id, by);
     run(
       () => actions.reorder(ids),
-      moveFailed(title),
+      words.moveFailed(title),
       () => {
         setMoved({ id, by });
-        setAnnounced(placeText(title, ids.indexOf(id) + 1, ids.length));
+        setAnnounced(words.place(title, ids.indexOf(id) + 1, ids.length));
       },
     );
   };
@@ -106,7 +107,7 @@ export function MyChartsPage({
     }
     const span: BoardSpan =
       width > 0 && width < sizesPx.insightsTwoColumns ? "narrow" : "regular";
-    const offers = offeredCharts(charts);
+    const offers = offeredCharts(charts, wording);
     return (
       <div
         ref={content}
@@ -121,7 +122,7 @@ export function MyChartsPage({
         {charts.length > 0 && (
           <ul
             className={styles["charts"]}
-            aria-label="My charts"
+            aria-label={words.title}
             data-span={span}
             data-columns={width >= sizesPx.insightsSplit ? "two" : "one"}
           >
@@ -143,9 +144,9 @@ export function MyChartsPage({
                 onDelete={() => {
                   run(
                     () => actions.remove(chart.id),
-                    deleteFailed(chart.title),
+                    words.deleteFailed(chart.title),
                     () => {
-                      setAnnounced(`${chart.title} deleted.`);
+                      setAnnounced(words.deleted(chart.title));
                       content.current?.focus();
                     },
                   );
@@ -162,9 +163,9 @@ export function MyChartsPage({
             onAdd={(chart) => {
               run(
                 () => actions.add(chart),
-                addFailed(chart.title),
+                words.addFailed(chart.title),
                 () => {
-                  setAnnounced(`${chart.title} added.`);
+                  setAnnounced(words.added(chart.title));
                   content.current?.focus();
                 },
               );
@@ -190,17 +191,17 @@ export function MyChartsPage({
             setEditing({ id: null, draft: NEW_CHART });
           }}
         >
-          {NEW_CHART_LABEL}
+          {words.newChart}
         </Button>
       )}
-      line={MY_CHARTS_LINE}
+      line={words.line}
     >
       {(width) => (
         <>
           {body(width)}
           {editing !== null && (
             <ChartEditor
-              title={editing.id === null ? NEW_CHART_LABEL : "Edit chart"}
+              title={editing.id === null ? words.newChart : words.editChart}
               initial={editing.draft}
               period={answer}
               span={

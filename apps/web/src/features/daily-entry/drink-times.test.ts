@@ -1,7 +1,6 @@
 import type { DrinkTimes } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
 import {
-  LATER_THAN_NOW,
   forgetLatestDrink,
   holdsAlcohol,
   isAlcoholicType,
@@ -12,6 +11,7 @@ import {
 } from "./drink-times";
 import type { DrinkLine } from "./drink-lines";
 import { toFieldErrors, fieldKeys } from "./field-errors";
+import { englishWording } from "../../style";
 
 const FRIDAY = "2026-11-13";
 const NONE: DrinkTimes = { beer: [], wine: [], spirits: [] };
@@ -208,10 +208,16 @@ describe("laterThanNow", () => {
   it("refuses a time after the current one and accepts the current minute", () => {
     const now = at("2026-11-13T20:00:30.000Z");
 
-    expect(laterThanNow(FRIDAY, "21:00", now)).toBeUndefined();
-    expect(laterThanNow(FRIDAY, "21:01", now)).toBe(LATER_THAN_NOW);
-    expect(laterThanNow(FRIDAY, "01:30", now)).toBe(LATER_THAN_NOW);
-    expect(laterThanNow("2026-11-12", "01:30", now)).toBeUndefined();
+    expect(laterThanNow(FRIDAY, "21:00", now, englishWording)).toBeUndefined();
+    expect(laterThanNow(FRIDAY, "21:01", now, englishWording)).toBe(
+      "Can't be later than now",
+    );
+    expect(laterThanNow(FRIDAY, "01:30", now, englishWording)).toBe(
+      "Can't be later than now",
+    );
+    expect(
+      laterThanNow("2026-11-12", "01:30", now, englishWording),
+    ).toBeUndefined();
   });
 });
 
@@ -231,6 +237,8 @@ describe("a refusal of the drink times by the API", () => {
       toFieldErrors(
         [{ path: "drinkTimes.beer", message: "holds 2 times for 1 drinks" }],
         [],
+        [],
+        englishWording,
       ),
     ).toEqual({ [fieldKeys.drinks]: "holds 2 times for 1 drinks" });
   });

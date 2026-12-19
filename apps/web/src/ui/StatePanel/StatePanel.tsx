@@ -1,6 +1,7 @@
 import { GhostIcon } from "@solar-icons/react/bold-duotone/ghost";
 import { useId, type ReactElement, type ReactNode } from "react";
 import styles from "./StatePanel.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface StatePanelProps {
   title: string;
@@ -15,6 +16,7 @@ export function StatePanel({
   actions,
   details,
 }: StatePanelProps): ReactElement {
+  const { technicalDetails } = useWording().messages.frame.errors;
   const titleId = useId();
   return (
     <section className={styles["panel"]} aria-labelledby={titleId}>
@@ -30,7 +32,7 @@ export function StatePanel({
       )}
       {details !== undefined && (
         <details className={styles["details"]}>
-          <summary className={styles["summary"]}>Technical details</summary>
+          <summary className={styles["summary"]}>{technicalDetails}</summary>
           <pre className={styles["trace"]}>{details}</pre>
         </details>
       )}

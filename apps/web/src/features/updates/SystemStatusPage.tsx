@@ -1,13 +1,13 @@
 import type { SystemStatusResponse } from "@lifeos/contracts";
 import type { ReactElement } from "react";
 import { useSystemStatus } from "../../data";
-import { formatFileDate } from "../../style";
 import {
   Button,
   PageHeader,
   StatusList,
   StatusMark,
   type StatusItem,
+  useWording,
 } from "../../ui";
 import { SettingsTabs, type SettingsTabKey } from "../settings/SettingsTabs";
 import { serviceState } from "./service-state";
@@ -29,19 +29,21 @@ export function SystemStatusView({
   now,
   onCheckAgain,
 }: SystemStatusViewProps): ReactElement {
-  const rows = statusRows(status, now);
-  const headline = statusHeadline(rows);
+  const wording = useWording();
+  const words = wording.messages.updates.status;
+  const rows = statusRows(status, now, wording);
+  const headline = statusHeadline(rows, wording);
   const items: StatusItem[] = rows.map((row) => ({
     ...row,
     ...(row.key === "services" && status.services.items.length > 0
       ? {
           extra: (
-            <ul className={styles["services"]} aria-label="Each service">
+            <ul className={styles["services"]} aria-label={words.eachService}>
               {status.services.items.map((service) => (
                 <li key={service.service} className={styles["service"]}>
                   <StatusMark
                     state={serviceState(service)}
-                    label={serviceText(service)}
+                    label={serviceText(service, wording)}
                   />
                 </li>
               ))}
@@ -52,21 +54,23 @@ export function SystemStatusView({
   }));
   return (
     <>
-      <section className={styles["section"]} aria-label="Summary">
+      <section className={styles["section"]} aria-label={words.summary}>
         <div className={styles["headline"]} data-state={headline.state}>
           <div className={styles["headlineText"]}>
             <h2 className={styles["headlineTitle"]}>{headline.text}</h2>
             <span className={styles["note"]}>
-              Checked {formatFileDate(new Date(status.checkedAt))}
+              {words.checkedAt(
+                wording.formats.formatFileDate(new Date(status.checkedAt)),
+              )}
             </span>
           </div>
           {onCheckAgain !== undefined && (
-            <Button onClick={onCheckAgain}>Check again</Button>
+            <Button onClick={onCheckAgain}>{words.checkAgain}</Button>
           )}
         </div>
       </section>
-      <section className={styles["section"]} aria-label="Checks">
-        <StatusList label="Checks, problems first" items={items} />
+      <section className={styles["section"]} aria-label={words.checks}>
+        <StatusList label={words.checksLabel} items={items} />
       </section>
     </>
   );
@@ -75,16 +79,15 @@ export function SystemStatusView({
 export function SystemStatusPage({
   onTab,
 }: SystemStatusPageProps): ReactElement {
+  const { common, settings } = useWording().messages;
   const status = useSystemStatus();
   return (
     <div className={styles["page"]}>
-      <PageHeader title="Settings" />
+      <PageHeader title={settings.title} />
       <SettingsTabs current="status" onTab={onTab} />
       {status.data === undefined ? (
         <p className={styles["note"]}>
-          {status.isError
-            ? "The server did not answer. Try again later."
-            : "Loading…"}
+          {status.isError ? common.serverSilent : common.loading}
         </p>
       ) : (
         <SystemStatusView

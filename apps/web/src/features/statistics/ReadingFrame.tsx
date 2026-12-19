@@ -1,7 +1,7 @@
 import type { StatisticsReadingState } from "@lifeos/contracts";
 import type { ReactElement, ReactNode } from "react";
 import type { ServerState } from "../../data";
-import { EmptySurface, useTheme } from "../../ui";
+import { EmptySurface, useTheme, useWording } from "../../ui";
 import { InsightsFrame, type InsightsTabNavigation } from "./InsightsFrame";
 import { periodLine } from "./insights-period";
 import type { InsightsTabKey } from "./insights-tabs";
@@ -41,6 +41,7 @@ export function ReadingFrame<Answer extends ReadingAnswer>({
   notes,
   children,
 }: ReadingFrameProps<Answer>): ReactElement {
+  const wording = useWording();
   const { sizesPx } = useTheme().scale;
   const { data } = query;
   return (
@@ -50,12 +51,15 @@ export function ReadingFrame<Answer extends ReadingAnswer>({
       asked={asked}
       onTab={onTab}
       actions={() => null}
-      line={data === undefined ? "" : periodLine(sinceStart(data))}
+      line={data === undefined ? "" : periodLine(sinceStart(data), wording)}
     >
       {(width) => {
         if (data?.state === "noData") {
           return (
-            <EmptySurface message={noDataMessage(sinceStart(data))} size="lg" />
+            <EmptySurface
+              message={noDataMessage(sinceStart(data), wording)}
+              size="lg"
+            />
           );
         }
         if (data === undefined && !query.isPending) {

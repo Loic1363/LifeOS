@@ -2,6 +2,7 @@ import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
 import type { ReactElement, ReactNode } from "react";
 import { Icon } from "../Icon/Icon";
 import styles from "./PillSelect.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface PillSelectProps {
   icon?: ReactNode;
@@ -16,11 +17,12 @@ export function PillSelect({
   label,
   onClick,
 }: PillSelectProps): ReactElement {
+  const { labelled } = useWording().messages.common;
   return (
     <button
       type="button"
       className={styles["pill"]}
-      aria-label={`${label}: ${value}`}
+      aria-label={labelled(label, value)}
       onClick={onClick}
     >
       {icon !== undefined && <span className={styles["lead"]}>{icon}</span>}

@@ -17,7 +17,7 @@ export function TrendChart({
   summary,
   points,
   size = "sm",
-  emptyMessage = "Not enough data yet",
+  emptyMessage,
 }: TrendChartProps): ReactElement {
   const [plot, width] = useChartWidth();
   const style = useChartStyle();
@@ -32,7 +32,10 @@ export function TrendChart({
       aria-label={summary}
     >
       {model === null ? (
-        <EmptySurface message={emptyMessage} size="sm" />
+        <EmptySurface
+          message={emptyMessage ?? style.wording.messages.charts.notEnoughData}
+          size="sm"
+        />
       ) : (
         <svg
           className={styles["canvas"]}

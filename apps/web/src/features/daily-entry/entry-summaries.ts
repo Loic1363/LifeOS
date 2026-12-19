@@ -5,19 +5,7 @@ import {
   toLocalDate,
   type EarlierWeight,
 } from "../../data";
-import {
-  formatCups,
-  formatDayDistance,
-  formatDayMonth,
-  formatDrinks,
-  formatDrinksOfMax,
-  formatKilocalories,
-  formatVolume,
-  formatWeekName,
-  formatWeekday,
-  formatWeight,
-  formatWeightChange,
-} from "../../style";
+import type { Wording } from "../../style";
 import { drinkKind, drinkKinds, type DrinkKind } from "./drink-catalog";
 import { linesOfType, type DrinkLine } from "./drink-lines";
 
@@ -43,34 +31,24 @@ export interface AlcoholLine {
   readonly week: string;
 }
 
-export const CURRENT_PERIOD: AlcoholPeriod = {
-  day: "Today",
-  week: "This week",
-};
-
 const DAYS_NAMED_BY_WEEKDAY = 6;
 const HUNDREDTHS = 100;
-
-const SUMMARY_NAMES: Readonly<Record<DrinkType, string>> = {
-  water: "water",
-  coffee: "",
-  soda: "soda",
-  beer: "beer",
-  wine: "wine",
-  spirits: "spirits",
-};
 
 export function dayDistance(
   day: CalendarDateText,
   today: CalendarDateText,
+  wording: Wording,
 ): string {
+  const { formatDayDistance } = wording.formats;
   return formatDayDistance(daysBetween(day, today));
 }
 
 export function drinkTotal(
   kind: DrinkKind,
   lines: readonly DrinkLine[],
+  wording: Wording,
 ): string | null {
+  const { formatCups, formatVolume } = wording.formats;
   const ownLines = linesOfType(lines, kind.type);
   const servings = ownLines.reduce((sum, line) => sum + line.quantity, 0);
   if (servings === 0) {
@@ -84,15 +62,18 @@ export function drinkTotal(
   );
 }
 
-export function drinksSummary(lines: readonly DrinkLine[]): string {
+export function drinksSummary(
+  lines: readonly DrinkLine[],
+  wording: Wording,
+): string {
+  const words = wording.messages.entry;
   return drinkKinds
     .flatMap((kind) => {
-      const total = drinkTotal(kind, lines);
+      const total = drinkTotal(kind, lines, wording);
       if (total === null) {
         return [];
       }
-      const name = SUMMARY_NAMES[kind.type];
-      return [name === "" ? total : `${total} ${name}`];
+      return [words.drinks.amounts[kind.type](total)];
     })
     .join(" · ");
 }
@@ -100,7 +81,9 @@ export function drinksSummary(lines: readonly DrinkLine[]): string {
 function earlierDayName(
   earlier: CalendarDateText,
   day: CalendarDateText,
+  wording: Wording,
 ): string {
+  const { formatDayMonth, formatWeekday } = wording.formats;
   const date = toLocalDate(earlier);
   return daysBetween(earlier, day) <= DAYS_NAMED_BY_WEEKDAY
     ? formatWeekday(date)
@@ -110,78 +93,112 @@ function earlierDayName(
 export function weighInSummary(
   earlier: EarlierWeight | null,
   day: CalendarDateText,
+  wording: Wording,
 ): string {
+  const { formatWeight } = wording.formats;
+  const words = wording.messages.entry;
   if (earlier === null) {
-    return "No earlier weigh-in";
+    return words.body.noEarlierWeighIn;
   }
-  return `Last weigh-in ${earlierDayName(earlier.date, day)} · ${formatWeight(earlier.weightKg)}`;
+  return words.body.lastWeighIn(
+    earlierDayName(earlier.date, day, wording),
+    formatWeight(earlier.weightKg),
+  );
 }
 
 export function weightDifference(
   weightKg: number | null,
   earlier: EarlierWeight | null,
   day: CalendarDateText,
+  wording: Wording,
 ): string | null {
+  const { formatWeightChange } = wording.formats;
+  const words = wording.messages.entry;
   if (weightKg === null || earlier === null) {
     return null;
   }
   const change =
     Math.round((weightKg - earlier.weightKg) * HUNDREDTHS) / HUNDREDTHS;
-  return `${formatWeightChange(change)} since ${earlierDayName(earlier.date, day)}`;
+  return words.body.changeSince(
+    formatWeightChange(change),
+    earlierDayName(earlier.date, day, wording),
+  );
+}
+
+export function currentPeriod(wording: Wording): AlcoholPeriod {
+  const words = wording.messages.entry;
+  return { day: words.drinks.today, week: words.drinks.thisWeek };
 }
 
 export function alcoholPeriod(
   day: CalendarDateText,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): AlcoholPeriod {
+  const { formatWeekName } = wording.formats;
+  const words = wording.messages.entry;
   if (today === undefined || day === today) {
-    return CURRENT_PERIOD;
+    return currentPeriod(wording);
   }
   return {
-    day: "This day",
+    day: words.drinks.thisDay,
     week:
       isoWeekOf(day) === isoWeekOf(today)
-        ? CURRENT_PERIOD.week
+        ? words.drinks.thisWeek
         : formatWeekName(isoWeekOf(day)),
   };
 }
 
-function weekText(week: AlcoholWeek | undefined, label: string): string {
+function weekText(
+  week: AlcoholWeek | undefined,
+  label: string,
+  wording: Wording,
+): string {
+  const { formatDrinks, formatDrinksOfMax } = wording.formats;
+  const words = wording.messages.entry;
   if (week === undefined) {
     return `${label} –`;
   }
   const { drinks, limitDrinks } = week;
   if (limitDrinks === null) {
-    return `${label} ${formatDrinks(drinks)} · No max set`;
+    return words.drinks.noMax(`${label} ${formatDrinks(drinks)}`);
   }
   const ofMax = `${label} ${formatDrinksOfMax(drinks, limitDrinks)}`;
   return drinks > limitDrinks
-    ? `${ofMax} · ${String(drinks - limitDrinks)} over your max`
+    ? words.drinks.overMax(ofMax, drinks - limitDrinks)
     : ofMax;
 }
 
 export function alcoholLine(
   day: AlcoholDay | undefined,
   week: AlcoholWeek | undefined,
-  period: AlcoholPeriod = CURRENT_PERIOD,
+  period: AlcoholPeriod,
+  wording: Wording,
 ): AlcoholLine {
+  const { formatDrinks, formatKilocalories } = wording.formats;
   return {
     dayLabel: period.day,
     dayDrinks: formatDrinks(day?.alcoholicDrinks ?? 0),
     dayEnergy: formatKilocalories(day?.alcoholicKcal ?? 0),
-    week: weekText(week, period.week),
+    week: weekText(week, period.week, wording),
   };
+}
+
+function withoutCentilitres(volume: string): string {
+  return volume.replace(/\scl$/, "");
 }
 
 export function sizePillLabel(
   type: DrinkType,
   sizeMl: number,
+  wording: Wording,
 ): { label: string; accessibleLabel: string } {
+  const { formatVolume } = wording.formats;
   const sizes = drinkKind(type).sizesMl;
   const full = formatVolume(sizeMl);
   const isLast = sizes.at(-1) === sizeMl;
   return {
-    label: isLast ? full : full.replace(/ cl$/, ""),
+    label: isLast ? full : withoutCentilitres(full),
     accessibleLabel: full,
   };
 }

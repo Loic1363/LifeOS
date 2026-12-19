@@ -333,6 +333,11 @@
   min-width: 0;
 }
 
+.effectHeadings:lang(fr),
+.effectRow:lang(fr) {
+  grid-template-columns: minmax(0, 6fr) repeat(4, minmax(0, 4fr));
+}
+
 .effectRow {
   --row-color: var(--color-marker-neutral);
 

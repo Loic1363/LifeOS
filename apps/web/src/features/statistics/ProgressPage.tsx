@@ -1,33 +1,27 @@
-import { STATISTICS_SERIES } from "@lifeos/contracts";
+import {
+  STATISTICS_PROGRESS_MINIMUM_DAYS,
+  STATISTICS_PROGRESS_WINDOW_DAYS,
+  STATISTICS_SERIES,
+} from "@lifeos/contracts";
 import { useMemo, type ReactElement } from "react";
 import { useStatisticsProgress } from "../../data";
 import { ComparisonTable } from "./ComparisonTable";
 import type { InsightsTabNavigation } from "./InsightsFrame";
 import { ReadingFrame } from "./ReadingFrame";
-import {
-  INTERVAL_NOTE,
-  PROGRESS_NOTE,
-  PROGRESS_QUESTION,
-  PROGRESS_TITLE,
-  progressGroups,
-} from "./readings-view";
-
-const HEADINGS = {
-  name: "Series",
-  difference: "Change",
-  first: "First 14 days",
-  second: "Last 14 days",
-} as const;
+import { progressGroups } from "./readings-view";
+import { useWording } from "../../ui";
 
 export function ProgressPage({
   asked,
   onTab,
 }: InsightsTabNavigation): ReactElement {
-  const query = useStatisticsProgress();
+  const wording = useWording();
+  const words = wording.messages.statistics;
+  const query = useStatisticsProgress(wording.language);
   const { data } = query;
   const groups = useMemo(
-    () => (data === undefined ? null : progressGroups(data)),
-    [data],
+    () => (data === undefined ? null : progressGroups(data, wording)),
+    [data, wording],
   );
   return (
     <ReadingFrame
@@ -35,15 +29,26 @@ export function ProgressPage({
       query={query}
       asked={asked}
       onTab={onTab}
-      question={PROGRESS_QUESTION}
+      question={words.progress.question}
       sentenceOf={({ sentence }) => sentence}
-      notes={() => [PROGRESS_NOTE, INTERVAL_NOTE]}
+      notes={() => [
+        words.progress.note(
+          STATISTICS_PROGRESS_WINDOW_DAYS,
+          STATISTICS_PROGRESS_MINIMUM_DAYS,
+        ),
+        words.readings.intervalNote,
+      ]}
     >
       {(answer) =>
         (answer === undefined || answer.areas.length > 0) && (
           <ComparisonTable
-            label={PROGRESS_TITLE}
-            headings={HEADINGS}
+            label={words.progress.title}
+            headings={{
+              name: words.readings.seriesHeading,
+              difference: words.progress.change,
+              first: words.progress.first,
+              second: words.progress.last,
+            }}
             groups={groups}
             waitingRows={STATISTICS_SERIES.length}
           />

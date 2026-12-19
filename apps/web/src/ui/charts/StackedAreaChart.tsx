@@ -10,6 +10,8 @@ import {
 import { useActivePoint } from "./use-active-point";
 import { useChartStyle } from "./use-chart-style";
 import { useChartWidth } from "./use-chart-width";
+import { useWording } from "../wording/WordingProvider";
+import type { Wording } from "../../style";
 
 export interface StackedAreaChartProps {
   title: string;
@@ -34,11 +36,15 @@ function weekText(
   total: number,
   layers: readonly StackedAreaLayer[],
   totalLabel: string,
+  { messages }: Wording,
 ): string {
   const parts = layers.map(
     (layer, index) => `${layer.label} ${String(week.values[index] ?? 0)}`,
   );
-  return `${week.label}: ${totalLabel} ${String(total)}, ${parts.join(", ")}`;
+  return messages.charts.reading(
+    week.label,
+    [`${totalLabel} ${String(total)}`, ...parts].join(", "),
+  );
 }
 
 function Reading({
@@ -48,6 +54,7 @@ function Reading({
   totalLabel,
   summaryId,
 }: ReadingProps): ReactElement {
+  const wording = useWording();
   const { index, reader } = useActivePoint(model.positions);
   const week = index === null ? undefined : model.weeks[index];
   const x = index === null ? undefined : model.positions[index];
@@ -93,12 +100,12 @@ function Reading({
       )}
       <div
         className={styles["reader"]}
-        aria-label={`${title}, week by week`}
+        aria-label={wording.messages.charts.weekByWeek(title)}
         aria-describedby={summaryId}
         aria-valuetext={
           week === undefined
             ? undefined
-            : weekText(week, total, layers, totalLabel)
+            : weekText(week, total, layers, totalLabel, wording)
         }
         {...reader}
       />

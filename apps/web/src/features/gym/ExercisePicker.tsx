@@ -13,9 +13,10 @@ import {
   SelectField,
   TextField,
   type SelectOptionGroup,
+  useWording,
 } from "../../ui";
 import styles from "./gym.module.css";
-import { LOAD_LABELS, MEASURE_LABELS } from "./gym-labels";
+import type { Wording } from "../../style";
 
 export interface ExercisePickerProps {
   label: string;
@@ -23,15 +24,15 @@ export interface ExercisePickerProps {
   onPick: (exercise: GymExercise) => void;
 }
 
-export const NEW_EXERCISE_FAILED = "The exercise couldn't be added.";
-
 const NOTHING_PICKED = "";
 const NEW_EXERCISE = "new";
 
 function optionGroups(
   exercises: readonly GymExercise[],
   label: string,
+  { messages }: Wording,
 ): readonly SelectOptionGroup[] {
+  const words = messages.entry.gym;
   const optionsOf = (group: readonly GymExercise[]) =>
     group.map((exercise) => ({
       value: String(exercise.id),
@@ -43,12 +44,12 @@ function optionGroups(
     { label, options: [{ value: NOTHING_PICKED, label: `${label}…` }] },
     ...(builtIn.length === 0
       ? []
-      : [{ label: "Built-in", options: optionsOf(builtIn) }]),
+      : [{ label: words.builtIn, options: optionsOf(builtIn) }]),
     {
-      label: "Your exercises",
+      label: words.yourExercises,
       options: [
         ...optionsOf(custom),
-        { value: NEW_EXERCISE, label: "New exercise…" },
+        { value: NEW_EXERCISE, label: words.newExerciseOption },
       ],
     },
   ];
@@ -71,6 +72,8 @@ function NewExerciseForm({
   onAdded,
   onCancel,
 }: NewExerciseFormProps): ReactElement {
+  const { common, entry } = useWording().messages;
+  const words = entry.gym;
   const actions = useGymActions();
   const [name, setName] = useState("");
   const [measure, setMeasure] = useState<GymMeasure>("reps");
@@ -88,7 +91,9 @@ function NewExerciseForm({
         (candidate) => candidate.path === "name",
       );
       setError(
-        issue === undefined ? NEW_EXERCISE_FAILED : `Name: ${issue.message}`,
+        issue === undefined
+          ? words.exerciseFailed
+          : words.nameRefused(issue.message),
       );
     } finally {
       setPending(false);
@@ -99,10 +104,10 @@ function NewExerciseForm({
     <div
       className={styles["newExercise"]}
       role="group"
-      aria-label="New exercise"
+      aria-label={words.newExercise}
     >
       <TextField
-        label="Exercise name"
+        label={words.exerciseName}
         value={name}
         maxLength={GYM_EXERCISE_NAME_MAX_LENGTH}
         autoFocus
@@ -111,14 +116,14 @@ function NewExerciseForm({
       />
       <div className={styles["newExerciseKind"]}>
         <SelectField
-          label="Measure"
+          label={words.measure}
           value={measure}
           groups={[
             {
-              label: "Measure",
+              label: words.measure,
               options: GYM_MEASURES.map((value) => ({
                 value,
-                label: MEASURE_LABELS[value],
+                label: words.measures[value],
               })),
             },
           ]}
@@ -129,14 +134,14 @@ function NewExerciseForm({
           }}
         />
         <SelectField
-          label="Load"
+          label={words.load}
           value={load}
           groups={[
             {
-              label: "Load",
+              label: words.load,
               options: GYM_LOADS.map((value) => ({
                 value,
-                label: LOAD_LABELS[value],
+                label: words.loads[value],
               })),
             },
           ]}
@@ -148,7 +153,7 @@ function NewExerciseForm({
         />
       </div>
       <div className={styles["rowActions"]}>
-        <Button onClick={onCancel}>Cancel</Button>
+        <Button onClick={onCancel}>{common.cancel}</Button>
         <Button
           variant="primary"
           disabled={pending || name.trim() === ""}
@@ -156,7 +161,7 @@ function NewExerciseForm({
             void add();
           }}
         >
-          Add exercise
+          {words.addExercise}
         </Button>
       </div>
     </div>
@@ -168,6 +173,7 @@ export function ExercisePicker({
   excludedIds,
   onPick,
 }: ExercisePickerProps): ReactElement {
+  const wording = useWording();
   const exercises = useGymExercises();
   const [creating, setCreating] = useState(false);
   const available = (exercises.data?.exercises ?? []).filter(
@@ -191,7 +197,7 @@ export function ExercisePicker({
     <SelectField
       label={label}
       value={NOTHING_PICKED}
-      groups={optionGroups(available, label)}
+      groups={optionGroups(available, label, wording)}
       onChange={(value) => {
         if (value === NEW_EXERCISE) {
           setCreating(true);

@@ -4,7 +4,7 @@ import type {
   PlanOccurrence,
 } from "@lifeos/contracts";
 import { daysBetween, toLocalDate } from "../../data";
-import { formatDate, formatPlanTarget } from "../../style";
+import { formatCapitalized, type Wording } from "../../style";
 import {
   PLAN_TONES,
   lineContextOf,
@@ -24,13 +24,12 @@ import {
   type DayLineChip,
 } from "./day-list-model";
 
-export const OTHER_LABEL = "Other";
-export const LONGEST_RUN = "Longest run";
-export const TOMORROW = "Tomorrow";
-export const UPCOMING = "Upcoming";
 export const NEXT_PLAN_KEY = "next-plan";
 
-export const LONGEST_RUN_CHIP: DayLineChip = { text: LONGEST_RUN, tone: "ok" };
+export function longestRunChip(wording: Wording): DayLineChip {
+  const words = wording.messages.today.list;
+  return { text: words.longestRun, tone: "ok" };
+}
 
 export interface DayRun {
   readonly texts: LogTexts;
@@ -45,10 +44,12 @@ export interface PlanLines {
 
 export function routineAreaOf(
   category: PlanCategory,
+  wording: Wording,
 ): Pick<DayLine, "area" | "areaLabel"> {
+  const words = wording.messages.today.list;
   return category === "other"
-    ? { area: PLAN_TONES.other, areaLabel: OTHER_LABEL }
-    : areaOf(PLAN_TONES[category]);
+    ? { area: PLAN_TONES.other, areaLabel: words.other }
+    : areaOf(PLAN_TONES[category], wording);
 }
 
 export function occurrenceKey(occurrence: PlanOccurrence): string {
@@ -87,12 +88,15 @@ function isRunOfTheDay(
 function runContext(
   occurrence: PlanOccurrence,
   run: DayRun,
+  wording: Wording,
 ): string | undefined {
+  const { formatPlanTarget } = wording.formats;
+  const words = wording.messages.today.list;
   const parts = [
     ...(run.texts.detail === undefined ? [] : [run.texts.detail]),
     ...(occurrence.targetKm === null
       ? []
-      : [`routine of ${formatPlanTarget(occurrence.targetKm)}`]),
+      : [words.routineOf(formatPlanTarget(occurrence.targetKm))]),
   ];
   return parts.length === 0 ? undefined : parts.join(SEPARATOR);
 }
@@ -101,27 +105,28 @@ function planLine(
   occurrence: PlanOccurrence,
   today: CalendarDateText,
   run: DayRun | null,
+  wording: Wording,
 ): DayLine {
   const line = {
     key: occurrenceKey(occurrence),
     mark: occurrence.state,
-    markLabel: stateLabelOf(occurrence),
+    markLabel: stateLabelOf(occurrence, wording),
     name: occurrence.title,
-    ...routineAreaOf(occurrence.category),
+    ...routineAreaOf(occurrence.category, wording),
     ...occurrenceAction(occurrence, today),
   };
   return run === null
     ? {
         ...line,
-        value: lineValueOf(occurrence),
+        value: lineValueOf(occurrence, wording),
         ...flagOf(occurrence),
-        ...withContext(lineContextOf(occurrence)),
+        ...withContext(lineContextOf(occurrence, wording)),
       }
     : {
         ...line,
         value: run.texts.value,
-        ...withChip(run.isLongest ? LONGEST_RUN_CHIP : undefined),
-        ...withContext(runContext(occurrence, run)),
+        ...withChip(run.isLongest ? longestRunChip(wording) : undefined),
+        ...withContext(runContext(occurrence, run, wording)),
       };
 }
 
@@ -130,13 +135,14 @@ export function planLines(
   today: CalendarDateText,
   day: CalendarDateText,
   run: DayRun | null,
+  wording: Wording,
 ): PlanLines {
   const carrier =
     run === null
       ? undefined
       : occurrences.find((occurrence) => isRunOfTheDay(occurrence, day));
   const lineOf = (occurrence: PlanOccurrence): DayLine =>
-    planLine(occurrence, today, occurrence === carrier ? run : null);
+    planLine(occurrence, today, occurrence === carrier ? run : null, wording);
   return {
     todo: occurrences
       .filter((occurrence) => !isSettledWell(occurrence))
@@ -149,21 +155,24 @@ export function planLines(
 export function nextPlanLine(
   next: PlanOccurrence,
   today: CalendarDateText,
+  wording: Wording,
 ): DayLine {
+  const { formatDate, formatPlanTarget } = wording.formats;
+  const words = wording.messages.today.list;
   const date = formatDate(toLocalDate(next.plannedOn));
   const isTomorrow = daysBetween(today, next.plannedOn) === 1;
   const detail =
     timeTextOf(next) ??
     (next.targetKm === null ? null : formatPlanTarget(next.targetKm));
-  const day = isTomorrow ? TOMORROW : date;
+  const day = isTomorrow ? words.tomorrow : formatCapitalized(date);
   return {
     key: NEXT_PLAN_KEY,
     mark: "upcoming",
-    markLabel: UPCOMING,
-    name: `Next: ${next.title}`,
-    ...routineAreaOf(next.category),
+    markLabel: words.upcoming,
+    name: words.next(next.title),
+    ...routineAreaOf(next.category, wording),
     value: detail === null ? day : `${day}, ${detail}`,
-    ...withContext(isTomorrow ? date : undefined),
+    ...withContext(isTomorrow ? formatCapitalized(date) : undefined),
     action: { kind: "plans" },
     uncounted: true,
   };

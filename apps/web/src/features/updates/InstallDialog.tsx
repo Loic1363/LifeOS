@@ -1,6 +1,12 @@
 import type { Operation, PlanResponse, Release } from "@lifeos/contracts";
 import { useEffect, useState, type ReactElement } from "react";
-import { AlertBanner, Button, Dialog, type DialogPresentation } from "../../ui";
+import {
+  AlertBanner,
+  Button,
+  Dialog,
+  type DialogPresentation,
+  useWording,
+} from "../../ui";
 import { PasswordStep, errorText } from "./PasswordStep";
 import { ReleaseNotes } from "./ReleaseNotes";
 import { planNote, releaseDate, restoreWarning } from "./updates-view";
@@ -28,8 +34,13 @@ export function InstallDialog({
   onStarted,
   onClose,
 }: InstallDialogProps): ReactElement {
+  const wording = useWording();
+  const { common, updates } = wording.messages;
+  const words = updates.dialogs;
   const [plan, setPlan] = useState<PlanResponse | null>(givenPlan ?? null);
-  const [planError, setPlanError] = useState<string | null>(null);
+  const [planFailure, setPlanFailure] = useState<{
+    readonly error: unknown;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const going = release.relation === "older";
@@ -47,7 +58,7 @@ export function InstallDialog({
       },
       (failure: unknown) => {
         if (current) {
-          setPlanError(errorText(failure));
+          setPlanFailure({ error: failure });
         }
       },
     );
@@ -56,8 +67,10 @@ export function InstallDialog({
     };
   }, [givenPlan, loadPlan, release.version]);
 
-  const warning = plan === null ? null : restoreWarning(plan);
-  const note = plan === null ? null : planNote(plan);
+  const planError =
+    planFailure === null ? null : errorText(planFailure.error, wording);
+  const warning = plan === null ? null : restoreWarning(plan, wording);
+  const note = plan === null ? null : planNote(plan, wording);
   const confirm = (password: string): void => {
     if (plan === null) {
       return;
@@ -67,7 +80,7 @@ export function InstallDialog({
     install(password, plan.restore?.name ?? null).then(
       onStarted,
       (failure: unknown) => {
-        setError(errorText(failure));
+        setError(errorText(failure, wording));
         setBusy(false);
       },
     );
@@ -77,23 +90,21 @@ export function InstallDialog({
     <Dialog
       title={
         going
-          ? `Go back to LifeOS ${release.version}`
-          : `Install LifeOS ${release.version}`
+          ? words.goBackToLifeOs(release.version)
+          : words.installLifeOs(release.version)
       }
-      overline={`Published ${releaseDate(release)}`}
+      overline={words.published(releaseDate(release, wording))}
       presentation={presentation}
       onClose={onClose}
       footer={
         plan?.refusal === null ? undefined : (
-          <Button onClick={onClose}>Close</Button>
+          <Button onClick={onClose}>{common.close}</Button>
         )
       }
     >
       {planError !== null && <p className={styles["error"]}>{planError}</p>}
       {plan === null && planError === null && (
-        <p className={styles["note"]}>
-          Looking at what this installation involves…
-        </p>
+        <p className={styles["note"]}>{words.lookingAtPlan}</p>
       )}
       {warning !== null && <AlertBanner message={warning} />}
       {note !== null && note !== "" && <p className={styles["note"]}>{note}</p>}
@@ -104,13 +115,13 @@ export function InstallDialog({
       />
       {plan !== null && plan.refusal === null && (
         <PasswordStep
-          label="Files password"
+          label={updates.filesPassword}
           confirmLabel={
             warning === null
               ? going
-                ? `Go back to ${release.version}`
-                : `Install ${release.version}`
-              : "Restore the backup and go back"
+                ? updates.goBackTo(release.version)
+                : updates.install(release.version)
+              : words.restoreAndGoBack
           }
           danger={warning !== null}
           busy={busy}

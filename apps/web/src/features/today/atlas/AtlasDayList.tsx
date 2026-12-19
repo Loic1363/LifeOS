@@ -7,24 +7,26 @@ import {
   StatusChip,
   useElementWidth,
   useTheme,
+  useWording,
 } from "../../../ui";
 import type { ActionsLayout } from "../../plans/OccurrenceActions";
 import type { DayLine } from "../day-list-model";
-import { ALL_PLANS, actionOf, markOf, type DayListHandlers } from "../DayList";
+import { actionOf, markOf, type DayListHandlers } from "../DayList";
 import type { TodayDayProps } from "../today-frame";
 import {
   atlasDayList,
   atlasLineLayoutAt,
-  PLAN_A_ROUTINE,
   detailOf,
   type AtlasDayGroup,
 } from "./atlas-day-list";
 import styles from "./atlas-day-list.module.css";
+import type { Wording } from "../../../style";
 
 interface AtlasLineProps extends DayListHandlers {
   readonly line: DayLine;
   readonly today: CalendarDateText;
   readonly actionsLayout: ActionsLayout;
+  readonly wording: Wording;
 }
 
 function AtlasLine(props: AtlasLineProps): ReactElement {
@@ -44,7 +46,7 @@ function AtlasLine(props: AtlasLineProps): ReactElement {
         <AreaMarker area={line.area} />
         <span className={styles["areaLabel"]}>{line.areaLabel}</span>
       </span>
-      <span className={styles["detail"]} title={detailOf(line)}>
+      <span className={styles["detail"]} title={detailOf(line, props.wording)}>
         <span className={styles["detailText"]}>
           <span
             className={styles["value"]}
@@ -53,7 +55,10 @@ function AtlasLine(props: AtlasLineProps): ReactElement {
             {line.value}
           </span>
           {line.context !== undefined && (
-            <span className={styles["context"]}>, {line.context}</span>
+            <span className={styles["context"]}>
+              {props.wording.messages.today.list.contextSeparator}
+              {line.context}
+            </span>
           )}
         </span>
         {line.progress !== undefined && (
@@ -61,7 +66,7 @@ function AtlasLine(props: AtlasLineProps): ReactElement {
             <ProgressTrack
               fraction={line.progress.fraction}
               valueText={line.progress.text}
-              label={`Progress of ${line.name}`}
+              label={props.wording.messages.today.progressOf(line.name)}
             />
           </span>
         )}
@@ -110,12 +115,16 @@ export function AtlasDayList({
   onStartRoutine,
   onPlanRoutine,
 }: TodayDayProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.today.list;
   const headingId = useId();
   const [sheet, width] = useElementWidth();
   const { sizesPx } = useTheme().scale;
   const layout = atlasLineLayoutAt(width, sizesPx);
   const view =
-    list === null || day === undefined ? null : atlasDayList(list, day.date);
+    list === null || day === undefined
+      ? null
+      : atlasDayList(list, day.date, wording);
   const handlers = { onOpenSection, onOpenArea, onOpenPlans, onStartRoutine };
   return (
     <section
@@ -126,14 +135,14 @@ export function AtlasDayList({
     >
       <div className={styles["head"]}>
         <h2 id={headingId} className={styles["heading"]}>
-          {view?.heading ?? "Day"}
+          {view?.heading ?? words.heading}
         </h2>
         {view !== null && (
           <span className={styles["counts"]}>{view.counts}</span>
         )}
         {onOpenPlans !== undefined && (
           <span className={styles["action"]}>
-            <LinkButton onClick={onOpenPlans}>{ALL_PLANS}</LinkButton>
+            <LinkButton onClick={onOpenPlans}>{words.allRoutines}</LinkButton>
           </span>
         )}
       </div>
@@ -149,7 +158,7 @@ export function AtlasDayList({
               <p className={styles["emptyNote"]}>{view.emptyNote}</p>
               {onPlanRoutine !== undefined && (
                 <LinkButton onClick={onPlanRoutine}>
-                  {PLAN_A_ROUTINE}
+                  {words.planRoutine}
                 </LinkButton>
               )}
             </div>
@@ -160,6 +169,7 @@ export function AtlasDayList({
               group={group}
               today={today}
               actionsLayout={layout === "folded" ? "compact" : "lead"}
+              wording={wording}
               {...handlers}
             />
           ))}

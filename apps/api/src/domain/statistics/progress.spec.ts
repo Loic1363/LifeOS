@@ -6,17 +6,13 @@ import {
 } from "../../../test/statistics-series.js";
 import { EMPTY_GOALS } from "../goals/goals.js";
 import type { DailySeries } from "./daily-values.js";
-import {
-  type Progress,
-  progressOf,
-  tooEarlyForProgress,
-  verdictOf,
-} from "./progress.js";
+import { type Progress, progressOf, verdictOf } from "./progress.js";
 import {
   STATISTIC_SERIES_KEYS,
   type StatisticSeriesKey,
 } from "./statistic-series.js";
 import { periodEndingOn } from "./statistics-period.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 
 const DAYS = 60;
 const PERIOD = periodEndingOn(TUESDAY_15_DECEMBER, DAYS);
@@ -29,7 +25,7 @@ function fromTo(first: number, last: number, days = DAYS) {
 }
 
 function progress(series: DailySeries, goals = EMPTY_GOALS): Progress {
-  return progressOf(PERIOD, series, goals);
+  return progressOf(PERIOD, series, goals, "en");
 }
 
 function lineOf({ areas }: Progress, key: StatisticSeriesKey) {
@@ -77,12 +73,13 @@ describe("progressOf", () => {
         periodEndingOn(TUESDAY_15_DECEMBER, days),
         seriesWith(days, { mood: fromTo(3, 4, days) }),
         EMPTY_GOALS,
+        "en",
       );
 
     expect(at(20)).toMatchObject({
       state: "tooFewDays",
       daysRemaining: 9,
-      sentence: tooEarlyForProgress(9),
+      sentence: statisticsWordsOf("en").progressTooEarly(14, 9),
       areas: [],
     });
     expect(at(28).daysRemaining).toBe(1);
@@ -143,6 +140,7 @@ describe("progressOf", () => {
         periodEndingOn(TUESDAY_15_DECEMBER, 400),
         seriesWith(400, { mood: fromTo(4, 2, 400) }),
         EMPTY_GOALS,
+        "en",
       ).sentence,
     ).toBe("Nothing is clearly better since 11 Nov 2025.");
   });
@@ -173,7 +171,7 @@ describe("verdictOf", () => {
 describe("the wording of the progress", () => {
   it("never gives a reason or advice", () => {
     const sentences = [
-      tooEarlyForProgress(1),
+      statisticsWordsOf("en").progressTooEarly(14, 1),
       ...STATISTIC_SERIES_KEYS.flatMap((key) => [
         progress(seriesWith(DAYS, { [key]: fromTo(3, 5) })).sentence,
         progress(seriesWith(DAYS, { [key]: fromTo(5, 3) })).sentence,

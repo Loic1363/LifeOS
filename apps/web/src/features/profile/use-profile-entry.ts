@@ -21,6 +21,7 @@ import {
   type ProfileErrors,
   type ProfileField,
 } from "./profile-draft";
+import { useWording } from "../../ui";
 
 export interface ProfileEntry {
   readonly profile: ProfileResponse | undefined;
@@ -46,6 +47,7 @@ export function useProfileEntry({
   delayMilliseconds = AUTOSAVE_DELAY_MILLISECONDS,
   now = currentInstant,
 }: ProfileEntryOptions = {}): ProfileEntry {
+  const wording = useWording();
   const profile = useProfile().data;
   const [autosave, saveState] = useAutosave<ProfileInput>(
     useSaveProfile(),
@@ -67,11 +69,11 @@ export function useProfileEntry({
       const next = { ...draft, [field]: text };
       setEdited(next);
       const today = brusselsMoment(now()).date;
-      if (Object.keys(heldBackErrors(next, today)).length === 0) {
+      if (Object.keys(heldBackErrors(next, today, wording)).length === 0) {
         autosave.change(PROFILE_KEY, toProfileInput(next));
       }
     },
-    [autosave, draft, now],
+    [autosave, draft, now, wording],
   );
 
   const retry = useCallback((): void => {
@@ -92,10 +94,10 @@ export function useProfileEntry({
     errors: {
       ...(failure === undefined
         ? {}
-        : toProfileErrors(fieldIssuesOf(failure.error))),
+        : toProfileErrors(fieldIssuesOf(failure.error), wording)),
       ...(draft === undefined
         ? {}
-        : heldBackErrors(draft, brusselsMoment(now()).date)),
+        : heldBackErrors(draft, brusselsMoment(now()).date, wording)),
     },
     edit,
     retry,

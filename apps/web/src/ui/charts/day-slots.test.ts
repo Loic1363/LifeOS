@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { averagesOver, slotHeading, slotLabel, slotsOf } from "./day-slots";
+import { englishWording } from "../../style";
 
 const FRIDAY_27_NOVEMBER = 27;
 const DAYS = Array.from(
@@ -55,11 +56,15 @@ describe("the words of a slot", () => {
       throw new Error("A slot is missing");
     }
 
-    expect(slotHeading(day, "day")).toBe("Fri 27 Nov 2026");
-    expect(slotHeading(week, "week")).toBe("30 Nov – 6 Dec, daily average");
-    expect(slotHeading(month, "month")).toBe("Dec 2026, daily average");
-    expect(slotLabel(week, "week", true)).toBe("30 Nov");
-    expect(slotLabel(month, "month", true)).toBe("Dec 2026");
-    expect(slotLabel(month, "month", false)).toBe("Dec");
+    expect(slotHeading(day, "day", englishWording)).toBe("Fri 27 Nov 2026");
+    expect(slotHeading(week, "week", englishWording)).toBe(
+      "30 Nov – 6 Dec, daily average",
+    );
+    expect(slotHeading(month, "month", englishWording)).toBe(
+      "Dec 2026, daily average",
+    );
+    expect(slotLabel(week, "week", true, englishWording)).toBe("30 Nov");
+    expect(slotLabel(month, "month", true, englishWording)).toBe("Dec 2026");
+    expect(slotLabel(month, "month", false, englishWording)).toBe("Dec");
   });
 });

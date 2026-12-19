@@ -1,4 +1,6 @@
 import {
+  DEFAULT_LANGUAGE as CONTRACT_DEFAULT_LANGUAGE,
+  LANGUAGES as CONTRACT_LANGUAGES,
   BIRTH_DATE_EARLIEST as CONTRACT_BIRTH_DATE_EARLIEST,
   COVER_UPLOAD_MEDIA_TYPES,
   DEFAULT_STYLE_ID as CONTRACT_DEFAULT_STYLE_ID,
@@ -33,6 +35,7 @@ import {
   INITIAL_PROFILE,
   createProfile,
 } from "../domain/profile/profile.js";
+import { DEFAULT_LANGUAGE, LANGUAGES } from "../domain/language/language.js";
 import {
   DEFAULT_STYLE_ID,
   DEFAULT_THEME_ID,
@@ -69,6 +72,13 @@ describe("settings contracts and the API", () => {
         themeIdSchema.safeParse(candidate).success,
       );
     }
+  });
+});
+
+describe("language contracts and the API", () => {
+  it("know the same languages and start in the same one", () => {
+    expect(LANGUAGES).toEqual(CONTRACT_LANGUAGES);
+    expect(DEFAULT_LANGUAGE).toBe(CONTRACT_DEFAULT_LANGUAGE);
   });
 });
 

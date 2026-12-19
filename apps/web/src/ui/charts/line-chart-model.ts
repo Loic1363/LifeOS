@@ -286,7 +286,7 @@ export function lineChartModel(input: LineChartInput): LineChartModel | null {
   return {
     box,
     valueTicks: valueTicksOf(y, box, style),
-    timeTicks: timeTicksOf(x, box, style.metrics.tickSpacing),
+    timeTicks: timeTicksOf(x, box, style.metrics.tickSpacing, style.wording),
     lines: plottedLines(input, x, y, style),
     bandPath:
       bandPoints.length === 0 ? null : bandPathOf(bandPoints, x, y, style),

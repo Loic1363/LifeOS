@@ -3,6 +3,7 @@ import { DAYS_PER_WEEK } from "../calendar/iso-week.js";
 import type { Goals } from "../goals/goals.js";
 import type { WeeklyTargets } from "../goals/weekly-targets.js";
 import { averageOf } from "../insights/series.js";
+import type { Language } from "../language/language.js";
 import { roundTo } from "../numbers/rounding.js";
 import type { NextThreshold } from "../weight/next-threshold.js";
 import {
@@ -14,7 +15,6 @@ import { spreadOf } from "./averages.js";
 import { goalSentence, weekSoFarSentence } from "./goal-wording.js";
 import { linkSentence } from "./link-wording.js";
 import type { SeriesLink } from "./series-links.js";
-import { SERIES_WORDING, type SeriesSide } from "./series-wording.js";
 import {
   STATISTIC_SERIES,
   STATISTIC_SERIES_KEYS,
@@ -27,9 +27,11 @@ import {
   RECENT_MINIMUM_DAYS,
   UNUSUAL_SHARE,
 } from "./statistics-thresholds.js";
+import { type SeriesSide, statisticsWordsOf } from "./statistics-words.js";
 
 export interface SentenceSources {
   readonly today: CalendarDate;
+  readonly language: Language;
   readonly periodText: string;
   readonly series: DailySeries;
   readonly links: readonly SeriesLink[];
@@ -78,7 +80,11 @@ function latestReading(
 
 function unusualDaySentence(
   link: SeriesLink,
-  { series, periodText }: Pick<SentenceSources, "series" | "periodText">,
+  {
+    series,
+    periodText,
+    language,
+  }: Pick<SentenceSources, "series" | "periodText" | "language">,
 ): string | null {
   const { first } = link;
   const reading = latestReading(first, series[first]);
@@ -89,10 +95,16 @@ function unusualDaySentence(
   if (reading === null || side === null) {
     return null;
   }
-  const moment = STATISTIC_SERIES[first].ofTheNight
-    ? "Last night"
-    : "Yesterday";
-  return `${moment}: ${SERIES_WORDING[first].readingOf(reading)}. ${linkSentence(link, periodText, side)}`;
+  const {
+    series: wordings,
+    lastNightReading,
+    yesterdayReading,
+  } = statisticsWordsOf(language);
+  const readingText = wordings[first].readingOf(reading);
+  const opening = STATISTIC_SERIES[first].ofTheNight
+    ? lastNightReading(readingText)
+    : yesterdayReading(readingText);
+  return `${opening} ${linkSentence(link, periodText, language, side)}`;
 }
 
 function firstSentence(
@@ -120,16 +132,21 @@ function sentenceOfTheDay({
   links,
   goals,
   periodText,
+  language,
 }: SentenceSources): ChosenSentence | null {
   return (
     firstSentence(links, (link) =>
-      unusualDaySentence(link, { series, periodText }),
+      unusualDaySentence(link, { series, periodText, language }),
     ) ??
     firstSentence(links, (link) => {
-      const goal = ofEitherSeries(link, (key) => goalSentence(key, goals));
-      return goal === null ? null : `${linkSentence(link, periodText)} ${goal}`;
+      const goal = ofEitherSeries(link, (key) =>
+        goalSentence(key, goals, language),
+      );
+      return goal === null
+        ? null
+        : `${linkSentence(link, periodText, language)} ${goal}`;
     }) ??
-    firstSentence(links, (link) => linkSentence(link, periodText))
+    firstSentence(links, (link) => linkSentence(link, periodText, language))
   );
 }
 
@@ -173,7 +190,8 @@ function recentChange(
 function recentChangeSentence({
   series,
   periodText,
-}: Pick<SentenceSources, "series" | "periodText">): string | null {
+  language,
+}: Pick<SentenceSources, "series" | "periodText" | "language">): string | null {
   const [clearest] = STATISTIC_SERIES_KEYS.flatMap((key) => {
     const change = recentChange(key, series[key]);
     return change === null ? [] : [change];
@@ -181,13 +199,20 @@ function recentChangeSentence({
   if (clearest === undefined) {
     return null;
   }
-  const { readingOf, amountOf } = SERIES_WORDING[clearest.key];
-  return `Last ${String(RECENT_DAYS)} days, average per day: ${readingOf(clearest.recent)}, against ${amountOf(clearest.usual)} ${periodText}.`;
+  const { series: wordings, recentAverage } = statisticsWordsOf(language);
+  const { readingOf, amountOf } = wordings[clearest.key];
+  return recentAverage(
+    RECENT_DAYS,
+    readingOf(clearest.recent),
+    amountOf(clearest.usual),
+    periodText,
+  );
 }
 
 function milestoneSentence(
   milestone: NextThreshold | null,
   today: CalendarDate,
+  language: Language,
 ): string | null {
   if (milestone?.estimatedDate == null) {
     return null;
@@ -196,26 +221,40 @@ function milestoneSentence(
     1,
     Math.round(daysBetween(today, milestone.estimatedDate) / DAYS_PER_WEEK),
   );
-  return `Next weight milestone: ${String(milestone.thresholdKg)} kg, ${String(roundTo(milestone.remainingKg, 1))} kg to go, in about ${String(weeks)} ${weeks === 1 ? "week" : "weeks"} at your current pace.`;
+  return statisticsWordsOf(language).milestone(
+    milestone.thresholdKg,
+    roundTo(milestone.remainingKg, 1),
+    weeks,
+  );
 }
 
 function sentenceOfTheWeek(
-  { today, periodText, series, links, week, milestone }: SentenceSources,
+  {
+    today,
+    language,
+    periodText,
+    series,
+    links,
+    week,
+    milestone,
+  }: SentenceSources,
   saidToday: SeriesLink | null,
 ): string | null {
   const target = firstSentence(
     links.filter((link) => link !== saidToday),
     (link) => {
-      const soFar = ofEitherSeries(link, (key) => weekSoFarSentence(key, week));
+      const soFar = ofEitherSeries(link, (key) =>
+        weekSoFarSentence(key, week, language),
+      );
       return soFar === null
         ? null
-        : `${soFar} ${linkSentence(link, periodText)}`;
+        : `${soFar} ${linkSentence(link, periodText, language)}`;
     },
   );
   return (
     target?.text ??
-    recentChangeSentence({ series, periodText }) ??
-    milestoneSentence(milestone, today)
+    recentChangeSentence({ series, periodText, language }) ??
+    milestoneSentence(milestone, today, language)
   );
 }
 

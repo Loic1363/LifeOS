@@ -10,12 +10,7 @@ import type {
   WeightPlanResponse,
 } from "@lifeos/contracts";
 import { daysBetween, isoWeekStart, toLocalDate } from "../../../data";
-import {
-  areaNames,
-  formatDayRange,
-  formatLongDate,
-  type AreaName,
-} from "../../../style";
+import { areaNames, type AreaName, type Wording } from "../../../style";
 import type {
   KpiCardProps,
   KpiDelta,
@@ -25,15 +20,7 @@ import type {
   StackedAreaWeek,
 } from "../../../ui";
 import { NO_VALUE } from "../day-kpis";
-import {
-  breakdownOf,
-  changeDelta,
-  NO_SCORE_HISTORY,
-  NOT_TRACKED,
-  PILLAR_TEXT,
-  SCORE_LABEL,
-  scoreBuildUpLine,
-} from "../hero";
+import { breakdownOf, changeDelta, scoreBuildUpLine } from "../hero";
 import { milestoneCard } from "../milestone";
 import { sourceRecords } from "./source-records";
 
@@ -48,10 +35,6 @@ export const PILLAR_AREAS: Readonly<Record<ScorePillarKey, AreaName>> = {
   social: "social",
   learning: "learning",
 };
-
-export const HISTORY_TITLE = "Evolution score per week by pillar";
-export const TOTAL_LABEL = "Total";
-export const BIGGEST_GAIN = "biggest gain";
 
 const PERCENT = 100;
 
@@ -124,11 +107,13 @@ export function biggestGain(
 export function scoreSummary(
   score: ScoreResponse | undefined,
   buildUp: ScoreBuildUp | null | undefined,
+  wording: Wording,
 ): ScoreSummary {
-  const note = buildUp == null ? null : scoreBuildUpLine(buildUp);
+  const words = wording.messages.today.score;
+  const note = buildUp == null ? null : scoreBuildUpLine(buildUp, wording);
   if (score === undefined) {
     return {
-      label: SCORE_LABEL,
+      label: words.label,
       value: null,
       maximumText: null,
       change: null,
@@ -139,24 +124,25 @@ export function scoreSummary(
   }
   const gain = biggestGain(score.pillars);
   return {
-    label: SCORE_LABEL,
+    label: words.label,
     value: score.total,
-    maximumText: `/ ${String(score.maximum)}`,
-    change: changeDelta(score.change),
-    period: `in ${String(daysBetween(score.changeSince, score.date))} days`,
+    maximumText: `/ ${wording.formats.formatFigure(score.maximum)}`,
+    change: changeDelta(score.change, wording),
+    period: words.inDays(daysBetween(score.changeSince, score.date)),
     gain:
       gain === null
         ? null
         : {
-            label: PILLAR_TEXT[gain.key].label,
-            delta: changeDelta(gain.change),
+            label: words.pillars[gain.key].label,
+            delta: changeDelta(gain.change, wording),
           },
     note,
   };
 }
 
-function loadingRing(key: ScorePillarKey): PillarRingView {
-  const { label } = PILLAR_TEXT[key];
+function loadingRing(key: ScorePillarKey, wording: Wording): PillarRingView {
+  const words = wording.messages.today.score;
+  const { label } = words.pillars[key];
   return {
     key,
     label,
@@ -169,10 +155,12 @@ function loadingRing(key: ScorePillarKey): PillarRingView {
   };
 }
 
-function pillarRing(pillar: ScorePillar): PillarRingView {
-  const { label } = PILLAR_TEXT[pillar.key];
+function pillarRing(pillar: ScorePillar, wording: Wording): PillarRingView {
+  const { formatShare } = wording.formats;
+  const words = wording.messages.today.score;
+  const { label } = words.pillars[pillar.key];
   const area = PILLAR_AREAS[pillar.key];
-  const breakdown = breakdownOf(pillar, label);
+  const breakdown = breakdownOf(pillar, label, wording);
   if (pillar.state === "not_tracked") {
     return {
       key: pillar.key,
@@ -180,32 +168,40 @@ function pillarRing(pillar: ScorePillar): PillarRingView {
       area,
       fraction: null,
       percentText: NO_VALUE,
-      pointsText: NOT_TRACKED,
-      description: `${label}, ${NOT_TRACKED.toLowerCase()}`,
+      pointsText: words.notTracked,
+      description: words.pillarNotTracked(label),
       breakdown,
     };
   }
   const fraction = pillar.points / pillar.maximum;
-  const percent = Math.round(fraction * PERCENT);
+  const percentText = formatShare(Math.round(fraction * PERCENT));
   return {
     key: pillar.key,
     label,
     area,
     fraction,
-    percentText: `${String(percent)}%`,
+    percentText,
     pointsText: `${String(pillar.points)} / ${String(pillar.maximum)}`,
-    description: `${label}, ${String(pillar.points)} of ${String(pillar.maximum)} points, ${String(percent)}%`,
+    description: words.pillarPoints(
+      label,
+      pillar.points,
+      pillar.maximum,
+      percentText,
+    ),
     breakdown,
   };
 }
 
 export function pillarRings(
   score: ScoreResponse | undefined,
+  wording: Wording,
 ): readonly PillarRingView[] {
   return SOURCE_PILLAR_ORDER.map((key) => {
     const pillar =
       score === undefined ? undefined : pillarOf(score.pillars, key);
-    return pillar === undefined ? loadingRing(key) : pillarRing(pillar);
+    return pillar === undefined
+      ? loadingRing(key, wording)
+      : pillarRing(pillar, wording);
   });
 }
 
@@ -213,7 +209,14 @@ function pointsOf(week: ScoreWeek, key: ScorePillarKey): number {
   return week.pillars.find((pillar) => pillar.key === key)?.points ?? 0;
 }
 
-function weekLabel(week: ScoreWeek): string {
+function scoredOn({ date, total }: ScoreWeek, wording: Wording): string {
+  const { formatLongDate } = wording.formats;
+  const words = wording.messages.today.score;
+  return words.weekOn(total, formatLongDate(toLocalDate(date)));
+}
+
+function weekLabel(week: ScoreWeek, wording: Wording): string {
+  const { formatDayRange } = wording.formats;
   return formatDayRange(
     toLocalDate(isoWeekStart(week.week)),
     toLocalDate(week.date),
@@ -222,27 +225,33 @@ function weekLabel(week: ScoreWeek): string {
 
 export function scoreLayers(
   history: ScoreHistoryResponse | undefined,
+  wording: Wording,
 ): ScoreLayers {
+  const words = wording.messages.today.score;
   const weeks = history?.weeks ?? [];
   const first = weeks.at(0);
   const latest = weeks.at(-1);
   const layers = SOURCE_PILLAR_ORDER.map((key) => ({
     key,
-    label: PILLAR_TEXT[key].label,
+    label: words.pillars[key].label,
     area: PILLAR_AREAS[key],
   }));
   return {
     layers,
     weeks: weeks.map((week) => ({
       date: toLocalDate(week.date),
-      label: weekLabel(week),
+      label: weekLabel(week, wording),
       values: SOURCE_PILLAR_ORDER.map((key) => pointsOf(week, key)),
     })),
     summary:
       first === undefined || latest === undefined || first === latest
-        ? "Not enough score history to draw the pillars yet."
-        : `Evolution score per week over ${String(weeks.length)} weeks, Health, Social and Learning stacked: from ${String(first.total)} on ${formatLongDate(toLocalDate(first.date))} to ${String(latest.total)} on ${formatLongDate(toLocalDate(latest.date))}.`,
-    emptyMessage: history === undefined ? NO_VALUE : NO_SCORE_HISTORY,
+        ? words.notEnoughPillars
+        : words.stackedHistory(
+            weeks.length,
+            scoredOn(first, wording),
+            scoredOn(latest, wording),
+          ),
+    emptyMessage: history === undefined ? NO_VALUE : words.noHistory,
   };
 }
 
@@ -273,14 +282,16 @@ export function keyFigures(
 export function sourceMilestoneCard(
   sources: SourceMilestoneSources,
   span: HeroSpan,
+  wording: Wording,
 ): MilestoneCardProps {
   const { highlights, fit } = sourceRecords(
     sources.records,
     sources.today,
     span,
+    wording,
   );
   return {
-    ...milestoneCard(sources),
+    ...milestoneCard(sources, wording),
     highlights,
     highlightsFit: fit,
     track: "thick",

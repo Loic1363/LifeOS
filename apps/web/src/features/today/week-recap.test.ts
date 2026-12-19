@@ -22,6 +22,7 @@ import {
   weekRecap,
   type WeekRecapSources,
 } from "./week-recap";
+import { englishWording } from "../../style";
 
 function planWith(
   journey: Partial<WeightPlanResponse["journey"]>,
@@ -102,12 +103,15 @@ const THURSDAY: WeekComparison = weekComparison({
 });
 
 function recapOf(sources: Partial<WeekRecapSources>) {
-  return weekRecap({
-    week: undefined,
-    plan: undefined,
-    goals: undefined,
-    ...sources,
-  });
+  return weekRecap(
+    {
+      week: undefined,
+      plan: undefined,
+      goals: undefined,
+      ...sources,
+    },
+    englishWording,
+  );
 }
 
 function runningWeeksOf(
@@ -129,17 +133,20 @@ function runningWeeksOf(
 
 describe("elapsedSpan", () => {
   it("names the weekdays elapsed, and nothing else", () => {
-    expect(elapsedSpan(THURSDAY)).toBe("Mon–Thu");
-    expect(elapsedSpan(weekComparison())).toBe("Mon–Sun");
-    expect(elapsedSpan(weekComparison({ to: "2026-11-09", days: 1 }))).toBe(
-      "Mon",
-    );
+    expect(elapsedSpan(THURSDAY, englishWording)).toBe("Mon–Thu");
+    expect(elapsedSpan(weekComparison(), englishWording)).toBe("Mon–Sun");
+    expect(
+      elapsedSpan(
+        weekComparison({ to: "2026-11-09", days: 1 }),
+        englishWording,
+      ),
+    ).toBe("Mon");
   });
 });
 
 describe("journeyBar", () => {
   it("shows the kilograms lost of the total of the plan, and what is left to go", () => {
-    expect(journeyBar(JOURNEY)).toEqual({
+    expect(journeyBar(JOURNEY, englishWording)).toEqual({
       label: "Weight journey",
       value: "8.5 kg lost",
       valueRest: "of 31.5",
@@ -156,6 +163,7 @@ describe("journeyBar", () => {
           latestWeightKg: 101,
           targetWeightKg: 80,
         }),
+        englishWording,
       ),
     ).toMatchObject({
       value: "10.5 kg lost",
@@ -172,6 +180,7 @@ describe("journeyBar", () => {
           latestWeightKg: 101.13,
           targetWeightKg: 80,
         }),
+        englishWording,
       ),
     ).toMatchObject({
       value: "10.3 kg lost",
@@ -181,17 +190,19 @@ describe("journeyBar", () => {
   });
 
   it("says what is missing", () => {
-    expect(journeyBar(undefined)).toEqual({
+    expect(journeyBar(undefined, englishWording)).toEqual({
       label: "Weight journey",
       value: "–",
       fraction: null,
     });
-    expect(journeyBar(planWith({ targetWeightKg: 80 })).detail).toBe(
-      "No weight logged",
-    );
     expect(
-      journeyBar(planWith({ startWeightKg: 111.5, latestWeightKg: 103 }))
-        .detail,
+      journeyBar(planWith({ targetWeightKg: 80 }), englishWording).detail,
+    ).toBe("No weight logged");
+    expect(
+      journeyBar(
+        planWith({ startWeightKg: 111.5, latestWeightKg: 103 }),
+        englishWording,
+      ).detail,
     ).toBe("No target weight");
   });
 
@@ -203,6 +214,7 @@ describe("journeyBar", () => {
           latestWeightKg: 101.2,
           targetWeightKg: 80,
         }),
+        englishWording,
       ),
     ).toMatchObject({
       value: "0 kg lost",
@@ -220,11 +232,13 @@ describe("journeyBar", () => {
           latestWeightKg: 79.6,
           targetWeightKg: 80,
         }),
+        englishWording,
       ),
     ).toMatchObject({ value: "20.4 kg lost", detail: "Target reached" });
     expect(
       journeyBar(
         planWith({ startWeightKg: 80, latestWeightKg: 80, targetWeightKg: 80 }),
+        englishWording,
       ),
     ).toMatchObject({
       value: "0 kg lost",
@@ -242,6 +256,7 @@ describe("journeyBar", () => {
           latestWeightKg: 62.5,
           targetWeightKg: 68,
         }),
+        englishWording,
       ),
     ).toMatchObject({
       value: "2.5 kg gained",
@@ -284,7 +299,11 @@ describe("alcoholBar", () => {
 
   it("shows the drinks of the max and the alcohol-free days of the weekly target, nothing else", () => {
     expect(
-      alcoholBar(weekOf({ drinks: 3, beerMl: 1500, alcoholFreeDays: 4 })),
+      alcoholBar(
+        weekOf({ drinks: 3, beerMl: 1500, alcoholFreeDays: 4 }),
+        undefined,
+        englishWording,
+      ),
     ).toEqual({
       label: "Alcohol this week",
       value: "3",
@@ -302,11 +321,17 @@ describe("alcoholBar", () => {
       { to: "2026-11-11", days: 3 },
     );
 
-    expect(alcoholBar(wednesday).detail).toBe("2 of 5 alcohol-free days");
+    expect(alcoholBar(wednesday, undefined, englishWording).detail).toBe(
+      "2 of 5 alcohol-free days",
+    );
   });
 
   it("turns the number red above the max and keeps the bar in ink", () => {
-    const over = alcoholBar(weekOf({ drinks: 8, alcoholFreeDays: 1 }));
+    const over = alcoholBar(
+      weekOf({ drinks: 8, alcoholFreeDays: 1 }),
+      undefined,
+      englishWording,
+    );
 
     expect(over).toMatchObject({
       value: "8",
@@ -319,9 +344,13 @@ describe("alcoholBar", () => {
   });
 
   it("stays neutral exactly at the max", () => {
-    expect(alcoholBar(weekOf({ drinks: 7, alcoholFreeDays: 2 }))).toMatchObject(
-      { valueTone: "default", fraction: 1 },
-    );
+    expect(
+      alcoholBar(
+        weekOf({ drinks: 7, alcoholFreeDays: 2 }),
+        undefined,
+        englishWording,
+      ),
+    ).toMatchObject({ valueTone: "default", fraction: 1 });
   });
 
   it("carries no badge and no sentence, whatever the week", () => {
@@ -337,7 +366,7 @@ describe("alcoholBar", () => {
     ];
 
     for (const week of weeks) {
-      const bar = alcoholBar(week, "2026-11-16");
+      const bar = alcoholBar(week, "2026-11-16", englishWording);
       expect(bar.badges).toBeUndefined();
       expect(Object.keys(bar).sort()).toEqual([
         "detail",
@@ -352,18 +381,33 @@ describe("alcoholBar", () => {
   });
 
   it("handles a max of zero and no max at all", () => {
-    expect(alcoholBar(weekOf({ drinks: 0 }, { limitDrinks: 0 }))).toMatchObject(
-      { value: "0", valueRest: "of 0 max", fraction: 0, valueTone: "default" },
-    );
-    expect(alcoholBar(weekOf({ drinks: 2 }, { limitDrinks: 0 }))).toMatchObject(
-      { fraction: 1, valueTone: "negative" },
-    );
+    expect(
+      alcoholBar(
+        weekOf({ drinks: 0 }, { limitDrinks: 0 }),
+        undefined,
+        englishWording,
+      ),
+    ).toMatchObject({
+      value: "0",
+      valueRest: "of 0 max",
+      fraction: 0,
+      valueTone: "default",
+    });
+    expect(
+      alcoholBar(
+        weekOf({ drinks: 2 }, { limitDrinks: 0 }),
+        undefined,
+        englishWording,
+      ),
+    ).toMatchObject({ fraction: 1, valueTone: "negative" });
     expect(
       alcoholBar(
         weekOf(
           { drinks: 4, beerMl: 2000, alcoholFreeDays: 2 },
           { limitDrinks: null, alcoholFreeDaysTarget: null },
         ),
+        undefined,
+        englishWording,
       ),
     ).toEqual({
       label: "Alcohol this week",
@@ -376,20 +420,28 @@ describe("alcoholBar", () => {
   it("names its week on a past week", () => {
     const week = weekOf({ drinks: 2, alcoholFreeDays: 2 });
 
-    expect(alcoholBar(week, "2026-11-13").label).toBe("Alcohol this week");
-    expect(alcoholBar(week, "2026-11-20").label).toBe("Alcohol in Week 46");
+    expect(alcoholBar(week, "2026-11-13", englishWording).label).toBe(
+      "Alcohol this week",
+    );
+    expect(alcoholBar(week, "2026-11-20", englishWording).label).toBe(
+      "Alcohol in Week 46",
+    );
   });
 
   it("never reads as an allowance", () => {
     for (let drinks = 0; drinks <= 9; drinks += 1) {
-      const bar = alcoholBar(weekOf({ drinks, alcoholFreeDays: 2 }));
+      const bar = alcoholBar(
+        weekOf({ drinks, alcoholFreeDays: 2 }),
+        undefined,
+        englishWording,
+      );
 
       expect(JSON.stringify(bar)).not.toMatch(/left/i);
     }
   });
 
   it("waits for the week", () => {
-    expect(alcoholBar(undefined)).toEqual({
+    expect(alcoholBar(undefined, undefined, englishWording)).toEqual({
       label: "Alcohol this week",
       value: "–",
       fraction: null,
@@ -401,7 +453,7 @@ describe("energyBar", () => {
   const week = weekProgress({ comparison: THURSDAY });
 
   it("gives the energy of alcohol alone, and its weight under the bar", () => {
-    const bar = energyBar(week);
+    const bar = energyBar(week, undefined, englishWording);
 
     expect(week.comparison.current.drinksKcal).toBe(1900);
     expect(bar).toEqual({
@@ -420,7 +472,7 @@ describe("energyBar", () => {
       },
     });
 
-    expect(energyBar(light)).toMatchObject({
+    expect(energyBar(light, undefined, englishWording)).toMatchObject({
       value: "426 kcal",
       detail: "≈ 0.06 kg",
     });
@@ -440,20 +492,25 @@ describe("energyBar", () => {
       },
     });
 
-    expect(energyBar(more).fraction).toBeCloseTo(1.25, 9);
-    expect(energyBar(more).tone).toBeUndefined();
-    expect(energyBar(sober).fraction).toBe(0);
+    expect(energyBar(more, undefined, englishWording).fraction).toBeCloseTo(
+      1.25,
+      9,
+    );
+    expect(energyBar(more, undefined, englishWording).tone).toBeUndefined();
+    expect(energyBar(sober, undefined, englishWording).fraction).toBe(0);
   });
 
   it("names its week on a past week only", () => {
-    expect(energyBar(week, "2026-11-13").label).toBe("Alcohol energy");
-    expect(energyBar(week, "2026-11-20").label).toBe(
+    expect(energyBar(week, "2026-11-13", englishWording).label).toBe(
+      "Alcohol energy",
+    );
+    expect(energyBar(week, "2026-11-20", englishWording).label).toBe(
       "Alcohol energy in Week 46",
     );
   });
 
   it("waits for the week", () => {
-    expect(energyBar(undefined)).toEqual({
+    expect(energyBar(undefined, undefined, englishWording)).toEqual({
       label: "Alcohol energy",
       value: "–",
       fraction: null,
@@ -479,7 +536,7 @@ describe("runningChart", () => {
   const goals = goalsSchema.parse({ weeklyRunningKm: 20 });
 
   it("draws one bar per ISO week, oldest first, with the weekly goal as limit", () => {
-    const chart = runningChart(weeks, goals);
+    const chart = runningChart(weeks, goals, englishWording);
 
     expect(RUNNING_CHART_WEEKS).toBe(12);
     expect(chart.title).toBe("Running · 12 weeks");
@@ -498,7 +555,7 @@ describe("runningChart", () => {
   });
 
   it("notes the weekly average and the weeks that reached the goal", () => {
-    const chart = runningChart(weeks, goals);
+    const chart = runningChart(weeks, goals, englishWording);
 
     expect(chart.note).toBe(
       "11.9 km a week on average · goal reached in 3 of 12 weeks",
@@ -509,20 +566,22 @@ describe("runningChart", () => {
   });
 
   it("has no limit line and says so without a weekly goal", () => {
-    const chart = runningChart(weeks, goalsSchema.parse({}));
+    const chart = runningChart(weeks, goalsSchema.parse({}), englishWording);
 
     expect(chart.limit).toBeUndefined();
     expect(chart.note).toBe("11.9 km a week on average · No weekly goal set");
   });
 
   it("is empty with a message when no week holds a run, and while loading", () => {
-    expect(runningChart(runningWeeksOf(0, 0, 0), goals)).toEqual({
+    expect(
+      runningChart(runningWeeksOf(0, 0, 0), goals, englishWording),
+    ).toEqual({
       title: "Running · 12 weeks",
       summary: "No run in these 3 weeks.",
       bars: [],
       emptyMessage: "No run in these 3 weeks",
     });
-    expect(runningChart(undefined, goals)).toMatchObject({
+    expect(runningChart(undefined, goals, englishWording)).toMatchObject({
       bars: [],
       emptyMessage: "–",
     });

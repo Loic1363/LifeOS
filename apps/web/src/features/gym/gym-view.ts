@@ -20,6 +20,7 @@ import {
   formatWeekdaySpan,
   formatWorkoutDuration,
   formatWorkoutSize,
+  englishWording,
 } from "../../style";
 import type { ChartBar, SelectOptionGroup } from "../../ui";
 import { setTextsOf } from "./gym-labels";
@@ -85,7 +86,7 @@ export function routineCard(routine: GymRoutine): RoutineCardView {
       name: planned.exercise.name,
       plan: formatPlannedSets(
         planned.sets,
-        setTextsOf(planned.exercise, planned),
+        setTextsOf(planned.exercise, planned, englishWording),
       ),
     })),
   };
@@ -136,7 +137,7 @@ export function chosenProgress(
 
 export function bestSetText(progress: GymExerciseProgress): string {
   const { bestSet, exercise } = progress;
-  return `${formatSet(setTextsOf(exercise, bestSet))} on ${formatDayMonth(toLocalDate(bestSet.day))}`;
+  return `${formatSet(setTextsOf(exercise, bestSet, englishWording))} on ${formatDayMonth(toLocalDate(bestSet.day))}`;
 }
 
 export function volumeBars(progress: GymExerciseProgress): readonly ChartBar[] {

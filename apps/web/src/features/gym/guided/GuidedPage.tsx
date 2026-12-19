@@ -10,6 +10,7 @@ import {
   formatSetAmount,
   formatSetCount,
   formatWorkoutDuration,
+  englishWording,
 } from "../../../style";
 import {
   AreaMarker,
@@ -112,12 +113,12 @@ function SetForm({ step, onDone }: SetFormProps): ReactElement {
     <div className={styles["setForm"]}>
       <div className={styles["fields"]}>
         <TextField
-          label={amountLabelOf(exercise)}
+          label={amountLabelOf(exercise, englishWording)}
           value={amount}
           width="weight"
           scale="display"
           inputMode="numeric"
-          suffix={amountUnitOf(exercise)}
+          suffix={amountUnitOf(exercise, englishWording)}
           onChange={(text) => {
             if (isAmountText(text)) {
               setAmount(text);
@@ -145,7 +146,7 @@ function SetForm({ step, onDone }: SetFormProps): ReactElement {
           ? refused
             ? SET_INCOMPLETE
             : ""
-          : formatSet(setTextsOf(exercise, typed))}
+          : formatSet(setTextsOf(exercise, typed, englishWording))}
       </p>
       <div className={styles["actions"]}>
         <Button
@@ -385,7 +386,13 @@ export function GuidedPage({
               <p className={styles["next"]}>
                 Next: {upcoming.exercise.name} · Set{" "}
                 {String(upcoming.setNumber)} of {String(upcoming.setCount)} ·{" "}
-                {formatSet(setTextsOf(upcoming.exercise, upcoming.planned))}
+                {formatSet(
+                  setTextsOf(
+                    upcoming.exercise,
+                    upcoming.planned,
+                    englishWording,
+                  ),
+                )}
               </p>
             </div>
           </section>
@@ -417,7 +424,9 @@ export function GuidedPage({
                       {sets
                         .map((set) =>
                           [
-                            formatSetAmount(setTextsOf(exercise, set)),
+                            formatSetAmount(
+                              setTextsOf(exercise, set, englishWording),
+                            ),
                             ...(set.weightKg === null
                               ? []
                               : [`${String(set.weightKg)} kg`]),

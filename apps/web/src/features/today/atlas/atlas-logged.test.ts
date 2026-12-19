@@ -6,12 +6,12 @@ import type {
 import { describe, expect, it } from "vitest";
 import { dayResponse } from "../../../../test/fake-api";
 import {
-  LOGGED_TODAY,
   learningTextsWithVideos,
   loggedTitle,
   loggedView,
   type LoggedView,
 } from "./atlas-logged";
+import { englishWording } from "../../../style";
 
 const TODAY = "2026-12-03";
 
@@ -72,22 +72,25 @@ function rowsOf(view: LoggedView) {
 
 describe("Logged today", () => {
   it("lists drinks, workout, learning, mood and energy, in that order", () => {
-    const view = loggedView({
-      day: dayResponse(TODAY, {
-        drinks: [
-          { type: "water", quantity: 3 },
-          { type: "coffee", quantity: 2 },
-        ],
-        mood: 3,
-        energy: 4,
-      }),
-      today: TODAY,
-      learning: learningDay(TODAY, 1, 18),
-      gym: NO_GYM,
-      videos: [video(TODAY), video("2026-12-02")],
-    });
+    const view = loggedView(
+      {
+        day: dayResponse(TODAY, {
+          drinks: [
+            { type: "water", quantity: 3 },
+            { type: "coffee", quantity: 2 },
+          ],
+          mood: 3,
+          energy: 4,
+        }),
+        today: TODAY,
+        learning: learningDay(TODAY, 1, 18),
+        gym: NO_GYM,
+        videos: [video(TODAY), video("2026-12-02")],
+      },
+      englishWording,
+    );
 
-    expect(view.title).toBe(LOGGED_TODAY);
+    expect(view.title).toBe("Logged today");
     expect(rowsOf(view)).toEqual([
       [
         "Drinks",
@@ -102,13 +105,16 @@ describe("Logged today", () => {
   });
 
   it("shows a quiet Not logged with its log action for a row without data", () => {
-    const view = loggedView({
-      day: dayResponse(TODAY, { mood: 2 }),
-      today: TODAY,
-      learning: learningDay(TODAY, 0, 0),
-      gym: NO_GYM,
-      videos: [],
-    });
+    const view = loggedView(
+      {
+        day: dayResponse(TODAY, { mood: 2 }),
+        today: TODAY,
+        learning: learningDay(TODAY, 0, 0),
+        gym: NO_GYM,
+        videos: [],
+      },
+      englishWording,
+    );
 
     expect(rowsOf(view)).toEqual([
       ["Drinks", "Not logged", "Log drinks"],
@@ -121,36 +127,45 @@ describe("Logged today", () => {
 
   it("stays compact when nothing at all was logged", () => {
     expect(
-      loggedView({
-        day: dayResponse(TODAY),
-        today: TODAY,
-        learning: undefined,
-        gym: undefined,
-        videos: undefined,
-      }),
-    ).toEqual({ state: "empty", title: LOGGED_TODAY, section: "drinks" });
+      loggedView(
+        {
+          day: dayResponse(TODAY),
+          today: TODAY,
+          learning: undefined,
+          gym: undefined,
+          videos: undefined,
+        },
+        englishWording,
+      ),
+    ).toEqual({ state: "empty", title: "Logged today", section: "drinks" });
   });
 
   it("waits for the day", () => {
     expect(
-      loggedView({
-        day: undefined,
-        today: TODAY,
-        learning: undefined,
-        gym: undefined,
-        videos: undefined,
-      }).state,
+      loggedView(
+        {
+          day: undefined,
+          today: TODAY,
+          learning: undefined,
+          gym: undefined,
+          videos: undefined,
+        },
+        englishWording,
+      ).state,
     ).toBe("loading");
   });
 
   it("ignores the learning, workouts and videos of another day", () => {
-    const view = loggedView({
-      day: dayResponse("2026-12-02", { mood: 3 }),
-      today: TODAY,
-      learning: learningDay(TODAY, 2, 30),
-      gym: NO_GYM,
-      videos: [video(TODAY)],
-    });
+    const view = loggedView(
+      {
+        day: dayResponse("2026-12-02", { mood: 3 }),
+        today: TODAY,
+        learning: learningDay(TODAY, 2, 30),
+        gym: NO_GYM,
+        videos: [video(TODAY)],
+      },
+      englishWording,
+    );
 
     expect(view.title).toBe("Logged on Wed 2 Dec");
     expect(rowsOf(view)[2]).toEqual(["Learning", "Not logged", "Log learning"]);
@@ -159,18 +174,24 @@ describe("Logged today", () => {
 
 describe("the words of Logged today", () => {
   it("names the day when it is not today", () => {
-    expect(loggedTitle(TODAY, TODAY)).toBe("Logged today");
-    expect(loggedTitle("2026-11-30", TODAY)).toBe("Logged on Mon 30 Nov");
+    expect(loggedTitle(TODAY, TODAY, englishWording)).toBe("Logged today");
+    expect(loggedTitle("2026-11-30", TODAY, englishWording)).toBe(
+      "Logged on Mon 30 Nov",
+    );
   });
 
   it("adds the videos to the learning of the day, or shows them alone", () => {
-    expect(learningTextsWithVideos(learningDay(TODAY, 0, 0), 2)).toEqual({
+    expect(
+      learningTextsWithVideos(learningDay(TODAY, 0, 0), 2, englishWording),
+    ).toEqual({
       value: "2 videos",
     });
-    expect(learningTextsWithVideos(learningDay(TODAY, 0, 12), 1)).toEqual({
+    expect(
+      learningTextsWithVideos(learningDay(TODAY, 0, 12), 1, englishWording),
+    ).toEqual({
       value: "12 pages",
       detail: "1 video",
     });
-    expect(learningTextsWithVideos(undefined, 0)).toBeNull();
+    expect(learningTextsWithVideos(undefined, 0, englishWording)).toBeNull();
   });
 });

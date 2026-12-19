@@ -20,6 +20,7 @@ import {
   IconButton,
   SearchField,
   useNarrowViewport,
+  useWording,
 } from "../ui";
 import { AccountMenu } from "./AccountMenu";
 import { AppSidebar } from "./AppSidebar";
@@ -30,23 +31,31 @@ import {
 } from "./paths";
 
 function TopBarSearch(): ReactElement {
+  const words = useWording().messages.frame;
   const [query, setQuery] = useState("");
   return (
     <SearchField
       value={query}
-      label="Search"
-      placeholder="Search anything…"
+      label={words.search}
+      placeholder={words.searchPlaceholder}
       onChange={setQuery}
     />
   );
 }
 
 function TopBarActions(): ReactElement {
+  const words = useWording().messages.frame;
   return (
     <>
       <GarminSyncControl />
-      <IconButton icon={<Icon glyph={QuestionCircleIcon} />} label="Help" />
-      <IconButton icon={<Icon glyph={BellIcon} />} label="Notifications" />
+      <IconButton
+        icon={<Icon glyph={QuestionCircleIcon} />}
+        label={words.help}
+      />
+      <IconButton
+        icon={<Icon glyph={BellIcon} />}
+        label={words.notifications}
+      />
       <AccountMenu />
     </>
   );

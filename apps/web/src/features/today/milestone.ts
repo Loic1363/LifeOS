@@ -6,13 +6,7 @@ import {
   type WeightPlanResponse,
 } from "@lifeos/contracts";
 import { daysBetween, toLocalDate } from "../../data";
-import {
-  formatDate,
-  formatDayMonthYear,
-  formatDays,
-  formatDistance,
-  formatWeight,
-} from "../../style";
+import type { Wording } from "../../style";
 import type { HighlightItem, Milestone, MilestoneCardProps } from "../../ui";
 import { NO_VALUE } from "./day-kpis";
 
@@ -27,37 +21,37 @@ const WEEKS_SHOWN_AS_WEEKS = 9;
 const DAYS_PER_WEEK = 7;
 const DAYS_PER_MONTH = 30.44;
 const YEAR_LENGTH = "YYYY".length;
-const TO_GO = "to go";
-
-function countOf(count: number, singular: string): string {
-  return `${String(count)} ${count === 1 ? singular : `${singular}s`}`;
-}
-
-export function paceEstimate(days: number): string {
+export function paceEstimate(days: number, wording: Wording): string {
+  const { formatDays, formatMonths, formatWeeks } = wording.formats;
+  const words = wording.messages.today.milestone;
   if (days < DAYS_SHOWN_AS_DAYS) {
-    return `about ${countOf(days, "day")} at your pace`;
+    return words.atYourPace(formatDays(days));
   }
   const weeks = Math.round(days / DAYS_PER_WEEK);
   return weeks < WEEKS_SHOWN_AS_WEEKS
-    ? `about ${countOf(weeks, "week")} at your pace`
-    : `about ${countOf(Math.round(days / DAYS_PER_MONTH), "month")} at your pace`;
+    ? words.atYourPace(formatWeeks(weeks))
+    : words.atYourPace(formatMonths(Math.round(days / DAYS_PER_MONTH)));
 }
 
 function estimateOf(
   threshold: NextThreshold,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): readonly string[] {
   if (threshold.estimatedDate === null || today === undefined) {
     return [];
   }
   const days = daysBetween(today, threshold.estimatedDate);
-  return days > 0 ? [paceEstimate(days)] : [];
+  return days > 0 ? [paceEstimate(days, wording)] : [];
 }
 
 export function nextMilestone(
   plan: WeightPlanResponse | undefined,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): Milestone | undefined {
+  const { formatWeight } = wording.formats;
+  const words = wording.messages.today.milestone;
   const threshold = plan?.nextThreshold ?? null;
   if (plan === undefined || threshold === null) {
     return undefined;
@@ -65,22 +59,25 @@ export function nextMilestone(
   const weight = formatWeight(threshold.thresholdKg);
   const reached = threshold.remainingKg === 0;
   const toGo = reached
-    ? `At ${weight}`
-    : `${formatWeight(threshold.remainingKg)} ${TO_GO}`;
-  const [estimate] = estimateOf(threshold, today);
+    ? words.at(weight)
+    : `${formatWeight(threshold.remainingKg)} ${words.toGo(threshold.remainingKg)}`;
+  const [estimate] = estimateOf(threshold, today, wording);
   return {
     marker: "body",
     title:
       threshold.thresholdKg === plan.journey.targetWeightKg
-        ? `Target ${weight}`
-        : `Under ${weight}`,
+        ? words.target(weight)
+        : words.under(weight),
     fraction: threshold.progress,
     valueText: toGo,
-    detail: [toGo, ...estimateOf(threshold, today)].join(" · "),
+    detail: [toGo, ...estimateOf(threshold, today, wording)].join(" · "),
     remaining: {
       ...(reached
         ? { text: toGo }
-        : { figure: formatWeight(threshold.remainingKg), text: TO_GO }),
+        : {
+            figure: formatWeight(threshold.remainingKg),
+            text: words.toGo(threshold.remainingKg),
+          }),
       ...(estimate === undefined ? {} : { estimate }),
     },
   };
@@ -89,7 +86,9 @@ export function nextMilestone(
 export function recordDate(
   date: CalendarDateText,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): string {
+  const { formatDate, formatDayMonthYear } = wording.formats;
   const sameYear =
     today === undefined ||
     today.slice(0, YEAR_LENGTH) === date.slice(0, YEAR_LENGTH);
@@ -101,7 +100,10 @@ export function recordDate(
 export function recordHighlights(
   records: RecordsResponse | undefined,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): readonly HighlightItem[] {
+  const { formatDays, formatDistance } = wording.formats;
+  const words = wording.messages.today.milestone;
   if (records === undefined) {
     return [];
   }
@@ -113,9 +115,9 @@ export function recordHighlights(
           {
             key: "longest-run",
             marker: "activity" as const,
-            title: "Longest run",
+            title: words.longestRun,
             value: formatDistance(longestRun.distanceM),
-            detail: recordDate(longestRun.date, today),
+            detail: recordDate(longestRun.date, today, wording),
           },
         ]),
     ...(bestSleep === null
@@ -124,9 +126,9 @@ export function recordHighlights(
           {
             key: "best-sleep",
             marker: "sleep" as const,
-            title: `Best sleep score in ${String(BEST_SLEEP_NIGHTS)} nights`,
+            title: words.bestSleep(BEST_SLEEP_NIGHTS),
             value: String(bestSleep.score),
-            detail: recordDate(bestSleep.date, today),
+            detail: recordDate(bestSleep.date, today, wording),
           },
         ]),
     ...(longestStreak === null
@@ -135,23 +137,27 @@ export function recordHighlights(
           {
             key: "longest-streak",
             marker: "neutral" as const,
-            title: "Longest logging streak",
+            title: words.longestStreak,
             value: formatDays(longestStreak.days),
           },
         ]),
   ];
 }
 
-export function milestoneCard(sources: MilestoneSources): MilestoneCardProps {
-  const milestone = nextMilestone(sources.plan, sources.today);
+export function milestoneCard(
+  sources: MilestoneSources,
+  wording: Wording,
+): MilestoneCardProps {
+  const words = wording.messages.today.milestone;
+  const milestone = nextMilestone(sources.plan, sources.today, wording);
   return {
-    label: "Next milestone",
+    label: words.title,
     ...(milestone === undefined ? {} : { milestone }),
-    highlightsLabel: "Records",
-    highlights: recordHighlights(sources.records, sources.today),
+    highlightsLabel: words.records,
+    highlights: recordHighlights(sources.records, sources.today, wording),
     empty:
       sources.plan === undefined || sources.records === undefined
         ? NO_VALUE
-        : "No milestone or record yet",
+        : words.none,
   };
 }

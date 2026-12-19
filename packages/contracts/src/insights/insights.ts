@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { languageSchema } from "../settings/settings.js";
 import { calendarDateSchema } from "../common/calendar.js";
 import { GYM_VOLUME_WEEKS } from "../gym/gym.js";
 
@@ -33,6 +34,7 @@ export const INSIGHT_RULES = ["record", "streak", "week", "average"] as const;
 export const INSIGHT_PERIOD_KINDS = ["day", "week"] as const;
 
 export const INSIGHT_SENTENCE_MAX_LENGTH = 60;
+export const FRENCH_INSIGHT_SENTENCE_MAX_LENGTH = 80;
 export const INSIGHT_HISTORY_DAYS = 365;
 export const INSIGHT_HISTORY_WEEKS = 52;
 
@@ -79,6 +81,7 @@ export const insightsPathSchema = z.strictObject({
 
 export const insightsQuerySchema = z.strictObject({
   date: calendarDateSchema.optional(),
+  language: languageSchema.optional(),
 });
 
 export const insightPartSchema = z.strictObject({
@@ -92,7 +95,7 @@ export const insightPeriodSchema = z.strictObject({
 });
 
 export const insightSchema = z.strictObject({
-  text: z.string().min(1).max(INSIGHT_SENTENCE_MAX_LENGTH),
+  text: z.string().min(1).max(FRENCH_INSIGHT_SENTENCE_MAX_LENGTH),
   parts: z.array(insightPartSchema).min(1),
   tone: insightToneSchema,
   rule: insightRuleSchema,

@@ -221,6 +221,10 @@
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
 
+.hero[data-span="narrow"] .figureBody:lang(fr) {
+  white-space: normal;
+}
+
 .figureBody[data-linked="true"]:hover,
 .figureBody[data-linked="true"]:has(:focus-visible) {
   background: var(--color-surface-raised);

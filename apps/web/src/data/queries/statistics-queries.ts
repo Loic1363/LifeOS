@@ -1,5 +1,6 @@
 import type {
   CalendarDateText,
+  Language,
   StatisticsInsightsResponse,
   StatisticsPeriodDays,
   StatisticsStartResponse,
@@ -16,10 +17,11 @@ import { queryKeys } from "./query-keys";
 
 export function useStatisticsInsights(
   asked: StatisticsPeriodDays | null,
+  language: Language,
 ): ServerState<StatisticsInsightsResponse> {
   return useQuery({
-    queryKey: queryKeys.statisticsInsights(asked),
-    queryFn: () => fetchStatisticsInsights(asked),
+    queryKey: queryKeys.statisticsInsights(asked, language),
+    queryFn: () => fetchStatisticsInsights(asked, language),
     placeholderData: (previous) => previous,
   });
 }

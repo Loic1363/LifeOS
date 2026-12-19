@@ -4,17 +4,12 @@ import {
 } from "@lifeos/contracts";
 import { useMemo, type ReactElement } from "react";
 import { useStatisticsBestDays } from "../../data";
-import { PillMenu } from "../../ui";
+import { PillMenu, useWording } from "../../ui";
 import { ComparisonTable } from "./ComparisonTable";
 import type { InsightsTabNavigation } from "./InsightsFrame";
-import { BEST_DAY_CHOICES } from "./reading-choices";
+import { bestDayChoices } from "./reading-choices";
 import { ReadingFrame } from "./ReadingFrame";
 import {
-  ADJUSTED_DIFFERENCE_NOTE,
-  ADJUSTED_INTERVAL_NOTE,
-  BEST_DAYS_NOTE,
-  BEST_DAYS_QUESTION,
-  BEST_DAYS_TITLE,
   bestDaysCounts,
   bestDaysGroups,
   bestDaysHeadings,
@@ -31,11 +26,13 @@ export function BestDaysPage({
   measure,
   onMeasure,
 }: BestDaysPageProps): ReactElement {
-  const query = useStatisticsBestDays(measure);
+  const wording = useWording();
+  const words = wording.messages.statistics;
+  const query = useStatisticsBestDays(measure, wording.language);
   const { data } = query;
   const groups = useMemo(
-    () => (data === undefined ? null : bestDaysGroups(data)),
-    [data],
+    () => (data === undefined ? null : bestDaysGroups(data, wording)),
+    [data, wording],
   );
   return (
     <ReadingFrame
@@ -43,32 +40,32 @@ export function BestDaysPage({
       query={query}
       asked={asked}
       onTab={onTab}
-      question={BEST_DAYS_QUESTION}
+      question={words.bestDays.question}
       picker={
         <PillMenu
-          label="Good day"
+          label={words.bestDays.goodDay}
           value={measure}
-          options={BEST_DAY_CHOICES}
+          options={bestDayChoices(wording)}
           onChange={onMeasure}
         />
       }
       sentenceLength="long"
       sentenceOf={({ sentence }) => sentence}
       notes={(answer) => [
-        answer === undefined ? null : bestDaysCounts(answer),
-        BEST_DAYS_NOTE,
-        ADJUSTED_DIFFERENCE_NOTE,
-        ADJUSTED_INTERVAL_NOTE,
+        answer === undefined ? null : bestDaysCounts(answer, wording),
+        words.bestDays.note,
+        words.readings.adjustedDifferenceNote,
+        words.readings.adjustedIntervalNote,
       ]}
     >
       {(answer) =>
         (answer === undefined || answer.series.length > 0) && (
           <ComparisonTable
-            label={BEST_DAYS_TITLE}
+            label={words.bestDays.title}
             headings={{
-              name: "Series",
-              difference: "Difference",
-              ...bestDaysHeadings(answer),
+              name: words.readings.seriesHeading,
+              difference: words.readings.difference,
+              ...bestDaysHeadings(answer, wording),
             }}
             groups={groups}
             waitingRows={STATISTICS_SERIES.length - 1}

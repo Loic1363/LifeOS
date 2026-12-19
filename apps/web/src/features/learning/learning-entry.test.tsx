@@ -13,7 +13,6 @@ import {
   findDayList,
   renderToday,
 } from "../../../test/render-today";
-import { NOTHING_IN_PROGRESS } from "./LearningEntrySection";
 
 const TODAY = "2026-11-14";
 const YESTERDAY = "2026-11-13";
@@ -233,7 +232,9 @@ describe("the Learning card of the entry panel", () => {
   it("says where to add something when nothing is in progress", async () => {
     const card = learningCard(await openPanel());
     expect(
-      await within(card).findByText(NOTHING_IN_PROGRESS),
+      await within(card).findByText(
+        "Nothing is being watched or read. Add a series or a book on the Learning page.",
+      ),
     ).toBeInTheDocument();
   });
 

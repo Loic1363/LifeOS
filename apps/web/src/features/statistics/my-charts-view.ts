@@ -7,7 +7,7 @@ import {
   type StatisticsUnit,
 } from "@lifeos/contracts";
 import { addDays } from "../../data";
-import { formatShortStatistic } from "../../style";
+import type { Wording } from "../../style";
 import {
   LINE_PATTERNS,
   SERIES_STRENGTHS,
@@ -15,7 +15,6 @@ import {
   type ChartedSeries,
   type SlotStep,
 } from "../../ui";
-import { DAILY_NOTE, NO_VALUE_IN_PERIOD } from "./all-series-view";
 import { sharesOneUnit } from "./chart-rules-view";
 import { chartPeriodText, type AskedPeriod } from "./insights-period";
 import {
@@ -24,21 +23,6 @@ import {
   chosenViews,
   daysOf,
 } from "./insights-view";
-
-export const NEW_CHART_LABEL = "New chart";
-export const MY_CHARTS_LINE = "Each chart keeps its own period.";
-export const EMPTY_TITLE = "No chart yet";
-export const EMPTY_INVITATION =
-  "Choose your series once and find the chart here every time. Start with one of these, or make your own.";
-export const OFFERED_TITLE = "Ready-made charts";
-export const NO_COMPLETE_DAY = "No night with every value in this period";
-export const TOTAL = "Total";
-export const TOTAL_WITH_TIME_AWAKE = "Total, awake included";
-export const SAVE_FAILED = "The chart was not saved. Try again.";
-
-const CHART_AVERAGED_NOTE = "7-day averages: a gap means fewer than 4 values.";
-const CHART_OWN_SCALE_NOTE = "Each line has its own scale.";
-const DAILY_LEGEND = " The legend gives the daily values.";
 
 export type ChartAnswer = Pick<
   StatisticsInsightsResponse,
@@ -67,12 +51,6 @@ const TICK_UNITS: Readonly<Partial<Record<StatisticsUnit, number>>> = {
 const HIGHEST_POSSIBLE: Readonly<Partial<Record<StatisticsUnit, number>>> = {
   score: 100,
   outOfFive: 5,
-};
-
-const STEP_NOTES: Readonly<Record<SlotStep, string>> = {
-  day: "One bar per day: a day without a value has no bar.",
-  week: "One bar per week: the daily average.",
-  month: "One bar per month: the daily average.",
 };
 
 export function seriesLooks(
@@ -127,19 +105,28 @@ function incompleteNights(series: readonly ChartedSeries[]): number {
   ).length;
 }
 
-function incompleteText(nights: number): string {
-  if (nights === 0) {
-    return "";
+function barsNote(
+  step: SlotStep,
+  nightsLeftOut: number,
+  wording: Wording,
+): string {
+  const words = wording.messages.statistics.myCharts;
+  if (nightsLeftOut > 0) {
+    return `${words.barNotes[step]} ${words.leftOut(nightsLeftOut)}`;
   }
-  return nights === 1
-    ? " 1 night with a missing value is left out."
-    : ` ${String(nights)} nights with a missing value are left out.`;
+  return step === "day"
+    ? words.barNotes.day
+    : `${words.barNotes[step]} ${words.dailyLegend}`;
 }
 
 export function myChartView(
   chart: Pick<StatisticsChart, "title" | "type" | "series" | "days">,
   whole: ChartAnswer,
+  wording: Wording,
 ): MyChartView {
+  const { formatShortStatistic } = wording.formats;
+  const words = wording.messages.statistics.myCharts;
+  const board = wording.messages.statistics.board;
   const answer = cutToPeriod(whole, chart.days);
   const bars = isDrawnAsBars(chart);
   const shown = bars
@@ -149,40 +136,40 @@ export function myChartView(
       }
     : answer;
   const looks = seriesLooks(chart.series);
-  const series = chosenViews(shown, chart.series).map((view, index) => {
-    const unit = STATISTICS_UNIT_OF_SERIES[view.key];
-    return {
-      ...view,
-      strength: looks[index]?.strength ?? ("first" as const),
-      tickUnit: TICK_UNITS[unit] ?? 1,
-      highestPossible: HIGHEST_POSSIBLE[unit] ?? null,
-      formatTick: (value: number) => formatShortStatistic(value, unit),
-    };
-  });
+  const series = chosenViews(shown, chart.series, wording).map(
+    (view, index) => {
+      const unit = STATISTICS_UNIT_OF_SERIES[view.key];
+      return {
+        ...view,
+        strength: looks[index]?.strength ?? ("first" as const),
+        tickUnit: TICK_UNITS[unit] ?? 1,
+        highestPossible: HIGHEST_POSSIBLE[unit] ?? null,
+        formatTick: (value: number) => formatShortStatistic(value, unit),
+      };
+    },
+  );
   const sharesScale = sharesOneUnit(chart.series);
   const stacked = chart.type === "stackedBars";
-  const leftOut = stacked ? incompleteText(incompleteNights(series)) : "";
+  const nightsLeftOut = stacked ? incompleteNights(series) : 0;
   const lineNote = [
     series.some(({ averages }) => averages !== null)
-      ? CHART_AVERAGED_NOTE
-      : DAILY_NOTE,
-    ...(sharesScale ? [] : [CHART_OWN_SCALE_NOTE]),
+      ? words.averagedNote
+      : board.dailyNote,
+    ...(sharesScale ? [] : [words.ownScaleNote]),
   ].join(" ");
   return {
     series,
     days: daysOf(answer),
     sharesScale,
-    period: chartPeriodText(answer),
-    summary: chartSummary(series, answer),
+    period: chartPeriodText(answer, wording),
+    summary: chartSummary(series, answer, wording),
     emptyMessage:
-      stacked && leftOut !== "" ? NO_COMPLETE_DAY : NO_VALUE_IN_PERIOD,
+      nightsLeftOut > 0 ? words.noCompleteNight : board.noValueInPeriod,
     totalLabel: chart.series.includes("awakeTime")
-      ? TOTAL_WITH_TIME_AWAKE
-      : TOTAL,
+      ? words.totalWithTimeAwake
+      : words.total,
     noteAt: (step) =>
-      bars
-        ? `${STEP_NOTES[step]}${leftOut}${step === "day" || leftOut !== "" ? "" : DAILY_LEGEND}`
-        : lineNote,
+      bars ? barsNote(step, nightsLeftOut, wording) : lineNote,
   };
 }
 
@@ -202,24 +189,4 @@ export function movedIds(
         }
         return index === from + by ? id : each;
       });
-}
-
-export function placeText(
-  title: string,
-  position: number,
-  count: number,
-): string {
-  return `${title}, chart ${String(position)} of ${String(count)}.`;
-}
-
-export function moveFailed(title: string): string {
-  return `“${title}” was not moved. Try again.`;
-}
-
-export function deleteFailed(title: string): string {
-  return `“${title}” was not deleted. Try again.`;
-}
-
-export function addFailed(title: string): string {
-  return `“${title}” was not added. Try again.`;
 }

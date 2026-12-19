@@ -54,3 +54,7 @@ a {
     transition-delay: 0s !important;
   }
 }
+
+[data-language-scope] {
+  display: contents;
+}

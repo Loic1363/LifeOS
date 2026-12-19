@@ -39,6 +39,7 @@ afterEach(async () => {
 async function start({
   days = DAYS,
   startedDaysAgo = null as number | null,
+  language = "en",
 } = {}): Promise<TestApi> {
   const { drinks, sleepScore } = drinksLoweringTheNextNight(DAYS);
   const dateAt = (day: number) => addDays(TUESDAY_15_DECEMBER, day - DAYS + 1);
@@ -55,6 +56,7 @@ async function start({
     ),
     settings: new FakeSettingsRepository({
       ...DEFAULT_SETTINGS,
+      language,
       statisticsFrom:
         startedDaysAgo === null
           ? null
@@ -218,5 +220,46 @@ describe("the four readings", () => {
     );
 
     expect(error.code).toBe("validation_failed");
+  });
+});
+
+describe("the language of the sentences", () => {
+  it("is the one of the request, whatever is stored", async () => {
+    const french = parseBody(
+      await read("drivers?language=fr"),
+      statisticsDriversResponseSchema,
+    );
+    const english = parseBody(
+      await read("drivers?language=en"),
+      statisticsDriversResponseSchema,
+    );
+
+    expect(french.sentence).toContain("3 verres d’alcool ou plus vont de pair");
+    expect(french.habits[0]?.difference?.text).toMatch(/^−\d+ points$/);
+    expect(french.habits[0]?.difference?.intervalText).toMatch(/^de .* à /);
+    expect(english.sentence).toContain("3 or more alcoholic drinks go with");
+    expect(french.habits.map(({ habit }) => habit)).toEqual(
+      english.habits.map(({ habit }) => habit),
+    );
+  });
+
+  it("is the stored one when the request names none", async () => {
+    await start({ language: "fr" });
+
+    for (const tab of TABS) {
+      const { sentence } = (await read(tab)).body as { sentence: string };
+      expect(sentence, tab).toMatch(
+        /pair|Rien n’est|Les jours où|Net après|Mieux|Rien ne va/,
+      );
+    }
+  });
+
+  it("is refused when it is unknown", async () => {
+    const { server } = api ?? (await start());
+    for (const tab of TABS) {
+      await request(server)
+        .get(`/api/statistics/${tab}?language=de`)
+        .expect(400);
+    }
   });
 });

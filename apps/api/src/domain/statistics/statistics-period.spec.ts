@@ -60,8 +60,8 @@ describe("the period of the sentences", () => {
     const short = sentencePeriod(ago(20), TUESDAY_15_DECEMBER);
 
     expect(full.days).toBe(90);
-    expect(sentencePeriodText(full)).toBe("over the last 90 days");
+    expect(sentencePeriodText(full, "en")).toBe("over the last 90 days");
     expect(short.days).toBe(21);
-    expect(sentencePeriodText(short)).toBe("since 25 Nov");
+    expect(sentencePeriodText(short, "en")).toBe("since 25 Nov");
   });
 });

@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const sources = import.meta.glob<string>(
-  ["../src/**/*.{ts,tsx}", "!../src/**/*.test.{ts,tsx}"],
+  [
+    "../src/**/*.{ts,tsx}",
+    "!../src/**/*.test.{ts,tsx}",
+    "!../src/language/messages/fr/**",
+  ],
   { query: "?raw", import: "default", eager: true },
 );
 

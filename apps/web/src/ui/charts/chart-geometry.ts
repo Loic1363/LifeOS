@@ -10,12 +10,11 @@ import { area, curveLinear, curveMonotoneX, line } from "d3-shape";
 import { timeDay } from "d3-time";
 import {
   defaultScale,
-  formatDayMonth,
-  formatMonth,
-  formatMonthYear,
   type ChartCurveVariant,
   type Theme,
   type ThemeScale,
+  englishWording,
+  type Wording,
 } from "../../style";
 
 export type ChartSize = "sm" | "md" | "lg" | "xl";
@@ -66,19 +65,22 @@ export interface ChartStyle {
   readonly metrics: ThemeScale["chartMetricsPx"];
   readonly proportions: ThemeScale["chartProportions"];
   readonly curve: ChartCurveVariant;
+  readonly wording: Wording;
 }
 
 export const DEFAULT_CHART_STYLE: ChartStyle = {
   metrics: defaultScale.chartMetricsPx,
   proportions: defaultScale.chartProportions,
   curve: "smooth",
+  wording: englishWording,
 };
 
-export function chartStyleOf(theme: Theme): ChartStyle {
+export function chartStyleOf(theme: Theme, wording: Wording): ChartStyle {
   return {
     metrics: theme.scale.chartMetricsPx,
     proportions: theme.scale.chartProportions,
     curve: theme.variants.chartCurve,
+    wording,
   };
 }
 
@@ -177,7 +179,13 @@ export function valueTicksOf(
     .map((value) => ({ value, y: scale(value) }));
 }
 
-function timeTickLabel(date: Date, index: number, monthly: boolean): string {
+function timeTickLabel(
+  date: Date,
+  index: number,
+  monthly: boolean,
+  { formats }: Wording,
+): string {
+  const { formatDayMonth, formatMonth, formatMonthYear } = formats;
   if (!monthly) {
     return formatDayMonth(date);
   }
@@ -190,6 +198,7 @@ export function timeTicksOf(
   scale: TimeScale,
   box: PlotBox,
   tickSpacing: number = DEFAULT_CHART_STYLE.metrics.tickSpacing,
+  wording: Wording = DEFAULT_CHART_STYLE.wording,
 ): TimeTick[] {
   const [from, to] = scale.domain();
   const monthly =
@@ -208,7 +217,7 @@ export function timeTicksOf(
   return dates.map((date, index) => ({
     date,
     x: scale(date),
-    label: timeTickLabel(date, index, monthly),
+    label: timeTickLabel(date, index, monthly, wording),
   }));
 }
 

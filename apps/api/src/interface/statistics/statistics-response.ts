@@ -8,9 +8,10 @@ import {
   type CalendarDate,
   formatCalendarDate,
 } from "../../domain/calendar/calendar-date.js";
+import type { Language } from "../../domain/language/language.js";
 import { roundTo } from "../../domain/numbers/rounding.js";
 import type { DailyValues } from "../../domain/statistics/daily-values.js";
-import { DELAY_TEXTS, linkText } from "../../domain/statistics/link-wording.js";
+import { delayText, linkText } from "../../domain/statistics/link-wording.js";
 import type { SeriesLink } from "../../domain/statistics/series-links.js";
 import { STATISTIC_SERIES } from "../../domain/statistics/statistic-series.js";
 import type {
@@ -44,7 +45,7 @@ function toSeries({ key, values, averages, weekdays }: StatisticSeries) {
   };
 }
 
-function toLink(link: SeriesLink) {
+function toLink(link: SeriesLink, language: Language) {
   const { first, second, direction, strength, delay, days } = link;
   return {
     first,
@@ -53,8 +54,8 @@ function toLink(link: SeriesLink) {
     strength,
     delay,
     days,
-    text: linkText(link),
-    delayText: DELAY_TEXTS[delay],
+    text: linkText(link, language),
+    delayText: delayText(delay, language),
   };
 }
 
@@ -74,15 +75,18 @@ export function toStatisticsStartResponse({
   });
 }
 
-export function toStatisticsInsightsResponse({
-  asked,
-  start,
-  period,
-  series,
-  links,
-  readiness,
-  sentences,
-}: StatisticsInsights): StatisticsInsightsResponse {
+export function toStatisticsInsightsResponse(
+  {
+    asked,
+    start,
+    period,
+    series,
+    links,
+    readiness,
+    sentences,
+  }: StatisticsInsights,
+  language: Language,
+): StatisticsInsightsResponse {
   return statisticsInsightsResponseSchema.parse({
     asked,
     days: period.days,
@@ -90,7 +94,7 @@ export function toStatisticsInsightsResponse({
     from: formatCalendarDate(period.from),
     to: formatCalendarDate(period.to),
     series: series.map(toSeries),
-    links: links.map(toLink),
+    links: links.map((link) => toLink(link, language)),
     readiness,
     sentences,
   });

@@ -1,7 +1,7 @@
 import type { ViewingLanguages as Languages } from "@lifeos/contracts";
 import type { ReactElement } from "react";
-import { ChipGroup } from "../../ui";
-import { AUDIO_OPTIONS, SUBTITLE_OPTIONS } from "./learning-labels";
+import { ChipGroup, useWording } from "../../ui";
+import { audioOptions, subtitleOptions } from "./learning-labels";
 import styles from "./learning.module.css";
 
 export interface ViewingLanguagesProps {
@@ -15,15 +15,17 @@ export function ViewingLanguages({
   value,
   onChange,
 }: ViewingLanguagesProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.learning;
   return (
     <div className={styles["languages"]}>
       <span className={styles["languageChoice"]}>
         <span className={styles["choiceLabel"]} aria-hidden="true">
-          Audio
+          {words.audio}
         </span>
         <ChipGroup
-          label={`Audio of ${subject}`}
-          options={AUDIO_OPTIONS}
+          label={words.audioOf(subject)}
+          options={audioOptions(wording)}
           value={value.audioLanguage}
           onChange={(audioLanguage) => {
             onChange({ ...value, audioLanguage });
@@ -32,11 +34,11 @@ export function ViewingLanguages({
       </span>
       <span className={styles["languageChoice"]}>
         <span className={styles["choiceLabel"]} aria-hidden="true">
-          Subtitles
+          {words.subtitles}
         </span>
         <ChipGroup
-          label={`Subtitles of ${subject}`}
-          options={SUBTITLE_OPTIONS}
+          label={words.subtitlesOf(subject)}
+          options={subtitleOptions(wording)}
           value={value.subtitles}
           onChange={(subtitles) => {
             onChange({ ...value, subtitles });

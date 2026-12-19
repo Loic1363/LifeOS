@@ -1,4 +1,5 @@
 import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
+import type { Language } from "../../domain/language/language.js";
 import type { Goals } from "../../domain/goals/goals.js";
 import {
   type Aftermath,
@@ -52,27 +53,37 @@ export class ReadDaysSinceStart {
     private readonly clock: Clock,
   ) {}
 
-  async drivers(measure: StatisticSeriesKey): Promise<SinceStart<Drivers>> {
+  async drivers(
+    measure: StatisticSeriesKey,
+    language: Language,
+  ): Promise<SinceStart<Drivers>> {
     const { period, series, goals } = await this.load();
-    return { period, ...driversOf(period, measure, series, goals) };
+    return { period, ...driversOf(period, measure, series, goals, language) };
   }
 
-  async bestDays(measure: BestDayMeasure): Promise<SinceStart<BestDays>> {
+  async bestDays(
+    measure: BestDayMeasure,
+    language: Language,
+  ): Promise<SinceStart<BestDays>> {
     const { period, series } = await this.load();
-    return { period, ...bestDaysOf(period, measure, series) };
+    return { period, ...bestDaysOf(period, measure, series, language) };
   }
 
   async aftermath(
     trigger: HabitKey,
     outcomes: readonly StatisticSeriesKey[],
+    language: Language,
   ): Promise<SinceStart<Aftermath>> {
     const { period, series } = await this.load();
-    return { period, ...aftermathOf(period, trigger, outcomes, series) };
+    return {
+      period,
+      ...aftermathOf(period, trigger, outcomes, series, language),
+    };
   }
 
-  async progress(): Promise<SinceStart<Progress>> {
+  async progress(language: Language): Promise<SinceStart<Progress>> {
     const { period, series, goals } = await this.load();
-    return { period, ...progressOf(period, series, goals) };
+    return { period, ...progressOf(period, series, goals, language) };
   }
 
   private async load(): Promise<DaysSinceStart> {

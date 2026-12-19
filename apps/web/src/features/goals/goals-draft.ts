@@ -3,7 +3,7 @@ import type {
   GoalsInput,
   GoalsResponse,
 } from "@lifeos/contracts";
-import { MINUS_SIGN } from "../../style";
+import { MINUS_SIGN, type Wording } from "../../style";
 
 export interface GoalsDraft {
   readonly weeklyDrinkLimit: string;
@@ -54,14 +54,14 @@ const FIELD_PATTERNS: Readonly<Record<GoalField, RegExp>> = {
 
 const GOAL_FIELDS = Object.keys(FIELD_PATTERNS) as GoalField[];
 
-export const TARGET_DATE_TOO_EARLY = "Must be after the start date";
-
 export function isGoalText(field: GoalField, text: string): boolean {
   return FIELD_PATTERNS[field].test(text);
 }
 
-function numberText(value: number | null): string {
-  return value === null ? "" : String(value).replace("-", MINUS_SIGN);
+function numberText(value: number | null, wording: Wording): string {
+  return value === null
+    ? ""
+    : wording.formats.formatFieldNumber(value).replace("-", MINUS_SIGN);
 }
 
 function parseNumber(text: string): number | null {
@@ -74,22 +74,25 @@ function parseDate(text: string): string | null {
   return text === "" ? null : text;
 }
 
-export function draftOfGoals(goals: GoalsResponse): GoalsDraft {
+export function draftOfGoals(
+  goals: GoalsResponse,
+  wording: Wording,
+): GoalsDraft {
   return {
-    weeklyDrinkLimit: numberText(goals.weeklyDrinkLimit),
-    weeklyAlcoholFreeDays: numberText(goals.weeklyAlcoholFreeDays),
-    weeklyRunningKm: numberText(goals.weeklyRunningKm),
-    weeklyEnglishEpisodes: numberText(goals.weeklyEnglishEpisodes),
-    weeklyEnglishHours: numberText(goals.weeklyEnglishHours),
-    weeklyPagesRead: numberText(goals.weeklyPagesRead),
-    weeklyNewSenses: numberText(goals.weeklyNewSenses),
-    weeklyOutings: numberText(goals.weeklyOutings),
-    weeklyGymSessions: numberText(goals.weeklyGymSessions),
+    weeklyDrinkLimit: numberText(goals.weeklyDrinkLimit, wording),
+    weeklyAlcoholFreeDays: numberText(goals.weeklyAlcoholFreeDays, wording),
+    weeklyRunningKm: numberText(goals.weeklyRunningKm, wording),
+    weeklyEnglishEpisodes: numberText(goals.weeklyEnglishEpisodes, wording),
+    weeklyEnglishHours: numberText(goals.weeklyEnglishHours, wording),
+    weeklyPagesRead: numberText(goals.weeklyPagesRead, wording),
+    weeklyNewSenses: numberText(goals.weeklyNewSenses, wording),
+    weeklyOutings: numberText(goals.weeklyOutings, wording),
+    weeklyGymSessions: numberText(goals.weeklyGymSessions, wording),
     planStartDate: goals.planStartDate ?? "",
-    planStartWeightKg: numberText(goals.planStartWeightKg),
-    targetWeightKg: numberText(goals.targetWeightKg),
+    planStartWeightKg: numberText(goals.planStartWeightKg, wording),
+    targetWeightKg: numberText(goals.targetWeightKg, wording),
     targetWeightDate: goals.targetWeightDate ?? "",
-    weeklyWeightChangeKg: numberText(goals.weeklyWeightChangeKg),
+    weeklyWeightChangeKg: numberText(goals.weeklyWeightChangeKg, wording),
   };
 }
 
@@ -112,12 +115,15 @@ export function toGoalsInput(draft: GoalsDraft): GoalsInput {
   };
 }
 
-export function heldBackErrors(draft: GoalsDraft): GoalErrors {
+export function heldBackErrors(
+  draft: GoalsDraft,
+  { messages }: Wording,
+): GoalErrors {
   const { planStartDate, targetWeightDate } = draft;
   return planStartDate !== "" &&
     targetWeightDate !== "" &&
     targetWeightDate <= planStartDate
-    ? { targetWeightDate: TARGET_DATE_TOO_EARLY }
+    ? { targetWeightDate: messages.goals.targetDateTooEarly }
     : {};
 }
 
@@ -125,11 +131,14 @@ function isGoalField(path: string): path is GoalField {
   return GOAL_FIELDS.some((field) => field === path);
 }
 
-export function toGoalErrors(issues: readonly ApiErrorIssue[]): GoalErrors {
+export function toGoalErrors(
+  issues: readonly ApiErrorIssue[],
+  { messages }: Wording,
+): GoalErrors {
   const errors: Partial<Record<GoalField | "goals", string>> = {};
   for (const issue of issues) {
     const field = isGoalField(issue.path) ? issue.path : "goals";
-    errors[field] ??= issue.message;
+    errors[field] ??= messages.common.refusedValue(issue.message);
   }
   return errors;
 }

@@ -6,6 +6,7 @@ import {
   INSIGHT_CHARTS_BY_AREA,
   INSIGHT_HISTORY_DAYS,
   INSIGHT_HISTORY_WEEKS,
+  FRENCH_INSIGHT_SENTENCE_MAX_LENGTH,
   INSIGHT_SENTENCE_MAX_LENGTH,
   areaInsightsResponseSchema,
   insightSchema,
@@ -35,10 +36,11 @@ describe("insight constants", () => {
     expect([...listed].sort()).toEqual([...INSIGHT_CHARTS].sort());
   });
 
-  it("reads one year of history and keeps sentences within sixty characters", () => {
+  it("reads one year of history and keeps sentences within sixty characters, eighty in French", () => {
     expect(INSIGHT_HISTORY_DAYS).toBe(365);
     expect(INSIGHT_HISTORY_WEEKS).toBe(52);
     expect(INSIGHT_SENTENCE_MAX_LENGTH).toBe(60);
+    expect(FRENCH_INSIGHT_SENTENCE_MAX_LENGTH).toBe(80);
   });
 
   it("gives the window of every chart", () => {
@@ -93,12 +95,12 @@ describe("insightSchema", () => {
     expect(insightSchema.parse(week)).toEqual(week);
   });
 
-  it("refuses a sentence longer than sixty characters", () => {
+  it("refuses a sentence longer than the longest one of any language", () => {
     expect(
-      insightSchema.safeParse({ ...record, text: "x".repeat(60) }).success,
+      insightSchema.safeParse({ ...record, text: "x".repeat(80) }).success,
     ).toBe(true);
     expect(
-      insightSchema.safeParse({ ...record, text: "x".repeat(61) }).success,
+      insightSchema.safeParse({ ...record, text: "x".repeat(81) }).success,
     ).toBe(false);
   });
 

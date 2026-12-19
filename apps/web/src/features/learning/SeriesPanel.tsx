@@ -25,6 +25,7 @@ import {
   formatEpisodesWatched,
   formatViewingCount,
   formatWordCount,
+  englishWording,
 } from "../../style";
 import {
   Button,
@@ -340,6 +341,7 @@ function History(props: ContentProps): ReactElement {
                   {viewingLanguagesText(
                     viewing.audioLanguage,
                     viewing.subtitles,
+                    englishWording,
                   )}
                 </span>
               </span>

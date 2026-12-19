@@ -7,228 +7,274 @@ import type {
   ReleasesState,
   UpdatesResponse,
 } from "@lifeos/contracts";
-import { formatElapsed, formatFileDate } from "../../style";
+import type { Wording } from "../../style";
 import type { StepItem } from "../../ui";
 
 export const RUNBOOK_PATH = "docs/operations/raspberry-pi.md";
 export const REGISTRY_TOKEN_SECTION = "the-registry-token";
 
-function dateOf(text: string): string {
-  return formatFileDate(new Date(text));
+function dateOf(text: string, { formats }: Wording): string {
+  return formats.formatFileDate(new Date(text));
 }
 
 export function isRestore(operation: Operation): boolean {
   return operation.direction === "restore";
 }
 
-const RESTORE_STEP_LABELS: Readonly<Partial<Record<OperationStepKey, string>>> =
-  {
-    start: "Start LifeOS again",
-    "check-health": "Check that LifeOS is healthy",
-    "rollback-start": "Start LifeOS again, unchanged",
-    "rollback-health": "Check that LifeOS is healthy",
-  };
+function restoreStepLabel(
+  key: OperationStepKey,
+  { messages }: Wording,
+): string | null {
+  const { steps } = messages.updates;
+  switch (key) {
+    case "start":
+      return steps.startLifeOsAgain;
+    case "check-health":
+    case "rollback-health":
+      return steps.checkLifeOsHealthy;
+    case "rollback-start":
+      return steps.startLifeOsUnchanged;
+    default:
+      return null;
+  }
+}
 
-export function stepLabel(key: OperationStepKey, operation: Operation): string {
-  const { toVersion, fromVersion } = operation;
+function restoredBackupLabel(operation: Operation, wording: Wording): string {
+  const { steps } = wording.messages.updates;
   const restored = operation.restored ?? null;
+  if (restored !== null) {
+    return steps.restoreOf(dateOf(restored.createdAt, wording));
+  }
+  return isRestore(operation)
+    ? steps.restoreBeforeFreshStart
+    : steps.restoreOlderVersion;
+}
+
+export function stepLabel(
+  key: OperationStepKey,
+  operation: Operation,
+  wording: Wording,
+): string {
+  const { steps } = wording.messages.updates;
+  const { toVersion, fromVersion } = operation;
   const restoreLabel = isRestore(operation)
-    ? RESTORE_STEP_LABELS[key]
-    : undefined;
-  if (restoreLabel !== undefined) {
+    ? restoreStepLabel(key, wording)
+    : null;
+  if (restoreLabel !== null) {
     return restoreLabel;
   }
   switch (key) {
     case "download":
-      return `Download version ${toVersion}`;
+      return steps.download(toVersion);
     case "back-up":
-      return "Back up the database";
+      return steps.backUp;
     case "stop":
     case "rollback-stop":
-      return "Stop LifeOS";
+      return steps.stop;
     case "restore-backup":
-      return restored === null
-        ? isRestore(operation)
-          ? "Restore the backup taken before the fresh start"
-          : "Restore the backup of the older version"
-        : `Restore the backup of ${dateOf(restored.createdAt)}`;
+      return restoredBackupLabel(operation, wording);
     case "install-definition":
-      return `Install the stack of ${toVersion}`;
+      return steps.installStack(toVersion);
     case "start":
-      return `Start ${toVersion}`;
+      return steps.start(toVersion);
     case "check-health":
-      return `Check that ${toVersion} is healthy`;
+      return steps.checkHealthy(toVersion);
     case "drop-replaced-database":
     case "rollback-drop-replaced-database":
-      return "Remove the database kept aside";
+      return steps.removeKeptDatabase;
     case "update-updater":
-      return "Update the updater";
+      return steps.updateUpdater;
     case "rollback-definition":
-      return `Put the stack of ${fromVersion} back`;
+      return steps.putStackBack(fromVersion);
     case "rollback-restore":
-      return "Restore the backup taken before the update";
+      return steps.restoreBeforeUpdate;
     case "rollback-start":
-      return `Start ${fromVersion} again`;
+      return steps.startAgain(fromVersion);
     case "rollback-health":
-      return `Check that ${fromVersion} is healthy`;
+      return steps.checkHealthy(fromVersion);
   }
 }
 
-export function stepItems(operation: Operation): StepItem[] {
+export function stepItems(operation: Operation, wording: Wording): StepItem[] {
   return operation.steps.map((step) => ({
     key: step.key,
-    label: stepLabel(step.key, operation),
+    label: stepLabel(step.key, operation, wording),
     state: step.state,
   }));
 }
 
-export function currentStep(operation: Operation): string | null {
+export function currentStep(
+  operation: Operation,
+  wording: Wording,
+): string | null {
   const running = operation.steps.find((step) => step.state === "running");
-  return running === undefined ? null : stepLabel(running.key, operation);
+  return running === undefined
+    ? null
+    : stepLabel(running.key, operation, wording);
 }
 
-export function elapsedText(operation: Operation, now: Date): string {
+export function elapsedText(
+  operation: Operation,
+  now: Date,
+  { formats }: Wording,
+): string {
   const end =
     operation.finishedAt === null ? now : new Date(operation.finishedAt);
-  return formatElapsed(end.getTime() - new Date(operation.startedAt).getTime());
+  return formats.formatElapsed(
+    end.getTime() - new Date(operation.startedAt).getTime(),
+  );
 }
 
-const RESTORE_TITLES: Readonly<Record<Operation["state"], string>> = {
-  running: "Undoing the fresh start",
-  succeeded: "The fresh start was undone",
-  "not-applied": "The fresh start was not undone",
-  "rolled-back": "The fresh start was not undone",
-  failed: "The undo of the fresh start failed",
-};
+export function reasonText(
+  { failure, reason }: Pick<Operation, "failure" | "reason">,
+  { messages }: Wording,
+): string {
+  return messages.updates.failureReason(failure, reason ?? "");
+}
 
-function restoreSummary(operation: Operation): string {
+function restoreSummary(operation: Operation, wording: Wording): string {
+  const words = wording.messages.updates;
+  const reason = reasonText(operation, wording);
   switch (operation.state) {
     case "running":
-      return "LifeOS restarts during the restore: this page reconnects by itself.";
+      return words.restoreRunning;
     case "succeeded":
-      return "Your data is back as it was just before the fresh start. Reload the page to see it.";
+      return words.restoreSucceeded;
     case "not-applied":
     case "rolled-back":
-      return `Nothing changed: the fresh start is still in place. ${operation.reason ?? ""}`.trim();
+      return words.restoreNotApplied(reason);
     case "failed":
-      return `${operation.reason ?? ""} System status says what to do.`.trim();
+      return words.statusSaysWhatToDo(reason);
   }
 }
 
-function restoreResultLine(operation: Operation): string {
+function restoreResultLine(operation: Operation, wording: Wording): string {
+  const words = wording.messages.updates;
   switch (operation.state) {
     case "running":
-      return currentStep(operation) ?? "Preparing…";
+      return currentStep(operation, wording) ?? words.preparing;
     case "succeeded":
-      return "The data from before the fresh start is back.";
+      return words.restoreResult;
     case "not-applied":
     case "rolled-back":
-      return "Nothing changed.";
+      return words.nothingChanged;
     case "failed":
-      return "LifeOS needs attention.";
+      return words.needsAttention;
   }
 }
 
-export function operationOverline(operation: Operation): string {
-  const kind = isRestore(operation) ? "Restore" : "Installation";
-  return operation.state === "running"
-    ? `${kind} in progress`
-    : `${kind} finished`;
+export function operationOverline(
+  operation: Operation,
+  { messages }: Wording,
+): string {
+  const { overlines } = messages.updates;
+  const running = operation.state === "running";
+  if (isRestore(operation)) {
+    return running ? overlines.restoreRunning : overlines.restoreFinished;
+  }
+  return running
+    ? overlines.installationRunning
+    : overlines.installationFinished;
 }
 
-export function stepsLabel(operation: Operation): string {
+export function stepsLabel(
+  operation: Operation,
+  { messages }: Wording,
+): string {
   return isRestore(operation)
-    ? "Steps of the restore"
-    : "Steps of the installation";
+    ? messages.updates.stepsOfRestore
+    : messages.updates.stepsOfInstallation;
 }
 
-export function operationTitle(operation: Operation): string {
+export function operationTitle(
+  operation: Operation,
+  { messages }: Wording,
+): string {
+  const words = messages.updates;
+  const { toVersion, fromVersion } = operation;
   if (isRestore(operation)) {
-    return RESTORE_TITLES[operation.state];
+    return words.restoreTitles[operation.state];
   }
-  const going =
-    operation.direction === "downgrade" ? "Going back to" : "Installing";
   switch (operation.state) {
     case "running":
-      return `${going} LifeOS ${operation.toVersion}`;
+      return operation.direction === "downgrade"
+        ? words.goingBackTo(toVersion)
+        : words.installing(toVersion);
     case "succeeded":
-      return `LifeOS ${operation.toVersion} is installed`;
+      return words.installed(toVersion);
     case "not-applied":
-      return `LifeOS ${operation.toVersion} was not installed`;
+      return words.notInstalled(toVersion);
     case "rolled-back":
-      return `Version ${operation.toVersion} failed and LifeOS went back to ${operation.fromVersion}`;
+      return words.rolledBack(toVersion, fromVersion);
     case "failed":
-      return `Version ${operation.toVersion} failed, and going back to ${operation.fromVersion} failed too`;
+      return words.rollbackFailed(toVersion, fromVersion);
   }
 }
 
-export function operationSummary(operation: Operation): string {
+export function operationSummary(
+  operation: Operation,
+  wording: Wording,
+): string {
   if (isRestore(operation)) {
-    return restoreSummary(operation);
+    return restoreSummary(operation, wording);
   }
+  const words = wording.messages.updates;
+  const reason = reasonText(operation, wording);
   switch (operation.state) {
     case "running":
-      return "LifeOS restarts during the installation: this page reconnects by itself.";
+      return words.installRunning;
     case "succeeded":
       return operation.failure === "handover-failed"
-        ? `${operation.reason ?? ""} Everything else runs normally.`.trim()
-        : `Version ${operation.toVersion} runs and is healthy. Reload the page to use it.`;
+        ? words.restRunsNormally(reason)
+        : words.runsHealthy(operation.toVersion);
     case "not-applied":
-      return `Nothing changed: version ${operation.fromVersion} still runs. ${operation.reason ?? ""}`.trim();
+      return words.stillRuns(operation.fromVersion, reason);
     case "rolled-back":
-      return operation.reason ?? "The new version did not become healthy.";
+      return operation.reason === null ? words.notHealthy : reason;
     case "failed":
-      return `${operation.reason ?? ""} System status says what to do.`.trim();
+      return words.statusSaysWhatToDo(reason);
   }
 }
 
-export function resultLine(operation: Operation): string {
+export function resultLine(operation: Operation, wording: Wording): string {
   if (isRestore(operation)) {
-    return restoreResultLine(operation);
+    return restoreResultLine(operation, wording);
   }
+  const words = wording.messages.updates;
   switch (operation.state) {
     case "running":
-      return currentStep(operation) ?? "Preparing…";
+      return currentStep(operation, wording) ?? words.preparing;
     case "succeeded":
-      return `LifeOS ${operation.toVersion} runs.`;
+      return words.resultRuns(operation.toVersion);
     case "not-applied":
-      return `Nothing changed: LifeOS ${operation.fromVersion} still runs.`;
+      return words.resultStillRuns(operation.fromVersion);
     case "rolled-back":
-      return `LifeOS runs ${operation.fromVersion} again.`;
+      return words.resultRunsAgain(operation.fromVersion);
     case "failed":
-      return "LifeOS needs attention.";
+      return words.needsAttention;
   }
 }
 
-const FAILURE_ACTIONS: Readonly<Partial<Record<FailureCode, string>>> = {
-  "pull-unauthorized":
-    "Renew the registry token on the server, as the runbook explains, then install the version again.",
-  "pull-failed":
-    "Check that the server reaches the internet, then install the version again.",
-  "backup-failed":
-    "Nothing was installed. Check the free space and the backup service in System status.",
-  "health-timeout":
-    "The details show the logs of the services that did not start.",
-  unhealthy: "The details show the logs of the service that kept stopping.",
-  "migration-failed": "The details show the logs of the migrations.",
-  "rollback-failed":
-    "LifeOS may not run normally. Follow System status, or the command-line way of the runbook.",
-};
-
-export function failureAction(operation: Operation): string | null {
+export function failureAction(
+  operation: Operation,
+  { messages }: Wording,
+): string | null {
+  const actions: Readonly<Partial<Record<FailureCode, string>>> =
+    messages.updates.failureActions;
   return operation.failure === null
     ? null
-    : (FAILURE_ACTIONS[operation.failure] ?? null);
+    : (actions[operation.failure] ?? null);
 }
 
-export function noticeTitle(operation: Operation): string {
+export function noticeTitle(operation: Operation, wording: Wording): string {
+  const words = wording.messages.updates;
   if (operation.trigger === "automatic" && operation.state === "succeeded") {
-    return `LifeOS was updated to ${operation.toVersion} overnight`;
+    return words.updatedOvernight(operation.toVersion);
   }
   if (operation.trigger === "automatic" && operation.state === "not-applied") {
-    return `Version ${operation.toVersion} was not installed overnight`;
+    return words.notInstalledOvernight(operation.toVersion);
   }
-  return operationTitle(operation);
+  return operationTitle(operation, wording);
 }
 
 export function releaseOf(
@@ -251,114 +297,109 @@ export function runbookUrl(
     : `${release.sourceUrl}${RUNBOOK_PATH}#${section}`;
 }
 
-export function releaseDate(release: Release): string {
-  return formatFileDate(new Date(release.publishedAt)).split(",")[0] ?? "";
+export function releaseDate(release: Release, { formats }: Wording): string {
+  return formats.formatDayMonthYear(new Date(release.publishedAt));
 }
 
-export function releaseAction(release: Release): string | null {
+export function releaseAction(
+  release: Release,
+  { messages }: Wording,
+): string | null {
   if (release.refusal !== null) {
     return null;
   }
   return release.relation === "older"
-    ? `Go back to ${release.version}`
-    : `Install ${release.version}`;
+    ? messages.updates.goBackTo(release.version)
+    : messages.updates.install(release.version);
 }
 
-export function releaseRefusalText(release: Release): string | null {
-  switch (release.refusal) {
-    case "no-updater":
-      return `Version ${release.version} has no updater, so going back to it is done from the command line (runbook, "Go back to an earlier version").`;
-    default:
-      return null;
-  }
+export function releaseRefusalText(
+  release: Release,
+  { messages }: Wording,
+): string | null {
+  return release.refusal === "no-updater"
+    ? messages.updates.noUpdaterInVersion(release.version)
+    : null;
 }
 
-export function restoreWarning(plan: PlanResponse): string | null {
-  if (plan.restore === null) {
-    return null;
-  }
-  const date = dateOf(plan.restore.createdAt);
-  return `Going back to ${plan.version} restores the backup of ${date}, taken when LifeOS left ${plan.version}. Everything entered in LifeOS since ${date} will be lost from LifeOS. It is kept in a backup taken just before the restore, so it can still be recovered from the command line.`;
+export function restoreWarning(
+  plan: PlanResponse,
+  wording: Wording,
+): string | null {
+  return plan.restore === null
+    ? null
+    : wording.messages.updates.restoreWarning(
+        plan.version,
+        dateOf(plan.restore.createdAt, wording),
+      );
 }
 
-export function planNote(plan: PlanResponse): string {
+export function planNote(plan: PlanResponse, { messages }: Wording): string {
+  const words = messages.updates;
   if (plan.refusal !== null) {
-    return plan.refusal.message;
+    return words.planRefusal(plan.refusal.code, plan.refusal.message);
   }
   if (plan.direction === "update") {
-    return `LifeOS backs up the database, installs ${plan.version}, checks that it is healthy and goes back to ${plan.installedVersion} by itself if it is not.`;
+    return words.planUpdate(plan.version, plan.installedVersion);
   }
-  return plan.restore === null
-    ? `Nothing migrated the database since ${plan.version}, so no backup needs to be restored. A backup is taken first.`
-    : "";
+  return plan.restore === null ? words.planNothingMigrated(plan.version) : "";
 }
 
-export function releasesStateText(state: ReleasesState): string | null {
+export function releasesStateText(
+  state: ReleasesState,
+  { messages }: Wording,
+): string | null {
+  const words = messages.updates.releasesState;
   switch (state.status) {
     case "readable":
       return null;
     case "no-token":
-      return "Releases cannot be read: no releases token is set. Enter one under Tokens.";
+      return words.noToken;
     case "not-configured":
-      return "This build does not know its repository, so it cannot read releases.";
+      return words.notConfigured;
     case "unreachable":
-      return `Releases cannot be read right now. ${state.detail ?? ""}`.trim();
+      return words.unreachable(state.detail ?? "");
     case "refused":
-      return `GitHub refused the releases token. ${state.detail ?? ""} Enter a new one under Tokens.`;
+      return words.refused(state.detail ?? "");
   }
 }
 
-export function updaterStatusText(updates: UpdatesResponse): string | null {
+export function updaterStatusText(
+  updates: UpdatesResponse,
+  { messages }: Wording,
+): string | null {
+  const words = messages.updates.updaterState;
   switch (updates.updaterStatus) {
     case "reachable":
       return null;
     case "not-configured":
-      return "This LifeOS runs without its updater: versions are installed from the command line.";
+      return words.notConfigured;
     case "unreachable":
-      return "The updater does not answer, so nothing can be installed right now. System status says what to do.";
+      return words.unreachable;
   }
 }
 
-export const STATE_WORDS: Readonly<Record<Operation["state"], string>> = {
-  running: "In progress",
-  succeeded: "Installed",
-  "not-applied": "Not installed",
-  "rolled-back": "Went back",
-  failed: "Needs attention",
-};
-
-export const TRIGGER_WORDS: Readonly<Record<Operation["trigger"], string>> = {
-  user: "from LifeOS",
-  automatic: "automatically",
-  "command-line": "from the command line",
-};
-
-const RESTORE_STATE_WORDS: Readonly<Record<Operation["state"], string>> = {
-  running: "In progress",
-  succeeded: "Undone",
-  "not-applied": "Not undone",
-  "rolled-back": "Not undone",
-  failed: "Needs attention",
-};
-
-export const UNDO_HISTORY_TITLE = "Undo of the fresh start";
-
-export function stateWord(operation: Operation): string {
-  return (isRestore(operation) ? RESTORE_STATE_WORDS : STATE_WORDS)[
+export function stateWord(operation: Operation, { messages }: Wording): string {
+  const { restoreStateWords, stateWords } = messages.updates;
+  return (isRestore(operation) ? restoreStateWords : stateWords)[
     operation.state
   ];
 }
 
-export function historyTitle(operation: Operation): string {
+export function historyTitle(
+  operation: Operation,
+  { messages }: Wording,
+): string {
   return isRestore(operation)
-    ? UNDO_HISTORY_TITLE
+    ? messages.updates.undoHistoryTitle
     : `${operation.fromVersion} → ${operation.toVersion}`;
 }
 
-export function historyLine(operation: Operation): string {
-  return `${historyTitle(operation)}, ${historyWhen(operation)}`;
+export function historyWhen(operation: Operation, wording: Wording): string {
+  const trigger = wording.messages.updates.triggerWords[operation.trigger];
+  return `${trigger}, ${dateOf(operation.startedAt, wording)}`;
 }
 
-export function historyWhen(operation: Operation): string {
-  return `${TRIGGER_WORDS[operation.trigger]}, ${dateOf(operation.startedAt)}`;
+export function historyLine(operation: Operation, wording: Wording): string {
+  return `${historyTitle(operation, wording)}, ${historyWhen(operation, wording)}`;
 }

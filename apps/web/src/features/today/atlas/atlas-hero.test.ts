@@ -3,17 +3,14 @@ import { describe, expect, it } from "vitest";
 import { SCORE, scoreHistory } from "../../../../test/score-fixtures";
 import { weightPlan } from "../../../../test/weight-plan-fixtures";
 import {
-  HIGHEST_LEVEL_TEXT,
-  SAME_LEVEL_TEXT,
   levelComparison,
   levelProgress,
-  levelText,
   levelView,
   milestoneLine,
-  pointsText,
   radarView,
   scoreTrend,
 } from "./atlas-hero";
+import { englishWording } from "../../../style";
 
 function scored(
   total: number,
@@ -23,54 +20,70 @@ function scored(
   return { ...SCORE, total, change, level };
 }
 
+const heroWords = englishWording.messages.today.score;
+
 describe("the level of the Atlas hero", () => {
   it("names a level with its number, 0 and 10 included", () => {
-    expect(levelText(0)).toBe("Level 0");
-    expect(levelText(8)).toBe("Level 8");
-    expect(levelText(10)).toBe("Level 10");
+    expect(heroWords.level("0")).toBe("Level 0");
+    expect(heroWords.level("8")).toBe("Level 8");
+    expect(heroWords.level("10")).toBe("Level 10");
   });
 
   it("counts the points in the singular for one point", () => {
-    expect(pointsText(1)).toBe("1 point");
-    expect(pointsText(76)).toBe("76 points");
-    expect(pointsText(100)).toBe("100 points");
+    expect(heroWords.points(1)).toBe("1 point");
+    expect(heroWords.points(76)).toBe("76 points");
+    expect(heroWords.points(100)).toBe("100 points");
   });
 
   it("compares the level with the level a month ago", () => {
-    expect(levelComparison({ current: 8, earlier: 6, next: null })).toBe(
-      "up from level 6 a month ago",
-    );
-    expect(levelComparison({ current: 8, earlier: 8, next: null })).toBe(
-      SAME_LEVEL_TEXT,
-    );
-    expect(levelComparison({ current: 7, earlier: 9, next: null })).toBe(
-      "down from level 9 a month ago",
-    );
+    expect(
+      levelComparison({ current: 8, earlier: 6, next: null }, englishWording),
+    ).toBe("up from level 6 a month ago");
+    expect(
+      levelComparison({ current: 8, earlier: 8, next: null }, englishWording),
+    ).toBe("same level as a month ago");
+    expect(
+      levelComparison({ current: 7, earlier: 9, next: null }, englishWording),
+    ).toBe("down from level 9 a month ago");
   });
 
   it("gives the points to the next level, a full level at a boundary, and the highest level at 1000", () => {
     expect(
-      levelProgress({ current: 8, earlier: 8, next: { level: 9, points: 76 } }),
+      levelProgress(
+        { current: 8, earlier: 8, next: { level: 9, points: 76 } },
+        englishWording,
+      ),
     ).toEqual({ figure: "76 points", rest: "to level 9" });
     expect(
-      levelProgress({
-        current: 8,
-        earlier: 8,
-        next: { level: 9, points: 100 },
-      }),
+      levelProgress(
+        {
+          current: 8,
+          earlier: 8,
+          next: { level: 9, points: 100 },
+        },
+        englishWording,
+      ),
     ).toEqual({ figure: "100 points", rest: "to level 9" });
     expect(
-      levelProgress({ current: 9, earlier: 9, next: { level: 10, points: 1 } }),
+      levelProgress(
+        { current: 9, earlier: 9, next: { level: 10, points: 1 } },
+        englishWording,
+      ),
     ).toEqual({ figure: "1 point", rest: "to level 10" });
     expect(
-      levelProgress({
-        current: 0,
-        earlier: 0,
-        next: { level: 1, points: 100 },
-      }),
+      levelProgress(
+        {
+          current: 0,
+          earlier: 0,
+          next: { level: 1, points: 100 },
+        },
+        englishWording,
+      ),
     ).toEqual({ figure: "100 points", rest: "to level 1" });
-    expect(levelProgress({ current: 10, earlier: 10, next: null })).toEqual({
-      figure: HIGHEST_LEVEL_TEXT,
+    expect(
+      levelProgress({ current: 10, earlier: 10, next: null }, englishWording),
+    ).toEqual({
+      figure: "Highest level",
       rest: null,
     });
   });
@@ -78,7 +91,7 @@ describe("the level of the Atlas hero", () => {
 
 describe("levelView", () => {
   it("shows the level, the score out of 1000, the change in 30 days and the biggest gain", () => {
-    const view = levelView(SCORE, null);
+    const view = levelView(SCORE, null, englishWording);
 
     expect(view).toMatchObject({
       label: "Evolution score",
@@ -103,10 +116,11 @@ describe("levelView", () => {
       levelView(
         scored(0, { current: 0, earlier: 0, next: { level: 1, points: 100 } }),
         null,
+        englishWording,
       ),
     ).toMatchObject({
       level: "Level 0",
-      comparison: SAME_LEVEL_TEXT,
+      comparison: "same level as a month ago",
       progress: { figure: "100 points", rest: "to level 1" },
       meter: { value: 0 },
     });
@@ -114,11 +128,12 @@ describe("levelView", () => {
       levelView(
         scored(1000, { current: 10, earlier: 9, next: null }, 64),
         null,
+        englishWording,
       ),
     ).toMatchObject({
       level: "Level 10",
       comparison: "up from level 9 a month ago",
-      progress: { figure: HIGHEST_LEVEL_TEXT, rest: null },
+      progress: { figure: "Highest level", rest: null },
       meter: { value: 1000 },
     });
   });
@@ -132,7 +147,7 @@ describe("levelView", () => {
       ),
       pillars: SCORE.pillars.map((pillar) => ({ ...pillar, change: -5 })),
     };
-    const view = levelView(fallen, null);
+    const view = levelView(fallen, null, englishWording);
 
     expect(view.gain).toBeNull();
     expect(view.change).toMatchObject({
@@ -143,7 +158,7 @@ describe("levelView", () => {
   });
 
   it("waits for the score, and keeps the note of a fresh start", () => {
-    const view = levelView(undefined, { day: 3, days: 30 });
+    const view = levelView(undefined, { day: 3, days: 30 }, englishWording);
 
     expect(view).toMatchObject({
       level: "Level –",
@@ -163,6 +178,7 @@ describe("scoreTrend", () => {
   it("gives the weekly totals of the history and a summary", () => {
     const trend = scoreTrend(
       scoreHistory("2026-10-01", "2026-11-13", (index) => 400 + index * 10),
+      englishWording,
     );
 
     expect(trend.values[0]).toBe(400);
@@ -171,14 +187,14 @@ describe("scoreTrend", () => {
   });
 
   it("draws nothing without history", () => {
-    expect(scoreTrend(undefined).values).toEqual([]);
-    expect(scoreTrend({ weeks: [] }).values).toEqual([]);
+    expect(scoreTrend(undefined, englishWording).values).toEqual([]);
+    expect(scoreTrend({ weeks: [] }, englishWording).values).toEqual([]);
   });
 });
 
 describe("radarView", () => {
   it("puts Health at the top, then Social and Learning clockwise, each with its share and points", () => {
-    const view = radarView(SCORE);
+    const view = radarView(SCORE, englishWording);
 
     expect(
       view.axes.map((axis) => [
@@ -210,7 +226,10 @@ describe("radarView", () => {
 
   it("waits for the score with empty axes", () => {
     expect(
-      radarView(undefined).axes.map((axis) => [axis.fraction, axis.valueText]),
+      radarView(undefined, englishWording).axes.map((axis) => [
+        axis.fraction,
+        axis.valueText,
+      ]),
     ).toEqual([
       [null, "–"],
       [null, "–"],
@@ -231,7 +250,7 @@ describe("milestoneLine", () => {
       },
     });
 
-    expect(milestoneLine(plan, "2026-11-13")).toEqual({
+    expect(milestoneLine(plan, "2026-11-13", englishWording)).toEqual({
       title: "Under 100 kg",
       marker: "body",
       fraction: 0.85,
@@ -243,8 +262,12 @@ describe("milestoneLine", () => {
 
   it("is absent without a next threshold", () => {
     expect(
-      milestoneLine(weightPlan({ nextThreshold: null }), "2026-11-13"),
+      milestoneLine(
+        weightPlan({ nextThreshold: null }),
+        "2026-11-13",
+        englishWording,
+      ),
     ).toBeNull();
-    expect(milestoneLine(undefined, "2026-11-13")).toBeNull();
+    expect(milestoneLine(undefined, "2026-11-13", englishWording)).toBeNull();
   });
 });

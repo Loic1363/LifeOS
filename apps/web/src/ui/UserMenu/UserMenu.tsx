@@ -12,6 +12,7 @@ import { ChoiceCards, type ChoiceCardOption } from "../ChoiceCards/ChoiceCards";
 import { Icon } from "../Icon/Icon";
 import { UserChip } from "../UserChip/UserChip";
 import styles from "./UserMenu.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface UserMenuChooser {
   key: string;
@@ -54,6 +55,7 @@ export function UserMenu({
   onEditProfile,
   onOpenSettings,
 }: UserMenuProps): ReactElement {
+  const words = useWording().messages.frame.account;
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<MenuView>(CLOSED_MENU);
   const container = useRef<HTMLDivElement>(null);
@@ -167,7 +169,7 @@ export function UserMenu({
           id={menuId}
           className={styles["list"]}
           role="menu"
-          aria-label="Account"
+          aria-label={words.menu}
           onKeyDown={moveFocus}
         >
           <button
@@ -178,7 +180,7 @@ export function UserMenu({
               run(onEditProfile);
             }}
           >
-            Edit profile
+            {words.editProfile}
           </button>
           <button
             type="button"
@@ -188,7 +190,7 @@ export function UserMenu({
               run(onOpenSettings);
             }}
           >
-            Settings
+            {words.settings}
           </button>
           <div className={styles["separator"]} role="separator" />
           {choosers.map((option) => (
@@ -197,7 +199,7 @@ export function UserMenu({
               type="button"
               role="menuitem"
               aria-haspopup="true"
-              aria-label={`${option.label}: ${chosenLabel(option)}`}
+              aria-label={words.choice(option.label, chosenLabel(option))}
               data-chooser={option.key}
               className={styles["item"]}
               onClick={() => {
@@ -224,7 +226,7 @@ export function UserMenu({
           <button
             type="button"
             className={styles["back"]}
-            aria-label={`Back to the account menu from ${chooser.label}`}
+            aria-label={words.backFrom(chooser.label)}
             onClick={() => {
               backToMenu(chooser.key);
             }}

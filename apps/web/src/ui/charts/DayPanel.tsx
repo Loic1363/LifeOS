@@ -1,6 +1,6 @@
 import { Fragment, type ReactElement, type ReactNode } from "react";
 import styles from "./DayPanel.module.css";
-import { DAY_VALUE_HEADING, WEEK_AVERAGE_HEADING } from "./day-readings";
+import { useWording } from "../wording/WordingProvider";
 
 export type PanelSide = "left" | "right" | "under";
 
@@ -32,6 +32,7 @@ export function DayPanel({
   x,
   side,
 }: DayPanelProps): ReactElement {
+  const words = useWording().messages.charts;
   const averaged = readings.some(({ average }) => average !== null);
   return (
     <div
@@ -45,8 +46,8 @@ export function DayPanel({
       <span className={styles["day"]}>{heading}</span>
       {averaged && (
         <>
-          <span className={styles["heading"]}>{DAY_VALUE_HEADING}</span>
-          <span className={styles["heading"]}>{WEEK_AVERAGE_HEADING}</span>
+          <span className={styles["heading"]}>{words.thatDay}</span>
+          <span className={styles["heading"]}>{words.weekAverage}</span>
         </>
       )}
       {readings.map(({ key, label, swatch, value, average }) => (

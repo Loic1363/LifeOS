@@ -205,10 +205,11 @@ describe("/api/statistics/start", () => {
     expect((await read()).from).toBe("2026-09-17");
   });
 
-  it("leaves the theme and the style as they are", async () => {
+  it("leaves the theme, the style and the language as they are", async () => {
     settings = new FakeSettingsRepository({
       themeId: "default-dark",
       styleId: "source",
+      language: "fr",
       statisticsFrom: null,
     });
     await change("2026-11-25", 200);
@@ -216,6 +217,7 @@ describe("/api/statistics/start", () => {
     expect(await settings.load()).toMatchObject({
       themeId: "default-dark",
       styleId: "source",
+      language: "fr",
     });
   });
 

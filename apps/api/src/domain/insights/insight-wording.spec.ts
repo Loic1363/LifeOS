@@ -18,7 +18,11 @@ import {
   weightMetric,
 } from "./chart-metrics.js";
 import type { Fact, StreakSide } from "./fact.js";
-import { SENTENCE_MAX_LENGTH } from "./insight-thresholds.js";
+import {
+  FRENCH_SENTENCE_MAX_LENGTH,
+  SENTENCE_MAX_LENGTH,
+} from "./insight-thresholds.js";
+import { CAUSAL_OR_MEDICAL_IN_FRENCH } from "../../../test/cautious-words.js";
 import type { InsightUnit } from "./insight-values.js";
 import { sentenceOf } from "./insight-wording.js";
 import type { Direction, Metric, Tone } from "./metric.js";
@@ -80,6 +84,7 @@ describe("a record sentence", () => {
       record(settledPoint(TODAY, 79), "high", "good", 15),
       SLEEP_SCORE,
       TODAY,
+      "en",
     );
 
     expect(sentence).toEqual({
@@ -100,6 +105,7 @@ describe("a record sentence", () => {
         record(settledPoint(TODAY, 58), "low", "bad", 20),
         SLEEP_SCORE,
         TODAY,
+        "en",
       ).text,
     ).toBe("58 last night, your lowest in 20 nights");
   });
@@ -109,6 +115,7 @@ describe("a record sentence", () => {
       record(settledPoint(TODAY, 52), "low", "good", 12),
       RESTING_HEART_RATE,
       TODAY,
+      "en",
     );
 
     expect(sentence.text).toBe("52 bpm today, your lowest in 12 days");
@@ -121,6 +128,7 @@ describe("a record sentence", () => {
         record(settledPoint(TODAY, 64), "high", "bad", 9),
         RESTING_HEART_RATE,
         TODAY,
+        "en",
       ).text,
     ).toBe("64 bpm today, your highest in 9 days");
   });
@@ -131,6 +139,7 @@ describe("a record sentence", () => {
         record(settledPoint(TODAY, 9), "high", "bad", 8),
         ALCOHOLIC_DRINKS,
         TODAY,
+        "en",
       ).text,
     ).toBe("9 drinks this week, your most in 8 weeks");
     expect(
@@ -138,6 +147,7 @@ describe("a record sentence", () => {
         record(settledPoint(LAST_MONDAY, 2), "low", "bad", 5),
         ALCOHOL_FREE_DAYS,
         TODAY,
+        "en",
       ).text,
     ).toBe("2 days last week, your fewest in 5 weeks");
     expect(
@@ -145,6 +155,7 @@ describe("a record sentence", () => {
         record(settledPoint(YESTERDAY, 5), "high", "neutral", 9),
         COFFEE,
         TODAY,
+        "en",
       ).text,
     ).toBe("5 cups yesterday, your most in 9 days");
   });
@@ -155,6 +166,7 @@ describe("a record sentence", () => {
         record(settledPoint(THURSDAY, 74), "high", "good", 8),
         SLEEP_SCORE,
         TODAY,
+        "en",
       ).text,
     ).toBe("74 on 12 Nov, your best in 8 nights");
     expect(
@@ -167,6 +179,7 @@ describe("a record sentence", () => {
         ),
         RUNNING_DISTANCE,
         TODAY,
+        "en",
       ).text,
     ).toBe("24.5 km in week 45, your best in 6 weeks");
   });
@@ -180,13 +193,15 @@ describe("a record sentence", () => {
     };
 
     expect(
-      sentenceOf(record(capped, "high", "good", 9), SLEEP_DURATION, TODAY).text,
+      sentenceOf(record(capped, "high", "good", 9), SLEEP_DURATION, TODAY, "en")
+        .text,
     ).toBe("9 h 10 min last night, your best in 9 nights");
     expect(
       sentenceOf(
         record(settledPoint(TODAY, 15000), "low", "bad", 11),
         SLEEP_DURATION,
         TODAY,
+        "en",
       ).text,
     ).toBe("4 h 10 min last night, your shortest in 11 nights");
   });
@@ -196,6 +211,7 @@ describe("a record sentence", () => {
       record(settledPoint(TODAY, 6120), "high", "good", 12),
       DEEP_SLEEP,
       TODAY,
+      "en",
     );
 
     expect(sentence.text).toBe(
@@ -211,6 +227,7 @@ describe("a record sentence", () => {
         record(settledPoint(TODAY, 2400), "low", "bad", 8),
         DEEP_SLEEP,
         TODAY,
+        "en",
       ).text,
     ).toBe("Deep sleep 40 min last night, your least in 8 nights");
   });
@@ -221,6 +238,7 @@ describe("a record sentence", () => {
         record(settledPoint(LAST_MONDAY, 1200), "high", "good", 4),
         gymVolumeMetric("kg"),
         TODAY,
+        "en",
       ),
     ).toMatchObject({
       text: "1,200 kg last week, your best in 4 weeks",
@@ -234,6 +252,7 @@ describe("a record sentence", () => {
         record(settledPoint(TODAY, 100.8), "low", "good", 9),
         weightMetric("lower"),
         TODAY,
+        "en",
       ).text,
     ).toBe("100.8 kg today, your lowest in 9 weigh-ins");
     expect(
@@ -241,6 +260,7 @@ describe("a record sentence", () => {
         record(settledPoint(TODAY, 100.8), "low", "neutral", 9),
         weightMetric("neutral"),
         TODAY,
+        "en",
       ).tone,
     ).toBe("neutral");
   });
@@ -248,7 +268,9 @@ describe("a record sentence", () => {
 
 describe("a streak sentence", () => {
   it("counts the periods on one side of the average", () => {
-    expect(sentenceOf(streak("above", "good", 5), SLEEP_SCORE, TODAY)).toEqual({
+    expect(
+      sentenceOf(streak("above", "good", 5), SLEEP_SCORE, TODAY, "en"),
+    ).toEqual({
       text: "5 nights above your average in a row",
       parts: [
         { text: "5", figure: true },
@@ -258,35 +280,37 @@ describe("a streak sentence", () => {
       rule: "streak",
       period: { kind: "day", date: TODAY },
     });
-    expect(sentenceOf(streak("below", "bad", 3), STEPS, TODAY).text).toBe(
+    expect(sentenceOf(streak("below", "bad", 3), STEPS, TODAY, "en").text).toBe(
       "3 days below your average in a row",
     );
     expect(
-      sentenceOf(streak("above", "bad", 4), ALCOHOLIC_DRINKS, TODAY).text,
+      sentenceOf(streak("above", "bad", 4), ALCOHOLIC_DRINKS, TODAY, "en").text,
     ).toBe("4 weeks above your average in a row");
   });
 
   it("names the second series of a chart", () => {
-    expect(sentenceOf(streak("below", "bad", 4), DEEP_SLEEP, TODAY).text).toBe(
-      "4 nights of deep sleep below your average in a row",
-    );
+    expect(
+      sentenceOf(streak("below", "bad", 4), DEEP_SLEEP, TODAY, "en").text,
+    ).toBe("4 nights of deep sleep below your average in a row");
   });
 
   it("is judged against the plan for the weight", () => {
     const metric = weightMetric("lower");
 
-    expect(sentenceOf(streak("onPlan", "good", 5), metric, TODAY).text).toBe(
-      "5 weigh-ins on plan in a row",
-    );
-    expect(sentenceOf(streak("behindPlan", "bad", 3), metric, TODAY).text).toBe(
-      "3 weigh-ins behind plan in a row",
-    );
+    expect(
+      sentenceOf(streak("onPlan", "good", 5), metric, TODAY, "en").text,
+    ).toBe("5 weigh-ins on plan in a row");
+    expect(
+      sentenceOf(streak("behindPlan", "bad", 3), metric, TODAY, "en").text,
+    ).toBe("3 weigh-ins behind plan in a row");
   });
 });
 
 describe("a week sentence", () => {
   it("says best for a good high week and marks its last day", () => {
-    expect(sentenceOf(week("high", "good", 6), SLEEP_SCORE, TODAY)).toEqual({
+    expect(
+      sentenceOf(week("high", "good", 6), SLEEP_SCORE, TODAY, "en"),
+    ).toEqual({
       text: "Your best week in 6 weeks",
       parts: [
         { text: "Your best week in ", figure: false },
@@ -300,21 +324,21 @@ describe("a week sentence", () => {
   });
 
   it("uses lowest and highest otherwise", () => {
-    expect(sentenceOf(week("low", "bad", 4), SLEEP_SCORE, TODAY).text).toBe(
-      "Your lowest week in 4 weeks",
-    );
     expect(
-      sentenceOf(week("low", "good", 5), RESTING_HEART_RATE, TODAY).text,
+      sentenceOf(week("low", "bad", 4), SLEEP_SCORE, TODAY, "en").text,
+    ).toBe("Your lowest week in 4 weeks");
+    expect(
+      sentenceOf(week("low", "good", 5), RESTING_HEART_RATE, TODAY, "en").text,
     ).toBe("Your lowest week in 5 weeks");
-    expect(sentenceOf(week("high", "bad", 4), STRESS, TODAY).text).toBe(
+    expect(sentenceOf(week("high", "bad", 4), STRESS, TODAY, "en").text).toBe(
       "Your highest week in 4 weeks",
     );
   });
 
   it("names the second series of a chart", () => {
-    expect(sentenceOf(week("high", "good", 4), DEEP_SLEEP, TODAY).text).toBe(
-      "Your best week of deep sleep in 4 weeks",
-    );
+    expect(
+      sentenceOf(week("high", "good", 4), DEEP_SLEEP, TODAY, "en").text,
+    ).toBe("Your best week of deep sleep in 4 weeks");
   });
 });
 
@@ -325,6 +349,7 @@ describe("an average sentence", () => {
         average(settledPoint(TODAY, 61), "inLine", 60),
         SLEEP_SCORE,
         TODAY,
+        "en",
       ),
     ).toEqual({
       text: "In line with your 30-night average (60)",
@@ -345,6 +370,7 @@ describe("an average sentence", () => {
         average(settledPoint(YESTERDAY, 9900), "inLine", 9870.4),
         STEPS,
         TODAY,
+        "en",
       ).text,
     ).toBe("In line with your 30-day average (9,870 steps)");
     expect(
@@ -352,6 +378,7 @@ describe("an average sentence", () => {
         average(settledPoint(LAST_MONDAY, 18000), "inLine", 18400, 12),
         RUNNING_DISTANCE,
         TODAY,
+        "en",
       ).text,
     ).toBe("In line with your 12-week average (18.4 km)");
     expect(
@@ -359,6 +386,7 @@ describe("an average sentence", () => {
         average(settledPoint(TODAY, 100.8), "inLine", 100.912, 23),
         weightMetric("lower"),
         TODAY,
+        "en",
       ).text,
     ).toBe("In line with your 23-weigh-in average (100.9 kg)");
     expect(
@@ -366,6 +394,7 @@ describe("an average sentence", () => {
         average(settledPoint(LAST_MONDAY, 900), "inLine", 923.33, 12),
         gymVolumeMetric("kg"),
         TODAY,
+        "en",
       ).text,
     ).toBe("In line with your 12-week average (923 kg)");
   });
@@ -376,6 +405,7 @@ describe("an average sentence", () => {
         average(settledPoint(TODAY, 56), "below", 60),
         SLEEP_SCORE,
         TODAY,
+        "en",
       ),
     ).toEqual({
       text: "56 last night, 30-night average 60",
@@ -392,6 +422,7 @@ describe("an average sentence", () => {
         average(settledPoint(YESTERDAY, 2250), "above", 1860),
         WATER,
         TODAY,
+        "en",
       ).text,
     ).toBe("2.25 L yesterday, 30-day average 1.86 L");
     expect(
@@ -399,6 +430,7 @@ describe("an average sentence", () => {
         average(settledPoint(TODAY, 22260), "below", 25920),
         SLEEP_DURATION,
         TODAY,
+        "en",
       ).text,
     ).toBe("6 h 11 min last night, 30-night average 7 h 12 min");
   });
@@ -490,7 +522,9 @@ function everyFact({ metric, value }: Extreme): readonly Fact[] {
 
 describe("every sentence", () => {
   const sentences = EXTREMES.flatMap((extreme) =>
-    everyFact(extreme).map((fact) => sentenceOf(fact, extreme.metric, TODAY)),
+    everyFact(extreme).map((fact) =>
+      sentenceOf(fact, extreme.metric, TODAY, "en"),
+    ),
   );
 
   it("is written for every metric, rule, direction and date", () => {
@@ -527,5 +561,68 @@ describe("every sentence", () => {
       );
       expect(sentence.parts.filter((part) => part.figure)).toHaveLength(1);
     }
+  });
+});
+
+describe("every sentence in French", () => {
+  const sentences = EXTREMES.flatMap((extreme) =>
+    everyFact(extreme).map((fact) =>
+      sentenceOf(fact, extreme.metric, TODAY, "fr"),
+    ),
+  );
+
+  it("holds in eighty characters with the largest values", () => {
+    const tooLong = sentences
+      .map((sentence) => sentence.text)
+      .filter((text) => text.length > FRENCH_SENTENCE_MAX_LENGTH);
+
+    expect(FRENCH_SENTENCE_MAX_LENGTH).toBe(80);
+    expect(tooLong).toEqual([]);
+  });
+
+  it("is the text of its parts and shows exactly one figure", () => {
+    for (const sentence of sentences) {
+      expect(sentence.parts.map((part) => part.text).join("")).toBe(
+        sentence.text,
+      );
+      expect(sentence.parts.filter((part) => part.figure)).toHaveLength(1);
+    }
+  });
+
+  it("gives no reason, no advice and no judgement", () => {
+    expect(
+      sentences.filter(({ text }) => CAUSAL_OR_MEDICAL_IN_FRENCH.test(text)),
+    ).toEqual([]);
+  });
+
+  it("is natural French for each rule", () => {
+    const french = (fact: Fact, metric: Metric): string =>
+      sentenceOf(fact, metric, TODAY, "fr").text.replace(
+        /[\u00a0\u202f]/g,
+        " ",
+      );
+    const point = settledPoint(TODAY, 12480);
+
+    expect(french(record(point, "high", "good", 15), STEPS)).toBe(
+      "12 480 pas aujourd’hui, votre record sur 15 jours",
+    );
+    expect(french(record(point, "low", "bad", 15), STEPS)).toBe(
+      "12 480 pas aujourd’hui, votre minimum sur 15 jours",
+    );
+    expect(french(streak("above", "good", 5), DEEP_SLEEP)).toBe(
+      "5 nuits de sommeil profond d’affilée au-dessus de votre moyenne",
+    );
+    expect(french(week("high", "good", 8), SLEEP_SCORE)).toBe(
+      "Votre meilleure semaine sur 8 semaines",
+    );
+    expect(french(week("low", "bad", 8), SLEEP_SCORE)).toBe(
+      "Votre semaine la plus basse sur 8 semaines",
+    );
+    expect(french(average(point, "inLine", 9800), STEPS)).toBe(
+      "Proche de votre moyenne sur 30 jours (9 800 pas)",
+    );
+    expect(french(average(point, "above", 9800), STEPS)).toBe(
+      "12 480 pas aujourd’hui, moyenne de 9 800 pas sur 30 jours",
+    );
   });
 });

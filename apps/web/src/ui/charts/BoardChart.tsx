@@ -1,5 +1,5 @@
 import { memo, useId, useMemo, type ReactElement } from "react";
-import { formatLongDate } from "../../style";
+import type { Wording } from "../../style";
 import styles from "./BoardChart.module.css";
 import { boardModel } from "./board-model";
 import { dayPointing, usePointedDay, type DayCursor } from "./day-cursor";
@@ -130,16 +130,17 @@ export function panelSideOf(
 function readingsAt(
   series: readonly OverlaySeries[],
   index: number,
+  wording: Wording,
 ): readonly PanelReading[] {
   return series.map((each) => ({
     key: each.key,
     label: each.label,
     swatch: <SeriesSwatch area={each.area} pattern={each.pattern} />,
-    value: valueAt(each.values, index, each.formatValue),
+    value: valueAt(each.values, index, each.formatValue, wording),
     average:
       each.averages === null
         ? null
-        : valueAt(each.averages, index, each.formatValue),
+        : valueAt(each.averages, index, each.formatValue, wording),
   }));
 }
 
@@ -152,7 +153,7 @@ function BoardDay({
   cursor,
   span,
 }: DayProps): ReactElement {
-  const { metrics } = useChartStyle();
+  const { metrics, wording } = useChartStyle();
   const index = usePointedDay(cursor, days.length);
   const { box, positions } = model;
   const x = index === null ? undefined : positions[index];
@@ -192,8 +193,8 @@ function BoardDay({
             })}
           </svg>
           <DayPanel
-            heading={formatLongDate(day)}
-            readings={readingsAt(series, index)}
+            heading={wording.formats.formatLongDate(day)}
+            readings={readingsAt(series, index, wording)}
             x={x}
             side={panelSideOf(model, x, span)}
           />
@@ -201,9 +202,14 @@ function BoardDay({
       )}
       <div
         className={shared["reader"]}
-        aria-label={`${title}, day by day`}
+        aria-label={wording.messages.charts.dayByDay(title)}
         aria-describedby={summaryId}
-        aria-valuetext={readingText(series, days, index ?? days.length - 1)}
+        aria-valuetext={readingText(
+          series,
+          days,
+          index ?? days.length - 1,
+          wording,
+        )}
         {...pointReader({ positions, index, choose: cursor.point })}
         {...dayPointing(cursor, positions)}
       />

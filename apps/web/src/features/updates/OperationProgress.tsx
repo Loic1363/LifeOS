@@ -7,6 +7,7 @@ import {
   LinkButton,
   StatusNote,
   StepList,
+  useWording,
 } from "../../ui";
 import {
   elapsedText,
@@ -64,26 +65,29 @@ export function OperationProgress({
   onReload,
   onClose,
 }: OperationProgressProps): ReactElement {
+  const wording = useWording();
+  const { common, updates } = wording.messages;
+  const words = updates.dialogs;
   const running = operation.state === "running";
   const ticking = useTickingNow(running, now);
-  const action = failureAction(operation);
+  const action = failureAction(operation, wording);
   return (
     <Dialog
-      title={operationTitle(operation)}
-      overline={operationOverline(operation)}
+      title={operationTitle(operation, wording)}
+      overline={operationOverline(operation, wording)}
       presentation={presentation}
       onClose={running ? () => undefined : onClose}
       footer={
         running ? undefined : (
           <>
-            <LinkButton onClick={onDetails}>Details</LinkButton>
+            <LinkButton onClick={onDetails}>{common.details}</LinkButton>
             {operation.state === "succeeded" ? (
               <Button variant="primary" onClick={onReload}>
-                Reload LifeOS
+                {words.reload}
               </Button>
             ) : (
               <Button variant="primary" onClick={onClose}>
-                Close
+                {common.close}
               </Button>
             )}
           </>
@@ -92,35 +96,38 @@ export function OperationProgress({
     >
       <div className={styles["progress"]}>
         <div className={styles["progressFacts"]}>
-          <span className={styles["current"]}>{resultLine(operation)}</span>
-          <span className={styles["elapsed"]} aria-label="Elapsed time">
-            {elapsedText(operation, ticking)}
+          <span className={styles["current"]}>
+            {resultLine(operation, wording)}
+          </span>
+          <span className={styles["elapsed"]} aria-label={words.elapsed}>
+            {elapsedText(operation, ticking, wording)}
           </span>
         </div>
         {running && reconnecting && (
-          <StatusNote
-            tone="progress"
-            text="LifeOS is restarting. This page reconnects by itself."
-          />
+          <StatusNote tone="progress" text={words.restarting} />
         )}
         {!running && (
           <div className={styles["result"]} data-state={resultTone(operation)}>
             <p className={styles["resultTitle"]}>
-              {operation.state === "succeeded" ? "Done" : "What happened"}
+              {operation.state === "succeeded"
+                ? words.done
+                : words.whatHappened}
             </p>
             <p className={styles["resultText"]}>
-              {operationSummary(operation)}
+              {operationSummary(operation, wording)}
             </p>
             {action !== null && (
               <p className={styles["resultText"]}>{action}</p>
             )}
           </div>
         )}
-        <StepList label={stepsLabel(operation)} steps={stepItems(operation)} />
+        <StepList
+          label={stepsLabel(operation, wording)}
+          steps={stepItems(operation, wording)}
+        />
         {running && (
           <p className={styles["note"]}>
-            {operationSummary(operation)} You can keep this page open, or come
-            back to it.
+            {words.keepOpen(operationSummary(operation, wording))}
           </p>
         )}
       </div>

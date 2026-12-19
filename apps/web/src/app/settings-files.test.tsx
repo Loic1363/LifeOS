@@ -17,6 +17,7 @@ import {
   passwordInputOf,
 } from "../features/settings/files-password-draft";
 import { appRoutes } from "./routes";
+import { englishWording } from "../style";
 
 let api: FakeApi;
 
@@ -78,18 +79,25 @@ describe("a password being typed", () => {
   });
 
   it("needs eight characters, twice the same, and the current one to change it", () => {
-    expect(passwordDraftErrors(draft, true)).toEqual({});
-    expect(passwordDraftErrors(EMPTY_PASSWORD_DRAFT, true)).toEqual({
+    expect(passwordDraftErrors(draft, true, englishWording)).toEqual({});
+    expect(
+      passwordDraftErrors(EMPTY_PASSWORD_DRAFT, true, englishWording),
+    ).toEqual({
       current: "Enter the current password",
       next: "At least 8 characters",
     });
     expect(
-      passwordDraftErrors({ ...draft, repeat: "new passwore" }, false),
+      passwordDraftErrors(
+        { ...draft, repeat: "new passwore" },
+        false,
+        englishWording,
+      ),
     ).toEqual({ repeat: "The two passwords differ" });
     expect(
       passwordDraftErrors(
         { current: "", next: "a".repeat(201), repeat: "a".repeat(201) },
         false,
+        englishWording,
       ),
     ).toEqual({ next: "At most 200 characters" });
   });

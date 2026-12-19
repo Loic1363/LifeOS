@@ -29,6 +29,9 @@ export class SettingsController {
         ...(settings.styleId === undefined
           ? {}
           : { styleId: settings.styleId }),
+        ...(settings.language === undefined
+          ? {}
+          : { language: settings.language }),
       }),
     );
   }

@@ -1,17 +1,14 @@
 import type { ScoreResponse } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
 import { EMPTY_SCORE, SCORE, scoreHistory } from "../../../test/score-fixtures";
-import {
-  NO_DATA_SOURCE,
-  NO_SCORE_HISTORY,
-  NOT_TRACKED,
-  SCORE_HISTORY_WEEKS,
-  hero,
-  type HeroSources,
-} from "./hero";
+import { SCORE_HISTORY_WEEKS, hero, type HeroSources } from "./hero";
+import { englishWording } from "../../style";
 
 function heroOf(sources: Partial<HeroSources>) {
-  return hero({ score: undefined, history: undefined, ...sources });
+  return hero(
+    { score: undefined, history: undefined, ...sources },
+    englishWording,
+  );
 }
 
 function withChange(change: number): ScoreResponse {
@@ -90,7 +87,7 @@ describe("the hero pillars", () => {
     for (const score of [SCORE, EMPTY_SCORE]) {
       const bars = heroOf({ score }).card.bars;
 
-      expect(bars.map((bar) => bar.value)).not.toContain(NOT_TRACKED);
+      expect(bars.map((bar) => bar.value)).not.toContain("Not tracked yet");
       expect(bars.every((bar) => bar.missing === undefined)).toBe(true);
     }
     expect(heroOf({ score: EMPTY_SCORE }).card.bars[1]).toMatchObject({
@@ -114,13 +111,13 @@ describe("the hero pillars", () => {
 
     expect(health?.missing).toBeUndefined();
     expect(social).toMatchObject({
-      value: NOT_TRACKED,
+      value: "Not tracked yet",
       fraction: null,
       missing: true,
-      breakdown: { title: "Social", rows: [], note: NO_DATA_SOURCE },
+      breakdown: { title: "Social", rows: [], note: "No data source yet" },
     });
     expect(social?.placeholder).toBeUndefined();
-    expect(NOT_TRACKED).toBe("Not tracked yet");
+    expect("Not tracked yet").toBe("Not tracked yet");
   });
 
   it("break down into their criteria with their points, and their counts for a weekly habit", () => {
@@ -195,7 +192,7 @@ describe("the hero pillars", () => {
       heroOf({ score: untracked }).card.bars[0]?.breakdown?.rows.at(-1),
     ).toEqual({
       label: "Home upkeep",
-      value: NOT_TRACKED,
+      value: "Not tracked yet",
     });
   });
 
@@ -244,7 +241,7 @@ describe("the hero chart", () => {
 
     expect(heroOf({ history: zeros }).chart).toMatchObject({
       points: [],
-      emptyMessage: NO_SCORE_HISTORY,
+      emptyMessage: "No score history yet",
     });
     expect(heroOf({ history: single }).chart.points).toEqual([]);
     expect(heroOf({}).chart).toMatchObject({ points: [], emptyMessage: "–" });

@@ -7,12 +7,12 @@ import {
   PanelSection,
   TextField,
   TimeField,
+  useWording,
 } from "../../ui";
 import { fieldKeys, type FieldErrors } from "./field-errors";
 import {
   canAddOuting,
   describedAs,
-  DESCRIPTION_NEEDED,
   isBlankOuting,
   isEndHeldBack,
   isOutingHeldBack,
@@ -22,15 +22,13 @@ import {
   outingsSummary,
   outingTitle,
   peopleIssue,
-  SAME_AS_END,
-  SAME_AS_START,
-  START_NEEDED,
   withOuting,
   withoutOuting,
   withPeopleTyped,
   type OutingDraft,
 } from "./outing-draft";
 import styles from "./entry-panel.module.css";
+import type { Wording } from "../../style";
 
 export interface OutingsSectionProps {
   outings: readonly OutingDraft[];
@@ -45,9 +43,12 @@ function optional(error: string | undefined): { error?: string } {
   return error === undefined ? {} : { error };
 }
 
-function descriptionHint(outing: OutingDraft): { hint?: string } {
+function descriptionHint(
+  outing: OutingDraft,
+  { messages }: Wording,
+): { hint?: string } {
   if (isOutingHeldBack(outing)) {
-    return { hint: DESCRIPTION_NEEDED };
+    return { hint: messages.entry.outings.descriptionNeeded };
   }
   const length = outing.description.length;
   return length >= COUNTER_FROM_LENGTH
@@ -74,23 +75,25 @@ function OutingForm({
   onChange,
   onRemove,
 }: OutingFormProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.outings;
   const [confirming, setConfirming] = useState(false);
   const error = (field: "description" | "start" | "end" | "people") =>
     errors[fieldKeys.outing(outing.key, field)];
-  const endError = isEndHeldBack(outing) ? START_NEEDED : error("end");
-  const peopleError = peopleIssue(outing) ?? error("people");
+  const endError = isEndHeldBack(outing) ? words.startNeeded : error("end");
+  const peopleError = peopleIssue(outing, wording) ?? error("people");
 
   return (
     <div id={id} className={styles["outingForm"]}>
       <TextField
-        label="Description"
+        label={words.description}
         labelHidden
-        placeholder="What and where"
+        placeholder={words.whatAndWhere}
         scale="roomy"
         value={outing.description}
         maxLength={OUTING_DESCRIPTION_MAX_LENGTH}
         autoFocus={focusDescription}
-        {...descriptionHint(outing)}
+        {...descriptionHint(outing, wording)}
         {...optional(error("description"))}
         onChange={(description) => {
           onChange(describedAs(outing, description));
@@ -98,10 +101,12 @@ function OutingForm({
       />
       <div className={styles["times"]}>
         <TimeField
-          label="Start"
+          label={words.start}
           layout="field"
           value={outing.start === "" ? null : outing.start}
-          validate={(time) => (time === outing.end ? SAME_AS_END : undefined)}
+          validate={(time) =>
+            time === outing.end ? words.sameAsEnd : undefined
+          }
           {...optional(error("start"))}
           onCommit={(start) => {
             onChange({ ...outing, start });
@@ -111,11 +116,11 @@ function OutingForm({
           }}
         />
         <TimeField
-          label="End"
+          label={words.end}
           layout="field"
           value={outing.end === "" ? null : outing.end}
           validate={(time) =>
-            time === outing.start ? SAME_AS_START : undefined
+            time === outing.start ? words.sameAsStart : undefined
           }
           {...optional(endError)}
           onCommit={(end) => {
@@ -127,11 +132,11 @@ function OutingForm({
         />
       </div>
       {outingEndsNextDay(outing) && (
-        <p className={styles["nextDay"]}>Ends next day</p>
+        <p className={styles["nextDay"]}>{words.endsNextDay}</p>
       )}
       <NamesField
-        label="People"
-        placeholder="Names, separated by commas"
+        label={words.people}
+        placeholder={words.peoplePlaceholder}
         value={outing.people}
         known={knownPeople}
         {...optional(peopleError)}
@@ -141,16 +146,16 @@ function OutingForm({
       />
       {confirming ? (
         <div className={styles["outingConfirm"]} role="group">
-          <p className={styles["outingQuestion"]}>Remove this outing?</p>
+          <p className={styles["outingQuestion"]}>{words.removeQuestion}</p>
           <Button
             onClick={() => {
               setConfirming(false);
             }}
           >
-            Cancel
+            {wording.messages.common.cancel}
           </Button>
           <Button variant="danger" onClick={onRemove}>
-            Remove
+            {words.remove}
           </Button>
         </div>
       ) : (
@@ -160,7 +165,7 @@ function OutingForm({
               setConfirming(true);
             }}
           >
-            Remove
+            {words.remove}
           </LinkButton>
         </div>
       )}
@@ -174,6 +179,8 @@ export function OutingsSection({
   errors,
   onChange,
 }: OutingsSectionProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.outings;
   const formId = useId();
   const [openKey, setOpenKey] = useState<number | null>(null);
   const [addedKey, setAddedKey] = useState<number | null>(null);
@@ -210,16 +217,16 @@ export function OutingsSection({
   return (
     <PanelSection
       marker="social"
-      title="Outings"
-      summary={outingsSummary(outings)}
+      title={words.title}
+      summary={outingsSummary(outings, wording)}
       anchor="outings"
       {...optional(sectionError)}
     >
       {outings.length > 0 && (
-        <ul className={styles["outings"]} aria-label="Outings of the day">
+        <ul className={styles["outings"]} aria-label={words.ofTheDay}>
           {outings.map((outing) => {
             const open = outing.key === openKey;
-            const detail = outingDetail(outing);
+            const detail = outingDetail(outing, wording);
             const id = `${formId}-${String(outing.key)}`;
             return (
               <li key={outing.key} className={styles["outing"]}>
@@ -233,7 +240,7 @@ export function OutingsSection({
                   }}
                 >
                   <span className={styles["outingTitle"]}>
-                    {outingTitle(outing)}
+                    {outingTitle(outing, wording)}
                   </span>
                   {detail !== null && (
                     <span className={styles["outingDetail"]}>{detail}</span>
@@ -261,7 +268,7 @@ export function OutingsSection({
       )}
       <div className={styles["addOuting"]}>
         <Button disabled={!canAddOuting(outings)} onClick={add}>
-          Add outing
+          {words.add}
         </Button>
       </div>
     </PanelSection>

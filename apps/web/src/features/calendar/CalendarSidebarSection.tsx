@@ -2,7 +2,12 @@ import { AddIcon } from "@solar-icons/react/linear/add";
 import { Pen2Icon } from "@solar-icons/react/linear/pen-2";
 import type { MouseEvent, ReactElement } from "react";
 import { useCalendarActions, useCalendars } from "../../data";
-import { Icon, SidebarCalendarItem, SidebarSection } from "../../ui";
+import {
+  Icon,
+  SidebarCalendarItem,
+  SidebarSection,
+  useWording,
+} from "../../ui";
 import { useCalendarPanel } from "./CalendarPanelProvider";
 
 export interface CalendarSidebarSectionProps {
@@ -14,15 +19,16 @@ export function CalendarSidebarSection({
   href,
   onFollow,
 }: CalendarSidebarSectionProps): ReactElement {
+  const words = useWording().messages.frame.sidebar;
   const calendars = useCalendars().data;
   const actions = useCalendarActions();
   const panel = useCalendarPanel();
 
   return (
     <SidebarSection
-      label="Calendars"
+      label={words.calendars}
       action={{
-        label: "Add calendar",
+        label: words.addCalendar,
         icon: <Icon glyph={AddIcon} />,
         onClick: panel.openNew,
       }}
@@ -35,7 +41,7 @@ export function CalendarSidebarSection({
           visible={calendar.visible}
           href={href}
           action={{
-            label: `Edit ${calendar.name}`,
+            label: words.editCalendar(calendar.name),
             icon: <Icon glyph={Pen2Icon} size="sm" />,
             onClick: () => {
               panel.openEdit(calendar);

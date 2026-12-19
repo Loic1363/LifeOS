@@ -16,6 +16,7 @@ import {
   sentWorkout,
   type WorkoutDraft,
 } from "./workout-draft";
+import { useWording } from "../../ui";
 
 export interface WorkoutEntry {
   readonly day: CalendarDateText;
@@ -49,10 +50,11 @@ export function useWorkoutEntry({
   workout = null,
   delayMilliseconds = AUTOSAVE_DELAY_MILLISECONDS,
 }: WorkoutEntryOptions): WorkoutEntry {
+  const wording = useWording();
   const actions = useGymActions();
   const [day, setDay] = useState(workout?.day ?? firstDay);
   const [draft, setDraft] = useState<WorkoutDraft>(() =>
-    workout === null ? EMPTY_WORKOUT_DRAFT : draftOfWorkout(workout),
+    workout === null ? EMPTY_WORKOUT_DRAFT : draftOfWorkout(workout, wording),
   );
   const [edited, setEdited] = useState(false);
   const [awaitsFirstSave, setAwaitsFirstSave] = useState(false);
@@ -77,12 +79,12 @@ export function useWorkoutEntry({
 
   const schedule = useCallback(
     (next: WorkoutDraft, onDay: CalendarDateText): void => {
-      const sent = sentWorkout(next, onDay);
+      const sent = sentWorkout(next, onDay, wording);
       if (sent.ok) {
         autosave.change(SAVE_KEY, sent.input);
       }
     },
-    [autosave],
+    [autosave, wording],
   );
 
   const load = useCallback((loaded: WorkoutDraft): void => {
@@ -136,7 +138,10 @@ export function useWorkoutEntry({
     }
   }, [actions, autosave]);
 
-  const sent = useMemo(() => sentWorkout(draft, day), [day, draft]);
+  const sent = useMemo(
+    () => sentWorkout(draft, day, wording),
+    [day, draft, wording],
+  );
   const failures = [...saveState.failures.values()];
 
   return {

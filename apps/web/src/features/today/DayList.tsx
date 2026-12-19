@@ -3,7 +3,7 @@ import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { CalendarMinimalisticIcon } from "@solar-icons/react/linear/calendar-minimalistic";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import type { ReactElement, ReactNode } from "react";
-import type { AreaName } from "../../style";
+import type { AreaName, Wording } from "../../style";
 import {
   AreaChip,
   Button,
@@ -19,6 +19,7 @@ import {
   StatusChip,
   WatchMark,
   useNarrowViewport,
+  useWording,
 } from "../../ui";
 import type { EntrySection } from "../daily-entry/EntryPanel";
 import {
@@ -28,9 +29,6 @@ import {
 import type { DayList as DayListView } from "./day-list";
 import type { DayLine, DayLineAction } from "./day-list-model";
 import styles from "./today.module.css";
-
-export const LOG = "Log";
-export const ALL_PLANS = "All routines";
 
 export interface DayListHandlers {
   onOpenSection: (section: EntrySection) => void;
@@ -51,6 +49,7 @@ export interface DayLineProps extends DayListHandlers {
   line: DayLine;
   today: CalendarDateText;
   actionsLayout: ActionsLayout;
+  wording: Wording;
 }
 
 export function markOf({ mark, markLabel }: DayLine): ReactElement {
@@ -77,8 +76,10 @@ export function actionOf(
     onStartRoutine,
     occurrenceActionsOf,
     actionsLayout,
+    wording,
   }: DayLineProps,
 ): ReactNode {
+  const words = wording.messages.today.list;
   switch (action.kind) {
     case "occurrence":
       return occurrenceActionsOf !== undefined ? (
@@ -99,7 +100,7 @@ export function actionOf(
             onOpenSection(action.section);
           }}
         >
-          {LOG}
+          {words.log}
         </Button>
       );
     case "edit":
@@ -124,7 +125,7 @@ export function actionOf(
       );
     case "plans":
       return onOpenPlans === undefined ? undefined : (
-        <LinkButton onClick={onOpenPlans}>{ALL_PLANS}</LinkButton>
+        <LinkButton onClick={onOpenPlans}>{words.allRoutines}</LinkButton>
       );
   }
 }
@@ -153,7 +154,7 @@ function Line(props: DayLineProps): ReactElement {
               <ProgressTrack
                 fraction={line.progress.fraction}
                 valueText={line.progress.text}
-                label={`Progress of ${line.name}`}
+                label={props.wording.messages.today.progressOf(line.name)}
               />
             ),
           })}
@@ -176,6 +177,7 @@ export function DayList({
   today,
   ...handlers
 }: DayListProps): ReactElement {
+  const wording = useWording();
   const actionsLayout: ActionsLayout = useNarrowViewport() ? "compact" : "full";
   return (
     <GroupedList>
@@ -193,6 +195,7 @@ export function DayList({
               line={line}
               today={today}
               actionsLayout={actionsLayout}
+              wording={wording}
               {...handlers}
             />
           ))}

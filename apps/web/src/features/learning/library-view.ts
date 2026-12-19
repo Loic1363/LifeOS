@@ -9,19 +9,13 @@ import { toLocalDate } from "../../data";
 import {
   formatBookProgress,
   formatDayMonthYear,
-  formatEpisodeCode,
-  formatEpisodeCount,
   formatEpisodePosition,
   formatEpisodesWatched,
-  formatPageCount,
   formatReadingShare,
   formatSeriesYears,
+  type Wording,
 } from "../../style";
-import {
-  LANGUAGE_LABELS,
-  STATUS_ORDER,
-  type StatusLabels,
-} from "./learning-labels";
+import { STATUS_ORDER, type StatusLabels } from "./learning-labels";
 
 export interface LibraryGroup<Item> {
   readonly status: LearningStatus;
@@ -68,8 +62,13 @@ export function seriesLines(series: SeriesSummary): readonly string[] {
       ];
 }
 
-export function nextEpisodeLabel(next: EpisodePosition): string {
-  return `Next: ${formatEpisodeCode(next.season, next.number)}`;
+export function nextEpisodeLabel(
+  next: EpisodePosition,
+  wording: Wording,
+): string {
+  const { formatEpisodeCode } = wording.formats;
+  const words = wording.messages.entry.learning;
+  return words.nextEpisode(formatEpisodeCode(next.season, next.number));
 }
 
 export function bookProgressLine(
@@ -131,34 +130,42 @@ export function bookRemovalQuestion(
 function episodesText(
   totals: LearningDayTotals,
   withLanguage: boolean,
+  wording: Wording,
 ): string {
+  const { formatEpisodeCount } = wording.formats;
+  const words = wording.messages.entry.learning;
   const { episodes, episodesByAudio } = totals;
   const count = formatEpisodeCount(episodes);
   if (!withLanguage) {
     return count;
   }
   if (episodesByAudio.english === episodes) {
-    return `${count} in ${LANGUAGE_LABELS.english}`;
+    return words.episodesIn.english(count);
   }
   if (episodesByAudio.french === episodes) {
-    return `${count} in ${LANGUAGE_LABELS.french}`;
+    return words.episodesIn.french(count);
   }
-  return `${count}, ${String(episodesByAudio.english)} in ${LANGUAGE_LABELS.english}`;
+  return words.episodesPartlyInEnglish(count, episodesByAudio.english);
 }
 
 export function learningDayParts(
   totals: LearningDayTotals,
+  wording: Wording,
   withLanguage = false,
 ): readonly string[] {
+  const { formatPageCount } = wording.formats;
   return [
-    ...(totals.episodes === 0 ? [] : [episodesText(totals, withLanguage)]),
+    ...(totals.episodes === 0
+      ? []
+      : [episodesText(totals, withLanguage, wording)]),
     ...(totals.pagesRead === 0 ? [] : [formatPageCount(totals.pagesRead)]),
   ];
 }
 
 export function learningDaySummary(
   totals: LearningDayTotals,
+  wording: Wording,
   withLanguage = false,
 ): string {
-  return learningDayParts(totals, withLanguage).join(SEPARATOR);
+  return learningDayParts(totals, wording, withLanguage).join(SEPARATOR);
 }

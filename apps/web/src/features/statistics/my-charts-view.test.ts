@@ -4,7 +4,7 @@ import {
   phasedNights,
 } from "../../../test/statistics-fixtures";
 import {
-  READY_MADE_CHARTS,
+  readyMadeCharts,
   draftProblem,
   offeredCharts,
   type ChartDraft,
@@ -15,8 +15,11 @@ import {
   myChartView,
   seriesLooks,
 } from "./my-charts-view";
+import { englishWording } from "../../style";
 
-const [SLEEP, WEIGHT] = READY_MADE_CHARTS.map(({ chart }) => chart);
+const [SLEEP, WEIGHT] = readyMadeCharts(englishWording).map(
+  ({ chart }) => chart,
+);
 
 function readyMade(chart: ChartDraft | undefined): ChartDraft {
   if (chart === undefined) {
@@ -45,7 +48,11 @@ describe("cutToPeriod", () => {
 
 describe("myChartView", () => {
   it("stacks the sleep phases in four strengths of one area", () => {
-    const view = myChartView(readyMade(SLEEP), phasedNights(null));
+    const view = myChartView(
+      readyMade(SLEEP),
+      phasedNights(null),
+      englishWording,
+    );
 
     expect(view.series.map(({ strength }) => strength)).toEqual([
       "first",
@@ -67,7 +74,7 @@ describe("myChartView", () => {
   it("says when the start date cuts the period", () => {
     const chart = { ...readyMade(WEIGHT), days: 365 as const };
 
-    expect(myChartView(chart, phasedNights(null)).period).toBe(
+    expect(myChartView(chart, phasedNights(null), englishWording).period).toBe(
       "17 Sep to 15 Dec 2026, 90 of 365 days",
     );
   });
@@ -76,8 +83,13 @@ describe("myChartView", () => {
     const bars = myChartView(
       { title: "Steps", type: "bars", series: ["steps"], days: 90 },
       phasedNights(null),
+      englishWording,
     );
-    const lines = myChartView(readyMade(WEIGHT), phasedNights(null));
+    const lines = myChartView(
+      readyMade(WEIGHT),
+      phasedNights(null),
+      englishWording,
+    );
 
     expect(bars.series[0]?.averages).toBeNull();
     expect(lines.series[0]?.averages).toHaveLength(90);
@@ -94,6 +106,7 @@ describe("myChartView", () => {
         days: 30,
       },
       linkedStatistics(null),
+      englishWording,
     );
 
     expect(view.sharesScale).toBe(false);
@@ -132,7 +145,7 @@ describe("offeredCharts", () => {
     const weight = readyMade(WEIGHT);
     const own: ChartDraft = { ...weight, series: ["steps"] };
     const offered = (...charts: readonly ChartDraft[]) =>
-      offeredCharts(charts).map(({ chart }) => chart.title);
+      offeredCharts(charts, englishWording).map(({ chart }) => chart.title);
 
     expect(offered()).toEqual(["Sleep", "Weight"]);
     expect(offered({ ...sleep, title: "Nights", days: 90 })).toEqual([
@@ -152,24 +165,27 @@ describe("draftProblem", () => {
   };
 
   it("is silent once the chart can be saved", () => {
-    expect(draftProblem(draft)).toBeNull();
-    for (const { chart } of READY_MADE_CHARTS) {
-      expect(draftProblem(chart)).toBeNull();
+    expect(draftProblem(draft, englishWording)).toBeNull();
+    for (const { chart } of readyMadeCharts(englishWording)) {
+      expect(draftProblem(chart, englishWording)).toBeNull();
     }
   });
 
   it("names what is missing or does not fit", () => {
-    expect(draftProblem({ ...draft, title: "  " })).toBe(
+    expect(draftProblem({ ...draft, title: "  " }, englishWording)).toBe(
       "Give the chart a title.",
     );
-    expect(draftProblem({ ...draft, series: [] })).toBe(
+    expect(draftProblem({ ...draft, series: [] }, englishWording)).toBe(
       "Choose at least 1 series.",
     );
     expect(
-      draftProblem({ ...draft, type: "stackedBars", series: ["deepSleep"] }),
+      draftProblem(
+        { ...draft, type: "stackedBars", series: ["deepSleep"] },
+        englishWording,
+      ),
     ).toBe("Choose at least 2 series.");
-    expect(draftProblem({ ...draft, series: ["weight", "steps"] })).toBe(
-      "Bars can't show Weight here. Untick or change the type.",
-    );
+    expect(
+      draftProblem({ ...draft, series: ["weight", "steps"] }, englishWording),
+    ).toBe("Bars can't show Weight here. Untick or change the type.");
   });
 });

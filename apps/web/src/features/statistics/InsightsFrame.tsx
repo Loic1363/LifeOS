@@ -5,6 +5,7 @@ import {
   useElementWidth,
   useTheme,
   type BoardSpan,
+  useWording,
 } from "../../ui";
 import { LoadFailure, type RetryableQuery } from "../areas/LoadFailure";
 import type { AskedPeriod } from "./insights-period";
@@ -13,7 +14,6 @@ import {
   insightsTabAddress,
   type InsightsTabKey,
 } from "./insights-tabs";
-import { LOAD_FAILURE, PAGE_TITLE, SECTION_NAME } from "./insights-view";
 import styles from "./insights.module.css";
 
 export interface InsightsTabNavigation {
@@ -40,6 +40,7 @@ export function InsightsFrame({
   lineMayWrap = false,
   children,
 }: InsightsFrameProps): ReactElement {
+  const words = useWording().messages.statistics;
   const [page, width] = useElementWidth();
   const { sizesPx } = useTheme().scale;
   const narrow = width > 0 && width < sizesPx.insightsTwoColumns;
@@ -50,17 +51,17 @@ export function InsightsFrame({
       data-columns={narrow ? "one" : "two"}
     >
       <PageHeader
-        title={PAGE_TITLE}
+        title={words.title}
         actions={actions(narrow ? "narrow" : "regular")}
       >
-        <span className={styles["quiet"]}>{SECTION_NAME}</span>
+        <span className={styles["quiet"]}>{words.section}</span>
       </PageHeader>
       <div className={styles["tabs"]}>
         <SectionTabs
-          label={PAGE_TITLE}
-          tabs={INSIGHTS_TABS.map(({ key, label, path }) => ({
+          label={words.title}
+          tabs={INSIGHTS_TABS.map(({ key, path }) => ({
             key,
-            label,
+            label: words.tabs[key],
             href: insightsTabAddress(path, asked),
           }))}
           current={tab}
@@ -75,7 +76,7 @@ export function InsightsFrame({
           {line}
         </p>
       </div>
-      <LoadFailure queries={queries} message={LOAD_FAILURE} />
+      <LoadFailure queries={queries} message={words.loadFailed} />
       {children(width)}
     </div>
   );

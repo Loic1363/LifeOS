@@ -45,7 +45,8 @@ function BarPlot({
   markedKey,
   formatTick,
 }: PlotProps): ReactElement {
-  const { metrics: chartMetricsPx } = useChartStyle();
+  const { metrics: chartMetricsPx, wording } = useChartStyle();
+  const words = wording.messages.charts;
   const { box, bars } = model;
   const { index, reader } = useActivePoint(bars.map((bar) => bar.center));
   const active = index === null ? undefined : bars[index];
@@ -120,10 +121,12 @@ function BarPlot({
       </svg>
       <div
         className={styles["reader"]}
-        aria-label={`${title}, bar by bar`}
+        aria-label={words.barByBar(title)}
         aria-describedby={summaryId}
         aria-valuetext={
-          read === undefined ? undefined : `${read.title}: ${read.valueText}`
+          read === undefined
+            ? undefined
+            : words.reading(read.title, read.valueText)
         }
         {...reader}
       />
@@ -146,7 +149,7 @@ export function BarChart({
   bars,
   limit,
   size = "md",
-  emptyMessage = "Not enough data yet",
+  emptyMessage,
   aside,
   note,
   insight,
@@ -167,7 +170,12 @@ export function BarChart({
       {(summaryId) => (
         <div ref={plot} className={styles["plot"]} data-size={size}>
           {model === null ? (
-            <EmptySurface message={emptyMessage} size={size} />
+            <EmptySurface
+              message={
+                emptyMessage ?? style.wording.messages.charts.notEnoughData
+              }
+              size={size}
+            />
           ) : (
             <BarPlot
               model={model}

@@ -9,30 +9,17 @@ import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
 import type { CSSProperties, ReactElement } from "react";
 import { useStatisticsAftermath } from "../../data";
-import { AreaMarker, Icon, IconButton, PillMenu } from "../../ui";
+import { AreaMarker, Icon, IconButton, PillMenu, useWording } from "../../ui";
 import type { InsightsTabNavigation } from "./InsightsFrame";
-import {
-  HABIT_LABELS,
-  TRIGGER_CHOICES,
-  outcomeChoices,
-} from "./reading-choices";
+import { outcomeChoices, triggerChoices } from "./reading-choices";
 import { ReadingFrame } from "./ReadingFrame";
 import styles from "./readings.module.css";
 import {
-  ADD_OUTCOME,
-  ADJUSTED_DIFFERENCE_NOTE,
-  ADJUSTED_INTERVAL_NOTE,
-  AFTERMATH_NOTE,
-  AFTERMATH_QUESTION,
-  AFTERMATH_TITLE,
-  DAY_COLUMNS,
   aftermathCells,
   baselineText,
-  measuredTogetherText,
-  triggerDaysText,
   type AftermathCellView,
 } from "./readings-view";
-import { SERIES_LABELS } from "./series-catalogue";
+import { seriesLabel } from "./series-catalogue";
 
 export interface AftermathPageProps extends InsightsTabNavigation {
   trigger: StatisticsHabit;
@@ -66,10 +53,12 @@ function RowCells({
   row: StatisticsAftermathRow | undefined;
   trigger: StatisticsHabit;
 }): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.statistics;
   if (row === undefined) {
     return (
       <>
-        {DAY_COLUMNS.map((column) => (
+        {words.aftermath.dayColumns.map((column) => (
           <span key={column} className={styles["waitingEffect"]} />
         ))}
       </>
@@ -78,13 +67,13 @@ function RowCells({
   if (row.measuredTogether) {
     return (
       <p role="cell" className={styles["together"]}>
-        {measuredTogetherText(HABIT_LABELS[trigger])}
+        {words.aftermath.measuredTogether(words.habits[trigger])}
       </p>
     );
   }
   return (
     <>
-      {aftermathCells(row).map((cell) => (
+      {aftermathCells(row, wording).map((cell) => (
         <EffectCell key={cell.key} cell={cell} />
       ))}
     </>
@@ -99,41 +88,45 @@ export function AftermathPage({
   onTrigger,
   onOutcomes,
 }: AftermathPageProps): ReactElement {
-  const query = useStatisticsAftermath(trigger, outcomes);
+  const wording = useWording();
+  const words = wording.messages.statistics;
+  const query = useStatisticsAftermath(trigger, outcomes, wording.language);
   return (
     <ReadingFrame
       tab="aftermath"
       query={query}
       asked={asked}
       onTab={onTab}
-      question={AFTERMATH_QUESTION}
+      question={words.aftermath.question}
       picker={
         <PillMenu
-          label="Trigger"
+          label={words.aftermath.trigger}
           value={trigger}
-          options={TRIGGER_CHOICES}
+          options={triggerChoices(wording)}
           onChange={onTrigger}
         />
       }
       sentenceLength="long"
       sentenceOf={({ sentence }) => sentence}
       notes={(answer) => [
-        answer === undefined ? null : triggerDaysText(answer.triggerDays),
-        AFTERMATH_NOTE,
-        ADJUSTED_DIFFERENCE_NOTE,
-        ADJUSTED_INTERVAL_NOTE,
+        answer === undefined
+          ? null
+          : words.aftermath.triggerDays(answer.triggerDays),
+        words.aftermath.note,
+        words.readings.adjustedDifferenceNote,
+        words.readings.adjustedIntervalNote,
       ]}
     >
       {(answer) => (
         <>
           <div
             role="table"
-            aria-label={AFTERMATH_TITLE}
+            aria-label={words.aftermath.title}
             className={styles["effects"]}
           >
             <div role="row" className={styles["effectHeadings"]}>
-              <span role="columnheader">Outcome</span>
-              {DAY_COLUMNS.map((column) => (
+              <span role="columnheader">{words.aftermath.outcome}</span>
+              {words.aftermath.dayColumns.map((column) => (
                 <span key={column} role="columnheader">
                   {column}
                 </span>
@@ -152,9 +145,9 @@ export function AftermathPage({
                   <div role="rowheader" className={styles["outcome"]}>
                     <div className={styles["outcomePicker"]}>
                       <PillMenu
-                        label="Outcome"
+                        label={words.aftermath.outcome}
                         value={outcome}
-                        options={outcomeChoices(outcomes, outcome)}
+                        options={outcomeChoices(outcomes, outcome, wording)}
                         icon={
                           <AreaMarker
                             area={STATISTICS_AREA_OF_SERIES[outcome]}
@@ -171,7 +164,9 @@ export function AftermathPage({
                       {outcomes.length > 1 && (
                         <IconButton
                           icon={<Icon glyph={CloseCircleIcon} />}
-                          label={`Remove ${SERIES_LABELS[outcome]}`}
+                          label={words.overview.remove(
+                            seriesLabel(outcome, wording),
+                          )}
                           onClick={() => {
                             onOutcomes(
                               outcomes.filter((each) => each !== outcome),
@@ -183,7 +178,7 @@ export function AftermathPage({
                     <span className={styles["detail"]}>
                       {row === undefined || row.measuredTogether
                         ? ""
-                        : baselineText(row)}
+                        : baselineText(row, wording)}
                     </span>
                   </div>
                   <RowCells row={row} trigger={trigger} />
@@ -194,12 +189,12 @@ export function AftermathPage({
           {outcomes.length < STATISTICS_AFTERMATH_MOST_OUTCOMES && (
             <div>
               <PillMenu<string>
-                label="Grid"
-                value={ADD_OUTCOME}
-                options={outcomeChoices(outcomes, null)}
+                label={words.aftermath.grid}
+                value={words.aftermath.addOutcome}
+                options={outcomeChoices(outcomes, null, wording)}
                 icon={<Icon glyph={AddCircleIcon} />}
                 onChange={(name) => {
-                  const added = outcomeChoices(outcomes, null).find(
+                  const added = outcomeChoices(outcomes, null, wording).find(
                     ({ value }) => value === name,
                   );
                   if (added !== undefined) {
