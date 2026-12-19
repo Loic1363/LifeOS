@@ -1,9 +1,5 @@
-import {
-  useLayoutEffect,
-  useRef,
-  type MouseEvent,
-  type ReactElement,
-} from "react";
+import { useLayoutEffect, useRef, type ReactElement } from "react";
+import { isPlainClick } from "../plain-click";
 import styles from "./SectionTabs.module.css";
 
 export interface SectionTab {
@@ -17,16 +13,6 @@ export interface SectionTabsProps {
   tabs: readonly SectionTab[];
   current: string;
   onFollow: (key: string) => void;
-}
-
-function isPlainClick(event: MouseEvent<HTMLAnchorElement>): boolean {
-  return (
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey
-  );
 }
 
 export function centeredShift(

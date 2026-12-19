@@ -1,5 +1,10 @@
 import { cubicBezierCss } from "./motion/cubic-bezier";
-import { spacingSteps, stickyTopsPx, type TextStyle } from "./tokens/scale";
+import {
+  spacingSteps,
+  stickyTopsPx,
+  type TextStyle,
+  type ThemeScale,
+} from "./tokens/scale";
 import type { Theme } from "./tokens/theme";
 
 export type CustomPropertyName = `--${string}`;
@@ -36,6 +41,20 @@ function flatten(
   );
 }
 
+export function customPropertiesOf(
+  prefix: string,
+  tokens: object,
+): CustomProperties {
+  return Object.fromEntries(flatten(prefix, tokens));
+}
+
+export function fontShorthandOf(
+  style: TextStyle,
+  families: ThemeScale["fontFamilies"],
+): string {
+  return `${String(style.weight)} ${px(style.sizePx)}/${px(style.lineHeightPx)} ${families[style.family]}`;
+}
+
 const mapValues = <Value>(
   record: Readonly<Record<string, Value>>,
   convert: (value: Value) => string,
@@ -47,7 +66,7 @@ const mapValues = <Value>(
 export function toCustomProperties(theme: Theme): CustomProperties {
   const { scale } = theme;
   const fontShorthand = (style: TextStyle): string =>
-    `${String(style.weight)} ${px(style.sizePx)}/${px(style.lineHeightPx)} ${scale.fontFamilies[style.family]}`;
+    fontShorthandOf(style, scale.fontFamilies);
   const spacing: Record<string, string> = Object.fromEntries(
     spacingSteps.map((step) => [String(step), px(step * scale.spacingUnitPx)]),
   );

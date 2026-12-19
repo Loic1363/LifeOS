@@ -1,10 +1,4 @@
 import type { ReactElement } from "react";
-import {
-  daysEndingOn,
-  useAreaInsights,
-  useDefaultDay,
-  useGarminDays,
-} from "../../data";
 import { formatDuration } from "../../style";
 import {
   AreaMarker,
@@ -24,18 +18,14 @@ import {
   sleepView,
   STAGE_LEGEND,
 } from "./sleep-view";
+import { useSleepData } from "./use-sleep-data";
 
 const hoursTick = (hours: number): string =>
   formatDuration(hours * SECONDS_PER_HOUR);
 
 export function SleepPage(): ReactElement {
-  const defaultDay = useDefaultDay();
-  const today = defaultDay.data?.date;
-  const days = useGarminDays(
-    today === undefined ? undefined : daysEndingOn(today, SLEEP_NIGHTS),
-  );
-  const view = days.data === undefined ? null : sleepView(days.data.days);
-  const insights = useAreaInsights("sleep", today).data;
+  const { days, insights, queries } = useSleepData("en");
+  const view = days === undefined ? null : sleepView(days);
   const scoreInsight = chartInsightOf(insights, "sleepScore");
   const stagesInsight = chartInsightOf(insights, "sleepStages");
 
@@ -45,10 +35,7 @@ export function SleepPage(): ReactElement {
         icon={<AreaMarker area="sleep" size="md" />}
         title={areaLabels.sleep}
       />
-      <LoadFailure
-        queries={[defaultDay, days]}
-        message="Couldn't load the sleep data"
-      />
+      <LoadFailure queries={queries} message="Couldn't load the sleep data" />
       {view !== null && !view.hasData && <GarminEmptyState />}
       {view?.hasData === true && (
         <>

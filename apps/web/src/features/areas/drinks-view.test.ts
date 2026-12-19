@@ -70,9 +70,11 @@ function summary(overrides: Partial<DaySummary>): DaySummary {
     mood: null,
     energy: null,
     outings: [],
+    alcoholicDrinks: 0,
     alcoholUnits: 0,
     coffeeCups: 0,
     waterMl: 0,
+    sodaMl: 0,
     hasMemo: false,
     ...overrides,
   };

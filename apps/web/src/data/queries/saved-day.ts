@@ -15,9 +15,11 @@ export function toDaySummary(day: DayResponse): DaySummary {
     mood: day.mood,
     energy: day.energy,
     outings: day.outings,
+    alcoholicDrinks: day.totals.alcoholicDrinks,
     alcoholUnits: day.totals.alcoholUnits,
     coffeeCups: day.totals.coffeeCups,
     waterMl: day.totals.volumeMlByType.water,
+    sodaMl: day.totals.volumeMlByType.soda,
     hasMemo: day.memo !== null,
   };
 }

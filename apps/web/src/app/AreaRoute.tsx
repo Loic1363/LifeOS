@@ -1,30 +1,66 @@
-import type { ReactElement } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useMemo, type ReactElement } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router";
+import type { AreaViews } from "../features/areas/area-views";
 import { AreaPage } from "../features/areas/AreaPage";
+import type { AreaName } from "../style";
+import { EnglishScope } from "../ui";
 import { GymRoute } from "./GymRoutes";
 import { lastDrinkEditState } from "./last-drink-edit";
 import { LearningRoute } from "./LearningRoute";
 import { NotFoundRoute } from "./NotFoundRoute";
-import { TODAY_PATH, areaNamed } from "./paths";
+import {
+  AREA_VIEW_PARAMETER,
+  TODAY_PATH,
+  areaNamed,
+  areaViewPath,
+} from "./paths";
 
-export function AreaRoute(): ReactElement {
+type PageArea = Exclude<AreaName, "learning" | "gym">;
+
+function useAreaViews(area: PageArea): AreaViews {
   const navigate = useNavigate();
-  const area = areaNamed(useParams()["area"]);
-  if (area === null) {
-    return <NotFoundRoute />;
-  }
-  if (area === "learning") {
-    return <LearningRoute />;
-  }
-  return area === "gym" ? (
-    <GymRoute />
-  ) : (
+  const [parameters] = useSearchParams();
+  const current = parameters.get(AREA_VIEW_PARAMETER);
+  return useMemo(
+    () => ({
+      current,
+      hrefOf: (view) => areaViewPath(area, view),
+      open: (view) => {
+        void navigate(areaViewPath(area, view));
+      },
+    }),
+    [area, current, navigate],
+  );
+}
+
+function PageOfArea({ area }: { area: PageArea }): ReactElement {
+  const navigate = useNavigate();
+  const views = useAreaViews(area);
+  return (
     <AreaPage
-      key={area}
       area={area}
+      views={views}
       onEditLastDrink={(day) => {
         void navigate(TODAY_PATH, { state: lastDrinkEditState(day) });
       }}
     />
+  );
+}
+
+function EnglishArea({ area }: { area: AreaName | null }): ReactElement {
+  if (area === null) {
+    return <NotFoundRoute />;
+  }
+  return area === "learning" ? <LearningRoute /> : <GymRoute />;
+}
+
+export function AreaRoute(): ReactElement {
+  const area = areaNamed(useParams()["area"]);
+  return area === null || area === "learning" || area === "gym" ? (
+    <EnglishScope>
+      <EnglishArea area={area} />
+    </EnglishScope>
+  ) : (
+    <PageOfArea key={area} area={area} />
   );
 }

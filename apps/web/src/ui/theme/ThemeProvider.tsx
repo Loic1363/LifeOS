@@ -14,6 +14,7 @@ import {
   themeAttributes,
   themeRegistry,
   toCustomProperties,
+  type CustomProperties,
   type MediaQueries,
   type Theme,
   type ThemeRegistry,
@@ -52,12 +53,14 @@ export function ThemeProvider({
 
 export interface ThemeScopeProps {
   theme: Theme;
+  properties?: CustomProperties;
   className?: string | undefined;
   children: ReactNode;
 }
 
 export function ThemeScope({
   theme,
+  properties,
   className,
   children,
 }: ThemeScopeProps): ReactElement {
@@ -66,9 +69,10 @@ export function ThemeScope({
   const style = useMemo(
     (): CSSProperties => ({
       ...toCustomProperties(theme),
+      ...properties,
       colorScheme: theme.scheme,
     }),
-    [theme],
+    [theme, properties],
   );
   const classNames = [styles["scope"], className].filter(
     (name) => name !== undefined,

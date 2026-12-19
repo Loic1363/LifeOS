@@ -7,14 +7,13 @@ import {
 } from "@lifeos/contracts";
 import { requestJson } from "../http/request";
 
-const AREA_PAGES_LANGUAGE: Language = "en";
-
 export function fetchAreaInsights(
   area: InsightArea,
   date: CalendarDateText,
+  language: Language,
 ): Promise<AreaInsightsResponse> {
   return requestJson(
     areaInsightsResponseSchema,
-    `/insights/${area}?date=${date}&language=${AREA_PAGES_LANGUAGE}`,
+    `/insights/${area}?date=${date}&language=${language}`,
   );
 }

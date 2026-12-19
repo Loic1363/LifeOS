@@ -2,8 +2,10 @@ import {
   INSIGHT_AREAS as CONTRACT_AREAS,
   INSIGHT_CHARTS as CONTRACT_CHARTS,
   INSIGHT_CHARTS_BY_AREA,
+  INSIGHT_AVERAGE_PERIODS,
   INSIGHT_HISTORY_DAYS,
   INSIGHT_HISTORY_WEEKS,
+  INSIGHT_NIGHT_SECONDS,
   INSIGHT_PERIOD_KINDS,
   INSIGHT_RULES,
   INSIGHT_SENTENCE_MAX_LENGTH,
@@ -22,9 +24,13 @@ import {
   INSIGHT_CHARTS,
 } from "../domain/insights/insight-charts.js";
 import {
+  AVERAGE_PERIODS,
   HISTORY_DAYS,
   HISTORY_WEEKS,
   SENTENCE_MAX_LENGTH,
+  SLEEP_CAP_SECONDS,
+  SLEEP_MAXIMUM_SECONDS,
+  SLEEP_MINIMUM_SECONDS,
 } from "../domain/insights/insight-thresholds.js";
 import { TONES } from "../domain/insights/metric.js";
 
@@ -41,6 +47,15 @@ describe("insight contracts and domain", () => {
     expect(INSIGHT_SENTENCE_MAX_LENGTH).toBe(SENTENCE_MAX_LENGTH);
     expect(INSIGHT_HISTORY_DAYS).toBe(HISTORY_DAYS);
     expect(INSIGHT_HISTORY_WEEKS).toBe(HISTORY_WEEKS);
+  });
+
+  it("agree on the periods and the nights an average counts", () => {
+    expect(INSIGHT_AVERAGE_PERIODS).toBe(AVERAGE_PERIODS);
+    expect(INSIGHT_NIGHT_SECONDS).toEqual({
+      minimum: SLEEP_MINIMUM_SECONDS,
+      maximum: SLEEP_MAXIMUM_SECONDS,
+      cap: SLEEP_CAP_SECONDS,
+    });
   });
 
   it("list the same charts for each area, gym depending on the exercises", async () => {

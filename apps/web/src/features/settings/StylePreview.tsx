@@ -31,6 +31,10 @@ const LAYERS: readonly { area: AreaName; share: number }[] = [
 ];
 const SOURCE_STYLE_ID = "source";
 const ATLAS_STYLE_ID = "atlas";
+const STUDIO_STYLE_ID = "studio";
+const WINDOW_DOTS = 3;
+const SOURCE_LINES = 4;
+const HIGHLIGHTED_COLUMN = SAMPLE_BARS.length - 2;
 const LEVEL_LABEL = "LVL";
 const SAMPLE_LEVEL = "8";
 const SAMPLE_SEGMENTS = 10;
@@ -160,9 +164,47 @@ function AtlasSheet(): ReactElement {
   );
 }
 
+function StudioSheet(): ReactElement {
+  return (
+    <span className={styles["previewWindow"]} data-part="window">
+      <span className={styles["previewSource"]} data-part="source-list">
+        <span className={styles["previewDots"]} data-part="dots">
+          {Array.from({ length: WINDOW_DOTS }, (_, index) => (
+            <span key={index} className={styles["previewDot"]} />
+          ))}
+        </span>
+        {Array.from({ length: SOURCE_LINES }, (_, index) => (
+          <span
+            key={index}
+            className={styles["previewSourceLine"]}
+            data-current={index === 0}
+          />
+        ))}
+      </span>
+      <span className={styles["previewWindowPage"]}>
+        <span className={styles["previewWindowTitle"]} />
+        <span className={styles["previewChart"]} data-part="columns">
+          {SAMPLE_BARS.map((value, index) => (
+            <span key={index} className={styles["previewTrack"]}>
+              <span
+                className={styles["previewColumn"]}
+                data-highlighted={index === HIGHLIGHTED_COLUMN}
+                style={share("--bar-share", value / HIGHEST_BAR)}
+              />
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 function PreviewSheet({ styleId }: StylePreviewProps): ReactElement {
   if (styleId === SOURCE_STYLE_ID) {
     return <SourceSheet />;
+  }
+  if (styleId === STUDIO_STYLE_ID) {
+    return <StudioSheet />;
   }
   return styleId === ATLAS_STYLE_ID ? <AtlasSheet /> : <ClassicSheet />;
 }

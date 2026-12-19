@@ -8,6 +8,7 @@ export const STYLE_GUIDE_SECTION_PATH = "/style-guide/:section";
 export const STYLE_GUIDE_THEME_PARAMETER = "theme";
 export const STYLE_GUIDE_COMPARE_PARAMETER = "compare";
 export const AREA_PATH = "/areas/:area";
+export const AREA_VIEW_PARAMETER = "view";
 export const CALENDAR_PATH = "/calendar";
 export const PLANS_PATH = "/routines";
 export const FORMER_PLANS_PATH = "/plans";
@@ -52,6 +53,12 @@ export function styleGuideSectionPath(section: string): string {
 
 export function areaPath(area: AreaName): string {
   return `/areas/${area}`;
+}
+
+export function areaViewPath(area: AreaName, view: string | null): string {
+  return view === null
+    ? areaPath(area)
+    : `${areaPath(area)}?${AREA_VIEW_PARAMETER}=${encodeURIComponent(view)}`;
 }
 
 export function seriesVocabularyPath(

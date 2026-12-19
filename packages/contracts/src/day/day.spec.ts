@@ -330,13 +330,21 @@ describe("the day answers", () => {
       mood: null,
       energy: null,
       outings: [outing],
+      alcoholicDrinks: 2,
       alcoholUnits: 0,
       coffeeCups: 0,
       waterMl: 0,
+      sodaMl: 330,
       hasMemo: false,
     };
 
     expect(daySummarySchema.parse(summary)).toEqual(summary);
+    expect(
+      daySummarySchema.safeParse({ ...summary, alcoholicDrinks: 1.5 }).success,
+    ).toBe(false);
+    expect(
+      daySummarySchema.safeParse({ ...summary, sodaMl: undefined }).success,
+    ).toBe(false);
     expect(
       daySummarySchema.safeParse({ ...summary, eveningOut: true }).success,
     ).toBe(false);

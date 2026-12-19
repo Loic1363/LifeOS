@@ -1,0 +1,147 @@
+.head,
+.row {
+  display: grid;
+  grid-template-columns:
+    var(--studio-size-night-name) var(--studio-size-night-score)
+    minmax(0, 1fr) var(--studio-size-night-time);
+  align-items: center;
+}
+
+[data-span="phone"] .head,
+[data-span="phone"] .row {
+  grid-template-columns:
+    var(--studio-size-night-name-phone) var(--studio-size-night-score-phone)
+    minmax(0, 1fr) var(--studio-size-night-time-phone);
+}
+
+.head {
+  height: var(--space-8);
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.hours {
+  position: relative;
+  height: 100%;
+}
+
+.hour {
+  --from: 0%;
+
+  position: absolute;
+  top: 50%;
+  left: var(--from);
+  transform: translate(-50%, -50%);
+}
+
+.rows {
+  position: relative;
+}
+
+.row {
+  height: var(--studio-size-night-row);
+  border-top: var(--border-hairline) solid var(--studio-color-line);
+  color: var(--studio-color-text);
+  font: var(--studio-text-body);
+}
+
+.row[data-active="true"] {
+  background: var(--studio-color-raised);
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.row[data-current="true"] .name {
+  font: var(--studio-text-body-strong);
+}
+
+.marker {
+  width: var(--studio-size-day-mark);
+  height: var(--studio-size-day-mark);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-text);
+}
+
+.score {
+  font: var(--studio-text-body-strong);
+}
+
+.row[data-current="true"] .score {
+  color: var(--studio-color-coral-text);
+}
+
+.clock {
+  position: relative;
+  height: var(--studio-size-night-bar);
+}
+
+.bar {
+  --from: 0%;
+  --length: 0%;
+
+  position: absolute;
+  top: 0;
+  left: var(--from);
+  display: flex;
+  gap: var(--border-focus);
+  width: var(--length);
+  height: 100%;
+}
+
+.stage {
+  --share: 1;
+
+  flex: var(--share) 1 0;
+  min-width: 0;
+  border-radius: var(--studio-radius-night);
+}
+
+.stage[data-stage="deep"] {
+  background: var(--studio-color-stage-deep);
+}
+
+.stage[data-stage="rem"] {
+  background: var(--studio-color-stage-rem);
+}
+
+.stage[data-stage="light"] {
+  background: var(--studio-color-stage-light);
+}
+
+.stage[data-stage="awake"] {
+  background: var(--studio-color-stage-awake);
+}
+
+.stage[data-stage="unknown"] {
+  background: var(--studio-color-column);
+}
+
+.missing {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.asleep {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  touch-action: pan-y;
+}
+
+.note {
+  margin-top: var(--space-3);
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}

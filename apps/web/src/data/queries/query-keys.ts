@@ -122,10 +122,11 @@ export const queryKeys = {
   planDay: (date: CalendarDateText) => ["plans", "day", date],
   planStatistics: (weeks: number) => ["plans", "statistics", weeks],
   allInsights: ["insights"],
-  insights: (area: InsightArea, date: CalendarDateText) => [
+  insights: (area: InsightArea, date: CalendarDateText, language: Language) => [
     "insights",
     area,
     date,
+    language,
   ],
   allStatistics: ["statistics"],
   statisticsStart: ["statistics", "start"],

@@ -1,0 +1,134 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
+.title {
+  color: var(--studio-color-text);
+  font: var(--studio-text-section);
+}
+
+.note {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--studio-radius-block);
+  background: var(--studio-color-raised);
+}
+
+.facts {
+  padding: 0 var(--space-4);
+  border-radius: var(--studio-radius-block);
+  background: var(--studio-color-raised);
+  color: var(--studio-color-text);
+  font: var(--studio-text-body);
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--studio-size-row);
+  padding: var(--space-1) 0;
+}
+
+.fact + .fact {
+  border-top: var(--border-hairline) solid var(--studio-color-edge);
+}
+
+.factLabel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.factValue {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.figure {
+  font: var(--studio-text-value);
+}
+
+.factValue[data-tone="good"] .figure {
+  color: var(--studio-color-green);
+}
+
+.factValue[data-tone="bad"] .figure {
+  color: var(--studio-color-coral-text);
+}
+
+.factNote {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+}
+
+.second {
+  flex: none;
+  min-width: var(--space-16);
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+  text-align: right;
+}
+
+.swatch {
+  flex: none;
+  width: var(--studio-size-swatch);
+  height: var(--studio-size-swatch);
+  border-radius: var(--radius-marker);
+}
+
+.swatch[data-stage="deep"] {
+  background: var(--studio-color-stage-deep);
+}
+
+.swatch[data-stage="rem"] {
+  background: var(--studio-color-stage-rem);
+}
+
+.swatch[data-stage="light"] {
+  background: var(--studio-color-stage-light);
+}
+
+.swatch[data-stage="awake"] {
+  background: var(--studio-color-stage-awake);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

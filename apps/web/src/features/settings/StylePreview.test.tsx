@@ -4,7 +4,7 @@ import { areaNames } from "../../style";
 import { StylePreview } from "./StylePreview";
 import { dotPath, ROUTE_END } from "./style-preview-shapes";
 
-const STYLE_IDS = ["atlas", "classic", "source"] as const;
+const STYLE_IDS = ["atlas", "classic", "source", "studio"] as const;
 
 function previewOf(styleId: string): HTMLElement {
   const { container } = render(<StylePreview styleId={styleId} />);
@@ -42,6 +42,22 @@ function areasIn(element: Element): (string | null)[] {
 function numbersIn(path: string | null | undefined): number[] {
   return (path?.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
 }
+
+describe("the Studio thumbnail", () => {
+  it("draws a window with three dots, a source list with one line in coral and columns with one in coral", () => {
+    const preview = previewOf("studio");
+    const list = partOf(preview, "source-list");
+    const columns = partOf(preview, "columns");
+
+    expect(partOf(preview, "window")).toContainElement(list);
+    expect(partOf(preview, "dots").children).toHaveLength(3);
+    expect(list.querySelectorAll('[data-current="true"]')).toHaveLength(1);
+    expect(columns.children).toHaveLength(6);
+    expect(columns.querySelectorAll('[data-highlighted="true"]')).toHaveLength(
+      1,
+    );
+  });
+});
 
 describe("the Atlas thumbnail", () => {
   it("draws one pointy-top hexagon outline, and no triangle", () => {

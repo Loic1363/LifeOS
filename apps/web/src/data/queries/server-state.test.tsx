@@ -662,9 +662,11 @@ describe("toDaySummary", () => {
           people: ["Romain"],
         },
       ],
+      alcoholicDrinks: day.totals.alcoholicDrinks,
       alcoholUnits: day.totals.alcoholUnits,
       coffeeCups: 2,
       waterMl: 1500,
+      sodaMl: day.totals.volumeMlByType.soda,
       hasMemo: true,
     });
   });

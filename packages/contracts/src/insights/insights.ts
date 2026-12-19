@@ -37,6 +37,12 @@ export const INSIGHT_SENTENCE_MAX_LENGTH = 60;
 export const FRENCH_INSIGHT_SENTENCE_MAX_LENGTH = 80;
 export const INSIGHT_HISTORY_DAYS = 365;
 export const INSIGHT_HISTORY_WEEKS = 52;
+export const INSIGHT_AVERAGE_PERIODS = 30;
+export const INSIGHT_NIGHT_SECONDS = {
+  minimum: 10_800,
+  maximum: 43_200,
+  cap: 32_400,
+} as const;
 
 export const CHART_WINDOWS = {
   sleepNights: 30,

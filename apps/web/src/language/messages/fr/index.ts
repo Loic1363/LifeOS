@@ -12,6 +12,9 @@ import { profile } from "./profile";
 import { routines } from "./routines";
 import { settings } from "./settings";
 import { statistics } from "./statistics";
+import { studioDrinks } from "./studio-drinks";
+import { studioSleep } from "./studio-sleep";
+import { studioWindow } from "./studio-window";
 import { today } from "./today";
 import { ui } from "./shared-ui";
 import { updates } from "./updates";
@@ -29,6 +32,9 @@ const messages: Messages = {
   routines,
   settings,
   statistics,
+  studioDrinks,
+  studioSleep,
+  studioWindow,
   today,
   ui,
   updates,

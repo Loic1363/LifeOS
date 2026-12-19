@@ -202,6 +202,8 @@ function markPairs(theme: Theme): ContrastPair[] {
   ];
 }
 
+export const contrastPairsBetween = pairs;
+
 export function contrastPairsOf(theme: Theme): readonly ContrastPair[] {
   return [...textPairs(theme), ...markPairs(theme)];
 }
@@ -209,7 +211,13 @@ export function contrastPairsOf(theme: Theme): readonly ContrastPair[] {
 export function contrastShortfallsOf(
   theme: Theme,
 ): readonly ContrastShortfall[] {
-  return contrastPairsOf(theme).flatMap((pair) => {
+  return shortfallsOf(contrastPairsOf(theme));
+}
+
+export function shortfallsOf(
+  compared: readonly ContrastPair[],
+): readonly ContrastShortfall[] {
+  return compared.flatMap((pair) => {
     const ratio = contrastRatio(pair.color, pair.surface);
     const required = pair.kind === "text" ? TEXT_CONTRAST : MARK_CONTRAST;
     return ratio >= required ? [] : [{ ...pair, ratio, required }];

@@ -23,6 +23,7 @@ export interface OverridableComponent<Props extends object> {
 
 interface InterfaceStyleContextValue {
   readonly styleId: string;
+  readonly basedOn: string | null;
   readonly overrides: StyleOverrides;
 }
 
@@ -30,21 +31,27 @@ const NO_OVERRIDES: StyleOverrides = {};
 
 const InterfaceStyleContext = createContext<InterfaceStyleContextValue>({
   styleId: CLASSIC_STYLE_ID,
+  basedOn: null,
   overrides: NO_OVERRIDES,
 });
 
 export interface InterfaceStyleProviderProps {
   styleId: string;
+  basedOn?: string | undefined;
   overrides?: StyleOverrides;
   children: ReactNode;
 }
 
 export function InterfaceStyleProvider({
   styleId,
+  basedOn,
   overrides = NO_OVERRIDES,
   children,
 }: InterfaceStyleProviderProps): ReactElement {
-  const value = useMemo(() => ({ styleId, overrides }), [styleId, overrides]);
+  const value = useMemo(
+    () => ({ styleId, basedOn: basedOn ?? null, overrides }),
+    [styleId, basedOn, overrides],
+  );
   return (
     <InterfaceStyleContext.Provider value={value}>
       {children}
@@ -57,11 +64,16 @@ export function useInterfaceStyleId(): string {
 }
 
 function useStyleOverride(slotName: string): StyleOverride | null {
-  const { styleId, overrides } = useContext(InterfaceStyleContext);
-  return (
-    overrides[styleId]?.find((override) => override.slotName === slotName) ??
-    null
-  );
+  const { styleId, basedOn, overrides } = useContext(InterfaceStyleContext);
+  const overrideIn = (id: string): StyleOverride | null =>
+    overrides[id]?.find((override) => override.slotName === slotName) ?? null;
+  return overrideIn(styleId) ?? (basedOn === null ? null : overrideIn(basedOn));
+}
+
+export function useIsOverridden({
+  slotName,
+}: Pick<OverridableComponent<object>, "slotName">): boolean {
+  return useStyleOverride(slotName) !== null;
 }
 
 export function defineOverridable<Props extends object>(
