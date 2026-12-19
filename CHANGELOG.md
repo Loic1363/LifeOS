@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.14.0] — 2026-12-19
+
+- 0068 — Studio style, part 1: the window frame, Drinks and Sleep ([report](docs/reports/0068-studio-style-part-1.md))
+
 ## [0.13.0] — 2026-12-19
 
 - 0067 — Language: French and English, part 1 ([report](docs/reports/0067-language-french-english.md))
