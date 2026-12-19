@@ -1,0 +1,71 @@
+.plot {
+  position: relative;
+  min-height: var(--studio-size-thin);
+}
+
+.columns {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--studio-size-thin-gap);
+  height: var(--studio-size-thin);
+}
+
+.plot[data-size="tall"] > .columns {
+  height: var(--studio-size-thin-tall);
+}
+
+.plot[data-size="lg"] > .columns {
+  height: var(--studio-size-thin-large);
+}
+
+.slot {
+  --share: 0;
+
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.fill {
+  width: 100%;
+  height: max(calc(100% * var(--share)), var(--studio-size-thin-least));
+  border-radius: var(--studio-radius-thin);
+  background: var(--studio-color-thin);
+}
+
+.slot[data-highlighted="true"] > .fill {
+  background: var(--studio-color-coral-mark);
+}
+
+.slot[data-active="true"] > .fill {
+  opacity: var(--opacity-chart-active);
+}
+
+.marker {
+  position: absolute;
+  bottom: calc(100% * var(--share) + var(--space-1));
+  left: 50%;
+  width: var(--border-focus);
+  height: var(--studio-size-meter);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-text);
+  transform: translateX(-50%);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}

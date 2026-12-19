@@ -224,12 +224,13 @@ describe('route "/settings"', () => {
       ["atlas", false],
       ["classic", true],
       ["source", false],
+      ["studio", false],
     ]);
     expect(
       [...styleCards.querySelectorAll("[data-style-preview]")].map((preview) =>
         preview.getAttribute("data-style-preview"),
       ),
-    ).toEqual(["atlas", "classic", "source"]);
+    ).toEqual(["atlas", "classic", "source", "studio"]);
   });
 
   it("switches the style and stores it alone through the API, keeping the theme", async () => {
@@ -277,12 +278,12 @@ describe('route "/settings"', () => {
   });
 
   it("names a stored style that is not installed", async () => {
-    api.settings = { themeId: "default", styleId: "studio" };
+    api.settings = { themeId: "default", styleId: "unknown-style" };
     renderAt("/settings");
 
     expect(
       await within(await section("Appearance")).findByText(
-        /The stored style “studio” is not installed here, so Atlas is shown\./,
+        /The stored style “unknown-style” is not installed here, so Atlas is shown\./,
       ),
     ).toBeInTheDocument();
   });
@@ -573,7 +574,7 @@ describe("the account menu of the top bar", () => {
         [...cards.querySelectorAll("[data-style-preview]")].map((preview) =>
           preview.getAttribute("data-style-preview"),
         ),
-      ).toEqual(["atlas", "classic", "source"]);
+      ).toEqual(["atlas", "classic", "source", "studio"]);
       const atlas = cards.querySelector('[data-style-preview="atlas"]');
       expect(atlas?.querySelector('[data-shape="hexagon"]')).not.toBeNull();
       expect(atlas?.querySelector('[data-part="map"]')).not.toBeNull();

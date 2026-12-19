@@ -75,6 +75,7 @@ export function StyleChoiceProvider({
     <StyleChoiceContext.Provider value={choice}>
       <InterfaceStyleProvider
         styleId={interfaceStyle.id}
+        basedOn={interfaceStyle.basedOn}
         {...(overrides === undefined ? {} : { overrides })}
       >
         {children}

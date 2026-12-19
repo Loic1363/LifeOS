@@ -82,9 +82,11 @@ export const daySummarySchema = z.strictObject({
   mood: z.int().nullable(),
   energy: z.int().nullable(),
   outings: z.array(outingSchema),
+  alcoholicDrinks: z.int().min(0),
   alcoholUnits: z.number(),
   coffeeCups: z.int(),
   waterMl: z.int(),
+  sodaMl: z.int().min(0),
   hasMemo: z.boolean(),
 });
 

@@ -4,8 +4,10 @@ import {
   INSIGHT_AREAS,
   INSIGHT_CHARTS,
   INSIGHT_CHARTS_BY_AREA,
+  INSIGHT_AVERAGE_PERIODS,
   INSIGHT_HISTORY_DAYS,
   INSIGHT_HISTORY_WEEKS,
+  INSIGHT_NIGHT_SECONDS,
   FRENCH_INSIGHT_SENTENCE_MAX_LENGTH,
   INSIGHT_SENTENCE_MAX_LENGTH,
   areaInsightsResponseSchema,
@@ -41,6 +43,15 @@ describe("insight constants", () => {
     expect(INSIGHT_HISTORY_WEEKS).toBe(52);
     expect(INSIGHT_SENTENCE_MAX_LENGTH).toBe(60);
     expect(FRENCH_INSIGHT_SENTENCE_MAX_LENGTH).toBe(80);
+  });
+
+  it("averages the latest thirty periods, and the nights of three to twelve hours, nine at most", () => {
+    expect(INSIGHT_AVERAGE_PERIODS).toBe(30);
+    expect(INSIGHT_NIGHT_SECONDS).toEqual({
+      minimum: 3 * 3600,
+      maximum: 12 * 3600,
+      cap: 9 * 3600,
+    });
   });
 
   it("gives the window of every chart", () => {

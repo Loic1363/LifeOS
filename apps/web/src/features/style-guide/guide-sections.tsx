@@ -18,6 +18,7 @@ import { SpacingSection, TypographySection } from "./ScaleSections";
 import { SheetSection } from "./SheetSection";
 import { UpdatesSection } from "./UpdatesSection";
 import { StateSection } from "./StateSection";
+import { StudioSection } from "./StudioSection";
 import { TodayHeroSection } from "./TodayHeroSection";
 import {
   FormatSection,
@@ -109,6 +110,7 @@ export const GUIDE_SECTIONS: readonly GuideSectionEntry[] = [
     label: "Fresh start",
     render: () => <FreshStartGuideSection />,
   },
+  { slug: "studio", label: "Studio", render: () => <StudioSection /> },
   { slug: "states", label: "States", render: () => <StateSection /> },
   {
     slug: "formats",

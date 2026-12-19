@@ -96,6 +96,26 @@ export function dateTimeFormats({
     return `${dates.monthInFull(date)} ${String(date.getFullYear())}`;
   }
 
+  function formatWeekdayInFull(date: Date): string {
+    return dates.weekdayInFull(date);
+  }
+
+  function formatMonthInFull(date: Date): string {
+    return dates.monthInFull(date);
+  }
+
+  function formatDayInFull(date: Date): string {
+    return `${dates.weekdayInFull(date)} ${dates.dayOfMonth(date)} ${dates.monthInFull(date)}`;
+  }
+
+  function formatFullDate(date: Date): string {
+    return `${formatDayInFull(date)} ${String(date.getFullYear())}`;
+  }
+
+  function formatDayOfMonth(date: Date): string {
+    return dates.dayOfMonth(date);
+  }
+
   function formatHourLabel(hour: number): string {
     return `${twoDigits(hour)}:00`;
   }
@@ -128,6 +148,11 @@ export function dateTimeFormats({
     formatTimeAgo,
     formatDayHeading,
     formatFullMonthYear,
+    formatWeekdayInFull,
+    formatMonthInFull,
+    formatDayInFull,
+    formatFullDate,
+    formatDayOfMonth,
     formatHourLabel,
     formatCalendarRange,
   };

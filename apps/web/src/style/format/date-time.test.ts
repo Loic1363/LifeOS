@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { englishWording } from "..";
 import {
   formatCalendarRange,
   formatDayDistance,
@@ -183,6 +184,16 @@ describe("calendar dates", () => {
 
   it("names a month in full", () => {
     expect(formatFullMonthYear(new Date(2026, 10, 14))).toBe("November 2026");
+  });
+
+  it("names a day in full, with and without its year", () => {
+    const formats = englishWording.formats;
+    const day = new Date(2026, 10, 14);
+    expect(formats.formatWeekdayInFull(day)).toBe("Saturday");
+    expect(formats.formatMonthInFull(day)).toBe("November");
+    expect(formats.formatDayOfMonth(day)).toBe("14");
+    expect(formats.formatDayInFull(day)).toBe("Saturday 14 November");
+    expect(formats.formatFullDate(day)).toBe("Saturday 14 November 2026");
   });
 
   it("labels the hours on 24 hours", () => {

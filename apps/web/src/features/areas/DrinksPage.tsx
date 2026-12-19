@@ -1,19 +1,5 @@
 import type { CalendarDateText } from "@lifeos/contracts";
 import type { ReactElement } from "react";
-import {
-  daysEndingOn,
-  useAlcoholFreeStretch,
-  useAreaInsights,
-  daysSince,
-  periodsSince,
-  useDaySummaries,
-  useFreshStart,
-  useDefaultDay,
-  useDrinkStatistics,
-  useGoals,
-  useWeekRange,
-  weeksEndingOn,
-} from "../../data";
 import { formatVolume, kilocaloriesParts } from "../../style";
 import {
   AreaMarker,
@@ -34,6 +20,7 @@ import {
 import { ImpactOnWeightCard } from "./ImpactOnWeightCard";
 import { chartInsightOf } from "./insight-view";
 import { LoadFailure } from "./LoadFailure";
+import { useDrinksData } from "./use-drinks-data";
 
 export interface DrinksPageProps {
   now?: () => Date;
@@ -57,25 +44,10 @@ export function DrinksPage({
   now = currentTime,
   onEditLastDrink,
 }: DrinksPageProps = {}): ReactElement {
-  const defaultDay = useDefaultDay();
-  const today = defaultDay.data?.date;
-  const weeks = useWeekRange(
-    today === undefined ? undefined : weeksEndingOn(today, DRINKS_WEEKS),
-  );
-  const days = useDaySummaries(
-    today === undefined ? undefined : daysEndingOn(today, DRINKS_DAYS),
-  );
-  const goals = useGoals();
-  const statistics = useDrinkStatistics(today);
-  const stretch = useAlcoholFreeStretch();
-  const drinksStart = useFreshStart().data?.categoryStarts.drinks;
-  const charts = drinksCharts({
-    weeks: periodsSince(weeks.data?.weeks ?? [], drinksStart),
-    days: daysSince(days.data?.days ?? [], drinksStart),
-    goals: goals.data,
-  });
-  const cards = drinksCards(statistics.data);
-  const insights = useAreaInsights("drinks", today).data;
+  const { weeks, days, goals, statistics, stretch, insights, queries } =
+    useDrinksData("en");
+  const charts = drinksCharts({ weeks, days, goals });
+  const cards = drinksCards(statistics);
   const drinksInsight = chartInsightOf(insights, "alcoholicDrinks");
   const alcoholFreeInsight = chartInsightOf(insights, "alcoholFreeDays");
   const energyInsight = chartInsightOf(insights, "alcoholEnergy");
@@ -88,10 +60,7 @@ export function DrinksPage({
         icon={<AreaMarker area="drinks" size="md" />}
         title={areaLabels.drinks}
       />
-      <LoadFailure
-        queries={[defaultDay, weeks, days, goals, statistics, stretch]}
-        message="Couldn't load the drinks"
-      />
+      <LoadFailure queries={queries} message="Couldn't load the drinks" />
       <div className={styles["pairedGrid"]}>
         <h2 className={styles["sectionLabel"]} data-column="charts">
           Last {DRINKS_WEEKS} weeks
@@ -122,7 +91,7 @@ export function DrinksPage({
             aria-label="Alcohol-free stretch"
           >
             <AlcoholFreeTimer
-              stretch={stretch.data}
+              stretch={stretch}
               now={now}
               size="compact"
               {...(onEditLastDrink === undefined ? {} : { onEditLastDrink })}
@@ -149,7 +118,7 @@ export function DrinksPage({
           data-testid="cards-beside-alcohol-free-days"
         >
           <KpiCard marker="drinks" {...cards.alcoholFreeDays} />
-          <ImpactOnWeightCard lines={weightImpactLines(statistics.data)} />
+          <ImpactOnWeightCard lines={weightImpactLines(statistics)} />
         </div>
         <div className={styles["pairedChart"]} data-row="3">
           <BarChart

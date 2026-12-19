@@ -1106,6 +1106,7 @@ describe('route "/style-guide"', () => {
       ["Files", "/style-guide/files"],
       ["Updates and status", "/style-guide/updates-and-status"],
       ["Fresh start", "/style-guide/fresh-start"],
+      ["Studio", "/style-guide/studio"],
       ["States", "/style-guide/states"],
       ["Formats", "/style-guide/formats"],
     ]);
@@ -1154,6 +1155,7 @@ describe('route "/style-guide"', () => {
         "Files explorer",
         "Updates and status",
         "Fresh start",
+        "Studio",
         "States",
         "Date and time formats",
         "Quantity formats",

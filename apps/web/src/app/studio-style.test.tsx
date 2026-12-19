@@ -1,0 +1,458 @@
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FakeApi } from "../../test/fake-api";
+import { leftoverEnglishIn } from "../../test/leftover-english";
+import {
+  fillDrinks,
+  fillSleep,
+  monthOfDrinks,
+  renderStyled,
+  STUDIO_TODAY,
+} from "../../test/studio-fixtures";
+import {
+  NARROW_VIEWPORT_WIDTH,
+  setViewportWidth,
+  WIDE_VIEWPORT_WIDTH,
+} from "../../test/viewport";
+import { DRINKS_VIEWS } from "../features/areas/studio/drinks-views";
+import { SLEEP_VIEWS } from "../features/areas/studio/sleep-views";
+
+let api: FakeApi;
+
+const studioWindow = (): HTMLElement | null =>
+  document.querySelector('[data-style="studio"]');
+
+async function settled(): Promise<HTMLElement> {
+  const main = await screen.findByRole("main");
+  await vi.waitFor(() => {
+    expect(main).not.toHaveTextContent(/Loading…|Chargement/);
+    expect(within(main).getAllByRole("heading").length).toBeGreaterThan(0);
+  });
+  return main;
+}
+
+const SERVER_ERROR = {
+  error: { code: "internal_error", message: "Failed", issues: [] },
+};
+
+const requestedPath = (asked: RequestInfo | URL): string =>
+  asked instanceof Request ? asked.url : String(asked);
+
+const withoutIds = (html: string): string =>
+  html.replace(/_r_[a-z0-9]+_/g, "id").replace(/ data-entrance="[a-z]+"/g, "");
+
+beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: ["Date"],
+    now: new Date("2026-11-18T12:00:00+01:00"),
+  });
+  api = new FakeApi(STUDIO_TODAY);
+  fillDrinks(api);
+  fillSleep(api);
+  api.install();
+  window.localStorage.clear();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  setViewportWidth(WIDE_VIEWPORT_WIDTH);
+});
+
+describe("the pages Studio does not redesign", () => {
+  it.each([
+    "/",
+    "/statistics/insights",
+    "/areas/body",
+    "/areas/heart",
+    "/areas/social",
+    "/areas/gym",
+    "/routines",
+  ])("show %s exactly as Atlas does", async (path) => {
+    renderStyled(api, path, { styleId: "atlas" });
+    await settled();
+    await vi.waitFor(() => {
+      expect(screen.getByRole("main").querySelector('[aria-busy="true"]')).toBe(
+        null,
+      );
+    });
+    const stable = async (): Promise<string> => {
+      let before = "";
+      await vi.waitFor(
+        () => {
+          const now = withoutIds(screen.getByRole("main").innerHTML);
+          const same = now === before;
+          before = now;
+          expect(same).toBe(true);
+        },
+        { interval: 80 },
+      );
+      return before;
+    };
+    const atlas = await stable();
+    cleanup();
+
+    renderStyled(api, path, { styleId: "studio" });
+    await settled();
+    expect(studioWindow()).toBeNull();
+    await vi.waitFor(() => {
+      expect(withoutIds(screen.getByRole("main").innerHTML)).toBe(atlas);
+    });
+  });
+
+  it("keeps the sidebar and the top bar of Atlas on Drinks", async () => {
+    const frame = (): string[] =>
+      [
+        screen.getByRole("navigation", { name: "Main" }),
+        screen.getAllByRole("banner")[0] ?? document.body,
+      ].map((part) => withoutIds(part.innerHTML));
+    renderStyled(api, "/areas/drinks", { styleId: "atlas" });
+    await settled();
+    await screen.findByRole("button", { name: /^Account/ });
+    const atlas = frame();
+    cleanup();
+
+    renderStyled(api, "/areas/drinks", { styleId: "studio" });
+    await settled();
+    await vi.waitFor(() => {
+      expect(frame()).toEqual(atlas);
+    });
+    expect(studioWindow()).not.toBeNull();
+  });
+});
+
+describe("Drinks in Studio", () => {
+  it("opens on the overview: strip, sentence, chart, week, ring, month and thirty days", async () => {
+    renderStyled(api, "/areas/drinks", { styleId: "studio" });
+    const main = await settled();
+
+    expect(
+      within(main).getByRole("heading", { level: 1, name: "Drinks" }),
+    ).toBeVisible();
+    expect(within(main).getByText("Wednesday 18 November 2026")).toBeVisible();
+    expect(
+      within(
+        within(main).getByRole("group", { name: "Choose a day" }),
+      ).getAllByRole("button"),
+    ).toHaveLength(14);
+    expect(main.querySelector('[data-part="sentence"]')).toHaveTextContent(
+      "You have been alcohol-free for 7 days and counted 3 alcohol-free days this week.",
+    );
+    expect(
+      within(main)
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      "Drinks per week",
+      "This week, day by day",
+      "Alcohol-free",
+      "November so far",
+      "Last 30 days",
+    ]);
+    expect(
+      [...main.querySelectorAll('[data-part="column"]')]
+        .map((column) => column.getAttribute("data-state"))
+        .slice(-3),
+    ).toEqual(["plain", "highlighted", "in-progress"]);
+    expect(main).toHaveTextContent("7 d15 h 00 min");
+    expect(
+      within(main).getByRole("navigation", { name: "Drinks pages" })
+        .textContent,
+    ).toBe(
+      "OverviewAlcohol, this monthDrinks 6Alcohol-free days 14Energy 1,290Other drinks, todayWater 1 LCoffee 1Soda 0 clBody, this monthWeight +0.2 kg",
+    );
+    expect(main).toHaveTextContent(
+      "Goals2 drinks a week at most5 alcohol-free days a week",
+    );
+  });
+
+  it("follows the chosen day in the date, the sentence and the week, and leaves the month on today", async () => {
+    renderStyled(api, "/areas/drinks", { styleId: "studio" });
+    const main = await settled();
+
+    fireEvent.click(
+      within(main).getByRole("button", {
+        name: "Tuesday 10 November: 3 drinks",
+      }),
+    );
+
+    expect(within(main).getByText("Tuesday 10 November 2026")).toBeVisible();
+    expect(main.querySelector('[data-part="sentence"]')).toHaveTextContent(
+      /^On Tuesday 10 November, you had 3 drinks with/,
+    );
+    const week = within(main).getByRole("region", {
+      name: "That week, day by day",
+    });
+    expect(within(week).getAllByRole("listitem")).toHaveLength(7);
+    expect(week).toHaveTextContent("9 Nov to 15 Nov");
+    expect(
+      within(main).getByRole("region", { name: "November so far" }),
+    ).toBeVisible();
+  });
+
+  it("keeps the open page in the address, and an unknown one opens the overview", async () => {
+    const router = renderStyled(api, "/areas/drinks?view=water", {
+      styleId: "studio",
+    });
+    const main = await settled();
+    expect(
+      within(main).getByRole("heading", { level: 1, name: "Water" }),
+    ).toBeVisible();
+
+    fireEvent.click(within(main).getByRole("link", { name: /^Coffee/ }));
+    await within(main).findByRole("heading", { level: 1, name: "Coffee" });
+    expect(router.state.location.search).toBe("?view=coffee");
+    fireEvent.click(within(main).getByRole("link", { name: "Overview" }));
+    await within(main).findByRole("heading", { level: 1, name: "Drinks" });
+    expect(router.state.location.search).toBe("");
+
+    cleanup();
+    renderStyled(api, "/areas/drinks?view=lemonade", { styleId: "studio" });
+    expect(
+      within(await settled()).getByRole("heading", {
+        level: 1,
+        name: "Drinks",
+      }),
+    ).toBeVisible();
+  });
+
+  it("opens the goals, and the day of the last drink on Today", async () => {
+    const router = renderStyled(api, "/areas/drinks", { styleId: "studio" });
+    const main = await settled();
+
+    fireEvent.click(within(main).getByRole("button", { name: "Edit goals" }));
+    expect(
+      await screen.findByRole("dialog", { name: "Goals" }),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Edit last drink" }),
+    );
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe("/");
+    });
+  });
+
+  it("says what it cannot know: no drink, no goal, no impact, a failed answer", async () => {
+    api = new FakeApi(STUDIO_TODAY);
+    api.setGoals({ weeklyDrinkLimit: null, weeklyAlcoholFreeDays: null });
+    api.install();
+    renderStyled(api, "/areas/drinks", { styleId: "studio" });
+    const main = await settled();
+    await vi.waitFor(() => {
+      expect(main).toHaveTextContent("No alcoholic drink is logged yet.");
+    });
+    expect(main).toHaveTextContent("No drink logged yet");
+    expect(main).toHaveTextContent("No weekly goal is set.");
+    expect(
+      within(main).queryByRole("button", { name: "Edit last drink" }),
+    ).toBeNull();
+
+    cleanup();
+    api.drinkStatistics = monthOfDrinks({
+      weightImpact: { monthKg: 0.2, withoutAlcohol: null, nextMonth: null },
+    });
+    renderStyled(api, "/areas/drinks?view=weight", { styleId: "studio" });
+    await vi.waitFor(() => {
+      expect(screen.getByRole("main")).toHaveTextContent(
+        "The change without alcohol and the pace need more weights and more days.",
+      );
+    });
+  });
+
+  it("offers to retry when the server fails", async () => {
+    const answer = globalThis.fetch;
+    let failing = true;
+    vi.stubGlobal(
+      "fetch",
+      (...request: Parameters<typeof fetch>): Promise<Response> =>
+        failing && requestedPath(request[0]).includes("/api/weeks?")
+          ? Promise.resolve(Response.json(SERVER_ERROR, { status: 500 }))
+          : answer(...request),
+    );
+    renderStyled(api, "/areas/drinks", { styleId: "studio" });
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't load the drinks");
+    failing = false;
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    await vi.waitFor(() => {
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
+  });
+
+  it("puts the ring first and a bar of five tabs at the bottom on the phone", async () => {
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    renderStyled(api, "/areas/drinks?view=energy", { styleId: "studio" });
+    const main = await settled();
+    const bar = within(main).getByRole("navigation", {
+      name: "Drinks sections",
+    });
+
+    expect(
+      within(bar)
+        .getAllByRole("link")
+        .map((tab) => [tab.textContent, tab.getAttribute("aria-current")]),
+    ).toEqual([
+      ["Overview", null],
+      ["Alcohol", "page"],
+      ["Water", null],
+      ["Coffee", null],
+      ["Weight", null],
+    ]);
+    fireEvent.click(within(bar).getByRole("link", { name: "Overview" }));
+    await within(main).findByRole("heading", { level: 1, name: "Drinks" });
+    expect(
+      within(main).getAllByRole("heading", { level: 2 })[0],
+    ).toHaveTextContent("Alcohol-free");
+    expect(main.querySelector('[data-part="sentence"]')).toHaveTextContent(
+      "You have been alcohol-free for 7 days with 1 L of water and 1 coffee today.",
+    );
+  });
+});
+
+describe("Sleep in Studio", () => {
+  it("opens on last night, and shows another night on request", async () => {
+    renderStyled(api, "/areas/sleep", { styleId: "studio" });
+    const main = await settled();
+
+    expect(
+      within(main).getByText("Night of Tuesday 17 to Wednesday 18 November"),
+    ).toBeVisible();
+    expect(
+      within(main).getByRole("img", { name: "Sleep score: 80 of 100" }),
+    ).toBeVisible();
+    expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(12);
+    expect(main).toHaveTextContent(
+      "the order of the stages during the night is not recorded",
+    );
+
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Go to a night" }),
+    );
+    const field = screen.getByLabelText("Night to show");
+    expect(field).toHaveAttribute("min", "2026-10-20");
+    expect(field).toHaveAttribute("max", STUDIO_TODAY);
+    fireEvent.change(field, { target: { value: "2026-10-28" } });
+    expect(
+      within(main).getByText("Night of Tuesday 27 to Wednesday 28 October"),
+    ).toBeVisible();
+    expect(
+      main.querySelector('[data-part="night"][data-current="true"]'),
+    ).toHaveTextContent("Wed 28 Oct");
+    expect(
+      within(
+        within(main).getByRole("group", { name: "Choose a night" }),
+      ).getByRole("button", { pressed: true }),
+    ).toHaveAccessibleName(/28 October/);
+  });
+
+  it("tells a night without a score and a night that was not recorded", async () => {
+    renderStyled(api, "/areas/sleep", { styleId: "studio" });
+    const main = await settled();
+
+    fireEvent.click(
+      within(main).getByRole("button", {
+        name: "Night to Saturday 14 November: no score",
+      }),
+    );
+    expect(main).toHaveTextContent("This night has no score.");
+    expect(
+      within(main).getByRole("img", { name: "No score for this night" }),
+    ).toBeVisible();
+    fireEvent.click(
+      within(main).getByRole("button", {
+        name: "Night to Friday 13 November: not recorded",
+      }),
+    );
+    expect(main).toHaveTextContent(
+      "No sleep is recorded for the night to Friday 13 November.",
+    );
+  });
+
+  it("gives each stage its nights, its averages and its longest and shortest", async () => {
+    renderStyled(api, "/areas/sleep?view=deep", { styleId: "studio" });
+    const main = await settled();
+
+    expect(
+      within(main).getByRole("figure", { name: "Deep sleep per night" }),
+    ).toBeVisible();
+    expect(
+      within(main)
+        .getAllByRole("term")
+        .map((term) => term.textContent),
+    ).toEqual([
+      "Last night",
+      "7-night average",
+      "30-night average",
+      "Longest",
+      "Shortest",
+    ]);
+  });
+
+  it("says when Garmin brought nothing yet", async () => {
+    api = new FakeApi(STUDIO_TODAY);
+    api.install();
+    renderStyled(api, "/areas/sleep", { styleId: "studio" });
+
+    expect(
+      await screen.findByText("No Garmin data yet. Sync Garmin to import it."),
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Go to a night" })).toBeNull();
+  });
+});
+
+describe("Studio in French", () => {
+  const FRENCH = "une phrase déjà écrite en français";
+
+  beforeEach(() => {
+    for (const area of ["drinks", "sleep"] as const) {
+      api.insights[area] = (api.insights[area] ?? []).map((chart) => ({
+        ...chart,
+        insight:
+          chart.insight === null
+            ? null
+            : {
+                ...chart.insight,
+                text: FRENCH,
+                parts: [{ text: FRENCH, figure: false }],
+              },
+      }));
+    }
+  });
+
+  it.each([
+    ...DRINKS_VIEWS.map((view) => ["drinks", view] as const),
+    ...SLEEP_VIEWS.map((view) => ["sleep", view] as const),
+  ])("leaves no English on %s, %s", async (area, view) => {
+    for (const width of [WIDE_VIEWPORT_WIDTH, NARROW_VIEWPORT_WIDTH]) {
+      setViewportWidth(width);
+      renderStyled(api, `/areas/${area}?view=${view}`, {
+        styleId: "studio",
+        language: "fr",
+      });
+      const main = await settled();
+      expect(studioWindow()?.closest("[lang]")).toBe(document.documentElement);
+      expect(leftoverEnglishIn(main)).toEqual([]);
+      cleanup();
+    }
+    expect(
+      api.requestsTo("GET", `/api/insights/${area}`).at(-1)?.query,
+    ).toContain("language=fr");
+  });
+
+  it("leaves the Atlas pages in English, with their English sentences", async () => {
+    renderStyled(api, "/areas/drinks", { styleId: "atlas", language: "fr" });
+    const main = await settled();
+
+    expect(
+      within(main)
+        .getByRole("heading", { level: 1, name: "Drinks" })
+        .closest("[lang]"),
+    ).toHaveAttribute("lang", "en");
+    await vi.waitFor(() => {
+      expect(
+        api.requestsTo("GET", "/api/insights/drinks").at(-1)?.query,
+      ).toContain("language=en");
+    });
+  });
+});

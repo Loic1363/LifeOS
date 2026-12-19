@@ -8,6 +8,7 @@ export const STYLE_ID_MAX_LENGTH = THEME_ID_MAX_LENGTH;
 export interface InterfaceStyle {
   readonly id: string;
   readonly label: string;
+  readonly basedOn?: string;
 }
 
 export interface InterfaceStyleModule {
@@ -48,6 +49,26 @@ function defaultFirst(first: InterfaceStyle, second: InterfaceStyle): number {
   return first.label.localeCompare(second.label);
 }
 
+function checkBase(
+  { id, basedOn }: InterfaceStyle,
+  byId: ReadonlyMap<string, InterfaceStyle>,
+): void {
+  if (basedOn === undefined) {
+    return;
+  }
+  const base = byId.get(basedOn);
+  if (base === undefined || base.id === id) {
+    throw new Error(
+      `The style "${id}" is based on "${basedOn}", which is not another registered style`,
+    );
+  }
+  if (base.basedOn !== undefined) {
+    throw new Error(
+      `The style "${id}" is based on "${basedOn}", which is itself based on another style`,
+    );
+  }
+}
+
 export function interfaceStyleRegistryOf(
   modules: InterfaceStyleModules,
 ): InterfaceStyleRegistry {
@@ -64,6 +85,9 @@ export function interfaceStyleRegistryOf(
   const fallback = byId.get(DEFAULT_STYLE_ID);
   if (fallback === undefined) {
     throw new Error(`No style file defines the style "${DEFAULT_STYLE_ID}"`);
+  }
+  for (const interfaceStyle of byId.values()) {
+    checkBase(interfaceStyle, byId);
   }
   const find = (styleId: string): InterfaceStyle | null =>
     byId.get(styleId) ?? null;

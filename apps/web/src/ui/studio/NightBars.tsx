@@ -1,0 +1,195 @@
+import type { CSSProperties, ReactElement } from "react";
+import { studioSizesPx } from "../../style";
+import { ChartTooltip, type ChartInsight } from "../charts/ChartFrame";
+import { useChartStyle } from "../charts/use-chart-style";
+import { useElementWidth } from "../GroupedList/use-element-width";
+import {
+  clockScaleOf,
+  hourOfDay,
+  placeOf,
+  stageSharesOf,
+  type ClockScale,
+  type NightBar,
+} from "./night-clock";
+import styles from "./NightBars.module.css";
+import { StageLegend, type StageLegendProps } from "./StudioBlock";
+import { StudioFigure } from "./StudioFigure";
+import { useActiveRow } from "./use-active-row";
+
+export interface NightBarsWords {
+  readonly night: string;
+  readonly score: string;
+  readonly asleep: string;
+}
+
+export interface NightBarsProps {
+  title: string;
+  summary: string;
+  nights: readonly NightBar[];
+  words: NightBarsWords;
+  legend: StageLegendProps;
+  note: string;
+  insight?: ChartInsight | undefined;
+  markedKey?: string | undefined;
+}
+
+const HOUR_LABEL_WIDTH = studioSizesPx.entry + studioSizesPx.columnRoom;
+
+const MINUTES_PER_HOUR = 60;
+
+export function hoursWithRoom(
+  scale: ClockScale,
+  width: number,
+): readonly number[] {
+  const edge = width <= 0 ? 0 : HOUR_LABEL_WIDTH / 2 / width;
+  return scale.hours.filter((hour) => {
+    const place = placeOf(hour * MINUTES_PER_HOUR, scale);
+    return place >= edge && place <= 1 - edge;
+  });
+}
+
+function percent(share: number): string {
+  return `${String(share * 100)}%`;
+}
+
+function BarOfNight({
+  night,
+  scale,
+}: {
+  night: NightBar;
+  scale: ClockScale;
+}): ReactElement {
+  if (night.span === null) {
+    return <span className={styles["missing"]}>{night.withoutSpan}</span>;
+  }
+  const from = placeOf(night.span.from, scale);
+  const to = placeOf(night.span.to, scale);
+  const stages = stageSharesOf(night.stages);
+  return (
+    <span
+      className={styles["bar"]}
+      data-part="night-bar"
+      style={
+        {
+          "--from": percent(from),
+          "--length": percent(to - from),
+        } as CSSProperties
+      }
+    >
+      {stages.length === 0 ? (
+        <span className={styles["stage"]} data-stage="unknown" />
+      ) : (
+        stages.map(({ stage, share }) => (
+          <span
+            key={stage}
+            className={styles["stage"]}
+            data-part="night-stage"
+            data-stage={stage}
+            style={{ "--share": String(share) } as CSSProperties}
+          />
+        ))
+      )}
+    </span>
+  );
+}
+
+export function NightBars({
+  title,
+  summary,
+  nights,
+  words,
+  legend,
+  note,
+  insight,
+  markedKey,
+}: NightBarsProps): ReactElement {
+  const { wording } = useChartStyle();
+  const charts = wording.messages.charts;
+  const [clock, clockWidth] = useElementWidth();
+  const { index, reader } = useActiveRow(nights.length, studioSizesPx.nightRow);
+  const scale = clockScaleOf(nights, clockWidth, HOUR_LABEL_WIDTH);
+  const active = index === null ? undefined : nights[index];
+  const read = active ?? nights[0];
+  return (
+    <StudioFigure
+      title={title}
+      summary={summary}
+      insight={insight}
+      aside={<StageLegend {...legend} />}
+    >
+      {(summaryId) => (
+        <div>
+          <div className={styles["head"]} aria-hidden="true">
+            <span>{words.night}</span>
+            <span>{words.score}</span>
+            <div ref={clock} className={styles["hours"]}>
+              {hoursWithRoom(scale, clockWidth).map((hour) => (
+                <span
+                  key={hour}
+                  className={styles["hour"]}
+                  style={
+                    {
+                      "--from": percent(
+                        placeOf(hour * MINUTES_PER_HOUR, scale),
+                      ),
+                    } as CSSProperties
+                  }
+                >
+                  {wording.formats.formatHourLabel(hourOfDay(hour))}
+                </span>
+              ))}
+            </div>
+            <span className={styles["asleep"]}>{words.asleep}</span>
+          </div>
+          <div className={styles["rows"]}>
+            {nights.map((night) => (
+              <div
+                key={night.key}
+                className={styles["row"]}
+                data-part="night"
+                data-current={night.current}
+                data-active={night === active}
+              >
+                <span className={styles["name"]}>
+                  {night.name}
+                  {night.key === markedKey && (
+                    <span
+                      className={styles["marker"]}
+                      data-part="insight-marker"
+                    />
+                  )}
+                </span>
+                <span className={styles["score"]}>{night.score}</span>
+                <span className={styles["clock"]}>
+                  <BarOfNight night={night} scale={scale} />
+                </span>
+                <span className={styles["asleep"]}>{night.asleep}</span>
+              </div>
+            ))}
+            <div
+              className={styles["reader"]}
+              aria-label={charts.dayByDay(title)}
+              aria-describedby={summaryId}
+              aria-valuetext={
+                read === undefined
+                  ? undefined
+                  : charts.reading(read.title, read.valueText)
+              }
+              {...reader}
+            />
+            {active !== undefined && index !== null && (
+              <ChartTooltip
+                lead={active.title}
+                value={active.valueText}
+                x={studioSizesPx.nightName + clockWidth / 2}
+                y={index * studioSizesPx.nightRow}
+                plotWidth={2 * studioSizesPx.nightName + clockWidth}
+              />
+            )}
+          </div>
+          <p className={styles["note"]}>{note}</p>
+        </div>
+      )}
+    </StudioFigure>
+  );
+}

@@ -1,0 +1,132 @@
+.rows {
+  display: grid;
+  grid-template-columns:
+    var(--space-8) minmax(var(--space-16), 1fr) minmax(0, 1.2fr)
+    minmax(0, 3fr) auto minmax(var(--space-16), auto);
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: var(--studio-size-row);
+  color: var(--studio-color-text);
+  font: var(--studio-text-body);
+}
+
+.row + .row {
+  border-top: var(--border-hairline) solid var(--studio-color-line);
+}
+
+.mark {
+  display: inline-flex;
+  color: var(--studio-color-secondary);
+}
+
+.row[data-kind="free"] .mark {
+  color: var(--studio-color-green);
+}
+
+.row[data-kind="drinks"] .mark {
+  color: var(--studio-color-coral-text);
+}
+
+.name {
+  font: var(--studio-text-body-strong);
+}
+
+.tag {
+  justify-self: start;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-pill-neutral-surface);
+  color: var(--studio-color-pill-neutral-text);
+  font: var(--studio-text-label-strong);
+  white-space: nowrap;
+}
+
+.row[data-kind="free"] .tag {
+  background: var(--studio-color-pill-green-surface);
+  color: var(--studio-color-pill-green-text);
+}
+
+.row[data-kind="drinks"] .tag {
+  background: var(--studio-color-pill-coral-surface);
+  color: var(--studio-color-pill-coral-text);
+}
+
+.water {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.meter {
+  --share: 0;
+
+  flex: 0 1 var(--studio-size-week-meter);
+  height: var(--studio-size-meter);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    90deg,
+    var(--studio-color-column) calc(100% * var(--share)),
+    var(--studio-color-track) calc(100% * var(--share))
+  );
+}
+
+.cups {
+  display: inline-flex;
+  gap: var(--space-1);
+  color: var(--studio-color-text);
+}
+
+.coffees {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+[data-span="regular"] .cups,
+[data-span="folded"] .cups,
+[data-span="phone"] .cups {
+  display: none;
+}
+
+[data-span="regular"] .rows,
+[data-span="folded"] .rows {
+  grid-template-columns:
+    var(--space-5) minmax(var(--space-16), 1fr) minmax(0, auto)
+    minmax(0, 2.4fr) minmax(var(--space-16), auto);
+}
+
+[data-span="phone"] .rows {
+  grid-template-columns: var(--space-5) minmax(0, 1fr) auto;
+}
+
+[data-span="phone"] .row {
+  padding: var(--space-2) 0;
+  row-gap: var(--space-1);
+}
+
+[data-span="phone"] .tag {
+  justify-self: end;
+}
+
+[data-span="phone"] .water {
+  grid-column: 2;
+}
+
+[data-span="phone"] .coffees {
+  grid-column: 3;
+}

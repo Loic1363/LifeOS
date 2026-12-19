@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   FIRST_PAINT_STORAGE_KEY,
+  studioLookOf,
   themeRegistry,
   toCustomProperties,
 } from "../src/style";
@@ -95,6 +96,7 @@ describe("every stylesheet", () => {
       const knownTokens = new Set([
         ...Object.keys(toCustomProperties(theme)),
         ...pagePropertiesOfTheShell,
+        ...Object.keys(studioLookOf(theme).properties),
       ]);
       const unknown = Object.entries(stylesheets).flatMap(([path, css]) =>
         findUnknownTokens(css, knownTokens).map((name) => `${path}: ${name}`),
@@ -102,6 +104,16 @@ describe("every stylesheet", () => {
       expect(unknown).toEqual([]);
     },
   );
+});
+
+describe("the tokens of Studio", () => {
+  it("are used only by the parts of Studio", () => {
+    const users = Object.entries(stylesheets)
+      .filter(([, css]) => css.includes("--studio-"))
+      .map(([path]) => path);
+    expect(users.length).toBeGreaterThan(0);
+    expect(users.filter((path) => !path.includes("/studio/"))).toEqual([]);
+  });
 });
 
 describe("every registered theme", () => {

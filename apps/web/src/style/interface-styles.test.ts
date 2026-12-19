@@ -24,13 +24,14 @@ describe("the style registry", () => {
     );
   });
 
-  it("registers Atlas, the default, first, then Classic and Source", () => {
+  it("registers Atlas, the default, first, then Classic, Source and Studio", () => {
     expect(
       interfaceStyleRegistry.styles.map((style) => [style.id, style.label]),
     ).toEqual([
       ["atlas", "Atlas"],
       ["classic", "Classic"],
       ["source", "Source"],
+      ["studio", "Studio"],
     ]);
     expect(DEFAULT_STYLE_ID).toBe("atlas");
     expect(defaultInterfaceStyle.id).toBe("atlas");
@@ -45,10 +46,40 @@ describe("the style registry", () => {
 
   it("falls back to Atlas for a missing or unknown choice", () => {
     expect(interfaceStyleRegistry.resolve(null).id).toBe("atlas");
-    expect(interfaceStyleRegistry.resolve("studio").id).toBe("atlas");
+    expect(interfaceStyleRegistry.resolve("unknown-style").id).toBe("atlas");
     expect(interfaceStyleRegistry.resolve("classic").id).toBe("classic");
     expect(interfaceStyleRegistry.resolve("source").id).toBe("source");
-    expect(interfaceStyleRegistry.find("studio")).toBeNull();
+    expect(interfaceStyleRegistry.find("unknown-style")).toBeNull();
+  });
+
+  it("bases Studio on Atlas, and no other style on anything", () => {
+    expect(
+      interfaceStyleRegistry.styles.map(({ id, basedOn }) => [id, basedOn]),
+    ).toEqual([
+      ["atlas", undefined],
+      ["classic", undefined],
+      ["source", undefined],
+      ["studio", "atlas"],
+    ]);
+  });
+
+  it("refuses a style based on itself, on an unknown style or on a style that has a base", () => {
+    const based = (id: string, basedOn: string): InterfaceStyleModule => ({
+      interfaceStyle: { id, label: id, basedOn },
+    });
+    expect(() =>
+      interfaceStyleRegistryOf({ atlas, own: based("own", "own") }),
+    ).toThrow(/not another registered style/);
+    expect(() =>
+      interfaceStyleRegistryOf({ atlas, lost: based("lost", "missing") }),
+    ).toThrow(/not another registered style/);
+    expect(() =>
+      interfaceStyleRegistryOf({
+        atlas,
+        first: based("first", "atlas"),
+        second: based("second", "first"),
+      }),
+    ).toThrow(/itself based on another style/);
   });
 
   it("orders the default first and the others by their label", () => {

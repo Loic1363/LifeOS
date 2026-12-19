@@ -6,6 +6,7 @@ import {
   defineOverridable,
   overrideOf,
   useInterfaceStyleId,
+  useIsOverridden,
   type StyleOverrides,
 } from "./InterfaceStyleProvider";
 
@@ -27,6 +28,24 @@ function ClassicFooter(): ReactElement {
 
 const Greeting = defineOverridable("greeting", ClassicGreeting);
 const Footer = defineOverridable("footer", ClassicFooter);
+
+function StudioFooter(): ReactElement {
+  return <p>Studio footer</p>;
+}
+
+const BASED_OVERRIDES: StyleOverrides = {
+  source: [overrideOf(Greeting, SourceGreeting)],
+  studio: [overrideOf(Footer, StudioFooter)],
+};
+
+function Overridden(): ReactElement {
+  return (
+    <p>
+      greeting {String(useIsOverridden(Greeting))}, footer{" "}
+      {String(useIsOverridden(Footer))}
+    </p>
+  );
+}
 
 const OVERRIDES: StyleOverrides = {
   source: [overrideOf(Greeting, SourceGreeting)],
@@ -85,11 +104,37 @@ describe("an overridable component", () => {
     expect(screen.getByText("Classic greeting for Loïc")).toBeInTheDocument();
 
     rerender(
-      <InterfaceStyleProvider styleId="studio" overrides={OVERRIDES}>
+      <InterfaceStyleProvider styleId="unknown-style" overrides={OVERRIDES}>
         <Page />
       </InterfaceStyleProvider>,
     );
     expect(screen.getByText("Classic greeting for Loïc")).toBeInTheDocument();
+  });
+
+  it("falls back to the style it is based on, then to Classic", () => {
+    const { rerender } = render(
+      <InterfaceStyleProvider
+        styleId="studio"
+        basedOn="source"
+        overrides={BASED_OVERRIDES}
+      >
+        <Page />
+        <Overridden />
+      </InterfaceStyleProvider>,
+    );
+    expect(screen.getByText("style studio")).toBeInTheDocument();
+    expect(screen.getByText("Source greeting for Loïc")).toBeInTheDocument();
+    expect(screen.getByText("Studio footer")).toBeInTheDocument();
+    expect(screen.getByText("greeting true, footer true")).toBeInTheDocument();
+
+    rerender(
+      <InterfaceStyleProvider styleId="source" overrides={BASED_OVERRIDES}>
+        <Page />
+        <Overridden />
+      </InterfaceStyleProvider>,
+    );
+    expect(screen.getByText("Classic footer")).toBeInTheDocument();
+    expect(screen.getByText("greeting true, footer false")).toBeInTheDocument();
   });
 
   it("keeps its Classic version and its slot name", () => {

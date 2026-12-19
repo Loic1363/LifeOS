@@ -1,0 +1,93 @@
+import {
+  contrastPairsBetween,
+  shortfallsOf,
+  type ContrastPair,
+  type ContrastShortfall,
+} from "../theme-contrast";
+import type { StudioColors } from "./studio-tokens";
+
+type Named = readonly (readonly [string, string])[];
+
+function textPairs(colors: StudioColors): readonly ContrastPair[] {
+  const { current, pill } = colors;
+  const surfaces: Named = [
+    ["the source list", colors.source],
+    ["the window", colors.window],
+    ["the raised surface", colors.raised],
+    ["a control", colors.control],
+  ];
+  const blocks: Named = surfaces.slice(1);
+  return [
+    ...contrastPairsBetween("text", "text", colors.text, surfaces),
+    ...contrastPairsBetween("text", "secondary text", colors.secondary, [
+      ...surfaces,
+      ["the ground", colors.ground],
+      ["the track", colors.track],
+    ]),
+    ...contrastPairsBetween("text", "text on coral", colors.onCoral, [
+      ["coral", colors.coral],
+    ]),
+    ...contrastPairsBetween("text", "coral text", colors.coralText, blocks),
+    ...contrastPairsBetween("text", "green text", colors.green, blocks),
+    ...contrastPairsBetween("text", "alert text", colors.alert, blocks),
+    ...contrastPairsBetween("text", "current entry", current.text, [
+      ["its fill", current.surface],
+    ]),
+    ...contrastPairsBetween(
+      "text",
+      "count of the current entry",
+      current.count,
+      [["its fill", current.surface]],
+    ),
+    ...Object.entries(pill).flatMap(([tone, pair]) =>
+      contrastPairsBetween("text", `${tone} pill`, pair.text, [
+        ["its fill", pair.surface],
+      ]),
+    ),
+  ];
+}
+
+function markPairs(colors: StudioColors): readonly ContrastPair[] {
+  const blocks: Named = [
+    ["the window", colors.window],
+    ["the raised surface", colors.raised],
+  ];
+  const tracks: Named = [
+    ["the low end of the track", colors.trackLow],
+    ["the high end of the track", colors.trackHigh],
+  ];
+  return [
+    ...contrastPairsBetween("mark", "coral fill", colors.coral, [
+      ["the window", colors.window],
+    ]),
+    ...contrastPairsBetween("mark", "coral mark", colors.coralMark, [
+      ...blocks,
+      ...tracks,
+      ["the ring track", colors.track],
+    ]),
+    ...contrastPairsBetween(
+      "mark",
+      "low end of a coral column",
+      colors.coralMarkLow,
+      [["the low end of the track", colors.trackLow]],
+    ),
+    ...contrastPairsBetween("mark", "column", colors.column, tracks),
+    ...contrastPairsBetween("mark", "thin column", colors.thin, blocks),
+    ...contrastPairsBetween("mark", "green mark", colors.green, blocks),
+    ...Object.entries(colors.stage).flatMap(([stage, color]) =>
+      contrastPairsBetween("mark", `${stage} sleep`, color, blocks),
+    ),
+  ];
+}
+
+export function studioContrastPairsOf(
+  colors: StudioColors,
+): readonly ContrastPair[] {
+  return [...textPairs(colors), ...markPairs(colors)];
+}
+
+export function studioContrastShortfallsOf(
+  colors: StudioColors,
+): readonly ContrastShortfall[] {
+  return shortfallsOf(studioContrastPairsOf(colors));
+}

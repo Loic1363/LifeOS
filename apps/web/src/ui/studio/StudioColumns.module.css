@@ -1,0 +1,64 @@
+.columns {
+  --side-width: var(--studio-size-side-regular);
+  --beside-gap: var(--space-6);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-width);
+  gap: var(--space-8) var(--beside-gap);
+}
+
+[data-span="wide"] .columns {
+  --side-width: var(--studio-size-side-wide);
+  --beside-gap: var(--space-8);
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+[data-span="single"] .columns,
+[data-span="phone"] .columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-span="single"] .side {
+  display: block;
+  columns: var(--studio-size-side-regular);
+  column-gap: var(--beside-gap);
+}
+
+[data-span="single"] .side > * {
+  break-inside: avoid;
+}
+
+[data-span="single"] .side > * + * {
+  margin-top: var(--space-8);
+}
+
+.beside {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  color: var(--studio-color-text);
+  font: var(--studio-text-section);
+}
+
+.note {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}

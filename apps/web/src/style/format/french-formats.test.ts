@@ -16,6 +16,8 @@ describe("French dates and times", () => {
     [french.formatLongDate(SATURDAY), "sam. 19 déc. 2026"],
     [french.formatShortDate(SATURDAY), "19/12/2026"],
     [french.formatFullMonthYear(SATURDAY), "décembre 2026"],
+    [french.formatFullDate(SATURDAY), "samedi 19 décembre 2026"],
+    [french.formatDayInFull(new Date(2026, 11, 1)), "mardi 1er décembre"],
     [french.formatTime(new Date(2026, 11, 19, 7, 5)), "07:05"],
     [french.formatWeekNumber("2026-W46"), "S46"],
     [french.formatWeekName("2027-W01"), "Semaine 1"],

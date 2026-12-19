@@ -434,6 +434,7 @@ export {
   defineOverridable,
   overrideOf,
   useInterfaceStyleId,
+  useIsOverridden,
   type InterfaceStyleProviderProps,
   type OverridableComponent,
   type StyleOverride,
@@ -566,3 +567,4 @@ export {
   type WatchMarkProps,
 } from "./GroupedList/GroupedList";
 export type { CalendarMark } from "./calendar/calendar-types";
+export * from "./studio";

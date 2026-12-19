@@ -741,7 +741,9 @@ describe("GET /api/days", () => {
         drinks: [
           { type: "coffee", quantity: 2 },
           { type: "water", quantity: 4 },
+          { type: "soda", sizeMl: 250, quantity: 2 },
           { type: "beer", quantity: 2 },
+          { type: "wine", quantity: 1 },
         ],
         outings: [
           { description: "Lunch", people: ["Sarah"] },
@@ -783,8 +785,10 @@ describe("GET /api/days", () => {
           people: [],
         },
       ],
+      alcoholicDrinks: 3,
       coffeeCups: 2,
       waterMl: 1000,
+      sodaMl: 500,
       hasMemo: true,
     });
     expect(body.days[1]).toMatchObject({
@@ -792,7 +796,9 @@ describe("GET /api/days", () => {
       logged: false,
       weightKg: null,
       outings: [],
+      alcoholicDrinks: 0,
       alcoholUnits: 0,
+      sodaMl: 0,
       hasMemo: false,
     });
   });

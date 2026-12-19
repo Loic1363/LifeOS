@@ -94,11 +94,24 @@ Each chart of the Body, Sleep, Activity, Heart, Drinks and Gym pages shows one s
 | ------------------------------- | ---------------------------------------------------------------------------------- |
 | `GET /api/insights/:area?date=&language=` | The sentence of each chart of an area page, with its tone, its rule and its period |
 
+## Styles
+
+Settings, section "Appearance", and the account menu offer four arrangements of the interface, independent of the theme: Atlas (the default), Classic, Source and Studio (ADR-0036, ADR-0039, ADR-0045). The sidebar and the top bar are the same in all of them.
+
+Studio shows Drinks and Sleep in a window with a list of sub-pages; every other page looks as in Atlas.
+
+| Page | Sub-pages |
+| --- | --- |
+| Drinks | Overview, Drinks, Alcohol-free days, Energy, Water, Coffee, Soda, Weight |
+| Sleep | Last night, All nights, Deep, REM, Light, Awake, 7 nights, 30 nights |
+
+On Overview and Last night, a strip of days chooses the day told by the sentence under it. The month figures and the alcohol-free ring always stay on today. `GET /api/days` gives, for each day, the number of alcoholic drinks (`alcoholicDrinks`) and the volume of soda (`sodaMl`) besides its other figures.
+
 ## Language
 
 Settings, section "Language", switches the interface between English and Français (ADR-0044). The choice applies at once, is kept by the installation and reaches the other devices when their page is reloaded. Dates, figures, plurals and units follow the language.
 
-In French today: the menu, the top bar and its panels, Settings, Today in the three styles, the Log day panel with its learning, word and gym parts, and Insights. The area pages, Gym, Learning, Calendar, Routines, Files, Character, Achievements, Shop and the Style guide stay in English for now, as do the built-in exercise names. What you typed is never translated.
+In French today: the menu, the top bar and its panels, Settings, Today in the three styles, the Log day panel with its learning, word and gym parts, and Insights, and Drinks and Sleep in the Studio style. The other area pages, Drinks and Sleep in the other styles, Gym, Learning, Calendar, Routines, Files, Character, Achievements, Shop and the Style guide stay in English for now, as do the built-in exercise names. What you typed is never translated.
 
 The sentences of the charts and of Insights are written by the API: `language` is `en` or `fr`, and without it the answer is in the language of the installation.
 

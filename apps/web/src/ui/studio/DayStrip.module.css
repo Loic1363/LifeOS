@@ -1,0 +1,67 @@
+.strip {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.day {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--studio-size-day);
+  padding: 0;
+  border: none;
+  border-radius: var(--studio-radius-day);
+  background: none;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  cursor: pointer;
+}
+
+.day:hover {
+  background: var(--studio-color-raised);
+}
+
+.number {
+  color: var(--studio-color-text);
+  font: var(--studio-text-day-number);
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--space-4);
+  font: var(--studio-text-label-strong);
+}
+
+.dot {
+  width: var(--studio-size-day-mark);
+  height: var(--studio-size-day-mark);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-coral-mark);
+}
+
+.dash {
+  width: var(--studio-size-day-dash);
+  height: var(--studio-size-day-dash-height);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-green);
+}
+
+.day[aria-pressed="true"] {
+  background: var(--studio-color-coral);
+  color: var(--studio-color-on-coral);
+}
+
+.day[aria-pressed="true"] .number {
+  color: var(--studio-color-on-coral);
+}
+
+.day[aria-pressed="true"] .dot,
+.day[aria-pressed="true"] .dash {
+  background: var(--studio-color-on-coral);
+}

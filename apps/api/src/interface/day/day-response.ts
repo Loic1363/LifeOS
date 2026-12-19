@@ -88,9 +88,11 @@ function daySummaryFields(view: DayView): unknown {
     mood: view.day.mood,
     energy: view.day.energy,
     outings: view.day.outings.map(outingFields),
+    alcoholicDrinks: view.totals.alcoholicDrinks,
     alcoholUnits: quantityValue(view.totals.alcoholUnits),
     coffeeCups: view.totals.coffeeCups,
     waterMl: view.totals.volumeMlByType.water,
+    sodaMl: view.totals.volumeMlByType.soda,
     hasMemo: view.day.memo !== null,
   };
 }
