@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.13.0] — 2026-12-19
+
+- 0067 — Language: French and English, part 1 ([report](docs/reports/0067-language-french-english.md))
+
 ## [0.12.1] — 2026-12-18
 
 - 0066 — Insights: reliable Drivers, Best days and Aftermath ([report](docs/reports/0066-reading-tabs-reliability.md))
