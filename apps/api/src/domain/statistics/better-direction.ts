@@ -1,5 +1,5 @@
 import type { Goals } from "../goals/goals.js";
-import type { SeriesSide } from "./series-wording.js";
+import type { SeriesSide } from "./statistics-words.js";
 import type { StatisticSeriesKey } from "./statistic-series.js";
 
 const USUALLY_BETTER: Readonly<Record<StatisticSeriesKey, SeriesSide | null>> =

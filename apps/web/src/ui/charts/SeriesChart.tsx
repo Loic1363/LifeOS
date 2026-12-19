@@ -6,11 +6,7 @@ import {
   useDayCursor,
   type DayCursor,
 } from "./day-cursor";
-import {
-  NO_VALUE_THAT_DAY,
-  WEEK_AVERAGE_HEADING,
-  valueAt,
-} from "./day-readings";
+import { readingWithAverage, valueAt } from "./day-readings";
 import { slotHeading, type SlotStep } from "./day-slots";
 import { DayPanel, type PanelReading, type PanelTotal } from "./DayPanel";
 import shared from "./OverlayChart.module.css";
@@ -26,6 +22,8 @@ import { StrengthSwatch } from "./StrengthSwatch";
 import { pointReader } from "./use-active-point";
 import { useChartStyle } from "./use-chart-style";
 import { useChartWidth } from "./use-chart-width";
+import type { Wording } from "../../style";
+import { useWording } from "../wording/WordingProvider";
 
 export const MISSING_TOTAL = "Missing";
 
@@ -220,16 +218,22 @@ function readingsAt(
   index: number,
   kind: SeriesChartKind,
   series: readonly ChartedSeries[],
+  wording: Wording,
 ): readonly PanelReading[] {
   return series.map((each, place) => ({
     key: each.key,
     label: each.label,
     swatch: <ChartSwatch kind={kind} series={each} />,
-    value: valueAt(model.slotValues[place] ?? [], index, each.formatValue),
+    value: valueAt(
+      model.slotValues[place] ?? [],
+      index,
+      each.formatValue,
+      wording,
+    ),
     average:
       isDrawnAsBars(kind) || each.averages === null
         ? null
-        : valueAt(each.averages, index, each.formatValue),
+        : valueAt(each.averages, index, each.formatValue, wording),
   }));
 }
 
@@ -237,16 +241,19 @@ function spokenReading(
   heading: string,
   readings: readonly PanelReading[],
   total: PanelTotal | null,
+  wording: Wording,
 ): string {
+  const words = wording.messages.charts;
   const spoken = readings.map(({ label, value, average }) =>
-    average === null
-      ? `${label} ${value}`
-      : `${label} ${value}, ${WEEK_AVERAGE_HEADING} ${average}`,
+    readingWithAverage(`${label} ${value}`, average, wording),
   );
-  return `${heading}: ${[
-    ...spoken,
-    ...(total === null ? [] : [`${total.label} ${total.value}`]),
-  ].join("; ")}`;
+  return words.reading(
+    heading,
+    words.readings([
+      ...spoken,
+      ...(total === null ? [] : [`${total.label} ${total.value}`]),
+    ]),
+  );
 }
 
 interface ReadingProps extends Pick<
@@ -268,13 +275,16 @@ function SlotReading({
   span,
   cursor,
 }: ReadingProps): ReactElement {
+  const wording = useWording();
   const { positions, slots, step } = model;
   const index = usePointedDay(cursor, positions.length);
   const read = index ?? positions.length - 1;
   const slot = slots[read];
   const heading =
-    slot === undefined ? NO_VALUE_THAT_DAY : slotHeading(slot, step);
-  const readings = readingsAt(model, read, kind, series);
+    slot === undefined
+      ? wording.messages.charts.noValue
+      : slotHeading(slot, step, wording);
+  const readings = readingsAt(model, read, kind, series, wording);
   const total = totalAt(model, read, totalLabel, series);
   const x = index === null ? undefined : positions[index];
   return (
@@ -290,9 +300,9 @@ function SlotReading({
       )}
       <div
         className={shared["reader"]}
-        aria-label={`${title}, ${step} by ${step}`}
+        aria-label={wording.messages.charts.stepByStep[step](title)}
         aria-describedby={summaryId}
-        aria-valuetext={spokenReading(heading, readings, total)}
+        aria-valuetext={spokenReading(heading, readings, total, wording)}
         {...pointReader({ positions, index, choose: cursor.point })}
         {...dayPointing(cursor, positions)}
       />

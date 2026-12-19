@@ -4,6 +4,7 @@ import styles from "./SegmentedControl.module.css";
 export interface SegmentedOption<Value extends string> {
   value: Value;
   label: string;
+  language?: string;
 }
 
 export type SegmentedSize = "regular" | "large";
@@ -50,6 +51,7 @@ export function SegmentedControl<Value extends string>({
           role="radio"
           className={styles["segment"]}
           aria-checked={option.value === value}
+          lang={option.language}
           onClick={() => {
             select(option.value);
           }}

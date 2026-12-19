@@ -1,30 +1,25 @@
 import { useCallback, useState } from "react";
 import { fieldIssuesOf, isCatalogUnavailable } from "../../data";
+import type { Wording } from "../../style";
+import { useWording } from "../../ui";
 
-export const CATALOG_UNREACHABLE = "The catalog can't be reached right now.";
-
-const FIELD_NAMES: Readonly<Record<string, string>> = {
-  page: "The page",
-  pageCount: "The page count",
-  day: "The day",
-  date: "The day",
-  episodeId: "The episode",
-  title: "The title",
-  authors: "The authors",
-};
-
-export function learningErrorMessage(error: unknown, failure: string): string {
+export function learningErrorMessage(
+  error: unknown,
+  failure: string,
+  { messages }: Wording,
+): string {
+  const { catalogUnreachable, refused } = messages.entry.learning;
+  const refusals: Readonly<Record<string, (reason: string) => string>> =
+    refused;
   if (isCatalogUnavailable(error)) {
-    return `${failure} ${CATALOG_UNREACHABLE}`;
+    return catalogUnreachable(failure);
   }
   const [issue] = fieldIssuesOf(error);
   if (issue === undefined) {
     return failure;
   }
-  const subject = FIELD_NAMES[issue.path.split(".")[0] ?? ""];
-  return subject === undefined
-    ? failure
-    : `${subject} ${issue.message.replace(/^there is/, "has")}.`;
+  const refusalOf = refusals[issue.path.split(".")[0] ?? ""];
+  return refusalOf === undefined ? failure : refusalOf(issue.message);
 }
 
 export interface LearningAction {
@@ -38,6 +33,7 @@ export interface LearningAction {
 }
 
 export function useLearningAction(): LearningAction {
+  const wording = useWording();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,13 +48,13 @@ export function useLearningAction(): LearningAction {
         await action();
         return true;
       } catch (caught) {
-        setError(learningErrorMessage(caught, failure));
+        setError(learningErrorMessage(caught, failure, wording));
         return false;
       } finally {
         setPending(false);
       }
     },
-    [],
+    [wording],
   );
 
   const reset = useCallback((): void => {

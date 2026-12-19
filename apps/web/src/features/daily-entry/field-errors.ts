@@ -1,5 +1,6 @@
 import type { ApiErrorIssue } from "@lifeos/contracts";
 import type { DrinkLineKey } from "./drink-lines";
+import type { Wording } from "../../style";
 
 export type FieldErrors = Readonly<Record<string, string>>;
 
@@ -73,12 +74,13 @@ function fieldOf(
 export function toFieldErrors(
   issues: readonly ApiErrorIssue[],
   lineKeys: readonly DrinkLineKey[],
-  outingKeys: readonly number[] = [],
+  outingKeys: readonly number[],
+  { messages }: Wording,
 ): FieldErrors {
   const errors: Record<string, string> = {};
   for (const issue of issues) {
     const field = fieldOf(issue.path, lineKeys, outingKeys);
-    errors[field] ??= issue.message;
+    errors[field] ??= messages.common.refusedValue(issue.message);
   }
   return errors;
 }

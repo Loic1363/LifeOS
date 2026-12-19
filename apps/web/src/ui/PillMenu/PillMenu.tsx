@@ -11,6 +11,7 @@ import {
 import { Icon } from "../Icon/Icon";
 import pillStyles from "../PillSelect/PillSelect.module.css";
 import styles from "./PillMenu.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface PillMenuOption<Value extends string> {
   value: Value;
@@ -34,6 +35,7 @@ export function PillMenu<Value extends string>({
   icon,
   onChange,
 }: PillMenuProps<Value>): ReactElement {
+  const { labelled } = useWording().messages.common;
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -97,7 +99,7 @@ export function PillMenu<Value extends string>({
         ref={trigger}
         type="button"
         className={pillStyles["pill"]}
-        aria-label={`${label}: ${current?.label ?? value}`}
+        aria-label={labelled(label, current?.label ?? value)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}

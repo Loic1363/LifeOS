@@ -28,8 +28,6 @@ export type HabitDays = readonly (boolean | null)[];
 export interface HabitDefinition {
   readonly series: StatisticSeriesKey;
   readonly holds: (value: number) => boolean;
-  readonly name: string;
-  readonly plural: boolean;
 }
 
 const SEVERAL_ALCOHOLIC_DRINKS = 3;
@@ -43,62 +41,42 @@ export const HABITS: Readonly<Record<HabitKey, HabitDefinition>> = {
   anyAlcoholicDrink: {
     series: "alcoholicDrinks",
     holds: isAny,
-    name: "any alcoholic drink",
-    plural: false,
   },
   severalAlcoholicDrinks: {
     series: "alcoholicDrinks",
     holds: (drinks) => drinks >= SEVERAL_ALCOHOLIC_DRINKS,
-    name: "3 or more alcoholic drinks",
-    plural: true,
   },
   severalCoffees: {
     series: "coffee",
     holds: (cups) => cups >= SEVERAL_COFFEES,
-    name: "2 or more coffees",
-    plural: true,
   },
   manySteps: {
     series: "steps",
     holds: (steps) => steps >= MANY_STEPS,
-    name: "10,000 steps or more",
-    plural: true,
   },
   run: {
     series: "runningDistance",
     holds: isAny,
-    name: "a run",
-    plural: false,
   },
   gymSession: {
     series: "gymSets",
     holds: isGymSession,
-    name: "a gym session",
-    plural: false,
   },
   outing: {
     series: "outings",
     holds: isAny,
-    name: "an outing",
-    plural: false,
   },
   englishTime: {
     series: "englishTime",
     holds: isAny,
-    name: "English time",
-    plural: false,
   },
   pagesRead: {
     series: "pagesRead",
     holds: isAny,
-    name: "pages read",
-    plural: true,
   },
   shortNight: {
     series: "sleepDuration",
     holds: (seconds) => seconds < SHORT_NIGHT_SECONDS,
-    name: "a night under 6 hours",
-    plural: false,
   },
 };
 

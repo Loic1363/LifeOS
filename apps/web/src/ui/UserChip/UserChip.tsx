@@ -2,6 +2,7 @@ import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
 import type { ReactElement, Ref } from "react";
 import { Icon } from "../Icon/Icon";
 import styles from "./UserChip.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface UserChipMenu {
   expanded: boolean;
@@ -23,13 +24,14 @@ export function UserChip({
   buttonRef,
   onClick,
 }: UserChipProps): ReactElement {
+  const { accountOf } = useWording().messages.frame.account;
   const initial = name.trim().charAt(0).toUpperCase();
   return (
     <button
       ref={buttonRef}
       type="button"
       className={styles["chip"]}
-      aria-label={`Account: ${name}`}
+      aria-label={accountOf(name)}
       {...(menu === undefined
         ? {}
         : {

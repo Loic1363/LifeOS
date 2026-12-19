@@ -957,6 +957,7 @@ export {
   INSIGHT_HISTORY_WEEKS,
   INSIGHT_PERIOD_KINDS,
   INSIGHT_RULES,
+  FRENCH_INSIGHT_SENTENCE_MAX_LENGTH,
   INSIGHT_SENTENCE_MAX_LENGTH,
   INSIGHT_TONES,
   areaInsightsResponseSchema,
@@ -1076,18 +1077,22 @@ export type {
 } from "./milestones/milestones.js";
 
 export {
+  DEFAULT_LANGUAGE,
   DEFAULT_STYLE_ID,
   DEFAULT_THEME_ID,
+  LANGUAGES,
   STYLE_ID_MAX_LENGTH,
   STYLE_ID_PATTERN,
   THEME_ID_MAX_LENGTH,
   THEME_ID_PATTERN,
+  languageSchema,
   settingsInputSchema,
   settingsSchema,
   styleIdSchema,
   themeIdSchema,
 } from "./settings/settings.js";
 export type {
+  Language,
   SettingsInput,
   SettingsResponse,
   StyleId,
@@ -1661,6 +1666,7 @@ export {
   statisticsDriversQuerySchema,
   statisticsDriversResponseSchema,
   statisticsGroupSchema,
+  statisticsProgressQuerySchema,
   statisticsProgressResponseSchema,
 } from "./statistics/statistics-readings.js";
 export type {
@@ -1680,6 +1686,7 @@ export type {
   StatisticsHabit,
   StatisticsHabitComparison,
   StatisticsProgressArea,
+  StatisticsProgressQuery,
   StatisticsProgressResponse,
   StatisticsProgressSeries,
   StatisticsReadingState,

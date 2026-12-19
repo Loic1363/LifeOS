@@ -1,0 +1,21 @@
+export const charts = {
+  notEnoughData: "Not enough data yet",
+  noValue: "No value",
+  thatDay: "That day",
+  weekAverage: "7-day average",
+  dailyAverage: "daily average",
+  missing: "Missing",
+  above: (band: string) => `Above ${band.toLowerCase()}`,
+  below: (band: string) => `Below ${band.toLowerCase()}`,
+  barByBar: (title: string) => `${title}, bar by bar`,
+  pointByPoint: (title: string) => `${title}, point by point`,
+  dayByDay: (title: string) => `${title}, day by day`,
+  weekByWeek: (title: string) => `${title}, week by week`,
+  stepByStep: {
+    day: (title: string) => `${title}, day by day`,
+    week: (title: string) => `${title}, week by week`,
+    month: (title: string) => `${title}, month by month`,
+  },
+  reading: (heading: string, values: string) => `${heading}: ${values}`,
+  readings: (values: readonly string[]) => values.join("; "),
+};

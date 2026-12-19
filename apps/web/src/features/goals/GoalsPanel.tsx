@@ -9,7 +9,13 @@ import {
   WEEKLY_PAGES_READ_DEFAULT,
 } from "@lifeos/contracts";
 import { useEffect, useRef, type ReactElement } from "react";
-import { Button, PanelSection, SidePanel, TextField } from "../../ui";
+import {
+  Button,
+  PanelSection,
+  SidePanel,
+  TextField,
+  useWording,
+} from "../../ui";
 import { SaveStatusNote } from "../autosave/SaveStatusNote";
 import {
   isGoalText,
@@ -40,13 +46,6 @@ interface GoalFieldProps {
 }
 
 const FIRST_FIELD = "input:not(:disabled)";
-
-function suggestedWhileEmpty(
-  text: string,
-  suggestion: number,
-): { hint?: string } {
-  return text.trim() === "" ? { hint: `Suggested: ${String(suggestion)}` } : {};
-}
 
 function GoalInput({
   field,
@@ -80,6 +79,9 @@ function GoalInput({
 }
 
 function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
+  const wording = useWording();
+  const { formats, goals: words } = wording.messages;
+  const { nouns } = formats;
   const form = useRef<HTMLDivElement>(null);
   const { draft, errors, edit } = entry;
   const ready = draft !== undefined;
@@ -94,7 +96,12 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
     return <div ref={form} />;
   }
   const shared = { draft, errors, edit };
-  const summaries = goalSummaries(draft);
+  const summaries = goalSummaries(draft, wording);
+  const suggestedWhileEmpty = (
+    text: string,
+    suggestion: number,
+  ): { hint?: string } =>
+    text.trim() === "" ? { hint: words.suggested(String(suggestion)) } : {};
 
   return (
     <div ref={form} className={styles["cards"]}>
@@ -103,13 +110,17 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
           {errors.goals}
         </p>
       )}
-      <PanelSection marker="drinks" title="Alcohol" summary={summaries.alcohol}>
+      <PanelSection
+        marker="drinks"
+        title={words.alcohol}
+        summary={summaries.alcohol}
+      >
         <div className={styles["pair"]}>
           <GoalInput
             {...shared}
             field="weeklyDrinkLimit"
-            label="Weekly drink max"
-            suffix="drinks"
+            label={words.drinkMax}
+            suffix={nouns.drink.several}
             {...suggestedWhileEmpty(
               draft.weeklyDrinkLimit,
               WEEKLY_DRINK_LIMIT_DEFAULT,
@@ -119,8 +130,8 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
           <GoalInput
             {...shared}
             field="weeklyAlcoholFreeDays"
-            label="Alcohol-free days a week"
-            suffix="days"
+            label={words.alcoholFreeDays}
+            suffix={nouns.day.several}
             {...suggestedWhileEmpty(
               draft.weeklyAlcoholFreeDays,
               WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
@@ -128,32 +139,30 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
             whole
           />
         </div>
-        <p className={styles["note"]}>
-          One drink is one alcoholic serving, whatever its size.
-        </p>
+        <p className={styles["note"]}>{words.oneDrink}</p>
       </PanelSection>
       <PanelSection
         marker="activity"
-        title="Running"
+        title={words.running}
         summary={summaries.running}
       >
         <div className={styles["single"]}>
           <GoalInput
             {...shared}
             field="weeklyRunningKm"
-            label="Weekly running distance"
+            label={words.runningDistance}
             suffix="km"
-            hint="Used once Garmin data exists"
+            hint={words.runningHint}
           />
         </div>
       </PanelSection>
-      <PanelSection marker="gym" title="Gym" summary={summaries.gym}>
+      <PanelSection marker="gym" title={words.gym} summary={summaries.gym}>
         <div className={styles["single"]}>
           <GoalInput
             {...shared}
             field="weeklyGymSessions"
-            label="Gym sessions a week"
-            suffix="sessions"
+            label={words.gymSessions}
+            suffix={nouns.session.several}
             {...suggestedWhileEmpty(
               draft.weeklyGymSessions,
               WEEKLY_GYM_SESSIONS_DEFAULT,
@@ -164,15 +173,15 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
       </PanelSection>
       <PanelSection
         marker="learning"
-        title="Learning"
+        title={words.learning}
         summary={summaries.learning}
       >
         <div className={styles["pair"]}>
           <GoalInput
             {...shared}
             field="weeklyEnglishEpisodes"
-            label="English episodes a week"
-            suffix="episodes"
+            label={words.englishEpisodes}
+            suffix={nouns.episode.several}
             {...suggestedWhileEmpty(
               draft.weeklyEnglishEpisodes,
               WEEKLY_ENGLISH_EPISODES_DEFAULT,
@@ -182,19 +191,21 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
           <GoalInput
             {...shared}
             field="weeklyEnglishHours"
-            label="English time a week"
+            label={words.englishTime}
             suffix="h"
             {...(draft.weeklyEnglishHours.trim() === ""
               ? {
-                  hint: `Series and videos together. Suggested: ${String(WEEKLY_ENGLISH_HOURS_DEFAULT)}`,
+                  hint: words.englishSuggested(
+                    String(WEEKLY_ENGLISH_HOURS_DEFAULT),
+                  ),
                 }
-              : { hint: "Series and videos together" })}
+              : { hint: words.englishHint })}
           />
           <GoalInput
             {...shared}
             field="weeklyPagesRead"
-            label="Pages read a week"
-            suffix="pages"
+            label={words.pagesRead}
+            suffix={nouns.page.several}
             {...suggestedWhileEmpty(
               draft.weeklyPagesRead,
               WEEKLY_PAGES_READ_DEFAULT,
@@ -204,8 +215,8 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
           <GoalInput
             {...shared}
             field="weeklyNewSenses"
-            label="New words and meanings a week"
-            suffix="meanings"
+            label={words.newMeanings}
+            suffix={nouns.meaning.several}
             {...suggestedWhileEmpty(
               draft.weeklyNewSenses,
               WEEKLY_NEW_SENSES_DEFAULT,
@@ -214,13 +225,17 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
           />
         </div>
       </PanelSection>
-      <PanelSection marker="social" title="Social" summary={summaries.social}>
+      <PanelSection
+        marker="social"
+        title={words.social}
+        summary={summaries.social}
+      >
         <div className={styles["single"]}>
           <GoalInput
             {...shared}
             field="weeklyOutings"
-            label="Outings a week"
-            suffix="outings"
+            label={words.outings}
+            suffix={nouns.outing.several}
             {...suggestedWhileEmpty(
               draft.weeklyOutings,
               WEEKLY_OUTINGS_DEFAULT,
@@ -229,49 +244,51 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
           />
         </div>
       </PanelSection>
-      <PanelSection marker="body" title="Weight plan" summary={summaries.plan}>
+      <PanelSection
+        marker="body"
+        title={words.weightPlan}
+        summary={summaries.plan}
+      >
         <div className={styles["pair"]}>
           <GoalInput
             {...shared}
             field="planStartDate"
-            label="Start date"
+            label={words.startDate}
             type="date"
           />
           <GoalInput
             {...shared}
             field="planStartWeightKg"
-            label="Start weight"
+            label={words.startWeight}
             suffix="kg"
           />
           <GoalInput
             {...shared}
             field="targetWeightKg"
-            label="Target weight"
+            label={words.targetWeight}
             suffix="kg"
           />
           <GoalInput
             {...shared}
             field="targetWeightDate"
-            label="Target date"
+            label={words.targetDate}
             type="date"
           />
         </div>
-        <p className={styles["note"]}>
-          The four values draw the corridor between a fast and a slow path.
-        </p>
+        <p className={styles["note"]}>{words.planNote}</p>
       </PanelSection>
       <PanelSection
         marker="body"
-        title="Weekly weight change"
+        title={words.weeklyWeightChange}
         summary={summaries.weeklyChange}
       >
         <div className={styles["single"]}>
           <GoalInput
             {...shared}
             field="weeklyWeightChangeKg"
-            label="Weekly weight change target"
-            suffix="kg/week"
-            hint="Negative to lose weight"
+            label={words.weightChangeTarget}
+            suffix={words.kilogramsPerWeek}
+            hint={words.weightChangeHint}
           />
         </div>
       </PanelSection>
@@ -284,6 +301,7 @@ export function GoalsPanel({
   entry,
   onClose,
 }: GoalsPanelProps): ReactElement {
+  const { common, goals: words } = useWording().messages;
   const done = (): void => {
     entry.flush();
     onClose();
@@ -292,12 +310,12 @@ export function GoalsPanel({
   return (
     <SidePanel
       open={open}
-      label="Goals"
-      closeLabel="Close the goals panel"
+      label={words.title}
+      closeLabel={words.closePanel}
       onClose={onClose}
       header={
         <>
-          <h2 className={styles["title"]}>Goals</h2>
+          <h2 className={styles["title"]}>{words.title}</h2>
           <span className={styles["status"]}>
             <SaveStatusNote entry={entry} indicator="dot" />
           </span>
@@ -305,9 +323,11 @@ export function GoalsPanel({
       }
       footer={
         <>
-          <span className={styles["footnote"]}>Changes save automatically</span>
+          <span className={styles["footnote"]}>
+            {common.changesSaveAutomatically}
+          </span>
           <Button variant="primary" onClick={done}>
-            Done
+            {common.done}
           </Button>
         </>
       }

@@ -4,7 +4,7 @@ import {
   type StatisticsPeriodDays,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../data";
-import { formatDayMonth, formatDayMonthYear } from "../../style";
+import type { Wording } from "../../style";
 
 export type AskedPeriod = StatisticsPeriodDays | null;
 export type PeriodSpan = "narrow" | "regular";
@@ -14,9 +14,6 @@ export type AnsweredPeriod = Pick<
 >;
 
 export const SINCE_START = "start";
-export const PERIOD_STARTS_AT_START = "The period starts at your start date.";
-
-const SINCE_UNKNOWN_START = "Since the start";
 
 export interface PeriodOption {
   readonly value: string;
@@ -27,14 +24,11 @@ export function askedPeriodOf(text: string | null): AskedPeriod {
   return STATISTICS_PERIODS.find((days) => String(days) === text) ?? null;
 }
 
-export function daysText(days: number): string {
-  return `${String(days)} ${days === 1 ? "day" : "days"}`;
-}
-
-export function startText({
-  start,
-  to,
-}: Pick<AnsweredPeriod, "start" | "to">): string {
+export function startText(
+  { start, to }: Pick<AnsweredPeriod, "start" | "to">,
+  wording: Wording,
+): string {
+  const { formatDayMonth, formatDayMonthYear } = wording.formats;
   const date = toLocalDate(start);
   return date.getFullYear() === toLocalDate(to).getFullYear()
     ? formatDayMonth(date)
@@ -44,18 +38,23 @@ export function startText({
 export function periodOptions(
   answer: AnsweredPeriod | undefined,
   span: PeriodSpan,
+  wording: Wording,
 ): readonly PeriodOption[] {
+  const words = wording.messages.statistics.period;
   return [
     ...STATISTICS_PERIODS.map((days) => ({
       value: String(days),
-      label: span === "narrow" ? `${String(days)} d` : daysText(days),
+      label:
+        span === "narrow"
+          ? words.short(days)
+          : wording.messages.statistics.days(days),
     })),
     {
       value: SINCE_START,
       label:
         answer === undefined
-          ? SINCE_UNKNOWN_START
-          : `Since ${startText(answer)}`,
+          ? words.sinceUnknownStart
+          : words.optionSince(startText(answer, wording)),
     },
   ];
 }
@@ -74,30 +73,44 @@ export function reachesStart({
   return asked === null || days < asked;
 }
 
-function datesText({ from, to }: Pick<AnsweredPeriod, "from" | "to">): string {
+function datesText(
+  { from, to }: Pick<AnsweredPeriod, "from" | "to">,
+  wording: Wording,
+): string {
+  const { formatDayMonth, formatDayMonthYear } = wording.formats;
+  const words = wording.messages.statistics.period;
   const first = toLocalDate(from);
   const last = toLocalDate(to);
   const firstText =
     first.getFullYear() === last.getFullYear()
       ? formatDayMonth(first)
       : formatDayMonthYear(first);
-  return `${firstText} to ${formatDayMonthYear(last)}`;
+  return words.dates(firstText, formatDayMonthYear(last));
 }
 
-export function chartPeriodText(answer: AnsweredPeriod): string {
+export function chartPeriodText(
+  answer: AnsweredPeriod,
+  wording: Wording,
+): string {
+  const words = wording.messages.statistics.period;
   const { asked, days } = answer;
   return isCutAtStart(answer)
-    ? `${datesText(answer)}, ${String(days)} of ${String(asked)} days`
-    : `${datesText(answer)}, ${daysText(days)}`;
+    ? words.withDaysOf(datesText(answer, wording), days, asked ?? days)
+    : words.withDays(datesText(answer, wording), days);
 }
 
-export function periodLine(answer: AnsweredPeriod): string {
-  const dates = `${datesText(answer)}, ${daysText(answer.days)}.`;
-  return isCutAtStart(answer) ? `${dates} ${PERIOD_STARTS_AT_START}` : dates;
+export function periodLine(answer: AnsweredPeriod, wording: Wording): string {
+  const words = wording.messages.statistics.period;
+  const dates = `${words.withDays(datesText(answer, wording), answer.days)}.`;
+  return isCutAtStart(answer) ? `${dates} ${words.startsAtStart}` : dates;
 }
 
-export function periodInWords(answer: AnsweredPeriod): string {
+export function periodInWords(
+  answer: AnsweredPeriod,
+  wording: Wording,
+): string {
+  const words = wording.messages.statistics.period;
   return reachesStart(answer)
-    ? `since ${startText(answer)}`
-    : `over the last ${daysText(answer.days)}`;
+    ? words.since(startText(answer, wording))
+    : words.overLastDays(answer.days);
 }

@@ -1,4 +1,5 @@
 import type {
+  Language,
   StatisticsAftermathResponse,
   StatisticsBestDayMeasure,
   StatisticsBestDaysResponse,
@@ -19,20 +20,22 @@ import { queryKeys } from "./query-keys";
 
 export function useStatisticsDrivers(
   measure: StatisticsSeriesKey,
+  language: Language,
 ): ServerState<StatisticsDriversResponse> {
   return useQuery({
-    queryKey: queryKeys.statisticsDrivers(measure),
-    queryFn: () => fetchStatisticsDrivers(measure),
+    queryKey: queryKeys.statisticsDrivers(measure, language),
+    queryFn: () => fetchStatisticsDrivers(measure, language),
     placeholderData: (previous) => previous,
   });
 }
 
 export function useStatisticsBestDays(
   measure: StatisticsBestDayMeasure,
+  language: Language,
 ): ServerState<StatisticsBestDaysResponse> {
   return useQuery({
-    queryKey: queryKeys.statisticsBestDays(measure),
-    queryFn: () => fetchStatisticsBestDays(measure),
+    queryKey: queryKeys.statisticsBestDays(measure, language),
+    queryFn: () => fetchStatisticsBestDays(measure, language),
     placeholderData: (previous) => previous,
   });
 }
@@ -40,17 +43,20 @@ export function useStatisticsBestDays(
 export function useStatisticsAftermath(
   trigger: StatisticsHabit,
   outcomes: readonly StatisticsSeriesKey[],
+  language: Language,
 ): ServerState<StatisticsAftermathResponse> {
   return useQuery({
-    queryKey: queryKeys.statisticsAftermath(trigger, outcomes),
-    queryFn: () => fetchStatisticsAftermath(trigger, outcomes),
+    queryKey: queryKeys.statisticsAftermath(trigger, outcomes, language),
+    queryFn: () => fetchStatisticsAftermath(trigger, outcomes, language),
     placeholderData: (previous) => previous,
   });
 }
 
-export function useStatisticsProgress(): ServerState<StatisticsProgressResponse> {
+export function useStatisticsProgress(
+  language: Language,
+): ServerState<StatisticsProgressResponse> {
   return useQuery({
-    queryKey: queryKeys.statisticsProgress,
-    queryFn: fetchStatisticsProgress,
+    queryKey: queryKeys.statisticsProgress(language),
+    queryFn: () => fetchStatisticsProgress(language),
   });
 }

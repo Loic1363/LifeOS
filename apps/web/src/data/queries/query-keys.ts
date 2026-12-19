@@ -1,6 +1,7 @@
 import type {
   CalendarDateText,
   InsightArea,
+  Language,
   StatisticsBestDayMeasure,
   StatisticsHabit,
   StatisticsPeriodDays,
@@ -130,28 +131,32 @@ export const queryKeys = {
   statisticsStart: ["statistics", "start"],
   statisticsCharts: ["statistics", "charts"],
   allStatisticsInsights: ["statistics", "insights"],
-  statisticsInsights: (asked: StatisticsPeriodDays | null) => [
+  statisticsInsights: (
+    asked: StatisticsPeriodDays | null,
+    language: Language,
+  ) => ["statistics", "insights", language, asked ?? "sinceStart"],
+  statisticsDrivers: (measure: StatisticsSeriesKey, language: Language) => [
     "statistics",
     "insights",
-    asked ?? "sinceStart",
-  ],
-  statisticsDrivers: (measure: StatisticsSeriesKey) => [
-    "statistics",
-    "insights",
+    language,
     "drivers",
     measure,
   ],
-  statisticsBestDays: (measure: StatisticsBestDayMeasure) => [
-    "statistics",
-    "insights",
-    "bestDays",
-    measure,
-  ],
+  statisticsBestDays: (
+    measure: StatisticsBestDayMeasure,
+    language: Language,
+  ) => ["statistics", "insights", language, "bestDays", measure],
   statisticsAftermath: (
     trigger: StatisticsHabit,
     outcomes: readonly StatisticsSeriesKey[],
-  ) => ["statistics", "insights", "aftermath", trigger, ...outcomes],
-  statisticsProgress: ["statistics", "insights", "progress"],
+    language: Language,
+  ) => ["statistics", "insights", language, "aftermath", trigger, ...outcomes],
+  statisticsProgress: (language: Language) => [
+    "statistics",
+    "insights",
+    language,
+    "progress",
+  ],
   allMilestones: ["milestones"],
   character: ["milestones", "character"],
   achievements: ["milestones", "achievements"],

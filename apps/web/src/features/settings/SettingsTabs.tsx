@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { SectionTabs } from "../../ui";
+import { SectionTabs, useWording } from "../../ui";
 
 export type SettingsTabKey = "general" | "versions" | "status";
 
@@ -9,14 +9,10 @@ export const SETTINGS_TAB_PATHS: Readonly<Record<SettingsTabKey, string>> = {
   status: "/settings/status",
 };
 
-const TABS = [
-  { key: "general", label: "General", href: SETTINGS_TAB_PATHS.general },
-  { key: "versions", label: "Versions", href: SETTINGS_TAB_PATHS.versions },
-  { key: "status", label: "System status", href: SETTINGS_TAB_PATHS.status },
-] as const;
+const TAB_KEYS = ["general", "versions", "status"] as const;
 
 export function isSettingsTab(key: string): key is SettingsTabKey {
-  return TABS.some((tab) => tab.key === key);
+  return TAB_KEYS.some((tab) => tab === key);
 }
 
 export interface SettingsTabsProps {
@@ -28,10 +24,15 @@ export function SettingsTabs({
   current,
   onTab,
 }: SettingsTabsProps): ReactElement {
+  const words = useWording().messages.settings;
   return (
     <SectionTabs
-      label="Settings"
-      tabs={TABS}
+      label={words.title}
+      tabs={TAB_KEYS.map((key) => ({
+        key,
+        label: words.tabs[key],
+        href: SETTINGS_TAB_PATHS[key],
+      }))}
       current={current}
       onFollow={(key) => {
         if (isSettingsTab(key)) {

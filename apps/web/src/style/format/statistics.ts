@@ -1,10 +1,6 @@
-import {
-  formatDistance,
-  formatDuration,
-  formatHeartRate,
-  formatSteps,
-  formatVolume,
-} from "./quantities";
+import type { Noun } from "../../language";
+import { ENGLISH, type FormatContext } from "./format-context";
+import { quantityFormats, type QuantityParts } from "./quantities";
 
 export type StatisticUnit =
   | "kilograms"
@@ -29,120 +25,149 @@ const METRES_PER_KILOMETRE = 1000;
 const MILLILITRES_PER_LITRE = 1000;
 const HIGHEST_SCORE = 5;
 
-function withOneDecimal(value: number): string {
-  return String(Math.round(value * ONE_DECIMAL) / ONE_DECIMAL);
-}
+export function statisticFormats(
+  context: Pick<FormatContext, "tools" | "words">,
+) {
+  const { tools, words } = context;
+  const {
+    distanceParts,
+    formatDuration,
+    heartRateParts,
+    stepsParts,
+    volumeParts,
+  } = quantityFormats(context);
+  const STATISTIC_UNIT_LABELS: Readonly<Record<StatisticUnit, string>> =
+    words.statistics.unitLabels;
 
-function counted(value: number, one: string, several: string): string {
-  const shown = withOneDecimal(value);
-  return `${shown} ${shown === "1" ? one : several}`;
-}
-
-function hoursAndMinutes(seconds: number): string {
-  const minutes = Math.round(seconds / SECONDS_PER_MINUTE);
-  const rest = String(minutes % MINUTES_PER_HOUR).padStart(2, "0");
-  return `${String(Math.floor(minutes / MINUTES_PER_HOUR))}:${rest}`;
-}
-
-export function formatStatistic(value: number, unit: StatisticUnit): string {
-  switch (unit) {
-    case "kilograms":
-      return `${withOneDecimal(value)} kg`;
-    case "score":
-      return String(Math.round(value));
-    case "seconds":
-      return formatDuration(value);
-    case "steps":
-      return formatSteps(value);
-    case "metres":
-      return formatDistance(value);
-    case "beatsPerMinute":
-      return formatHeartRate(value);
-    case "drinks":
-      return counted(value, "drink", "drinks");
-    case "cups":
-      return counted(value, "cup", "cups");
-    case "millilitres":
-      return formatVolume(value);
-    case "outings":
-      return counted(value, "outing", "outings");
-    case "outOfFive":
-      return `${withOneDecimal(value)} / ${String(HIGHEST_SCORE)}`;
-    case "sets":
-      return counted(value, "set", "sets");
-    case "pages":
-      return counted(value, "page", "pages");
-    case "words":
-      return counted(value, "word", "words");
+  function withOneDecimal(value: number): string {
+    return tools.figure(Math.round(value * ONE_DECIMAL) / ONE_DECIMAL);
   }
-}
 
-export function formatStatisticAverage(
-  value: number,
-  unit: StatisticUnit,
-): string {
-  switch (unit) {
-    case "score":
-      return withOneDecimal(value);
-    case "beatsPerMinute":
-      return `${withOneDecimal(value)} bpm`;
-    default:
-      return formatStatistic(value, unit);
+  function countedParts(value: number, noun: Noun): QuantityParts {
+    const shown = Math.round(value * ONE_DECIMAL) / ONE_DECIMAL;
+    return { value: tools.figure(shown), unit: tools.nounFor(shown, noun) };
   }
-}
 
-function unitOf(text: string): string {
-  return text.slice(text.indexOf(" ") + 1).replace(/s$/, "");
-}
-
-export function formatStatisticRange(
-  lowest: number,
-  highest: number,
-  unit: StatisticUnit,
-): string {
-  const from = formatStatistic(lowest, unit);
-  const to = formatStatistic(highest, unit);
-  if (from === to) {
-    return from;
+  function hoursAndMinutes(seconds: number): string {
+    const minutes = Math.round(seconds / SECONDS_PER_MINUTE);
+    const rest = String(minutes % MINUTES_PER_HOUR).padStart(2, "0");
+    return `${String(Math.floor(minutes / MINUTES_PER_HOUR))}:${rest}`;
   }
-  const sharesUnit = unit !== "seconds" && unitOf(from) === unitOf(to);
-  return `${sharesUnit ? (from.split(" ")[0] ?? from) : from} to ${to}`;
-}
 
-export function formatShortStatistic(
-  value: number,
-  unit: StatisticUnit,
-): string {
-  switch (unit) {
-    case "score":
-    case "beatsPerMinute":
-      return String(Math.round(value));
-    case "seconds":
-      return hoursAndMinutes(value);
-    case "steps":
-      return formatSteps(value).split(" ")[0] ?? "";
-    case "metres":
-      return withOneDecimal(value / METRES_PER_KILOMETRE);
-    case "millilitres":
-      return withOneDecimal(value / MILLILITRES_PER_LITRE);
-    default:
-      return withOneDecimal(value);
+  function joined({ value, unit }: QuantityParts): string {
+    return unit === "" ? value : `${value}${tools.unitSpace}${unit}`;
   }
+
+  function statisticParts(value: number, unit: StatisticUnit): QuantityParts {
+    const { nouns } = words;
+    switch (unit) {
+      case "kilograms":
+        return { value: withOneDecimal(value), unit: "kg" };
+      case "score":
+        return { value: tools.figure(Math.round(value)), unit: "" };
+      case "seconds":
+        return { value: formatDuration(value), unit: "" };
+      case "steps":
+        return stepsParts(value);
+      case "metres":
+        return distanceParts(value);
+      case "beatsPerMinute":
+        return heartRateParts(value);
+      case "drinks":
+        return countedParts(value, nouns.drink);
+      case "cups":
+        return countedParts(value, nouns.cup);
+      case "millilitres":
+        return volumeParts(value);
+      case "outings":
+        return countedParts(value, nouns.outing);
+      case "outOfFive":
+        return {
+          value: withOneDecimal(value),
+          unit: `/${tools.unitSpace}${String(HIGHEST_SCORE)}`,
+        };
+      case "sets":
+        return countedParts(value, nouns.set);
+      case "pages":
+        return countedParts(value, nouns.page);
+      case "words":
+        return countedParts(value, nouns.word);
+    }
+  }
+
+  function unitFamilyOf(value: number, unit: StatisticUnit): string {
+    const shown = statisticParts(value, unit).unit;
+    const noun = Object.values(words.nouns).find(
+      ({ one, several }) => one === shown || several === shown,
+    );
+    return noun?.several ?? shown;
+  }
+
+  function formatStatistic(value: number, unit: StatisticUnit): string {
+    return joined(statisticParts(value, unit));
+  }
+
+  function formatStatisticAverage(value: number, unit: StatisticUnit): string {
+    switch (unit) {
+      case "score":
+        return withOneDecimal(value);
+      case "beatsPerMinute":
+        return joined({ value: withOneDecimal(value), unit: "bpm" });
+      default:
+        return formatStatistic(value, unit);
+    }
+  }
+
+  function formatStatisticRange(
+    lowest: number,
+    highest: number,
+    unit: StatisticUnit,
+  ): string {
+    const from = formatStatistic(lowest, unit);
+    const to = formatStatistic(highest, unit);
+    if (from === to) {
+      return from;
+    }
+    const sharesUnit =
+      unit !== "seconds" &&
+      unitFamilyOf(lowest, unit) === unitFamilyOf(highest, unit);
+    return words.span(
+      sharesUnit ? statisticParts(lowest, unit).value : from,
+      to,
+    );
+  }
+
+  function formatShortStatistic(value: number, unit: StatisticUnit): string {
+    switch (unit) {
+      case "score":
+      case "beatsPerMinute":
+        return tools.figure(Math.round(value));
+      case "seconds":
+        return hoursAndMinutes(value);
+      case "steps":
+        return stepsParts(value).value;
+      case "metres":
+        return withOneDecimal(value / METRES_PER_KILOMETRE);
+      case "millilitres":
+        return withOneDecimal(value / MILLILITRES_PER_LITRE);
+      default:
+        return withOneDecimal(value);
+    }
+  }
+
+  return {
+    formatStatistic,
+    formatStatisticAverage,
+    formatStatisticRange,
+    formatShortStatistic,
+    STATISTIC_UNIT_LABELS,
+  };
 }
 
-export const STATISTIC_UNIT_LABELS: Readonly<Record<StatisticUnit, string>> = {
-  kilograms: "kg",
-  score: "out of 100",
-  seconds: "hours",
-  steps: "steps",
-  metres: "km",
-  beatsPerMinute: "bpm",
-  drinks: "drinks",
-  cups: "cups",
-  millilitres: "L",
-  outings: "outings",
-  outOfFive: "out of 5",
-  sets: "sets",
-  pages: "pages",
-  words: "words",
-};
+export const {
+  formatStatistic,
+  formatStatisticAverage,
+  formatStatisticRange,
+  formatShortStatistic,
+  STATISTIC_UNIT_LABELS,
+} = statisticFormats(ENGLISH);

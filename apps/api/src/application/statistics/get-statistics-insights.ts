@@ -4,6 +4,7 @@ import {
   compareCalendarDates,
 } from "../../domain/calendar/calendar-date.js";
 import { isoWeekOf } from "../../domain/calendar/iso-week.js";
+import type { Language } from "../../domain/language/language.js";
 import { weeklyTargets } from "../../domain/goals/weekly-targets.js";
 import {
   type StatisticsInsights,
@@ -52,7 +53,10 @@ export class GetStatisticsInsights {
     private readonly clock: Clock,
   ) {}
 
-  async execute(asked: AskedPeriod): Promise<StatisticsInsights> {
+  async execute(
+    asked: AskedPeriod,
+    language: Language,
+  ): Promise<StatisticsInsights> {
     const today = defaultEntryDate(this.clock.now());
     const [entries, goals] = await Promise.all([
       loadEntries(this.readers, today),
@@ -67,6 +71,7 @@ export class GetStatisticsInsights {
     const week = isoWeekOf(today);
     return statisticsInsights({
       today,
+      language,
       asked,
       start,
       sources,

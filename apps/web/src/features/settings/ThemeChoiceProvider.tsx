@@ -14,10 +14,8 @@ import {
   type Theme,
   type ThemeRegistry,
 } from "../../style";
-import { ThemeProvider } from "../../ui";
+import { ThemeProvider, useWording } from "../../ui";
 import { useSettingChoice } from "./use-setting-choice";
-
-export const THEME_SAVE_FAILED = "Couldn't save the theme. It was put back.";
 
 export interface ThemeChoice {
   readonly theme: Theme;
@@ -43,11 +41,12 @@ export function ThemeChoiceProvider({
   storage,
   children,
 }: ThemeChoiceProviderProps): ReactElement {
-  const { chosenId, saving, error, choose } = useSettingChoice(
+  const { chosenId, saving, failed, choose } = useSettingChoice(
     "themeId",
     initialThemeId,
-    THEME_SAVE_FAILED,
   );
+  const { themeSaveFailed } = useWording().messages.settings.appearance;
+  const error = failed ? themeSaveFailed : null;
   const theme = registry.resolve(chosenId);
 
   useEffect(() => {

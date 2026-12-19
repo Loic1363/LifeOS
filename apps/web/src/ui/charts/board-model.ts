@@ -124,7 +124,7 @@ export function seriesRowModel({
   if (from === undefined || to === undefined || extent === null) {
     return null;
   }
-  const { heightSeriesRow, axisHeight, tickSpacing } = style.metrics;
+  const { heightSeriesRow, axisHeight } = style.metrics;
   const box = boardBoxOf({
     outerWidth: width,
     outerHeight: heightSeriesRow + (dated ? axisHeight : 0),
@@ -146,7 +146,7 @@ export function seriesRowModel({
       value,
       y: y(value),
     })),
-    timeTicks: dated ? dayTicksOf(x, box, tickSpacing) : [],
+    timeTicks: dated ? dayTicksOf(x, box, style) : [],
     line: overlayLine({
       series,
       positions,

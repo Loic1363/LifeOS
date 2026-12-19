@@ -15,6 +15,7 @@ import {
   sourceMilestoneCard,
   withOneContextLine,
 } from "./source-hero";
+import { englishWording } from "../../../style";
 
 function withChanges(health: number, learning: number, social: number) {
   const changes = { health, learning, social };
@@ -46,6 +47,7 @@ describe("scoreSummary", () => {
     const summary = scoreSummary(
       { ...SCORE, total: 307, change: 141, pillars: withChanges(63, 12, 20) },
       null,
+      englishWording,
     );
 
     expect(summary).toMatchObject({
@@ -67,6 +69,7 @@ describe("scoreSummary", () => {
     const summary = scoreSummary(
       { ...SCORE, change: -12, pillars: withChanges(-6, 0, -6) },
       null,
+      englishWording,
     );
 
     expect(summary.gain).toBeNull();
@@ -77,13 +80,13 @@ describe("scoreSummary", () => {
   });
 
   it("keeps the build-up note of a fresh start", () => {
-    expect(scoreSummary(SCORE, { day: 4, days: 30 }).note).toBe(
+    expect(scoreSummary(SCORE, { day: 4, days: 30 }, englishWording).note).toBe(
       "Your score builds up over the 30 days after your fresh start (day 4 of 30).",
     );
   });
 
   it("shows a dash while the score is loading", () => {
-    expect(scoreSummary(undefined, undefined)).toMatchObject({
+    expect(scoreSummary(undefined, undefined, englishWording)).toMatchObject({
       value: null,
       maximumText: null,
       change: null,
@@ -95,7 +98,7 @@ describe("scoreSummary", () => {
 describe("pillarRings", () => {
   it("orders the rings Health, Social, Learning, each in its area color with its share of its maximum", () => {
     expect(
-      pillarRings(SCORE).map((ring) => [
+      pillarRings(SCORE, englishWording).map((ring) => [
         ring.label,
         ring.area,
         ring.percentText,
@@ -109,7 +112,7 @@ describe("pillarRings", () => {
   });
 
   it("gives each ring the criteria of its pillar for its popover and a spoken description", () => {
-    const [health] = pillarRings(SCORE);
+    const [health] = pillarRings(SCORE, englishWording);
 
     expect(health?.description).toBe("Health, 236 of 400 points, 59%");
     expect(health?.breakdown?.title).toBe("Health · last 30 days of habits");
@@ -124,7 +127,7 @@ describe("pillarRings", () => {
   });
 
   it("labels the English criterion of the Learning ring English watching", () => {
-    const learning = pillarRings(SCORE).find(
+    const learning = pillarRings(SCORE, englishWording).find(
       (ring) => ring.label === "Learning",
     );
 
@@ -144,7 +147,7 @@ describe("pillarRings", () => {
           : pillar,
       ),
     };
-    const learning = pillarRings(score).at(-1);
+    const learning = pillarRings(score, englishWording).at(-1);
 
     expect(learning).toMatchObject({
       fraction: null,
@@ -155,7 +158,10 @@ describe("pillarRings", () => {
 
   it("shows three empty rings while the score is loading", () => {
     expect(
-      pillarRings(undefined).map((ring) => [ring.label, ring.percentText]),
+      pillarRings(undefined, englishWording).map((ring) => [
+        ring.label,
+        ring.percentText,
+      ]),
     ).toEqual([
       ["Health", "–"],
       ["Social", "–"],
@@ -169,7 +175,7 @@ describe("scoreLayers", () => {
     const history = scoreHistory("2026-11-02", "2026-11-11", (index) =>
       index === 0 ? 400 : 500,
     );
-    const layers = scoreLayers(history);
+    const layers = scoreLayers(history, englishWording);
 
     expect(layers.layers.map((layer) => layer.key)).toEqual([
       "health",
@@ -184,10 +190,10 @@ describe("scoreLayers", () => {
   });
 
   it("explains an empty history and waits with a dash while loading", () => {
-    expect(scoreLayers({ weeks: [] }).emptyMessage).toBe(
+    expect(scoreLayers({ weeks: [] }, englishWording).emptyMessage).toBe(
       "No score history yet",
     );
-    expect(scoreLayers(undefined).emptyMessage).toBe("–");
+    expect(scoreLayers(undefined, englishWording).emptyMessage).toBe("–");
   });
 });
 
@@ -271,6 +277,7 @@ describe("sourceMilestoneCard", () => {
     const card = sourceMilestoneCard(
       { plan: undefined, records, today: "2026-11-29" },
       "wide",
+      englishWording,
     );
 
     expect(card.highlights.map((highlight) => highlight.title)).toEqual([
@@ -285,8 +292,12 @@ describe("sourceMilestoneCard", () => {
   it("shows every record in the free space of the wide layout, and two in one column", () => {
     const sources = { plan: undefined, records, today: "2026-11-29" };
 
-    expect(sourceMilestoneCard(sources, "regular").highlightsFit).toBe("all");
-    expect(sourceMilestoneCard(sources, "narrow").highlightsFit).toBe("all");
+    expect(
+      sourceMilestoneCard(sources, "regular", englishWording).highlightsFit,
+    ).toBe("all");
+    expect(
+      sourceMilestoneCard(sources, "narrow", englishWording).highlightsFit,
+    ).toBe("all");
   });
 });
 

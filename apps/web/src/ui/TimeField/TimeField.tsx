@@ -8,6 +8,7 @@ import {
 } from "react";
 import styles from "./TimeField.module.css";
 import { isTimeEntry, parseTimeEntry } from "./time-entry";
+import { useWording } from "../wording/WordingProvider";
 
 export type TimeFieldLayout = "inline" | "field";
 
@@ -24,8 +25,6 @@ export interface TimeFieldProps {
 }
 
 export const TIME_FIELD_PLACEHOLDER = "--:--";
-export const TIME_FIELD_FORMAT_ERROR = "Use HH:MM, from 00:00 to 23:59";
-
 const ENTRY_HINT = "HH:MM";
 const ENTRY_MAX_LENGTH = 5;
 
@@ -55,6 +54,7 @@ function useTimeEntry({
   onCommit,
   onClear,
 }: TimeEntryOptions): TimeEntry {
+  const { format } = useWording().messages.entry.time;
   const [draft, setDraft] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | undefined>(undefined);
   const shownValue = useRef(value);
@@ -86,7 +86,7 @@ function useTimeEntry({
       return true;
     }
     const time = parseTimeEntry(draft);
-    const refused = time === null ? TIME_FIELD_FORMAT_ERROR : validate?.(time);
+    const refused = time === null ? format : validate?.(time);
     if (time === null || refused !== undefined) {
       setRefusal(refused);
       if (!keepsRefusedEntry) {
@@ -190,6 +190,7 @@ function InlineTimeField({
   onCommit,
   onClear,
 }: TimeFieldProps): ReactElement {
+  const words = useWording().messages.entry.time;
   const errorId = useId();
   const entry = useTimeEntry({
     value,
@@ -217,7 +218,9 @@ function InlineTimeField({
         type="button"
         className={styles["value"]}
         data-empty={value === null}
-        aria-label={`${label}: ${value ?? "not set"}`}
+        aria-label={
+          value === null ? words.notSet(label) : words.valueOf(label, value)
+        }
         onClick={entry.begin}
       >
         {value ?? placeholder}

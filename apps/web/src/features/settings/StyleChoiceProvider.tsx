@@ -14,10 +14,12 @@ import {
   type InterfaceStyle,
   type InterfaceStyleRegistry,
 } from "../../style";
-import { InterfaceStyleProvider, type StyleOverrides } from "../../ui";
+import {
+  InterfaceStyleProvider,
+  useWording,
+  type StyleOverrides,
+} from "../../ui";
 import { useSettingChoice } from "./use-setting-choice";
-
-export const STYLE_SAVE_FAILED = "Couldn't save the style. It was put back.";
 
 export interface StyleChoice {
   readonly interfaceStyle: InterfaceStyle;
@@ -45,11 +47,12 @@ export function StyleChoiceProvider({
   storage,
   children,
 }: StyleChoiceProviderProps): ReactElement {
-  const { chosenId, saving, error, choose } = useSettingChoice(
+  const { chosenId, saving, failed, choose } = useSettingChoice(
     "styleId",
     initialStyleId,
-    STYLE_SAVE_FAILED,
   );
+  const { styleSaveFailed } = useWording().messages.settings.appearance;
+  const error = failed ? styleSaveFailed : null;
   const interfaceStyle = registry.resolve(chosenId);
 
   useEffect(() => {

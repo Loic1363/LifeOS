@@ -8,25 +8,13 @@ import {
   type WeightPlanResponse,
 } from "@lifeos/contracts";
 import { daysBetween } from "../../../data";
-import { formatCountChange, type AreaName } from "../../../style";
+import type { AreaName, Wording } from "../../../style";
 import type { KpiDelta, MarkerArea, RadarAxis } from "../../../ui";
 import { NO_VALUE } from "../day-kpis";
-import {
-  changeDelta,
-  hero,
-  PILLAR_TEXT,
-  SCORE_LABEL,
-  scoreBuildUpLine,
-} from "../hero";
+import { changeDelta, hero, scoreBuildUpLine } from "../hero";
 import { nextMilestone } from "../milestone";
 import { biggestGain, PILLAR_AREAS, pillarRings } from "../source/source-hero";
 
-export const LEVEL_WORD = "Level";
-export const HIGHEST_LEVEL_TEXT = "Highest level";
-export const SAME_LEVEL_TEXT = "same level as a month ago";
-export const BIGGEST_GAIN_TEXT = "Biggest gain this month:";
-export const NEXT_MILESTONE_TEXT = "Next milestone:";
-export const PILLARS_SUMMARY = "Pillars of the evolution score";
 export const SCORE_SEGMENTS = SCORE_HIGHEST_LEVEL;
 
 export interface LevelProgress {
@@ -76,43 +64,45 @@ export interface MilestoneLine {
   readonly rest: string;
 }
 
-export function levelText(level: number): string {
-  return `${LEVEL_WORD} ${String(level)}`;
-}
-
-export function pointsText(points: number): string {
-  return points === 1 ? "1 point" : `${String(points)} points`;
-}
-
-export function levelComparison(level: ScoreLevel): string {
+export function levelComparison(level: ScoreLevel, wording: Wording): string {
+  const words = wording.messages.today.score;
   if (level.current === level.earlier) {
-    return SAME_LEVEL_TEXT;
+    return words.sameLevel;
   }
-  const direction = level.current > level.earlier ? "up" : "down";
-  return `${direction} from ${levelText(level.earlier).toLowerCase()} a month ago`;
+  const earlier = words.levelInSentence(String(level.earlier));
+  return level.current > level.earlier
+    ? words.upFrom(earlier)
+    : words.downFrom(earlier);
 }
 
-export function levelProgress(level: ScoreLevel): LevelProgress {
+export function levelProgress(
+  level: ScoreLevel,
+  wording: Wording,
+): LevelProgress {
+  const words = wording.messages.today.score;
   return level.next === null
-    ? { figure: HIGHEST_LEVEL_TEXT, rest: null }
+    ? { figure: words.highestLevel, rest: null }
     : {
-        figure: pointsText(level.next.points),
-        rest: `to ${levelText(level.next.level).toLowerCase()}`,
+        figure: words.points(level.next.points),
+        rest: words.toLevel(words.levelInSentence(String(level.next.level))),
       };
 }
 
-function scoreChange(score: ScoreResponse): KpiDelta {
+function scoreChange(score: ScoreResponse, wording: Wording): KpiDelta {
+  const words = wording.messages.today.score;
   const days = daysBetween(score.changeSince, score.date);
-  const delta = changeDelta(score.change);
-  return { ...delta, label: `${delta.label} in ${String(days)} days` };
+  const delta = changeDelta(score.change, wording);
+  return { ...delta, label: words.changeInDays(delta.label, days) };
 }
 
-function pillarGain(score: ScoreResponse): PillarGain | null {
+function pillarGain(score: ScoreResponse, wording: Wording): PillarGain | null {
+  const { formatCountChange } = wording.formats;
+  const words = wording.messages.today.score;
   const gain = biggestGain(score.pillars);
   return gain === null
     ? null
     : {
-        pillar: PILLAR_TEXT[gain.key].label,
+        pillar: words.pillars[gain.key].label,
         area: PILLAR_AREAS[gain.key],
         change: formatCountChange(gain.change),
       };
@@ -121,12 +111,14 @@ function pillarGain(score: ScoreResponse): PillarGain | null {
 export function levelView(
   score: ScoreResponse | undefined,
   buildUp: ScoreBuildUp | null | undefined,
+  wording: Wording,
 ): LevelView {
-  const note = buildUp == null ? null : scoreBuildUpLine(buildUp);
+  const words = wording.messages.today.score;
+  const note = buildUp == null ? null : scoreBuildUpLine(buildUp, wording);
   if (score === undefined) {
     return {
-      label: SCORE_LABEL,
-      level: `${LEVEL_WORD} ${NO_VALUE}`,
+      label: words.label,
+      level: words.level(NO_VALUE),
       score: NO_VALUE,
       maximum: null,
       comparison: null,
@@ -138,37 +130,46 @@ export function levelView(
     };
   }
   return {
-    label: SCORE_LABEL,
-    level: levelText(score.level.current),
-    score: String(score.total),
-    maximum: `/ ${String(score.maximum)}`,
-    comparison: levelComparison(score.level),
-    progress: levelProgress(score.level),
-    change: scoreChange(score),
-    gain: pillarGain(score),
+    label: words.label,
+    level: words.level(String(score.level.current)),
+    score: wording.formats.formatFigure(score.total),
+    maximum: `/ ${wording.formats.formatFigure(score.maximum)}`,
+    comparison: levelComparison(score.level, wording),
+    progress: levelProgress(score.level, wording),
+    change: scoreChange(score, wording),
+    gain: pillarGain(score, wording),
     note,
     meter: {
       value: score.total,
       maximum: score.maximum,
-      valueText: `${String(score.total)} of ${String(score.maximum)}, ${levelText(score.level.current).toLowerCase()}`,
+      valueText: words.meter(
+        score.total,
+        score.maximum,
+        words.levelInSentence(String(score.level.current)),
+      ),
     },
   };
 }
 
 export function scoreTrend(
   history: ScoreHistoryResponse | undefined,
+  wording: Wording,
 ): ScoreTrend {
-  const { chart } = hero({ score: undefined, history });
+  const { chart } = hero({ score: undefined, history }, wording);
   return {
     summary: chart.summary,
     values: chart.points.map((point) => point.value),
   };
 }
 
-export function radarView(score: ScoreResponse | undefined): RadarView {
-  const rings = pillarRings(score);
+export function radarView(
+  score: ScoreResponse | undefined,
+  wording: Wording,
+): RadarView {
+  const words = wording.messages.today.score;
+  const rings = pillarRings(score, wording);
   return {
-    summary: `${PILLARS_SUMMARY}: ${rings.map((ring) => ring.description).join("; ")}`,
+    summary: words.pillarsSummary(rings.map((ring) => ring.description)),
     axes: rings.map((ring) => ({
       key: ring.key,
       label: ring.label,
@@ -183,8 +184,9 @@ export function radarView(score: ScoreResponse | undefined): RadarView {
 export function milestoneLine(
   plan: WeightPlanResponse | undefined,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): MilestoneLine | null {
-  const milestone = nextMilestone(plan, today);
+  const milestone = nextMilestone(plan, today, wording);
   if (milestone === undefined) {
     return null;
   }

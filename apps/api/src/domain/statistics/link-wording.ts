@@ -1,13 +1,6 @@
+import type { Language } from "../language/language.js";
 import type { LinkDelay, SeriesLink } from "./series-links.js";
-import { SERIES_WORDING, type SeriesSide } from "./series-wording.js";
-
-export const DELAY_TEXTS: Readonly<Record<LinkDelay, string>> = {
-  sameDay: "the same day",
-  followingDay: "the following day",
-  nextDay: "the next day",
-  nextNight: "the next night",
-  oneDayLater: "one day later",
-};
+import { type SeriesSide, statisticsWordsOf } from "./statistics-words.js";
 
 type WordedLink = Pick<SeriesLink, "first" | "second" | "direction">;
 
@@ -19,23 +12,34 @@ export function withCapital(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
-export function linkClause(
-  { first, second, direction }: WordedLink,
-  leading: SeriesSide = "high",
-): string {
-  const wording = SERIES_WORDING[first];
-  const following = direction === "together" ? leading : opposite(leading);
-  return `${wording[leading]} ${wording.plural ? "go" : "goes"} with ${SERIES_WORDING[second][following]}`;
+export function delayText(delay: LinkDelay, language: Language): string {
+  return statisticsWordsOf(language).delays[delay];
 }
 
-export function linkText(link: WordedLink): string {
-  return withCapital(linkClause(link));
+export function linkClause(
+  { first, second, direction }: WordedLink,
+  language: Language,
+  leading: SeriesSide = "high",
+): string {
+  const { series, goWith } = statisticsWordsOf(language);
+  const wording = series[first];
+  const following = direction === "together" ? leading : opposite(leading);
+  return goWith(wording[leading], wording.plural, series[second][following]);
+}
+
+export function linkText(link: WordedLink, language: Language): string {
+  return withCapital(linkClause(link, language));
 }
 
 export function linkSentence(
   link: WordedLink & Pick<SeriesLink, "delay">,
   periodText: string,
+  language: Language,
   leading: SeriesSide = "high",
 ): string {
-  return `${withCapital(periodText)}, ${linkClause(link, leading)} ${DELAY_TEXTS[link.delay]}.`;
+  return statisticsWordsOf(language).overPeriod(
+    withCapital(periodText),
+    linkClause(link, language, leading),
+    delayText(link.delay, language),
+  );
 }

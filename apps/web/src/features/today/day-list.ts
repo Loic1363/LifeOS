@@ -18,13 +18,7 @@ import { loggedLines, promptLines } from "./day-list-log";
 import type { DayLine, DayListGroup } from "./day-list-model";
 import { nextPlanLine, planLines, type DayRun } from "./day-list-plans";
 import { runTexts } from "./day-log-texts";
-
-export const TO_DO_TODAY = "To do today";
-export const TO_DO = "To do";
-export const TO_WATCH = "To watch";
-export const DONE = "Done";
-export const NOTHING_TODAY = "Nothing to do, to watch or done today";
-export const NOTHING_THAT_DAY = "Nothing was planned or logged that day";
+import type { Wording } from "../../style";
 
 export interface DayListSources {
   readonly day: DayResponse | undefined;
@@ -48,8 +42,9 @@ function runOfTheDay(
   runs: readonly GarminActivity[],
   day: CalendarDateText,
   records: RecordsResponse | undefined,
+  wording: Wording,
 ): DayRun | null {
-  const texts = runTexts(runs);
+  const texts = runTexts(runs, wording);
   const longest = records?.longestRun ?? null;
   return texts === null
     ? null
@@ -102,7 +97,11 @@ function group(
       ];
 }
 
-export function dayList(sources: DayListSources): DayList | null {
+export function dayList(
+  sources: DayListSources,
+  wording: Wording,
+): DayList | null {
+  const words = wording.messages.today.list;
   const { day, today } = sources;
   if (day === undefined || today === undefined) {
     return null;
@@ -116,47 +115,56 @@ export function dayList(sources: DayListSources): DayList | null {
   );
   const foldedTimes = dated.filter(isTimeOf(periods));
   const runs = sources.runs ?? [];
-  const run = runOfTheDay(runs, day.date, sources.records);
+  const run = runOfTheDay(runs, day.date, sources.records, wording);
   const plans = planLines(
     dated.filter((occurrence) => !foldedTimes.includes(occurrence)),
     today,
     day.date,
     run,
+    wording,
   );
-  const goals = goalLines({
-    today,
-    onToday,
-    goalOccurrences: periods.flatMap((period) =>
-      period.unit === TIMES || period.toActOn === null ? [] : [period.toActOn],
-    ),
-    timesPeriods: periods.filter((period) => period.unit === TIMES),
-    foldedTimes,
-    gymWeek: sources.gymWeek,
-    runningWeek: sources.runningWeek,
-    weeklyRunningKm: sources.goals?.weeklyRunningKm ?? null,
-  });
+  const goals = goalLines(
+    {
+      today,
+      onToday,
+      goalOccurrences: periods.flatMap((period) =>
+        period.unit === TIMES || period.toActOn === null
+          ? []
+          : [period.toActOn],
+      ),
+      timesPeriods: periods.filter((period) => period.unit === TIMES),
+      foldedTimes,
+      gymWeek: sources.gymWeek,
+      runningWeek: sources.runningWeek,
+      weeklyRunningKm: sources.goals?.weeklyRunningKm ?? null,
+    },
+    wording,
+  );
   const next = onToday ? (planDay?.next ?? null) : null;
   return {
     groups: [
-      ...group("todo", onToday ? TO_DO_TODAY : TO_DO, [
+      ...group("todo", onToday ? words.toDoToday : words.toDo, [
         ...plans.todo,
         ...goals.todo,
-        ...promptLines(day),
-        ...(next === null ? [] : [nextPlanLine(next, today)]),
+        ...promptLines(day, wording),
+        ...(next === null ? [] : [nextPlanLine(next, today, wording)]),
       ]),
-      ...group("watch", TO_WATCH, goals.watch),
-      ...group("done", DONE, [
+      ...group("watch", words.toWatch, goals.watch),
+      ...group("done", words.done, [
         ...plans.done,
         ...goals.done,
-        ...loggedLines({
-          day,
-          learning: sources.learning,
-          gym: sources.gym,
-          run: plans.carryTheRun ? null : run,
-          runCount: runs.length,
-        }),
+        ...loggedLines(
+          {
+            day,
+            learning: sources.learning,
+            gym: sources.gym,
+            run: plans.carryTheRun ? null : run,
+            runCount: runs.length,
+          },
+          wording,
+        ),
       ]),
     ],
-    emptyNote: onToday ? NOTHING_TODAY : NOTHING_THAT_DAY,
+    emptyNote: onToday ? words.nothingToday : words.nothingThatDay,
   };
 }

@@ -34,6 +34,7 @@ import {
   type RoutineDraft,
 } from "./routine-draft";
 import { isAmountText, isWeightText } from "./workout-draft";
+import { englishWording } from "../../style";
 
 export interface RoutinePanelProps {
   open: boolean;
@@ -101,12 +102,12 @@ function PlannedRow({
           }}
         />
         <TextField
-          label={`${amountLabelOf(exercise)} of ${exercise.name}`}
+          label={`${amountLabelOf(exercise, englishWording)} of ${exercise.name}`}
           labelHidden
           value={planned.amount}
           width="md"
           inputMode="numeric"
-          suffix={amountUnitOf(exercise)}
+          suffix={amountUnitOf(exercise, englishWording)}
           onChange={(amount) => {
             if (isAmountText(amount)) {
               onChange((draft) => withPlannedEdited(draft, key, { amount }));

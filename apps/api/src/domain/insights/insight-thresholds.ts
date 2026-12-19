@@ -7,6 +7,7 @@ export const WEEK_MINIMUM_VALUES = 4;
 export const WEEK_RECORD_MINIMUM_WEEKS = 4;
 export const IN_LINE_SHARE = 0.05;
 export const SENTENCE_MAX_LENGTH = 60;
+export const FRENCH_SENTENCE_MAX_LENGTH = 80;
 export const HISTORY_DAYS = 365;
 export const HISTORY_WEEKS = 52;
 

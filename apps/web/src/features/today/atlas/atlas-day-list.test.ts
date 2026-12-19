@@ -4,15 +4,13 @@ import type { DayList } from "../day-list";
 import { GYM_WEEK_KEY, RUNNING_WEEK_KEY } from "../day-list-goals";
 import type { DayLine } from "../day-list-model";
 import {
-  CLOSED,
-  TO_DO,
-  TO_WATCH,
   atlasDayList,
   atlasLineLayoutAt,
   countsText,
   detailOf,
   weekdayName,
 } from "./atlas-day-list";
+import { englishWording } from "../../../style";
 
 function line(key: string, overrides: Partial<DayLine> = {}): DayLine {
   return {
@@ -79,17 +77,19 @@ function namesOf(view: ReturnType<typeof atlasDayList>) {
 
 describe("the Atlas day list", () => {
   it("regroups the day list into To do, To watch and Closed, done and declined together", () => {
-    expect(namesOf(atlasDayList(LIST, "2026-12-03"))).toEqual([
-      [TO_DO, ["Change the sheets", "Evening run", "Weight", "Next: Yoga"]],
-      [TO_WATCH, ["Stretching"]],
-      [CLOSED, ["Tidy the desk", "Vacuum the flat", "Outing", "Run"]],
+    expect(namesOf(atlasDayList(LIST, "2026-12-03", englishWording))).toEqual([
+      ["To do", ["Change the sheets", "Evening run", "Weight", "Next: Yoga"]],
+      ["To watch", ["Stretching"]],
+      ["Closed", ["Tidy the desk", "Vacuum the flat", "Outing", "Run"]],
     ]);
   });
 
   it("leaves out what Logged today and the weekly targets show", () => {
-    const keys = atlasDayList(LIST, "2026-12-03").groups.flatMap((group) =>
-      group.lines.map((dayLine) => dayLine.key),
-    );
+    const keys = atlasDayList(
+      LIST,
+      "2026-12-03",
+      englishWording,
+    ).groups.flatMap((group) => group.lines.map((dayLine) => dayLine.key));
 
     for (const key of [
       "drinks",
@@ -107,7 +107,7 @@ describe("the Atlas day list", () => {
   });
 
   it("names the weekday and counts the lines of each group, the next routine uncounted", () => {
-    const view = atlasDayList(LIST, "2026-12-03");
+    const view = atlasDayList(LIST, "2026-12-03", englishWording);
 
     expect(view.heading).toBe("Thursday");
     expect(view.counts).toBe("3 to do, 1 to watch, 4 closed");
@@ -126,7 +126,7 @@ describe("the Atlas day list", () => {
       ],
       emptyNote: "Nothing was planned or logged that day",
     };
-    const view = atlasDayList(onlyLogged, "2026-12-02");
+    const view = atlasDayList(onlyLogged, "2026-12-02", englishWording);
 
     expect(view.groups).toEqual([]);
     expect(view.emptyNote).toBe("Nothing was planned or logged that day");
@@ -137,11 +137,12 @@ describe("the Atlas day list", () => {
 
 describe("the words of the Atlas day list", () => {
   it("says nothing to do, and leaves out the groups without a line", () => {
-    expect(countsText([])).toBe("nothing to do");
+    expect(countsText([], englishWording)).toBe("nothing to do");
     expect(
-      countsText([
-        { key: "closed", title: CLOSED, lines: [line("a"), line("b")] },
-      ]),
+      countsText(
+        [{ key: "closed", title: "Closed", lines: [line("a"), line("b")] }],
+        englishWording,
+      ),
     ).toBe("nothing to do, 2 closed");
   });
 
@@ -155,7 +156,7 @@ describe("the words of the Atlas day list", () => {
         "2026-12-04",
         "2026-12-05",
         "2026-12-06",
-      ].map(weekdayName),
+      ].map((day) => weekdayName(day, englishWording)),
     ).toEqual([
       "Monday",
       "Tuesday",
@@ -168,10 +169,13 @@ describe("the words of the Atlas day list", () => {
   });
 
   it("writes the value then the context as one detail", () => {
-    expect(detailOf(line("a", { context: "postponed from Wed 2 Dec" }))).toBe(
-      "Any time, postponed from Wed 2 Dec",
-    );
-    expect(detailOf(line("a"))).toBe("Any time");
+    expect(
+      detailOf(
+        line("a", { context: "postponed from Wed 2 Dec" }),
+        englishWording,
+      ),
+    ).toBe("Any time, postponed from Wed 2 Dec");
+    expect(detailOf(line("a"), englishWording)).toBe("Any time");
   });
 });
 

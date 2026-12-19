@@ -21,7 +21,6 @@ import {
 } from "../../../test/viewport";
 import { createDataClient, DataProvider } from "../../data";
 import { defaultTheme, toCustomProperties } from "../../style";
-import { ADD_WORD_TITLE, TERM_FIELD, WRITE_OWN } from "./AddWordPanel";
 import { NO_PAGE, NO_WORD_NOTED_IN_BOOK } from "./book-vocabulary-view";
 import {
   ADD_WORD,
@@ -521,14 +520,18 @@ describe("the series vocabulary page", () => {
         name: "Add a word met in S1 E3",
       }),
     );
-    const panel = await findPanel(ADD_WORD_TITLE);
+    const panel = await findPanel("Add a word");
     expect(panel).toHaveTextContent("The Office · S1 E3 · Episode 1.3");
     type(
-      within(panel).getByRole("textbox", { name: TERM_FIELD }),
+      within(panel).getByRole("textbox", { name: "Word or expression" }),
       "pull a prank",
     );
     fireEvent.click(
-      await within(panel).findByRole("radio", { name: WRITE_OWN }, SEARCH_WAIT),
+      await within(panel).findByRole(
+        "radio",
+        { name: "Write my own meaning" },
+        SEARCH_WAIT,
+      ),
     );
     fireEvent.click(within(panel).getByRole("button", { name: "Save word" }));
     await within(panel).findByText(/Saved “pull a prank”/);
@@ -749,11 +752,18 @@ describe("the book vocabulary page", () => {
         name: "Add a word met in Project Hail Mary",
       }),
     );
-    const panel = await findPanel(ADD_WORD_TITLE);
+    const panel = await findPanel("Add a word");
     expect(panel).toHaveTextContent("Project Hail Mary");
-    type(within(panel).getByRole("textbox", { name: TERM_FIELD }), "bulkhead");
+    type(
+      within(panel).getByRole("textbox", { name: "Word or expression" }),
+      "bulkhead",
+    );
     fireEvent.click(
-      await within(panel).findByRole("radio", { name: WRITE_OWN }, SEARCH_WAIT),
+      await within(panel).findByRole(
+        "radio",
+        { name: "Write my own meaning" },
+        SEARCH_WAIT,
+      ),
     );
     type(
       within(panel).getByRole("textbox", { name: "Own note (optional)" }),

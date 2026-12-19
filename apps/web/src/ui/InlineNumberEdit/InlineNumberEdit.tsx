@@ -4,6 +4,7 @@ import {
   type ReactElement,
 } from "react";
 import styles from "./InlineNumberEdit.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface InlineNumberEditProps {
   label: string;
@@ -26,6 +27,7 @@ export function InlineNumberEdit({
   accepts = acceptAnything,
   onCommit,
 }: InlineNumberEditProps): ReactElement {
+  const { labelled } = useWording().messages.common;
   const [draft, setDraft] = useState<string | null>(null);
 
   const commit = (): void => {
@@ -52,7 +54,7 @@ export function InlineNumberEdit({
         type="button"
         className={styles["value"]}
         data-invalid={invalid}
-        aria-label={`${label}: ${display}`}
+        aria-label={labelled(label, display)}
         onClick={() => {
           setDraft(value);
         }}

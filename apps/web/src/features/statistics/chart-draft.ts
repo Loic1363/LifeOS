@@ -4,8 +4,9 @@ import {
   type StatisticsChartInput,
   type StatisticsSeriesKey,
 } from "@lifeos/contracts";
-import { TYPE_LABELS, misfitReason } from "./chart-rules-view";
-import { SERIES_LABELS } from "./series-catalogue";
+import { misfitReason } from "./chart-rules-view";
+import { seriesLabel } from "./series-catalogue";
+import type { Wording } from "../../style";
 
 export type ChartDraft = StatisticsChartInput;
 
@@ -16,29 +17,30 @@ export const NEW_CHART: ChartDraft = {
   days: null,
 };
 
-export const TITLE_MISSING = "Give the chart a title.";
-
 export interface ReadyMadeChart {
   readonly description: string;
   readonly chart: StatisticsChartInput;
 }
 
-export const READY_MADE_CHARTS: readonly ReadyMadeChart[] = [
+const READY_MADE_CHARTS = [
   {
-    description:
-      "One bar per night with deep, light and REM sleep and the time awake, over 30 days.",
-    chart: {
-      title: "Sleep",
-      type: "stackedBars",
-      series: ["deepSleep", "lightSleep", "remSleep", "awakeTime"],
-      days: 30,
-    },
+    key: "sleep",
+    type: "stackedBars",
+    series: ["deepSleep", "lightSleep", "remSleep", "awakeTime"],
+    days: 30,
   },
-  {
-    description: "A line since your start date.",
-    chart: { title: "Weight", type: "lines", series: ["weight"], days: null },
-  },
-];
+  { key: "weight", type: "lines", series: ["weight"], days: null },
+] as const;
+
+export function readyMadeCharts({
+  messages,
+}: Wording): readonly ReadyMadeChart[] {
+  const texts = messages.statistics.myCharts.readyMadeCharts;
+  return READY_MADE_CHARTS.map(({ key, type, series, days }) => ({
+    description: texts[key].description,
+    chart: { title: texts[key].title, type, series: [...series], days },
+  }));
+}
 
 function isSameChart(
   first: StatisticsChartInput,
@@ -51,12 +53,14 @@ function isSameChart(
 
 export function offeredCharts(
   charts: readonly StatisticsChartInput[],
+  wording: Wording,
 ): readonly ReadyMadeChart[] {
+  const readyMade = readyMadeCharts(wording);
   const onlyReadyMade = charts.every((chart) =>
-    READY_MADE_CHARTS.some((ready) => isSameChart(ready.chart, chart)),
+    readyMade.some((ready) => isSameChart(ready.chart, chart)),
   );
   return onlyReadyMade
-    ? READY_MADE_CHARTS.filter(
+    ? readyMade.filter(
         (ready) => !charts.some((chart) => isSameChart(ready.chart, chart)),
       )
     : [];
@@ -71,26 +75,27 @@ export function draftOf({
   return { title, type, series, days };
 }
 
-function seriesNames(series: readonly StatisticsSeriesKey[]): string {
-  return series.map((key) => SERIES_LABELS[key]).join(", ");
+function seriesNames(
+  series: readonly StatisticsSeriesKey[],
+  wording: Wording,
+): string {
+  return series.map((key) => seriesLabel(key, wording)).join(", ");
 }
 
-export function draftProblem({
-  title,
-  type,
-  series,
-}: ChartDraft): string | null {
+export function draftProblem(
+  { title, type, series }: ChartDraft,
+  wording: Wording,
+): string | null {
+  const words = wording.messages.statistics.editor;
   const { fewest } = STATISTICS_CHART_SERIES_COUNTS[type];
   const misfits = series.filter(
-    (key) => misfitReason(type, key, series) !== null,
+    (key) => misfitReason(type, key, series, wording) !== null,
   );
   if (misfits.length > 0) {
-    return `${TYPE_LABELS[type]} can't show ${seriesNames(misfits)} here. Untick or change the type.`;
+    return words.misfits(words.types[type], seriesNames(misfits, wording));
   }
   if (series.length < fewest) {
-    return fewest === 1
-      ? "Choose at least 1 series."
-      : `Choose at least ${String(fewest)} series.`;
+    return words.fewestSeries(fewest);
   }
-  return title.trim() === "" ? TITLE_MISSING : null;
+  return title.trim() === "" ? words.titleMissing : null;
 }

@@ -10,11 +10,7 @@ import { KpiCard } from "./KpiCard/KpiCard";
 import { MilestoneCard } from "./MilestoneCard/MilestoneCard";
 import { StretchTimer } from "./StretchTimer/StretchTimer";
 import { isTimeEntry, parseTimeEntry } from "./TimeField/time-entry";
-import {
-  TIME_FIELD_FORMAT_ERROR,
-  TIME_FIELD_PLACEHOLDER,
-  TimeField,
-} from "./TimeField/TimeField";
+import { TIME_FIELD_PLACEHOLDER, TimeField } from "./TimeField/TimeField";
 
 const WEIGHT_DELTA = {
   direction: "positive",
@@ -171,10 +167,12 @@ describe("TimeField", () => {
 
       expect(onCommit).not.toHaveBeenCalled();
       expect(screen.getByRole("alert")).toHaveTextContent(
-        TIME_FIELD_FORMAT_ERROR,
+        "Use HH:MM, from 00:00 to 23:59",
       );
       expect(input).toHaveAttribute("aria-invalid", "true");
-      expect(input).toHaveAccessibleDescription(TIME_FIELD_FORMAT_ERROR);
+      expect(input).toHaveAccessibleDescription(
+        "Use HH:MM, from 00:00 to 23:59",
+      );
     },
   );
 
@@ -335,10 +333,12 @@ describe("TimeField as a labelled field", () => {
       expect(onCommit).not.toHaveBeenCalled();
       expect(input).toHaveValue("14:00");
       expect(screen.getByRole("alert")).toHaveTextContent(
-        TIME_FIELD_FORMAT_ERROR,
+        "Use HH:MM, from 00:00 to 23:59",
       );
       expect(input).toHaveAttribute("aria-invalid", "true");
-      expect(input).toHaveAccessibleDescription(TIME_FIELD_FORMAT_ERROR);
+      expect(input).toHaveAccessibleDescription(
+        "Use HH:MM, from 00:00 to 23:59",
+      );
     },
   );
 

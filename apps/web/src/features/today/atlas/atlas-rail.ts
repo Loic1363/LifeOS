@@ -6,9 +6,8 @@ import {
   sourceRecordHighlights,
 } from "../source/source-records";
 import type { AtlasFrameSpan } from "./atlas-frame";
+import type { Wording } from "../../../style";
 
-export const RECORDS_LABEL = "Records";
-export const NO_RECORD = "No record yet";
 export const MOST_RECORDS_SHOWN = 6;
 
 export type AtlasRecords =
@@ -19,15 +18,17 @@ export function atlasRecords(
   records: RecordsResponse | undefined,
   today: CalendarDateText | undefined,
   span: AtlasFrameSpan,
+  wording: Wording,
 ): AtlasRecords {
+  const words = wording.messages.today.milestone;
   if (records === undefined) {
     return { state: "empty", message: NO_VALUE };
   }
-  const items = sourceRecordHighlights(records, today).slice(
+  const items = sourceRecordHighlights(records, today, wording).slice(
     0,
     span === "split" ? MOST_RECORDS_SHOWN : ONE_COLUMN_RECORDS,
   );
   return items.length === 0
-    ? { state: "empty", message: NO_RECORD }
+    ? { state: "empty", message: words.noRecord }
     : { state: "listed", items };
 }

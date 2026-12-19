@@ -106,6 +106,7 @@ export function trendChartModel(
       x,
       box,
       tickSpacingOf(input.size ?? "sm", box, style),
+      style.wording,
     ),
   };
 }

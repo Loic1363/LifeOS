@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Button, StatePanel } from "../../ui";
+import { Button, StatePanel, useWording } from "../../ui";
 
 export interface ServerUnreachablePageProps {
   onRetry: () => void;
@@ -8,13 +8,14 @@ export interface ServerUnreachablePageProps {
 export function ServerUnreachablePage({
   onRetry,
 }: ServerUnreachablePageProps): ReactElement {
+  const { common, frame } = useWording().messages;
   return (
     <StatePanel
-      title="LifeOS can't reach its server"
-      message="Check that the LifeOS server is running, then try again."
+      title={frame.errors.unreachableTitle}
+      message={frame.errors.unreachableMessage}
       actions={
         <Button variant="primary" onClick={onRetry}>
-          Retry
+          {common.retry}
         </Button>
       }
     />

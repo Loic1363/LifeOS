@@ -14,6 +14,7 @@ import {
   weekWeightDelta,
   weightDelta,
 } from "./day-kpis";
+import { englishWording } from "../../style";
 
 const DAY = "2026-11-11";
 const EARLIER = { date: "2026-11-09", weightKg: 82.45 };
@@ -87,23 +88,26 @@ function comparing(
 }
 
 function kpisOf(sources: Partial<Parameters<typeof dayKpis>[0]>) {
-  return dayKpis({
-    day: undefined,
-    goals: undefined,
-    week: undefined,
-    streak: undefined,
-    ...sources,
-  });
+  return dayKpis(
+    {
+      day: undefined,
+      goals: undefined,
+      week: undefined,
+      streak: undefined,
+      ...sources,
+    },
+    englishWording,
+  );
 }
 
 describe("weightDelta", () => {
   it("is neutral without a weight goal, with the arrow of the change", () => {
-    expect(weightDelta(82.1, EARLIER, NO_GOALS)).toEqual({
+    expect(weightDelta(82.1, EARLIER, NO_GOALS, englishWording)).toEqual({
       direction: "neutral",
       trend: "down",
       label: "0.35 kg",
     });
-    expect(weightDelta(83, EARLIER, undefined)).toEqual({
+    expect(weightDelta(83, EARLIER, undefined, englishWording)).toEqual({
       direction: "neutral",
       trend: "up",
       label: "0.55 kg",
@@ -113,11 +117,11 @@ describe("weightDelta", () => {
   it("is positive towards a weekly loss target and negative away from it", () => {
     const losing = goalsSchema.parse({ weeklyWeightChangeKg: -0.35 });
 
-    expect(weightDelta(82.1, EARLIER, losing)).toMatchObject({
+    expect(weightDelta(82.1, EARLIER, losing, englishWording)).toMatchObject({
       direction: "positive",
       trend: "down",
     });
-    expect(weightDelta(82.9, EARLIER, losing)).toMatchObject({
+    expect(weightDelta(82.9, EARLIER, losing, englishWording)).toMatchObject({
       direction: "negative",
       trend: "up",
     });
@@ -126,11 +130,11 @@ describe("weightDelta", () => {
   it("is positive towards a weekly gain target", () => {
     const gaining = goalsSchema.parse({ weeklyWeightChangeKg: 0.25 });
 
-    expect(weightDelta(82.9, EARLIER, gaining)).toMatchObject({
+    expect(weightDelta(82.9, EARLIER, gaining, englishWording)).toMatchObject({
       direction: "positive",
       trend: "up",
     });
-    expect(weightDelta(82.1, EARLIER, gaining)).toMatchObject({
+    expect(weightDelta(82.1, EARLIER, gaining, englishWording)).toMatchObject({
       direction: "negative",
       trend: "down",
     });
@@ -140,18 +144,26 @@ describe("weightDelta", () => {
     const lighter = goalsSchema.parse({ targetWeightKg: 78.5 });
     const heavier = goalsSchema.parse({ targetWeightKg: 85 });
 
-    expect(weightDelta(82.1, EARLIER, lighter).direction).toBe("positive");
-    expect(weightDelta(82.1, EARLIER, heavier).direction).toBe("negative");
+    expect(weightDelta(82.1, EARLIER, lighter, englishWording).direction).toBe(
+      "positive",
+    );
+    expect(weightDelta(82.1, EARLIER, heavier, englishWording).direction).toBe(
+      "negative",
+    );
     expect(
-      weightDelta(82.1, EARLIER, goalsSchema.parse({ targetWeightKg: 82.45 }))
-        .direction,
+      weightDelta(
+        82.1,
+        EARLIER,
+        goalsSchema.parse({ targetWeightKg: 82.45 }),
+        englishWording,
+      ).direction,
     ).toBe("neutral");
   });
 
   it("is neutral and flat when the weight did not change", () => {
     const losing = goalsSchema.parse({ weeklyWeightChangeKg: -0.35 });
 
-    expect(weightDelta(82.45, EARLIER, losing)).toEqual({
+    expect(weightDelta(82.45, EARLIER, losing, englishWording)).toEqual({
       direction: "neutral",
       trend: "flat",
       label: "0 kg",
@@ -161,21 +173,27 @@ describe("weightDelta", () => {
 
 describe("drinksComparison", () => {
   it("is a positive figure with fewer drinks than the same days of last week, the rest as plain text", () => {
-    expect(drinksComparison(comparing(3, 5), "last week")).toEqual({
+    expect(
+      drinksComparison(comparing(3, 5), "last week", false, englishWording),
+    ).toEqual({
       delta: { direction: "positive", trend: "down", label: "2 fewer" },
       comparison: "than last week",
     });
   });
 
   it("is a negative figure with more drinks", () => {
-    expect(drinksComparison(comparing(6, 5), "last week")).toEqual({
+    expect(
+      drinksComparison(comparing(6, 5), "last week", false, englishWording),
+    ).toEqual({
       delta: { direction: "negative", trend: "up", label: "1 more" },
       comparison: "than last week",
     });
   });
 
   it("is plain text, without a figure, with as many drinks", () => {
-    expect(drinksComparison(comparing(5, 5), "last week")).toEqual({
+    expect(
+      drinksComparison(comparing(5, 5), "last week", false, englishWording),
+    ).toEqual({
       comparison: "Same as last week",
     });
   });
@@ -187,31 +205,40 @@ describe("drinksComparison", () => {
       complete: true,
     });
 
-    expect(drinksComparison(comparing(0, 5), "last week")).toEqual({
+    expect(
+      drinksComparison(comparing(0, 5), "last week", false, englishWording),
+    ).toEqual({
       comparison: "Alcohol-free so far",
     });
-    expect(drinksComparison(sunday, "last week")).toEqual({
+    expect(
+      drinksComparison(sunday, "last week", false, englishWording),
+    ).toEqual({
       comparison: "Alcohol-free so far",
     });
-    expect(drinksComparison(sunday, "Week 45", true)).toEqual({
+    expect(drinksComparison(sunday, "Week 45", true, englishWording)).toEqual({
       comparison: "Alcohol-free week",
     });
   });
 
   it("is empty while nothing is logged in one of the two spans", () => {
-    expect(drinksComparison(weekComparison(), "last week")).toEqual({});
+    expect(
+      drinksComparison(weekComparison(), "last week", false, englishWording),
+    ).toEqual({});
     expect(
       drinksComparison(
         weekComparison({ current: weekFigures({ drinks: 2, loggedDays: 1 }) }),
         "last week",
+        false,
+        englishWording,
       ),
     ).toEqual({});
   });
 
   it("names the compared week when asked to", () => {
-    expect(drinksComparison(comparing(3, 5), "Week 44").comparison).toBe(
-      "than Week 44",
-    );
+    expect(
+      drinksComparison(comparing(3, 5), "Week 44", false, englishWording)
+        .comparison,
+    ).toBe("than Week 44");
   });
 
   it("never reads as an allowance", () => {
@@ -222,7 +249,9 @@ describe("drinksComparison", () => {
       comparing(6, 5),
     ]) {
       expect(
-        JSON.stringify(drinksComparison(comparison, "last week")),
+        JSON.stringify(
+          drinksComparison(comparison, "last week", false, englishWording),
+        ),
       ).not.toMatch(/left/i);
     }
   });
@@ -230,14 +259,24 @@ describe("drinksComparison", () => {
 
 describe("alcoholFreeDaysText", () => {
   it("sets the days against the target", () => {
-    expect(alcoholFreeDaysText(4, 5)).toBe("4 of 5 alcohol-free days");
-    expect(alcoholFreeDaysText(0, 5)).toBe("0 of 5 alcohol-free days");
-    expect(alcoholFreeDaysText(1, 1)).toBe("1 of 1 alcohol-free days");
+    expect(alcoholFreeDaysText(4, 5, englishWording)).toBe(
+      "4 of 5 alcohol-free days",
+    );
+    expect(alcoholFreeDaysText(0, 5, englishWording)).toBe(
+      "0 of 5 alcohol-free days",
+    );
+    expect(alcoholFreeDaysText(1, 1, englishWording)).toBe(
+      "1 of 1 alcohol-free days",
+    );
   });
 
   it("counts the days alone without a target", () => {
-    expect(alcoholFreeDaysText(3, null)).toBe("3 alcohol-free days");
-    expect(alcoholFreeDaysText(1, null)).toBe("1 alcohol-free day");
+    expect(alcoholFreeDaysText(3, null, englishWording)).toBe(
+      "3 alcohol-free days",
+    );
+    expect(alcoholFreeDaysText(1, null, englishWording)).toBe(
+      "1 alcohol-free day",
+    );
   });
 });
 
@@ -246,16 +285,22 @@ describe("weekWeightDelta", () => {
     const losing = goalsSchema.parse({ weeklyWeightChangeKg: -0.35 });
     const gaining = goalsSchema.parse({ weeklyWeightChangeKg: 0.25 });
 
-    expect(weekWeightDelta(weekChanging(-0.8), losing)).toEqual({
-      direction: "positive",
-      trend: "down",
-      label: "0.8 kg",
-    });
-    expect(weekWeightDelta(weekChanging(-0.8), gaining)).toMatchObject({
+    expect(weekWeightDelta(weekChanging(-0.8), losing, englishWording)).toEqual(
+      {
+        direction: "positive",
+        trend: "down",
+        label: "0.8 kg",
+      },
+    );
+    expect(
+      weekWeightDelta(weekChanging(-0.8), gaining, englishWording),
+    ).toMatchObject({
       direction: "negative",
       trend: "down",
     });
-    expect(weekWeightDelta(weekChanging(0.4), losing)).toMatchObject({
+    expect(
+      weekWeightDelta(weekChanging(0.4), losing, englishWording),
+    ).toMatchObject({
       direction: "negative",
       trend: "up",
       label: "0.4 kg",
@@ -265,44 +310,47 @@ describe("weekWeightDelta", () => {
   it("follows the target weight from the weight before the week when there is no weekly target", () => {
     const lighter = goalsSchema.parse({ targetWeightKg: 78.5 });
 
-    expect(weekWeightDelta(weekChanging(-0.8), lighter)?.direction).toBe(
-      "positive",
-    );
-    expect(weekWeightDelta(weekChanging(-0.8, null), lighter)?.direction).toBe(
-      "neutral",
-    );
-    expect(weekWeightDelta(weekChanging(-0.8), NO_GOALS)?.direction).toBe(
-      "neutral",
-    );
+    expect(
+      weekWeightDelta(weekChanging(-0.8), lighter, englishWording)?.direction,
+    ).toBe("positive");
+    expect(
+      weekWeightDelta(weekChanging(-0.8, null), lighter, englishWording)
+        ?.direction,
+    ).toBe("neutral");
+    expect(
+      weekWeightDelta(weekChanging(-0.8), NO_GOALS, englishWording)?.direction,
+    ).toBe("neutral");
   });
 
   it("is flat when the weight did not move and absent without a change", () => {
-    expect(weekWeightDelta(weekChanging(0), NO_GOALS)).toEqual({
+    expect(weekWeightDelta(weekChanging(0), NO_GOALS, englishWording)).toEqual({
       direction: "neutral",
       trend: "flat",
       label: "0 kg",
     });
-    expect(weekWeightDelta(weekChanging(null), NO_GOALS)).toBeNull();
+    expect(
+      weekWeightDelta(weekChanging(null), NO_GOALS, englishWording),
+    ).toBeNull();
   });
 });
 
 describe("loggedInWeek", () => {
   it("counts the days logged from Monday to the selected day", () => {
-    expect(loggedInWeek(weekChanging(-0.8, 82.45, 5))).toBe(
-      "5 days logged this week",
-    );
-    expect(loggedInWeek(weekChanging(-0.8, 82.45, 1))).toBe(
-      "1 day logged this week",
-    );
+    expect(
+      loggedInWeek(weekChanging(-0.8, 82.45, 5), undefined, englishWording),
+    ).toBe("5 days logged this week");
+    expect(
+      loggedInWeek(weekChanging(-0.8, 82.45, 1), undefined, englishWording),
+    ).toBe("1 day logged this week");
   });
 
   it("names the week when it is not the current one", () => {
-    expect(loggedInWeek(weekChanging(-0.8, 82.45, 5), "2026-11-11")).toBe(
-      "5 days logged this week",
-    );
-    expect(loggedInWeek(weekChanging(-0.8, 82.45, 5), "2026-11-16")).toBe(
-      "5 days logged in Week 46",
-    );
+    expect(
+      loggedInWeek(weekChanging(-0.8, 82.45, 5), "2026-11-11", englishWording),
+    ).toBe("5 days logged this week");
+    expect(
+      loggedInWeek(weekChanging(-0.8, 82.45, 5), "2026-11-16", englishWording),
+    ).toBe("5 days logged in Week 46");
   });
 });
 

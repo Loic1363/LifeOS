@@ -1,24 +1,20 @@
-import type { FilesLockStatus } from "@lifeos/contracts";
+import {
+  FILES_PASSWORD_MIN_LENGTH,
+  type FilesLockStatus,
+} from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
 import { apiErrorCodeOf, useFilesLockActions } from "../../data";
-import { Button, PasswordField } from "../../ui";
-import {
-  LOCAL_ONLY,
-  SOMETHING_WENT_WRONG,
-  tooManyAttemptsText,
-} from "../files/files-messages";
+import { Button, PasswordField, useWording } from "../../ui";
 import {
   EMPTY_PASSWORD_DRAFT,
   hasPasswordErrors,
-  PASSWORD_LENGTH_HINT,
-  PASSWORD_SAVED,
   type PasswordDraft,
   type PasswordDraftErrors,
   passwordDraftErrors,
   passwordInputOf,
-  WRONG_CURRENT_PASSWORD,
 } from "./files-password-draft";
 import styles from "./settings.module.css";
+import type { Wording } from "../../style";
 
 export interface FilesPasswordFormProps {
   status: FilesLockStatus;
@@ -31,27 +27,42 @@ interface Refusal {
 
 const NO_REFUSAL: Refusal = { errors: {}, message: null };
 
-function refusalOf(error: unknown, status: FilesLockStatus): Refusal {
+function refusalOf(
+  error: unknown,
+  status: FilesLockStatus,
+  { messages, formats }: Wording,
+): Refusal {
+  const words = messages.settings.files;
   switch (apiErrorCodeOf(error)) {
     case "wrong_password":
-      return { errors: { current: WRONG_CURRENT_PASSWORD }, message: null };
+      return { errors: { current: words.wrongCurrent }, message: null };
     case "too_many_attempts":
       return {
         errors: {},
-        message: tooManyAttemptsText(status.retryAfterSeconds),
+        message:
+          status.retryAfterSeconds === null
+            ? words.tooManyAttempts
+            : words.tooManyAttemptsFor(
+                formats.formatRetryDelay(status.retryAfterSeconds),
+              ),
       };
     case "local_only":
-      return { errors: {}, message: `${LOCAL_ONLY}.` };
+      return { errors: {}, message: words.localOnly };
     case "validation_failed":
-      return { errors: { next: PASSWORD_LENGTH_HINT }, message: null };
+      return {
+        errors: { next: words.atLeast(FILES_PASSWORD_MIN_LENGTH) },
+        message: null,
+      };
     default:
-      return { errors: {}, message: SOMETHING_WENT_WRONG };
+      return { errors: {}, message: words.somethingWentWrong };
   }
 }
 
 export function FilesPasswordForm({
   status,
 }: FilesPasswordFormProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.settings.files;
   const { setPassword } = useFilesLockActions();
   const [draft, setDraft] = useState<PasswordDraft>(EMPTY_PASSWORD_DRAFT);
   const [refusal, setRefusal] = useState<Refusal>(NO_REFUSAL);
@@ -60,7 +71,7 @@ export function FilesPasswordForm({
   const needsCurrent = status.passwordSet;
 
   if (!status.passwordSet && !status.firstPasswordAllowed) {
-    return <p className={styles["note"]}>{`${LOCAL_ONLY}.`}</p>;
+    return <p className={styles["note"]}>{words.localOnly}</p>;
   }
 
   const change = (field: keyof PasswordDraft) => (value: string) => {
@@ -70,7 +81,7 @@ export function FilesPasswordForm({
   };
 
   const submit = (): void => {
-    const errors = passwordDraftErrors(draft, needsCurrent);
+    const errors = passwordDraftErrors(draft, needsCurrent, wording);
     if (hasPasswordErrors(errors)) {
       setRefusal({ errors, message: null });
       return;
@@ -83,7 +94,7 @@ export function FilesPasswordForm({
         setSaved(true);
       })
       .catch((error: unknown) => {
-        setRefusal(refusalOf(error, status));
+        setRefusal(refusalOf(error, status, wording));
       })
       .finally(() => {
         setBusy(false);
@@ -99,7 +110,7 @@ export function FilesPasswordForm({
     <div className={styles["passwordForm"]}>
       {needsCurrent && (
         <PasswordField
-          label="Current password"
+          label={words.currentPassword}
           value={draft.current}
           purpose="current"
           disabled={busy}
@@ -109,17 +120,17 @@ export function FilesPasswordForm({
         />
       )}
       <PasswordField
-        label="New password"
+        label={words.newPassword}
         value={draft.next}
         purpose="new"
-        hint={PASSWORD_LENGTH_HINT}
+        hint={words.atLeast(FILES_PASSWORD_MIN_LENGTH)}
         disabled={busy}
         {...errorOf("next")}
         onChange={change("next")}
         onEnter={submit}
       />
       <PasswordField
-        label="New password again"
+        label={words.newPasswordAgain}
         value={draft.repeat}
         purpose="new"
         disabled={busy}
@@ -129,7 +140,7 @@ export function FilesPasswordForm({
       />
       <div className={styles["passwordActions"]}>
         <Button variant="primary" disabled={busy} onClick={submit}>
-          {needsCurrent ? "Change password" : "Set password"}
+          {needsCurrent ? words.changePassword : words.setPassword}
         </Button>
         {refusal.message !== null && (
           <p className={styles["error"]} role="alert">
@@ -138,7 +149,7 @@ export function FilesPasswordForm({
         )}
         {saved && (
           <p className={styles["note"]} role="status">
-            {PASSWORD_SAVED}
+            {words.passwordSaved}
           </p>
         )}
       </div>

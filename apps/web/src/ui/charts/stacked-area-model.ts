@@ -1,7 +1,7 @@
 import { scaleLinear } from "d3-scale";
 import { area, curveLinear, curveMonotoneX, line } from "d3-shape";
 import { timeDay, timeMonth } from "d3-time";
-import { formatMonth, type AreaName } from "../../style";
+import type { AreaName } from "../../style";
 import {
   DEFAULT_CHART_STYLE,
   timeDomainOf,
@@ -192,7 +192,7 @@ export function stackedAreaModel({
     valueTicks: ticks.map((value) => ({ value, y: y(value) })),
     monthTicks: months.map((month) => ({
       x: x(month),
-      label: formatMonth(month),
+      label: style.wording.formats.formatMonth(month),
     })),
     positions: ordered.map((week) => x(week.date)),
     totals,

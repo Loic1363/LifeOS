@@ -12,7 +12,6 @@ import { useLinkClickHandler, useLocation } from "react-router";
 import { CalendarSidebarSection } from "../features/calendar/CalendarSidebarSection";
 import { areaNames } from "../style";
 import {
-  areaLabels,
   AreaMarker,
   Brand,
   Icon,
@@ -20,6 +19,7 @@ import {
   SidebarAddItem,
   SidebarItem,
   SidebarSection,
+  useWording,
 } from "../ui";
 import {
   ACHIEVEMENTS_PATH,
@@ -67,6 +67,8 @@ function HomeBrand(): ReactElement {
 }
 
 export function AppSidebar(): ReactElement {
+  const { common, frame } = useWording().messages;
+  const words = frame.sidebar;
   const followCalendar = useLinkClickHandler<HTMLElement>(CALENDAR_PATH);
 
   return (
@@ -75,65 +77,65 @@ export function AppSidebar(): ReactElement {
         <SidebarLink
           to={TODAY_PATH}
           icon={<Icon glyph={HomeIcon} />}
-          label="Today"
+          label={words.today}
         />
         <SidebarLink
           to={PLANS_PATH}
           icon={<Icon glyph={ChecklistMinimalisticIcon} />}
-          label="Routines"
+          label={words.routines}
         />
       </SidebarSection>
-      <SidebarSection label="Areas">
+      <SidebarSection label={words.areas}>
         {areaNames.map((area) => (
           <SidebarLink
             key={area}
             to={areaPath(area)}
             icon={<AreaMarker area={area} size="md" />}
-            label={areaLabels[area]}
+            label={common.areas[area]}
           />
         ))}
-        <SidebarAddItem label="Add area" />
+        <SidebarAddItem label={words.addArea} />
       </SidebarSection>
       <CalendarSidebarSection href={CALENDAR_PATH} onFollow={followCalendar} />
-      <SidebarSection label="Milestones">
+      <SidebarSection label={words.milestones}>
         <SidebarLink
           to={CHARACTER_PATH}
           icon={<Icon glyph={UserIcon} />}
-          label="Character"
+          label={words.character}
         />
         <SidebarLink
           to={ACHIEVEMENTS_PATH}
           icon={<Icon glyph={MedalRibbonIcon} />}
-          label="Achievements"
+          label={words.achievements}
         />
         <SidebarLink
           to={SHOP_PATH}
           icon={<Icon glyph={Shop2Icon} />}
-          label="Shop"
+          label={words.shop}
         />
       </SidebarSection>
-      <SidebarSection label="Statistics">
+      <SidebarSection label={words.statistics}>
         <SidebarLink
           to={INSIGHTS_PATH}
           icon={<Icon glyph={ChartIcon} />}
-          label="Insights"
+          label={words.insights}
         />
       </SidebarSection>
-      <SidebarSection label="Others">
+      <SidebarSection label={words.others}>
         <SidebarLink
           to={FILES_PATH}
           icon={<Icon glyph={FolderIcon} />}
-          label="Files"
+          label={words.files}
         />
         <SidebarLink
           to={STYLE_GUIDE_PATH}
           icon={<Icon glyph={PaletteIcon} />}
-          label="Style guide"
+          label={words.styleGuide}
         />
         <SidebarLink
           to={SETTINGS_PATH}
           icon={<Icon glyph={SettingsIcon} />}
-          label="Settings"
+          label={words.settings}
         />
       </SidebarSection>
     </Sidebar>

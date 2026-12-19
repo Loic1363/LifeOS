@@ -32,6 +32,7 @@ import {
   VOCABULARY_REPOSITORY,
   type VocabularyRepository,
 } from "../../application/learning/vocabulary-repository.js";
+import { ChooseLanguage } from "../../application/settings/choose-language.js";
 import {
   SETTINGS_REPOSITORY,
   type SettingsRepository,
@@ -64,6 +65,12 @@ const STATISTICS_READERS: InjectionToken = Symbol("StatisticsReaders");
     StatisticsChartsController,
   ],
   providers: [
+    {
+      provide: ChooseLanguage,
+      useFactory: (settings: SettingsRepository) =>
+        new ChooseLanguage(settings),
+      inject: [SETTINGS_REPOSITORY],
+    },
     {
       provide: STATISTICS_READERS,
       useFactory: (

@@ -15,12 +15,21 @@ if (!rootElement) {
 
 const client = createDataClient();
 const storage = browserFirstPaintStorage();
-const { themeId, styleId } = await firstAppearance({ storage, client });
+const { themeId, styleId, language } = await firstAppearance({
+  storage,
+  client,
+});
 
+document.documentElement.lang = language;
 applyTheme(themeRegistry.resolve(themeId), document.documentElement);
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App client={client} initialThemeId={themeId} initialStyleId={styleId} />
+    <App
+      client={client}
+      initialThemeId={themeId}
+      initialStyleId={styleId}
+      initialLanguage={language}
+    />
   </StrictMode>,
 );

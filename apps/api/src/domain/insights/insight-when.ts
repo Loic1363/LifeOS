@@ -4,59 +4,61 @@ import {
   isoWeekOf,
   isoWeekStart,
 } from "../calendar/iso-week.js";
+import type { Language } from "../language/language.js";
+import { toolsOf } from "../language/language-tools.js";
+import { insightWordsOf } from "./insight-words.js";
 import type { PeriodKind } from "./metric.js";
 
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
-
-export function shortDate(date: CalendarDate): string {
-  return `${String(date.day)} ${MONTHS[date.month - 1] ?? ""}`;
+export function shortDate(date: CalendarDate, language: Language): string {
+  return toolsOf(language).dayMonth(date.day, date.month);
 }
 
-function whenOfDay(daysAgo: number, date: CalendarDate): string {
+function whenOfDay(
+  daysAgo: number,
+  date: CalendarDate,
+  language: Language,
+): string {
+  const words = insightWordsOf(language);
   if (daysAgo === 0) {
-    return "today";
+    return words.today;
   }
-  return daysAgo === 1 ? "yesterday" : `on ${shortDate(date)}`;
+  return daysAgo === 1
+    ? words.yesterday
+    : words.onDay(shortDate(date, language));
 }
 
-function whenOfWeek(date: CalendarDate, today: CalendarDate): string {
+function whenOfWeek(
+  date: CalendarDate,
+  today: CalendarDate,
+  language: Language,
+): string {
+  const words = insightWordsOf(language);
   const weeksAgo =
     daysBetween(isoWeekStart(isoWeekOf(date)), isoWeekStart(isoWeekOf(today))) /
     DAYS_PER_WEEK;
   if (weeksAgo === 0) {
-    return "this week";
+    return words.thisWeek;
   }
-  return weeksAgo === 1
-    ? "last week"
-    : `in week ${String(isoWeekOf(date).week)}`;
+  return weeksAgo === 1 ? words.lastWeek : words.inWeek(isoWeekOf(date).week);
 }
 
 export function whenOf(
   period: PeriodKind,
   date: CalendarDate,
   today: CalendarDate,
+  language: Language,
 ): string {
+  const words = insightWordsOf(language);
   const daysAgo = daysBetween(date, today);
   switch (period) {
     case "night":
-      return daysAgo === 0 ? "last night" : `on ${shortDate(date)}`;
+      return daysAgo === 0
+        ? words.lastNight
+        : words.onDay(shortDate(date, language));
     case "day":
     case "weighIn":
-      return whenOfDay(daysAgo, date);
+      return whenOfDay(daysAgo, date, language);
     case "week":
-      return whenOfWeek(date, today);
+      return whenOfWeek(date, today, language);
   }
 }

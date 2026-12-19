@@ -5,6 +5,7 @@ import { RefreshIcon } from "@solar-icons/react/linear/refresh";
 import type { ReactElement } from "react";
 import { Icon, type IconGlyph } from "../Icon/Icon";
 import styles from "./StepList.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export type StepItemState =
   "waiting" | "running" | "done" | "failed" | "skipped";
@@ -28,15 +29,8 @@ const STATE_ICONS: Readonly<Partial<Record<StepItemState, IconGlyph>>> = {
   skipped: MinusCircleIcon,
 };
 
-const STATE_WORDS: Readonly<Record<StepItemState, string>> = {
-  waiting: "to do",
-  running: "in progress",
-  done: "done",
-  failed: "failed",
-  skipped: "not needed",
-};
-
 export function StepList({ label, steps }: StepListProps): ReactElement {
+  const words = useWording().messages.ui.steps;
   return (
     <ol className={styles["steps"]} aria-label={label}>
       {steps.map((step) => {
@@ -58,9 +52,7 @@ export function StepList({ label, steps }: StepListProps): ReactElement {
             <span className={styles["text"]}>
               <span className={styles["label"]}>
                 {step.label}
-                <span className={styles["state"]}>
-                  , {STATE_WORDS[step.state]}
-                </span>
+                <span className={styles["state"]}>, {words[step.state]}</span>
               </span>
               {step.detail !== undefined && (
                 <span className={styles["detail"]}>{step.detail}</span>

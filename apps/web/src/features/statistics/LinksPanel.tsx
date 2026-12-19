@@ -3,13 +3,10 @@ import type {
   StatisticsSeriesKey,
 } from "@lifeos/contracts";
 import { useId, useState, type ReactElement } from "react";
-import { AreaMarker, LinkButton } from "../../ui";
+import { AreaMarker, LinkButton, useWording } from "../../ui";
 import {
   LINKS_SHOWN,
-  LINKS_TITLE,
-  SHOW_FEWER_LINKS,
   linkViews,
-  moreLinksText,
   noLinkMessage,
   longerPeriodText,
   shortPeriodNote,
@@ -58,18 +55,20 @@ export function LinksPanel({
   onSelect,
   onShowLongerPeriod,
 }: LinksPanelProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.statistics.overview;
   const headingId = useId();
   const [all, setAll] = useState(false);
-  const links = linkViews(answer, chosen);
+  const links = linkViews(answer, chosen, wording);
   const shown = all ? links : links.slice(0, LINKS_SHOWN);
   const hidden = links.length - LINKS_SHOWN;
-  const message = noLinkMessage(answer);
-  const shortNote = shortPeriodNote(answer);
-  const longerPeriod = longerPeriodText(answer);
+  const message = noLinkMessage(answer, wording);
+  const shortNote = shortPeriodNote(answer, wording);
+  const longerPeriod = longerPeriodText(answer, wording);
   return (
     <section className={styles["block"]} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles["heading"]}>
-        {LINKS_TITLE}
+        {words.links}
       </h2>
       {message !== null && <p className={styles["quiet"]}>{message}</p>}
       {shown.length > 0 && (
@@ -93,7 +92,7 @@ export function LinksPanel({
               setAll(!all);
             }}
           >
-            {all ? SHOW_FEWER_LINKS : moreLinksText(hidden)}
+            {all ? words.showFewer : words.showMore(hidden)}
           </LinkButton>
         </p>
       )}

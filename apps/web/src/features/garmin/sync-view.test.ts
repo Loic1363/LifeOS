@@ -1,17 +1,8 @@
 import type { GarminStatusResponse } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
 import { garminSync, UNCONFIGURED_STATUS } from "../../../test/fake-garmin-api";
-import {
-  CHECKING,
-  keyExpiryNotice,
-  NEVER_SYNCED,
-  NOT_SET_UP,
-  START_FAILED,
-  STATUS_UNAVAILABLE,
-  SYNCING,
-  syncView,
-  type SyncViewSources,
-} from "./sync-view";
+import { keyExpiryNotice, syncView, type SyncViewSources } from "./sync-view";
+import { englishWording } from "../../style";
 
 const NOW = new Date("2026-11-13T10:12:00Z");
 
@@ -21,14 +12,17 @@ const CONFIGURED: GarminStatusResponse = {
 };
 
 function viewOf(overrides: Partial<SyncViewSources>) {
-  return syncView({
-    status: CONFIGURED,
-    statusFailed: false,
-    starting: false,
-    startFailed: false,
-    now: NOW,
-    ...overrides,
-  });
+  return syncView(
+    {
+      status: CONFIGURED,
+      statusFailed: false,
+      starting: false,
+      startFailed: false,
+      now: NOW,
+      ...overrides,
+    },
+    englishWording,
+  );
 }
 
 describe("syncView", () => {
@@ -53,10 +47,10 @@ describe("syncView", () => {
           running: garminSync(4, { outcome: "running" }),
         },
       }),
-    ).toEqual({ state: "running", status: SYNCING });
+    ).toEqual({ state: "running", status: "Syncing…" });
     expect(viewOf({ starting: true })).toEqual({
       state: "running",
-      status: SYNCING,
+      status: "Syncing…",
     });
   });
 
@@ -82,23 +76,23 @@ describe("syncView", () => {
   it("reports a refused start and an unavailable status as errors", () => {
     expect(viewOf({ startFailed: true })).toEqual({
       state: "error",
-      status: START_FAILED,
+      status: "Couldn't start the sync",
     });
     expect(viewOf({ status: undefined, statusFailed: true })).toEqual({
       state: "error",
-      status: STATUS_UNAVAILABLE,
+      status: "Garmin status unavailable",
     });
   });
 
   it("says when nothing was synced yet, and when no key is set", () => {
-    expect(viewOf({})).toEqual({ state: "idle", status: NEVER_SYNCED });
+    expect(viewOf({})).toEqual({ state: "idle", status: "Never synced" });
     expect(viewOf({ status: UNCONFIGURED_STATUS })).toEqual({
       state: "idle",
-      status: NOT_SET_UP,
+      status: "Garmin not set up",
     });
     expect(viewOf({ status: undefined })).toEqual({
       state: "idle",
-      status: CHECKING,
+      status: "Checking Garmin…",
     });
   });
 });
@@ -111,21 +105,21 @@ describe("keyExpiryNotice", () => {
   });
 
   it("warns from 14 days before the key expires", () => {
-    expect(keyExpiryNotice(expiring(14))).toBe(
+    expect(keyExpiryNotice(expiring(14), englishWording)).toBe(
       "Your Garmin key expires on 20 Nov 2027. Create a new one in Garmin Connect and update the server.",
     );
-    expect(keyExpiryNotice(expiring(0))).not.toBeNull();
-    expect(keyExpiryNotice(expiring(15))).toBeNull();
+    expect(keyExpiryNotice(expiring(0), englishWording)).not.toBeNull();
+    expect(keyExpiryNotice(expiring(15), englishWording)).toBeNull();
   });
 
   it("says the key expired once the date has passed", () => {
-    expect(keyExpiryNotice(expiring(-2))).toBe(
+    expect(keyExpiryNotice(expiring(-2), englishWording)).toBe(
       "Your Garmin key expired on 20 Nov 2027. Create a new one in Garmin Connect and update the server.",
     );
   });
 
   it("stays silent while the expiry date is unknown", () => {
-    expect(keyExpiryNotice(CONFIGURED)).toBeNull();
-    expect(keyExpiryNotice(undefined)).toBeNull();
+    expect(keyExpiryNotice(CONFIGURED, englishWording)).toBeNull();
+    expect(keyExpiryNotice(undefined, englishWording)).toBeNull();
   });
 });

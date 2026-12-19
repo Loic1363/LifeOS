@@ -80,9 +80,9 @@ export const CURVES = {
 export function dayTicksOf(
   scale: TimeScale,
   box: PlotBox,
-  tickSpacing: number,
+  { metrics, wording }: Pick<ChartStyle, "metrics" | "wording">,
 ): TimeTick[] {
-  return timeTicksOf(scale, box, tickSpacing).filter(
+  return timeTicksOf(scale, box, metrics.tickSpacing, wording).filter(
     ({ date }) => timeDay.floor(date).getTime() === date.getTime(),
   );
 }
@@ -213,7 +213,7 @@ export function overlayModel({
     box,
     positions,
     guides: [box.top, box.top + box.height / 2, box.bottom],
-    timeTicks: dayTicksOf(x, box, style.metrics.tickSpacing),
+    timeTicks: dayTicksOf(x, box, style),
     lines: series.map((each, index) => {
       const extent = extents[index] ?? null;
       const flat = extent !== null && extent.lowest === extent.highest;

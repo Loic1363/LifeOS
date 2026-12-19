@@ -23,31 +23,9 @@ import {
   timeOfTheWeek,
   vacuumPlan,
 } from "../plans/plan-samples";
-import {
-  DONE,
-  NOTHING_THAT_DAY,
-  NOTHING_TODAY,
-  TO_DO,
-  TO_DO_TODAY,
-  TO_WATCH,
-  dayList,
-  type DayListSources,
-} from "./day-list";
-import {
-  DECLINED_PERIOD,
-  GOAL_REACHED,
-  GYM_THIS_WEEK,
-  MISSED_PERIOD,
-  RUNNING_THIS_WEEK,
-} from "./day-list-goals";
-import { ESTIMATED_WEIGHT, NOT_LOGGED } from "./day-list-log";
-import {
-  ENDS_TODAY,
-  ENDS_TOMORROW,
-  type DayLine,
-  type DayListGroup,
-} from "./day-list-model";
-import { LONGEST_RUN, OTHER_LABEL } from "./day-list-plans";
+import { dayList, type DayListSources } from "./day-list";
+import { type DayLine, type DayListGroup } from "./day-list-model";
+import { englishWording } from "../../style";
 
 const TODAY = PLANS_TODAY;
 const YESTERDAY = "2026-11-17";
@@ -138,11 +116,14 @@ function reading(result: PlanOccurrence): PlanDayResponse {
 function listOf(
   sources: Partial<DayListSources> = {},
 ): readonly DayListGroup[] {
-  const list = dayList({
-    day: dayResponse(TODAY),
-    today: TODAY,
-    ...sources,
-  });
+  const list = dayList(
+    {
+      day: dayResponse(TODAY),
+      today: TODAY,
+      ...sources,
+    },
+    englishWording,
+  );
   if (list === null) {
     throw new Error("The day list is still loading");
   }
@@ -249,31 +230,37 @@ function gymDay(): GymDayResponse {
 
 describe("the list of a day", () => {
   it("is not built while the day or today is unknown", () => {
-    expect(dayList({ day: undefined, today: TODAY })).toBeNull();
-    expect(dayList({ day: dayResponse(TODAY), today: undefined })).toBeNull();
+    expect(
+      dayList({ day: undefined, today: TODAY }, englishWording),
+    ).toBeNull();
+    expect(
+      dayList({ day: dayResponse(TODAY), today: undefined }, englishWording),
+    ).toBeNull();
   });
 
   it("holds only the groups that have a line, in the order to do, to watch, done", () => {
-    expect(listOf().map((group) => group.title)).toEqual([TO_DO_TODAY]);
+    expect(listOf().map((group) => group.title)).toEqual(["To do today"]);
     expect(
       listOf({
         day: dayResponse(TODAY, { mood: 4 }),
         gymWeek: gymWeek(1),
       }).map((group) => [group.key, group.title]),
     ).toEqual([
-      ["todo", TO_DO_TODAY],
-      ["watch", TO_WATCH],
-      ["done", DONE],
+      ["todo", "To do today"],
+      ["watch", "To watch"],
+      ["done", "Done"],
     ]);
   });
 
   it("says that nothing is there in the words of today or of another day", () => {
-    expect(dayList({ day: dayResponse(TODAY), today: TODAY })?.emptyNote).toBe(
-      NOTHING_TODAY,
-    );
     expect(
-      dayList({ day: dayResponse(YESTERDAY), today: TODAY })?.emptyNote,
-    ).toBe(NOTHING_THAT_DAY);
+      dayList({ day: dayResponse(TODAY), today: TODAY }, englishWording)
+        ?.emptyNote,
+    ).toBe("Nothing to do, to watch or done today");
+    expect(
+      dayList({ day: dayResponse(YESTERDAY), today: TODAY }, englishWording)
+        ?.emptyNote,
+    ).toBe("Nothing was planned or logged that day");
   });
 });
 
@@ -299,7 +286,7 @@ describe("To do today", () => {
   it("gives a routine of the day its area, its time and its actions, without a flag or a chip", () => {
     const line = lineNamed(
       { planDay: planDay([VACUUM, GYM_NEXT]) },
-      TO_DO_TODAY,
+      "To do today",
       "Vacuum",
     );
 
@@ -316,7 +303,7 @@ describe("To do today", () => {
     expect(
       lineNamed(
         { planDay: planDay([VACUUM, GYM_NEXT]) },
-        TO_DO_TODAY,
+        "To do today",
         "Home routine",
       ),
     ).toMatchObject({ area: "gym", areaLabel: "Gym", value: "18:30–19:30" });
@@ -330,8 +317,12 @@ describe("To do today", () => {
     });
 
     expect(
-      lineNamed({ planDay: planDay([other]) }, TO_DO_TODAY, "Call the family"),
-    ).toMatchObject({ area: "neutral", areaLabel: OTHER_LABEL });
+      lineNamed(
+        { planDay: planDay([other]) },
+        "To do today",
+        "Call the family",
+      ),
+    ).toMatchObject({ area: "neutral", areaLabel: "Other" });
   });
 
   it("keeps a postponed routine to do, with the day it comes from", () => {
@@ -346,7 +337,7 @@ describe("To do today", () => {
     });
 
     expect(
-      lineNamed({ planDay: planDay([postponed]) }, TO_DO_TODAY, "Clean"),
+      lineNamed({ planDay: planDay([postponed]) }, "To do today", "Clean"),
     ).toMatchObject({
       mark: "postponed",
       context: "Postponed from Mon 16 Nov",
@@ -361,15 +352,15 @@ describe("To do today", () => {
     });
 
     expect(
-      lineNamed({ planDay: planDay([fixed]) }, TO_DO_TODAY, "Vacuum").action,
+      lineNamed({ planDay: planDay([fixed]) }, "To do today", "Vacuum").action,
     ).toBeUndefined();
   });
 
   it("asks for the weight while none is logged, and again while it is only estimated", () => {
-    expect(lineNamed({}, TO_DO_TODAY, "Weight")).toMatchObject({
+    expect(lineNamed({}, "To do today", "Weight")).toMatchObject({
       mark: "planned",
       area: "body",
-      value: NOT_LOGGED,
+      value: "Not logged",
       action: { kind: "log", section: "body", label: "Log weight" },
     });
     expect(
@@ -377,21 +368,24 @@ describe("To do today", () => {
         {
           day: dayResponse(TODAY, { weightKg: 100.8, weightEstimated: true }),
         },
-        TO_DO_TODAY,
+        "To do today",
         "Weight",
       ).value,
-    ).toBe(ESTIMATED_WEIGHT);
+    ).toBe("Estimated");
     expect(
       namesOf(
-        linesOf({ day: dayResponse(TODAY, { weightKg: 82.45 }) }, TO_DO_TODAY),
+        linesOf(
+          { day: dayResponse(TODAY, { weightKg: 82.45 }) },
+          "To do today",
+        ),
       ),
     ).toEqual(["Drinks", "Mood and energy"]);
   });
 
   it("asks for the drinks while the day has no serving of any kind", () => {
-    expect(lineNamed({}, TO_DO_TODAY, "Drinks")).toMatchObject({
+    expect(lineNamed({}, "To do today", "Drinks")).toMatchObject({
       area: "drinks",
-      value: NOT_LOGGED,
+      value: "Not logged",
       action: { kind: "log", section: "drinks", label: "Log drinks" },
     });
     expect(
@@ -402,25 +396,27 @@ describe("To do today", () => {
               drinks: [{ type: "coffee", quantity: 1 }],
             }),
           },
-          TO_DO_TODAY,
+          "To do today",
         ),
       ),
     ).toEqual(["Weight", "Mood and energy"]);
   });
 
   it("asks for mood and energy while both are empty", () => {
-    expect(lineNamed({}, TO_DO_TODAY, "Mood and energy")).toMatchObject({
+    expect(lineNamed({}, "To do today", "Mood and energy")).toMatchObject({
       area: "neutral",
       areaLabel: "Day",
       action: { kind: "log", section: "scores" },
     });
     expect(
-      namesOf(linesOf({ day: dayResponse(TODAY, { energy: 3 }) }, TO_DO_TODAY)),
+      namesOf(
+        linesOf({ day: dayResponse(TODAY, { energy: 3 }) }, "To do today"),
+      ),
     ).toEqual(["Weight", "Drinks"]);
   });
 
   it("never asks for an outing, a workout or learning", () => {
-    expect(namesOf(linesOf({}, TO_DO_TODAY))).toEqual([
+    expect(namesOf(linesOf({}, "To do today"))).toEqual([
       "Weight",
       "Drinks",
       "Mood and energy",
@@ -438,7 +434,7 @@ describe("To do today", () => {
         day: dayResponse(TODAY, EVERYTHING_LOGGED),
         planDay: planDay([], { next: tomorrow }),
       },
-      TO_DO_TODAY,
+      "To do today",
       "Next: Home routine",
     );
 
@@ -456,7 +452,7 @@ describe("To do today", () => {
           day: dayResponse(TODAY, EVERYTHING_LOGGED),
           planDay: planDay([], { next: tomorrow }),
         }),
-        TO_DO_TODAY,
+        "To do today",
       )?.count,
     ).toBe(0);
   });
@@ -464,7 +460,7 @@ describe("To do today", () => {
   it("gives the date of a next routine that is further away, with its distance when it has one", () => {
     const line = lineNamed(
       { planDay: planDay([], { next: LONG_RUN_NEXT }) },
-      TO_DO_TODAY,
+      "To do today",
       "Next: Long run",
     );
 
@@ -478,7 +474,7 @@ describe("To do today", () => {
       planDay: planDay([], { date: YESTERDAY, next: LONG_RUN_NEXT }),
     });
 
-    expect(groups.map((group) => group.title)).toEqual([TO_DO]);
+    expect(groups.map((group) => group.title)).toEqual(["To do"]);
     expect(namesOf(groups[0]?.lines ?? [])).toEqual([
       "Weight",
       "Drinks",
@@ -500,7 +496,7 @@ describe("To do today", () => {
           day: dayResponse(YESTERDAY),
           planDay: planDay([missed], { date: YESTERDAY }),
         },
-        TO_DO,
+        "To do",
         "Vacuum",
       ),
     ).toMatchObject({ mark: "missed", flagged: true, context: "Missed" });
@@ -512,8 +508,8 @@ describe("To do today", () => {
       planDay: periodsDay([planPeriod()]),
     };
 
-    expect(groupOf(listOf(sources), TO_DO_TODAY)).toBeUndefined();
-    expect(namesOf(linesOf(sources, TO_WATCH))).toEqual(["Stretching"]);
+    expect(groupOf(listOf(sources), "To do today")).toBeUndefined();
+    expect(namesOf(linesOf(sources, "To watch"))).toEqual(["Stretching"]);
   });
 
   it("shows the missed period of a frequency on its last day among what was to do, flagged", () => {
@@ -531,16 +527,16 @@ describe("To do today", () => {
           day: dayResponse(YESTERDAY),
           planDay: periodsDay([missed], { date: YESTERDAY }),
         },
-        TO_DO,
+        "To do",
         "Stretching",
       ),
     ).toMatchObject({
       mark: "missed",
-      markLabel: MISSED_PERIOD,
-      areaLabel: OTHER_LABEL,
+      markLabel: "Missed",
+      areaLabel: "Other",
       value: "1 of 3 times",
       flagged: true,
-      context: MISSED_PERIOD,
+      context: "Missed",
     });
   });
 
@@ -549,7 +545,7 @@ describe("To do today", () => {
       namesOf(
         linesOf(
           { planDay: planDay([VACUUM], { date: YESTERDAY }) },
-          TO_DO_TODAY,
+          "To do today",
         ),
       ),
     ).toEqual(["Weight", "Drinks", "Mood and energy"]);
@@ -559,7 +555,7 @@ describe("To do today", () => {
 describe("To watch", () => {
   it("lists the gym week below its target with what is missing and when it ends", () => {
     expect(
-      lineNamed({ gymWeek: gymWeek(2) }, TO_WATCH, GYM_THIS_WEEK),
+      lineNamed({ gymWeek: gymWeek(2) }, "To watch", "Gym this week"),
     ).toMatchObject({
       mark: "watch",
       area: "gym",
@@ -568,18 +564,18 @@ describe("To watch", () => {
       action: { kind: "area", area: "gym", label: "Open Gym" },
     });
     expect(
-      lineNamed({ gymWeek: gymWeek(0) }, TO_WATCH, GYM_THIS_WEEK).value,
+      lineNamed({ gymWeek: gymWeek(0) }, "To watch", "Gym this week").value,
     ).toBe("3 sessions to go");
   });
 
   it("moves the gym week to Done once its target is reached", () => {
     const sources = { gymWeek: gymWeek(3) };
 
-    expect(groupOf(listOf(sources), TO_WATCH)).toBeUndefined();
-    expect(lineNamed(sources, DONE, GYM_THIS_WEEK)).toMatchObject({
+    expect(groupOf(listOf(sources), "To watch")).toBeUndefined();
+    expect(lineNamed(sources, "Done", "Gym this week")).toMatchObject({
       mark: "done",
       value: "3 of 3 sessions",
-      chip: { text: GOAL_REACHED, tone: "ok" },
+      chip: { text: "Goal reached", tone: "ok" },
       context: "Ends Sun 22 Nov",
     });
   });
@@ -590,8 +586,8 @@ describe("To watch", () => {
         runningWeek: runningWeek(14_230),
         goals: goalsSchema.parse({ weeklyRunningKm: 20 }),
       },
-      TO_WATCH,
-      RUNNING_THIS_WEEK,
+      "To watch",
+      "Running this week",
     );
 
     expect(line).toMatchObject({
@@ -616,7 +612,7 @@ describe("To watch", () => {
           runningWeek: runningWeek(1000),
           goals: goalsSchema.parse({}),
         }),
-        TO_WATCH,
+        "To watch",
       ),
     ).toBeUndefined();
     expect(
@@ -625,7 +621,7 @@ describe("To watch", () => {
           runningWeek: runningWeek(1000),
           goals: goalsSchema.parse({ weeklyRunningKm: 0 }),
         }),
-        TO_WATCH,
+        "To watch",
       ),
     ).toBeUndefined();
   });
@@ -637,7 +633,7 @@ describe("To watch", () => {
           runningWeek: runningWeek(19_960),
           goals: goalsSchema.parse({ weeklyRunningKm: 20 }),
         }),
-        TO_WATCH,
+        "To watch",
       ),
     ).toBeUndefined();
   });
@@ -646,14 +642,14 @@ describe("To watch", () => {
     const period = planPeriod();
     const line = lineNamed(
       { planDay: periodsDay([period]) },
-      TO_WATCH,
+      "To watch",
       "Stretching",
     );
 
     expect(line).toMatchObject({
       mark: "watch",
       area: "neutral",
-      areaLabel: OTHER_LABEL,
+      areaLabel: "Other",
       value: "2 times to go",
       context: "1 of 3 times · ends Sun 22 Nov",
       progress: { fraction: 1 / 3, text: "1 of 3 times" },
@@ -666,7 +662,7 @@ describe("To watch", () => {
     const period = planPeriod({ target: 4, amount: 1, declined: 1, missed: 1 });
 
     expect(
-      lineNamed({ planDay: periodsDay([period]) }, TO_WATCH, "Stretching"),
+      lineNamed({ planDay: periodsDay([period]) }, "To watch", "Stretching"),
     ).toMatchObject({
       value: "1 time to go",
       context: "1 of 4 times · ends Sun 22 Nov",
@@ -690,23 +686,23 @@ describe("To watch", () => {
     });
     const reached = lineNamed(
       { planDay: periodsDay([complete]) },
-      DONE,
+      "Done",
       "Stretching",
     );
     const kept = lineNamed(
       { planDay: periodsDay([partly]) },
-      DONE,
+      "Done",
       "Stretching",
     );
 
-    expect(groupOf(listOf({ planDay: periodsDay([complete]) }), TO_WATCH)).toBe(
-      undefined,
-    );
+    expect(
+      groupOf(listOf({ planDay: periodsDay([complete]) }), "To watch"),
+    ).toBe(undefined);
     expect(reached).toMatchObject({
       mark: "done",
-      markLabel: GOAL_REACHED,
+      markLabel: "Goal reached",
       value: "3 of 3 times",
-      chip: { text: GOAL_REACHED, tone: "ok" },
+      chip: { text: "Goal reached", tone: "ok" },
       context: "Ends Sun 22 Nov",
     });
     expect(reached.action).toBeUndefined();
@@ -738,12 +734,12 @@ describe("To watch", () => {
     });
     const sources = { planDay: planDay([lastTime], { periods: [reached] }) };
 
-    expect(namesOf(linesOf(sources, DONE))).toEqual(["Stretching"]);
-    expect(lineNamed(sources, DONE, "Stretching")).toMatchObject({
+    expect(namesOf(linesOf(sources, "Done"))).toEqual(["Stretching"]);
+    expect(lineNamed(sources, "Done", "Stretching")).toMatchObject({
       mark: "done",
-      markLabel: GOAL_REACHED,
+      markLabel: "Goal reached",
       value: "3 of 3 times",
-      chip: { text: GOAL_REACHED, tone: "ok" },
+      chip: { text: "Goal reached", tone: "ok" },
       action: { kind: "occurrence", occurrence: lastTime },
     });
     expect(
@@ -771,7 +767,7 @@ describe("To watch", () => {
         day: dayResponse(YESTERDAY, EVERYTHING_LOGGED),
         planDay: periodsDay([times, pages], { date: YESTERDAY }),
       },
-      DONE,
+      "Done",
     );
 
     const routines = new Set(["Stretching", "Weekly reading"]);
@@ -813,13 +809,13 @@ describe("To watch", () => {
         namesOf(group.lines).filter((name) => name === "Stretching"),
       ]),
     ).toEqual([
-      [TO_WATCH, ["Stretching"]],
-      [DONE, []],
+      ["To watch", ["Stretching"]],
+      ["Done", []],
     ]);
     expect(
       lineNamed(
         { planDay: planDay([doneToday], { periods: [period] }) },
-        TO_WATCH,
+        "To watch",
         "Stretching",
       ),
     ).toMatchObject({
@@ -838,15 +834,15 @@ describe("To watch", () => {
     });
     const line = lineNamed(
       { planDay: periodsDay([declined]) },
-      DONE,
+      "Done",
       "Stretching",
     );
 
     expect(line).toMatchObject({
       mark: "declined",
-      markLabel: DECLINED_PERIOD,
+      markLabel: "Declined",
       value: "0 of 3 times",
-      context: DECLINED_PERIOD,
+      context: "Declined",
     });
     expect(line.flagged).toBeUndefined();
   });
@@ -855,7 +851,7 @@ describe("To watch", () => {
     const goal = readingGoal(40);
     const line = lineNamed(
       { planDay: reading(goal) },
-      TO_WATCH,
+      "To watch",
       "Weekly reading",
     );
 
@@ -870,7 +866,7 @@ describe("To watch", () => {
     expect(
       lineNamed(
         { planDay: reading(readingGoal(0)) },
-        TO_WATCH,
+        "To watch",
         "Weekly reading",
       ).value,
     ).toBe("100 pages to go");
@@ -885,8 +881,8 @@ describe("To watch", () => {
     });
     const sources = { planDay: reading(reached) };
 
-    expect(groupOf(listOf(sources), TO_WATCH)).toBeUndefined();
-    expect(lineNamed(sources, DONE, "Weekly reading")).toMatchObject({
+    expect(groupOf(listOf(sources), "To watch")).toBeUndefined();
+    expect(lineNamed(sources, "Done", "Weekly reading")).toMatchObject({
       mark: "done",
       value: "120 of 100 pages",
       chip: { text: "120 %", tone: "ok" },
@@ -898,10 +894,10 @@ describe("To watch", () => {
   it("takes an amount at its target as reached before the routines settle it", () => {
     const sources = { planDay: reading(readingGoal(100)) };
 
-    expect(groupOf(listOf(sources), TO_WATCH)).toBeUndefined();
-    expect(lineNamed(sources, DONE, "Weekly reading")).toMatchObject({
+    expect(groupOf(listOf(sources), "To watch")).toBeUndefined();
+    expect(lineNamed(sources, "Done", "Weekly reading")).toMatchObject({
       mark: "done",
-      markLabel: GOAL_REACHED,
+      markLabel: "Goal reached",
       context: "Ends Sun 22 Nov",
     });
   });
@@ -914,7 +910,7 @@ describe("To watch", () => {
     });
     const line = lineNamed(
       { planDay: reading(declined) },
-      DONE,
+      "Done",
       "Weekly reading",
     );
 
@@ -927,13 +923,13 @@ describe("To watch", () => {
     const dayBefore = { ...WEEK, to: "2026-11-19", sessions: 2, target: 3 };
 
     expect(
-      lineNamed({ gymWeek: lastDay }, TO_WATCH, GYM_THIS_WEEK).chip,
-    ).toEqual({ text: ENDS_TODAY, tone: "warning" });
+      lineNamed({ gymWeek: lastDay }, "To watch", "Gym this week").chip,
+    ).toEqual({ text: "Ends today", tone: "warning" });
     expect(
-      lineNamed({ gymWeek: dayBefore }, TO_WATCH, GYM_THIS_WEEK).chip,
-    ).toEqual({ text: ENDS_TOMORROW, tone: "neutral" });
+      lineNamed({ gymWeek: dayBefore }, "To watch", "Gym this week").chip,
+    ).toEqual({ text: "Ends tomorrow", tone: "neutral" });
     expect(
-      lineNamed({ gymWeek: gymWeek(2) }, TO_WATCH, GYM_THIS_WEEK).chip,
+      lineNamed({ gymWeek: gymWeek(2) }, "To watch", "Gym this week").chip,
     ).toBeUndefined();
   });
 
@@ -946,38 +942,42 @@ describe("To watch", () => {
     expect(
       lineNamed(
         { gymWeek: { ...lastDay, sessions: 2, target: 3 } },
-        TO_WATCH,
-        GYM_THIS_WEEK,
+        "To watch",
+        "Gym this week",
       ).context,
     ).toBe("2 of 3 sessions");
     expect(
       lineNamed(
         { gymWeek: { ...dayBefore, sessions: 2, target: 3 } },
-        TO_WATCH,
-        GYM_THIS_WEEK,
+        "To watch",
+        "Gym this week",
       ).context,
     ).toBe("2 of 3 sessions");
     expect(
       lineNamed(
         { runningWeek: { ...lastDay, distanceM: 14_230, runs: 2 }, goals },
-        TO_WATCH,
-        RUNNING_THIS_WEEK,
+        "To watch",
+        "Running this week",
       ).context,
     ).toBeUndefined();
     expect(
-      lineNamed({ planDay: reading(endingToday) }, TO_WATCH, "Weekly reading"),
+      lineNamed(
+        { planDay: reading(endingToday) },
+        "To watch",
+        "Weekly reading",
+      ),
     ).toMatchObject({
-      chip: { text: ENDS_TODAY, tone: "warning" },
+      chip: { text: "Ends today", tone: "warning" },
       context: "40 of 100 pages",
     });
     expect(
       lineNamed(
         { planDay: periodsDay([planPeriod({ to: TODAY })]) },
-        TO_WATCH,
+        "To watch",
         "Stretching",
       ),
     ).toMatchObject({
-      chip: { text: ENDS_TODAY, tone: "warning" },
+      chip: { text: "Ends today", tone: "warning" },
       context: "1 of 3 times",
     });
   });
@@ -986,19 +986,19 @@ describe("To watch", () => {
     const goals = goalsSchema.parse({ weeklyRunningKm: 20 });
 
     expect(
-      lineNamed({ gymWeek: gymWeek(2) }, TO_WATCH, GYM_THIS_WEEK).context,
+      lineNamed({ gymWeek: gymWeek(2) }, "To watch", "Gym this week").context,
     ).toBe("2 of 3 sessions · ends Sun 22 Nov");
     expect(
       lineNamed(
         { runningWeek: runningWeek(14_230), goals },
-        TO_WATCH,
-        RUNNING_THIS_WEEK,
+        "To watch",
+        "Running this week",
       ).context,
     ).toBe("Ends Sun 22 Nov");
     expect(
       lineNamed(
         { planDay: reading(readingGoal(40)) },
-        TO_WATCH,
+        "To watch",
         "Weekly reading",
       ).context,
     ).toBe("40 of 100 pages · ends Sun 22 Nov");
@@ -1012,13 +1012,13 @@ describe("To watch", () => {
         goals: goalsSchema.parse({ weeklyRunningKm: 20 }),
         planDay: periodsDay([planPeriod(), readingPeriod(readingGoal(40))]),
       },
-      TO_WATCH,
+      "To watch",
     );
 
     expect(lines.map((line) => [line.name, line.progress])).toEqual([
-      [GYM_THIS_WEEK, { fraction: 2 / 3, text: "2 of 3 sessions" }],
+      ["Gym this week", { fraction: 2 / 3, text: "2 of 3 sessions" }],
       ["Stretching", { fraction: 1 / 3, text: "1 of 3 times" }],
-      [RUNNING_THIS_WEEK, { fraction: 0.71, text: "5.8 km to go" }],
+      ["Running this week", { fraction: 0.71, text: "5.8 km to go" }],
       ["Weekly reading", { fraction: 0.4, text: "40 of 100 pages" }],
     ]);
   });
@@ -1060,10 +1060,10 @@ describe("To watch", () => {
       planDay: planDay([lastDay], { periods: [readingPeriod(lastDay)] }),
     };
 
-    expect(groupOf(listOf(sources), TO_DO_TODAY)).toBeUndefined();
-    expect(namesOf(linesOf(sources, TO_WATCH))).toEqual(["Weekly reading"]);
-    expect(lineNamed(sources, TO_WATCH, "Weekly reading").chip).toEqual({
-      text: ENDS_TODAY,
+    expect(groupOf(listOf(sources), "To do today")).toBeUndefined();
+    expect(namesOf(linesOf(sources, "To watch"))).toEqual(["Weekly reading"]);
+    expect(lineNamed(sources, "To watch", "Weekly reading").chip).toEqual({
+      text: "Ends today",
       tone: "warning",
     });
   });
@@ -1095,13 +1095,13 @@ describe("To watch", () => {
               readingPeriod(endingSoon),
             ]),
           },
-          TO_WATCH,
+          "To watch",
         ),
       ),
     ).toEqual([
       "Early goal",
-      GYM_THIS_WEEK,
-      RUNNING_THIS_WEEK,
+      "Gym this week",
+      "Running this week",
       "Monthly books",
     ]);
   });
@@ -1116,7 +1116,7 @@ describe("To watch", () => {
           runningWeek: { ...lastWeek, distanceM: 1000, runs: 1 },
           goals: goalsSchema.parse({ weeklyRunningKm: 20 }),
         }),
-        TO_WATCH,
+        "To watch",
       ),
     ).toBeUndefined();
   });
@@ -1132,7 +1132,7 @@ describe("To watch", () => {
       }),
     });
 
-    expect(groups.map((group) => group.title)).toEqual([TO_DO]);
+    expect(groups.map((group) => group.title)).toEqual(["To do"]);
   });
 
   it("shows the missed amount of a period on its last day among what was to do, flagged", () => {
@@ -1155,7 +1155,7 @@ describe("To watch", () => {
             periods: [readingPeriod(missed)],
           }),
         },
-        TO_DO,
+        "To do",
         "Weekly reading",
       ),
     ).toMatchObject({
@@ -1176,18 +1176,18 @@ describe("Done", () => {
     });
     const sources = { planDay: planDay([done, DECLINED]) };
 
-    expect(lineNamed(sources, DONE, "Vacuum")).toMatchObject({
+    expect(lineNamed(sources, "Done", "Vacuum")).toMatchObject({
       mark: "done",
       value: "Any time of the day",
       context: "Done on Wed 18 Nov",
       action: { kind: "occurrence", occurrence: done },
     });
-    expect(lineNamed(sources, DONE, "Tidy the room")).toMatchObject({
+    expect(lineNamed(sources, "Done", "Tidy the room")).toMatchObject({
       mark: "declined",
       context: "Declined",
       action: { kind: "occurrence", occurrence: DECLINED },
     });
-    expect(namesOf(linesOf(sources, TO_DO_TODAY))).not.toContain("Vacuum");
+    expect(namesOf(linesOf(sources, "To do today"))).not.toContain("Vacuum");
   });
 
   it("lists a time of a frequency done that day, whatever the day of its period it is keyed by", () => {
@@ -1202,10 +1202,10 @@ describe("Done", () => {
     });
 
     expect(
-      lineNamed({ planDay: planDay([done]) }, DONE, "Stretching"),
+      lineNamed({ planDay: planDay([done]) }, "Done", "Stretching"),
     ).toMatchObject({
       mark: "done",
-      areaLabel: OTHER_LABEL,
+      areaLabel: "Other",
       value: "Any time of the day",
       context: "Done on Wed 18 Nov",
       action: { kind: "occurrence", occurrence: done },
@@ -1223,17 +1223,17 @@ describe("Done", () => {
     });
     const sources = { planDay: planDay([declinedOverdue]) };
 
-    expect(lineNamed(sources, DONE, "Change the sheets")).toMatchObject({
+    expect(lineNamed(sources, "Done", "Change the sheets")).toMatchObject({
       mark: "declined",
       markLabel: "Declined",
       context: "Declined",
       action: { kind: "occurrence", occurrence: declinedOverdue },
     });
-    expect(namesOf(linesOf(sources, TO_DO_TODAY))).not.toContain(
+    expect(namesOf(linesOf(sources, "To do today"))).not.toContain(
       "Change the sheets",
     );
     expect(
-      lineNamed(sources, DONE, "Change the sheets").flagged,
+      lineNamed(sources, "Done", "Change the sheets").flagged,
     ).toBeUndefined();
   });
 
@@ -1261,12 +1261,12 @@ describe("Done", () => {
         learning: learningDay(2, 30),
         gym: gymDay(),
       },
-      DONE,
+      "Done",
     );
 
     expect(namesOf(lines)).toEqual([
       "Tidy the room",
-      GYM_THIS_WEEK,
+      "Gym this week",
       "Weekly reading",
       "Stretching",
       "Drinks",
@@ -1301,7 +1301,7 @@ describe("Done", () => {
     };
 
     expect(
-      linesOf(sources, DONE).map((line) => [
+      linesOf(sources, "Done").map((line) => [
         line.name,
         line.areaLabel,
         line.value,
@@ -1360,7 +1360,7 @@ describe("Done", () => {
           summary: { workouts: 2, exercises: 3, sets: 18, session: true },
         },
       },
-      DONE,
+      "Done",
     );
 
     expect(lines.map((line) => [line.name, line.value])).toEqual([
@@ -1370,7 +1370,7 @@ describe("Done", () => {
   });
 
   it("shows the run of the day on a line of its own, which opens Activity", () => {
-    expect(lineNamed({ runs: [MORNING_RUN] }, DONE, "Run")).toMatchObject({
+    expect(lineNamed({ runs: [MORNING_RUN] }, "Done", "Run")).toMatchObject({
       mark: "done",
       area: "activity",
       value: "10 km · 5:26 /km",
@@ -1380,7 +1380,7 @@ describe("Done", () => {
     expect(
       lineNamed(
         { runs: [MORNING_RUN, garminRun(72, TODAY, 3000)] },
-        DONE,
+        "Done",
         "2 runs",
       ).value,
     ).toBe("13 km · 7:34 /km");
@@ -1392,8 +1392,8 @@ describe("Done", () => {
       runs: [MORNING_RUN],
     };
 
-    expect(namesOf(linesOf(sources, DONE))).toEqual(["Long run"]);
-    expect(lineNamed(sources, DONE, "Long run")).toMatchObject({
+    expect(namesOf(linesOf(sources, "Done"))).toEqual(["Long run"]);
+    expect(lineNamed(sources, "Done", "Long run")).toMatchObject({
       mark: "done",
       area: "activity",
       value: "10 km · 5:26 /km",
@@ -1404,7 +1404,7 @@ describe("Done", () => {
 
   it("keeps the line of a running routine done that day as it is when the watch gave no run", () => {
     expect(
-      lineNamed({ planDay: planDay([LONG_RUN_DONE]) }, DONE, "Long run"),
+      lineNamed({ planDay: planDay([LONG_RUN_DONE]) }, "Done", "Long run"),
     ).toMatchObject({
       value: "8 km or more",
       context: "Done on Wed 18 Nov",
@@ -1423,16 +1423,16 @@ describe("Done", () => {
     };
 
     expect(
-      lineNamed({ runs: [MORNING_RUN], records }, DONE, "Run").chip,
-    ).toEqual({ text: LONGEST_RUN, tone: "ok" });
+      lineNamed({ runs: [MORNING_RUN], records }, "Done", "Run").chip,
+    ).toEqual({ text: "Longest run", tone: "ok" });
     expect(
       lineNamed(
         { planDay: planDay([LONG_RUN_DONE]), runs: [MORNING_RUN], records },
-        DONE,
+        "Done",
         "Long run",
       ).chip,
-    ).toEqual({ text: LONGEST_RUN, tone: "ok" });
-    expect(namesOf(linesOf({ runs: [MORNING_RUN], records }, DONE))).toEqual([
+    ).toEqual({ text: "Longest run", tone: "ok" });
+    expect(namesOf(linesOf({ runs: [MORNING_RUN], records }, "Done"))).toEqual([
       "Run",
     ]);
   });
@@ -1453,10 +1453,10 @@ describe("Done", () => {
     };
 
     expect(
-      lineNamed({ runs: [MORNING_RUN], records: earlier }, DONE, "Run").chip,
+      lineNamed({ runs: [MORNING_RUN], records: earlier }, "Done", "Run").chip,
     ).toBeUndefined();
     expect(
-      lineNamed({ runs: [MORNING_RUN], records: otherRun }, DONE, "Run").chip,
+      lineNamed({ runs: [MORNING_RUN], records: otherRun }, "Done", "Run").chip,
     ).toBeUndefined();
   });
 });
@@ -1508,8 +1508,8 @@ describe("what the top of Today and This week already show", () => {
     expect(names).toEqual([
       "Vacuum",
       "Next: Home routine",
-      GYM_THIS_WEEK,
-      RUNNING_THIS_WEEK,
+      "Gym this week",
+      "Running this week",
       "Weekly reading",
       "Long run",
       "Drinks",
@@ -1523,7 +1523,7 @@ describe("what the top of Today and This week already show", () => {
   it("shows a record only as a chip, never as a line", () => {
     expect(texts).not.toMatch(/Best sleep|Longest logging streak/);
     expect(groups.flatMap((group) => namesOf(group.lines))).not.toContain(
-      LONGEST_RUN,
+      "Longest run",
     );
   });
 });

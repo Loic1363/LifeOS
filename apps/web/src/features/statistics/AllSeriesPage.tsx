@@ -8,15 +8,9 @@ import {
   useDayCursor,
   useTheme,
   type BoardSpan,
+  useWording,
 } from "../../ui";
-import {
-  BOARD_TITLE,
-  NO_SERIES_SELECTED,
-  NO_VALUE_SELECTED,
-  PRESETS_LABEL,
-  boardSeries,
-  legendNote,
-} from "./all-series-view";
+import { boardSeries, legendNote } from "./all-series-view";
 import styles from "./all-series.module.css";
 import type { AskedPeriod } from "./insights-period";
 import {
@@ -39,11 +33,6 @@ export interface AllSeriesPageProps extends InsightsNavigation {
   onSelect: (selected: SeriesSelection) => void;
 }
 
-const PRESET_OPTIONS = SERIES_PRESETS.map(({ key, label }) => ({
-  value: key,
-  label,
-}));
-
 interface ContentProps extends Pick<
   AllSeriesPageProps,
   "selected" | "onSelect"
@@ -62,11 +51,13 @@ function Content({
   selected,
   onSelect,
 }: ContentProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.statistics.board;
   const cursor = useDayCursor();
   const forward = useBroughtSeries();
   const series = useMemo(
-    () => (answer === undefined ? null : boardSeries(answer)),
-    [answer],
+    () => (answer === undefined ? null : boardSeries(answer, wording)),
+    [answer, wording],
   );
   const days = useMemo(
     () => (answer === undefined ? [] : daysOf(answer)),
@@ -82,7 +73,7 @@ function Content({
     <SeriesLegend
       selected={selected}
       forward={forward}
-      note={legendNote(asked, answer)}
+      note={legendNote(asked, answer, wording)}
       onSelect={onSelect}
     />
   );
@@ -93,12 +84,15 @@ function Content({
       data-refreshing={refreshing}
       aria-busy={refreshing || answer === undefined}
     >
-      <section className={styles["board"]} aria-label={BOARD_TITLE}>
+      <section className={styles["board"]} aria-label={words.title}>
         <div className={styles["head"]}>
-          <h2 className={styles["title"]}>{BOARD_TITLE}</h2>
+          <h2 className={styles["title"]}>{words.title}</h2>
           <ChipGroup
-            label={PRESETS_LABEL}
-            options={PRESET_OPTIONS}
+            label={words.presets}
+            options={SERIES_PRESETS.map(({ key }) => ({
+              value: key,
+              label: words.presetNames[key],
+            }))}
             value={presetOf(selected)}
             onChange={(preset) => {
               onSelect(presetSeries(preset));
@@ -110,10 +104,12 @@ function Content({
           <div className={styles["waitingBoard"]} data-span={span} />
         ) : (
           <BoardChart
-            title={BOARD_TITLE}
-            summary={chartSummary(shown, answer)}
+            title={words.title}
+            summary={chartSummary(shown, answer, wording)}
             emptyMessage={
-              selected.length === 0 ? NO_SERIES_SELECTED : NO_VALUE_SELECTED
+              selected.length === 0
+                ? words.noSeriesSelected
+                : words.noValueSelected
             }
             series={shown}
             days={days}
@@ -136,7 +132,8 @@ export function AllSeriesPage({
   selected,
   onSelect,
 }: AllSeriesPageProps): ReactElement {
-  const query = useStatisticsInsights(asked);
+  const wording = useWording();
+  const query = useStatisticsInsights(asked, wording.language);
   const { sizesPx } = useTheme().scale;
   const { data } = query;
   return (
@@ -149,7 +146,9 @@ export function AllSeriesPage({
     >
       {(width) => {
         if (data?.readiness.state === "noData") {
-          return <EmptySurface message={noDataMessage(data)} size="lg" />;
+          return (
+            <EmptySurface message={noDataMessage(data, wording)} size="lg" />
+          );
         }
         return (
           (data !== undefined || query.isPending) && (

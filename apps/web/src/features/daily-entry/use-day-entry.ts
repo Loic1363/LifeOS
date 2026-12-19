@@ -5,6 +5,7 @@ import { AUTOSAVE_DELAY_MILLISECONDS } from "../autosave/autosave";
 import { useAutosave } from "../autosave/use-autosave";
 import { draftOf, toSentDay, type DayDraft, type SentDay } from "./day-draft";
 import { toFieldErrors, type FieldErrors } from "./field-errors";
+import { useWording } from "../../ui";
 
 interface DaySave extends SentDay {
   readonly date: CalendarDateText;
@@ -33,6 +34,7 @@ export function useDayEntry(
   day: DayResponse | undefined,
   { delayMilliseconds = AUTOSAVE_DELAY_MILLISECONDS }: DayEntryOptions = {},
 ): DayEntry {
+  const wording = useWording();
   const saveDay = useSaveDay();
   const sendDay = useCallback(
     (payload: DaySave) => saveDay(payload.date, payload.input),
@@ -46,8 +48,10 @@ export function useDayEntry(
   const date = day?.date;
   const draft = useMemo(
     () =>
-      day === undefined ? undefined : (drafts.get(day.date) ?? draftOf(day)),
-    [day, drafts],
+      day === undefined
+        ? undefined
+        : (drafts.get(day.date) ?? draftOf(day, wording)),
+    [day, drafts, wording],
   );
 
   const edit = useCallback(
@@ -89,6 +93,7 @@ export function useDayEntry(
             fieldIssuesOf(failureOfDay.error),
             failureOfDay.payload.lineKeys,
             failureOfDay.payload.outingKeys,
+            wording,
           ),
     edit,
     retry,

@@ -8,11 +8,7 @@ import {
   typicalWorkout,
 } from "../../../test/gym-fixtures";
 import {
-  DURATION_HINT,
   EMPTY_WORKOUT_DRAFT,
-  INCOMPLETE_SETS,
-  NO_SET_YET,
-  WEIGHT_STEP_HINT,
   amountsOf,
   draftOfSession,
   draftOfWorkout,
@@ -29,6 +25,7 @@ import {
   withoutSet,
   type WorkoutDraft,
 } from "./workout-draft";
+import { englishWording } from "../../style";
 
 const DAY = "2026-11-15";
 
@@ -69,7 +66,7 @@ function amounts(draft: WorkoutDraft): (readonly [string, string, string])[] {
 }
 
 function sent(draft: WorkoutDraft) {
-  const result = sentWorkout(draft, DAY);
+  const result = sentWorkout(draft, DAY, englishWording);
   if (!result.ok) {
     throw new Error(`The draft was held back: ${result.reason}`);
   }
@@ -77,7 +74,7 @@ function sent(draft: WorkoutDraft) {
 }
 
 describe("a draft from a routine session", () => {
-  const draft = draftOfSession(SESSION);
+  const draft = draftOfSession(SESSION, englishWording);
 
   it("holds the exercises of the routine with the amounts of last time", () => {
     expect(draft.routineId).toBe(1);
@@ -121,7 +118,7 @@ describe("a draft from a routine session", () => {
 
 describe("a draft from a stored workout", () => {
   it("groups the sets by exercise, in the order the exercises first appear", () => {
-    const draft = draftOfWorkout(typicalWorkout());
+    const draft = draftOfWorkout(typicalWorkout(), englishWording);
 
     expect(
       draft.blocks.map((block) => [block.exercise.name, block.sets.length]),
@@ -142,14 +139,14 @@ describe("a draft from a stored workout", () => {
       notes: "Felt strong",
     };
 
-    expect(draftOfWorkout(workout)).toMatchObject({
+    expect(draftOfWorkout(workout, englishWording)).toMatchObject({
       routineId: 2,
       routineName: "Home routine",
       start: "18:30",
       durationMinutes: "22",
       notes: "Felt strong",
     });
-    expect(sent(draftOfWorkout(workout))).toMatchObject({
+    expect(sent(draftOfWorkout(workout, englishWording))).toMatchObject({
       start: "18:30",
       durationSeconds: 1320,
       notes: "Felt strong",
@@ -164,7 +161,10 @@ describe("a draft from a stored workout", () => {
       throw new Error("The fixture has nine sets");
     }
 
-    const draft = draftOfWorkout({ ...workout, sets: [first, last, first] });
+    const draft = draftOfWorkout(
+      { ...workout, sets: [first, last, first] },
+      englishWording,
+    );
 
     expect(draft.blocks.map((block) => block.sets.length)).toEqual([2, 1]);
   });
@@ -182,7 +182,7 @@ describe("editing a draft", () => {
   });
 
   it("repeats the previous set when a set is added", () => {
-    const draft = draftOfSession(SESSION);
+    const draft = draftOfSession(SESSION, englishWording);
     const curls = draft.blocks[1];
     if (curls === undefined) {
       throw new Error("The curl block is missing");
@@ -200,7 +200,7 @@ describe("editing a draft", () => {
   });
 
   it("edits the amount or the weight of one set", () => {
-    const draft = draftOfSession(SESSION);
+    const draft = draftOfSession(SESSION, englishWording);
     const curls = draft.blocks[1];
     const set = curls?.sets[0];
     if (curls === undefined || set === undefined) {
@@ -214,7 +214,7 @@ describe("editing a draft", () => {
   });
 
   it("removes a set, and the exercise with its last set", () => {
-    const draft = draftOfSession(SESSION);
+    const draft = draftOfSession(SESSION, englishWording);
     const pushUps = draft.blocks[0];
     const plank = draft.blocks[2];
     if (pushUps === undefined || plank === undefined) {
@@ -288,24 +288,29 @@ describe("what is typed in a set", () => {
 
 describe("holding a draft back", () => {
   it("does not send a workout without a set", () => {
-    expect(sentWorkout(EMPTY_WORKOUT_DRAFT, DAY)).toMatchObject({
-      ok: false,
-      reason: NO_SET_YET,
-    });
+    expect(sentWorkout(EMPTY_WORKOUT_DRAFT, DAY, englishWording)).toMatchObject(
+      {
+        ok: false,
+        reason: "Add an exercise to save the workout",
+      },
+    );
   });
 
   it("does not send a workout with an unfinished set, and names that set", () => {
-    const draft = withExercise(draftOfSession(SESSION), CRUNCH);
+    const draft = withExercise(draftOfSession(SESSION, englishWording), CRUNCH);
     const unfinished = draft.blocks[3]?.sets[0]?.key;
 
-    const result = sentWorkout(draft, DAY);
+    const result = sentWorkout(draft, DAY, englishWording);
 
-    expect(result).toMatchObject({ ok: false, reason: INCOMPLETE_SETS });
+    expect(result).toMatchObject({
+      ok: false,
+      reason: "Fill in every set to save the workout",
+    });
     expect(result.ok ? [] : [...result.invalidSets]).toEqual([unfinished]);
   });
 
   it("explains the weight step when a weight is not a quarter kilogram", () => {
-    const draft = draftOfSession(SESSION);
+    const draft = draftOfSession(SESSION, englishWording);
     const curls = draft.blocks[1];
     const edited = withSetEdited(
       draft,
@@ -314,29 +319,34 @@ describe("holding a draft back", () => {
       { weight: "12.3" },
     );
 
-    expect(sentWorkout(edited, DAY)).toMatchObject({
+    expect(sentWorkout(edited, DAY, englishWording)).toMatchObject({
       ok: false,
-      reason: WEIGHT_STEP_HINT,
+      reason: "Weights go by 0.25 kg, from 0.25 to 500",
     });
   });
 
   it("does not send a duration that is not a number of minutes within a day", () => {
-    const draft = draftOfSession(SESSION);
+    const draft = draftOfSession(SESSION, englishWording);
 
-    expect(sentWorkout({ ...draft, durationMinutes: "0" }, DAY)).toMatchObject({
+    expect(
+      sentWorkout({ ...draft, durationMinutes: "0" }, DAY, englishWording),
+    ).toMatchObject({
       ok: false,
-      reason: DURATION_HINT,
+      reason: "The duration is a whole number of minutes",
     });
     expect(
-      sentWorkout({ ...draft, durationMinutes: "1441" }, DAY),
-    ).toMatchObject({ ok: false, reason: DURATION_HINT });
+      sentWorkout({ ...draft, durationMinutes: "1441" }, DAY, englishWording),
+    ).toMatchObject({
+      ok: false,
+      reason: "The duration is a whole number of minutes",
+    });
     expect(sent({ ...draft, durationMinutes: "20" }).durationSeconds).toBe(
       1200,
     );
   });
 
   it("sends blank notes as none and trims the others", () => {
-    const draft = draftOfSession(SESSION);
+    const draft = draftOfSession(SESSION, englishWording);
 
     expect(sent({ ...draft, notes: "   " }).notes).toBeNull();
     expect(sent({ ...draft, notes: " Easy day " }).notes).toBe("Easy day");

@@ -1,0 +1,31 @@
+export const profile = {
+  title: "Profile",
+  closePanel: "Close the profile panel",
+  photo: "Photo",
+  photoFile: "Photo file",
+  yourPhoto: "Your photo",
+  uploadPhoto: "Upload a photo",
+  changePhoto: "Change photo",
+  removePhoto: "Remove photo",
+  photoNote: "Cropped to a square from its center.",
+  photoNotChanged: "The photo couldn't be changed.",
+  photoNotRemoved: "The photo couldn't be removed.",
+  imageProblems: {
+    unreadable: "This file is not an image that can be read.",
+    tooLarge: "The photo is still above 2 MB once shrunk.",
+  },
+  displayName: "Display name",
+  displayNameHint: "Shown in the top bar",
+  birthDate: "Birth date",
+  height: "Height",
+  optional: "Optional",
+  age: "Age",
+  ageWithoutBirthDate: "Shown once a birth date is set",
+  yearsOld: (years: number) =>
+    years === 1 ? "1 year old" : `${String(years)} years old`,
+  nameMissing: "Enter a name",
+  birthDateInFuture: "Must be today or earlier",
+  birthDateTooEarly: "Must be 1900 or later",
+  heightOutOfRange: (lowest: number, highest: number) =>
+    `Between ${String(lowest)} and ${String(highest)} cm`,
+};

@@ -53,6 +53,7 @@ describe("GET /api/settings", () => {
     expect(parseBody(response, settingsSchema)).toEqual({
       themeId: "default",
       styleId: ATLAS,
+      language: "en",
     });
   });
 });
@@ -62,6 +63,7 @@ describe("PUT /api/settings", () => {
     await settings.save({
       themeId: "default",
       styleId: "source",
+      language: "en",
       statisticsFrom: STATISTICS_FROM,
     });
 
@@ -70,7 +72,11 @@ describe("PUT /api/settings", () => {
       .send({ themeId: "default-dark" })
       .expect(200);
 
-    const expected = { themeId: "default-dark", styleId: "source" };
+    const expected = {
+      themeId: "default-dark",
+      styleId: "source",
+      language: "en",
+    } as const;
     expect(parseBody(response, settingsSchema)).toEqual(expected);
     expect(await storedSettings()).toEqual(expected);
     expect(await settings.load()).toEqual({
@@ -83,6 +89,7 @@ describe("PUT /api/settings", () => {
     await settings.save({
       themeId: "default-dark",
       styleId: CLASSIC,
+      language: "en",
       statisticsFrom: null,
     });
 
@@ -94,8 +101,50 @@ describe("PUT /api/settings", () => {
     expect(parseBody(response, settingsSchema)).toEqual({
       themeId: "default-dark",
       styleId: "source",
+      language: "en",
     });
   });
+
+  it("stores the language alone and keeps the theme and the style", async () => {
+    await settings.save({
+      themeId: "default-dark",
+      styleId: "source",
+      language: "en",
+      statisticsFrom: STATISTICS_FROM,
+    });
+
+    const response = await request(api.server)
+      .put("/api/settings")
+      .send({ language: "fr" })
+      .expect(200);
+
+    expect(parseBody(response, settingsSchema)).toEqual({
+      themeId: "default-dark",
+      styleId: "source",
+      language: "fr",
+    });
+    expect(await settings.load()).toEqual({
+      themeId: "default-dark",
+      styleId: "source",
+      language: "fr",
+      statisticsFrom: STATISTICS_FROM,
+    });
+  });
+
+  it.each(["de", "FR", "", "français"])(
+    "refuses the language %j and keeps English",
+    async (language) => {
+      const response = await request(api.server)
+        .put("/api/settings")
+        .send({ language })
+        .expect(400);
+
+      expect(issuesOf(response).map((issue) => issue.path)).toEqual([
+        "language",
+      ]);
+      expect((await storedSettings()).language).toBe("en");
+    },
+  );
 
   it("stores the theme and the style together", async () => {
     await request(api.server)
@@ -106,6 +155,7 @@ describe("PUT /api/settings", () => {
     expect(await storedSettings()).toEqual({
       themeId: "default-dark",
       styleId: "source",
+      language: "en",
     });
   });
 
@@ -118,6 +168,7 @@ describe("PUT /api/settings", () => {
     expect(await storedSettings()).toEqual({
       themeId: "pixel-art-2",
       styleId: "studio",
+      language: "en",
     });
   });
 
@@ -135,6 +186,7 @@ describe("PUT /api/settings", () => {
     expect(await storedSettings()).toEqual({
       themeId: "a".repeat(40),
       styleId: ATLAS,
+      language: "en",
     });
   });
 
@@ -155,6 +207,7 @@ describe("PUT /api/settings", () => {
       expect(await storedSettings()).toEqual({
         themeId: "default",
         styleId: ATLAS,
+        language: "en",
       });
     },
   );
@@ -173,6 +226,7 @@ describe("PUT /api/settings", () => {
       expect(await storedSettings()).toEqual({
         themeId: "default",
         styleId: ATLAS,
+        language: "en",
       });
     },
   );
@@ -192,12 +246,13 @@ describe("PUT /api/settings", () => {
       .expect(400);
 
     expect(issuesOf(empty).map((issue) => issue.message)).toEqual([
-      "must hold a theme, a style or both",
+      "must hold a theme, a style or a language",
     ]);
     expect(issuesOf(number).map((issue) => issue.path)).toEqual(["themeId"]);
     expect(await storedSettings()).toEqual({
       themeId: "default",
       styleId: ATLAS,
+      language: "en",
     });
   });
 });

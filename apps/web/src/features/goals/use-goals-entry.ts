@@ -19,6 +19,7 @@ import {
   type GoalField,
   type GoalsDraft,
 } from "./goals-draft";
+import { useWording } from "../../ui";
 
 export interface GoalsEntry {
   readonly draft: GoalsDraft | undefined;
@@ -39,13 +40,16 @@ const GOALS_KEY = "goals";
 export function useGoalsEntry({
   delayMilliseconds = AUTOSAVE_DELAY_MILLISECONDS,
 }: GoalsEntryOptions = {}): GoalsEntry {
+  const wording = useWording();
   const goals = useGoals().data;
   const [autosave, saveState] = useAutosave(useSaveGoals(), delayMilliseconds);
   const [edited, setEdited] = useState<GoalsDraft | null>(null);
 
   const draft = useMemo(
-    () => edited ?? (goals === undefined ? undefined : draftOfGoals(goals)),
-    [edited, goals],
+    () =>
+      edited ??
+      (goals === undefined ? undefined : draftOfGoals(goals, wording)),
+    [edited, goals, wording],
   );
 
   const edit = useCallback(
@@ -55,11 +59,11 @@ export function useGoalsEntry({
       }
       const next = { ...draft, [field]: text };
       setEdited(next);
-      if (Object.keys(heldBackErrors(next)).length === 0) {
+      if (Object.keys(heldBackErrors(next, wording)).length === 0) {
         autosave.change(GOALS_KEY, toGoalsInput(next));
       }
     },
-    [autosave, draft],
+    [autosave, draft, wording],
   );
 
   const retry = useCallback((): void => {
@@ -79,8 +83,8 @@ export function useGoalsEntry({
     errors: {
       ...(failure === undefined
         ? {}
-        : toGoalErrors(fieldIssuesOf(failure.error))),
-      ...(draft === undefined ? {} : heldBackErrors(draft)),
+        : toGoalErrors(fieldIssuesOf(failure.error), wording)),
+      ...(draft === undefined ? {} : heldBackErrors(draft, wording)),
     },
     edit,
     retry,

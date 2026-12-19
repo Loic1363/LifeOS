@@ -3,6 +3,7 @@ import type {
   LearningStatus,
   SubtitleChoice,
 } from "@lifeos/contracts";
+import type { Wording } from "../../style";
 
 export type StatusLabels = Readonly<Record<LearningStatus, string>>;
 
@@ -37,22 +38,28 @@ export const LANGUAGE_OPTIONS = [
   { value: "english", label: "English" },
 ] as const;
 
-export const AUDIO_OPTIONS = [
-  { value: "english", label: "EN", accessibleLabel: "English audio" },
-  { value: "french", label: "FR", accessibleLabel: "French audio" },
-] as const;
-
-export const SUBTITLE_OPTIONS = [
-  { value: "english", label: "EN", accessibleLabel: "English subtitles" },
-  { value: "french", label: "FR", accessibleLabel: "French subtitles" },
-  { value: "none", label: "None", accessibleLabel: "No subtitles" },
-] as const;
-
-const SUBTITLE_TEXT: Readonly<Record<SubtitleChoice, string>> = {
-  english: "English subtitles",
-  french: "French subtitles",
-  none: "no subtitles",
+const LANGUAGE_CODES: Readonly<Record<LearningLanguage, string>> = {
+  english: "EN",
+  french: "FR",
 };
+
+export function audioOptions({ messages }: Wording) {
+  const { audioChoices } = messages.entry.learning;
+  return (["english", "french"] as const).map((value) => ({
+    value,
+    label: LANGUAGE_CODES[value],
+    accessibleLabel: audioChoices[value],
+  }));
+}
+
+export function subtitleOptions({ messages }: Wording) {
+  const { noSubtitlesShort, subtitleChoices } = messages.entry.learning;
+  return (["english", "french", "none"] as const).map((value) => ({
+    value,
+    label: value === "none" ? noSubtitlesShort : LANGUAGE_CODES[value],
+    accessibleLabel: subtitleChoices[value],
+  }));
+}
 
 export function seasonLabel(seasonNumber: number): string {
   return seasonNumber === 0 ? "Specials" : `Season ${String(seasonNumber)}`;
@@ -68,6 +75,8 @@ export function statusOptions(labels: StatusLabels) {
 export function viewingLanguagesText(
   audioLanguage: LearningLanguage,
   subtitles: SubtitleChoice,
+  { messages }: Wording,
 ): string {
-  return `${LANGUAGE_LABELS[audioLanguage]}, ${SUBTITLE_TEXT[subtitles]}`;
+  const { spokenLanguages, subtitlesText } = messages.entry.learning;
+  return `${spokenLanguages[audioLanguage]}, ${subtitlesText[subtitles]}`;
 }

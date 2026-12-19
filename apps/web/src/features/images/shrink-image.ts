@@ -13,10 +13,15 @@ export const PNG_IMAGE_TYPE = "image/png";
 export const SHRUNK_IMAGE_QUALITY = 0.85;
 export const UNREADABLE_IMAGE = "This file is not an image that can be read.";
 
+export type ImageProblem = "unreadable" | "tooLarge";
+
 export class ImageFileError extends Error {
-  constructor(message: string) {
+  readonly problem: ImageProblem;
+
+  constructor(message: string, problem: ImageProblem = "unreadable") {
     super(message);
     this.name = "ImageFileError";
+    this.problem = problem;
   }
 }
 

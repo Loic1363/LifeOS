@@ -92,7 +92,15 @@ Each chart of the Body, Sleep, Activity, Heart, Drinks and Gym pages shows one s
 
 | Route                           | Purpose                                                                            |
 | ------------------------------- | ---------------------------------------------------------------------------------- |
-| `GET /api/insights/:area?date=` | The sentence of each chart of an area page, with its tone, its rule and its period |
+| `GET /api/insights/:area?date=&language=` | The sentence of each chart of an area page, with its tone, its rule and its period |
+
+## Language
+
+Settings, section "Language", switches the interface between English and Français (ADR-0044). The choice applies at once, is kept by the installation and reaches the other devices when their page is reloaded. Dates, figures, plurals and units follow the language.
+
+In French today: the menu, the top bar and its panels, Settings, Today in the three styles, the Log day panel with its learning, word and gym parts, and Insights. The area pages, Gym, Learning, Calendar, Routines, Files, Character, Achievements, Shop and the Style guide stay in English for now, as do the built-in exercise names. What you typed is never translated.
+
+The sentences of the charts and of Insights are written by the API: `language` is `en` or `fr`, and without it the answer is in the language of the installation.
 
 ## Statistics: Insights
 
@@ -117,11 +125,11 @@ A link says that two series go together or opposite, on the same day or one day 
 
 | Route                                | Purpose                                                                                                                 |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/statistics/insights?days=` | The twenty-two daily series with their weekday averages, the links, the two sentences and the days still needed for a link; since the start date without `days` |
-| `GET /api/statistics/drivers?measure=` | The ten habits compared for one series, `sleepScore` by default |
-| `GET /api/statistics/best-days?measure=` | Every series on best and worst days for `mood` (the default), `energy` or `sleepScore` |
-| `GET /api/statistics/aftermath?trigger=&outcomes=` | The four days after a habit, for one to four series |
-| `GET /api/statistics/progress` | Every series, first 14 days against last 14, by area |
+| `GET /api/statistics/insights?days=&language=` | The twenty-two daily series with their weekday averages, the links, the two sentences and the days still needed for a link; since the start date without `days` |
+| `GET /api/statistics/drivers?measure=&language=` | The ten habits compared for one series, `sleepScore` by default |
+| `GET /api/statistics/best-days?measure=&language=` | Every series on best and worst days for `mood` (the default), `energy` or `sleepScore` |
+| `GET /api/statistics/aftermath?trigger=&outcomes=&language=` | The four days after a habit, for one to four series |
+| `GET /api/statistics/progress?language=` | Every series, first 14 days against last 14, by area |
 | `GET`, `PUT /api/statistics/start` | The start date: the one chosen or null, the first day with an entry, and the day counted from |
 | `GET`, `POST /api/statistics/charts` | The charts of My charts in order; add a chart after the others |
 | `PUT /api/statistics/charts/order` | Reorder the charts; every chart is named once |

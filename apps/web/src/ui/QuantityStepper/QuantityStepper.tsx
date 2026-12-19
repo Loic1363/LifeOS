@@ -4,6 +4,7 @@ import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 import type { AreaName } from "../../style";
 import { Icon } from "../Icon/Icon";
 import styles from "./QuantityStepper.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface QuantityStepperProps {
   label: string;
@@ -22,12 +23,13 @@ export function QuantityStepper({
   onDecrease,
   onIncrease,
 }: QuantityStepperProps): ReactElement {
+  const words = useWording().messages.entry.drinks;
   return (
     <span className={styles["stepper"]}>
       <button
         type="button"
         className={styles["step"]}
-        aria-label={`Remove one ${label}`}
+        aria-label={words.removeOne(label)}
         disabled={!canDecrease}
         onClick={onDecrease}
       >
@@ -35,7 +37,7 @@ export function QuantityStepper({
       </button>
       <output
         className={styles["quantity"]}
-        aria-label={`${label} quantity`}
+        aria-label={words.quantity(label)}
         data-empty={quantity === 0}
       >
         {quantity}
@@ -43,7 +45,7 @@ export function QuantityStepper({
       <button
         type="button"
         className={styles["step"]}
-        aria-label={`Add one ${label}`}
+        aria-label={words.addOne(label)}
         disabled={!canIncrease}
         onClick={onIncrease}
       >

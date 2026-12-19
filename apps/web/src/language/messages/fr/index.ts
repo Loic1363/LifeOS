@@ -1,0 +1,37 @@
+import { typeset } from "../../french-typography";
+import type { Messages } from "../en";
+import { charts } from "./charts";
+import { common } from "./common";
+import { entry } from "./entry";
+import { formats } from "./formats";
+import { frame } from "./frame";
+import { freshStart } from "./fresh-start";
+import { garmin } from "./garmin";
+import { goals } from "./goals";
+import { profile } from "./profile";
+import { routines } from "./routines";
+import { settings } from "./settings";
+import { statistics } from "./statistics";
+import { today } from "./today";
+import { ui } from "./shared-ui";
+import { updates } from "./updates";
+
+const messages: Messages = {
+  charts,
+  common,
+  entry,
+  formats,
+  frame,
+  freshStart,
+  garmin,
+  goals,
+  profile,
+  routines,
+  settings,
+  statistics,
+  today,
+  ui,
+  updates,
+};
+
+export const fr = typeset(messages);

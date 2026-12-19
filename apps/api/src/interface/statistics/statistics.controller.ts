@@ -6,6 +6,7 @@ import type {
   StatisticsStartResponse,
 } from "@lifeos/contracts";
 import { InvalidInputError } from "../../application/invalid-input-error.js";
+import { ChooseLanguage } from "../../application/settings/choose-language.js";
 import { ChangeStatisticsStart } from "../../application/statistics/change-statistics-start.js";
 import { GetStatisticsInsights } from "../../application/statistics/get-statistics-insights.js";
 import { GetStatisticsStart } from "../../application/statistics/get-statistics-start.js";
@@ -42,14 +43,17 @@ export class StatisticsController {
     private readonly getStatisticsStart: GetStatisticsStart,
     @Inject(ChangeStatisticsStart)
     private readonly changeStatisticsStart: ChangeStatisticsStart,
+    @Inject(ChooseLanguage) private readonly chooseLanguage: ChooseLanguage,
   ) {}
 
   @Get("insights")
   async insights(
     @Query(statisticsInsightsQueryPipe) query: StatisticsInsightsQuery,
   ): Promise<StatisticsInsightsResponse> {
+    const language = await this.chooseLanguage.execute(query.language);
     return toStatisticsInsightsResponse(
-      await this.getStatisticsInsights.execute(query.days ?? null),
+      await this.getStatisticsInsights.execute(query.days ?? null, language),
+      language,
     );
   }
 

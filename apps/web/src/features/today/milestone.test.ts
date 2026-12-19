@@ -7,6 +7,7 @@ import {
   paceEstimate,
   recordHighlights,
 } from "./milestone";
+import { englishWording } from "../../style";
 
 const TODAY = "2026-11-13";
 
@@ -53,13 +54,13 @@ describe("paceEstimate", () => {
     [60, "about 2 months at your pace"],
     [200, "about 7 months at your pace"],
   ])("words %i days as %s", (days, text) => {
-    expect(paceEstimate(days)).toBe(text);
+    expect(paceEstimate(days, englishWording)).toBe(text);
   });
 });
 
 describe("nextMilestone", () => {
   it("names the threshold, its progress, the kilograms left and the estimate", () => {
-    expect(nextMilestone(planWith(UNDER_100), TODAY)).toEqual({
+    expect(nextMilestone(planWith(UNDER_100), TODAY, englishWording)).toEqual({
       marker: "body",
       title: "Under 100 kg",
       fraction: 0.852174,
@@ -77,6 +78,7 @@ describe("nextMilestone", () => {
     const milestone = nextMilestone(
       planWith({ ...UNDER_100, estimatedDate: null }),
       TODAY,
+      englishWording,
     );
 
     expect(milestone?.detail).toBe("1.7 kg to go");
@@ -85,12 +87,15 @@ describe("nextMilestone", () => {
 
   it("has no estimate for a date that is not ahead, or without knowing today", () => {
     expect(
-      nextMilestone(planWith({ ...UNDER_100, estimatedDate: TODAY }), TODAY)
-        ?.detail,
+      nextMilestone(
+        planWith({ ...UNDER_100, estimatedDate: TODAY }),
+        TODAY,
+        englishWording,
+      )?.detail,
     ).toBe("1.7 kg to go");
-    expect(nextMilestone(planWith(UNDER_100), undefined)?.detail).toBe(
-      "1.7 kg to go",
-    );
+    expect(
+      nextMilestone(planWith(UNDER_100), undefined, englishWording)?.detail,
+    ).toBe("1.7 kg to go");
   });
 
   it("keeps an under milestone open at exactly its weight, and says the weight is at it", () => {
@@ -103,6 +108,7 @@ describe("nextMilestone", () => {
         estimatedDate: null,
       }),
       TODAY,
+      englishWording,
     );
 
     expect(onTheLine).toMatchObject({
@@ -124,20 +130,23 @@ describe("nextMilestone", () => {
         estimatedDate: null,
       }),
       TODAY,
+      englishWording,
     );
 
     expect(target?.title).toBe("Target 80 kg");
   });
 
   it("is absent once the target is reached and while the plan loads", () => {
-    expect(nextMilestone(planWith(null), TODAY)).toBeUndefined();
-    expect(nextMilestone(undefined, TODAY)).toBeUndefined();
+    expect(
+      nextMilestone(planWith(null), TODAY, englishWording),
+    ).toBeUndefined();
+    expect(nextMilestone(undefined, TODAY, englishWording)).toBeUndefined();
   });
 });
 
 describe("recordHighlights", () => {
   it("lists the longest run, the best sleep and the longest streak", () => {
-    expect(recordHighlights(RECORDS, TODAY)).toEqual([
+    expect(recordHighlights(RECORDS, TODAY, englishWording)).toEqual([
       {
         key: "longest-run",
         marker: "activity",
@@ -168,16 +177,21 @@ describe("recordHighlights", () => {
         longestRun: { activityId: 1, date: "2024-05-04", distanceM: 15_000 },
       },
       TODAY,
+      englishWording,
     );
 
     expect(run?.detail).toBe("4 May 2024");
   });
 
   it("omits every record without data", () => {
-    expect(recordHighlights(NO_RECORDS, TODAY)).toEqual([]);
-    expect(recordHighlights(undefined, TODAY)).toEqual([]);
+    expect(recordHighlights(NO_RECORDS, TODAY, englishWording)).toEqual([]);
+    expect(recordHighlights(undefined, TODAY, englishWording)).toEqual([]);
     expect(
-      recordHighlights({ ...NO_RECORDS, longestStreak: { days: 1 } }, TODAY),
+      recordHighlights(
+        { ...NO_RECORDS, longestStreak: { days: 1 } },
+        TODAY,
+        englishWording,
+      ),
     ).toEqual([
       {
         key: "longest-streak",
@@ -191,11 +205,14 @@ describe("recordHighlights", () => {
 
 describe("milestoneCard", () => {
   it("holds the next milestone and the records", () => {
-    const card = milestoneCard({
-      plan: planWith(UNDER_100),
-      records: RECORDS,
-      today: TODAY,
-    });
+    const card = milestoneCard(
+      {
+        plan: planWith(UNDER_100),
+        records: RECORDS,
+        today: TODAY,
+      },
+      englishWording,
+    );
 
     expect(card.label).toBe("Next milestone");
     expect(card.milestone?.title).toBe("Under 100 kg");
@@ -204,11 +221,14 @@ describe("milestoneCard", () => {
   });
 
   it("omits the milestone block once the target is reached", () => {
-    const card = milestoneCard({
-      plan: planWith(null),
-      records: RECORDS,
-      today: TODAY,
-    });
+    const card = milestoneCard(
+      {
+        plan: planWith(null),
+        records: RECORDS,
+        today: TODAY,
+      },
+      englishWording,
+    );
 
     expect("milestone" in card).toBe(false);
     expect(card.highlights).toHaveLength(3);
@@ -216,12 +236,16 @@ describe("milestoneCard", () => {
 
   it("says when there is neither, and waits while loading", () => {
     expect(
-      milestoneCard({ plan: planWith(null), records: NO_RECORDS, today: TODAY })
-        .empty,
+      milestoneCard(
+        { plan: planWith(null), records: NO_RECORDS, today: TODAY },
+        englishWording,
+      ).empty,
     ).toBe("No milestone or record yet");
     expect(
-      milestoneCard({ plan: undefined, records: undefined, today: undefined })
-        .empty,
+      milestoneCard(
+        { plan: undefined, records: undefined, today: undefined },
+        englishWording,
+      ).empty,
     ).toBe("–");
   });
 });

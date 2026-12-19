@@ -5,6 +5,7 @@ import { QuestionCircleIcon } from "@solar-icons/react/linear/question-circle";
 import type { ReactElement, ReactNode } from "react";
 import { Icon, type IconGlyph } from "../Icon/Icon";
 import styles from "./StatusList.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export type StatusState = "ok" | "warning" | "problem" | "unknown";
 
@@ -43,19 +44,13 @@ export function StatusMark({ state, label }: StatusMarkProps): ReactElement {
   );
 }
 
-const STATE_LABELS: Readonly<Record<StatusState, string>> = {
-  ok: "Fine",
-  warning: "To watch",
-  problem: "Problem",
-  unknown: "Not known",
-};
-
 export function StatusList({ label, items }: StatusListProps): ReactElement {
+  const { states } = useWording().messages.ui;
   return (
     <ul className={styles["list"]} aria-label={label}>
       {items.map((item) => (
         <li key={item.key} className={styles["item"]} data-state={item.state}>
-          <StatusMark state={item.state} label={STATE_LABELS[item.state]} />
+          <StatusMark state={item.state} label={states[item.state]} />
           <div className={styles["text"]}>
             <span className={styles["title"]}>{item.title}</span>
             <span className={styles["detail"]}>{item.detail}</span>

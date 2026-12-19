@@ -45,7 +45,7 @@ describe("bodyCharts", () => {
     }));
 
     expect(
-      bodyCharts({ weights, plan: null, targetWeightKg: 80 }, TODAY),
+      bodyCharts({ weights, plan: null, targetWeightKg: 80 }, TODAY, "en"),
     ).toMatchObject([
       {
         chart: "weight",
@@ -62,7 +62,7 @@ describe("sleepCharts", () => {
       testSleep(date, { score: index === 9 ? 79 : 60 }),
     );
 
-    expect(sleepCharts(sleeps, TODAY)).toMatchObject([
+    expect(sleepCharts(sleeps, TODAY, "en")).toMatchObject([
       {
         chart: "sleepScore",
         exerciseId: null,
@@ -77,7 +77,7 @@ describe("sleepCharts", () => {
   });
 
   it("has no sentence without enough nights", () => {
-    expect(sleepCharts([], TODAY).map((chart) => chart.insight)).toEqual([
+    expect(sleepCharts([], TODAY, "en").map((chart) => chart.insight)).toEqual([
       null,
       null,
     ]);
@@ -94,7 +94,7 @@ describe("activityCharts", () => {
     const summaries = lastDays(9, (date, index) =>
       testDailySummary(date, { steps: index === 7 ? 4000 : 9000 }),
     );
-    const charts = activityCharts(activities, summaries, TODAY);
+    const charts = activityCharts(activities, summaries, TODAY, "en");
 
     expect(charts.map((chart) => chart.chart)).toEqual([
       "runningDistance",
@@ -119,7 +119,7 @@ describe("heartCharts", () => {
         bodyBatteryHighest: index === 8 ? 96 : 85,
       }),
     );
-    const charts = heartCharts(summaries, TODAY);
+    const charts = heartCharts(summaries, TODAY, "en");
 
     expect(charts.map((chart) => chart.chart)).toEqual([
       "restingHeartRate",
@@ -146,7 +146,7 @@ describe("drinksCharts", () => {
         ? drinkingDay(date, index === 68 ? 9 : 2)
         : soberDay(date),
     );
-    const charts = drinksCharts(days, TODAY);
+    const charts = drinksCharts(days, TODAY, "en");
 
     expect(charts.map((chart) => chart.chart)).toEqual([
       "alcoholicDrinks",
@@ -169,9 +169,9 @@ describe("drinksCharts", () => {
     const longAgo = addDays(TODAY, -366);
     const days = [soberDay(longAgo), ...lastDays(6, (date) => soberDay(date))];
 
-    expect(drinksCharts(days, TODAY)[3]?.insight).toBeNull();
+    expect(drinksCharts(days, TODAY, "en")[3]?.insight).toBeNull();
     expect(
-      drinksCharts([soberDay(addDays(TODAY, -364)), ...days], TODAY)[3]
+      drinksCharts([soberDay(addDays(TODAY, -364)), ...days], TODAY, "en")[3]
         ?.insight,
     ).not.toBeNull();
   });
@@ -185,7 +185,7 @@ describe("gymCharts", () => {
         repsSet(CURL, 10, 10),
       ]),
     );
-    const charts = gymCharts([PUSH_UP, CURL, PLANK], workouts, TODAY);
+    const charts = gymCharts([PUSH_UP, CURL, PLANK], workouts, TODAY, "en");
 
     expect(
       charts.map(({ chart, exerciseId }) => ({ chart, exerciseId })),

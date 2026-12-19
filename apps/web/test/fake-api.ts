@@ -344,7 +344,11 @@ export class FakeApi {
     backupStale: false,
   };
   aboutUnavailable = false;
-  settings: SettingsResponse = { themeId: "default", styleId: "classic" };
+  settings: Pick<SettingsResponse, "themeId" | "styleId"> = {
+    themeId: "default",
+    styleId: "classic",
+  };
+  language: SettingsResponse["language"] = "en";
   settingsSaveFails = false;
   settingsSaves = 0;
   profile: ProfileResponse = {
@@ -597,7 +601,7 @@ export class FakeApi {
         : json(200, this.about);
     }
     if (method === "GET" && path === "/settings") {
-      return json(200, this.settings);
+      return json(200, this.settingsAnswer());
     }
     if (method === "PUT" && path === "/settings") {
       return this.replaceSettings(body);
@@ -807,7 +811,12 @@ export class FakeApi {
       themeId: parsed.data.themeId ?? this.settings.themeId,
       styleId: parsed.data.styleId ?? this.settings.styleId,
     };
-    return json(200, this.settings);
+    this.language = parsed.data.language ?? this.language;
+    return json(200, this.settingsAnswer());
+  }
+
+  private settingsAnswer(): SettingsResponse {
+    return { ...this.settings, language: this.language };
   }
 
   private replaceProfile(body: unknown): Response {

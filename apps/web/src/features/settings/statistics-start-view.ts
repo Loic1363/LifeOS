@@ -8,33 +8,20 @@ import {
   isWithinLogDay,
   toLocalDate,
 } from "../../data";
-import { formatDayMonthYear } from "../../style";
+import type { Wording } from "../../style";
 
-export const STATISTICS_TITLE = "Statistics";
-export const STATISTICS_DESCRIPTION =
-  "The first day that every tab of Insights counts.";
-export const START_LABEL = "Count statistics from";
-export const EARLIER_DATE_HINT =
-  "An earlier date brings longer series and more links.";
-export const USE_FIRST_DAY = "Use the first day";
-export const SAVE_START = "Save";
-export const FUTURE_DATE = "Choose a day up to today.";
-export const START_NOT_SAVED = "The date could not be saved. Try again later.";
 export const EARLIEST_START: CalendarDateText = "2000-01-01";
 
-export function startExplanation({
-  chosen,
-  firstDay,
-}: StatisticsStartResponse): string {
+export function startExplanation(
+  { chosen, firstDay }: StatisticsStartResponse,
+  { messages, formats }: Wording,
+): string {
+  const words = messages.settings.statistics;
   if (firstDay === null) {
-    return chosen === null
-      ? "Nothing is logged yet. The first day with an entry will be used."
-      : "Nothing is logged yet.";
+    return chosen === null ? words.nothingLoggedAutomatic : words.nothingLogged;
   }
-  const day = formatDayMonthYear(toLocalDate(firstDay));
-  return chosen === null
-    ? `${day} is the first day with an entry.`
-    : `The first day with an entry is ${day}.`;
+  const day = formats.formatDayMonthYear(toLocalDate(firstDay));
+  return chosen === null ? words.isFirstDay(day) : words.firstDayIs(day);
 }
 
 export function latestStartAt(now: Date): CalendarDateText {

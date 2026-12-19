@@ -6,7 +6,13 @@ import {
   useGoals,
   useProfile,
 } from "../../data";
-import { AlertBanner, Button, ChoiceCards, PageHeader } from "../../ui";
+import {
+  AlertBanner,
+  Button,
+  ChoiceCards,
+  PageHeader,
+  useWording,
+} from "../../ui";
 import { syncView } from "../garmin/sync-view";
 import { useNow } from "../garmin/use-now";
 import { draftOfGoals } from "../goals/goals-draft";
@@ -17,17 +23,17 @@ import { driveText, passwordText, sessionText } from "./files-password-draft";
 import { FilesPasswordForm } from "./FilesPasswordForm";
 import { FreshStartSection } from "./FreshStartSection";
 import {
-  SYNC_NOW,
   canSyncNow,
   connectionText,
   keyExpiryText,
   syncIntervalText,
 } from "./garmin-settings-view";
+import { LanguageSection } from "./LanguageSection";
 import styles from "./settings.module.css";
 import { SettingsSection } from "./SettingsSection";
 import { SettingsTabs, type SettingsTabKey } from "./SettingsTabs";
 import { StatisticsStartSection } from "./StatisticsStartSection";
-import { useAppearanceChoosers } from "./appearance-choosers";
+import { themeName, useAppearanceChoosers } from "./appearance-choosers";
 import { useStyleChoice } from "./StyleChoiceProvider";
 import { useThemeChoice } from "./ThemeChoiceProvider";
 
@@ -42,9 +48,6 @@ interface Row {
   readonly value: string;
   readonly title?: string;
 }
-
-const NO_BIRTH_DATE = "No birth date set";
-const LOADING = "Loading…";
 
 function Rows({ rows }: { rows: readonly Row[] }): ReactElement {
   return (
@@ -62,6 +65,7 @@ function Rows({ rows }: { rows: readonly Row[] }): ReactElement {
 }
 
 function Appearance(): ReactElement {
+  const words = useWording().messages.settings.appearance;
   const { theme, missingThemeId, error: themeError } = useThemeChoice();
   const {
     interfaceStyle,
@@ -70,10 +74,7 @@ function Appearance(): ReactElement {
   } = useStyleChoice();
   const choosers = useAppearanceChoosers();
   return (
-    <SettingsSection
-      title="Appearance"
-      description="The theme changes the colors and the style changes the arrangement of the interface, on every device."
-    >
+    <SettingsSection title={words.title} description={words.description}>
       {[choosers.theme, choosers.style].map((chooser) => (
         <div key={chooser.key} className={styles["choice"]}>
           <h3 className={styles["choiceTitle"]}>{chooser.label}</h3>
@@ -87,14 +88,15 @@ function Appearance(): ReactElement {
       ))}
       {missingThemeId !== null && (
         <p className={styles["note"]}>
-          The stored theme “{missingThemeId}” is not installed here, so{" "}
-          {theme.label} is shown.
+          {words.missingTheme(
+            missingThemeId,
+            themeName(theme, words.themeNames),
+          )}
         </p>
       )}
       {missingStyleId !== null && (
         <p className={styles["note"]}>
-          The stored style “{missingStyleId}” is not installed here, so{" "}
-          {interfaceStyle.label} is shown.
+          {words.missingStyle(missingStyleId, interfaceStyle.label)}
         </p>
       )}
       {[themeError, styleError].map(
@@ -110,29 +112,33 @@ function Appearance(): ReactElement {
 }
 
 function Goals({ onEditGoals }: { onEditGoals: () => void }): ReactElement {
+  const wording = useWording();
+  const { common, goals: names, settings } = wording.messages;
   const goals = useGoals().data;
   const summaries =
-    goals === undefined ? undefined : goalSummaries(draftOfGoals(goals));
+    goals === undefined
+      ? undefined
+      : goalSummaries(draftOfGoals(goals, wording), wording);
   const rows: readonly Row[] =
     summaries === undefined
       ? []
       : [
-          { label: "Alcohol", value: summaries.alcohol },
-          { label: "Running", value: summaries.running },
-          { label: "Gym", value: summaries.gym },
-          { label: "Learning", value: summaries.learning },
-          { label: "Social", value: summaries.social },
-          { label: "Weight plan", value: summaries.plan },
-          { label: "Weekly weight change", value: summaries.weeklyChange },
+          { label: names.alcohol, value: summaries.alcohol },
+          { label: names.running, value: summaries.running },
+          { label: names.gym, value: summaries.gym },
+          { label: names.learning, value: summaries.learning },
+          { label: names.social, value: summaries.social },
+          { label: names.weightPlan, value: summaries.plan },
+          { label: names.weeklyWeightChange, value: summaries.weeklyChange },
         ];
   return (
     <SettingsSection
-      title="Goals"
-      description="The weekly targets and the weight plan behind the score."
-      action={<Button onClick={onEditGoals}>Edit goals</Button>}
+      title={settings.goals.title}
+      description={settings.goals.description}
+      action={<Button onClick={onEditGoals}>{settings.goals.edit}</Button>}
     >
       {summaries === undefined ? (
-        <p className={styles["note"]}>{LOADING}</p>
+        <p className={styles["note"]}>{common.loading}</p>
       ) : (
         <Rows rows={rows} />
       )}
@@ -141,40 +147,45 @@ function Goals({ onEditGoals }: { onEditGoals: () => void }): ReactElement {
 }
 
 function Garmin(): ReactElement {
+  const wording = useWording();
+  const { settings: words, syncNow } = wording.messages.garmin;
   const control = useGarminSync();
   const now = useNow();
   const status = control.status.data;
-  const view = syncView({
-    status,
-    statusFailed: control.status.isError,
-    starting: control.starting,
-    startFailed: control.startFailed,
-    now,
-  });
-  const expiry = keyExpiryText(status);
+  const view = syncView(
+    {
+      status,
+      statusFailed: control.status.isError,
+      starting: control.starting,
+      startFailed: control.startFailed,
+      now,
+    },
+    wording,
+  );
+  const expiry = keyExpiryText(status, wording);
   const rows: readonly Row[] = [
-    { label: "Connection", value: connectionText(status) },
-    ...(expiry === null ? [] : [{ label: "Key", value: expiry }]),
-    { label: "Last sync", value: view.status },
+    { label: words.connection, value: connectionText(status, wording) },
+    ...(expiry === null ? [] : [{ label: words.key, value: expiry }]),
+    { label: words.lastSync, value: view.status },
     ...(status === undefined
       ? []
       : [
           {
-            label: "Automatic sync",
-            value: syncIntervalText(status.syncIntervalMinutes),
+            label: words.automaticSync,
+            value: syncIntervalText(status.syncIntervalMinutes, wording),
           },
         ]),
   ];
   return (
     <SettingsSection
-      title="Garmin"
-      description="The key and the sync interval are set on the server and shown here as configured."
+      title={words.title}
+      description={words.description}
       action={
         <Button
           disabled={!canSyncNow(status) || control.starting}
           onClick={control.start}
         >
-          {SYNC_NOW}
+          {syncNow}
         </Button>
       }
     >
@@ -188,15 +199,17 @@ function Profile({
 }: {
   onEditProfile: () => void;
 }): ReactElement {
+  const wording = useWording();
+  const { common, settings } = wording.messages;
   const profile = useProfile().data;
   return (
     <SettingsSection
-      title="Profile"
-      description="Your name and photo in the top bar, and the birth date behind the birthday achievement."
-      action={<Button onClick={onEditProfile}>Edit profile</Button>}
+      title={settings.profile.title}
+      description={settings.profile.description}
+      action={<Button onClick={onEditProfile}>{settings.profile.edit}</Button>}
     >
       {profile === undefined ? (
-        <p className={styles["note"]}>{LOADING}</p>
+        <p className={styles["note"]}>{common.loading}</p>
       ) : (
         <div className={styles["profile"]}>
           {profile.photoUrl === null ? (
@@ -209,7 +222,7 @@ function Profile({
           <div className={styles["profileText"]}>
             <span className={styles["profileName"]}>{profile.displayName}</span>
             <span className={styles["note"]}>
-              {ageText(profile.age) ?? NO_BIRTH_DATE}
+              {ageText(profile.age, wording) ?? settings.profile.noBirthDate}
             </span>
           </div>
         </div>
@@ -219,21 +232,32 @@ function Profile({
 }
 
 function Files(): ReactElement {
+  const wording = useWording();
+  const { common, settings } = wording.messages;
   const status = useFilesLock().data;
   return (
     <SettingsSection
-      title="Files"
-      description="The password that opens Files. The password of the drive itself stays in the operating system of the server."
+      title={settings.files.title}
+      description={settings.files.description}
     >
       {status === undefined ? (
-        <p className={styles["note"]}>{LOADING}</p>
+        <p className={styles["note"]}>{common.loading}</p>
       ) : (
         <>
           <Rows
             rows={[
-              { label: "Drive", value: driveText(status) },
-              { label: "Password", value: passwordText(status) },
-              { label: "Session", value: sessionText(status) },
+              {
+                label: settings.files.drive,
+                value: driveText(status, wording),
+              },
+              {
+                label: settings.files.password,
+                value: passwordText(status, wording),
+              },
+              {
+                label: settings.files.session,
+                value: sessionText(status, wording),
+              },
             ]}
           />
           <FilesPasswordForm status={status} />
@@ -243,24 +267,25 @@ function Files(): ReactElement {
   );
 }
 
-const ABOUT_UNAVAILABLE = "The server did not answer. Try again later.";
-
 function About(): ReactElement {
+  const wording = useWording();
+  const { common, settings } = wording.messages;
   const about = useAbout();
-  const warning = about.data === undefined ? null : backupWarning(about.data);
+  const warning =
+    about.data === undefined ? null : backupWarning(about.data, wording);
   return (
     <SettingsSection
-      title="About"
-      description="The version running on the server, its database and its backups."
+      title={settings.about.title}
+      description={settings.about.description}
     >
       {about.data === undefined ? (
         <p className={styles["note"]}>
-          {about.isError ? ABOUT_UNAVAILABLE : LOADING}
+          {about.isError ? common.serverSilent : common.loading}
         </p>
       ) : (
         <>
           {warning !== null && <AlertBanner message={warning} />}
-          <Rows rows={aboutRows(about.data)} />
+          <Rows rows={aboutRows(about.data, wording)} />
         </>
       )}
     </SettingsSection>
@@ -274,9 +299,10 @@ export function SettingsPage({
 }: SettingsPageProps): ReactElement {
   return (
     <div className={styles["page"]}>
-      <PageHeader title="Settings" />
+      <PageHeader title={useWording().messages.settings.title} />
       <SettingsTabs current="general" onTab={onTab} />
       <Appearance />
+      <LanguageSection />
       <Profile onEditProfile={onEditProfile} />
       <Goals onEditGoals={onEditGoals} />
       <StatisticsStartSection />

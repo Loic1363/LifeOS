@@ -7,13 +7,13 @@ import { describe, expect, it } from "vitest";
 import { dayResponse } from "../../../test/fake-api";
 import { typicalWorkout } from "../../../test/gym-fixtures";
 import {
-  NO_ALCOHOL,
   drinksTexts,
   learningTexts,
   outingsTexts,
   scoresTexts,
   workoutsTexts,
 } from "./day-log-texts";
+import { englishWording } from "../../style";
 
 const DAY = "2026-11-11";
 
@@ -51,22 +51,26 @@ function learningDay(
 
 describe("the mood and energy of a day", () => {
   it("are one value, with what was given", () => {
-    expect(scoresTexts(dayResponse(DAY, { mood: 4, energy: 2 }))).toEqual({
+    expect(
+      scoresTexts(dayResponse(DAY, { mood: 4, energy: 2 }), englishWording),
+    ).toEqual({
       value: "Mood 4/5 · Energy 2/5",
     });
-    expect(scoresTexts(dayResponse(DAY, { energy: 3 }))).toEqual({
+    expect(
+      scoresTexts(dayResponse(DAY, { energy: 3 }), englishWording),
+    ).toEqual({
       value: "Energy 3/5",
     });
   });
 
   it("are nothing while neither is given", () => {
-    expect(scoresTexts(dayResponse(DAY))).toBeNull();
+    expect(scoresTexts(dayResponse(DAY), englishWording)).toBeNull();
   });
 });
 
 describe("the drinks of a day", () => {
   const drinksOf = (drinks: Parameters<typeof dayResponse>[1]) =>
-    drinksTexts(dayResponse(DAY, drinks));
+    drinksTexts(dayResponse(DAY, drinks), englishWording);
 
   it("are nothing without a serving", () => {
     expect(drinksOf({})).toBeNull();
@@ -127,7 +131,7 @@ describe("the drinks of a day", () => {
         ],
       }),
     ).toEqual({
-      value: NO_ALCOHOL,
+      value: "No alcohol",
       detail: "Water 50 cl · coffee 1 cup · soda 33 cl",
     });
   });
@@ -136,7 +140,7 @@ describe("the drinks of a day", () => {
 describe("the outings of a day", () => {
   const outingsOf = (
     outings: NonNullable<Parameters<typeof dayResponse>[1]>["outings"],
-  ) => outingsTexts(dayResponse(DAY, { outings }));
+  ) => outingsTexts(dayResponse(DAY, { outings }), englishWording);
 
   it("are nothing on a day without an outing", () => {
     expect(outingsOf([])).toBeNull();
@@ -207,29 +211,31 @@ describe("the outings of a day", () => {
 
 describe("the learning of a day", () => {
   it("shows the episodes as the value and the pages as the detail", () => {
-    expect(learningTexts(learningDay(2, 0, 30))).toEqual({
+    expect(learningTexts(learningDay(2, 0, 30), englishWording)).toEqual({
       value: "2 episodes in English",
       detail: "30 pages",
     });
   });
 
   it("shows the pages as the value when no episode was watched", () => {
-    expect(learningTexts(learningDay(0, 0, 12))).toEqual({ value: "12 pages" });
+    expect(learningTexts(learningDay(0, 0, 12), englishWording)).toEqual({
+      value: "12 pages",
+    });
   });
 
   it("is nothing without an episode or a page, and while the day is loading", () => {
-    expect(learningTexts(learningDay(0, 0, 0))).toBeNull();
-    expect(learningTexts(undefined)).toBeNull();
+    expect(learningTexts(learningDay(0, 0, 0), englishWording)).toBeNull();
+    expect(learningTexts(undefined, englishWording)).toBeNull();
   });
 });
 
 describe("the workouts of a day", () => {
   const workoutsOf = (workouts: readonly GymWorkout[]) =>
-    workoutsTexts(gymDay(workouts));
+    workoutsTexts(gymDay(workouts), englishWording);
 
   it("are nothing on a day without a workout, and while the day is loading", () => {
     expect(workoutsOf([])).toBeNull();
-    expect(workoutsTexts(undefined)).toBeNull();
+    expect(workoutsTexts(undefined, englishWording)).toBeNull();
   });
 
   it("show the routine, then the start, the sets and the duration", () => {

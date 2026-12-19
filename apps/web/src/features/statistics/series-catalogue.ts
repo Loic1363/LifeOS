@@ -3,40 +3,8 @@ import {
   STATISTICS_SERIES,
   type StatisticsSeriesKey,
 } from "@lifeos/contracts";
-import { areaNames } from "../../style";
-import {
-  LINE_PATTERNS,
-  areaLabels,
-  type LinePattern,
-  type OverlayArea,
-} from "../../ui";
-
-export const SERIES_LABELS: Readonly<Record<StatisticsSeriesKey, string>> = {
-  weight: "Weight",
-  sleepScore: "Sleep score",
-  sleepDuration: "Sleep duration",
-  deepSleep: "Deep sleep",
-  lightSleep: "Light sleep",
-  remSleep: "REM sleep",
-  awakeTime: "Time awake",
-  steps: "Steps",
-  runningDistance: "Running",
-  restingHeartRate: "Resting heart rate",
-  stress: "Stress",
-  bodyBattery: "Body Battery",
-  alcoholicDrinks: "Alcoholic drinks",
-  coffee: "Coffee",
-  water: "Water",
-  outings: "Outings",
-  mood: "Mood",
-  energy: "Energy",
-  gymSets: "Gym sets",
-  englishTime: "English time",
-  pagesRead: "Pages read",
-  newWords: "New words",
-};
-
-export const NEUTRAL_GROUP_LABEL = "Mood and energy";
+import { areaNames, type Wording } from "../../style";
+import { LINE_PATTERNS, type LinePattern, type OverlayArea } from "../../ui";
 
 export interface CatalogueSeries {
   readonly key: StatisticsSeriesKey;
@@ -51,28 +19,49 @@ export interface SeriesGroup {
   readonly series: readonly CatalogueSeries[];
 }
 
-function groupOf(area: OverlayArea): SeriesGroup {
+const AREAS_IN_ORDER: readonly OverlayArea[] = [...areaNames, "neutral"];
+
+function seriesOfArea(area: OverlayArea): readonly StatisticsSeriesKey[] {
+  return STATISTICS_SERIES.filter(
+    (key) => STATISTICS_AREA_OF_SERIES[key] === area,
+  );
+}
+
+export const SERIES_IN_ORDER: readonly StatisticsSeriesKey[] =
+  AREAS_IN_ORDER.flatMap(seriesOfArea);
+
+export function seriesLabel(
+  key: StatisticsSeriesKey,
+  { messages }: Wording,
+): string {
+  return messages.statistics.series[key];
+}
+
+export function areaGroupLabel(
+  area: OverlayArea,
+  { messages }: Wording,
+): string {
+  return area === "neutral"
+    ? messages.statistics.moodAndEnergy
+    : messages.common.areas[area];
+}
+
+function groupOf(area: OverlayArea, wording: Wording): SeriesGroup {
   return {
     area,
-    label: area === "neutral" ? NEUTRAL_GROUP_LABEL : areaLabels[area],
-    series: STATISTICS_SERIES.filter(
-      (key) => STATISTICS_AREA_OF_SERIES[key] === area,
-    ).map((key, index) => ({
+    label: areaGroupLabel(area, wording),
+    series: seriesOfArea(area).map((key, index) => ({
       key,
-      label: SERIES_LABELS[key],
+      label: seriesLabel(key, wording),
       area,
       pattern: LINE_PATTERNS[index] ?? "solid",
     })),
   };
 }
 
-export const SERIES_GROUPS: readonly SeriesGroup[] = [
-  ...areaNames,
-  "neutral" as const,
-].map(groupOf);
-
-export const SERIES_IN_ORDER: readonly StatisticsSeriesKey[] =
-  SERIES_GROUPS.flatMap(({ series }) => series.map(({ key }) => key));
+export function seriesGroups(wording: Wording): readonly SeriesGroup[] {
+  return AREAS_IN_ORDER.map((area) => groupOf(area, wording));
+}
 
 const MEASURED_FROM_ZERO: ReadonlySet<StatisticsSeriesKey> = new Set([
   "awakeTime",

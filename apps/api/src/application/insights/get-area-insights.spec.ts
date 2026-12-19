@@ -56,27 +56,28 @@ function useCase(
 
 describe("GetAreaInsights", () => {
   it("answers for the log day when no date is given", async () => {
-    expect((await useCase().execute("sleep")).date).toEqual(MONDAY);
+    expect((await useCase().execute("sleep", "en")).date).toEqual(MONDAY);
     expect(
-      (await useCase({ now: THREE_AT_NIGHT_ON_MONDAY }).execute("sleep")).date,
+      (await useCase({ now: THREE_AT_NIGHT_ON_MONDAY }).execute("sleep", "en"))
+        .date,
     ).toEqual(SUNDAY);
   });
 
   it("answers for a given past day and refuses a future one", async () => {
-    expect((await useCase().execute("sleep", "2026-11-10")).date).toEqual(
+    expect((await useCase().execute("sleep", "en", "2026-11-10")).date).toEqual(
       unsafeCalendarDate(2026, 11, 10),
     );
-    await expect(useCase().execute("sleep", "2026-11-17")).rejects.toThrow(
-      InvalidInputError,
-    );
-    await expect(useCase().execute("sleep", "yesterday")).rejects.toThrow(
+    await expect(
+      useCase().execute("sleep", "en", "2026-11-17"),
+    ).rejects.toThrow(InvalidInputError);
+    await expect(useCase().execute("sleep", "en", "yesterday")).rejects.toThrow(
       InvalidInputError,
     );
   });
 
   it("lists the charts of each area, without a sentence while nothing is recorded", async () => {
     const chartsOf = async (area: InsightArea) =>
-      (await useCase().execute(area)).charts.map((chart) => chart.chart);
+      (await useCase().execute(area, "en")).charts.map((chart) => chart.chart);
 
     expect(await chartsOf("body")).toEqual(["weight"]);
     expect(await chartsOf("sleep")).toEqual(["sleepScore", "sleepStages"]);
@@ -95,7 +96,7 @@ describe("GetAreaInsights", () => {
     ]);
     expect(await chartsOf("gym")).toEqual([]);
     for (const area of INSIGHT_AREAS) {
-      const view = await useCase().execute(area);
+      const view = await useCase().execute(area, "en");
       expect(view.area).toBe(area);
       expect(view.charts.every((chart) => chart.insight === null)).toBe(true);
     }
@@ -110,7 +111,7 @@ describe("GetAreaInsights", () => {
       ]),
     });
 
-    const view = await useCase({ garminRecords }).execute("sleep");
+    const view = await useCase({ garminRecords }).execute("sleep", "en");
 
     expect(view.charts[0]?.insight).toMatchObject({
       text: "79 last night, your best in 45 nights",
@@ -126,7 +127,7 @@ describe("GetAreaInsights", () => {
       sleeps: nightsEndingOn(MONDAY, [95, 95, ...yearOfNights, 79]),
     });
 
-    const view = await useCase({ garminRecords }).execute("sleep");
+    const view = await useCase({ garminRecords }).execute("sleep", "en");
 
     expect(view.charts[0]?.insight?.text).toBe(
       "79 last night, your best in 365 nights",
@@ -140,6 +141,7 @@ describe("GetAreaInsights", () => {
 
     const view = await useCase({ garminRecords }).execute(
       "sleep",
+      "en",
       "2026-11-15",
     );
 
@@ -164,7 +166,7 @@ describe("GetAreaInsights", () => {
       ),
     );
 
-    const view = await useCase({ dayLogs, goals }).execute("body");
+    const view = await useCase({ dayLogs, goals }).execute("body", "en");
 
     expect(view.charts).toMatchObject([
       {
@@ -187,7 +189,7 @@ describe("GetAreaInsights", () => {
       });
     }
 
-    const view = await useCase({ gym }).execute("gym");
+    const view = await useCase({ gym }).execute("gym", "en");
 
     expect(view.charts).toMatchObject([
       {

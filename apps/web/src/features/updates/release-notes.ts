@@ -152,9 +152,3 @@ export function foldedNotes(
   }
   return folded;
 }
-
-export function showAllLabel(blocks: readonly NotesBlock[]): string {
-  return `Show all ${String(noteItemCount(blocks))}`;
-}
-
-export const SHOW_LESS_LABEL = "Show less";

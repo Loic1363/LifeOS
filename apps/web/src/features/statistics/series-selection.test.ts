@@ -1,6 +1,7 @@
 import { STATISTICS_SERIES } from "@lifeos/contracts";
+import { englishWording } from "../../style";
 import { describe, expect, it } from "vitest";
-import { SERIES_GROUPS, SERIES_IN_ORDER } from "./series-catalogue";
+import { seriesGroups, SERIES_IN_ORDER } from "./series-catalogue";
 import {
   MAIN_SERIES,
   SERIES_PRESETS,
@@ -13,7 +14,7 @@ import {
 
 describe("the catalogue", () => {
   it("holds every series once, in the order of the sidebar, then mood and energy", () => {
-    expect(SERIES_GROUPS.map(({ label }) => label)).toEqual([
+    expect(seriesGroups(englishWording).map(({ label }) => label)).toEqual([
       "Body",
       "Sleep",
       "Activity",
@@ -28,12 +29,14 @@ describe("the catalogue", () => {
   });
 
   it("gives each series of an area its own line, whatever is switched on", () => {
-    for (const { series } of SERIES_GROUPS) {
+    for (const { series } of seriesGroups(englishWording)) {
       expect(new Set(series.map(({ pattern }) => pattern)).size).toBe(
         series.length,
       );
     }
-    expect(SERIES_GROUPS[1]?.series.map(({ pattern }) => pattern)).toEqual([
+    expect(
+      seriesGroups(englishWording)[1]?.series.map(({ pattern }) => pattern),
+    ).toEqual([
       "solid",
       "dashed",
       "dotted",
@@ -59,9 +62,9 @@ describe("the presets", () => {
   });
 
   it("start with five solid lines of five areas", () => {
-    const entries = SERIES_GROUPS.flatMap(({ series }) => series).filter(
-      ({ key }) => MAIN_SERIES.includes(key),
-    );
+    const entries = seriesGroups(englishWording)
+      .flatMap(({ series }) => series)
+      .filter(({ key }) => MAIN_SERIES.includes(key));
 
     expect(entries).toHaveLength(5);
     expect(new Set(entries.map(({ area }) => area)).size).toBe(5);

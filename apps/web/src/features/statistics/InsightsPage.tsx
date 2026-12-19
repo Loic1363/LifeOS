@@ -4,11 +4,8 @@ import type {
 } from "@lifeos/contracts";
 import { useMemo, useRef, type ReactElement } from "react";
 import { useStatisticsInsights } from "../../data";
-import { EmptySurface, OverlayChart, useTheme } from "../../ui";
+import { EmptySurface, OverlayChart, useTheme, useWording } from "../../ui";
 import {
-  CHART_NOTE,
-  CHART_TITLE,
-  EMPTY_CHART,
   FEWEST_SERIES,
   chartSummary,
   chosenViews,
@@ -50,16 +47,21 @@ function Content({
   onAsked,
   onSeries,
 }: ContentProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.statistics.overview;
   const chart = useRef<HTMLElement>(null);
   const chosen = useMemo(
     () => chosenSeries ?? firstSeriesOf(answer),
     [chosenSeries, answer],
   );
-  const views = useMemo(() => chosenViews(answer, chosen), [answer, chosen]);
+  const views = useMemo(
+    () => chosenViews(answer, chosen, wording),
+    [answer, chosen, wording],
+  );
   const days = useMemo(() => daysOf(answer), [answer]);
 
   if (answer.readiness.state === "noData") {
-    return <EmptySurface message={noDataMessage(answer)} size="lg" />;
+    return <EmptySurface message={noDataMessage(answer, wording)} size="lg" />;
   }
   return (
     <div
@@ -68,7 +70,7 @@ function Content({
       data-refreshing={refreshing}
       aria-busy={refreshing}
     >
-      <InsightSentences sentences={sentenceViews(answer)} />
+      <InsightSentences sentences={sentenceViews(answer, wording)} />
       <InsightsColumns
         layout={layout}
         rail={
@@ -90,18 +92,18 @@ function Content({
         <section
           ref={chart}
           className={styles["block"]}
-          aria-label={CHART_TITLE}
+          aria-label={words.chart}
         >
-          <h2 className={styles["heading"]}>{CHART_TITLE}</h2>
+          <h2 className={styles["heading"]}>{words.chart}</h2>
           <SeriesPicker views={views} onChoose={onSeries} />
           <OverlayChart
-            title={CHART_TITLE}
-            summary={chartSummary(views, answer)}
-            emptyMessage={EMPTY_CHART}
+            title={words.chart}
+            summary={chartSummary(views, answer, wording)}
+            emptyMessage={words.emptyChart}
             series={views}
             days={days}
           />
-          <p className={styles["quiet"]}>{CHART_NOTE}</p>
+          <p className={styles["quiet"]}>{words.chartNote}</p>
         </section>
         <WeekdayAverages views={views} columns={layout.columns} />
       </InsightsColumns>
@@ -116,7 +118,8 @@ export function InsightsPage({
   onTab,
   onSeries,
 }: InsightsPageProps): ReactElement {
-  const query = useStatisticsInsights(asked);
+  const wording = useWording();
+  const query = useStatisticsInsights(asked, wording.language);
   const { sizesPx } = useTheme().scale;
   return (
     <InsightsPeriodFrame

@@ -6,26 +6,9 @@ import type {
   RoadStop,
 } from "@lifeos/contracts";
 import { roadMapTilesAddress, toLocalDate } from "../../../data";
-import {
-  formatDate,
-  formatDistance,
-  formatDuration,
-  formatFullMonthYear,
-  formatTime,
-  formatTimeSpan,
-  formatWeekday,
-  formatWeekName,
-  formatWholeKilometres,
-} from "../../../style";
+import { formatCapitalized, type Wording } from "../../../style";
 import type { DayBar, MapBackground, RouteLine, RoutePoint } from "../../../ui";
 
-export const ROAD_TITLE = "On the road";
-export const ROAD_UNAVAILABLE = "Road data could not be read";
-export const NO_DRIVE_TODAY = "No drive today";
-export const NO_DRIVE_THIS_DAY = "No drive this day";
-export const UNNAMED_STOP = "Stop";
-export const NO_MAP_BACKGROUND = "Map background not installed";
-export const SHOW_FEWER_STOPS = "Show fewer";
 export const STOPS_SHOWN = 5;
 
 const SEPARATOR = " · ";
@@ -75,28 +58,30 @@ export type RoadView =
 
 type DrivenDay = Extract<RoadDayResponse, { state: "ready" | "empty" }>;
 
-function localDayOf(instant: Date): string {
-  return formatDate(instant);
-}
-
-export function stopTimes(stop: RoadStop): string {
+export function stopTimes(stop: RoadStop, wording: Wording): string {
+  const { formatTime, formatTimeSpan, formatWeekday } = wording.formats;
   const arrived = new Date(stop.arrivedAt);
   const left = new Date(stop.leftAt);
   const departure = formatTime(left);
   return formatTimeSpan(
     formatTime(arrived),
-    localDayOf(arrived) === localDayOf(left)
+    arrived.toDateString() === left.toDateString()
       ? departure
       : `${formatWeekday(left)} ${departure}`,
   );
 }
 
-function stopView(stop: RoadStop, index: number): RoadStopView {
+function stopView(
+  stop: RoadStop,
+  index: number,
+  wording: Wording,
+): RoadStopView {
+  const words = wording.messages.today.road;
   return {
     key: `${stop.arrivedAt}-${String(index)}`,
-    name: stop.name ?? UNNAMED_STOP,
+    name: stop.name ?? words.stop,
     named: stop.named && stop.name !== null,
-    times: stopTimes(stop),
+    times: stopTimes(stop, wording),
   };
 }
 
@@ -116,33 +101,37 @@ export function placesOf(stops: readonly RoadStop[]): readonly RoutePoint[] {
   return [...places.values()];
 }
 
-function countText(count: number, name: string): string {
-  return `${String(count)} ${count === 1 ? name : `${name}s`}`;
+export function drivesText(drives: number, wording: Wording): string {
+  const words = wording.messages.today.road;
+  return drives === 0 ? words.noDrive : words.drives(drives);
 }
 
-export function drivesText(drives: number): string {
-  return drives === 0 ? "No drive" : countText(drives, "drive");
-}
-
-function routeView(day: RoadReadyDay): RoadRouteView | null {
+function routeView(day: RoadReadyDay, wording: Wording): RoadRouteView | null {
+  const words = wording.messages.today.road;
   if (day.track.lines.length === 0) {
     return null;
   }
   const places = placesOf(day.stops);
-  const marked =
-    places.length === 0
-      ? ""
-      : ` and ${countText(places.length, "place")} where you stopped`;
   return {
     lines: day.track.lines.map((line) =>
       line.map(([latitude, longitude]) => ({ latitude, longitude })),
     ),
     places,
-    label: `Map of the day's track${marked}`,
+    label:
+      places.length === 0
+        ? words.trackMap
+        : words.trackMapWithPlaces(places.length),
   };
 }
 
-function periodsView(day: DrivenDay): RoadPeriodsView {
+function periodsView(day: DrivenDay, wording: Wording): RoadPeriodsView {
+  const {
+    formatDistance,
+    formatFullMonthYear,
+    formatWeekday,
+    formatWeekName,
+    formatWholeKilometres,
+  } = wording.formats;
   return {
     week: formatWeekName(day.week.isoWeek),
     days: day.week.days.map(({ date, distanceMeters }) => {
@@ -157,7 +146,9 @@ function periodsView(day: DrivenDay): RoadPeriodsView {
     }),
     totals: [
       {
-        name: formatFullMonthYear(toLocalDate(`${day.month.month}-01`)),
+        name: formatCapitalized(
+          formatFullMonthYear(toLocalDate(`${day.month.month}-01`)),
+        ),
         distance: formatWholeKilometres(day.month.distanceMeters),
       },
       {
@@ -175,30 +166,30 @@ export interface RoadAnswer {
   readonly today: CalendarDateText | undefined;
 }
 
-export function roadView({
-  day,
-  failed,
-  knownNotConfigured,
-  today,
-}: RoadAnswer): RoadView {
+export function roadView(
+  { day, failed, knownNotConfigured, today }: RoadAnswer,
+  wording: Wording,
+): RoadView {
+  const { formatDistance, formatDuration } = wording.formats;
+  const words = wording.messages.today.road;
   if (day === undefined) {
     if (knownNotConfigured) {
       return { state: "hidden" };
     }
     return failed
-      ? { state: "unavailable", message: ROAD_UNAVAILABLE }
+      ? { state: "unavailable", message: words.unavailable }
       : { state: "loading" };
   }
   switch (day.state) {
     case "not_configured":
       return { state: "hidden" };
     case "unavailable":
-      return { state: "unavailable", message: ROAD_UNAVAILABLE };
+      return { state: "unavailable", message: words.unavailable };
     case "empty":
       return {
         state: "empty",
-        message: day.date === today ? NO_DRIVE_TODAY : NO_DRIVE_THIS_DAY,
-        periods: periodsView(day),
+        message: day.date === today ? words.noDriveToday : words.noDriveThisDay,
+        periods: periodsView(day, wording),
       };
     case "ready":
       return {
@@ -207,16 +198,12 @@ export function roadView({
           formatDistance(day.day.distanceMeters),
           formatDuration(day.day.durationSeconds),
         ].join(SEPARATOR),
-        drives: drivesText(day.day.drives),
-        stops: day.stops.map(stopView),
-        route: routeView(day),
-        periods: periodsView(day),
+        drives: drivesText(day.day.drives, wording),
+        stops: day.stops.map((stop, index) => stopView(stop, index, wording)),
+        route: routeView(day, wording),
+        periods: periodsView(day, wording),
       };
   }
-}
-
-export function moreStopsText(hidden: number): string {
-  return `Show ${String(hidden)} more`;
 }
 
 export function mapBackgroundOf(

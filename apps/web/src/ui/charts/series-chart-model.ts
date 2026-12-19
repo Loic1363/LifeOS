@@ -187,7 +187,7 @@ function lineChartModel(
     step: "day",
     slots: slotsOf(days, "day"),
     positions,
-    timeTicks: dayTicksOf(x, box, style.metrics.tickSpacing).map((tick) => ({
+    timeTicks: dayTicksOf(x, box, style).map((tick) => ({
       key: tick.date.toISOString(),
       x: tick.x,
       label: tick.label,
@@ -281,7 +281,7 @@ function slotTicksOf(
   positions: readonly number[],
   step: SlotStep,
   box: PlotBox,
-  { metrics }: ChartStyle,
+  { metrics, wording }: ChartStyle,
 ): readonly LabelledTime[] {
   const every = Math.max(
     1,
@@ -294,7 +294,7 @@ function slotTicksOf(
           {
             key: slot.from.toISOString(),
             x: positions[index] ?? box.left,
-            label: slotLabel(slot, step, index === first),
+            label: slotLabel(slot, step, index === first, wording),
           },
         ]
       : [],

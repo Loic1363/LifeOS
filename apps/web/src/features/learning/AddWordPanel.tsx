@@ -28,6 +28,7 @@ import {
   StatusNote,
   TextArea,
   TextField,
+  useWording,
 } from "../../ui";
 import {
   DICTIONARY_PREVIEW_LENGTH,
@@ -45,13 +46,8 @@ import {
 } from "./add-word";
 import { useDebouncedValue } from "./use-debounced-value";
 import { useLearningAction } from "./use-learning-action";
-import {
-  PART_OF_SPEECH_LABELS,
-  PART_OF_SPEECH_OPTIONS,
-  TRANSLATION_NOTES,
-  quoted,
-} from "./vocabulary-view";
 import styles from "./vocabulary.module.css";
+import type { Wording } from "../../style";
 
 export interface AddWordPanelProps {
   place: WordPlace;
@@ -60,18 +56,23 @@ export interface AddWordPanelProps {
   onClose: () => void;
 }
 
-export const ADD_WORD_TITLE = "Add a word";
-export const TERM_FIELD = "Word or expression";
-export const DICTIONARY_UNREACHABLE = "The dictionary can't be reached.";
-export const WRITE_OWN = "Write my own meaning";
-export const SAME_MEANING = "Same meaning";
-export const OTHER_MEANING = "Other meaning";
-export const MACHINE_TRANSLATION = "machine translation";
-export const NO_FRENCH_YET = "No French yet";
-
 type Meaning = "same" | "other";
 
 const OWN_CHOICE = "own";
+
+const PARTS_OF_SPEECH: readonly Sense["partOfSpeech"][] = [
+  "noun",
+  "verb",
+  "adjective",
+  "adverb",
+  "pronoun",
+  "preposition",
+  "conjunction",
+  "determiner",
+  "interjection",
+  "phrase",
+  "other",
+];
 
 function existingChoice(senseId: number): string {
   return `existing:${String(senseId)}`;
@@ -116,11 +117,12 @@ function Choice({
 function definitionLine(
   partOfSpeech: Sense["partOfSpeech"],
   definition: string | null,
+  { messages }: Wording,
 ): ReactElement {
   return (
     <span className={styles["definition"]}>
       <span className={styles["partOfSpeech"]}>
-        {PART_OF_SPEECH_LABELS[partOfSpeech]}
+        {messages.entry.words.partsOfSpeech[partOfSpeech]}
       </span>
       {definition !== null && ` · ${definition}`}
     </span>
@@ -128,32 +130,36 @@ function definitionLine(
 }
 
 function OfferedSense({ sense }: { sense: LookupSense }): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.words;
   return (
     <>
       <span
         className={styles["meaning"]}
         data-missing={sense.translation === null}
       >
-        {sense.translation ?? NO_FRENCH_YET}
+        {sense.translation ?? words.noFrenchYet}
         {sense.translationOrigin === "machine" && (
-          <span className={styles["origin"]}>{MACHINE_TRANSLATION}</span>
+          <span className={styles["origin"]}>{words.machineTranslation}</span>
         )}
       </span>
-      {definitionLine(sense.partOfSpeech, sense.definition)}
+      {definitionLine(sense.partOfSpeech, sense.definition, wording)}
       {sense.example !== null && (
-        <span className={styles["quote"]}>{quoted(sense.example)}</span>
+        <span className={styles["quote"]}>{words.quoted(sense.example)}</span>
       )}
     </>
   );
 }
 
 function StoredSense({ sense }: { sense: Sense }): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.words;
   return (
     <>
       <span className={styles["meaning"]}>
-        {sense.translation ?? sense.ownNote ?? NO_FRENCH_YET}
+        {sense.translation ?? sense.ownNote ?? words.noFrenchYet}
       </span>
-      {definitionLine(sense.partOfSpeech, sense.definition)}
+      {definitionLine(sense.partOfSpeech, sense.definition, wording)}
       {sense.translation !== null && sense.ownNote !== null && (
         <span className={styles["definition"]}>{sense.ownNote}</span>
       )}
@@ -167,14 +173,18 @@ interface DraftFieldsProps {
 }
 
 function DraftFields({ draft, onChange }: DraftFieldsProps): ReactElement {
+  const words = useWording().messages.entry.words;
   return (
     <div className={styles["fields"]}>
       {draft.source === "own" && (
         <div>
           <PillMenu
-            label="Part of speech"
+            label={words.partOfSpeech}
             value={draft.partOfSpeech}
-            options={PART_OF_SPEECH_OPTIONS}
+            options={PARTS_OF_SPEECH.map((value) => ({
+              value,
+              label: words.partsOfSpeech[value],
+            }))}
             onChange={(partOfSpeech) => {
               onChange({ ...draft, partOfSpeech });
             }}
@@ -182,7 +192,7 @@ function DraftFields({ draft, onChange }: DraftFieldsProps): ReactElement {
         </div>
       )}
       <TextField
-        label="French translation"
+        label={words.frenchTranslation}
         value={draft.translation}
         width="full"
         maxLength={SENSE_TRANSLATION_MAX_LENGTH}
@@ -192,7 +202,7 @@ function DraftFields({ draft, onChange }: DraftFieldsProps): ReactElement {
       />
       {draft.source === "own" && (
         <TextArea
-          label="English definition (optional)"
+          label={words.englishDefinition}
           value={draft.definition}
           maxLength={SENSE_DEFINITION_MAX_LENGTH}
           onChange={(definition) => {
@@ -201,9 +211,9 @@ function DraftFields({ draft, onChange }: DraftFieldsProps): ReactElement {
         />
       )}
       <TextArea
-        label="Own note (optional)"
+        label={words.ownNote}
         value={draft.ownNote}
-        placeholder="When the dictionary meaning is not quite right"
+        placeholder={words.ownNotePlaceholder}
         maxLength={SENSE_NOTE_MAX_LENGTH}
         onChange={(ownNote) => {
           onChange({ ...draft, ownNote });
@@ -224,17 +234,19 @@ interface MeaningsProps {
 function lookupNote(
   term: string,
   lookup: VocabularyLookupResponse | undefined,
+  { messages }: Wording,
 ): string | null {
+  const { baseForm, noEntry, noEntrySuggestion, quoted } = messages.entry.words;
   if (lookup === undefined) {
     return null;
   }
   if (!lookup.found) {
     return lookup.termTranslation === null
-      ? `No dictionary entry for ${quoted(term)}. Write the meaning yourself.`
-      : `No dictionary entry for ${quoted(term)}. Machine translation suggests ${quoted(lookup.termTranslation)}.`;
+      ? noEntry(quoted(term))
+      : noEntrySuggestion(quoted(term), quoted(lookup.termTranslation));
   }
   return isAnotherForm(lookup.term, lookup.headword)
-    ? `Showing ${quoted(lookup.headword)}, the base form of ${quoted(lookup.term)}.`
+    ? baseForm(quoted(lookup.headword), quoted(lookup.term))
     : null;
 }
 
@@ -245,6 +257,8 @@ function Meanings({
   today,
   onSaved,
 }: MeaningsProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.words;
   const groupName = useId();
   const lookup = useWordLookup(term);
   const found = lookup.data;
@@ -301,7 +315,7 @@ function Meanings({
     sightingInputOf(place, { page, day: sightingDay, line, contextNote });
 
   const save = (): void => {
-    const refused = pageProblem(place, page);
+    const refused = pageProblem(place, page, wording);
     if (refused !== null) {
       setProblem(refused);
       return;
@@ -314,7 +328,7 @@ function Meanings({
         void action
           .run(
             () => actions.addSighting(sense.id, sighting()),
-            "The sighting couldn't be saved.",
+            words.sightingFailed,
           )
           .then((saved) => {
             if (saved) {
@@ -327,7 +341,7 @@ function Meanings({
     if (draft === null) {
       return;
     }
-    const missing = draftProblem(draft);
+    const missing = draftProblem(draft, wording);
     if (missing !== null) {
       setProblem(missing);
       return;
@@ -345,7 +359,7 @@ function Meanings({
                 ...input,
               })
             : actions.addSense(existing.id, input),
-        "The word couldn't be saved.",
+        words.wordFailed,
       )
       .then((saved) => {
         if (saved) {
@@ -354,13 +368,13 @@ function Meanings({
       });
   };
 
-  const note = lookupNote(term, found);
+  const note = lookupNote(term, found, wording);
   const dictionaryDown =
     lookup.isError && isDictionaryUnavailable(lookup.error);
   const translationNote =
     found === undefined || found.translation === "complete"
       ? null
-      : TRANSLATION_NOTES[found.translation];
+      : words.translationNotes[found.translation];
   const canSave = addsSighting ? chosen !== null : draft !== null;
 
   return (
@@ -368,7 +382,7 @@ function Meanings({
       {existing !== null && (
         <fieldset className={styles["choices"]}>
           <legend className={styles["legend"]}>
-            {quoted(existing.term)} is already in your vocabulary
+            {words.alreadyKnown(words.quoted(existing.term))}
           </legend>
           <Choice
             name={`${groupName}-meaning`}
@@ -378,9 +392,9 @@ function Meanings({
               switchMeaning("same");
             }}
           >
-            <span className={styles["meaning"]}>{SAME_MEANING}</span>
+            <span className={styles["meaning"]}>{words.sameMeaning}</span>
             <span className={styles["definition"]}>
-              Pick the meaning below and add where you met it again
+              {words.sameMeaningHint}
             </span>
           </Choice>
           <Choice
@@ -391,16 +405,16 @@ function Meanings({
               switchMeaning("other");
             }}
           >
-            <span className={styles["meaning"]}>{OTHER_MEANING}</span>
+            <span className={styles["meaning"]}>{words.otherMeaning}</span>
             <span className={styles["definition"]}>
-              Add a new meaning, from the dictionary or by hand
+              {words.otherMeaningHint}
             </span>
           </Choice>
         </fieldset>
       )}
       {addsSighting ? (
         <fieldset className={styles["choices"]}>
-          <legend className={styles["legend"]}>Your meanings</legend>
+          <legend className={styles["legend"]}>{words.yourMeanings}</legend>
           {existing.senses.map((sense) => (
             <Choice
               key={sense.id}
@@ -417,22 +431,22 @@ function Meanings({
         <>
           {lookup.isPending && lookup.fetchStatus !== "idle" && (
             <p className={styles["note"]} role="status">
-              Looking up {quoted(term)}…
+              {words.lookingUp(words.quoted(term))}
             </p>
           )}
           {lookup.isError && (
             <p className={styles["notice"]} role="alert">
               <span className={styles["problem"]}>
-                {dictionaryDown ? DICTIONARY_UNREACHABLE : "The lookup failed."}
+                {dictionaryDown ? words.unreachable : words.lookupFailed}
               </span>
               <LinkButton
                 onClick={() => {
                   void lookup.refetch();
                 }}
               >
-                Try again
+                {wording.messages.common.tryAgain}
               </LinkButton>
-              <span>You can still write the meaning yourself.</span>
+              <span>{words.writeYourself}</span>
             </p>
           )}
           {note !== null && <p className={styles["note"]}>{note}</p>}
@@ -445,8 +459,8 @@ function Meanings({
             <fieldset className={styles["choices"]}>
               <legend className={styles["legend"]}>
                 {offered.length === 0
-                  ? "Meaning"
-                  : `Which meaning of ${quoted(headword)}?`}
+                  ? words.meaning
+                  : words.whichMeaning(words.quoted(headword))}
               </legend>
               {shown.map((sense, index) => (
                 <Choice
@@ -465,7 +479,7 @@ function Meanings({
                 chosen={chosen}
                 onChoose={choose}
               >
-                <span className={styles["meaning"]}>{WRITE_OWN}</span>
+                <span className={styles["meaning"]}>{words.writeOwn}</span>
               </Choice>
             </fieldset>
           )}
@@ -476,7 +490,7 @@ function Meanings({
                   setShowsAll(true);
                 }}
               >
-                Show all {offered.length} meanings
+                {words.showAll(offered.length)}
               </LinkButton>
             </div>
           )}
@@ -496,7 +510,7 @@ function Meanings({
           <div className={styles["fieldRow"]}>
             {place.kind === "book" && (
               <TextField
-                label="Page"
+                label={words.page}
                 value={page}
                 width="md"
                 inputMode="numeric"
@@ -510,7 +524,7 @@ function Meanings({
             )}
             {sightingDay !== undefined && (
               <DateField
-                label="Day"
+                label={words.day}
                 value={sightingDay}
                 {...(today === undefined ? {} : { max: today })}
                 onChange={setChosenDay}
@@ -518,19 +532,15 @@ function Meanings({
             )}
           </div>
           <TextArea
-            label={
-              place.kind === "book"
-                ? "Line read (optional)"
-                : "Line heard (optional)"
-            }
+            label={place.kind === "book" ? words.lineRead : words.lineHeard}
             value={line}
             maxLength={SIGHTING_LINE_MAX_LENGTH}
             onChange={setLine}
           />
           <TextArea
-            label="Context note (optional)"
+            label={words.contextNote}
             value={contextNote}
-            placeholder="What it meant in that scene"
+            placeholder={words.contextPlaceholder}
             maxLength={SIGHTING_NOTE_MAX_LENGTH}
             onChange={setContextNote}
           />
@@ -545,10 +555,10 @@ function Meanings({
         <div className={styles["actions"]}>
           <Button variant="primary" disabled={action.pending} onClick={save}>
             {addsSighting
-              ? "Save sighting"
+              ? words.saveSighting
               : existing === null
-                ? "Save word"
-                : "Save meaning"}
+                ? words.saveWord
+                : words.saveMeaning}
           </Button>
         </div>
       )}
@@ -562,6 +572,8 @@ export function AddWordPanel({
   debounceMilliseconds,
   onClose,
 }: AddWordPanelProps): ReactElement {
+  const { common, entry } = useWording().messages;
+  const { words } = entry;
   const today = useDefaultDay().data?.date;
   const [term, setTerm] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
@@ -570,12 +582,12 @@ export function AddWordPanel({
   return (
     <SidePanel
       open
-      label={ADD_WORD_TITLE}
-      closeLabel="Close the word panel"
+      label={words.title}
+      closeLabel={words.closePanel}
       onClose={onClose}
       header={
         <div className={styles["heading"]}>
-          <h2 className={styles["legend"]}>{ADD_WORD_TITLE}</h2>
+          <h2 className={styles["legend"]}>{words.title}</h2>
           <p className={styles["place"]} title={place.title}>
             {place.title}
           </p>
@@ -583,14 +595,14 @@ export function AddWordPanel({
       }
       footer={
         <>
-          <span className={styles["note"]}>Each word is saved on its own</span>
-          <Button onClick={onClose}>Done</Button>
+          <span className={styles["note"]}>{words.savedOnItsOwn}</span>
+          <Button onClick={onClose}>{common.done}</Button>
         </>
       }
     >
       <div className={styles["flow"]}>
         <TextField
-          label={TERM_FIELD}
+          label={words.term}
           value={term}
           width="full"
           scale="display"
@@ -605,7 +617,7 @@ export function AddWordPanel({
         {saved !== null && term === "" && (
           <StatusNote
             tone="success"
-            text={`Saved ${quoted(saved)}. Type the next word, or close.`}
+            text={words.saved(words.quoted(saved))}
             indicator="dot"
           />
         )}

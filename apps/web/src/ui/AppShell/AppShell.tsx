@@ -12,6 +12,7 @@ import { IconButton } from "../IconButton/IconButton";
 import styles from "./AppShell.module.css";
 import { useNarrowViewport } from "./use-narrow-viewport";
 import { useWidthClass } from "./use-width-class";
+import { useWording } from "../wording/WordingProvider";
 
 export interface AppShellProps {
   sidebar: ReactNode;
@@ -28,6 +29,7 @@ export function AppShell({
   bleed = false,
   children,
 }: AppShellProps): ReactElement {
+  const words = useWording().messages.frame;
   const narrow = useNarrowViewport();
   const width = useWidthClass();
   const [drawerRequested, setDrawerRequested] = useState(false);
@@ -81,14 +83,14 @@ export function AppShell({
             className={styles["drawer"]}
             role="dialog"
             aria-modal="true"
-            aria-label="Navigation"
+            aria-label={words.navigation}
             onClick={closeDrawerOnNavigation}
           >
             {sidebar}
             <div className={styles["drawerClose"]}>
               <IconButton
                 icon={<Icon glyph={CloseIcon} />}
-                label="Close navigation"
+                label={words.closeNavigation}
                 onClick={closeDrawer}
               />
             </div>
@@ -100,7 +102,7 @@ export function AppShell({
           {narrow && (
             <IconButton
               icon={<Icon glyph={HamburgerMenuIcon} />}
-              label="Open navigation"
+              label={words.openNavigation}
               onClick={() => {
                 setDrawerRequested(true);
               }}

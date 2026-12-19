@@ -22,7 +22,11 @@ import {
   useWordDetail,
   type VocabularyActions,
 } from "../../data";
-import { formatDayMonthYear, formatTimesMet } from "../../style";
+import {
+  formatDayMonthYear,
+  formatTimesMet,
+  englishWording,
+} from "../../style";
 import {
   Button,
   DateField,
@@ -116,7 +120,7 @@ function SightingEditor({
   };
 
   const save = (): void => {
-    const refused = pageProblem(place, draft.page);
+    const refused = pageProblem(place, draft.page, englishWording);
     setProblem(refused);
     if (refused !== null) {
       return;
@@ -293,7 +297,7 @@ function SenseEditor({
   };
 
   const save = (): void => {
-    const missing = draftProblem(draft);
+    const missing = draftProblem(draft, englishWording);
     setProblem(missing);
     if (missing !== null) {
       return;

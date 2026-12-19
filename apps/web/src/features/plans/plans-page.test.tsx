@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
 import { CRUNCH, PUSH_UP } from "../../../test/gym-fixtures";
 import { createDataClient, DataProvider } from "../../data";
-import { ACTION_FAILED } from "./OccurrenceActions";
 import {
   DELETE_QUESTION,
   EVERY_DAY,
@@ -411,7 +410,7 @@ describe("the Routines page, with routines", () => {
     fireEvent.click(within(vacuum).getByRole("button", { name: "Done" }));
 
     expect(await within(vacuum).findByRole("alert")).toHaveTextContent(
-      ACTION_FAILED,
+      "That couldn't be saved.",
     );
     expect(within(vacuum).getByText("Today")).toBeInTheDocument();
   });

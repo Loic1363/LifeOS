@@ -56,11 +56,36 @@ import {
 } from "./StyleGuideRoutes";
 import { TodayRoute } from "./TodayRoute";
 import { BookVocabularyRoute, SeriesVocabularyRoute } from "./VocabularyRoutes";
+import { EnglishScope } from "../ui";
+import { EnglishScreens } from "./EnglishScreens";
+
+const englishScreens: RouteObject[] = [
+  { path: STYLE_GUIDE_PATH, element: <StyleGuideIndexRoute /> },
+  {
+    path: STYLE_GUIDE_SECTION_PATH,
+    element: <StyleGuideSectionRoute />,
+  },
+  { path: SERIES_VOCABULARY_PATH, element: <SeriesVocabularyRoute /> },
+  { path: BOOK_VOCABULARY_PATH, element: <BookVocabularyRoute /> },
+  { path: AREA_PATH, element: <AreaRoute /> },
+  { path: CALENDAR_PATH, element: <CalendarRoute /> },
+  { path: PLANS_PATH, element: <PlansRoute /> },
+  { path: FORMER_PLANS_PATH, element: <FormerPlansRoute /> },
+  { path: CHARACTER_PATH, element: <CharacterRoute /> },
+  { path: ACHIEVEMENTS_PATH, element: <AchievementsRoute /> },
+  { path: SHOP_PATH, element: <ShopPage /> },
+  { path: FILES_PATH, element: <FilesRoute /> },
+  { path: FILES_FOLDER_PATH, element: <FilesRoute /> },
+];
 
 export const appRoutes: RouteObject[] = [
   {
     path: GUIDED_ROUTINE_PATH,
-    element: <GuidedRoute />,
+    element: (
+      <EnglishScope>
+        <GuidedRoute />
+      </EnglishScope>
+    ),
     errorElement: <RouteError />,
   },
   {
@@ -72,20 +97,6 @@ export const appRoutes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { index: true, element: <TodayRoute /> },
-          { path: STYLE_GUIDE_PATH, element: <StyleGuideIndexRoute /> },
-          {
-            path: STYLE_GUIDE_SECTION_PATH,
-            element: <StyleGuideSectionRoute />,
-          },
-          { path: SERIES_VOCABULARY_PATH, element: <SeriesVocabularyRoute /> },
-          { path: BOOK_VOCABULARY_PATH, element: <BookVocabularyRoute /> },
-          { path: AREA_PATH, element: <AreaRoute /> },
-          { path: CALENDAR_PATH, element: <CalendarRoute /> },
-          { path: PLANS_PATH, element: <PlansRoute /> },
-          { path: FORMER_PLANS_PATH, element: <FormerPlansRoute /> },
-          { path: CHARACTER_PATH, element: <CharacterRoute /> },
-          { path: ACHIEVEMENTS_PATH, element: <AchievementsRoute /> },
-          { path: SHOP_PATH, element: <ShopPage /> },
           { path: INSIGHTS_PATH, element: <InsightsRoute /> },
           { path: INSIGHTS_ALL_SERIES_PATH, element: <AllSeriesRoute /> },
           { path: INSIGHTS_MY_CHARTS_PATH, element: <MyChartsRoute /> },
@@ -96,8 +107,7 @@ export const appRoutes: RouteObject[] = [
           { path: SETTINGS_PATH, element: <SettingsRoute /> },
           { path: SETTINGS_VERSIONS_PATH, element: <VersionsRoute /> },
           { path: SETTINGS_STATUS_PATH, element: <SystemStatusRoute /> },
-          { path: FILES_PATH, element: <FilesRoute /> },
-          { path: FILES_FOLDER_PATH, element: <FilesRoute /> },
+          { element: <EnglishScreens />, children: englishScreens },
           { path: "*", element: <NotFoundRoute /> },
         ],
       },

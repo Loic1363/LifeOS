@@ -113,7 +113,7 @@ describe("the Sleep page with insights", () => {
       expect(fake.requestsTo("GET", "/api/insights/sleep")).toHaveLength(1);
     });
     expect(fake.requestsTo("GET", "/api/insights/sleep")[0]?.query).toBe(
-      `date=${TODAY}`,
+      `date=${TODAY}&language=en`,
     );
   });
 

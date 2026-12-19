@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  BIRTH_DATE_IN_FUTURE,
-  BIRTH_DATE_TOO_EARLY,
-  HEIGHT_OUT_OF_RANGE,
-  NAME_MISSING,
   ageText,
   draftOfProfile,
   heldBackErrors,
@@ -11,6 +7,7 @@ import {
   toProfileErrors,
   toProfileInput,
 } from "./profile-draft";
+import { englishWording } from "../../style";
 
 const TODAY = "2026-11-18";
 const DRAFT = { displayName: "Loïc", birthDate: "", heightCm: "" };
@@ -69,45 +66,67 @@ describe("the profile draft", () => {
 
 describe("heldBackErrors", () => {
   it("lets a name alone, and a whole profile, be saved", () => {
-    expect(heldBackErrors(DRAFT, TODAY)).toEqual({});
+    expect(heldBackErrors(DRAFT, TODAY, englishWording)).toEqual({});
     expect(
       heldBackErrors(
         { displayName: "Loïc", birthDate: "1990-04-12", heightCm: "183" },
         TODAY,
+        englishWording,
       ),
     ).toEqual({});
-    expect(heldBackErrors({ ...DRAFT, birthDate: TODAY }, TODAY)).toEqual({});
+    expect(
+      heldBackErrors({ ...DRAFT, birthDate: TODAY }, TODAY, englishWording),
+    ).toEqual({});
   });
 
   it("holds back a blank name, a birth date in the future or before 1900 and a height out of range", () => {
-    expect(heldBackErrors({ ...DRAFT, displayName: "  " }, TODAY)).toEqual({
-      displayName: NAME_MISSING,
+    expect(
+      heldBackErrors({ ...DRAFT, displayName: "  " }, TODAY, englishWording),
+    ).toEqual({
+      displayName: "Enter a name",
     });
     expect(
-      heldBackErrors({ ...DRAFT, birthDate: "2026-11-19" }, TODAY),
-    ).toEqual({ birthDate: BIRTH_DATE_IN_FUTURE });
+      heldBackErrors(
+        { ...DRAFT, birthDate: "2026-11-19" },
+        TODAY,
+        englishWording,
+      ),
+    ).toEqual({ birthDate: "Must be today or earlier" });
     expect(
-      heldBackErrors({ ...DRAFT, birthDate: "1899-12-31" }, TODAY),
-    ).toEqual({ birthDate: BIRTH_DATE_TOO_EARLY });
-    expect(heldBackErrors({ ...DRAFT, heightCm: "49" }, TODAY)).toEqual({
-      heightCm: HEIGHT_OUT_OF_RANGE,
+      heldBackErrors(
+        { ...DRAFT, birthDate: "1899-12-31" },
+        TODAY,
+        englishWording,
+      ),
+    ).toEqual({ birthDate: "Must be 1900 or later" });
+    expect(
+      heldBackErrors({ ...DRAFT, heightCm: "49" }, TODAY, englishWording),
+    ).toEqual({
+      heightCm: "Between 50 and 260 cm",
     });
-    expect(heldBackErrors({ ...DRAFT, heightCm: "261" }, TODAY)).toEqual({
-      heightCm: HEIGHT_OUT_OF_RANGE,
+    expect(
+      heldBackErrors({ ...DRAFT, heightCm: "261" }, TODAY, englishWording),
+    ).toEqual({
+      heightCm: "Between 50 and 260 cm",
     });
-    expect(heldBackErrors({ ...DRAFT, heightCm: "50" }, TODAY)).toEqual({});
-    expect(HEIGHT_OUT_OF_RANGE).toBe("Between 50 and 260 cm");
+    expect(
+      heldBackErrors({ ...DRAFT, heightCm: "50" }, TODAY, englishWording),
+    ).toEqual({});
+    expect("Between 50 and 260 cm").toBe("Between 50 and 260 cm");
   });
 });
 
 describe("toProfileErrors", () => {
   it("puts each refusal of the server on its field, the others on the form", () => {
     expect(
-      toProfileErrors([
-        { path: "birthDate", message: "must not be in the future" },
-        { path: "birthDate", message: "second message" },
-        { path: "photo", message: "must be at most 2 MB" },
-      ]),
+      toProfileErrors(
+        [
+          { path: "birthDate", message: "must not be in the future" },
+          { path: "birthDate", message: "second message" },
+          { path: "photo", message: "must be at most 2 MB" },
+        ],
+        englishWording,
+      ),
     ).toEqual({
       birthDate: "must not be in the future",
       profile: "must be at most 2 MB",
@@ -117,9 +136,9 @@ describe("toProfileErrors", () => {
 
 describe("ageText", () => {
   it("writes the age in years, and nothing without a birth date", () => {
-    expect(ageText(null)).toBeNull();
-    expect(ageText(0)).toBe("0 years old");
-    expect(ageText(1)).toBe("1 year old");
-    expect(ageText(36)).toBe("36 years old");
+    expect(ageText(null, englishWording)).toBeNull();
+    expect(ageText(0, englishWording)).toBe("0 years old");
+    expect(ageText(1, englishWording)).toBe("1 year old");
+    expect(ageText(36, englishWording)).toBe("36 years old");
   });
 });

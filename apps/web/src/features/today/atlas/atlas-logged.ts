@@ -7,17 +7,11 @@ import {
   type Video,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../../data";
-import { formatDate, formatVideoCount } from "../../../style";
+import type { Wording } from "../../../style";
 import type { MarkerArea } from "../../../ui";
 import type { EntrySection } from "../../daily-entry/EntryPanel";
 import { learningDayParts } from "../../learning/library-view";
 import { drinksTexts, workoutsTexts, type LogTexts } from "../day-log-texts";
-
-export const LOGGED_TODAY = "Logged today";
-export const NOT_LOGGED = "Not logged";
-export const NOTHING_LOGGED = "Nothing logged yet";
-export const EDIT = "Edit";
-export const LOG = "Log";
 
 const SEPARATOR = " · ";
 
@@ -83,56 +77,40 @@ interface RowKind {
   readonly logLabel: string;
 }
 
-const DRINKS: RowKind = {
-  key: "drinks",
-  name: "Drinks",
-  area: "drinks",
-  section: "drinks",
-  logLabel: "Log drinks",
+const ROW_PLACES: Readonly<
+  Record<LoggedRowKey, Pick<RowKind, "area" | "section">>
+> = {
+  drinks: { area: "drinks", section: "drinks" },
+  workout: { area: "gym", section: "gym" },
+  learning: { area: "learning", section: "learning" },
+  mood: { area: "neutral", section: "scores" },
+  energy: { area: "neutral", section: "scores" },
 };
 
-const WORKOUT: RowKind = {
-  key: "workout",
-  name: "Workout",
-  area: "gym",
-  section: "gym",
-  logLabel: "Log a workout",
-};
-
-const LEARNING: RowKind = {
-  key: "learning",
-  name: "Learning",
-  area: "learning",
-  section: "learning",
-  logLabel: "Log learning",
-};
-
-const MOOD: RowKind = {
-  key: "mood",
-  name: "Mood",
-  area: "neutral",
-  section: "scores",
-  logLabel: "Log mood",
-};
-
-const ENERGY: RowKind = {
-  key: "energy",
-  name: "Energy",
-  area: "neutral",
-  section: "scores",
-  logLabel: "Log energy",
-};
+function kindOf(key: LoggedRowKey, wording: Wording): RowKind {
+  const words = wording.messages.today.logged;
+  const { name, log } = words.rows[key];
+  return { key, name, logLabel: log, ...ROW_PLACES[key] };
+}
 
 export function loggedTitle(
   day: CalendarDateText,
   today: CalendarDateText | undefined,
+  wording: Wording,
 ): string {
+  const { formatDate } = wording.formats;
+  const words = wording.messages.today.logged;
   return today === undefined || day === today
-    ? LOGGED_TODAY
-    : `Logged on ${formatDate(toLocalDate(day))}`;
+    ? words.title
+    : words.titleOn(formatDate(toLocalDate(day)));
 }
 
-function textRow(kind: RowKind, texts: LogTexts | null): LoggedRow {
+function textRow(
+  key: LoggedRowKey,
+  texts: LogTexts | null,
+  wording: Wording,
+): LoggedRow {
+  const kind = kindOf(key, wording);
   if (texts === null) {
     return { ...kind, state: "empty" };
   }
@@ -141,7 +119,12 @@ function textRow(kind: RowKind, texts: LogTexts | null): LoggedRow {
     : { ...kind, state: "text", value: texts.value, detail: texts.detail };
 }
 
-function scoreRow(kind: RowKind, score: number | null): LoggedRow {
+function scoreRow(
+  key: LoggedRowKey,
+  score: number | null,
+  wording: Wording,
+): LoggedRow {
+  const kind = kindOf(key, wording);
   return score === null
     ? { ...kind, state: "empty" }
     : {
@@ -155,9 +138,13 @@ function scoreRow(kind: RowKind, score: number | null): LoggedRow {
 export function learningTextsWithVideos(
   learning: LearningDayResponse | undefined,
   videoCount: number,
+  wording: Wording,
 ): LogTexts | null {
+  const { formatVideoCount } = wording.formats;
   const [value, ...rest] = [
-    ...(learning === undefined ? [] : learningDayParts(learning.totals, true)),
+    ...(learning === undefined
+      ? []
+      : learningDayParts(learning.totals, wording, true)),
     ...(videoCount === 0 ? [] : [formatVideoCount(videoCount)]),
   ];
   if (value === undefined) {
@@ -168,34 +155,38 @@ export function learningTextsWithVideos(
     : { value, detail: rest.join(SEPARATOR) };
 }
 
-export function loggedView({
-  day,
-  today,
-  learning,
-  gym,
-  videos,
-}: LoggedSources): LoggedView {
+export function loggedView(
+  { day, today, learning, gym, videos }: LoggedSources,
+  wording: Wording,
+): LoggedView {
+  const words = wording.messages.today.logged;
   if (day === undefined) {
-    return { state: "loading", title: LOGGED_TODAY };
+    return { state: "loading", title: words.title };
   }
-  const title = loggedTitle(day.date, today);
+  const title = loggedTitle(day.date, today, wording);
   const videoCount = (videos ?? []).filter(
     (video) => video.day === day.date,
   ).length;
   const rows = [
-    textRow(DRINKS, drinksTexts(day)),
-    textRow(WORKOUT, workoutsTexts(gym?.date === day.date ? gym : undefined)),
+    textRow("drinks", drinksTexts(day, wording), wording),
     textRow(
-      LEARNING,
+      "workout",
+      workoutsTexts(gym?.date === day.date ? gym : undefined, wording),
+      wording,
+    ),
+    textRow(
+      "learning",
       learningTextsWithVideos(
         learning?.date === day.date ? learning : undefined,
         videoCount,
+        wording,
       ),
+      wording,
     ),
-    scoreRow(MOOD, day.mood),
-    scoreRow(ENERGY, day.energy),
+    scoreRow("mood", day.mood, wording),
+    scoreRow("energy", day.energy, wording),
   ];
   return rows.every((row) => row.state === "empty")
-    ? { state: "empty", title, section: DRINKS.section }
+    ? { state: "empty", title, section: ROW_PLACES.drinks.section }
     : { state: "listed", title, rows };
 }

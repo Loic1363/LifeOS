@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { areaNames } from "../../style";
+import { areaNames, englishWording } from "../../style";
 import { AreaChip, StatusChip, areaLabels } from "../../ui";
 import { OccurrenceActionButtons } from "../plans/OccurrenceActions";
 import {
@@ -8,17 +8,13 @@ import {
   planOccurrence,
   readingGoalPlan,
 } from "../plans/plan-samples";
-import {
-  DONE,
-  NOTHING_TODAY,
-  TO_DO_TODAY,
-  TO_WATCH,
-  type DayList as DayListView,
-} from "../today/day-list";
-import { DAY_LABEL, HOME_LABEL, type DayLine } from "../today/day-list-model";
+import type { DayList as DayListView } from "../today/day-list";
+import type { DayLine } from "../today/day-list-model";
 import { DayList } from "../today/DayList";
 import { GuideGroup, GuideSection } from "./guide-layout";
 import styles from "./style-guide.module.css";
+
+const LIST_WORDS = englishWording.messages.today.list;
 
 const ignore = (): void => undefined;
 const saved = (): Promise<void> => Promise.resolve();
@@ -81,7 +77,7 @@ const MOOD_PROMPT: DayLine = {
   markLabel: "Not logged",
   name: "Mood and energy",
   area: "neutral",
-  areaLabel: DAY_LABEL,
+  areaLabel: LIST_WORDS.day,
   value: "Not logged",
   action: { kind: "log", section: "scores", label: "Log mood and energy" },
 };
@@ -100,11 +96,11 @@ const NEXT_PLAN: DayLine = {
 };
 
 const BUSY_DAY: DayListView = {
-  emptyNote: NOTHING_TODAY,
+  emptyNote: LIST_WORDS.nothingToday,
   groups: [
     {
       key: "todo",
-      title: TO_DO_TODAY,
+      title: LIST_WORDS.toDoToday,
       count: 3,
       lines: [
         {
@@ -113,7 +109,7 @@ const BUSY_DAY: DayListView = {
           markLabel: "Missed",
           name: "Clean the bathroom",
           area: "home",
-          areaLabel: HOME_LABEL,
+          areaLabel: LIST_WORDS.home,
           value: "Any time of the day",
           flagged: true,
           context: "Missed",
@@ -124,7 +120,7 @@ const BUSY_DAY: DayListView = {
           markLabel: "Planned",
           name: DUE_OCCURRENCE.title,
           area: "home",
-          areaLabel: HOME_LABEL,
+          areaLabel: LIST_WORDS.home,
           value: "Any time of the day",
           action: { kind: "occurrence", occurrence: DUE_OCCURRENCE },
         },
@@ -134,7 +130,7 @@ const BUSY_DAY: DayListView = {
     },
     {
       key: "watch",
-      title: TO_WATCH,
+      title: LIST_WORDS.toWatch,
       count: 3,
       lines: [
         {
@@ -190,7 +186,7 @@ const BUSY_DAY: DayListView = {
     },
     {
       key: "done",
-      title: DONE,
+      title: LIST_WORDS.done,
       count: 7,
       lines: [
         {
@@ -211,7 +207,7 @@ const BUSY_DAY: DayListView = {
           markLabel: "Declined",
           name: DECLINED_OCCURRENCE.title,
           area: "home",
-          areaLabel: HOME_LABEL,
+          areaLabel: LIST_WORDS.home,
           value: "Any time of the day",
           context: "Declined",
           action: { kind: "occurrence", occurrence: DECLINED_OCCURRENCE },
@@ -266,7 +262,7 @@ const BUSY_DAY: DayListView = {
           markLabel: "Logged",
           name: "Mood and energy",
           area: "neutral",
-          areaLabel: DAY_LABEL,
+          areaLabel: LIST_WORDS.day,
           value: "Mood 4/5 · Energy 2/5",
           action: {
             kind: "edit",
@@ -280,26 +276,26 @@ const BUSY_DAY: DayListView = {
 };
 
 const QUIET_DAY: DayListView = {
-  emptyNote: NOTHING_TODAY,
+  emptyNote: LIST_WORDS.nothingToday,
   groups: [
     {
       key: "todo",
-      title: TO_DO_TODAY,
+      title: LIST_WORDS.toDoToday,
       count: 3,
       lines: [WEIGHT_PROMPT, DRINKS_PROMPT, MOOD_PROMPT, NEXT_PLAN],
     },
   ],
 };
 
-const NOTHING: DayListView = { emptyNote: NOTHING_TODAY, groups: [] };
+const NOTHING: DayListView = { emptyNote: LIST_WORDS.nothingToday, groups: [] };
 
 const CHIP_AREAS = [...areaNames, "home", "neutral"] as const;
 
 function chipLabel(area: (typeof CHIP_AREAS)[number]): string {
   if (area === "home") {
-    return HOME_LABEL;
+    return LIST_WORDS.home;
   }
-  return area === "neutral" ? DAY_LABEL : areaLabels[area];
+  return area === "neutral" ? LIST_WORDS.day : areaLabels[area];
 }
 
 function SampleList({ list }: { list: DayListView }): ReactElement {

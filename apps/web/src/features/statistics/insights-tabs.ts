@@ -7,35 +7,29 @@ export const INSIGHTS_TRIGGER_PARAMETER = "trigger";
 export const INSIGHTS_OUTCOMES_PARAMETER = "outcomes";
 
 export const INSIGHTS_TABS = [
-  { key: "overview", label: "Overview", path: "/statistics/insights" },
+  { key: "overview", path: "/statistics/insights" },
   {
     key: "allSeries",
-    label: "All series",
     path: "/statistics/insights/all-series",
   },
   {
     key: "myCharts",
-    label: "My charts",
     path: "/statistics/insights/my-charts",
   },
   {
     key: "drivers",
-    label: "Drivers",
     path: "/statistics/insights/drivers",
   },
   {
     key: "bestDays",
-    label: "Best days",
     path: "/statistics/insights/best-days",
   },
   {
     key: "aftermath",
-    label: "Aftermath",
     path: "/statistics/insights/aftermath",
   },
   {
     key: "progress",
-    label: "Progress",
     path: "/statistics/insights/progress",
   },
 ] as const;

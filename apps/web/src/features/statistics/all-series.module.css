@@ -86,6 +86,13 @@
   transition: background-color var(--motion-fast);
 }
 
+.entry:lang(fr) {
+  height: auto;
+  min-height: var(--size-control-sm);
+  text-align: left;
+  white-space: normal;
+}
+
 .entry:hover {
   background: var(--color-surface-hover);
 }

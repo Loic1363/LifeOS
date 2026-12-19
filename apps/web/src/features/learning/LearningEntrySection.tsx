@@ -14,8 +14,14 @@ import {
   useLearningDay,
   type LearningActions,
 } from "../../data";
-import { formatEpisodeCode, formatWordCount } from "../../style";
-import { Icon, IconButton, PanelSection, TextField } from "../../ui";
+import type { Wording } from "../../style";
+import {
+  Icon,
+  IconButton,
+  PanelSection,
+  TextField,
+  useWording,
+} from "../../ui";
 import { AUTOSAVE_DELAY_MILLISECONDS } from "../autosave/autosave";
 import type { WordPlace } from "./add-word";
 import { isPageText, pageOf } from "./book-form";
@@ -32,9 +38,6 @@ export interface LearningEntrySectionProps {
   onAddWord?: (place: WordPlace) => void;
 }
 
-export const NOTHING_IN_PROGRESS =
-  "Nothing is being watched or read. Add a series or a book on the Learning page.";
-
 interface RowProps {
   date: CalendarDateText;
   actions: LearningActions;
@@ -47,6 +50,8 @@ function WatchRow({
   actions,
   action,
 }: RowProps & { series: WatchedSeries }): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.learning;
   const [languages, setLanguages] = useState<Languages>(series.defaults);
   const { next } = series;
   return (
@@ -54,7 +59,9 @@ function WatchRow({
       <span className={styles["entryName"]}>
         <span className={styles["entryTitle"]}>{series.name}</span>
         <span className={styles["entryDetail"]}>
-          {next === null ? "No next episode" : nextEpisodeLabel(next)}
+          {next === null
+            ? words.noNextEpisode
+            : nextEpisodeLabel(next, wording)}
         </span>
       </span>
       {next !== null && (
@@ -66,7 +73,10 @@ function WatchRow({
           />
           <IconButton
             icon={<Icon glyph={AddIcon} />}
-            label={`Add ${formatEpisodeCode(next.season, next.number)} of ${series.name}`}
+            label={words.addEpisode(
+              wording.formats.formatEpisodeCode(next.season, next.number),
+              series.name,
+            )}
             disabled={action.pending}
             onClick={() => {
               void action.run(
@@ -75,7 +85,7 @@ function WatchRow({
                     day: date,
                     ...languages,
                   }),
-                `The episode of ${series.name} couldn't be added.`,
+                words.episodeFailed(series.name),
               );
             }}
           />
@@ -85,14 +95,15 @@ function WatchRow({
   );
 }
 
-function pageBeforeText(book: BookBeingRead): string {
+function pageBeforeText(book: BookBeingRead, { messages }: Wording): string {
+  const words = messages.entry.learning;
   const from =
     book.pageBefore === null
-      ? "Not started"
-      : `Page ${String(book.pageBefore)} before`;
+      ? words.notStarted
+      : words.pageBefore(book.pageBefore);
   return book.pageCount === null
     ? from
-    : `${from} · ${String(book.pageCount)} pages`;
+    : `${from} · ${words.pages(book.pageCount)}`;
 }
 
 function BookRow({
@@ -105,6 +116,8 @@ function BookRow({
   book: BookBeingRead;
   delayMilliseconds: number;
 }): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.learning;
   const saved = book.pageOnDay === null ? "" : String(book.pageOnDay);
   const [text, setText] = useState(saved);
   const sent = useRef(saved);
@@ -124,7 +137,7 @@ function BookRow({
         page === null
           ? actions.removePage(book.bookId, date)
           : actions.enterPage(book.bookId, date, page),
-      `The page of ${book.title} couldn't be saved.`,
+      words.pageFailed(book.title),
     ).then((done) => {
       if (!done) {
         sent.current = saved;
@@ -155,15 +168,17 @@ function BookRow({
     >
       <span className={styles["entryName"]}>
         <span className={styles["entryTitle"]}>{book.title}</span>
-        <span className={styles["entryDetail"]}>{pageBeforeText(book)}</span>
+        <span className={styles["entryDetail"]}>
+          {pageBeforeText(book, wording)}
+        </span>
       </span>
       <TextField
-        label={`Current page of ${book.title}`}
+        label={words.currentPage(book.title)}
         labelHidden
         value={text}
         width="md"
         inputMode="numeric"
-        placeholder="Page"
+        placeholder={words.page}
         onChange={(value) => {
           if (isPageText(value)) {
             setText(value);
@@ -183,19 +198,29 @@ function LoggedViewing({
   viewing: DayViewing;
   onAddWord: ((place: WordPlace) => void) | undefined;
 }): ReactElement {
-  const code = formatEpisodeCode(viewing.season, viewing.number);
+  const wording = useWording();
+  const words = wording.messages.entry.learning;
+  const code = wording.formats.formatEpisodeCode(
+    viewing.season,
+    viewing.number,
+  );
   return (
     <li className={styles["loggedRow"]}>
       <span>
         {viewing.seriesName} · {code} ·{" "}
-        {viewingLanguagesText(viewing.audioLanguage, viewing.subtitles)}
-        {viewing.wordCount > 0 && ` · ${formatWordCount(viewing.wordCount)}`}
+        {viewingLanguagesText(
+          viewing.audioLanguage,
+          viewing.subtitles,
+          wording,
+        )}
+        {viewing.wordCount > 0 &&
+          ` · ${wording.formats.formatWordCount(viewing.wordCount)}`}
       </span>
       {onAddWord !== undefined && (
         <button
           type="button"
           className={vocabularyStyles["textAction"]}
-          aria-label={`Add a word met in ${code} of ${viewing.seriesName}`}
+          aria-label={words.addWordMetIn(code, viewing.seriesName)}
           onClick={() => {
             onAddWord({
               kind: "episode",
@@ -204,17 +229,17 @@ function LoggedViewing({
             });
           }}
         >
-          + Word
+          {words.word}
         </button>
       )}
       <IconButton
         icon={<Icon glyph={TrashBinMinimalisticIcon} />}
-        label={`Remove ${code} of ${viewing.seriesName}`}
+        label={words.removeEpisode(code, viewing.seriesName)}
         disabled={action.pending}
         onClick={() => {
           void action.run(
             () => actions.removeViewing(viewing.id),
-            "The viewing couldn't be removed.",
+            words.viewingFailed,
           );
         }}
       />
@@ -232,11 +257,12 @@ function DayRows({
   delayMilliseconds: number;
   onAddWord: ((place: WordPlace) => void) | undefined;
 }): ReactElement {
+  const words = useWording().messages.entry.learning;
   const { actions, action } = rowProps;
   return (
     <>
       {day.watching.length + day.books.length === 0 ? (
-        <p className={styles["note"]}>{NOTHING_IN_PROGRESS}</p>
+        <p className={styles["note"]}>{words.nothingInProgress}</p>
       ) : (
         <div className={styles["entryRows"]}>
           {day.watching.map((series) => (
@@ -257,7 +283,10 @@ function DayRows({
         </div>
       )}
       {day.viewings.length > 0 && (
-        <ul className={styles["loggedList"]} aria-label="Episodes of this day">
+        <ul
+          className={styles["loggedList"]}
+          aria-label={words.episodesOfTheDay}
+        >
           {day.viewings.map((viewing) => (
             <LoggedViewing
               key={viewing.id}
@@ -278,20 +307,22 @@ export function LearningEntrySection({
   delayMilliseconds = AUTOSAVE_DELAY_MILLISECONDS,
   onAddWord,
 }: LearningEntrySectionProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.learning;
   const day = useLearningDay(date);
   const actions = useLearningActions();
   const action = useLearningAction();
   const data = day.data?.date === date ? day.data : undefined;
   const rowProps = { date, actions, action };
-  const failure =
-    action.error ??
-    (day.isError ? "Couldn't load the learning of this day" : null);
+  const failure = action.error ?? (day.isError ? words.loadFailed : null);
 
   return (
     <PanelSection
       marker="learning"
-      title="Learning"
-      summary={data === undefined ? "" : learningDaySummary(data.totals)}
+      title={words.title}
+      summary={
+        data === undefined ? "" : learningDaySummary(data.totals, wording)
+      }
       anchor="learning"
       {...(failure === null ? {} : { error: failure })}
     >

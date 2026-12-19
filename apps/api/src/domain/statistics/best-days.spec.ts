@@ -4,17 +4,17 @@ import { periodOf, seriesWith } from "../../../test/statistics-series.js";
 import type { DailySeries } from "./daily-values.js";
 import {
   type BestDayMeasure,
-  DAYS_TOO_ALIKE,
-  NO_SERIES_CLEAR,
   bestAndWorstDays,
   bestDaysOf,
   differenceInWords,
-  tooFewBestDays,
 } from "./best-days.js";
 import { STATISTIC_SERIES_KEYS } from "./statistic-series.js";
+import { statisticsWordsOf } from "./statistics-words.js";
+
+const WORDS = statisticsWordsOf("en");
 
 function bestDaysFor(measure: BestDayMeasure, series: DailySeries) {
-  return bestDaysOf(periodOf(series), measure, series);
+  return bestDaysOf(periodOf(series), measure, series, "en");
 }
 
 function repeated(counts: readonly (readonly [number, number])[]) {
@@ -176,13 +176,13 @@ describe("bestDaysOf", () => {
     });
     expect(
       bestDaysFor("mood", seriesWith(30, { mood: repeated([[4, 30]]) })),
-    ).toMatchObject({ state: "tooAlike", sentence: DAYS_TOO_ALIKE });
+    ).toMatchObject({ state: "tooAlike", sentence: WORDS.daysTooAlike });
     expect(bestDaysFor("mood", seriesWith(30)).state).toBe("noData");
   });
 
   it("says that nothing is clear when no series differs", () => {
     expect(bestDaysFor("mood", seriesWith(DAYS, { mood })).sentence).toBe(
-      NO_SERIES_CLEAR,
+      WORDS.noSeriesClear,
     );
   });
 });
@@ -190,16 +190,19 @@ describe("bestDaysOf", () => {
 describe("the wording of the best days", () => {
   it("never gives a reason or advice", () => {
     const sentences = [
-      NO_SERIES_CLEAR,
-      DAYS_TOO_ALIKE,
-      tooFewBestDays(1),
+      WORDS.noSeriesClear,
+      WORDS.daysTooAlike,
+      WORDS.tooFewBestDays(20, 1),
       ...STATISTIC_SERIES_KEYS.flatMap((key) =>
         [-2, 2].map((value) =>
-          differenceInWords({
-            key,
-            momentText: "the day before",
-            difference: { value, low: value, high: value, clear: true },
-          }),
+          differenceInWords(
+            {
+              key,
+              momentText: "the day before",
+              difference: { value, low: value, high: value, clear: true },
+            },
+            "en",
+          ),
         ),
       ),
     ];

@@ -1,23 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { CAUSAL_OR_MEDICAL } from "../../../test/cautious-words.js";
 import { periodOf, seriesWith } from "../../../test/statistics-series.js";
-import {
-  DAY_MOMENTS,
-  NIGHT_MOMENTS,
-  aftermathOf,
-  baselinePositions,
-  positionsAfter,
-} from "./aftermath.js";
+import { aftermathOf, baselinePositions, positionsAfter } from "./aftermath.js";
 import type { DailySeries } from "./daily-values.js";
 import type { HabitKey } from "./habits.js";
 import type { StatisticSeriesKey } from "./statistic-series.js";
+import { statisticsWordsOf } from "./statistics-words.js";
+
+const moments = statisticsWordsOf("en");
+const DAY_MOMENTS = moments.dayMoments.map(({ text }) => text);
+const NIGHT_MOMENTS = moments.nightMoments.map(({ text }) => text);
 
 function aftermathFor(
   trigger: HabitKey,
   outcomes: readonly StatisticSeriesKey[],
   series: DailySeries,
 ) {
-  return aftermathOf(periodOf(series), trigger, outcomes, series);
+  return aftermathOf(periodOf(series), trigger, outcomes, series, "en");
 }
 
 const TRIGGERS = 8;

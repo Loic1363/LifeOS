@@ -16,7 +16,7 @@ import {
   readFirstPaint,
   themeRegistry,
 } from "../../style";
-import { THEME_SAVE_FAILED, useThemeChoice } from "./ThemeChoiceProvider";
+import { useThemeChoice } from "./ThemeChoiceProvider";
 
 let api: FakeApi;
 let storage: FirstPaintStorage & { values: Map<string, string> };
@@ -172,7 +172,7 @@ describe("ThemeChoiceProvider", () => {
         firstPaint: readFirstPaint(storage)?.themeId,
         stored: api.settings,
       }).toEqual({
-        error: THEME_SAVE_FAILED,
+        error: "Couldn't save the theme. It was put back.",
         theme: "default",
         applied: "default",
         firstPaint: "default",

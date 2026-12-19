@@ -1,10 +1,14 @@
 import { useId, type CSSProperties, type ReactElement } from "react";
 import { useWeeklyTargets } from "../../../data";
-import { LinkButton, RingGauge, useElementWidth, useTheme } from "../../../ui";
+import {
+  LinkButton,
+  RingGauge,
+  useElementWidth,
+  useTheme,
+  useWording,
+} from "../../../ui";
 import type { TodayWeekProps } from "../today-frame";
 import {
-  EDIT_GOALS,
-  WEEKLY_TARGETS_TITLE,
   targetColumns,
   weeklyTargetsView,
   type TargetView,
@@ -42,11 +46,13 @@ export function AtlasWeeklyTargets({
   today,
   onEditGoals,
 }: Omit<TodayWeekProps, "recap">): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.today;
   const headingId = useId();
   const [section, width] = useElementWidth();
   const { sizesPx } = useTheme().scale;
   const answer = useWeeklyTargets(isoWeek, through);
-  const view = weeklyTargetsView(answer.data, today);
+  const view = weeklyTargetsView(answer.data, today, wording);
   const columns = targetColumns(width, view.targets.length, sizesPx);
   return (
     <section
@@ -56,16 +62,16 @@ export function AtlasWeeklyTargets({
     >
       <div className={styles["head"]}>
         <h2 id={headingId} className={styles["heading"]}>
-          {WEEKLY_TARGETS_TITLE}
+          {words.targets.title}
         </h2>
         {view.end !== null && <span className={styles["end"]}>{view.end}</span>}
         <span className={styles["action"]}>
-          <LinkButton onClick={onEditGoals}>{EDIT_GOALS}</LinkButton>
+          <LinkButton onClick={onEditGoals}>{words.editGoals}</LinkButton>
         </span>
       </div>
       <ul
         className={styles["targets"]}
-        aria-label={WEEKLY_TARGETS_TITLE}
+        aria-label={words.targets.title}
         data-columns={columns}
         style={{ "--target-columns": String(columns) } as CSSProperties}
       >

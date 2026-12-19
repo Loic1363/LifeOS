@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { calendarDateSchema } from "../common/calendar.js";
+import { languageSchema } from "../settings/settings.js";
 import {
   STATISTICS_SERIES,
   type STATISTICS_AREAS,
@@ -83,16 +84,19 @@ export const statisticsVerdictSchema = z.enum(STATISTICS_VERDICTS);
 
 export const statisticsDriversQuerySchema = z.strictObject({
   measure: statisticsSeriesKeySchema.default(STATISTICS_DEFAULT_MEASURE),
+  language: languageSchema.optional(),
 });
 
 export const statisticsBestDaysQuerySchema = z.strictObject({
   measure: statisticsBestDayMeasureSchema.default(
     STATISTICS_DEFAULT_BEST_DAY_MEASURE,
   ),
+  language: languageSchema.optional(),
 });
 
 export const statisticsAftermathQuerySchema = z.strictObject({
   trigger: statisticsHabitSchema.default(STATISTICS_DEFAULT_TRIGGER),
+  language: languageSchema.optional(),
   outcomes: z
     .string()
     .default(STATISTICS_DEFAULT_OUTCOMES.join(","))
@@ -106,6 +110,10 @@ export const statisticsAftermathQuerySchema = z.strictObject({
           "must not name the same series twice",
         ),
     ),
+});
+
+export const statisticsProgressQuerySchema = z.strictObject({
+  language: languageSchema.optional(),
 });
 
 export const statisticsGroupSchema = z.strictObject({
@@ -227,6 +235,9 @@ export type StatisticsBestDaysQuery = z.infer<
 >;
 export type StatisticsAftermathQuery = z.infer<
   typeof statisticsAftermathQuerySchema
+>;
+export type StatisticsProgressQuery = z.infer<
+  typeof statisticsProgressQuerySchema
 >;
 export type StatisticsGroup = z.infer<typeof statisticsGroupSchema>;
 export type StatisticsDifference = z.infer<typeof statisticsDifferenceSchema>;

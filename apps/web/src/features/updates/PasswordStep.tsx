@@ -1,6 +1,8 @@
 import { useState, type ReactElement } from "react";
-import { Button, PasswordField } from "../../ui";
+import { Button, PasswordField, useWording } from "../../ui";
 import styles from "./updates.module.css";
+import { ApiError } from "../../data";
+import type { Wording } from "../../style";
 
 export interface PasswordStepProps {
   label: string;
@@ -14,13 +16,10 @@ export interface PasswordStepProps {
   onCancel?: () => void;
 }
 
-export const PASSWORD_HINT =
-  "Installing, going back and changing these settings ask for the Files password.";
-
 export function PasswordStep({
   label,
   confirmLabel,
-  hint = PASSWORD_HINT,
+  hint,
   busy,
   error,
   danger = false,
@@ -28,6 +27,7 @@ export function PasswordStep({
   onConfirm,
   onCancel,
 }: PasswordStepProps): ReactElement {
+  const { common, updates } = useWording().messages;
   const [password, setPassword] = useState("");
   const confirm = (): void => {
     if (password !== "" && !busy) {
@@ -40,7 +40,9 @@ export function PasswordStep({
         label={label}
         value={password}
         purpose="current"
-        {...(error === null ? { hint } : { error })}
+        {...(error === null
+          ? { hint: hint ?? updates.passwordHint }
+          : { error })}
         autoFocus={autoFocus}
         disabled={busy}
         onChange={setPassword}
@@ -52,11 +54,11 @@ export function PasswordStep({
           disabled={password === "" || busy}
           onClick={confirm}
         >
-          {busy ? "Working…" : confirmLabel}
+          {busy ? updates.working : confirmLabel}
         </Button>
         {onCancel !== undefined && (
           <Button disabled={busy} onClick={onCancel}>
-            Cancel
+            {common.cancel}
           </Button>
         )}
       </div>
@@ -64,6 +66,11 @@ export function PasswordStep({
   );
 }
 
-export function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : "Something went wrong.";
+export function errorText(error: unknown, { messages }: Wording): string {
+  if (error instanceof ApiError) {
+    return messages.common.apiError(error.code, error.message);
+  }
+  return error instanceof Error
+    ? messages.common.apiError("internal_error", error.message)
+    : messages.common.somethingWentWrong;
 }

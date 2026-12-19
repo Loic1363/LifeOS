@@ -1,8 +1,7 @@
 import type { AlcoholFreeStretchResponse } from "@lifeos/contracts";
 import { stretchParts, type StretchParts } from "../../../data";
-import type { AreaName } from "../../../style";
+import type { AreaName, Wording } from "../../../style";
 import type { KpiCardProps } from "../../../ui";
-import { ALCOHOL_FREE_LABEL, NO_DRINK_LOGGED } from "../alcohol-free";
 import { NO_VALUE } from "../day-kpis";
 import { keyFigures, type KeyFigure } from "../source/source-hero";
 
@@ -13,10 +12,6 @@ export const MEASURED_FIGURE_AREAS: readonly AreaName[] = [
   "heart",
 ];
 
-export const LONGEST_STRETCH_YET = "Your longest stretch yet";
-export const TO_BEAT_THE_RECORD = "to beat your record";
-export const UNDER_A_MINUTE = "Under a minute";
-
 const MILLISECONDS_PER_MINUTE = 60_000;
 const UNITS_IN_A_FIGURE = 2;
 
@@ -25,77 +20,92 @@ interface DurationUnit {
   readonly unit: string;
 }
 
-function unitsOf(parts: StretchParts): readonly DurationUnit[] {
+function unitsOf(
+  parts: StretchParts,
+  wording: Wording,
+): readonly DurationUnit[] {
+  const units = wording.messages.formats.stretch.units;
   return [
-    { amount: parts.months, unit: "mo" },
-    { amount: parts.days, unit: "d" },
-    { amount: parts.hours, unit: "h" },
-    { amount: parts.minutes, unit: "min" },
+    { amount: parts.months, unit: units.months },
+    { amount: parts.days, unit: units.days },
+    { amount: parts.hours, unit: units.hours },
+    { amount: parts.minutes, unit: units.minutes },
   ];
 }
 
-function largestUnits(parts: StretchParts): readonly string[] {
-  const units = unitsOf(parts);
-  const first = units.findIndex((unit) => unit.amount > 0);
-  const shown = first === -1 ? units.slice(-1) : units.slice(first);
-  return shown.map(({ amount, unit }) => `${String(amount)} ${unit}`);
+function largestUnits(
+  parts: StretchParts,
+  wording: Wording,
+): readonly string[] {
+  const { formatAmount } = wording.formats;
+  const largest = unitsOf(parts, wording);
+  const first = largest.findIndex((unit) => unit.amount > 0);
+  const shown = first === -1 ? largest.slice(-1) : largest.slice(first);
+  return shown.map(({ amount, unit }) => formatAmount(amount, unit));
 }
 
-export function stretchFigure(parts: StretchParts): {
+export function stretchFigure(
+  parts: StretchParts,
+  wording: Wording,
+): {
   readonly value: string;
   readonly unit?: string;
 } {
-  const units = largestUnits(parts).slice(0, UNITS_IN_A_FIGURE + 1);
-  if (units.length <= 1) {
-    return { value: units.join(" ") };
+  const shown = largestUnits(parts, wording).slice(0, UNITS_IN_A_FIGURE + 1);
+  if (shown.length <= 1) {
+    return { value: shown.join(" ") };
   }
-  const value = units.slice(0, -1).join(" ");
-  const last = units.at(-1);
+  const value = shown.slice(0, -1).join(" ");
+  const last = shown.at(-1);
   return last === undefined ? { value } : { value, unit: last };
 }
 
-export function shortDuration(parts: StretchParts): string {
-  return largestUnits(parts).slice(0, UNITS_IN_A_FIGURE).join(" ");
+export function shortDuration(parts: StretchParts, wording: Wording): string {
+  return largestUnits(parts, wording).slice(0, UNITS_IN_A_FIGURE).join(" ");
 }
 
 function recordLine(
   stretch: Extract<AlcoholFreeStretchResponse, { state: "counting" }>,
   now: Date,
+  wording: Wording,
 ): string {
+  const words = wording.messages.today.alcoholFree;
   const { start, end } = stretch.longestStretch;
   if (end === null) {
-    return LONGEST_STRETCH_YET;
+    return words.longestYet;
   }
   const record = new Date(end).getTime() - new Date(start).getTime();
   const current =
     now.getTime() - new Date(stretch.currentStretchStart).getTime();
   const remaining = record - current;
   if (remaining <= 0) {
-    return LONGEST_STRETCH_YET;
+    return words.longestYet;
   }
   if (remaining < MILLISECONDS_PER_MINUTE) {
-    return `${UNDER_A_MINUTE} ${TO_BEAT_THE_RECORD}`;
+    return words.toBeatRecord(words.underAMinute);
   }
   const parts = stretchParts(now, new Date(now.getTime() + remaining));
-  return `${shortDuration(parts)} ${TO_BEAT_THE_RECORD}`;
+  return words.toBeatRecord(shortDuration(parts, wording));
 }
 
 export function alcoholFreeFigure(
   stretch: AlcoholFreeStretchResponse | undefined,
   now: Date,
+  wording: Wording,
 ): KpiCardProps {
-  const base = { label: ALCOHOL_FREE_LABEL, marker: "drinks" as const };
+  const words = wording.messages.today.alcoholFree;
+  const base = { label: words.label, marker: "drinks" as const };
   if (stretch === undefined) {
     return { ...base, value: NO_VALUE };
   }
   if (stretch.state === "no_data") {
-    return { ...base, value: NO_VALUE, placeholder: NO_DRINK_LOGGED };
+    return { ...base, value: NO_VALUE, placeholder: words.noDrink };
   }
   const elapsed = stretchParts(new Date(stretch.currentStretchStart), now);
   return {
     ...base,
-    ...stretchFigure(elapsed),
-    comparison: recordLine(stretch, now),
+    ...stretchFigure(elapsed, wording),
+    comparison: recordLine(stretch, now, wording),
   };
 }
 

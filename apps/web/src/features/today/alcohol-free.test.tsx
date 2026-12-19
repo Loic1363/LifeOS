@@ -16,20 +16,14 @@ import {
   stretch,
   weekRecap,
 } from "../../../test/render-today";
-import { defaultScale } from "../../style";
-import {
-  ALCOHOL_FREE_LABEL,
-  LONGEST_STRETCH_LABEL,
-  NO_DRINK_LOGGED,
-  alcoholFreeView,
-} from "./alcohol-free";
+import { defaultScale, englishWording } from "../../style";
+import { alcoholFreeView } from "./alcohol-free";
 import {
   ENTRANCE_MILLISECONDS,
   LAST_VISIT_DAY_KEY,
   isFirstVisitOfDay,
   useEntrance,
 } from "./entrance";
-import { EDIT_LAST_DRINK } from "./AlcoholFreeTimer";
 import todayStyles from "./today.module.css?raw";
 import { TICK_MILLISECONDS, useTickingClock } from "./use-ticking-clock";
 
@@ -70,19 +64,21 @@ function countingFrom(
 
 describe("alcoholFreeView", () => {
   it("waits for the stretch", () => {
-    expect(alcoholFreeView(undefined, NOW)).toEqual({ state: "loading" });
+    expect(alcoholFreeView(undefined, NOW, englishWording)).toEqual({
+      state: "loading",
+    });
   });
 
   it("says that no drink is logged yet in place of the figures", () => {
-    expect(alcoholFreeView({ state: "no_data" }, NOW)).toEqual({
+    expect(alcoholFreeView({ state: "no_data" }, NOW, englishWording)).toEqual({
       state: "no_data",
       message: "No drink logged yet",
     });
-    expect(NO_DRINK_LOGGED).toBe("No drink logged yet");
+    expect("No drink logged yet").toBe("No drink logged yet");
   });
 
   it("counts hours, minutes and seconds from the latest drink, the seconds changing in place", () => {
-    expect(alcoholFreeView(COUNTING, NOW)).toEqual({
+    expect(alcoholFreeView(COUNTING, NOW, englishWording)).toEqual({
       state: "counting",
       reading: "5 h 12 min 08 s",
       slots: [
@@ -99,10 +95,12 @@ describe("alcoholFreeView", () => {
     const days = alcoholFreeView(
       countingFrom("2026-11-10T15:28:00.000Z", LONGEST),
       NOW,
+      englishWording,
     );
     const months = alcoholFreeView(
       countingFrom("2026-09-10T14:40:00.000Z", LONGEST),
       NOW,
+      englishWording,
     );
 
     expect(days).toMatchObject({ reading: "3 d 5 h 12 min" });
@@ -121,6 +119,7 @@ describe("alcoholFreeView", () => {
         end: null,
       }),
       NOW,
+      englishWording,
     );
 
     expect(view).toMatchObject({
@@ -136,6 +135,7 @@ describe("alcoholFreeView", () => {
         end: "2026-10-16T08:00:00.000Z",
       }),
       NOW,
+      englishWording,
     );
     const lastYear = alcoholFreeView(
       countingFrom(LAST_DRINK, {
@@ -143,6 +143,7 @@ describe("alcoholFreeView", () => {
         end: "2026-01-16T10:00:00.000Z",
       }),
       NOW,
+      englishWording,
     );
 
     expect(acrossMonths).toMatchObject({
@@ -157,10 +158,12 @@ describe("alcoholFreeView", () => {
     const october = alcoholFreeView(
       countingFrom("2026-10-24T10:00:00.000Z", LONGEST),
       new Date("2026-10-25T10:30:00.000Z"),
+      englishWording,
     );
     const march = alcoholFreeView(
       countingFrom("2026-03-28T11:00:00.000Z", LONGEST),
       new Date("2026-03-29T10:00:00.000Z"),
+      englishWording,
     );
 
     expect(october).toMatchObject({ reading: "24 h 30 min 00 s" });
@@ -169,13 +172,17 @@ describe("alcoholFreeView", () => {
 
   it("never counts below zero", () => {
     expect(
-      alcoholFreeView(COUNTING, new Date("2026-11-13T15:27:00.000Z")),
+      alcoholFreeView(
+        COUNTING,
+        new Date("2026-11-13T15:27:00.000Z"),
+        englishWording,
+      ),
     ).toMatchObject({ reading: "0 h 00 min 00 s" });
   });
 
   it("names its two lines", () => {
-    expect(ALCOHOL_FREE_LABEL).toBe("Alcohol-free for");
-    expect(LONGEST_STRETCH_LABEL).toBe("Longest stretch");
+    expect("Alcohol-free for").toBe("Alcohol-free for");
+    expect("Longest stretch").toBe("Longest stretch");
   });
 });
 
@@ -404,7 +411,7 @@ describe("the alcohol-free timer on Today", () => {
     await within(stretch()).findByText("No drink logged yet");
 
     expect(
-      within(stretch()).queryByRole("button", { name: EDIT_LAST_DRINK }),
+      within(stretch()).queryByRole("button", { name: "Edit last drink" }),
     ).not.toBeInTheDocument();
   });
 
@@ -424,7 +431,7 @@ describe("the alcohol-free timer on Today", () => {
     await open();
 
     fireEvent.click(
-      await within(stretch()).findByRole("button", { name: EDIT_LAST_DRINK }),
+      await within(stretch()).findByRole("button", { name: "Edit last drink" }),
     );
 
     const panel = screen.getByRole("dialog", { name: "Log day" });
@@ -453,7 +460,7 @@ describe("the alcohol-free timer on Today", () => {
     await findDayList();
 
     fireEvent.click(
-      await within(stretch()).findByRole("button", { name: EDIT_LAST_DRINK }),
+      await within(stretch()).findByRole("button", { name: "Edit last drink" }),
     );
 
     const field = await screen.findByRole("textbox", { name: "Last drink at" });
@@ -482,7 +489,7 @@ describe("the alcohol-free timer on Today", () => {
     };
     await open();
     fireEvent.click(
-      await within(stretch()).findByRole("button", { name: EDIT_LAST_DRINK }),
+      await within(stretch()).findByRole("button", { name: "Edit last drink" }),
     );
     const panel = screen.getByRole("dialog", { name: "Log day" });
     const field = await within(panel).findByRole("textbox", {

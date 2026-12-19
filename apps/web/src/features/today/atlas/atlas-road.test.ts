@@ -6,11 +6,10 @@ import {
   emptyRoadDay,
   readyRoadDay,
 } from "../../../../test/road-fixtures";
-import { formatTime } from "../../../style";
+import { formatTime, englishWording } from "../../../style";
 import {
   drivesText,
   mapBackgroundOf,
-  moreStopsText,
   placesOf,
   roadView,
   stopTimes,
@@ -29,22 +28,30 @@ const WAITING: RoadAnswer = {
 
 describe("roadView", () => {
   it("waits, unless road data is known not to be configured", () => {
-    expect(roadView(WAITING)).toEqual({ state: "loading" });
-    expect(roadView({ ...WAITING, knownNotConfigured: true })).toEqual({
+    expect(roadView(WAITING, englishWording)).toEqual({ state: "loading" });
+    expect(
+      roadView({ ...WAITING, knownNotConfigured: true }, englishWording),
+    ).toEqual({
       state: "hidden",
     });
   });
 
   it("is hidden when road data is not configured, and shown as soon as it is", () => {
     expect(
-      roadView({ ...WAITING, day: { state: "not_configured", date: DAY } }),
+      roadView(
+        { ...WAITING, day: { state: "not_configured", date: DAY } },
+        englishWording,
+      ),
     ).toEqual({ state: "hidden" });
     expect(
-      roadView({
-        ...WAITING,
-        day: emptyRoadDay(DAY),
-        knownNotConfigured: true,
-      }).state,
+      roadView(
+        {
+          ...WAITING,
+          day: emptyRoadDay(DAY),
+          knownNotConfigured: true,
+        },
+        englishWording,
+      ).state,
     ).toBe("empty");
   });
 
@@ -55,16 +62,24 @@ describe("roadView", () => {
     };
 
     expect(
-      roadView({
-        ...WAITING,
-        day: { state: "unavailable", date: DAY, reason: "key_refused" },
-      }),
+      roadView(
+        {
+          ...WAITING,
+          day: { state: "unavailable", date: DAY, reason: "key_refused" },
+        },
+        englishWording,
+      ),
     ).toEqual(unavailable);
-    expect(roadView({ ...WAITING, failed: true })).toEqual(unavailable);
+    expect(roadView({ ...WAITING, failed: true }, englishWording)).toEqual(
+      unavailable,
+    );
   });
 
   it("names an empty day, today or another one, and keeps its periods", () => {
-    const today = roadView({ ...WAITING, day: emptyRoadDay(DAY) });
+    const today = roadView(
+      { ...WAITING, day: emptyRoadDay(DAY) },
+      englishWording,
+    );
 
     expect(today).toMatchObject({
       state: "empty",
@@ -72,12 +87,15 @@ describe("roadView", () => {
       periods: { week: "Week 46" },
     });
     expect(
-      roadView({ ...WAITING, day: emptyRoadDay("2026-11-10") }),
+      roadView({ ...WAITING, day: emptyRoadDay("2026-11-10") }, englishWording),
     ).toMatchObject({ message: "No drive this day" });
   });
 
   it("gives the figures, the stops and the periods of a ready day", () => {
-    const view = roadView({ ...WAITING, day: readyRoadDay(DAY) });
+    const view = roadView(
+      { ...WAITING, day: readyRoadDay(DAY) },
+      englishWording,
+    );
 
     expect(view).toMatchObject({
       state: "ready",
@@ -114,10 +132,13 @@ describe("roadView", () => {
   });
 
   it("gives the map its lines and one place per stop", () => {
-    const view = roadView({
-      ...WAITING,
-      day: readyRoadDay(DAY, { stops: [DEPOT, LINCOLN, DEPOT] }),
-    });
+    const view = roadView(
+      {
+        ...WAITING,
+        day: readyRoadDay(DAY, { stops: [DEPOT, LINCOLN, DEPOT] }),
+      },
+      englishWording,
+    );
 
     expect(view.state === "ready" && view.route).toMatchObject({
       label: "Map of the day's track and 2 places where you stopped",
@@ -134,10 +155,13 @@ describe("roadView", () => {
   });
 
   it("has no map for a ready day without a track", () => {
-    const view = roadView({
-      ...WAITING,
-      day: readyRoadDay(DAY, { track: { lines: [] }, stops: [] }),
-    });
+    const view = roadView(
+      {
+        ...WAITING,
+        day: readyRoadDay(DAY, { track: { lines: [] }, stops: [] }),
+      },
+      englishWording,
+    );
 
     expect(view.state === "ready" && view.route).toBeNull();
   });
@@ -145,12 +169,15 @@ describe("roadView", () => {
 
 describe("a stop", () => {
   it("without any name is a muted Stop", () => {
-    const view = roadView({
-      ...WAITING,
-      day: readyRoadDay(DAY, {
-        stops: [{ ...LINCOLN, name: null, latitude: null, longitude: null }],
-      }),
-    });
+    const view = roadView(
+      {
+        ...WAITING,
+        day: readyRoadDay(DAY, {
+          stops: [{ ...LINCOLN, name: null, latitude: null, longitude: null }],
+        }),
+      },
+      englishWording,
+    );
 
     expect(view.state === "ready" && view.stops[0]).toMatchObject({
       name: "Stop",
@@ -162,7 +189,10 @@ describe("a stop", () => {
     const leftAt = "2026-11-12T11:00:00.000Z";
 
     expect(
-      stopTimes({ ...DEPOT, arrivedAt: "2026-11-11T11:00:00.000Z", leftAt }),
+      stopTimes(
+        { ...DEPOT, arrivedAt: "2026-11-11T11:00:00.000Z", leftAt },
+        englishWording,
+      ),
     ).toMatch(/^\d{2}:\d{2} to Thu \d{2}:\d{2}$/);
   });
 });
@@ -181,12 +211,10 @@ describe("placesOf", () => {
 
 describe("the small texts", () => {
   it("count the drives and the stops left", () => {
-    expect([0, 1, 4].map(drivesText)).toEqual([
-      "No drive",
-      "1 drive",
-      "4 drives",
-    ]);
-    expect(moreStopsText(3)).toBe("Show 3 more");
+    expect(
+      [0, 1, 4].map((drives) => drivesText(drives, englishWording)),
+    ).toEqual(["No drive", "1 drive", "4 drives"]);
+    expect(englishWording.messages.today.road.showMore(3)).toBe("Show 3 more");
   });
 });
 

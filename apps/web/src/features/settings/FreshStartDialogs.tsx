@@ -1,7 +1,9 @@
-import type {
-  FreshStartReset,
-  FreshStartResponse,
-  ResetCategory,
+import {
+  RESET_CONFIRMATION,
+  RESET_UNDO_DAYS,
+  type FreshStartReset,
+  type FreshStartResponse,
+  type ResetCategory,
 } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
 import {
@@ -11,18 +13,10 @@ import {
   PasswordField,
   TextField,
   type DialogPresentation,
+  useWording,
 } from "../../ui";
 import { PasswordStep } from "../updates/PasswordStep";
 import {
-  BACKUP_FIRST_TEXT,
-  CONFIRMATION_FIELD_LABEL,
-  CONFIRM_LABEL,
-  CONFIRM_TITLE,
-  FRESH_START_TITLE,
-  NOTHING_DELETED_TEXT,
-  UNDO_CONFIRM_LABEL,
-  UNDO_POSSIBLE_TEXT,
-  UNDO_TITLE,
   canConfirmReset,
   chosenTitles,
   estimateSummary,
@@ -41,9 +35,6 @@ export interface ResetConfirmDialogProps {
   onClose: () => void;
 }
 
-export const PASSWORD_LABEL = "Files password";
-export const WORKING_LABEL = "Backing up and resetting…";
-
 export function ResetConfirmDialog({
   state,
   categories,
@@ -56,7 +47,9 @@ export function ResetConfirmDialog({
 }: ResetConfirmDialogProps): ReactElement {
   const [confirmation, setConfirmation] = useState("");
   const [password, setPassword] = useState("");
-  const titles = chosenTitles(categories);
+  const wording = useWording();
+  const { common, freshStart: words } = wording.messages;
+  const titles = chosenTitles(categories, wording);
   const ready = canConfirmReset(confirmation, password) && !busy;
   const confirm = (): void => {
     if (ready) {
@@ -65,38 +58,40 @@ export function ResetConfirmDialog({
   };
   return (
     <Dialog
-      title={CONFIRM_TITLE}
-      overline={FRESH_START_TITLE}
+      title={words.confirmTitle}
+      overline={words.title}
       presentation={presentation}
       onClose={onClose}
     >
       {titles.length === 0 ? (
-        <p className={styles["dialogText"]}>{NOTHING_DELETED_TEXT}</p>
+        <p className={styles["dialogText"]}>{words.nothingDeleted}</p>
       ) : (
         <div className={styles["dialogBlock"]}>
-          <p className={styles["dialogLead"]}>These statistics are deleted:</p>
-          <ul className={styles["dialogList"]} aria-label="Statistics deleted">
+          <p className={styles["dialogLead"]}>{words.deletedLead}</p>
+          <ul className={styles["dialogList"]} aria-label={words.deletedList}>
             {titles.map((title) => (
               <li key={title}>{title}</li>
             ))}
           </ul>
         </div>
       )}
-      <p className={styles["dialogText"]}>{estimateSummary(state, weightKg)}</p>
-      <ul className={styles["dialogFacts"]} aria-label="What protects you">
-        <li>{BACKUP_FIRST_TEXT}</li>
-        <li>{UNDO_POSSIBLE_TEXT}</li>
+      <p className={styles["dialogText"]}>
+        {estimateSummary(state, weightKg, wording)}
+      </p>
+      <ul className={styles["dialogFacts"]} aria-label={words.protections}>
+        <li>{words.backupFirst}</li>
+        <li>{words.undoPossible(RESET_UNDO_DAYS)}</li>
       </ul>
       <div className={styles["dialogForm"]}>
         <TextField
-          label={CONFIRMATION_FIELD_LABEL}
+          label={words.typeToConfirm(RESET_CONFIRMATION)}
           value={confirmation}
           width="md"
           autoFocus
           onChange={setConfirmation}
         />
         <PasswordField
-          label={PASSWORD_LABEL}
+          label={words.filesPassword}
           value={password}
           purpose="current"
           {...(error === null ? {} : { error })}
@@ -106,10 +101,10 @@ export function ResetConfirmDialog({
         />
         <div className={styles["dialogActions"]}>
           <Button variant="danger" disabled={!ready} onClick={confirm}>
-            {busy ? WORKING_LABEL : CONFIRM_LABEL}
+            {busy ? words.working : words.confirm}
           </Button>
           <Button disabled={busy} onClick={onClose}>
-            Cancel
+            {common.cancel}
           </Button>
         </div>
       </div>
@@ -126,9 +121,6 @@ export interface UndoResetDialogProps {
   onClose: () => void;
 }
 
-export const UNDO_HINT =
-  "LifeOS restarts during the restore: this page reconnects by itself.";
-
 export function UndoResetDialog({
   reset,
   presentation = "modal",
@@ -137,18 +129,20 @@ export function UndoResetDialog({
   onConfirm,
   onClose,
 }: UndoResetDialogProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.freshStart;
   return (
     <Dialog
-      title={UNDO_TITLE}
-      overline={FRESH_START_TITLE}
+      title={words.undoTitle}
+      overline={words.title}
       presentation={presentation}
       onClose={onClose}
     >
-      <AlertBanner message={undoWarning(reset)} />
+      <AlertBanner message={undoWarning(reset, wording)} />
       <PasswordStep
-        label={PASSWORD_LABEL}
-        confirmLabel={UNDO_CONFIRM_LABEL}
-        hint={UNDO_HINT}
+        label={words.filesPassword}
+        confirmLabel={words.undoConfirm}
+        hint={words.undoHint}
         danger
         busy={busy}
         error={error}

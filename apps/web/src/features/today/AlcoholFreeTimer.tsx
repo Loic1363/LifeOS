@@ -8,12 +8,9 @@ import {
   LinkButton,
   StretchTimer,
   type StretchTimerSize,
+  useWording,
 } from "../../ui";
-import {
-  ALCOHOL_FREE_LABEL,
-  LONGEST_STRETCH_LABEL,
-  alcoholFreeView,
-} from "./alcohol-free";
+import { alcoholFreeView } from "./alcohol-free";
 import { NO_VALUE } from "./day-kpis";
 import styles from "./today.module.css";
 import { useTickingClock } from "./use-ticking-clock";
@@ -25,15 +22,15 @@ export interface AlcoholFreeTimerProps {
   onEditLastDrink?: (day: CalendarDateText) => void;
 }
 
-export const EDIT_LAST_DRINK = "Edit last drink";
-
 export function AlcoholFreeTimer({
   stretch,
   now,
   size = "regular",
   onEditLastDrink,
 }: AlcoholFreeTimerProps): ReactElement {
-  const view = alcoholFreeView(stretch, useTickingClock(now));
+  const wording = useWording();
+  const words = wording.messages.today.alcoholFree;
+  const view = alcoholFreeView(stretch, useTickingClock(now), wording);
   const lastDrinkDay =
     stretch?.state === "counting"
       ? (stretch.lastDrinkDay ?? undefined)
@@ -42,7 +39,7 @@ export function AlcoholFreeTimer({
     <div className={styles["timerBlock"]} data-size={size}>
       <h3 className={styles["timerLabel"]}>
         <AreaMarker area="drinks" />
-        {ALCOHOL_FREE_LABEL}
+        {words.label}
       </h3>
       {view.state === "counting" ? (
         <>
@@ -52,7 +49,7 @@ export function AlcoholFreeTimer({
           )}
           <p className={styles["longest"]}>
             <span>
-              {LONGEST_STRETCH_LABEL}{" "}
+              {words.longest}{" "}
               <span className={styles["longestDuration"]}>
                 {view.longest.duration}
               </span>
@@ -66,7 +63,7 @@ export function AlcoholFreeTimer({
                   onEditLastDrink(lastDrinkDay);
                 }}
               >
-                {EDIT_LAST_DRINK}
+                {words.editLastDrink}
               </LinkButton>
             </p>
           )}

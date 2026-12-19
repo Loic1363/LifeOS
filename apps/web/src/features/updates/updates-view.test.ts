@@ -22,11 +22,12 @@ import {
   restoreWarning,
   stepItems,
 } from "./updates-view";
+import { englishWording } from "../../style";
 
 describe("the progress of an operation", () => {
   it("names each step, the current one and the elapsed time", () => {
     expect(
-      stepItems(RUNNING_OPERATION).map(
+      stepItems(RUNNING_OPERATION, englishWording).map(
         (step) => `${step.label}: ${step.state}`,
       ),
     ).toEqual([
@@ -37,45 +38,64 @@ describe("the progress of an operation", () => {
       "Check that 0.2.1 is healthy: waiting",
       "Update the updater: waiting",
     ]);
-    expect(currentStep(RUNNING_OPERATION)).toBe("Start 0.2.1");
+    expect(currentStep(RUNNING_OPERATION, englishWording)).toBe("Start 0.2.1");
     expect(
-      elapsedText(RUNNING_OPERATION, new Date("2026-12-01T20:03:12.000Z")),
+      elapsedText(
+        RUNNING_OPERATION,
+        new Date("2026-12-01T20:03:12.000Z"),
+        englishWording,
+      ),
     ).toBe("3 min 12 s");
     expect(
-      elapsedText(SUCCEEDED_OPERATION, new Date("2027-01-01T00:00:00.000Z")),
+      elapsedText(
+        SUCCEEDED_OPERATION,
+        new Date("2027-01-01T00:00:00.000Z"),
+        englishWording,
+      ),
     ).toBe("4 min 10 s");
   });
 
   it("titles each result", () => {
-    expect(operationTitle(RUNNING_OPERATION)).toBe("Installing LifeOS 0.2.1");
-    expect(operationTitle(SUCCEEDED_OPERATION)).toBe(
+    expect(operationTitle(RUNNING_OPERATION, englishWording)).toBe(
+      "Installing LifeOS 0.2.1",
+    );
+    expect(operationTitle(SUCCEEDED_OPERATION, englishWording)).toBe(
       "LifeOS 0.2.1 is installed",
     );
-    expect(operationTitle(ROLLED_BACK_OPERATION)).toBe(
+    expect(operationTitle(ROLLED_BACK_OPERATION, englishWording)).toBe(
       "Version 0.2.1 failed and LifeOS went back to 0.2.0",
     );
     expect(
-      operationTitle({
-        ...RUNNING_OPERATION,
-        direction: "downgrade",
-        toVersion: "0.2.0",
-      }),
+      operationTitle(
+        {
+          ...RUNNING_OPERATION,
+          direction: "downgrade",
+          toVersion: "0.2.0",
+        },
+        englishWording,
+      ),
     ).toBe("Going back to LifeOS 0.2.0");
   });
 
   it("titles what a night did and says what to do after a refused download", () => {
-    expect(noticeTitle({ ...SUCCEEDED_OPERATION, trigger: "automatic" })).toBe(
-      "LifeOS was updated to 0.2.1 overnight",
-    );
-    expect(noticeTitle(ROLLED_BACK_OPERATION)).toBe(
+    expect(
+      noticeTitle(
+        { ...SUCCEEDED_OPERATION, trigger: "automatic" },
+        englishWording,
+      ),
+    ).toBe("LifeOS was updated to 0.2.1 overnight");
+    expect(noticeTitle(ROLLED_BACK_OPERATION, englishWording)).toBe(
       "Version 0.2.1 failed and LifeOS went back to 0.2.0",
     );
     expect(
-      failureAction({
-        ...ROLLED_BACK_OPERATION,
-        state: "not-applied",
-        failure: "pull-unauthorized",
-      }),
+      failureAction(
+        {
+          ...ROLLED_BACK_OPERATION,
+          state: "not-applied",
+          failure: "pull-unauthorized",
+        },
+        englishWording,
+      ),
     ).toContain("Renew the registry token");
   });
 
@@ -98,25 +118,29 @@ describe("the progress of an operation", () => {
 
 describe("the releases", () => {
   it("offer to install or go back, and say why 0.1.0 cannot be reached", () => {
-    expect(releaseAction(SAMPLE_RELEASE)).toBe("Install 0.2.1");
-    expect(releaseAction(SAMPLE_OLDER_RELEASE)).toBe("Go back to 0.2.0");
+    expect(releaseAction(SAMPLE_RELEASE, englishWording)).toBe("Install 0.2.1");
+    expect(releaseAction(SAMPLE_OLDER_RELEASE, englishWording)).toBe(
+      "Go back to 0.2.0",
+    );
     const old = {
       ...SAMPLE_OLDER_RELEASE,
       version: "0.1.0",
       refusal: "no-updater" as const,
     };
-    expect(releaseAction(old)).toBeNull();
-    expect(releaseRefusalText(old)).toContain("command line");
+    expect(releaseAction(old, englishWording)).toBeNull();
+    expect(releaseRefusalText(old, englishWording)).toContain("command line");
   });
 
   it("warn before a restore with the date of the backup and what will be lost", () => {
-    expect(restoreWarning(RESTORING_PLAN)).toBe(
+    expect(restoreWarning(RESTORING_PLAN, englishWording)).toBe(
       "Going back to 0.2.0 restores the backup of 1 Dec 2026, 21:01, taken when LifeOS left 0.2.0. Everything entered in LifeOS since 1 Dec 2026, 21:01 will be lost from LifeOS. It is kept in a backup taken just before the restore, so it can still be recovered from the command line.",
     );
-    expect(restoreWarning({ ...RESTORING_PLAN, restore: null })).toBeNull();
-    expect(planNote({ ...RESTORING_PLAN, restore: null })).toContain(
-      "no backup needs to be restored",
-    );
+    expect(
+      restoreWarning({ ...RESTORING_PLAN, restore: null }, englishWording),
+    ).toBeNull();
+    expect(
+      planNote({ ...RESTORING_PLAN, restore: null }, englishWording),
+    ).toContain("no backup needs to be restored");
   });
 });
 
@@ -125,6 +149,7 @@ describe("System status", () => {
     const rows = statusRows(
       STATUS_WITH_PROBLEMS,
       new Date("2026-12-02T08:16:00.000Z"),
+      englishWording,
     );
     expect(rows.map((row) => `${row.state} ${row.key}`)).toEqual([
       "problem services",
@@ -140,7 +165,7 @@ describe("System status", () => {
       "ok freshStart",
     ]);
     expect(rows[0]?.detail).toBe("api: running, unhealthy.");
-    expect(statusHeadline(rows)).toEqual({
+    expect(statusHeadline(rows, englishWording)).toEqual({
       state: "problem",
       text: "2 problems need attention",
     });
@@ -165,7 +190,12 @@ describe("System status", () => {
         state: "ok" as const,
       },
     };
-    expect(statusHeadline(statusRows(fine, new Date()))).toEqual({
+    expect(
+      statusHeadline(
+        statusRows(fine, new Date(), englishWording),
+        englishWording,
+      ),
+    ).toEqual({
       state: "ok",
       text: "Everything is fine",
     });
@@ -183,6 +213,7 @@ describe("System status", () => {
         },
       },
       new Date(),
+      englishWording,
     );
     expect(rows.find((row) => row.key === "registryToken")?.action).toContain(
       "The registry token on the server must be renewed",

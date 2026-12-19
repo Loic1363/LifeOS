@@ -8,14 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import { useRoadDay, useRoadMap } from "../../../data";
-import { DayBars, LinkButton, RouteMap } from "../../../ui";
+import { DayBars, LinkButton, RouteMap, useWording } from "../../../ui";
 import {
-  NO_MAP_BACKGROUND,
-  ROAD_TITLE,
-  SHOW_FEWER_STOPS,
   STOPS_SHOWN,
   mapBackgroundOf,
-  moreStopsText,
   roadView,
   type RoadPeriodsView,
   type RoadRouteView,
@@ -31,6 +27,7 @@ export interface AtlasRoadProps {
 }
 
 function DayMap({ route }: { route: RoadRouteView }): ReactElement {
+  const words = useWording().messages.today.road;
   const map = useRoadMap(true);
   const answer = map.isError ? ({ state: "missing" } as const) : map.data;
   const background = useMemo(
@@ -50,7 +47,7 @@ function DayMap({ route }: { route: RoadRouteView }): ReactElement {
           lines={route.lines}
           places={route.places}
           label={route.label}
-          note={background === null ? NO_MAP_BACKGROUND : undefined}
+          note={background === null ? words.noMapBackground : undefined}
         />
       )}
     </div>
@@ -58,12 +55,13 @@ function DayMap({ route }: { route: RoadRouteView }): ReactElement {
 }
 
 function Stops({ stops }: { stops: readonly RoadStopView[] }): ReactElement {
+  const words = useWording().messages.today.road;
   const [all, setAll] = useState(false);
   const shown = all ? stops : stops.slice(0, STOPS_SHOWN);
   const hidden = stops.length - STOPS_SHOWN;
   return (
     <div className={styles["stops"]}>
-      <ol className={styles["rows"]} aria-label="Stops">
+      <ol className={styles["rows"]} aria-label={words.stops}>
         {shown.map((stop) => (
           <li key={stop.key} className={styles["row"]}>
             <span
@@ -83,7 +81,7 @@ function Stops({ stops }: { stops: readonly RoadStopView[] }): ReactElement {
             setAll(!all);
           }}
         >
-          {all ? SHOW_FEWER_STOPS : moreStopsText(hidden)}
+          {all ? words.showFewer : words.showMore(hidden)}
         </LinkButton>
       )}
     </div>
@@ -155,11 +153,12 @@ export function AtlasRoad({
   date,
   today,
 }: AtlasRoadProps): ReactElement | null {
+  const wording = useWording();
   const [knownNotConfigured] = useState(roadWasNotConfigured);
   const { data: day, isError: failed } = useRoadDay(date);
   const view = useMemo(
-    () => roadView({ day, failed, knownNotConfigured, today }),
-    [day, failed, knownNotConfigured, today],
+    () => roadView({ day, failed, knownNotConfigured, today }, wording),
+    [day, failed, knownNotConfigured, today, wording],
   );
 
   useEffect(() => {
@@ -190,6 +189,7 @@ function RoadSection({
   holdsMap: boolean;
   children: ReactNode;
 }): ReactElement {
+  const { title } = useWording().messages.today.road;
   const headingId = useId();
   return (
     <section
@@ -200,7 +200,7 @@ function RoadSection({
       data-map={withMap}
     >
       <h2 id={headingId} className={styles["heading"]}>
-        {ROAD_TITLE}
+        {title}
       </h2>
       <div className={styles["content"]}>{children}</div>
     </section>

@@ -1,22 +1,6 @@
-import type {
-  GymExercise,
-  GymLoad,
-  GymMeasure,
-  GymSetAmounts,
-} from "@lifeos/contracts";
-import type { SetTexts } from "../../style";
+import type { GymExercise, GymSetAmounts } from "@lifeos/contracts";
+import type { SetTexts, Wording } from "../../style";
 import { isGymFigureName, type GymFigureName } from "../../ui";
-
-export const MEASURE_LABELS: Readonly<Record<GymMeasure, string>> = {
-  reps: "Repetitions",
-  reps_per_side: "Repetitions per side",
-  seconds: "Seconds",
-};
-
-export const LOAD_LABELS: Readonly<Record<GymLoad, string>> = {
-  bodyweight: "Bodyweight",
-  weighted: "Weighted",
-};
 
 const ARM_FIGURES: readonly string[] = ["curl"];
 
@@ -26,29 +10,35 @@ export function figureOf(exercise: GymExercise): GymFigureName | null {
     : null;
 }
 
-export function sideNounOf(exercise: GymExercise): string | null {
+export function sideNounOf(
+  exercise: GymExercise,
+  wording: Wording,
+): string | null {
+  const words = wording.messages.entry.gym;
   if (exercise.measure !== "reps_per_side") {
     return null;
   }
   return exercise.figure !== null && ARM_FIGURES.includes(exercise.figure)
-    ? "arm"
-    : "side";
+    ? words.sideNouns.arm
+    : words.sideNouns.side;
 }
 
-export function amountLabelOf(exercise: GymExercise): string {
+export function amountLabelOf(exercise: GymExercise, wording: Wording): string {
+  const words = wording.messages.entry.gym;
   if (exercise.measure === "seconds") {
-    return "Seconds";
+    return words.seconds;
   }
-  const sideNoun = sideNounOf(exercise);
-  return sideNoun === null ? "Reps" : `Reps per ${sideNoun}`;
+  const sideNoun = sideNounOf(exercise, wording);
+  return sideNoun === null ? words.reps : words.repsPerSide(sideNoun);
 }
 
-export function amountUnitOf(exercise: GymExercise): string {
+export function amountUnitOf(exercise: GymExercise, wording: Wording): string {
+  const words = wording.messages.entry.gym;
   if (exercise.measure === "seconds") {
     return "s";
   }
-  const sideNoun = sideNounOf(exercise);
-  return sideNoun === null ? "reps" : `per ${sideNoun}`;
+  const sideNoun = sideNounOf(exercise, wording);
+  return sideNoun === null ? words.repsUnit : words.perSideUnit(sideNoun);
 }
 
 export function isWeighted(exercise: GymExercise): boolean {
@@ -58,12 +48,14 @@ export function isWeighted(exercise: GymExercise): boolean {
 export function setTextsOf(
   exercise: GymExercise,
   amounts: GymSetAmounts,
+  wording: Wording,
 ): SetTexts {
-  return { ...amounts, sideNoun: sideNounOf(exercise) };
+  return { ...amounts, sideNoun: sideNounOf(exercise, wording) };
 }
 
-export function figureLabelOf(exercise: GymExercise): string {
+export function figureLabelOf(exercise: GymExercise, wording: Wording): string {
+  const words = wording.messages.entry.gym;
   return figureOf(exercise) === null
-    ? `${exercise.name}, no drawing`
+    ? words.noDrawing(exercise.name)
     : exercise.name;
 }

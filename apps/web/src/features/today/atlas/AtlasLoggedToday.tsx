@@ -1,18 +1,16 @@
 import { SCORE_MAX } from "@lifeos/contracts";
 import { useId, type ReactElement } from "react";
 import { useVideoLibrary } from "../../../data";
-import { AreaMarker, LinkButton, SegmentedMeter } from "../../../ui";
+import {
+  AreaMarker,
+  LinkButton,
+  SegmentedMeter,
+  useWording,
+} from "../../../ui";
 import type { EntrySection } from "../../daily-entry/EntryPanel";
 import { NO_VALUE } from "../day-kpis";
 import type { TodayDayProps } from "../today-frame";
-import {
-  EDIT,
-  LOG,
-  NOTHING_LOGGED,
-  NOT_LOGGED,
-  loggedView,
-  type LoggedRow,
-} from "./atlas-logged";
+import { loggedView, type LoggedRow } from "./atlas-logged";
 import styles from "./atlas-logged.module.css";
 
 export type AtlasLoggedTodayProps = Pick<
@@ -27,6 +25,7 @@ function RowValue({
   readonly row: LoggedRow;
   readonly onOpenSection: (section: EntrySection) => void;
 }): ReactElement {
+  const words = useWording().messages.today.list;
   switch (row.state) {
     case "text":
       return (
@@ -56,14 +55,14 @@ function RowValue({
     case "empty":
       return (
         <span className={styles["values"]}>
-          <span className={styles["empty"]}>{NOT_LOGGED}</span>
+          <span className={styles["empty"]}>{words.notLogged}</span>
           <LinkButton
             label={row.logLabel}
             onClick={() => {
               onOpenSection(row.section);
             }}
           >
-            {LOG}
+            {words.log}
           </LinkButton>
         </span>
       );
@@ -77,15 +76,20 @@ export function AtlasLoggedToday({
   gym,
   onOpenSection,
 }: AtlasLoggedTodayProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.today;
   const headingId = useId();
   const videos = useVideoLibrary();
-  const view = loggedView({
-    day,
-    today,
-    learning,
-    gym,
-    videos: videos.data?.videos,
-  });
+  const view = loggedView(
+    {
+      day,
+      today,
+      learning,
+      gym,
+      videos: videos.data?.videos,
+    },
+    wording,
+  );
   return (
     <section className={styles["block"]} aria-labelledby={headingId}>
       <div className={styles["head"]}>
@@ -95,12 +99,12 @@ export function AtlasLoggedToday({
         {view.state !== "loading" && (
           <span className={styles["action"]}>
             <LinkButton
-              label={`${EDIT} the day`}
+              label={words.logged.editTheDay}
               onClick={() => {
                 onOpenSection("drinks");
               }}
             >
-              {EDIT}
+              {words.list.edit}
             </LinkButton>
           </span>
         )}
@@ -108,14 +112,14 @@ export function AtlasLoggedToday({
       {view.state === "loading" && <p className={styles["note"]}>{NO_VALUE}</p>}
       {view.state === "empty" && (
         <p className={styles["note"]}>
-          <span>{NOTHING_LOGGED}</span>
+          <span>{words.logged.nothing}</span>
           <LinkButton
-            label="Log the day"
+            label={words.logged.logTheDay}
             onClick={() => {
               onOpenSection(view.section);
             }}
           >
-            {LOG}
+            {words.list.log}
           </LinkButton>
         </p>
       )}

@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
 import { toLocalDate } from "../../data";
-import { formatWeight } from "../../style";
+import { formatWeight, englishWording } from "../../style";
 import {
   DangerZone,
   HeroCard,
@@ -26,8 +26,6 @@ import {
 } from "../settings/fresh-start-samples";
 import {
   EVERY_CATEGORY,
-  FRESH_START_DESCRIPTION,
-  FRESH_START_TITLE,
   chosenCategories,
   lastResetAction,
   lastResetStatus,
@@ -105,8 +103,8 @@ export function FreshStartGuideSection(): ReactElement {
     >
       <GuideGroup label="Danger zone · the form">
         <DangerZone
-          title={FRESH_START_TITLE}
-          description={FRESH_START_DESCRIPTION}
+          title={englishWording.messages.freshStart.title}
+          description={englishWording.messages.freshStart.description}
         >
           <FreshStartForm
             state={NEVER_RESET_STATE}
@@ -120,8 +118,8 @@ export function FreshStartGuideSection(): ReactElement {
       </GuideGroup>
       <GuideGroup label="Danger zone · after a fresh start, and without an updater">
         <DangerZone
-          title={FRESH_START_TITLE}
-          description={FRESH_START_DESCRIPTION}
+          title={englishWording.messages.freshStart.title}
+          description={englishWording.messages.freshStart.description}
         >
           <LastReset reset={SAMPLE_RESET} justDone onUndo={quiet} />
           <LastReset reset={SAMPLE_RESET} justDone={false} onUndo={quiet} />
@@ -209,7 +207,7 @@ export function FreshStartGuideSection(): ReactElement {
             value="84"
             unit="/ 1000"
             comparison="over the last 30 days of habits"
-            note={scoreBuildUpLine({ day: 3, days: 30 })}
+            note={scoreBuildUpLine({ day: 3, days: 30 }, englishWording)}
             bars={[]}
             surface="plain"
           />
@@ -233,14 +231,19 @@ export function FreshStartGuideSection(): ReactElement {
               key: "available",
               state: "ok",
               title: "Last fresh start",
-              detail: lastResetStatus(AFTER_RESET_STATE.lastReset),
-              action: lastResetAction(AFTER_RESET_STATE.lastReset) ?? "",
+              detail: lastResetStatus(
+                AFTER_RESET_STATE.lastReset,
+                englishWording,
+              ),
+              action:
+                lastResetAction(AFTER_RESET_STATE.lastReset, englishWording) ??
+                "",
             },
             {
               key: "none",
               state: "ok",
               title: "Last fresh start",
-              detail: lastResetStatus(null),
+              detail: lastResetStatus(null, englishWording),
             },
           ]}
         />

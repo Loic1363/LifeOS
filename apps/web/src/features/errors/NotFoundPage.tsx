@@ -1,18 +1,19 @@
 import type { ReactElement } from "react";
-import { Button, StatePanel } from "../../ui";
+import { Button, StatePanel, useWording } from "../../ui";
 
 export interface NotFoundPageProps {
   onGoToToday: () => void;
 }
 
 export function NotFoundPage({ onGoToToday }: NotFoundPageProps): ReactElement {
+  const words = useWording().messages.frame.errors;
   return (
     <StatePanel
-      title="Page not found"
-      message="There is nothing at this address in LifeOS."
+      title={words.notFoundTitle}
+      message={words.notFoundMessage}
       actions={
         <Button variant="primary" onClick={onGoToToday}>
-          Go to Today
+          {words.goToToday}
         </Button>
       }
     />

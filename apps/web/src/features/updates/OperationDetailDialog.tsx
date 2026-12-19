@@ -1,8 +1,13 @@
 import type { OperationDetail } from "@lifeos/contracts";
 import type { ReactElement } from "react";
-import { Button, Dialog, type DialogPresentation, StepList } from "../../ui";
 import {
-  STATE_WORDS,
+  Button,
+  Dialog,
+  type DialogPresentation,
+  StepList,
+  useWording,
+} from "../../ui";
+import {
   elapsedText,
   failureAction,
   historyLine,
@@ -25,49 +30,62 @@ export function OperationDetailDialog({
   presentation = "modal",
   onClose,
 }: OperationDetailDialogProps): ReactElement {
+  const wording = useWording();
+  const { common, updates } = wording.messages;
+  const words = updates.dialogs;
   if (detail === null) {
     return (
       <Dialog
-        title="Details of the operation"
+        title={words.detailsTitle}
         presentation={presentation}
         onClose={onClose}
-        footer={<Button onClick={onClose}>Close</Button>}
+        footer={<Button onClick={onClose}>{common.close}</Button>}
       >
         <p className={styles["note"]}>
-          {failed ? "The details cannot be read right now." : "Loading…"}
+          {failed ? words.detailsUnreadable : common.loading}
         </p>
       </Dialog>
     );
   }
   const { operation, log } = detail;
-  const action = failureAction(operation);
+  const action = failureAction(operation, wording);
+  const originalReason =
+    operation.reason === null ? null : updates.originalReason(operation.reason);
   return (
     <Dialog
-      title={operationTitle(operation)}
-      overline={STATE_WORDS[operation.state]}
+      title={operationTitle(operation, wording)}
+      overline={updates.stateWords[operation.state]}
       presentation={presentation}
       onClose={onClose}
-      footer={<Button onClick={onClose}>Close</Button>}
+      footer={<Button onClick={onClose}>{common.close}</Button>}
     >
       <div className={styles["meta"]}>
-        <span>{historyLine(operation)}</span>
-        <span>Took {elapsedText(operation, new Date())}</span>
+        <span>{historyLine(operation, wording)}</span>
+        <span>{words.took(elapsedText(operation, new Date(), wording))}</span>
       </div>
-      <p className={styles["notesParagraph"]}>{operationSummary(operation)}</p>
+      <p className={styles["notesParagraph"]}>
+        {operationSummary(operation, wording)}
+      </p>
       {action !== null && <p className={styles["note"]}>{action}</p>}
+      {originalReason !== null && (
+        <p className={styles["note"]}>{originalReason}</p>
+      )}
       {operation.backup !== null && (
         <p className={styles["note"]}>
-          Backup taken before: {operation.backup.name}
+          {words.backupBefore(operation.backup.name)}
         </p>
       )}
       {operation.restored !== null && (
         <p className={styles["note"]}>
-          Backup restored: {operation.restored.name}
+          {words.backupRestored(operation.restored.name)}
         </p>
       )}
-      <StepList label="Steps" steps={stepItems(operation)} />
+      <StepList
+        label={updates.stepsLabel}
+        steps={stepItems(operation, wording)}
+      />
       {log !== null && (
-        <pre className={styles["log"]} aria-label="Logs">
+        <pre className={styles["log"]} aria-label={words.logs}>
           {log}
         </pre>
       )}

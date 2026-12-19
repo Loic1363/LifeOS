@@ -7,6 +7,7 @@ import {
   periodLine,
   periodOptions,
 } from "./insights-period";
+import { englishWording } from "../../style";
 
 const LAST_YEAR = { start: "2025-11-25" };
 
@@ -26,7 +27,7 @@ describe("the period asked in the address", () => {
 describe("the period chooser", () => {
   it("ends with the start date, with its year when it is another one", () => {
     const labels = (changes = {}, span: "narrow" | "regular" = "regular") =>
-      periodOptions(statisticsAnswer(null, changes), span).map(
+      periodOptions(statisticsAnswer(null, changes), span, englishWording).map(
         ({ label }) => label,
       );
 
@@ -42,19 +43,22 @@ describe("the period chooser", () => {
       "365 d",
       "Since 25 Nov 2025",
     ]);
-    expect(periodOptions(undefined, "regular").at(-1)?.label).toBe(
-      "Since the start",
-    );
+    expect(
+      periodOptions(undefined, "regular", englishWording).at(-1)?.label,
+    ).toBe("Since the start");
   });
 });
 
 describe("the line of the period", () => {
   it("gives the dates and the number of days", () => {
-    expect(periodLine(statisticsAnswer(30))).toBe(
+    expect(periodLine(statisticsAnswer(30), englishWording)).toBe(
       "16 Nov to 15 Dec 2026, 30 days.",
     );
     expect(
-      periodLine(statisticsAnswer(null, { from: "2025-11-25", days: 386 })),
+      periodLine(
+        statisticsAnswer(null, { from: "2025-11-25", days: 386 }),
+        englishWording,
+      ),
     ).toBe("25 Nov 2025 to 15 Dec 2026, 386 days.");
   });
 
@@ -62,16 +66,20 @@ describe("the line of the period", () => {
     expect(isCutAtStart(statisticsAnswer(365))).toBe(true);
     expect(isCutAtStart(statisticsAnswer(90))).toBe(false);
     expect(isCutAtStart(statisticsAnswer(null))).toBe(false);
-    expect(periodLine(statisticsAnswer(365))).toContain(
+    expect(periodLine(statisticsAnswer(365), englishWording)).toContain(
       "The period starts at your start date.",
     );
   });
 
   it("is said in words, since the start or over a number of days", () => {
-    expect(periodInWords(statisticsAnswer(30))).toBe("over the last 30 days");
-    expect(periodInWords(statisticsAnswer(365))).toBe("since 17 Sep");
-    expect(periodInWords(statisticsAnswer(null, LAST_YEAR))).toBe(
-      "since 25 Nov 2025",
+    expect(periodInWords(statisticsAnswer(30), englishWording)).toBe(
+      "over the last 30 days",
     );
+    expect(periodInWords(statisticsAnswer(365), englishWording)).toBe(
+      "since 17 Sep",
+    );
+    expect(
+      periodInWords(statisticsAnswer(null, LAST_YEAR), englishWording),
+    ).toBe("since 25 Nov 2025");
   });
 });

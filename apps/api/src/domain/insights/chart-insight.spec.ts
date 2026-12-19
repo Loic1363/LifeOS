@@ -29,6 +29,7 @@ function scoreInsight(values: readonly (number | null)[], endingOn = TODAY) {
   return chartInsight(
     [{ metric: SLEEP_SCORE, series: dailySeries(values, endingOn) }],
     TODAY,
+    "en",
   );
 }
 
@@ -111,7 +112,9 @@ describe("chartInsight on a period in progress", () => {
       dailySeries([...repeated(9000, 8), 4000, 300]),
     );
 
-    expect(chartInsight([{ metric: STEPS, series }], TODAY)).toMatchObject({
+    expect(
+      chartInsight([{ metric: STEPS, series }], TODAY, "en"),
+    ).toMatchObject({
       text: "4,000 steps yesterday, your lowest in 9 days",
       tone: "bad",
       period: { kind: "day", date: addDays(TODAY, -1) },
@@ -122,7 +125,7 @@ describe("chartInsight on a period in progress", () => {
     const series = withLastInProgress(weeklySeries([12, 4, 5, 3, 6, 4, 5, 9]));
 
     expect(
-      chartInsight([{ metric: ALCOHOLIC_DRINKS, series }], TODAY),
+      chartInsight([{ metric: ALCOHOLIC_DRINKS, series }], TODAY, "en"),
     ).toMatchObject({
       text: "9 drinks this week, your most in 7 weeks",
       tone: "bad",
@@ -136,7 +139,7 @@ describe("chartInsight on a period in progress", () => {
     );
 
     expect(
-      chartInsight([{ metric: ALCOHOLIC_DRINKS, series }], TODAY)?.text,
+      chartInsight([{ metric: ALCOHOLIC_DRINKS, series }], TODAY, "en")?.text,
     ).toBe("In line with your 8-week average (4.9 drinks)");
   });
 });
@@ -167,6 +170,7 @@ describe("chartInsight on the sleep stages", () => {
         },
       ],
       TODAY,
+      "en",
     );
   }
 
@@ -226,6 +230,7 @@ describe("chartInsight on the weight", () => {
         TODAY,
       ),
       TODAY,
+      "en",
     );
   }
 

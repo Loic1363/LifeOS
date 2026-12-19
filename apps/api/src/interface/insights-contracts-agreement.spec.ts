@@ -55,7 +55,7 @@ describe("insight contracts and domain", () => {
     );
 
     for (const area of INSIGHT_AREAS.filter((each) => each !== "gym")) {
-      const view = await getAreaInsights.execute(area);
+      const view = await getAreaInsights.execute(area, "en");
       expect(view.charts.map((chart) => chart.chart)).toEqual(
         INSIGHT_CHARTS_BY_AREA[area],
       );

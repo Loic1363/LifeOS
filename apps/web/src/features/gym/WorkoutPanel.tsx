@@ -11,7 +11,6 @@ import {
   useGymActions,
   useGymRoutines,
 } from "../../data";
-import { formatDate, formatWorkoutSize } from "../../style";
 import {
   Button,
   DateField,
@@ -21,6 +20,7 @@ import {
   TextField,
   TimeField,
   figureHost,
+  useWording,
 } from "../../ui";
 import { SaveStatusNote } from "../autosave/SaveStatusNote";
 import { ExerciseFigure } from "./ExerciseFigure";
@@ -50,19 +50,16 @@ export interface WorkoutPanelProps {
   onClose: () => void;
 }
 
-export const ROUTINE_FAILED = "The routine couldn't be loaded.";
-export const NOT_SAVED_YET = "Not saved yet";
-export const SAVES_AUTOMATICALLY = "Changes save automatically";
-export const REMOVAL_FAILED = "The workout couldn't be removed.";
-
 interface BlockProps {
   block: ExerciseBlock;
   entry: WorkoutEntry;
 }
 
 function ExerciseBlockView({ block, entry }: BlockProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.entry.gym;
   const { exercise } = block;
-  const amountLabel = amountLabelOf(exercise);
+  const amountLabel = amountLabelOf(exercise, wording);
   return (
     <section
       className={styles["block"]}
@@ -75,7 +72,7 @@ function ExerciseBlockView({ block, entry }: BlockProps): ReactElement {
       </header>
       <ol className={styles["sets"]}>
         {block.sets.map((set, index) => {
-          const position = `set ${String(index + 1)} of ${exercise.name}`;
+          const position = words.setOf(index + 1, exercise.name);
           return (
             <li
               key={set.key}
@@ -83,7 +80,7 @@ function ExerciseBlockView({ block, entry }: BlockProps): ReactElement {
               data-invalid={entry.invalidSets.has(set.key)}
             >
               <span className={styles["setNumber"]}>
-                Set {String(index + 1)}
+                {words.set(index + 1)}
               </span>
               <TextField
                 label={`${amountLabel}, ${position}`}
@@ -91,7 +88,7 @@ function ExerciseBlockView({ block, entry }: BlockProps): ReactElement {
                 value={set.amount}
                 width="md"
                 inputMode="numeric"
-                suffix={amountUnitOf(exercise)}
+                suffix={amountUnitOf(exercise, wording)}
                 onChange={(amount) => {
                   if (isAmountText(amount)) {
                     entry.edit((draft) =>
@@ -102,7 +99,7 @@ function ExerciseBlockView({ block, entry }: BlockProps): ReactElement {
               />
               {isWeighted(exercise) && (
                 <TextField
-                  label={`Weight, ${position}`}
+                  label={words.weightOf(position)}
                   labelHidden
                   value={set.weight}
                   width="md"
@@ -119,9 +116,9 @@ function ExerciseBlockView({ block, entry }: BlockProps): ReactElement {
               )}
               <span className={styles["setRemoval"]}>
                 <InlineConfirm
-                  action="Remove"
-                  actionLabel={`Remove ${position}`}
-                  question="Remove this set?"
+                  action={words.remove}
+                  actionLabel={words.removeSet(position)}
+                  question={words.removeSetQuestion}
                   onConfirm={() => {
                     entry.edit((draft) =>
                       withoutSet(draft, block.key, set.key),
@@ -139,7 +136,7 @@ function ExerciseBlockView({ block, entry }: BlockProps): ReactElement {
             entry.edit((draft) => withRepeatedSet(draft, block.key));
           }}
         >
-          Add set
+          {words.addSet}
         </Button>
       </div>
     </section>
@@ -155,12 +152,17 @@ function RoutineChoice({
   routines,
   onChoose,
 }: RoutineChoiceProps): ReactElement | null {
+  const words = useWording().messages.entry.gym;
   if (routines.length === 0) {
     return null;
   }
   return (
-    <div className={styles["routineChoice"]} role="group" aria-label="Routines">
-      <p className={styles["note"]}>Start from a routine</p>
+    <div
+      className={styles["routineChoice"]}
+      role="group"
+      aria-label={words.routines}
+    >
+      <p className={styles["note"]}>{words.startFromRoutine}</p>
       <div className={styles["rowActions"]}>
         {routines.map((routine) => (
           <Button
@@ -184,6 +186,10 @@ function OpenWorkoutPanel({
   delayMilliseconds,
   onClose,
 }: Omit<WorkoutPanelProps, "open">): ReactElement {
+  const wording = useWording();
+  const { formats, messages } = wording;
+  const { common } = messages;
+  const words = messages.entry.gym;
   const actions = useGymActions();
   const routines = useGymRoutines();
   const today = useDefaultDay().data?.date;
@@ -200,9 +206,9 @@ function OpenWorkoutPanel({
     setFailure(undefined);
     try {
       const session = await actions.loadRoutineSession(id);
-      load(draftOfSession(session));
+      load(draftOfSession(session, wording));
     } catch {
-      setFailure(ROUTINE_FAILED);
+      setFailure(words.routineFailed);
     }
   };
 
@@ -228,7 +234,7 @@ function OpenWorkoutPanel({
       await entry.remove();
       onClose();
     } catch {
-      setFailure(REMOVAL_FAILED);
+      setFailure(words.removalFailed);
     }
   };
 
@@ -238,15 +244,17 @@ function OpenWorkoutPanel({
   return (
     <SidePanel
       open
-      label="Log workout"
-      closeLabel="Close the workout panel"
+      label={words.logWorkout}
+      closeLabel={words.closePanel}
       onClose={close}
       header={
         <>
           <div className={styles["panelHeading"]}>
-            <h2 className={styles["panelTitle"]}>Log workout</h2>
+            <h2 className={styles["panelTitle"]}>{words.logWorkout}</h2>
             <p className={styles["note"]}>
-              {formatDate(toLocalDate(entry.day))}
+              {formats.formatCapitalized(
+                formats.formatDate(toLocalDate(entry.day)),
+              )}
               {draft.routineName === null ? "" : ` · ${draft.routineName}`}
             </p>
           </div>
@@ -259,20 +267,22 @@ function OpenWorkoutPanel({
         <>
           <span className={styles["footnote"]} role="status">
             {entry.heldBack ??
-              (entry.awaitsFirstSave ? NOT_SAVED_YET : SAVES_AUTOMATICALLY)}
+              (entry.awaitsFirstSave
+                ? words.notSavedYet
+                : common.changesSaveAutomatically)}
           </span>
           {entry.workoutId !== null && (
             <InlineConfirm
-              action="Remove workout"
-              question="Remove this workout?"
-              confirm="Remove"
+              action={words.removeWorkout}
+              question={words.removeWorkoutQuestion}
+              confirm={words.remove}
               onConfirm={() => {
                 void remove();
               }}
             />
           )}
           <Button variant="primary" onClick={done}>
-            Done
+            {common.done}
           </Button>
         </>
       }
@@ -293,14 +303,14 @@ function OpenWorkoutPanel({
         )}
         {!empty && (
           <p className={styles["panelSummary"]}>
-            {formatWorkoutSize(draft.blocks.length, setCountOf(draft))}
+            {formats.formatWorkoutSize(draft.blocks.length, setCountOf(draft))}
           </p>
         )}
         {draft.blocks.map((block) => (
           <ExerciseBlockView key={block.key} block={block} entry={entry} />
         ))}
         <ExercisePicker
-          label="Add exercise"
+          label={words.addExercise}
           excludedIds={draft.blocks.map((block) => block.exercise.id)}
           onPick={(exercise) => {
             edit((current) => withExercise(current, exercise));
@@ -308,9 +318,9 @@ function OpenWorkoutPanel({
         />
         <div className={styles["details"]}>
           <label className={styles["detail"]}>
-            <span className={styles["detailLabel"]}>Day</span>
+            <span className={styles["detailLabel"]}>{words.day}</span>
             <DateField
-              label="Day of the workout"
+              label={words.dayOfWorkout}
               value={entry.day}
               {...(today === undefined ? {} : { max: today })}
               onChange={(target) => {
@@ -321,9 +331,9 @@ function OpenWorkoutPanel({
             />
           </label>
           <div className={styles["detail"]}>
-            <span className={styles["detailLabel"]}>Start</span>
+            <span className={styles["detailLabel"]}>{words.start}</span>
             <TimeField
-              label="Start time"
+              label={words.startTime}
               value={draft.start}
               layout="field"
               onCommit={(start) => {
@@ -335,7 +345,7 @@ function OpenWorkoutPanel({
             />
           </div>
           <TextField
-            label="Duration"
+            label={words.duration}
             value={draft.durationMinutes}
             width="md"
             inputMode="numeric"
@@ -348,10 +358,10 @@ function OpenWorkoutPanel({
           />
         </div>
         <TextArea
-          label="Notes"
+          label={words.notes}
           value={draft.notes}
           maxLength={GYM_WORKOUT_NOTES_MAX_LENGTH}
-          placeholder="Anything worth remembering about this workout…"
+          placeholder={words.notesPlaceholder}
           onChange={(notes) => {
             edit((current) => ({ ...current, notes }));
           }}

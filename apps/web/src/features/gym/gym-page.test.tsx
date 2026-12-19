@@ -11,8 +11,6 @@ import { FakeApi } from "../../../test/fake-api";
 import { CRUNCH, CURL, PLANK, PUSH_UP } from "../../../test/gym-fixtures";
 import { createDataClient, DataProvider } from "../../data";
 import { GymPage, NO_ROUTINE_YET, NO_WORKOUT_YET } from "./GymPage";
-import { INCOMPLETE_SETS } from "./workout-draft";
-import { NOT_SAVED_YET, SAVES_AUTOMATICALLY } from "./WorkoutPanel";
 
 const TODAY = "2026-11-15";
 
@@ -275,7 +273,7 @@ describe("the insight of the weekly volume", () => {
       1,
     );
     expect(api.requestsTo("GET", "/api/insights/gym")[0]?.query).toBe(
-      `date=${TODAY}`,
+      `date=${TODAY}&language=en`,
     );
 
     fireEvent.change(screen.getByRole("combobox", { name: "Exercise" }), {
@@ -317,7 +315,9 @@ describe("logging a workout after the fact", () => {
     );
     const panel = await screen.findByRole("dialog", { name: "Log workout" });
     await within(panel).findByText("3 exercises · 9 sets");
-    expect(within(panel).getByRole("status")).toHaveTextContent(NOT_SAVED_YET);
+    expect(within(panel).getByRole("status")).toHaveTextContent(
+      "Not saved yet",
+    );
     await idleLongerThanTheAutosave();
     expect(api.requestsTo("POST", "/api/gym/workouts")).toHaveLength(0);
     fireEvent.click(within(panel).getByRole("button", { name: "Done" }));
@@ -365,7 +365,7 @@ describe("logging a workout after the fact", () => {
       );
       await within(panel).findByText("3 exercises · 9 sets");
       expect(within(panel).getByRole("status")).toHaveTextContent(
-        NOT_SAVED_YET,
+        "Not saved yet",
       );
       expect(
         within(panel).queryByRole("button", { name: "Remove workout" }),
@@ -409,8 +409,10 @@ describe("logging a workout after the fact", () => {
     });
     expect(api.gym.storedWorkouts()[0]?.sets[0]?.reps).toBe(12);
     expect(api.gym.storedWorkouts()[0]?.sets).toHaveLength(9);
-    expect(within(panel).getByText(SAVES_AUTOMATICALLY)).toBeInTheDocument();
-    expect(within(panel).queryByText(NOT_SAVED_YET)).toBeNull();
+    expect(
+      within(panel).getByText("Changes save automatically"),
+    ).toBeInTheDocument();
+    expect(within(panel).queryByText("Not saved yet")).toBeNull();
     fireEvent.click(
       within(panel).getByRole("button", { name: "Close the workout panel" }),
     );
@@ -579,7 +581,9 @@ describe("logging a workout after the fact", () => {
       "10",
     );
 
-    expect(within(panel).getByText(INCOMPLETE_SETS)).toBeInTheDocument();
+    expect(
+      within(panel).getByText("Fill in every set to save the workout"),
+    ).toBeInTheDocument();
     expect(api.requestsTo("POST", "/api/gym/workouts")).toHaveLength(0);
   });
 

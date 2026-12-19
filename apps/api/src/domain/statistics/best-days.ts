@@ -1,10 +1,11 @@
+import type { Language } from "../language/language.js";
 import {
   adjustedSeries,
   compareDays,
   protectedLines,
 } from "./adjusted-comparison.js";
 import { type DailySeries, type DailyValues } from "./daily-values.js";
-import { differenceTexts, listed, sideAtMoment } from "./difference-wording.js";
+import { differenceTexts, sideAtMoment } from "./difference-wording.js";
 import {
   type GroupComparison,
   inOrderOfSize,
@@ -30,6 +31,7 @@ import {
   COMPARISON_MINIMUM_DAYS,
   MOST_NAMED_DIFFERENCES,
 } from "./statistics-thresholds.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 
 export const BEST_DAY_MEASURES = [
   "mood",
@@ -124,15 +126,20 @@ function lagBeforeGoodDay(key: StatisticSeriesKey): LagDays {
   return HABIT_AREAS.has(STATISTIC_SERIES[key].area) ? 1 : 0;
 }
 
-function momentText(key: StatisticSeriesKey, measure: BestDayMeasure): string {
+function momentText(
+  key: StatisticSeriesKey,
+  measure: BestDayMeasure,
+  language: Language,
+): string {
+  const moments = statisticsWordsOf(language).bestDayMoments;
   if (lagBeforeGoodDay(key) === 1) {
-    return "the day before";
+    return moments.dayBefore;
   }
   const afterANight = STATISTIC_SERIES[measure].ofTheNight;
   if (STATISTIC_SERIES[key].ofTheNight) {
-    return afterANight ? "the same night" : "the night before";
+    return afterANight ? moments.sameNight : moments.nightBefore;
   }
-  return afterANight ? "the following day" : "the same day";
+  return afterANight ? moments.followingDay : moments.sameDay;
 }
 
 function positionsFor(
@@ -148,11 +155,12 @@ function compareSeries(
   series: DailySeries,
   best: DayGroup,
   worst: DayGroup,
+  language: Language,
 ): readonly BestDaySeries[] {
   const compared = STATISTIC_SERIES_KEYS.filter((key) => key !== measure).map(
     (key) => ({
       key,
-      momentText: momentText(key, measure),
+      momentText: momentText(key, measure, language),
       measuredTogether: isMeasuredTogether(key, measure),
       ...compareDays(
         adjustedSeries(period, series[key]),
@@ -164,39 +172,29 @@ function compareSeries(
   return protectedLines(compared);
 }
 
-export const NO_SERIES_CLEAR =
-  "Nothing is clear yet: no series differs reliably between your best and worst days.";
-export const DAYS_TOO_ALIKE =
-  "Nothing is clear yet: your days are too alike to tell the best from the worst.";
-
-export function tooFewBestDays(daysNeeded: number): string {
-  return `Nothing is clear yet. Best and worst days need ${String(BEST_DAYS_MINIMUM_DAYS)} days with a value: ${String(daysNeeded)} more ${daysNeeded === 1 ? "day" : "days"}.`;
-}
-
-export function differenceInWords({
-  key,
-  momentText: moment,
-  difference,
-}: Pick<BestDaySeries, "key" | "momentText" | "difference">): string {
+export function differenceInWords(
+  {
+    key,
+    momentText: moment,
+    difference,
+  }: Pick<BestDaySeries, "key" | "momentText" | "difference">,
+  language: Language,
+): string {
   return difference === null
     ? ""
-    : `${sideAtMoment(key, difference, moment)} (${differenceTexts(key, difference).text})`;
-}
-
-function groupsInWords(
-  measure: BestDayMeasure,
-  best: DayGroup,
-  worst: DayGroup,
-): string {
-  const name = measure === "sleepScore" ? "sleep score" : measure;
-  return `On days when your ${name} is ${String(best.limit)} or more, against ${String(worst.limit)} or less`;
+    : statisticsWordsOf(language).withDifference(
+        sideAtMoment(key, difference, moment, language),
+        differenceTexts(key, difference, language).text,
+      );
 }
 
 export function bestDaysOf(
   period: StatisticsPeriod,
   measure: BestDayMeasure,
   series: DailySeries,
+  language: Language,
 ): BestDays {
+  const words = statisticsWordsOf(language);
   const days = series[measure].filter((value) => value !== null).length;
   const daysNeeded = Math.max(0, BEST_DAYS_MINIMUM_DAYS - days);
   const groups = daysNeeded > 0 ? null : bestAndWorstDays(series[measure]);
@@ -206,7 +204,9 @@ export function bestDaysOf(
     return {
       measure,
       state: hasAnyValue(series) ? waiting : "noData",
-      sentence: isShort ? tooFewBestDays(daysNeeded) : DAYS_TOO_ALIKE,
+      sentence: isShort
+        ? words.tooFewBestDays(BEST_DAYS_MINIMUM_DAYS, daysNeeded)
+        : words.daysTooAlike,
       daysNeeded,
       best: null,
       worst: null,
@@ -215,7 +215,7 @@ export function bestDaysOf(
   }
   const { best, worst } = groups;
   const ranked = inOrderOfSize(
-    compareSeries(period, measure, series, best, worst),
+    compareSeries(period, measure, series, best, worst, language),
     ({ key, difference }) => sizeAgainst(difference, usualSpread(series[key])),
   );
   const apart = ranked.filter(({ measuredTogether }) => !measuredTogether);
@@ -227,8 +227,13 @@ export function bestDaysOf(
     state: "enough",
     sentence:
       clearest.length === 0
-        ? NO_SERIES_CLEAR
-        : `${groupsInWords(measure, best, worst)}: ${listed(clearest.map(differenceInWords))}.`,
+        ? words.noSeriesClear
+        : words.bestAgainstWorst(
+            words.bestDayNames[measure],
+            best.limit,
+            worst.limit,
+            clearest.map((line) => differenceInWords(line, language)),
+          ),
     daysNeeded,
     best,
     worst,

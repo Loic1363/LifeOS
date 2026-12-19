@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { testLink } from "../../../test/statistics-series.js";
 import { linkSentence, linkText } from "./link-wording.js";
-import { SERIES_WORDING } from "./series-wording.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 import type { StatisticSeriesKey } from "./statistic-series.js";
 
 describe("the words of a link", () => {
   it("say the two series and the direction", () => {
-    expect(linkText(testLink())).toBe(
+    expect(linkText(testLink(), "en")).toBe(
       "More alcoholic drinks go with a lower sleep score",
     );
     expect(
@@ -16,15 +16,16 @@ describe("the words of a link", () => {
           second: "energy",
           direction: "together",
         }),
+        "en",
       ),
     ).toBe("A longer night goes with more energy");
   });
 
   it("add the period and the delay in a sentence, from either side", () => {
-    expect(linkSentence(testLink(), "over the last 90 days")).toBe(
+    expect(linkSentence(testLink(), "over the last 90 days", "en")).toBe(
       "Over the last 90 days, more alcoholic drinks go with a lower sleep score the next night.",
     );
-    expect(linkSentence(testLink(), "over the last 90 days", "low")).toBe(
+    expect(linkSentence(testLink(), "over the last 90 days", "en", "low")).toBe(
       "Over the last 90 days, fewer alcoholic drinks go with a higher sleep score the next night.",
     );
   });
@@ -58,6 +59,6 @@ describe("the words of a value", () => {
     ["pagesRead", 18, "18 pages read"],
     ["newWords", 1, "1 new word"],
   ])("read %s %d as %s", (key, value, text) => {
-    expect(SERIES_WORDING[key].readingOf(value)).toBe(text);
+    expect(statisticsWordsOf("en").series[key].readingOf(value)).toBe(text);
   });
 });

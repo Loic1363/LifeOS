@@ -10,23 +10,8 @@ import {
   type Outing,
 } from "@lifeos/contracts";
 import { minuteOfDay, minuteOfLogDay, timeOfMinute } from "../../data";
-import {
-  formatCompany,
-  formatCups,
-  formatDistance,
-  formatOutingCount,
-  formatPace,
-  formatScore,
-  formatSetCount,
-  formatTimeSpan,
-  formatVolume,
-  formatWorkoutCount,
-  formatWorkoutDuration,
-} from "../../style";
+import type { Wording } from "../../style";
 import { learningDayParts } from "../learning/library-view";
-
-export const NO_ALCOHOL = "No alcohol";
-export const UNNAMED_WORKOUT = "Workout";
 
 export interface LogTexts {
   readonly value: string;
@@ -43,25 +28,14 @@ type AlcoholicDrinkType = keyof DayResponse["totals"]["alcoholicDrinksByType"];
 
 type SoftDrinkType = Exclude<DrinkType, AlcoholicDrinkType>;
 
-interface DrinkNoun {
-  readonly one: string;
-  readonly several: string;
-}
-
-const ALCOHOLIC_DRINK_NOUNS: Readonly<Record<AlcoholicDrinkType, DrinkNoun>> = {
-  beer: { one: "beer", several: "beers" },
-  wine: { one: "wine", several: "wines" },
-  spirits: { one: "spirit", several: "spirits" },
-};
-
-const SOFT_DRINK_LABELS: Readonly<Record<SoftDrinkType, string>> = {
-  water: "Water",
-  coffee: "Coffee",
-  soda: "Soda",
+const ALCOHOLIC_DRINKS: Readonly<Record<AlcoholicDrinkType, true>> = {
+  beer: true,
+  wine: true,
+  spirits: true,
 };
 
 function isAlcoholicDrinkType(type: DrinkType): type is AlcoholicDrinkType {
-  return type in ALCOHOLIC_DRINK_NOUNS;
+  return type in ALCOHOLIC_DRINKS;
 }
 
 const ALCOHOLIC_DRINK_TYPES = DRINK_TYPES.filter(isAlcoholicDrinkType);
@@ -83,7 +57,11 @@ function timeOfLocal(localDateTime: string): string {
   return localDateTime.slice(LOCAL_TIME_START, LOCAL_TIME_END);
 }
 
-export function runSummary(runs: readonly GarminActivity[]): string {
+export function runSummary(
+  runs: readonly GarminActivity[],
+  wording: Wording,
+): string {
+  const { formatDistance, formatPace } = wording.formats;
   const distanceM = runs.reduce((sum, run) => sum + (run.distanceM ?? 0), 0);
   const timedRuns = runs.filter(
     (run) => run.durationSeconds !== null && (run.distanceM ?? 0) > 0,
@@ -109,7 +87,12 @@ function runEndMinute(run: GarminActivity): number | null {
         Math.round(run.durationSeconds / SECONDS_PER_MINUTE);
 }
 
-export function runTimes(runs: readonly GarminActivity[]): string | undefined {
+export function runTimes(
+  runs: readonly GarminActivity[],
+  wording: Wording,
+): string | undefined {
+  const { formatTimeSpan } = wording.formats;
+  const words = wording.messages.today.log;
   const inOrder = [...runs].sort((left, right) =>
     left.startLocal.localeCompare(right.startLocal),
   );
@@ -121,17 +104,22 @@ export function runTimes(runs: readonly GarminActivity[]): string | undefined {
   const start = timeOfLocal(first.startLocal);
   const end = runEndMinute(last);
   return end === null
-    ? `from ${start}`
+    ? words.from(start)
     : formatTimeSpan(start, timeOfMinute(end));
 }
 
-export function runTexts(runs: readonly GarminActivity[]): LogTexts | null {
+export function runTexts(
+  runs: readonly GarminActivity[],
+  wording: Wording,
+): LogTexts | null {
   return runs.length === 0
     ? null
-    : withDetail(runSummary(runs), runTimes(runs));
+    : withDetail(runSummary(runs, wording), runTimes(runs, wording));
 }
 
-function alcoholText(day: DayResponse): string | null {
+function alcoholText(day: DayResponse, wording: Wording): string | null {
+  const { formatCount, formatVolume } = wording.formats;
+  const words = wording.messages.today.log;
   const { alcoholicDrinksByType, volumeMlByType } = day.totals;
   const types = ALCOHOLIC_DRINK_TYPES.filter(
     (type) => alcoholicDrinksByType[type] > 0,
@@ -141,14 +129,18 @@ function alcoholText(day: DayResponse): string | null {
   }
   const counts = types.map((type) => {
     const count = alcoholicDrinksByType[type];
-    const noun = ALCOHOLIC_DRINK_NOUNS[type];
-    return `${String(count)} ${count === 1 ? noun.one : noun.several}`;
+    return formatCount(count, words.alcoholicDrinks[type]);
   });
   const volume = types.reduce((sum, type) => sum + volumeMlByType[type], 0);
   return [...counts, formatVolume(volume)].join(SEPARATOR);
 }
 
-function softDrinkTotal(day: DayResponse, type: SoftDrinkType): string | null {
+function softDrinkTotal(
+  day: DayResponse,
+  type: SoftDrinkType,
+  wording: Wording,
+): string | null {
+  const { formatCups, formatVolume } = wording.formats;
   if (type === "coffee") {
     return day.totals.coffeeCups === 0
       ? null
@@ -158,10 +150,14 @@ function softDrinkTotal(day: DayResponse, type: SoftDrinkType): string | null {
   return millilitres === 0 ? null : formatVolume(millilitres);
 }
 
-function softDrinksText(day: DayResponse): string | undefined {
+function softDrinksText(
+  day: DayResponse,
+  wording: Wording,
+): string | undefined {
+  const words = wording.messages.today.log;
   const drinks = SOFT_DRINK_TYPES.flatMap((type) => {
-    const total = softDrinkTotal(day, type);
-    return total === null ? [] : [`${SOFT_DRINK_LABELS[type]} ${total}`];
+    const total = softDrinkTotal(day, type, wording);
+    return total === null ? [] : [`${words.softDrinks[type]} ${total}`];
   });
   return joined(
     drinks.map((drink, index) =>
@@ -170,12 +166,16 @@ function softDrinksText(day: DayResponse): string | undefined {
   );
 }
 
-export function drinksTexts(day: DayResponse): LogTexts | null {
-  const alcohol = alcoholText(day);
-  const softDrinks = softDrinksText(day);
+export function drinksTexts(
+  day: DayResponse,
+  wording: Wording,
+): LogTexts | null {
+  const words = wording.messages.today.log;
+  const alcohol = alcoholText(day, wording);
+  const softDrinks = softDrinksText(day, wording);
   return alcohol === null && softDrinks === undefined
     ? null
-    : withDetail(alcohol ?? NO_ALCOHOL, softDrinks);
+    : withDetail(alcohol ?? words.noAlcohol, softDrinks);
 }
 
 function outingEndMinute(outing: Outing): number | null {
@@ -190,7 +190,12 @@ function outingEndMinute(outing: Outing): number | null {
   );
 }
 
-function outingTimes(outings: readonly Outing[]): string | null {
+function outingTimes(
+  outings: readonly Outing[],
+  wording: Wording,
+): string | null {
+  const { formatTimeSpan } = wording.formats;
+  const words = wording.messages.today.log;
   const starts = outings.flatMap((outing) =>
     outing.start === null ? [] : [outing.start],
   );
@@ -209,7 +214,7 @@ function outingTimes(outings: readonly Outing[]): string | null {
     return end !== null && (last === null || end > last) ? end : last;
   }, null);
   return lastEnd === null
-    ? `from ${firstStart}`
+    ? words.from(firstStart)
     : formatTimeSpan(firstStart, timeOfMinute(lastEnd));
 }
 
@@ -217,7 +222,11 @@ function everyoneOn(outings: readonly Outing[]): readonly string[] {
   return [...new Set(outings.flatMap((outing) => outing.people))];
 }
 
-export function outingsTexts(day: DayResponse): LogTexts | null {
+export function outingsTexts(
+  day: DayResponse,
+  wording: Wording,
+): LogTexts | null {
+  const { formatCompany, formatOutingCount } = wording.formats;
   const { outings } = day;
   const [only] = outings;
   if (only === undefined) {
@@ -225,19 +234,26 @@ export function outingsTexts(day: DayResponse): LogTexts | null {
   }
   return withDetail(
     outings.length === 1 ? only.description : formatOutingCount(outings.length),
-    joined([outingTimes(outings), formatCompany(everyoneOn(outings))]),
+    joined([outingTimes(outings, wording), formatCompany(everyoneOn(outings))]),
   );
 }
 
 export function learningTexts(
   learning: LearningDayResponse | undefined,
+  wording: Wording,
 ): LogTexts | null {
   const [value, detail] =
-    learning === undefined ? [] : learningDayParts(learning.totals, true);
+    learning === undefined
+      ? []
+      : learningDayParts(learning.totals, wording, true);
   return value === undefined ? null : withDetail(value, detail);
 }
 
-function totalDuration(workouts: readonly GymWorkout[]): string | null {
+function totalDuration(
+  workouts: readonly GymWorkout[],
+  wording: Wording,
+): string | null {
+  const { formatWorkoutDuration } = wording.formats;
   const durations = workouts.flatMap((workout) =>
     workout.durationSeconds === null ? [] : [workout.durationSeconds],
   );
@@ -261,7 +277,10 @@ function firstStart(workouts: readonly GymWorkout[]): string | null {
 
 export function workoutsTexts(
   gym: GymDayResponse | undefined,
+  wording: Wording,
 ): LogTexts | null {
+  const { formatSetCount, formatWorkoutCount } = wording.formats;
+  const words = wording.messages.today.log;
   const workouts = gym?.workouts ?? [];
   const [only] = workouts;
   if (only === undefined) {
@@ -270,20 +289,27 @@ export function workoutsTexts(
   const sets = workouts.reduce((sum, workout) => sum + workout.sets.length, 0);
   return withDetail(
     workouts.length === 1
-      ? (only.routineName ?? UNNAMED_WORKOUT)
+      ? (only.routineName ?? words.workout)
       : formatWorkoutCount(workouts.length),
     joined([
       firstStart(workouts),
       formatSetCount(sets),
-      totalDuration(workouts),
+      totalDuration(workouts, wording),
     ]),
   );
 }
 
-export function scoresTexts(day: DayResponse): LogTexts | null {
+export function scoresTexts(
+  day: DayResponse,
+  wording: Wording,
+): LogTexts | null {
+  const { formatScore } = wording.formats;
+  const words = wording.messages.today.log;
   const value = joined([
-    day.mood === null ? null : `Mood ${formatScore(day.mood, SCORE_MAX)}`,
-    day.energy === null ? null : `Energy ${formatScore(day.energy, SCORE_MAX)}`,
+    day.mood === null ? null : words.mood(formatScore(day.mood, SCORE_MAX)),
+    day.energy === null
+      ? null
+      : words.energy(formatScore(day.energy, SCORE_MAX)),
   ]);
   return value === undefined ? null : { value };
 }

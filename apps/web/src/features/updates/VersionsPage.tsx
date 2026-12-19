@@ -22,6 +22,7 @@ import {
   StatusMark,
   Switch,
   TextField,
+  useWording,
 } from "../../ui";
 import { SettingsTabs, type SettingsTabKey } from "../settings/SettingsTabs";
 import { InstallDialog } from "./InstallDialog";
@@ -98,12 +99,6 @@ function keepShowPrereleases(value: boolean): void {
   }
 }
 
-const RELATION_WORDS = {
-  newer: "Newer",
-  installed: "Installed",
-  older: "Older",
-} as const;
-
 function ReleaseRow({
   release,
   canInstall,
@@ -113,21 +108,23 @@ function ReleaseRow({
   canInstall: boolean;
   onInstall: () => void;
 }): ReactElement {
-  const action = releaseAction(release);
-  const refusal = releaseRefusalText(release);
+  const wording = useWording();
+  const words = wording.messages.updates.versions;
+  const action = releaseAction(release, wording);
+  const refusal = releaseRefusalText(release, wording);
   return (
     <li className={styles["release"]}>
       <div className={styles["releaseHead"]}>
         <span className={styles["releaseVersion"]}>{release.version}</span>
         <span className={styles["meta"]}>
           <span className={styles["chip"]} data-tone={release.relation}>
-            {RELATION_WORDS[release.relation]}
+            {words.relations[release.relation]}
           </span>
           {release.prerelease && (
-            <span className={styles["chip"]}>Pre-release</span>
+            <span className={styles["chip"]}>{words.prerelease}</span>
           )}
         </span>
-        <span className={styles["meta"]}>{releaseDate(release)}</span>
+        <span className={styles["meta"]}>{releaseDate(release, wording)}</span>
       </div>
       <div className={styles["releaseBody"]}>
         {release.title !== "" && (
@@ -158,17 +155,19 @@ function AutomaticUpdates({
   updates: UpdatesResponse;
   actions: UpdateActions;
 }): ReactElement {
+  const wording = useWording();
+  const { filesPassword, versions: words } = wording.messages.updates;
   const [pending, setPending] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
     <Section
-      title="Automatic updates"
-      description="When on, LifeOS installs each new full release at night, after the daily backup. A version that failed is never tried again by itself."
+      title={words.automaticTitle}
+      description={words.automaticDescription}
     >
       <div className={styles["form"]}>
         <Switch
-          label="Install new versions automatically"
+          label={words.automaticLabel}
           checked={pending ?? updates.automatic}
           onChange={(checked) => {
             setPending(checked === updates.automatic ? null : checked);
@@ -178,10 +177,8 @@ function AutomaticUpdates({
       </div>
       {pending !== null && (
         <PasswordStep
-          label="Files password"
-          confirmLabel={
-            pending ? "Turn automatic updates on" : "Turn automatic updates off"
-          }
+          label={filesPassword}
+          confirmLabel={pending ? words.turnOn : words.turnOff}
           busy={busy}
           error={error}
           onConfirm={(password) => {
@@ -192,7 +189,7 @@ function AutomaticUpdates({
                 setBusy(false);
               },
               (failure: unknown) => {
-                setError(errorText(failure));
+                setError(errorText(failure, wording));
                 setBusy(false);
               },
             );
@@ -219,6 +216,8 @@ function Tokens({
   updates: UpdatesResponse;
   actions: UpdateActions;
 }): ReactElement {
+  const wording = useWording();
+  const { filesPassword, versions: words } = wording.messages.updates;
   const [token, setToken] = useState("");
   const [expiry, setExpiry] = useState(updates.registryTokenExpiresOn ?? "");
   const [change, setChange] = useState<TokenChange | null>(null);
@@ -244,41 +243,38 @@ function Tokens({
         setBusy(false);
       },
       (failure: unknown) => {
-        setError(errorText(failure));
+        setError(errorText(failure, wording));
         setBusy(false);
       },
     );
   };
   const confirmLabel =
     change?.kind === "releases"
-      ? "Save the releases token"
+      ? words.saveReleasesToken
       : change?.kind === "remove-releases"
-        ? "Remove the releases token"
-        : "Save the expiry date";
+        ? words.removeReleasesToken
+        : words.saveExpiry;
   return (
-    <Section
-      title="Tokens"
-      description="The releases token reads the published versions; it is kept on the server and never shown again. The registry token stays on the server; enter its expiry date to be warned 30 days before."
-    >
+    <Section title={words.tokensTitle} description={words.tokensDescription}>
       <div className={styles["form"]}>
         <span className={styles["meta"]}>
           <StatusMark
             state={releasesToken.set ? "ok" : "unknown"}
             label={
-              releasesToken.set ? "Releases token set" : "No releases token"
+              releasesToken.set ? words.releasesTokenSet : words.noReleasesToken
             }
           />
           {releasesToken.expiresOn !== null && (
-            <span>Expires on {releasesToken.expiresOn}</span>
+            <span>{words.expiresOn(releasesToken.expiresOn)}</span>
           )}
         </span>
         <PasswordField
           label={
-            releasesToken.set ? "Replace the releases token" : "Releases token"
+            releasesToken.set ? words.replaceReleasesToken : words.releasesToken
           }
           value={token}
           purpose="new"
-          hint="A fine-grained token that starts with github_pat_ (docs/operations/github-setup.md, step 8)."
+          hint={words.releasesTokenHint}
           onChange={setToken}
         />
         <div className={styles["formRow"]}>
@@ -288,7 +284,7 @@ function Tokens({
               setChange({ kind: "releases", token: token.trim() });
             }}
           >
-            Save the token
+            {words.saveToken}
           </Button>
           {releasesToken.set && (
             <Button
@@ -297,19 +293,19 @@ function Tokens({
                 setChange({ kind: "remove-releases" });
               }}
             >
-              Remove it
+              {words.removeToken}
             </Button>
           )}
         </div>
         <TextField
-          label="Registry token expires on"
+          label={words.registryExpiry}
           type="date"
           width="date"
           value={expiry}
           hint={
             updates.registryTokenExpiresOn === null
-              ? "Not entered yet."
-              : `Entered: ${updates.registryTokenExpiresOn}.`
+              ? words.notEntered
+              : words.entered(updates.registryTokenExpiresOn)
           }
           onChange={setExpiry}
         />
@@ -322,7 +318,7 @@ function Tokens({
               setChange({ kind: "registry", expiresOn: expiry });
             }}
           >
-            Save the date
+            {words.saveDate}
           </Button>
           {updates.registryTokenExpiresOn !== null && (
             <Button
@@ -331,13 +327,13 @@ function Tokens({
                 setChange({ kind: "registry", expiresOn: null });
               }}
             >
-              Forget the date
+              {words.forgetDate}
             </Button>
           )}
         </div>
         {change !== null && (
           <PasswordStep
-            label="Files password"
+            label={filesPassword}
             confirmLabel={confirmLabel}
             danger={change.kind === "remove-releases"}
             busy={busy}
@@ -359,6 +355,9 @@ export function VersionsPage({
   onSelectOperation,
   onTab,
 }: VersionsPageProps): ReactElement {
+  const wording = useWording();
+  const { common, settings } = wording.messages;
+  const words = wording.messages.updates.versions;
   const state = useUpdates();
   const actions = useUpdateActions();
   const history = useOperationHistory();
@@ -384,45 +383,45 @@ export function VersionsPage({
   );
   const hidden = (updates?.releases.length ?? 0) - releases.length;
   const releasesNote =
-    updates === undefined ? null : releasesStateText(updates.releasesState);
-  const updaterNote = updates === undefined ? null : updaterStatusText(updates);
+    updates === undefined
+      ? null
+      : releasesStateText(updates.releasesState, wording);
+  const updaterNote =
+    updates === undefined ? null : updaterStatusText(updates, wording);
   const canInstall =
     updates?.updaterStatus === "reachable" && updates.operation === null;
   const operations = history.data?.operations ?? [];
 
   return (
     <div className={styles["page"]}>
-      <PageHeader title="Settings" />
+      <PageHeader title={settings.title} />
       <SettingsTabs current="versions" onTab={onTab} />
       {updates === undefined ? (
         <p className={styles["note"]}>
-          {state.isError
-            ? "The server did not answer. Try again later."
-            : "Loading…"}
+          {state.isError ? common.serverSilent : common.loading}
         </p>
       ) : (
         <>
-          <Section title="Installed version">
+          <Section title={words.installedTitle}>
             <div className={styles["installed"]}>
               <span className={styles["installedVersion"]}>
                 {updates.installedVersion}
               </span>
               {updates.lastOperation !== null && (
                 <span className={styles["meta"]}>
-                  Last change: {historyLine(updates.lastOperation)},{" "}
-                  {stateWord(updates.lastOperation).toLowerCase()}
+                  {words.lastChange(
+                    historyLine(updates.lastOperation, wording),
+                    stateWord(updates.lastOperation, wording),
+                  )}
                 </span>
               )}
             </div>
             {updaterNote !== null && <AlertBanner message={updaterNote} />}
           </Section>
-          <Section
-            title="Versions"
-            description="Every published version, newest first. Install a newer one, or go back to an older one."
-          >
+          <Section title={words.title} description={words.description}>
             <div className={styles["form"]}>
               <Switch
-                label="Show pre-releases"
+                label={words.showPrereleases}
                 checked={showPrereleases}
                 onChange={(checked) => {
                   setShowPrereleases(checked);
@@ -447,29 +446,27 @@ export function VersionsPage({
             )}
             {hidden > 0 && (
               <p className={styles["note"]}>
-                {hidden === 1
-                  ? "1 pre-release is hidden."
-                  : `${String(hidden)} pre-releases are hidden.`}
+                {words.hiddenPrereleases(hidden)}
               </p>
             )}
           </Section>
           <AutomaticUpdates updates={updates} actions={actions} />
           <Section
-            title="History"
-            description="Every update and rollback, newest first."
+            title={words.historyTitle}
+            description={words.historyDescription}
           >
             {operations.length === 0 ? (
-              <p className={styles["note"]}>No update or rollback yet.</p>
+              <p className={styles["note"]}>{words.noHistory}</p>
             ) : (
               <ul className={styles["history"]}>
                 {operations.map((operation) => (
                   <li key={operation.id} className={styles["historyItem"]}>
                     <span className={styles["historyText"]}>
                       <span className={styles["historyTitle"]}>
-                        {historyTitle(operation)}
+                        {historyTitle(operation, wording)}
                       </span>
                       <span className={styles["historyLine"]}>
-                        {historyWhen(operation)}
+                        {historyWhen(operation, wording)}
                       </span>
                     </span>
                     <span className={styles["formRow"]}>
@@ -485,14 +482,14 @@ export function VersionsPage({
                                 ? "unknown"
                                 : "warning"
                         }
-                        label={stateWord(operation)}
+                        label={stateWord(operation, wording)}
                       />
                       <Button
                         onClick={() => {
                           onSelectOperation(operation.id);
                         }}
                       >
-                        Details
+                        {common.details}
                       </Button>
                     </span>
                   </li>

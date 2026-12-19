@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../../test/fake-api";
 import { CRUNCH, CURL, PLANK, PUSH_UP } from "../../../test/gym-fixtures";
 import { dayLine, findDayList, renderToday } from "../../../test/render-today";
-import { NO_ROUTINE_TO_START } from "./GymEntrySection";
 
 const TODAY = "2026-11-15";
 
@@ -194,7 +193,7 @@ describe("the Gym card of the entry panel", () => {
     fireEvent.click(await startButton(card));
 
     expect(within(card).getByRole("status")).toHaveTextContent(
-      NO_ROUTINE_TO_START,
+      "No routine yet. Create one on the Gym page.",
     );
     expect(started).toEqual([]);
   });

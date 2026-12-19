@@ -240,6 +240,7 @@ describe("DemoDataSeeding, the settings and the profile", () => {
     await settings.save({
       themeId: "default-dark",
       styleId: "source",
+      language: "fr",
       statisticsFrom: unsafeCalendarDate(2026, 11, 25),
     });
     await profile.save({
@@ -257,6 +258,7 @@ describe("DemoDataSeeding, the settings and the profile", () => {
     expect(await settings.load()).toEqual({
       themeId: "default",
       styleId: "atlas",
+      language: "en",
       statisticsFrom: null,
     });
     expect(await profile.load()).toEqual({

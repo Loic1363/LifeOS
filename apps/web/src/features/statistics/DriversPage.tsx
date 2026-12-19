@@ -1,27 +1,16 @@
-import { STATISTICS_HABITS, type StatisticsSeriesKey } from "@lifeos/contracts";
+import {
+  STATISTICS_COMPARISON_MINIMUM_DAYS,
+  STATISTICS_HABITS,
+  type StatisticsSeriesKey,
+} from "@lifeos/contracts";
 import { useMemo, type ReactElement } from "react";
 import { useStatisticsDrivers } from "../../data";
-import { PillMenu } from "../../ui";
+import { PillMenu, useWording } from "../../ui";
 import { ComparisonTable } from "./ComparisonTable";
 import type { InsightsTabNavigation } from "./InsightsFrame";
-import { MEASURE_CHOICES } from "./reading-choices";
+import { measureChoices } from "./reading-choices";
 import { ReadingFrame } from "./ReadingFrame";
-import {
-  ADJUSTED_DIFFERENCE_NOTE,
-  ADJUSTED_INTERVAL_NOTE,
-  DRIVERS_NOTE,
-  DRIVERS_QUESTION,
-  DRIVERS_TITLE,
-  driversGroups,
-  skippedText,
-} from "./readings-view";
-
-const HEADINGS = {
-  name: "Habit",
-  difference: "Difference",
-  first: "After it",
-  second: "Without it",
-} as const;
+import { driversGroups, skippedText } from "./readings-view";
 
 export interface DriversPageProps extends InsightsTabNavigation {
   measure: StatisticsSeriesKey;
@@ -34,11 +23,13 @@ export function DriversPage({
   measure,
   onMeasure,
 }: DriversPageProps): ReactElement {
-  const query = useStatisticsDrivers(measure);
+  const wording = useWording();
+  const words = wording.messages.statistics;
+  const query = useStatisticsDrivers(measure, wording.language);
   const { data } = query;
   const groups = useMemo(
-    () => (data === undefined ? null : driversGroups(data)),
-    [data],
+    () => (data === undefined ? null : driversGroups(data, wording)),
+    [data, wording],
   );
   return (
     <ReadingFrame
@@ -46,27 +37,32 @@ export function DriversPage({
       query={query}
       asked={asked}
       onTab={onTab}
-      question={DRIVERS_QUESTION}
+      question={words.drivers.question}
       picker={
         <PillMenu
-          label="Measure"
+          label={words.drivers.measure}
           value={measure}
-          options={MEASURE_CHOICES}
+          options={measureChoices(wording)}
           onChange={onMeasure}
         />
       }
       sentenceOf={({ sentence }) => sentence}
       notes={(answer) => [
-        answer === undefined ? null : skippedText(answer),
-        DRIVERS_NOTE,
-        ADJUSTED_DIFFERENCE_NOTE,
-        ADJUSTED_INTERVAL_NOTE,
+        answer === undefined ? null : skippedText(answer, wording),
+        words.drivers.note(STATISTICS_COMPARISON_MINIMUM_DAYS),
+        words.readings.adjustedDifferenceNote,
+        words.readings.adjustedIntervalNote,
       ]}
     >
       {() => (
         <ComparisonTable
-          label={DRIVERS_TITLE}
-          headings={HEADINGS}
+          label={words.drivers.title}
+          headings={{
+            name: words.drivers.habit,
+            difference: words.readings.difference,
+            first: words.drivers.after,
+            second: words.drivers.without,
+          }}
           groups={groups}
           waitingRows={STATISTICS_HABITS.length}
           withBars

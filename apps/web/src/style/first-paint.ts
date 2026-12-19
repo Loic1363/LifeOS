@@ -1,3 +1,4 @@
+import { isLanguage, type Language } from "../language";
 import {
   STYLE_ID_MAX_LENGTH,
   STYLE_ID_PATTERN,
@@ -82,6 +83,31 @@ export function writeFirstStyle(
     storage.setItem(FIRST_STYLE_STORAGE_KEY, styleId);
   } catch (error) {
     console.warn("The style could not be kept for the next first paint", error);
+  }
+}
+
+export const FIRST_LANGUAGE_STORAGE_KEY = "lifeos.first-language";
+
+export function readFirstLanguage(storage: FirstPaintStorage): Language | null {
+  try {
+    const stored = storage.getItem(FIRST_LANGUAGE_STORAGE_KEY);
+    return stored !== null && isLanguage(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeFirstLanguage(
+  storage: FirstPaintStorage,
+  language: Language,
+): void {
+  try {
+    storage.setItem(FIRST_LANGUAGE_STORAGE_KEY, language);
+  } catch (error) {
+    console.warn(
+      "The language could not be kept for the next first paint",
+      error,
+    );
   }
 }
 

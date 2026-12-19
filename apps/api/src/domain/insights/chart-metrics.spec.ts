@@ -131,10 +131,7 @@ describe("the metric of each chart", () => {
 
   it("compares every metric with its average, except the second series of a chart", () => {
     expect(DEEP_SLEEP.comparedWithAverage).toBe(false);
-    expect(DEEP_SLEEP.subject).toEqual({
-      leading: "Deep sleep",
-      following: "deep sleep",
-    });
+    expect(DEEP_SLEEP.subject).toBe("deepSleep");
     for (const metric of [
       SLEEP_SCORE,
       SLEEP_DURATION,

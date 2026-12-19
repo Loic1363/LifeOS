@@ -5,11 +5,7 @@ import {
   type Outing,
   type OutingInput,
 } from "@lifeos/contracts";
-import {
-  formatOutingDetail,
-  formatOutingsSummary,
-  formatPeopleList,
-} from "../../style";
+import { formatPeopleList, type Wording } from "../../style";
 import { foldName, namesOf } from "../../ui";
 
 export interface OutingDraft {
@@ -26,14 +22,6 @@ export interface SentOutings {
   readonly outings: readonly OutingInput[];
   readonly outingKeys: readonly number[];
 }
-
-export const DESCRIPTION_NEEDED = "Add a description to save the outing";
-export const START_NEEDED = "Add a start time to save the end";
-export const SAME_AS_START = "Must differ from the start";
-export const SAME_AS_END = "Must differ from the end";
-export const TOO_MANY_PEOPLE = `At most ${String(OUTING_PEOPLE_MAX)} people on an outing`;
-export const NAME_TOO_LONG = `A name has at most ${String(PERSON_NAME_MAX_LENGTH)} characters`;
-export const NEW_OUTING_TITLE = "New outing";
 
 export function outingDraftsOf(outings: readonly Outing[]): OutingDraft[] {
   return outings.map((outing, index) => ({
@@ -122,12 +110,18 @@ export function outingEndsNextDay(outing: OutingDraft): boolean {
   return outing.start !== "" && outing.end !== "" && outing.end < outing.start;
 }
 
-export function peopleIssue(outing: OutingDraft): string | undefined {
+export function peopleIssue(
+  outing: OutingDraft,
+  wording: Wording,
+): string | undefined {
+  const words = wording.messages.entry.outings;
   const names = namesOf(outing.people);
   if (names.some((name) => name.length > PERSON_NAME_MAX_LENGTH)) {
-    return NAME_TOO_LONG;
+    return words.nameTooLong(PERSON_NAME_MAX_LENGTH);
   }
-  return names.length > OUTING_PEOPLE_MAX ? TOO_MANY_PEOPLE : undefined;
+  return names.length > OUTING_PEOPLE_MAX
+    ? words.tooManyPeople(OUTING_PEOPLE_MAX)
+    : undefined;
 }
 
 function sentPeople(outing: OutingDraft): string[] {
@@ -180,16 +174,25 @@ export function peopleOf(outings: readonly OutingDraft[]): readonly string[] {
     });
 }
 
-export function outingsSummary(outings: readonly OutingDraft[]): string {
+export function outingsSummary(
+  outings: readonly OutingDraft[],
+  wording: Wording,
+): string {
+  const { formatOutingsSummary } = wording.formats;
   return formatOutingsSummary(outings.filter(isSent).length, peopleOf(outings));
 }
 
-export function outingTitle(outing: OutingDraft): string {
+export function outingTitle(outing: OutingDraft, wording: Wording): string {
+  const words = wording.messages.entry.outings;
   const description = outing.description.trim();
-  return description === "" ? NEW_OUTING_TITLE : description;
+  return description === "" ? words.newOuting : description;
 }
 
-export function outingDetail(outing: OutingDraft): string | null {
+export function outingDetail(
+  outing: OutingDraft,
+  wording: Wording,
+): string | null {
+  const { formatOutingDetail } = wording.formats;
   return formatOutingDetail({
     description: outing.description,
     start: outing.start === "" ? null : outing.start,

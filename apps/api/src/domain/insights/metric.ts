@@ -11,32 +11,19 @@ export type Growth = (typeof GROWTHS)[number];
 export type Tone = (typeof TONES)[number];
 export type Direction = "high" | "low";
 
-export interface MetricSubject {
-  readonly leading: string;
-  readonly following: string;
-}
+export type MetricExtremes =
+  "highestLowest" | "mostFewest" | "longestShortest" | "mostLeast";
+export type MetricSubject = "deepSleep";
 
 export interface Metric {
   readonly period: PeriodKind;
   readonly polarity: Polarity;
   readonly growth: Growth;
   readonly unit: InsightUnit;
-  readonly words: Readonly<Record<Direction, string>>;
+  readonly extremes: MetricExtremes;
   readonly subject?: MetricSubject;
   readonly comparedWithAverage: boolean;
 }
-
-export interface PeriodNoun {
-  readonly one: string;
-  readonly several: string;
-}
-
-export const PERIOD_NOUNS: Readonly<Record<PeriodKind, PeriodNoun>> = {
-  night: { one: "night", several: "nights" },
-  day: { one: "day", several: "days" },
-  week: { one: "week", several: "weeks" },
-  weighIn: { one: "weigh-in", several: "weigh-ins" },
-};
 
 export function toneOf(polarity: Polarity, direction: Direction): Tone {
   if (polarity === "neutral") {

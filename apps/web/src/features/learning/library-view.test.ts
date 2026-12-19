@@ -15,6 +15,7 @@ import {
   seriesLines,
   seriesRemovalQuestion,
 } from "./library-view";
+import { englishWording } from "../../style";
 
 const THE_OFFICE: SeriesSummary = {
   id: 1,
@@ -118,9 +119,9 @@ describe("series lines", () => {
     expect(
       seriesCaption({ premieredYear: null, endedYear: null, network: null }),
     ).toBe("");
-    expect(nextEpisodeLabel(THE_OFFICE.progress.next ?? never())).toBe(
-      "Next: S3 E13",
-    );
+    expect(
+      nextEpisodeLabel(THE_OFFICE.progress.next ?? never(), englishWording),
+    ).toBe("Next: S3 E13");
   });
 });
 
@@ -193,20 +194,24 @@ describe("removal questions", () => {
 
 describe("summary of a learning day", () => {
   it("is the episodes and the pages, for the entry panel", () => {
-    expect(learningDaySummary(totals(2, 0, 30))).toBe("2 episodes · 30 pages");
-    expect(learningDaySummary(totals(1, 0, 0))).toBe("1 episode");
-    expect(learningDaySummary(totals(0, 0, 1))).toBe("1 page");
-    expect(learningDaySummary(totals(0, 0, 0))).toBe("");
+    expect(learningDaySummary(totals(2, 0, 30), englishWording)).toBe(
+      "2 episodes · 30 pages",
+    );
+    expect(learningDaySummary(totals(1, 0, 0), englishWording)).toBe(
+      "1 episode",
+    );
+    expect(learningDaySummary(totals(0, 0, 1), englishWording)).toBe("1 page");
+    expect(learningDaySummary(totals(0, 0, 0), englishWording)).toBe("");
   });
 
   it("names the audio language for the Today card", () => {
-    expect(learningDaySummary(totals(2, 0, 30), true)).toBe(
+    expect(learningDaySummary(totals(2, 0, 30), englishWording, true)).toBe(
       "2 episodes in English · 30 pages",
     );
-    expect(learningDaySummary(totals(0, 1, 0), true)).toBe(
+    expect(learningDaySummary(totals(0, 1, 0), englishWording, true)).toBe(
       "1 episode in French",
     );
-    expect(learningDaySummary(totals(2, 1, 30), true)).toBe(
+    expect(learningDaySummary(totals(2, 1, 30), englishWording, true)).toBe(
       "3 episodes, 2 in English · 30 pages",
     );
   });
@@ -214,9 +219,11 @@ describe("summary of a learning day", () => {
 
 describe("languages of a viewing", () => {
   it("are written as the audio and the subtitles", () => {
-    expect(viewingLanguagesText("english", "english")).toBe(
+    expect(viewingLanguagesText("english", "english", englishWording)).toBe(
       "English, English subtitles",
     );
-    expect(viewingLanguagesText("french", "none")).toBe("French, no subtitles");
+    expect(viewingLanguagesText("french", "none", englishWording)).toBe(
+      "French, no subtitles",
+    );
   });
 });

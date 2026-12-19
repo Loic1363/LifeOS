@@ -10,6 +10,7 @@ import {
   type SightingInput,
   type WordDetail,
 } from "@lifeos/contracts";
+import type { Wording } from "../../style";
 
 export type WordPlace =
   | {
@@ -40,8 +41,6 @@ export interface SightingDraft {
   readonly contextNote: string;
 }
 
-export const MEANING_MISSING = "Write a French translation or an own note.";
-export const PAGE_INVALID = `The page is a number from 1 to ${String(BOOK_PAGE_COUNT_MAX)}.`;
 export const DICTIONARY_PREVIEW_LENGTH = 6;
 
 const PAGE_TEXT = /^[1-9]\d{0,4}$/;
@@ -87,10 +86,14 @@ export function draftOfSense(sense: Sense): SenseDraft {
   };
 }
 
-export function draftProblem(draft: SenseDraft): string | null {
+export function draftProblem(
+  draft: SenseDraft,
+  wording: Wording,
+): string | null {
+  const words = wording.messages.entry.words;
   return textOrNull(draft.translation) === null &&
     textOrNull(draft.ownNote) === null
-    ? MEANING_MISSING
+    ? words.meaningMissing
     : null;
 }
 
@@ -115,14 +118,16 @@ export function isPageText(text: string): boolean {
 export function pageProblem(
   place: Pick<WordPlace, "kind">,
   page: string,
+  wording: Wording,
 ): string | null {
+  const words = wording.messages.entry.words;
   if (place.kind !== "book" || page.trim() === "") {
     return null;
   }
   return PAGE_TEXT.test(page.trim()) &&
     Number(page.trim()) <= BOOK_PAGE_COUNT_MAX
     ? null
-    : PAGE_INVALID;
+    : words.pageInvalid(BOOK_PAGE_COUNT_MAX);
 }
 
 function placeInputOf(place: WordPlace, page: string): SightingInput["place"] {

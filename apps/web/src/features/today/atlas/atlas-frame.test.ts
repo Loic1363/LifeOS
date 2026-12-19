@@ -6,7 +6,8 @@ import {
   atlasFrameSpanAt,
   atlasHeroSpanAt,
 } from "./atlas-frame";
-import { MOST_RECORDS_SHOWN, NO_RECORD, atlasRecords } from "./atlas-rail";
+import { MOST_RECORDS_SHOWN, atlasRecords } from "./atlas-rail";
+import { englishWording } from "../../../style";
 
 const SIDEBAR = sizesPx.sidebar;
 const RAIL_COLUMN = sizesPx.atlasRail + 40 + 1;
@@ -87,7 +88,7 @@ const NONE: RecordsResponse = {
 
 describe("the records of the Atlas rail", () => {
   it("lists every qualifying record in the rail, at most six, the most recent first", () => {
-    const shown = atlasRecords(RECORDS, "2026-12-01", "split");
+    const shown = atlasRecords(RECORDS, "2026-12-01", "split", englishWording);
 
     expect(
       shown.state === "listed" && shown.items.map((item) => item.key),
@@ -103,7 +104,12 @@ describe("the records of the Atlas rail", () => {
   });
 
   it("keeps the two most recent when the rail is stacked", () => {
-    const shown = atlasRecords(RECORDS, "2026-12-01", "stacked");
+    const shown = atlasRecords(
+      RECORDS,
+      "2026-12-01",
+      "stacked",
+      englishWording,
+    );
 
     expect(
       shown.state === "listed" && shown.items.map((item) => item.key),
@@ -119,6 +125,7 @@ describe("the records of the Atlas rail", () => {
       },
       "2026-12-01",
       "split",
+      englishWording,
     );
 
     expect(
@@ -127,11 +134,13 @@ describe("the records of the Atlas rail", () => {
   });
 
   it("says when there is no record yet, and waits for the records", () => {
-    expect(atlasRecords(NONE, "2026-12-01", "split")).toEqual({
+    expect(atlasRecords(NONE, "2026-12-01", "split", englishWording)).toEqual({
       state: "empty",
-      message: NO_RECORD,
+      message: "No record yet",
     });
-    expect(atlasRecords(undefined, "2026-12-01", "split")).toEqual({
+    expect(
+      atlasRecords(undefined, "2026-12-01", "split", englishWording),
+    ).toEqual({
       state: "empty",
       message: "–",
     });

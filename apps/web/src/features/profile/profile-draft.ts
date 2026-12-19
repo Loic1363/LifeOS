@@ -8,6 +8,7 @@ import {
   type ProfileInput,
   type ProfileResponse,
 } from "@lifeos/contracts";
+import type { Wording } from "../../style";
 
 export interface ProfileDraft {
   readonly displayName: string;
@@ -20,11 +21,6 @@ export type ProfileField = keyof ProfileDraft;
 export type ProfileErrors = Readonly<
   Partial<Record<ProfileField | "profile", string>>
 >;
-
-export const NAME_MISSING = "Enter a name";
-export const BIRTH_DATE_IN_FUTURE = "Must be today or earlier";
-export const BIRTH_DATE_TOO_EARLY = "Must be 1900 or later";
-export const HEIGHT_OUT_OF_RANGE = `Between ${String(HEIGHT_CM_MIN)} and ${String(HEIGHT_CM_MAX)} cm`;
 
 const WHOLE_UP_TO_999 = /^\d{0,3}$/;
 const PROFILE_FIELDS: readonly ProfileField[] = [
@@ -59,39 +55,45 @@ export function toProfileInput(draft: ProfileDraft): ProfileInput {
 function birthDateError(
   birthDate: string,
   today: CalendarDateText,
+  { messages }: Wording,
 ): string | undefined {
+  const { birthDateInFuture, birthDateTooEarly } = messages.profile;
   if (birthDate === "") {
     return undefined;
   }
   if (birthDate > today) {
-    return BIRTH_DATE_IN_FUTURE;
+    return birthDateInFuture;
   }
-  return birthDate < BIRTH_DATE_EARLIEST ? BIRTH_DATE_TOO_EARLY : undefined;
+  return birthDate < BIRTH_DATE_EARLIEST ? birthDateTooEarly : undefined;
 }
 
-function heightError(heightCm: string): string | undefined {
+function heightError(
+  heightCm: string,
+  { messages }: Wording,
+): string | undefined {
   if (heightCm === "") {
     return undefined;
   }
   const height = Number(heightCm);
   return height < HEIGHT_CM_MIN || height > HEIGHT_CM_MAX
-    ? HEIGHT_OUT_OF_RANGE
+    ? messages.profile.heightOutOfRange(HEIGHT_CM_MIN, HEIGHT_CM_MAX)
     : undefined;
 }
 
 export function heldBackErrors(
   draft: ProfileDraft,
   today: CalendarDateText,
+  wording: Wording,
 ): ProfileErrors {
   const errors: Partial<Record<ProfileField, string>> = {};
   if (draft.displayName.trim() === "") {
-    errors.displayName = NAME_MISSING;
+    errors.displayName = wording.messages.profile.nameMissing;
   }
-  const birthDate = birthDateError(draft.birthDate, today);
+  const birthDate = birthDateError(draft.birthDate, today, wording);
   if (birthDate !== undefined) {
     errors.birthDate = birthDate;
   }
-  const height = heightError(draft.heightCm);
+  const height = heightError(draft.heightCm, wording);
   if (height !== undefined) {
     errors.heightCm = height;
   }
@@ -104,18 +106,19 @@ function isProfileField(path: string): path is ProfileField {
 
 export function toProfileErrors(
   issues: readonly ApiErrorIssue[],
+  { messages }: Wording,
 ): ProfileErrors {
   const errors: Partial<Record<ProfileField | "profile", string>> = {};
   for (const issue of issues) {
     const field = isProfileField(issue.path) ? issue.path : "profile";
-    errors[field] ??= issue.message;
+    errors[field] ??= messages.common.refusedValue(issue.message);
   }
   return errors;
 }
 
-export function ageText(age: number | null): string | null {
-  if (age === null) {
-    return null;
-  }
-  return age === 1 ? "1 year old" : `${String(age)} years old`;
+export function ageText(
+  age: number | null,
+  { messages }: Wording,
+): string | null {
+  return age === null ? null : messages.profile.yearsOld(age);
 }

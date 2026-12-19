@@ -7,6 +7,7 @@ import {
   statisticsInsightsResponseSchema,
   statisticsProgressResponseSchema,
   statisticsStartResponseSchema,
+  type Language,
   type StatisticsAftermathResponse,
   type StatisticsBestDayMeasure,
   type StatisticsBestDaysResponse,
@@ -39,43 +40,54 @@ const PROGRESS = "/statistics/progress";
 
 export function fetchStatisticsInsights(
   asked: StatisticsPeriodDays | null,
+  language: Language,
 ): Promise<StatisticsInsightsResponse> {
   return requestJson(
     statisticsInsightsResponseSchema,
-    asked === null ? INSIGHTS : `${INSIGHTS}?days=${String(asked)}`,
+    asked === null
+      ? `${INSIGHTS}?language=${language}`
+      : `${INSIGHTS}?days=${String(asked)}&language=${language}`,
   );
 }
 
 export function fetchStatisticsDrivers(
   measure: StatisticsSeriesKey,
+  language: Language,
 ): Promise<StatisticsDriversResponse> {
   return requestJson(
     statisticsDriversResponseSchema,
-    `${DRIVERS}?measure=${measure}`,
+    `${DRIVERS}?measure=${measure}&language=${language}`,
   );
 }
 
 export function fetchStatisticsBestDays(
   measure: StatisticsBestDayMeasure,
+  language: Language,
 ): Promise<StatisticsBestDaysResponse> {
   return requestJson(
     statisticsBestDaysResponseSchema,
-    `${BEST_DAYS}?measure=${measure}`,
+    `${BEST_DAYS}?measure=${measure}&language=${language}`,
   );
 }
 
 export function fetchStatisticsAftermath(
   trigger: StatisticsHabit,
   outcomes: readonly StatisticsSeriesKey[],
+  language: Language,
 ): Promise<StatisticsAftermathResponse> {
   return requestJson(
     statisticsAftermathResponseSchema,
-    `${AFTERMATH}?trigger=${trigger}&outcomes=${outcomes.join(",")}`,
+    `${AFTERMATH}?trigger=${trigger}&outcomes=${outcomes.join(",")}&language=${language}`,
   );
 }
 
-export function fetchStatisticsProgress(): Promise<StatisticsProgressResponse> {
-  return requestJson(statisticsProgressResponseSchema, PROGRESS);
+export function fetchStatisticsProgress(
+  language: Language,
+): Promise<StatisticsProgressResponse> {
+  return requestJson(
+    statisticsProgressResponseSchema,
+    `${PROGRESS}?language=${language}`,
+  );
 }
 
 export function fetchStatisticsStart(): Promise<StatisticsStartResponse> {

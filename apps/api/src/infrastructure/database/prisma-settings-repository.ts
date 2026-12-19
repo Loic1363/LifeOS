@@ -1,5 +1,9 @@
 import type { SettingsRepository } from "../../application/settings/settings-repository.js";
 import {
+  DEFAULT_LANGUAGE,
+  languageNamed,
+} from "../../domain/language/language.js";
+import {
   DEFAULT_SETTINGS,
   type Settings,
 } from "../../domain/settings/settings.js";
@@ -20,6 +24,7 @@ export class PrismaSettingsRepository implements SettingsRepository {
       : {
           themeId: row.themeId,
           styleId: row.styleId,
+          language: languageNamed(row.language) ?? DEFAULT_LANGUAGE,
           statisticsFrom:
             row.statisticsFrom === null
               ? null
@@ -31,6 +36,7 @@ export class PrismaSettingsRepository implements SettingsRepository {
     const columns = {
       themeId: settings.themeId,
       styleId: settings.styleId,
+      language: settings.language,
       statisticsFrom:
         settings.statisticsFrom === null
           ? null

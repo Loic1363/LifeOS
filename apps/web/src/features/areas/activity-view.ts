@@ -7,15 +7,15 @@ import {
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../data";
 import {
+  englishWording,
   formatDate,
-  formatDayRange,
   formatDistance,
   formatDuration,
   formatHeartRate,
   formatKilometres,
   formatPace,
   formatSteps,
-  formatWeekNumber,
+  type Wording,
 } from "../../style";
 import type { ChartBar, ChartLimit, RecordListItem } from "../../ui";
 import { NO_VALUE } from "../today/day-kpis";
@@ -50,22 +50,29 @@ export interface ActivityView {
   readonly recentRuns: readonly RecordListItem[];
 }
 
-export function runningWeekBar(week: RunningWeek): ChartBar {
+export function runningWeekBar(week: RunningWeek, wording: Wording): ChartBar {
+  const { formatDayRange, formatDistance, formatWeekNumber } = wording.formats;
+  const words = wording.messages.today.week;
   return {
     key: week.isoWeek,
     label: formatWeekNumber(week.isoWeek),
     title: `${formatWeekNumber(week.isoWeek)} · ${formatDayRange(toLocalDate(week.from), toLocalDate(week.to))}`,
     value: week.distanceM,
-    valueText: `${formatDistance(week.distanceM)} · ${week.runs === 1 ? "1 run" : `${String(week.runs)} runs`}`,
+    valueText: `${formatDistance(week.distanceM)} · ${words.runCount(week.runs)}`,
   };
 }
 
-export function runningLimit(goalKm: number | null): ChartLimit | undefined {
+export function runningLimit(
+  goalKm: number | null,
+  wording: Wording,
+): ChartLimit | undefined {
+  const { formatKilometres } = wording.formats;
+  const words = wording.messages.today.week;
   return goalKm === null
     ? undefined
     : {
         value: goalKm * METRES_PER_KILOMETRE,
-        label: `Goal ${formatKilometres(goalKm)}`,
+        label: words.goal(formatKilometres(goalKm)),
       };
 }
 
@@ -123,7 +130,7 @@ export function activityView({
 }: ActivitySources): ActivityView {
   const recentDays = lastDays(days, STEPS_DAYS);
   const goalKm = goals?.weeklyRunningKm ?? null;
-  const limit = runningLimit(goalKm);
+  const limit = runningLimit(goalKm, englishWording);
   return {
     hasData:
       recentDays.some((day) => day.steps !== null) ||
@@ -135,7 +142,7 @@ export function activityView({
         : garminDayBar(day, day.steps, formatSteps(day.steps)),
     ),
     stepsSummary: stepsSummary(recentDays),
-    running: weeks.map(runningWeekBar),
+    running: weeks.map((week) => runningWeekBar(week, englishWording)),
     ...(limit === undefined ? {} : { runningLimit: limit }),
     runningSummary: runningSummary(weeks, goalKm),
     recentRuns: [...runs]

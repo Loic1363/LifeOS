@@ -5,6 +5,7 @@ import { queryKeys } from "../data/queries/query-keys";
 import {
   defaultTheme,
   themeRegistry,
+  writeFirstLanguage,
   writeFirstPaint,
   writeFirstStyle,
   type FirstPaintStorage,
@@ -41,16 +42,21 @@ afterEach(() => {
 });
 
 describe("firstAppearance", () => {
-  it("is the theme and the style of the local copies, without waiting for the API", async () => {
+  it("is the theme, the style and the language of the local copies, without waiting for the API", async () => {
     const storage = memoryStorage();
     writeFirstPaint(storage, themeRegistry.resolve("default-dark"));
     writeFirstStyle(storage, "source");
+    writeFirstLanguage(storage, "fr");
     api.settings = { themeId: "default", styleId: "classic" };
     api.holdAnswers();
 
     await expect(
       firstAppearance({ storage, client: createDataClient({ retries: 0 }) }),
-    ).resolves.toEqual({ themeId: "default-dark", styleId: "source" });
+    ).resolves.toEqual({
+      themeId: "default-dark",
+      styleId: "source",
+      language: "fr",
+    });
     expect(settingsRequests()).toBe(0);
   });
 
@@ -60,11 +66,16 @@ describe("firstAppearance", () => {
 
     await expect(
       firstAppearance({ storage: memoryStorage(), client }),
-    ).resolves.toEqual({ themeId: "default-dark", styleId: "source" });
+    ).resolves.toEqual({
+      themeId: "default-dark",
+      styleId: "source",
+      language: "en",
+    });
     expect(settingsRequests()).toBe(1);
     expect(client.getQueryData(queryKeys.settings)).toEqual({
       themeId: "default-dark",
       styleId: "source",
+      language: "en",
     });
   });
 
@@ -75,7 +86,27 @@ describe("firstAppearance", () => {
 
     await expect(
       firstAppearance({ storage, client: createDataClient({ retries: 0 }) }),
-    ).resolves.toEqual({ themeId: "default-dark", styleId: "source" });
+    ).resolves.toEqual({
+      themeId: "default-dark",
+      styleId: "source",
+      language: "en",
+    });
+    expect(settingsRequests()).toBe(1);
+  });
+
+  it("asks for the language when only the theme and the style were kept, as after an update from a version in English only", async () => {
+    const storage = memoryStorage();
+    writeFirstPaint(storage, themeRegistry.resolve("default-dark"));
+    writeFirstStyle(storage, "source");
+    api.language = "fr";
+
+    await expect(
+      firstAppearance({ storage, client: createDataClient({ retries: 0 }) }),
+    ).resolves.toEqual({
+      themeId: "default-dark",
+      styleId: "source",
+      language: "fr",
+    });
     expect(settingsRequests()).toBe(1);
   });
 
@@ -100,6 +131,7 @@ describe("firstAppearance", () => {
     await expect(answer).resolves.toEqual({
       themeId: defaultTheme.id,
       styleId: "atlas",
+      language: "en",
     });
     expect(FIRST_SETTINGS_WAIT_MILLISECONDS).toBe(1500);
     api.releaseAnswers();
@@ -114,6 +146,10 @@ describe("firstAppearance", () => {
         storage: memoryStorage(),
         client: createDataClient({ retries: 0 }),
       }),
-    ).resolves.toEqual({ themeId: defaultTheme.id, styleId: "atlas" });
+    ).resolves.toEqual({
+      themeId: defaultTheme.id,
+      styleId: "atlas",
+      language: "en",
+    });
   });
 });

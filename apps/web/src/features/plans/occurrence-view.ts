@@ -4,16 +4,7 @@ import type {
   PlanOccurrence,
 } from "@lifeos/contracts";
 import { addDays, toLocalDate } from "../../data";
-import {
-  PLAN_STATE_LABELS,
-  formatDate,
-  formatPlanDoneOn,
-  formatPlanPercent,
-  formatPlanPostponedFrom,
-  formatPlanProgress,
-  formatPlanTarget,
-  formatTimeRange,
-} from "../../style";
+import { formatTimeRange, type Wording } from "../../style";
 import type { CalendarMark, MarkedState, MarkerArea } from "../../ui";
 
 export const PLAN_TONES: Readonly<Record<PlanCategory, MarkerArea>> = {
@@ -25,10 +16,13 @@ export const PLAN_TONES: Readonly<Record<PlanCategory, MarkerArea>> = {
   other: "neutral",
 };
 
-export const ALL_DAY = "Any time of the day";
-
-export function anyDayUntil(lastDay: CalendarDateText): string {
-  return `Any day until ${formatDate(toLocalDate(lastDay))}`;
+export function anyDayUntil(
+  lastDay: CalendarDateText,
+  wording: Wording,
+): string {
+  const { formatDate } = wording.formats;
+  const words = wording.messages.routines;
+  return words.anyDayUntil(formatDate(toLocalDate(lastDay)));
 }
 
 const SEPARATOR = " · ";
@@ -63,7 +57,12 @@ export function startsToday(
   );
 }
 
-export function stateLabelOf(occurrence: PlanOccurrence): string {
+export function stateLabelOf(
+  occurrence: PlanOccurrence,
+  wording: Wording,
+): string {
+  const { PLAN_STATE_LABELS, formatPlanDoneOn, formatPlanPostponedFrom } =
+    wording.formats;
   const label = PLAN_STATE_LABELS[occurrence.state];
   if (occurrence.state === "done" && occurrence.doneOn !== null) {
     return formatPlanDoneOn(toLocalDate(occurrence.doneOn));
@@ -87,7 +86,11 @@ export function timeTextOf(occurrence: PlanOccurrence): string | null {
     : formatTimeRange(occurrence.startTime, occurrence.endTime);
 }
 
-export function goalTextOf(occurrence: PlanOccurrence): string | null {
+export function goalTextOf(
+  occurrence: PlanOccurrence,
+  wording: Wording,
+): string | null {
+  const { formatPlanPercent, formatPlanProgress } = wording.formats;
   const { goal } = occurrence;
   return goal === null
     ? null
@@ -98,26 +101,40 @@ function isOpenTime(occurrence: PlanOccurrence): boolean {
   return occurrence.onAnyDay && occurrence.state === "planned";
 }
 
-export function whenTextOf(occurrence: PlanOccurrence): string {
+export function whenTextOf(
+  occurrence: PlanOccurrence,
+  wording: Wording,
+): string {
+  const { formatPlanTarget } = wording.formats;
+  const words = wording.messages.routines;
   if (isOpenTime(occurrence)) {
-    return anyDayUntil(occurrence.windowEnd);
+    return anyDayUntil(occurrence.windowEnd, wording);
   }
   return (
-    goalTextOf(occurrence) ??
+    goalTextOf(occurrence, wording) ??
     timeTextOf(occurrence) ??
     (occurrence.targetKm === null
-      ? ALL_DAY
+      ? words.anyTime
       : formatPlanTarget(occurrence.targetKm))
   );
 }
 
-export function lineValueOf(occurrence: PlanOccurrence): string {
-  return whenTextOf(occurrence);
+export function lineValueOf(
+  occurrence: PlanOccurrence,
+  wording: Wording,
+): string {
+  return whenTextOf(occurrence, wording);
 }
 
-export function lineContextOf(occurrence: PlanOccurrence): string | undefined {
+export function lineContextOf(
+  occurrence: PlanOccurrence,
+  wording: Wording,
+): string | undefined {
+  const { formatPlanTarget } = wording.formats;
   const parts = [
-    ...(occurrence.state === "planned" ? [] : [stateLabelOf(occurrence)]),
+    ...(occurrence.state === "planned"
+      ? []
+      : [stateLabelOf(occurrence, wording)]),
     ...(occurrence.targetKm !== null && occurrence.startTime !== null
       ? [formatPlanTarget(occurrence.targetKm)]
       : []),
@@ -125,15 +142,25 @@ export function lineContextOf(occurrence: PlanOccurrence): string | undefined {
   return parts.length === 0 ? undefined : parts.join(SEPARATOR);
 }
 
-export function calendarTitleOf(occurrence: PlanOccurrence): string {
+export function calendarTitleOf(
+  occurrence: PlanOccurrence,
+  wording: Wording,
+): string {
+  const { formatPlanPercent } = wording.formats;
   return occurrence.goal === null
     ? occurrence.title
     : `${occurrence.title}${SEPARATOR}${formatPlanPercent(occurrence.goal.percent)}`;
 }
 
-export function detailLinesOf(occurrence: PlanOccurrence): readonly string[] {
+export function detailLinesOf(
+  occurrence: PlanOccurrence,
+  wording: Wording,
+): readonly string[] {
+  const { formatPlanTarget } = wording.formats;
   return [
-    ...(occurrence.goal === null ? [] : [goalTextOf(occurrence) ?? ""]),
+    ...(occurrence.goal === null
+      ? []
+      : [goalTextOf(occurrence, wording) ?? ""]),
     ...(occurrence.targetKm === null
       ? []
       : [formatPlanTarget(occurrence.targetKm)]),

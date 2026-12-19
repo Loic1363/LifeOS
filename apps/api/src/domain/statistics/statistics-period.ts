@@ -5,6 +5,8 @@ import {
 } from "../calendar/calendar-date.js";
 import { isoWeekday } from "../calendar/iso-week.js";
 import { shortDate } from "../insights/insight-when.js";
+import type { Language } from "../language/language.js";
+import { statisticsWordsOf } from "./statistics-words.js";
 import {
   AVERAGE_WINDOW_DAYS,
   SENTENCE_PERIOD_DAYS,
@@ -59,10 +61,14 @@ export function sentencePeriod(
   return latestDaysSince(start, today, SENTENCE_PERIOD_DAYS);
 }
 
-export function sentencePeriodText(period: StatisticsPeriod): string {
+export function sentencePeriodText(
+  period: StatisticsPeriod,
+  language: Language,
+): string {
+  const { overLastDays, since } = statisticsWordsOf(language);
   return period.days < SENTENCE_PERIOD_DAYS
-    ? `since ${shortDate(period.from)}`
-    : `over the last ${String(period.days)} days`;
+    ? since(shortDate(period.from, language))
+    : overLastDays(period.days);
 }
 
 export function loadedPeriod(

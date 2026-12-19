@@ -17,6 +17,7 @@ import {
   type GymWorkoutInput,
 } from "@lifeos/contracts";
 import { isWeighted } from "./gym-labels";
+import type { Wording } from "../../style";
 
 export interface SetDraft {
   readonly key: string;
@@ -46,12 +47,6 @@ export type SentWorkout =
       readonly reason: string;
       readonly invalidSets: ReadonlySet<string>;
     };
-
-export const NO_SET_YET = "Add an exercise to save the workout";
-export const INCOMPLETE_SETS = "Fill in every set to save the workout";
-export const WEIGHT_STEP_HINT = "Weights go by 0.25 kg, from 0.25 to 500";
-export const DURATION_HINT = "The duration is a whole number of minutes";
-export const TOO_MANY_SETS = `A workout holds at most ${String(GYM_WORKOUT_SETS_MAX)} sets`;
 
 const SECONDS_PER_MINUTE = 60;
 const AMOUNT_TEXT = /^\d{0,4}$/;
@@ -88,13 +83,20 @@ export function isMinutesText(text: string): boolean {
   return MINUTES_TEXT.test(text);
 }
 
-function setDraftOf(exercise: GymExercise, amounts: GymSetAmounts): SetDraft {
+function setDraftOf(
+  exercise: GymExercise,
+  amounts: GymSetAmounts,
+  wording: Wording,
+): SetDraft {
   const amount =
     exercise.measure === "seconds" ? amounts.seconds : amounts.reps;
   return {
     key: newKey("set"),
     amount: amount === null ? "" : String(amount),
-    weight: amounts.weightKg === null ? "" : String(amounts.weightKg),
+    weight:
+      amounts.weightKg === null
+        ? ""
+        : wording.formats.formatFieldNumber(amounts.weightKg),
   };
 }
 
@@ -105,15 +107,19 @@ function emptySet(): SetDraft {
 function blockOf(
   exercise: GymExercise,
   sets: readonly GymSetAmounts[],
+  wording: Wording,
 ): ExerciseBlock {
   return {
     key: newKey("block"),
     exercise,
-    sets: sets.map((set) => setDraftOf(exercise, set)),
+    sets: sets.map((set) => setDraftOf(exercise, set, wording)),
   };
 }
 
-export function draftOfWorkout(workout: GymWorkout): WorkoutDraft {
+export function draftOfWorkout(
+  workout: GymWorkout,
+  wording: Wording,
+): WorkoutDraft {
   const order: number[] = [];
   const byExercise = new Map<
     number,
@@ -144,18 +150,23 @@ export function draftOfWorkout(workout: GymWorkout): WorkoutDraft {
     notes: workout.notes ?? "",
     blocks: order.flatMap((id) => {
       const group = byExercise.get(id);
-      return group === undefined ? [] : [blockOf(group.exercise, group.sets)];
+      return group === undefined
+        ? []
+        : [blockOf(group.exercise, group.sets, wording)];
     }),
   };
 }
 
-export function draftOfSession(session: GymRoutineSession): WorkoutDraft {
+export function draftOfSession(
+  session: GymRoutineSession,
+  wording: Wording,
+): WorkoutDraft {
   return {
     ...EMPTY_WORKOUT_DRAFT,
     routineId: session.routineId,
     routineName: session.name,
     blocks: session.exercises.map(({ exercise, sets }) =>
-      blockOf(exercise, sets),
+      blockOf(exercise, sets, wording),
     ),
   };
 }
@@ -308,16 +319,18 @@ function durationSecondsOf(minutes: string): number | null | undefined {
 export function sentWorkout(
   draft: WorkoutDraft,
   day: CalendarDateText,
+  wording: Wording,
 ): SentWorkout {
+  const words = wording.messages.entry.gym;
   const refused = (
     reason: string,
     invalidSets = NO_INVALID_SETS,
   ): SentWorkout => ({ ok: false, reason, invalidSets });
   if (setCountOf(draft) === 0) {
-    return refused(NO_SET_YET);
+    return refused(words.noSetYet);
   }
   if (setCountOf(draft) > GYM_WORKOUT_SETS_MAX) {
-    return refused(TOO_MANY_SETS);
+    return refused(words.tooManySets(GYM_WORKOUT_SETS_MAX));
   }
   const invalidSets = new Set<string>();
   const sets = draft.blocks.flatMap((block) =>
@@ -334,11 +347,14 @@ export function sentWorkout(
     const offStep = draft.blocks.some((block) =>
       block.sets.some((set) => isWeightOffStep(block.exercise, set)),
     );
-    return refused(offStep ? WEIGHT_STEP_HINT : INCOMPLETE_SETS, invalidSets);
+    return refused(
+      offStep ? words.weightStep : words.incompleteSets,
+      invalidSets,
+    );
   }
   const durationSeconds = durationSecondsOf(draft.durationMinutes);
   if (durationSeconds === undefined) {
-    return refused(DURATION_HINT);
+    return refused(words.durationHint);
   }
   const notes = draft.notes.trim().slice(0, GYM_WORKOUT_NOTES_MAX_LENGTH);
   return {

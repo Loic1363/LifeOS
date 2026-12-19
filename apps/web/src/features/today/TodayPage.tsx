@@ -34,7 +34,7 @@ import {
   weeksEndingOn,
   weightHistoryRange,
 } from "../../data";
-import { formatDate, type AreaName } from "../../style";
+import type { AreaName } from "../../style";
 import {
   AlertBanner,
   Button,
@@ -42,6 +42,7 @@ import {
   Icon,
   PillButton,
   PillGroup,
+  useWording,
 } from "../../ui";
 import {
   EntryPanel,
@@ -89,6 +90,9 @@ export function TodayPage({
   onPlanRoutine,
   editLastDrinkOn = null,
 }: TodayPageProps = {}): ReactElement {
+  const wording = useWording();
+  const { formats } = wording;
+  const words = wording.messages.today;
   const [chosenDay, setChosenDay] = useState<CalendarDateText | null>(
     editLastDrinkOn,
   );
@@ -216,47 +220,58 @@ export function TodayPage({
       : lastWeightBefore(summaries.data.days, selectedDay);
 
   const kpis = withGarminKpis(
-    dayKpis({
-      day: day.data,
-      goals: goals.data,
-      week: week.data,
-      streak: streak.data,
-      today: latestDay,
-    }),
-    garminKpis({
-      days: garminDays.data?.days,
-      selectedDay,
-      today: latestDay,
-    }),
+    dayKpis(
+      {
+        day: day.data,
+        goals: goals.data,
+        week: week.data,
+        streak: streak.data,
+        today: latestDay,
+      },
+      wording,
+    ),
+    garminKpis(
+      {
+        days: garminDays.data?.days,
+        selectedDay,
+        today: latestDay,
+      },
+      wording,
+    ),
   );
   const shownDay = day.data?.date;
-  const list = dayList({
-    day: day.data,
-    today: latestDay,
-    planDay: planDay.data,
-    gymWeek: gymOverview.data?.week,
-    runningWeek: runningWeeks.data?.weeks.at(-1),
-    goals: goals.data,
-    runs: dayRuns.data?.activities.filter(
-      (activity) => activity.date === shownDay,
-    ),
-    learning:
-      learningDay.data?.date === shownDay ? learningDay.data : undefined,
-    gym: gymDay.data?.date === shownDay ? gymDay.data : undefined,
-    records: records.data,
-  });
+  const list = dayList(
+    {
+      day: day.data,
+      today: latestDay,
+      planDay: planDay.data,
+      gymWeek: gymOverview.data?.week,
+      runningWeek: runningWeeks.data?.weeks.at(-1),
+      goals: goals.data,
+      runs: dayRuns.data?.activities.filter(
+        (activity) => activity.date === shownDay,
+      ),
+      learning:
+        learningDay.data?.date === shownDay ? learningDay.data : undefined,
+      gym: gymDay.data?.date === shownDay ? gymDay.data : undefined,
+      records: records.data,
+    },
+    wording,
+  );
 
   return (
     <div className={styles["page"]}>
       <header className={styles["header"]}>
         <h1 className={styles["date"]}>
           {selectedDay === undefined
-            ? "Today"
-            : formatDate(toLocalDate(selectedDay))}
+            ? words.title
+            : formats.formatCapitalized(
+                formats.formatDate(toLocalDate(selectedDay)),
+              )}
         </h1>
-        <PillGroup label="Day">
+        <PillGroup label={words.dayGroup}>
           <PillButton
-            label="Previous day"
+            label={words.previousDay}
             icon={<Icon glyph={AltArrowLeftIcon} />}
             disabled={selectedDay === undefined}
             onClick={() => {
@@ -264,8 +279,8 @@ export function TodayPage({
             }}
           />
           <PillButton
-            label="Go to today"
-            text="Today"
+            label={words.goToToday}
+            text={words.title}
             disabled={latestDay === undefined}
             onClick={() => {
               if (latestDay !== undefined) {
@@ -274,7 +289,7 @@ export function TodayPage({
             }}
           />
           <PillButton
-            label="Next day"
+            label={words.nextDay}
             icon={<Icon glyph={AltArrowRightIcon} />}
             disabled={selectedDay === undefined || onLatestDay}
             onClick={() => {
@@ -284,7 +299,7 @@ export function TodayPage({
         </PillGroup>
         {selectedDay !== undefined && latestDay !== undefined && (
           <DateField
-            label="Jump to a day"
+            label={words.jumpToDay}
             value={selectedDay}
             max={latestDay}
             onChange={(target) => {
@@ -306,15 +321,18 @@ export function TodayPage({
               setPanel({ section: "body" });
             }}
           >
-            Log day
+            {words.logDay}
           </Button>
         </div>
       </header>
 
       {loadFailed && (
         <AlertBanner
-          message="Couldn't load this day"
-          action={{ label: "Retry", onClick: retryLoading }}
+          message={words.loadFailed}
+          action={{
+            label: wording.messages.common.retry,
+            onClick: retryLoading,
+          }}
         />
       )}
 
@@ -339,13 +357,16 @@ export function TodayPage({
             onOpenArea,
           }}
           week={{
-            recap: weekRecap({
-              week: week.data,
-              plan: plan.data,
-              goals: goals.data,
-              runningWeeks: runningWeeks.data?.weeks,
-              today: latestDay,
-            }),
+            recap: weekRecap(
+              {
+                week: week.data,
+                plan: plan.data,
+                goals: goals.data,
+                runningWeeks: runningWeeks.data?.weeks,
+                today: latestDay,
+              },
+              wording,
+            ),
             isoWeek: selectedWeek,
             through: selectedDay,
             today: latestDay,

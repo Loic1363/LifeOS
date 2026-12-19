@@ -4,11 +4,10 @@ import { boundsOf } from "./route-geometry";
 import { routeMapStyle, type RouteMapContent } from "./route-map-style";
 import styles from "./RouteMap.module.css";
 import type { StillMap } from "./still-map";
+import { useWording } from "../wording/WordingProvider";
 
 export const MAP_CREDIT = "© OpenStreetMap";
 export const MAP_CREDIT_ADDRESS = "https://www.openstreetmap.org/copyright";
-export const MAP_FAILED = "The map could not be drawn";
-
 export interface RouteMapProps extends RouteMapContent {
   label: string;
   note?: string | undefined;
@@ -23,6 +22,7 @@ export function RouteMap({
   label,
   note,
 }: RouteMapProps): ReactElement {
+  const { mapFailed } = useWording().messages.today.road;
   const theme = useTheme();
   const container = useRef<HTMLDivElement>(null);
   const [drawing, setDrawing] = useState<Drawing>("waiting");
@@ -66,7 +66,7 @@ export function RouteMap({
     };
   }, [style, bounds, marginPx]);
 
-  const shownNote = drawing === "failed" ? MAP_FAILED : note;
+  const shownNote = drawing === "failed" ? mapFailed : note;
   return (
     <div className={styles["frame"]} data-state={drawing}>
       <div

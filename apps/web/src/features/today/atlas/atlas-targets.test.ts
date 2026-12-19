@@ -2,7 +2,6 @@ import type { WeeklyTargetsResponse } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
 import { sizesPx } from "../../../style/tokens/scale";
 import {
-  REACHED,
   drinksText,
   leftText,
   percentOf,
@@ -11,6 +10,7 @@ import {
   weekEndText,
   weeklyTargetsView,
 } from "./atlas-targets";
+import { englishWording } from "../../../style";
 
 const ANSWER: WeeklyTargetsResponse = {
   isoWeek: "2026-W51",
@@ -29,7 +29,7 @@ const ANSWER: WeeklyTargetsResponse = {
 
 describe("the weekly targets view", () => {
   it("names each target in the order of the answer, in the colour of its area", () => {
-    const view = weeklyTargetsView(ANSWER, "2026-12-17");
+    const view = weeklyTargetsView(ANSWER, "2026-12-17", englishWording);
 
     expect(view.targets.map((target) => [target.name, target.area])).toEqual([
       ["Gym", "gym"],
@@ -42,7 +42,7 @@ describe("the weekly targets view", () => {
   });
 
   it("gives the share inside the ring, the value against the target and what is left", () => {
-    const view = weeklyTargetsView(ANSWER, "2026-12-17");
+    const view = weeklyTargetsView(ANSWER, "2026-12-17", englishWording);
 
     expect(
       view.targets.map((target) => [
@@ -64,6 +64,7 @@ describe("the weekly targets view", () => {
     const view = weeklyTargetsView(
       { ...ANSWER, drinks: { count: 9, limit: 7 } },
       "2026-12-17",
+      englishWording,
     );
     const alcohol = view.targets.find(
       (target) => target.key === "alcoholFreeDays",
@@ -84,6 +85,7 @@ describe("the weekly targets view", () => {
         ],
       },
       "2026-12-17",
+      englishWording,
     );
 
     expect(
@@ -94,19 +96,25 @@ describe("the weekly targets view", () => {
         target.detail,
       ]),
     ).toEqual([
-      ["100%", 1, "3", REACHED],
-      ["100%", 1, "140", REACHED],
+      ["100%", 1, "3", "Reached"],
+      ["100%", 1, "140", "Reached"],
     ]);
   });
 
   it("says the week ended when the shown week is over", () => {
-    expect(weekEndText("2026-12-06", "2026-12-13")).toBe("ended Sun 6 Dec");
-    expect(weekEndText("2026-12-13", "2026-12-13")).toBe("ends Sun 13 Dec");
-    expect(weekEndText("2026-12-13", undefined)).toBe("ends Sun 13 Dec");
+    expect(weekEndText("2026-12-06", "2026-12-13", englishWording)).toBe(
+      "ended Sun 6 Dec",
+    );
+    expect(weekEndText("2026-12-13", "2026-12-13", englishWording)).toBe(
+      "ends Sun 13 Dec",
+    );
+    expect(weekEndText("2026-12-13", undefined, englishWording)).toBe(
+      "ends Sun 13 Dec",
+    );
   });
 
   it("shows the four usual targets with dashes while loading", () => {
-    const view = weeklyTargetsView(undefined, "2026-12-17");
+    const view = weeklyTargetsView(undefined, "2026-12-17", englishWording);
 
     expect(view.end).toBeNull();
     expect(
@@ -128,16 +136,16 @@ describe("the weekly targets view", () => {
 
 describe("the words of a target", () => {
   it("uses the singular for one", () => {
-    expect(leftText("gym", 2, 3)).toBe("1 session to go");
-    expect(leftText("reading", 99, 100)).toBe("1 page to go");
-    expect(leftText("running", 19, 20)).toBe("1 km to go");
-    expect(drinksText(1, 1)).toBe("1 of 1 drink max");
+    expect(leftText("gym", 2, 3, englishWording)).toBe("1 session to go");
+    expect(leftText("reading", 99, 100, englishWording)).toBe("1 page to go");
+    expect(leftText("running", 19, 20, englishWording)).toBe("1 km to go");
+    expect(drinksText(1, 1, englishWording)).toBe("1 of 1 drink max");
   });
 
   it("treats a target of 0 as reached and full", () => {
     expect(shareOf(0, 0)).toBe(1);
-    expect(percentOf(0, 0)).toBe("100%");
-    expect(leftText("alcoholFreeDays", 0, 0)).toBe(REACHED);
+    expect(percentOf(0, 0, englishWording)).toBe("100%");
+    expect(leftText("alcoholFreeDays", 0, 0, englishWording)).toBe("Reached");
   });
 });
 

@@ -7,7 +7,6 @@ import { useId, type CSSProperties, type ReactElement } from "react";
 import type { AreaName } from "../../../style";
 import {
   AreaMarker,
-  areaLabels,
   DeltaBadge,
   KpiCard,
   MarkerShapeProvider,
@@ -18,13 +17,12 @@ import {
   useElementWidth,
   useTheme,
   type KpiCardProps,
+  useWording,
 } from "../../../ui";
 import type { TodayHeroProps } from "../today-hero";
 import { useTickingClock } from "../use-ticking-clock";
 import { atlasHeroSpanAt, KEY_FIGURE_COLUMNS } from "./atlas-frame";
 import {
-  BIGGEST_GAIN_TEXT,
-  NEXT_MILESTONE_TEXT,
   SCORE_SEGMENTS,
   levelView,
   milestoneLine,
@@ -43,6 +41,7 @@ function LevelBlock({
   view: LevelView;
   trend: ScoreTrend;
 }): ReactElement {
+  const { score } = useWording().messages.today;
   return (
     <div className={styles["levelBlock"]}>
       <div className={styles["levelHead"]}>
@@ -92,7 +91,7 @@ function LevelBlock({
           )}
           {view.gain !== null && (
             <p className={styles["gain"]}>
-              {BIGGEST_GAIN_TEXT}{" "}
+              {score.biggestGainThisMonth}{" "}
               <span className={styles["gainPillar"]} data-area={view.gain.area}>
                 {view.gain.pillar} {view.gain.change}
               </span>
@@ -112,8 +111,9 @@ function MilestoneBlock({
   plan: WeightPlanResponse | undefined;
   today: CalendarDateText | undefined;
 }): ReactElement | null {
+  const wording = useWording();
   const titleId = useId();
-  const line = milestoneLine(plan, today);
+  const line = milestoneLine(plan, today, wording);
   if (line === null) {
     return null;
   }
@@ -122,7 +122,7 @@ function MilestoneBlock({
       <div className={styles["milestoneHead"]}>
         <p id={titleId} className={styles["milestoneTitle"]}>
           <AreaMarker area={line.marker} size="md" />
-          {NEXT_MILESTONE_TEXT} {line.title}
+          {wording.messages.today.milestone.inline(line.title)}
         </p>
         <p className={styles["milestoneRest"]}>
           {line.figure !== null && (
@@ -151,6 +151,7 @@ function KeyFigure({
   kpi: KpiCardProps;
   onOpenArea: ((area: AreaName) => void) | undefined;
 }): ReactElement {
+  const { common, today } = useWording().messages;
   return (
     <div className={styles["figure"]}>
       <div
@@ -162,7 +163,7 @@ function KeyFigure({
           <button
             type="button"
             className={styles["figureLink"]}
-            aria-label={`${kpi.label}: open ${areaLabels[area]}`}
+            aria-label={today.openArea(kpi.label, common.areas[area])}
             onClick={() => {
               onOpenArea(area);
             }}
@@ -182,11 +183,12 @@ function AlcoholFreeFigure({
   now: () => Date;
   onOpenArea: ((area: AreaName) => void) | undefined;
 }): ReactElement {
+  const wording = useWording();
   const instant = useTickingClock(now);
   return (
     <KeyFigure
       area="drinks"
-      kpi={alcoholFreeFigure(stretch, instant)}
+      kpi={alcoholFreeFigure(stretch, instant, wording)}
       onOpenArea={onOpenArea}
     />
   );
@@ -203,10 +205,12 @@ export function AtlasTodayHero({
   now,
   onOpenArea,
 }: TodayHeroProps): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.today;
   const [hero, width] = useElementWidth();
   const { sizesPx } = useTheme().scale;
   const span = atlasHeroSpanAt(width, sizesPx);
-  const radar = radarView(score);
+  const radar = radarView(score, wording);
   const columns: CSSProperties = {
     ["--figure-columns" as string]: String(KEY_FIGURE_COLUMNS[span]),
   };
@@ -218,11 +222,14 @@ export function AtlasTodayHero({
         data-style="atlas"
         data-span={span}
       >
-        <section className={styles["progress"]} aria-label="Progress">
+        <section
+          className={styles["progress"]}
+          aria-label={words.regions.progress}
+        >
           <div className={styles["score"]}>
             <LevelBlock
-              view={levelView(score, buildUp)}
-              trend={scoreTrend(history)}
+              view={levelView(score, buildUp, wording)}
+              trend={scoreTrend(history, wording)}
             />
             <MilestoneBlock plan={plan} today={today} />
           </div>
@@ -233,7 +240,7 @@ export function AtlasTodayHero({
 
         <section
           className={styles["figures"]}
-          aria-label="Key figures"
+          aria-label={words.regions.keyFigures}
           data-columns={KEY_FIGURE_COLUMNS[span]}
           style={columns}
         >

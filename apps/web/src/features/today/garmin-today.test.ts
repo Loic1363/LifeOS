@@ -10,14 +10,13 @@ import { runSummary, runTexts, runTimes } from "./day-log-texts";
 import {
   garminHistoryRange,
   garminKpis,
-  NO_GARMIN_VALUE,
   restingHeartRateKpi,
   sleepScoreKpi,
-  SO_FAR_TODAY,
   stepsKpi,
   withGarminKpis,
 } from "./garmin-kpis";
 import { runningBar } from "./week-recap";
+import { englishWording } from "../../style";
 
 const DAY = "2026-11-13";
 
@@ -38,7 +37,7 @@ describe("the Garmin KPIs", () => {
       sleep: garminNight({ score: offset === 0 ? 78 : 72 }),
     }));
 
-    expect(sleepScoreKpi({ days, selectedDay: DAY })).toEqual({
+    expect(sleepScoreKpi({ days, selectedDay: DAY }, englishWording)).toEqual({
       label: "Sleep score",
       value: "78",
       delta: { direction: "positive", trend: "up", label: "6" },
@@ -51,7 +50,7 @@ describe("the Garmin KPIs", () => {
       steps: offset === 0 ? 9842 : 8787,
     }));
 
-    expect(stepsKpi({ days, selectedDay: DAY })).toEqual({
+    expect(stepsKpi({ days, selectedDay: DAY }, englishWording)).toEqual({
       label: "Steps",
       value: "9,842",
       delta: { direction: "positive", trend: "up", label: "12 %" },
@@ -64,8 +63,10 @@ describe("the Garmin KPIs", () => {
       steps: offset === 0 ? 3120 : 8787,
     }));
 
-    expect(SO_FAR_TODAY).toBe("so far today");
-    expect(stepsKpi({ days, selectedDay: DAY, today: DAY })).toEqual({
+    expect("so far today").toBe("so far today");
+    expect(
+      stepsKpi({ days, selectedDay: DAY, today: DAY }, englishWording),
+    ).toEqual({
       label: "Steps",
       value: "3,120",
       comparison: "so far today",
@@ -78,7 +79,10 @@ describe("the Garmin KPIs", () => {
     }));
 
     expect(
-      stepsKpi({ days, selectedDay: DAY, today: addDays(DAY, 1) }),
+      stepsKpi(
+        { days, selectedDay: DAY, today: addDays(DAY, 1) },
+        englishWording,
+      ),
     ).toEqual({
       label: "Steps",
       value: "9,842",
@@ -94,10 +98,14 @@ describe("the Garmin KPIs", () => {
     }));
     const sources = { days, selectedDay: DAY, today: DAY };
 
-    expect(sleepScoreKpi(sources).comparison).toBe("vs 7-day average");
-    expect(sleepScoreKpi(sources).delta?.label).toBe("6");
-    expect(restingHeartRateKpi(sources).comparison).toBe("vs last month");
-    expect(restingHeartRateKpi(sources).delta).toEqual({
+    expect(sleepScoreKpi(sources, englishWording).comparison).toBe(
+      "vs 7-day average",
+    );
+    expect(sleepScoreKpi(sources, englishWording).delta?.label).toBe("6");
+    expect(restingHeartRateKpi(sources, englishWording).comparison).toBe(
+      "vs last month",
+    );
+    expect(restingHeartRateKpi(sources, englishWording).delta).toEqual({
       direction: "positive",
       trend: "down",
       label: "2",
@@ -109,7 +117,9 @@ describe("the Garmin KPIs", () => {
       restingHeartRate: offset === 0 ? 52 : 54,
     }));
 
-    expect(restingHeartRateKpi({ days, selectedDay: DAY })).toEqual({
+    expect(
+      restingHeartRateKpi({ days, selectedDay: DAY }, englishWording),
+    ).toEqual({
       label: "Resting heart rate",
       value: "52",
       unit: "bpm",
@@ -121,12 +131,14 @@ describe("the Garmin KPIs", () => {
   it("says when the day has no Garmin value and waits while loading", () => {
     const days = history(() => ({}));
 
-    expect(sleepScoreKpi({ days, selectedDay: DAY })).toEqual({
+    expect(sleepScoreKpi({ days, selectedDay: DAY }, englishWording)).toEqual({
       label: "Sleep score",
       value: "–",
-      placeholder: NO_GARMIN_VALUE,
+      placeholder: "No data",
     });
-    expect(stepsKpi({ days: undefined, selectedDay: DAY })).toEqual({
+    expect(
+      stepsKpi({ days: undefined, selectedDay: DAY }, englishWording),
+    ).toEqual({
       label: "Steps",
       value: "–",
     });
@@ -137,13 +149,16 @@ describe("the Garmin KPIs", () => {
       offset === 0 ? { sleep: garminNight({ score: 80 }) } : {},
     );
 
-    expect(sleepScoreKpi({ days, selectedDay: DAY }).comparison).toBe(
-      "No earlier nights",
-    );
+    expect(
+      sleepScoreKpi({ days, selectedDay: DAY }, englishWording).comparison,
+    ).toBe("No earlier nights");
   });
 
   it("puts the three Garmin cards after the weight and marks their areas", () => {
-    const garmin = garminKpis({ days: undefined, selectedDay: DAY });
+    const garmin = garminKpis(
+      { days: undefined, selectedDay: DAY },
+      englishWording,
+    );
     const manual = [
       { label: "Weight", value: "–" },
       { label: "Alcohol this week", value: "–" },
@@ -164,17 +179,20 @@ describe("the Garmin KPIs", () => {
 
 describe("the run of a day", () => {
   it("is nothing without a run", () => {
-    expect(runTexts([])).toBeNull();
+    expect(runTexts([], englishWording)).toBeNull();
   });
 
   it("gives the distance and the pace, then the start and the end", () => {
     expect(
-      runTexts([
-        garminRun(1, DAY, 10_000, {
-          startLocal: `${DAY}T09:00:00`,
-          durationSeconds: 3260,
-        }),
-      ]),
+      runTexts(
+        [
+          garminRun(1, DAY, 10_000, {
+            startLocal: `${DAY}T09:00:00`,
+            durationSeconds: 3260,
+          }),
+        ],
+        englishWording,
+      ),
     ).toEqual({ value: "10 km · 5:26 /km", detail: "09:00 to 09:54" });
   });
 
@@ -190,42 +208,54 @@ describe("the run of a day", () => {
       }),
     ];
 
-    expect(runTexts(runs)).toEqual({
+    expect(runTexts(runs, englishWording)).toEqual({
       value: "8 km · 5:00 /km",
       detail: "07:10 to 18:45",
     });
-    expect(runTimes(runs)).toBe("07:10 to 18:45");
+    expect(runTimes(runs, englishWording)).toBe("07:10 to 18:45");
   });
 
   it("gives only the start of a run without a duration, and wraps an end past midnight", () => {
     expect(
-      runTimes([
-        garminRun(1, DAY, 850, {
-          startLocal: `${DAY}T09:00:00`,
-          durationSeconds: null,
-        }),
-      ]),
+      runTimes(
+        [
+          garminRun(1, DAY, 850, {
+            startLocal: `${DAY}T09:00:00`,
+            durationSeconds: null,
+          }),
+        ],
+        englishWording,
+      ),
     ).toBe("from 09:00");
     expect(
-      runTimes([
-        garminRun(1, DAY, 5000, {
-          startLocal: `${DAY}T23:50:00`,
-          durationSeconds: 1800,
-        }),
-      ]),
+      runTimes(
+        [
+          garminRun(1, DAY, 5000, {
+            startLocal: `${DAY}T23:50:00`,
+            durationSeconds: 1800,
+          }),
+        ],
+        englishWording,
+      ),
     ).toBe("23:50 to 00:20");
-    expect(runTimes([])).toBeUndefined();
+    expect(runTimes([], englishWording)).toBeUndefined();
   });
 
   it("sums several runs and derives the pace from the timed ones", () => {
     expect(
-      runSummary([
-        garminRun(1, DAY, 5000, { durationSeconds: 1500 }),
-        garminRun(2, DAY, 3000, { durationSeconds: 900 }),
-      ]),
+      runSummary(
+        [
+          garminRun(1, DAY, 5000, { durationSeconds: 1500 }),
+          garminRun(2, DAY, 3000, { durationSeconds: 900 }),
+        ],
+        englishWording,
+      ),
     ).toBe("8 km · 5:00 /km");
     expect(
-      runSummary([garminRun(3, DAY, 850, { durationSeconds: null })]),
+      runSummary(
+        [garminRun(3, DAY, 850, { durationSeconds: null })],
+        englishWording,
+      ),
     ).toBe("850 m");
   });
 });
@@ -240,7 +270,12 @@ describe("runningBar", () => {
   };
 
   it("measures the week against the weekly running goal", () => {
-    const bar = runningBar(week, goalsSchema.parse({ weeklyRunningKm: 20 }));
+    const bar = runningBar(
+      week,
+      goalsSchema.parse({ weeklyRunningKm: 20 }),
+      "this week",
+      englishWording,
+    );
 
     expect(bar).toEqual({
       label: "Running this week",
@@ -254,11 +289,26 @@ describe("runningBar", () => {
   it("counts the runs under the bar, in the singular for one run", () => {
     const goals = goalsSchema.parse({ weeklyRunningKm: 20 });
 
-    expect(runningBar({ ...week, runs: 1 }, goals).detail).toBe("1 run");
-    expect(runningBar({ ...week, runs: 2 }, goals).detail).toBe("2 runs");
-    expect(runningBar({ ...week, distanceM: 0, runs: 0 }, goals)).toMatchObject(
-      { value: "0", valueRest: "of 20 km", detail: "No run yet" },
-    );
+    expect(
+      runningBar({ ...week, runs: 1 }, goals, "this week", englishWording)
+        .detail,
+    ).toBe("1 run");
+    expect(
+      runningBar({ ...week, runs: 2 }, goals, "this week", englishWording)
+        .detail,
+    ).toBe("2 runs");
+    expect(
+      runningBar(
+        { ...week, distanceM: 0, runs: 0 },
+        goals,
+        "this week",
+        englishWording,
+      ),
+    ).toMatchObject({
+      value: "0",
+      valueRest: "of 20 km",
+      detail: "No run yet",
+    });
   });
 
   it("goes past the goal without another word, and shows the distance alone without a goal", () => {
@@ -266,14 +316,21 @@ describe("runningBar", () => {
       runningBar(
         { ...week, distanceM: 21_000, runs: 4 },
         goalsSchema.parse({ weeklyRunningKm: 20 }),
+        "this week",
+        englishWording,
       ),
     ).toMatchObject({ value: "21", valueRest: "of 20 km", detail: "4 runs" });
-    expect(runningBar(week, goalsSchema.parse({}))).toEqual({
+    expect(
+      runningBar(week, goalsSchema.parse({}), "this week", englishWording),
+    ).toEqual({
       label: "Running this week",
       value: "18.4 km",
       fraction: null,
       detail: "3 runs",
     });
-    expect(runningBar(undefined, goalsSchema.parse({})).value).toBe("–");
+    expect(
+      runningBar(undefined, goalsSchema.parse({}), "this week", englishWording)
+        .value,
+    ).toBe("–");
   });
 });

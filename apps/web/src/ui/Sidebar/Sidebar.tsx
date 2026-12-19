@@ -8,6 +8,7 @@ import {
 import { AreaMarker, type MarkerArea } from "../AreaMarker/AreaMarker";
 import { Icon } from "../Icon/Icon";
 import styles from "./Sidebar.module.css";
+import { useWording } from "../wording/WordingProvider";
 
 export interface SidebarProps {
   header?: ReactNode;
@@ -15,8 +16,9 @@ export interface SidebarProps {
 }
 
 export function Sidebar({ header, children }: SidebarProps): ReactElement {
+  const { mainNavigation } = useWording().messages.frame;
   return (
-    <nav className={styles["sidebar"]} aria-label="Main">
+    <nav className={styles["sidebar"]} aria-label={mainNavigation}>
       {header !== undefined && <div className={styles["header"]}>{header}</div>}
       <div className={styles["sections"]}>{children}</div>
     </nav>
@@ -162,6 +164,7 @@ export function SidebarCalendarItem({
   onToggle,
   onClick,
 }: SidebarCalendarItemProps): ReactElement {
+  const { hide, show } = useWording().messages.frame.sidebar;
   return (
     <li className={styles["entry"]}>
       <div className={styles["splitRow"]} data-visible={visible}>
@@ -170,8 +173,8 @@ export function SidebarCalendarItem({
           className={styles["toggle"]}
           role="switch"
           aria-checked={visible}
-          aria-label={`Show ${label}`}
-          title={visible ? `Hide ${label}` : `Show ${label}`}
+          aria-label={show(label)}
+          title={visible ? hide(label) : show(label)}
           onClick={onToggle}
         >
           <AreaMarker area={color} size="md" outlined={!visible} />

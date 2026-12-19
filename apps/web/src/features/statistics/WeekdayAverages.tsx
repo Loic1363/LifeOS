@@ -1,6 +1,6 @@
 import { useId, type CSSProperties, type ReactElement } from "react";
-import { SeriesSwatch } from "../../ui";
-import { WEEKDAYS_TITLE, type SeriesView } from "./insights-view";
+import { SeriesSwatch, useWording } from "../../ui";
+import type { SeriesView } from "./insights-view";
 import styles from "./insights.module.css";
 
 const PERCENT = 100;
@@ -47,11 +47,12 @@ export function WeekdayAverages({
   views,
   columns,
 }: WeekdayAveragesProps): ReactElement {
+  const words = useWording().messages.statistics.overview;
   const headingId = useId();
   return (
     <section className={styles["block"]} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles["heading"]}>
-        {WEEKDAYS_TITLE}
+        {words.weekdays}
       </h2>
       <ul className={styles["weeks"]} data-columns={columns}>
         {views.map((view) => (

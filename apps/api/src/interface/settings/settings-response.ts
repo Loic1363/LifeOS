@@ -5,5 +5,6 @@ export function toSettingsResponse(settings: Settings): SettingsResponse {
   return settingsSchema.parse({
     themeId: settings.themeId,
     styleId: settings.styleId,
+    language: settings.language,
   });
 }

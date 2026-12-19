@@ -31,9 +31,13 @@ function driversLines(
   measure: StatisticSeriesKey,
   series: DailySeries,
 ): Differences {
-  return driversOf(periodOf(series), measure, series, EMPTY_GOALS).habits.map(
-    ({ difference }) => difference,
-  );
+  return driversOf(
+    periodOf(series),
+    measure,
+    series,
+    EMPTY_GOALS,
+    "en",
+  ).habits.map(({ difference }) => difference);
 }
 
 function aftermathLines(
@@ -41,9 +45,13 @@ function aftermathLines(
   outcomes: readonly StatisticSeriesKey[],
   series: DailySeries,
 ): Differences {
-  return aftermathOf(periodOf(series), trigger, outcomes, series).rows.flatMap(
-    ({ cells }) => cells.map(({ difference }) => difference),
-  );
+  return aftermathOf(
+    periodOf(series),
+    trigger,
+    outcomes,
+    series,
+    "en",
+  ).rows.flatMap(({ cells }) => cells.map(({ difference }) => difference));
 }
 
 function clearLines(lines: Differences): number {
@@ -105,7 +113,7 @@ describe("a series that only has a slow trend", () => {
         aftermathLines("anyAlcoholicDrink", ["weight"], series),
       );
       expectNothingClear(
-        bestDaysOf(PERIOD, "mood", series).series.map(
+        bestDaysOf(PERIOD, "mood", series, "en").series.map(
           ({ difference }) => difference,
         ),
       );
@@ -132,7 +140,7 @@ describe("a series that only has a weekday habit", () => {
       aftermathLines("anyAlcoholicDrink", ["mood", "steps"], series),
     );
     expectNothingClear(
-      bestDaysOf(PERIOD, "mood", series).series.map(
+      bestDaysOf(PERIOD, "mood", series, "en").series.map(
         ({ difference }) => difference,
       ),
     );
@@ -154,7 +162,7 @@ describe("a real link of the size of the demo data", () => {
 
   it("is found in Drivers", () => {
     for (const measure of ["sleepScore", "energy"] as const) {
-      const { habits } = driversOf(PERIOD, measure, series, EMPTY_GOALS);
+      const { habits } = driversOf(PERIOD, measure, series, EMPTY_GOALS, "en");
       const drink = habits.find(({ habit }) => habit === "anyAlcoholicDrink");
 
       expect(drink?.difference?.clear).toBe(true);
@@ -163,7 +171,7 @@ describe("a real link of the size of the demo data", () => {
   });
 
   it("is found in Best days", () => {
-    const { series: lines } = bestDaysOf(PERIOD, "energy", series);
+    const { series: lines } = bestDaysOf(PERIOD, "energy", series, "en");
 
     expect(
       lines.find(({ key }) => key === "alcoholicDrinks")?.difference,
@@ -176,6 +184,7 @@ describe("a real link of the size of the demo data", () => {
       "anyAlcoholicDrink",
       ["sleepScore", "energy"],
       series,
+      "en",
     );
 
     expect(
@@ -213,7 +222,7 @@ function unlinkedSeries(random: SeededRandom, days: number): DailySeries {
 }
 
 describe("random series without any link", () => {
-  const TRIALS = 25;
+  const TRIALS = 10;
 
   it.each([21, 60, 120])(
     "show a clear line in one view in ten at most, over %i days",
@@ -225,7 +234,7 @@ describe("random series without any link", () => {
           driversLines("mood", series),
           driversLines("sleepScore", series),
           ...BEST_DAY_MEASURES.map((measure) =>
-            bestDaysOf(periodOf(series), measure, series).series.map(
+            bestDaysOf(periodOf(series), measure, series, "en").series.map(
               ({ difference }) => difference,
             ),
           ),

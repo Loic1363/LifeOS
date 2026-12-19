@@ -1,5 +1,5 @@
 import { useId, type ReactElement, type ReactNode } from "react";
-import { formatLongDate } from "../../style";
+import type { Wording } from "../../style";
 import { EmptySurface } from "../EmptySurface/EmptySurface";
 import { ChartAxes, ReferenceLine } from "./ChartAxes";
 import { ChartFrame, ChartTooltip, type ChartInsight } from "./ChartFrame";
@@ -65,18 +65,14 @@ interface PlotProps {
   formatTick: (value: number) => string;
 }
 
-const SIDE_WORDS: Readonly<Record<"above" | "below", string>> = {
-  above: "Above",
-  below: "Below",
-};
-
 function sideNote(
   side: CorridorSide | null,
   bandLabel: string | undefined,
+  { messages }: Wording,
 ): string | undefined {
   return side === null || side === "inside" || bandLabel === undefined
     ? undefined
-    : `${SIDE_WORDS[side]} ${bandLabel.toLowerCase()}`;
+    : messages.charts[side](bandLabel);
 }
 
 function notesOf(notes: readonly (string | undefined)[]): string | undefined {
@@ -106,7 +102,8 @@ function LinePlot({
   formatDate,
   formatTick,
 }: PlotProps): ReactElement {
-  const { metrics: chartMetricsPx } = useChartStyle();
+  const { metrics: chartMetricsPx, wording } = useChartStyle();
+  const words = wording.messages.charts;
   const hatchId = useId();
   const clipId = useId();
   const { box, points, stops } = model;
@@ -127,7 +124,7 @@ function LinePlot({
           read.value !== null && isSoftDate(softDates, read.date)
             ? softNote
             : undefined,
-          sideNote(read.side, bandLabel),
+          sideNote(read.side, bandLabel, wording),
         ]);
   const step = chartMetricsPx.hatchStep;
 
@@ -200,6 +197,7 @@ function LinePlot({
                       (stop) => stop.date.getTime() === dot.date.getTime(),
                     )?.side ?? null,
                     bandLabel,
+                    wording,
                   ) !== undefined
                 }
                 cx={dot.x}
@@ -317,12 +315,18 @@ function LinePlot({
       </svg>
       <div
         className={styles["reader"]}
-        aria-label={`${title}, point by point`}
+        aria-label={words.pointByPoint(title)}
         aria-describedby={summaryId}
         aria-valuetext={
           read === undefined
             ? undefined
-            : `${formatDate(read.date)}: ${stopText(read, formatValue, missingValueText)}${readNote === undefined ? "" : `, ${readNote.toLowerCase()}`}`
+            : words.reading(
+                formatDate(read.date),
+                [
+                  stopText(read, formatValue, missingValueText),
+                  ...(readNote === undefined ? [] : [readNote.toLowerCase()]),
+                ].join(", "),
+              )
         }
         {...reader}
       />
@@ -353,18 +357,20 @@ export function LineChart({
   domain,
   cursor = "points",
   markOutsideBand = false,
-  missingValueText = "No value",
+  missingValueText,
   size = "lg",
-  emptyMessage = "Not enough data yet",
+  emptyMessage,
   aside,
   insight,
   markedDate,
   formatValue,
-  formatDate = formatLongDate,
+  formatDate,
   formatTick = String,
 }: LineChartProps): ReactElement {
   const [plot, width] = useChartWidth();
   const style = useChartStyle();
+  const { wording } = style;
+  const words = wording.messages.charts;
   const model = lineChartModel({
     series,
     band,
@@ -384,7 +390,10 @@ export function LineChart({
       {(summaryId) => (
         <div ref={plot} className={styles["plot"]} data-size={size}>
           {model === null ? (
-            <EmptySurface message={emptyMessage} size={size} />
+            <EmptySurface
+              message={emptyMessage ?? words.notEnoughData}
+              size={size}
+            />
           ) : (
             <LinePlot
               model={model}
@@ -395,9 +404,9 @@ export function LineChart({
               markedDate={markedDate}
               softDates={softDates}
               softNote={softNote}
-              missingValueText={missingValueText}
+              missingValueText={missingValueText ?? words.noValue}
               formatValue={formatValue}
-              formatDate={formatDate}
+              formatDate={formatDate ?? wording.formats.formatLongDate}
               formatTick={formatTick}
             />
           )}

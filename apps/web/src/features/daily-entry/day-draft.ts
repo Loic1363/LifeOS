@@ -10,6 +10,7 @@ import {
   toSentOutings,
   type OutingDraft,
 } from "./outing-draft";
+import type { Wording } from "../../style";
 
 export interface DayDraft {
   readonly weight: string;
@@ -56,9 +57,10 @@ export function parseDecimal(text: string): number | null {
   return text.trim() === "" || Number.isNaN(value) ? null : value;
 }
 
-export function draftOf(day: DayResponse): DayDraft {
+export function draftOf(day: DayResponse, { formats }: Wording): DayDraft {
   return {
-    weight: day.weightKg === null ? "" : String(day.weightKg),
+    weight:
+      day.weightKg === null ? "" : formats.formatFieldNumber(day.weightKg),
     drinks: groupServings(day.drinks),
     drinkTimes: day.drinkTimes,
     outings: outingDraftsOf(day.outings),

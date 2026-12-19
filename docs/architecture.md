@@ -7,7 +7,7 @@ The Docker stack on the Raspberry Pi, the layers of the web app and the API, and
 ## Constraints
 - Runs on a Raspberry Pi 5 (ARM64 Linux), reachable only from the local network, including through the project lead's VPN (ADR-0003).
 - Garmin data arrives through the Personal API (ADR-0015).
-- English only (ADR-0001).
+- The interface is in English or French (ADR-0044). Code, documentation and commits are in English only (ADR-0001).
 - Technology stack in ADR-0005; database administration in ADR-0006.
 
 ## Repository layout
@@ -38,6 +38,7 @@ Bottom to top. A layer may only depend on layers below it.
 
 | Layer | Location | Responsibility |
 |---|---|---|
+| Language | apps/web/src/language | The messages of the interface in English and French, and the language tools: figures, plurals, names of days and months, French spaces. Depends on no other layer, no contract and no framework. |
 | Style | apps/web/src/style | Design tokens and themes. The only place where colors, fonts and sizes are defined. A theme is one file of `style/themes` (ADR-0030). |
 | UI | apps/web/src/ui | Generic presentational components built on the tokens. |
 | Data | apps/web/src/data | API client and data access, using packages/contracts. |
@@ -51,7 +52,7 @@ ADR-0030. How to add a theme is in `docs/design/themes.md`.
 
 | Layer | Content |
 |---|---|
-| Database | `app_settings` (one row: the id of the theme of the installation, `default` at first, the id of its style, `atlas` at first, and the first day of the statistics, see "Statistics: Insights"), `profile` (one row: display name, birth date, height in centimetres between 50 and 260, the photo) and `profile_photo` (media type and bytes, as `learning_cover`). Check constraints keep one row in each of the two first tables. The migration writes both rows; `db:seed` puts them back to their first state. |
+| Database | `app_settings` (one row: the id of the theme of the installation, `default` at first, the id of its style, `atlas` at first, its language, `en` at first, and the first day of the statistics, see "Statistics: Insights"), `profile` (one row: display name, birth date, height in centimetres between 50 and 260, the photo) and `profile_photo` (media type and bytes, as `learning_cover`). Check constraints keep one row in each of the two first tables. The migration writes both rows; `db:seed` puts them back to their first state. |
 | Domain | `apps/api/src/domain/settings` (a theme id is a slug of at most 40 characters; the API does not know the list of themes), `domain/profile` (`profile`: the rules of the name, the birth date between 1900 and today and the height; `birthday`: the month and day of a birth date, a 29 February counting as 28 February in a year without it, and the age in whole years; `profile-photo`) and `domain/pictures/picture-file` (the signature check of an uploaded picture and its 2 MB limit, shared with the book covers). |
 | Application | `application/settings` (`GetSettings`, `ChangeSettings`, the port `SettingsRepository`) and `application/profile` (`GetProfile`, `ChangeProfile`, `ChangeProfilePhoto`, `RemoveProfilePhoto`, `GetProfilePhoto`, the port `ProfileRepository`). `loadLifeHistory` reads the birthday for the achievements. |
 | Infrastructure | `prisma-settings-repository`, `prisma-profile-repository`. `milestones/folder-artwork-store` also lists the five contract folders inside each folder named after a theme id. |
@@ -65,12 +66,30 @@ ADR-0030. How to add a theme is in `docs/design/themes.md`.
 
 | Route | Purpose |
 |---|---|
-| `GET`, `PUT /api/settings` | The theme and the style of the installation, `{ themeId, styleId }`; `PUT` takes either or both and keeps the other |
+| `GET`, `PUT /api/settings` | The theme, the style and the language of the installation, `{ themeId, styleId, language }`; `PUT` takes one or several and keeps the others |
 | `GET`, `PUT /api/profile` | Display name, birth date, height; the answer adds the age and the address of the photo |
 | `PUT`, `DELETE /api/profile/photo` | Replace the photo with an uploaded picture, or remove it; both answer the profile |
 | `GET /api/profile/photos/:id` | A stored photo; a new upload has a new address |
 
 The achievement parameter `around` of the family `alcohol-free-periods` accepts `"birthday"`: the week is then the one that holds the birthday of the profile, and the achievement stays locked while no birth date is set.
+
+## Languages
+ADR-0044. The interface is in English or French; the choice belongs to the installation and is made in Settings, section "Language". Task 0067 covers the frame, Settings, the Goals and Profile panels, Today in its three styles, the Log day panel and Insights. The other screens stay in English until they are translated.
+
+| Layer | Content |
+|---|---|
+| Database | `app_settings.language`, `en` or `fr` (check constraint), `en` at first (migration `interface_language`). |
+| Contracts | `languageSchema`, `LANGUAGES`, `DEFAULT_LANGUAGE`. `settingsSchema` answers `language`; the routes that answer sentences take an optional `language`. |
+| API, domain | `apps/api/src/domain/language` (figures, plurals, French spaces). `insights/insight-words-*` and `statistics/statistics-words-*` hold the words of each language; every sentence function takes the language as its last parameter. The same rules choose the same facts in both languages. A French chart sentence has at most 80 characters. |
+| API, application | `settings/choose-language`: the language of the request, otherwise the stored one. |
+| Web, language | `messages/en/*` is the reference: its type is `Messages`, so a message missing in French fails the type check. A message is a text or a function that returns a whole sentence. `messages/fr/*` is written with plain spaces; `typeset` puts the non-breaking ones before `: ; ! ? » %`, after `«` and before a unit. |
+| Web, style | `style/format/*`: one factory per module, for one language. `wordingOf(language)` gives `{ language, messages, formats }`, the `Wording`. The names exported without a language are English, for the screens that are not translated. |
+| Web, ui | `ui/wording`: `WordingProvider`, `useWording`, and `EnglishScope`, which keeps a part of the page in English with `lang="en"` inside a French page. |
+| Web, data | The five requests of Insights send `language` and their cache is kept per language. The area pages ask for English. |
+| Web, features | Components read `useWording()`; pure view functions take the `Wording` as their last parameter. `features/settings/LanguageChoiceProvider` applies a choice at once, saves it, and puts the earlier language back when the save fails. |
+| Web, app | `first-appearance` reads the local copy (`lifeos.first-language`) before the first render, `<html lang>` follows the choice, and `EnglishScreens` wraps the routes that are not translated. |
+
+To translate a screen: add its messages to `messages/en` and `messages/fr`, replace its texts and its English formats with `useWording()`, take its route out of `EnglishScreens`, and add it to the tests `app/french-*.test.tsx`, which look for English words left on the page. `LifeOS`, `Atlas`, `Classic`, `Source`, `Body Battery`, `Level`, `Insights`, `RESET` and the names of outside services are not translated.
 
 ## Styles
 ADR-0036. A theme changes the colors; a style changes the arrangement of the interface. Atlas (ADR-0039) is the default style since Task 0056 and overrides the frame of Today and its top block; Classic is the reference of every component (`CLASSIC_STYLE_ID`); Source overrides the top block of Today only. Theme and style are chosen independently. Classic and Source are frozen: they keep working and receive no new feature.
@@ -79,7 +98,7 @@ ADR-0036. A theme changes the colors; a style changes the arrangement of the int
 |---|---|
 | Database | `app_settings.style_id` (40 characters at most; the migration `interface_style` added it with `classic` by default and put every existing installation on Classic; the migration `atlas_default_style` makes `atlas` the default and moves the stored style to Atlas once, whatever it was). |
 | Domain and application | `domain/settings`: a style id follows the rule of a theme id, and the API does not know the list of styles; `changedSettings` merges a change of the theme, of the style or of both into the stored settings. `ChangeSettings` loads, merges, validates and saves. |
-| Contracts | `settingsSchema` answers `{ themeId, styleId }`; `settingsInputSchema` takes either or both and refuses an empty change. |
+| Contracts | `settingsSchema` answers `{ themeId, styleId, language }`; `settingsInputSchema` takes one or several and refuses an empty change. |
 | Web, style | `style/interface-styles/*.ts`, one file per style (`{ id, label }`), registered by a glob in `registered-interface-styles.ts` and validated by `interface-style-registry.ts` (`DEFAULT_STYLE_ID`, Atlas, first and the fallback for an unknown or missing id, then the others by label: Atlas, Classic, Source; `CLASSIC_STYLE_ID` names the reference style). `first-paint.ts` keeps the style under its own key, `lifeos.first-style`, next to the theme. |
 | Web, ui | `ui/interface-style`: `InterfaceStyleProvider` (the active style, Classic when there is no provider, and the overrides of every style), `useInterfaceStyleId`, `defineOverridable(name, Classic)` (a component that renders the override of the active style, otherwise its Classic version) and `overrideOf(slot, component)`, typed so that an override takes exactly the props of its Classic version. `ui/ChoiceCards` (the cards of Settings → Appearance, `compact` in the profile menu). `UserMenu` has the rows "Theme" and "Style", each opening its chooser in place. |
 | Web, features | `features/settings`: `use-setting-choice` (the choice, its save, the API winning over the local copy, the earlier value put back when a save fails), shared by `ThemeChoiceProvider` and `StyleChoiceProvider`; `StylePreview`; `appearance-choosers` (the theme and style choosers of the menu and of Settings). `features/today/TodayFrame` is the overridable frame of Today; it takes `{ hero, week, day }` (`today-frame`: the props of the top block, of the week and of the day; `ClassicTodayFrame`: the top block, then This week and `DaySection`, the Classic day list, one under the other) and `features/today/TodayHero` its overridable top block (`ClassicTodayHero`); `features/today/source` holds the Source version of the top block, `features/today/atlas` the Atlas versions of both. |

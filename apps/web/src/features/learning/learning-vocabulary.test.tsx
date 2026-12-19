@@ -20,16 +20,6 @@ import {
   NARROW_VIEWPORT_WIDTH,
   setViewportWidth,
 } from "../../../test/viewport";
-import {
-  ADD_WORD_TITLE,
-  DICTIONARY_UNREACHABLE,
-  MACHINE_TRANSLATION,
-  OTHER_MEANING,
-  SAME_MEANING,
-  TERM_FIELD,
-  WRITE_OWN,
-} from "./AddWordPanel";
-import { MEANING_MISSING } from "./add-word";
 import { CHANGE_COVER, COVER_FILE_FIELD, LATEST_WORDS } from "./BookPanel";
 import { vocabularyLinkLabel } from "./SeriesLibrary";
 import { UNREADABLE_IMAGE } from "./shrink-cover";
@@ -102,11 +92,11 @@ async function openAddPanel(code = "S1 E2"): Promise<HTMLElement> {
   fireEvent.click(
     within(panel).getByRole("button", { name: `Add a word met in ${code}` }),
   );
-  return findPanel(ADD_WORD_TITLE);
+  return findPanel("Add a word");
 }
 
 function termField(panel: HTMLElement): HTMLElement {
-  return within(panel).getByRole("textbox", { name: TERM_FIELD });
+  return within(panel).getByRole("textbox", { name: "Word or expression" });
 }
 
 async function lookUp(panel: HTMLElement, term: string): Promise<void> {
@@ -130,9 +120,9 @@ describe("adding a word from an episode", () => {
       .map((radio) => radio.closest("label")?.textContent);
     expect(meanings).toEqual([
       "calculerVerb · (transitive) To calculate.“Can you work out 250 × 12 in your head for me?”",
-      `Réussir ; aboutir à une situation satisfaisante.${MACHINE_TRANSLATION}Verb · ${SUCCEED_DEFINITION}“Are you still seeing John? – No, it didn't work out.”`,
+      `Réussir ; aboutir à une situation satisfaisante.machine translationVerb · ${SUCCEED_DEFINITION}“Are you still seeing John? – No, it didn't work out.”`,
       `s'entraînerVerb · ${EXERCISE_DEFINITION}“John won't be here for a while because he's working out.”`,
-      WRITE_OWN,
+      "Write my own meaning",
     ]);
     expect(
       within(panel).queryByRole("button", { name: "Save word" }),
@@ -278,7 +268,7 @@ describe("adding a word from an episode", () => {
     expect(panel).toHaveTextContent(
       "No dictionary entry for “pull a prank”. Machine translation suggests “faire une farce”.",
     );
-    fireEvent.click(choice(panel, WRITE_OWN));
+    fireEvent.click(choice(panel, "Write my own meaning"));
     expect(
       within(panel).getByRole("textbox", { name: "French translation" }),
     ).toHaveValue("faire une farce");
@@ -311,7 +301,7 @@ describe("adding a word from an episode", () => {
     fireEvent.click(choice(panel, /No French yet/));
     fireEvent.click(within(panel).getByRole("button", { name: "Save word" }));
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      MEANING_MISSING,
+      "Write a French translation or an own note.",
     );
     expect(api.learning.vocabulary.wordCount()).toBe(0);
   });
@@ -332,7 +322,11 @@ describe("adding a word without the dictionary", () => {
     type(termField(panel), "work out");
 
     expect(
-      await within(panel).findByText(DICTIONARY_UNREACHABLE, {}, SEARCH_WAIT),
+      await within(panel).findByText(
+        "The dictionary can't be reached.",
+        {},
+        SEARCH_WAIT,
+      ),
     ).toBeInTheDocument();
     expect(within(panel).getAllByRole("radio")).toHaveLength(1);
 
@@ -347,11 +341,19 @@ describe("adding a word without the dictionary", () => {
     api.learning.vocabulary.dictionaryDown = true;
     const panel = await openAddPanel();
     type(termField(panel), "work out");
-    await within(panel).findByText(DICTIONARY_UNREACHABLE, {}, SEARCH_WAIT);
+    await within(panel).findByText(
+      "The dictionary can't be reached.",
+      {},
+      SEARCH_WAIT,
+    );
 
-    fireEvent.click(choice(panel, WRITE_OWN));
+    fireEvent.click(choice(panel, "Write my own meaning"));
     fireEvent.click(within(panel).getByRole("button", { name: "Save word" }));
-    expect(await within(panel).findByText(MEANING_MISSING)).toBeInTheDocument();
+    expect(
+      await within(panel).findByText(
+        "Write a French translation or an own note.",
+      ),
+    ).toBeInTheDocument();
     type(
       within(panel).getByRole("textbox", { name: "French translation" }),
       "bien se passer",
@@ -389,9 +391,11 @@ describe("adding a word that already exists", () => {
         name: "Add a word met in S1 E1",
       }),
     );
-    const panel = await findPanel(ADD_WORD_TITLE);
+    const panel = await findPanel("Add a word");
     type(termField(panel), "Work  Out");
-    await within(panel).findByRole("radio", { name: new RegExp(SAME_MEANING) });
+    await within(panel).findByRole("radio", {
+      name: new RegExp("Same meaning"),
+    });
     return panel;
   }
 
@@ -399,8 +403,8 @@ describe("adding a word that already exists", () => {
     const panel = await openOnExisting();
 
     expect(panel).toHaveTextContent("“work out” is already in your vocabulary");
-    expect(choice(panel, new RegExp(SAME_MEANING))).toBeChecked();
-    expect(choice(panel, new RegExp(OTHER_MEANING))).not.toBeChecked();
+    expect(choice(panel, new RegExp("Same meaning"))).toBeChecked();
+    expect(choice(panel, new RegExp("Other meaning"))).not.toBeChecked();
     expect(choice(panel, /s'entraîner/)).toBeInTheDocument();
     expect(within(panel).queryByRole("radio", { name: /calculer/ })).toBeNull();
   });
@@ -428,7 +432,7 @@ describe("adding a word that already exists", () => {
   it("adds a new meaning from the dictionary with Other meaning, leaving out the stored one", async () => {
     const panel = await openOnExisting();
 
-    fireEvent.click(choice(panel, new RegExp(OTHER_MEANING)));
+    fireEvent.click(choice(panel, new RegExp("Other meaning")));
     await within(panel).findByRole("radio", { name: /calculer/ });
     expect(
       within(panel).queryByRole("radio", { name: /s'entraîner/ }),
@@ -449,9 +453,9 @@ describe("adding a word that already exists", () => {
   it("adds a new meaning by hand with Other meaning", async () => {
     const panel = await openOnExisting();
 
-    fireEvent.click(choice(panel, new RegExp(OTHER_MEANING)));
+    fireEvent.click(choice(panel, new RegExp("Other meaning")));
     fireEvent.click(
-      await within(panel).findByRole("radio", { name: WRITE_OWN }),
+      await within(panel).findByRole("radio", { name: "Write my own meaning" }),
     );
     type(
       within(panel).getByRole("textbox", { name: "Own note (optional)" }),
@@ -486,7 +490,7 @@ describe("adding a word from a book", () => {
     ).toBeInTheDocument();
 
     fireEvent.click(within(book).getByRole("button", { name: "+ Word" }));
-    const panel = await findPanel(ADD_WORD_TITLE);
+    const panel = await findPanel("Add a word");
     expect(panel).toHaveTextContent("Bird Box");
     await lookUp(panel, "awkward");
     fireEvent.click(choice(panel, /embarrassant/));
@@ -871,7 +875,7 @@ describe("the word panel", () => {
     );
 
     expect(within(exercise).getByRole("alert")).toHaveTextContent(
-      MEANING_MISSING,
+      "Write a French translation or an own note.",
     );
   });
 
