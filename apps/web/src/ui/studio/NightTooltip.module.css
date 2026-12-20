@@ -27,7 +27,8 @@
   box-shadow: var(--shadow-overlay);
 }
 
-.lead {
+.lead,
+.note {
   color: var(--color-text-muted);
   font: var(--text-tick);
   font-variant-numeric: tabular-nums;

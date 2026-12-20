@@ -10,6 +10,7 @@ export interface InterfaceStyle {
   readonly label: string;
   readonly basedOn?: string;
   readonly continuousTopBar?: boolean;
+  readonly hidesSidebarScrollbar?: boolean;
 }
 
 export interface InterfaceStyleModule {

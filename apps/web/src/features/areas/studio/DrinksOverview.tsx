@@ -7,7 +7,6 @@ import {
   FactList,
   fillsWindowAt,
   isTightAt,
-  PillSentence,
   StudioBlock,
   StudioColumns,
   StudioPanel,
@@ -15,11 +14,9 @@ import {
   useWording,
   type StudioSpan,
 } from "../../../ui";
-import { useTickingClock } from "../../today/use-ticking-clock";
 import { AlcoholFreeRing } from "./AlcoholFreeRing";
 import { DrinksPerWeek } from "./DrinksCharts";
 import { dailyChartOf, daysOfWeek, monthFactsOf } from "./drinks-figures";
-import { drinksSentence } from "./drinks-sentence";
 import { datesShown, drinksStripDay } from "./strip-days";
 import type { StudioDrinksData } from "./studio-drinks-data";
 import { WeekDayRows } from "./WeekDayRows";
@@ -34,43 +31,6 @@ export interface DrinksOverviewProps {
 
 const DAYS_AFTER_MONDAY = 6;
 const DAYS_OF_A_WEEK = 7;
-
-function ChosenDaySentence({
-  data,
-  chosen,
-  span,
-  now,
-}: Omit<DrinksOverviewProps, "onChoose">): ReactElement {
-  const wording = useWording();
-  const instant = useTickingClock(now);
-  const { today, stretch, loading } = data;
-  const ready =
-    today !== undefined &&
-    chosen !== undefined &&
-    stretch !== undefined &&
-    !loading;
-  return (
-    <PillSentence
-      sentence={
-        ready
-          ? drinksSentence(
-              {
-                today,
-                chosen,
-                days: data.days,
-                weeks: data.weeks,
-                goals: data.goals,
-                stretch,
-                now: instant,
-                short: span === "phone",
-              },
-              wording,
-            )
-          : [wording.messages.common.loading]
-      }
-    />
-  );
-}
 
 function ChosenWeek({
   data,
@@ -188,7 +148,6 @@ export function DrinksOverview({
           onChoose={onChoose}
         />
       )}
-      <ChosenDaySentence data={data} chosen={chosen} span={span} now={now} />
       <StudioColumns
         fill={fillsWindowAt(span)}
         main={

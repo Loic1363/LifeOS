@@ -36,7 +36,13 @@
 [data-band="true"] .sections {
   flex: 1;
   min-height: 0;
+  padding-bottom: 0;
   overflow-y: auto;
+}
+
+[data-sidebar-scrollbar="hidden"] .sidebar,
+[data-sidebar-scrollbar="hidden"] .sections {
+  scrollbar-width: none;
 }
 
 .sidebar[data-slide] {

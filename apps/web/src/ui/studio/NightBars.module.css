@@ -167,9 +167,3 @@
   border-radius: var(--radius-md);
   touch-action: pan-y;
 }
-
-.note {
-  margin-top: var(--space-2);
-  color: var(--studio-color-secondary);
-  font: var(--studio-text-note);
-}

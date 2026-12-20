@@ -291,7 +291,7 @@ describe("NightBars", () => {
           label: "Sleep stages",
           stages: [{ stage: "deep", label: "Deep" }],
         }}
-        note="The order of the stages is not recorded."
+        stagesNote="The order of the stages is not recorded."
         markedKey="b"
       />,
     );
@@ -304,15 +304,15 @@ describe("NightBars", () => {
     expect(partsNamed("night")[1]).toContainElement(
       partsNamed("insight-marker")[0] ?? null,
     );
-    expect(
-      screen.getByText("The order of the stages is not recorded."),
-    ).toBeVisible();
     expect(screen.getByRole("list", { name: "Sleep stages" })).toBeVisible();
 
     const reader = screen.getByRole("slider", {
       name: "Night by night, day by day",
     });
     expect(reader).toHaveAttribute("aria-orientation", "vertical");
+    expect(reader).toHaveAccessibleDescription(
+      "A summary. The order of the stages is not recorded.",
+    );
     expect(reader).toHaveAttribute(
       "aria-valuetext",
       "Wed 18 Nov: 7 h 20 min · score 83",
@@ -324,6 +324,13 @@ describe("NightBars", () => {
     expect(reader.getAttribute("aria-valuetext")).toMatch(/^Mon 16 Nov/);
     fireEvent.keyDown(reader, { key: "Home" });
     expect(reader).toHaveAttribute("aria-valuenow", "1");
+    expect(partsNamed("night-tooltip")[0]).toHaveTextContent(
+      "score 83The order of the stages is not recorded.",
+    );
+    fireEvent.keyDown(reader, { key: "ArrowDown" });
+    expect(partsNamed("night-tooltip")[0]).not.toHaveTextContent(
+      "The order of the stages",
+    );
     fireEvent.pointerMove(reader, { clientY: 50 });
     expect(reader).toHaveAttribute("aria-valuenow", "2");
     vi.spyOn(reader, "getBoundingClientRect").mockReturnValue(

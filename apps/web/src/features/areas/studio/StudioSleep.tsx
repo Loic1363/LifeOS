@@ -3,6 +3,7 @@ import { useState, type ReactElement } from "react";
 import { toLocalDate } from "../../../data";
 import {
   EmptySurface,
+  PillSentence,
   StudioWindow,
   useWording,
   type StudioSpan,
@@ -13,7 +14,7 @@ import { SLEEP_NIGHTS } from "../sleep-view";
 import type { SleepAreaProps } from "../styled-areas";
 import { useSleepData } from "../use-sleep-data";
 import { GoToNight } from "./GoToNight";
-import { nightTitle, SHORT_NIGHTS } from "./sleep-figures";
+import { nightTitle, SHORT_NIGHTS, sleepSentence } from "./sleep-figures";
 import {
   addressedNightView,
   sleepLabelOf,
@@ -57,6 +58,18 @@ export function StudioSleep({ views }: SleepAreaProps): ReactElement {
         );
   };
 
+  const sentenceAt =
+    view === "last-night" &&
+    recorded &&
+    today !== undefined &&
+    chosen !== undefined
+      ? (): ReactElement => (
+          <PillSentence
+            sentence={sleepSentence(nights, chosen, today, wording)}
+          />
+        )
+      : undefined;
+
   const pageAt = (span: StudioSpan): ReactElement | null => {
     if (today === undefined || chosen === undefined || days === undefined) {
       return queries.some(({ isError }) => isError) ? null : (
@@ -93,6 +106,7 @@ export function StudioSleep({ views }: SleepAreaProps): ReactElement {
       area={words.title}
       title={view === "last-night" ? words.title : sleepLabelOf(view, wording)}
       subtitle={subtitle()}
+      sentence={sentenceAt}
       current={view}
       sections={sleepSections(
         recorded ? nights : NO_NIGHTS,

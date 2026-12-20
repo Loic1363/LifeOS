@@ -22,7 +22,7 @@ import { fillsWindowAt, isTightAt, studioSpanAt } from "./studio-span";
 import { StudioButton } from "./StudioButton";
 import { StudioPopover } from "./StudioPopover";
 import { StudioScope } from "./StudioScope";
-import { StudioWindow } from "./StudioWindow";
+import { StudioWindow, type StudioWindowProps } from "./StudioWindow";
 import { neighborsOf, siblingsOnPhone, type PhoneTab } from "./window-entries";
 
 const SECTIONS: readonly PageSection[] = [
@@ -67,7 +67,11 @@ function Published(): ReactElement {
   );
 }
 
-function renderWindow(current = "deep", width = 0) {
+function renderWindow(
+  current = "deep",
+  width = 0,
+  sentence?: StudioWindowProps["sentence"],
+) {
   if (width > 0) {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
       width,
@@ -81,6 +85,7 @@ function renderWindow(current = "deep", width = 0) {
         area="Sleep"
         title="Deep"
         subtitle="30 nights"
+        sentence={sentence}
         current={current}
         sections={SECTIONS}
         tabs={TABS}
@@ -164,6 +169,21 @@ describe("the Studio window", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Sleep / Sleep pages / deep / first / stages",
     );
+  });
+
+  it("has a sentence in its header, after the title and the line beside it, when it is given one", () => {
+    const { view } = renderWindow();
+    expect(
+      view.container.querySelector("header")?.lastElementChild,
+    ).toHaveTextContent("30 nights");
+    view.unmount();
+
+    const { view: withSentence } = renderWindow("deep", 0, (span) => (
+      <p>You slept well, {span}</p>
+    ));
+    const header = withSentence.container.querySelector("header");
+    expect(header?.firstElementChild).toHaveTextContent("Deep");
+    expect(header?.lastElementChild).toHaveTextContent("You slept well, wide");
   });
 
   it("takes its pages back from the sidebar when it closes", () => {

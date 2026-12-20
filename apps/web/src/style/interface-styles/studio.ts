@@ -5,4 +5,5 @@ export const interfaceStyle: InterfaceStyle = {
   label: "Studio",
   basedOn: "atlas",
   continuousTopBar: true,
+  hidesSidebarScrollbar: true,
 };

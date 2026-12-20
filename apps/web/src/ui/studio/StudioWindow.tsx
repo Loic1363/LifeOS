@@ -29,6 +29,7 @@ export interface StudioWindowProps {
   area: string;
   title: string;
   subtitle: string;
+  sentence?: ((span: StudioSpan) => ReactNode) | undefined;
   current: string;
   sections: readonly PageSection[];
   tabs: readonly PhoneTab[];
@@ -94,6 +95,7 @@ export function StudioWindow({
   area,
   title,
   subtitle,
+  sentence,
   current,
   sections,
   tabs,
@@ -165,6 +167,9 @@ export function StudioWindow({
             <header className={styles["header"]}>
               <h1 className={styles["title"]}>{title}</h1>
               <p className={styles["subtitle"]}>{subtitle}</p>
+              {sentence !== undefined && (
+                <div className={styles["sentence"]}>{sentence(span)}</div>
+              )}
             </header>
             {onPhone && siblings.length > 0 && (
               <PhoneSiblings
