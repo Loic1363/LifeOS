@@ -2,6 +2,11 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.15.0] — 2026-12-20
+
+- 0069 — Studio refinements: no frame, one screen, fewer extras ([report](docs/reports/0069-studio-refinements.md))
+- 0070 — Studio: the sidebar becomes the page's navigation ([report](docs/reports/0070-studio-sidebar-drill-down.md))
+
 ## [0.14.0] — 2026-12-19
 
 - 0068 — Studio style, part 1: the window frame, Drinks and Sleep ([report](docs/reports/0068-studio-style-part-1.md))
