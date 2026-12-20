@@ -139,6 +139,26 @@ describe("the pages Studio does not redesign", () => {
     },
   );
 
+  it.each([
+    ["atlas", null],
+    ["studio", "hidden"],
+  ] as const)(
+    "leave in %s the scrollbar of the sidebar: %s",
+    async (styleId, scrollbar) => {
+      for (const width of [WIDE_VIEWPORT_WIDTH, NARROW_VIEWPORT_WIDTH]) {
+        setViewportWidth(width);
+        renderStyled(api, "/areas/drinks", { styleId });
+        const main = await settled();
+        expect(
+          main
+            .closest("[data-layout]")
+            ?.getAttribute("data-sidebar-scrollbar") ?? null,
+        ).toBe(scrollbar);
+        cleanup();
+      }
+    },
+  );
+
   it("keep the logo and the top bar of Atlas on Drinks", async () => {
     const frame = (): string[] =>
       [
@@ -396,9 +416,6 @@ describe("Sleep in Studio", () => {
     expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
     expect(main).toHaveTextContent("Score of 100");
     expect(main).not.toHaveTextContent("The number beside");
-    expect(main).toHaveTextContent(
-      "the order of the stages during the night is not recorded",
-    );
 
     fireEvent.click(
       within(main).getByRole("button", { name: "Go to a night" }),
@@ -473,6 +490,58 @@ describe("Sleep in Studio", () => {
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: "Go to a night" })).toBeNull();
   });
+});
+
+describe.each(["en", "fr"] as const)("the Studio pages in %s", (language) => {
+  const VIEWS = [
+    ...DRINKS_VIEWS.map((view) => ["drinks", view] as const),
+    ...SLEEP_VIEWS.map((view) => ["sleep", view] as const),
+  ];
+  const WITH_SENTENCE = ["overview", "last-night"];
+
+  it.each(VIEWS)("have no note under a chart on %s, %s", async (area, view) => {
+    for (const width of [WIDE_VIEWPORT_WIDTH, NARROW_VIEWPORT_WIDTH]) {
+      setViewportWidth(width);
+      renderStyled(api, `/areas/${area}?view=${view}`, {
+        styleId: "studio",
+        language,
+      });
+      const main = await settled();
+
+      for (const chart of main.querySelectorAll("figure")) {
+        const drawing = chart.lastElementChild;
+        expect(chart.children).toHaveLength(3);
+        expect(chart.firstElementChild?.tagName).toBe("FIGCAPTION");
+        expect(drawing?.querySelectorAll("p:not([aria-hidden])")).toHaveLength(
+          0,
+        );
+        expect(chart.nextElementSibling?.tagName).not.toBe("P");
+      }
+      expect(main).not.toHaveTextContent(/Each bar runs|Chaque barre va/);
+      cleanup();
+    }
+  });
+
+  it.each(VIEWS)(
+    "have their sentence in the header, or none, on %s, %s",
+    async (area, view) => {
+      renderStyled(api, `/areas/${area}?view=${view}`, {
+        styleId: "studio",
+        language,
+      });
+      const main = await settled();
+      const sentences = [...main.querySelectorAll('[data-part="sentence"]')];
+      const header = main.querySelector("header");
+
+      expect(sentences).toHaveLength(WITH_SENTENCE.includes(view) ? 1 : 0);
+      for (const sentence of sentences) {
+        expect(header?.lastElementChild).toContainElement(
+          sentence as HTMLElement,
+        );
+        expect(header?.nextElementSibling).toHaveAttribute("role", "group");
+      }
+    },
+  );
 });
 
 describe("Studio in French", () => {

@@ -116,7 +116,7 @@ export const studioSleep = {
     noTimes: "Times not recorded",
     times: (start: string, end: string) => `${start} to ${end}`,
     scoreOf: (score: number) => `score ${String(score)}`,
-    note: "Each bar runs from bedtime to wake-up. Inside it the minutes are grouped by stage: the order of the stages during the night is not recorded.",
+    stagesNote: "Minutes grouped by stage: their order is not recorded.",
     summary: (period: string, average: string, over: string) =>
       `${period}: on average ${average} of sleep a night ${over}, split into deep, REM, light and awake time.`,
     noDuration: (period: string) => `${period}: no sleep duration.`,

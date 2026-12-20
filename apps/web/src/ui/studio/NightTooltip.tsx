@@ -4,6 +4,7 @@ import styles from "./NightTooltip.module.css";
 export interface NightTooltipProps {
   lead: string;
   value: string;
+  note?: string | undefined;
   row: number;
   rows: number;
   rowHeight: number;
@@ -12,6 +13,7 @@ export interface NightTooltipProps {
 export function NightTooltip({
   lead,
   value,
+  note,
   row,
   rows,
   rowHeight,
@@ -28,6 +30,7 @@ export function NightTooltip({
       <div className={styles["box"]}>
         <span className={styles["lead"]}>{lead}</span>
         <span className={styles["value"]}>{value}</span>
+        {note !== undefined && <span className={styles["note"]}>{note}</span>}
       </div>
     </div>
   );

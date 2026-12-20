@@ -91,6 +91,7 @@ function LayoutContent(): ReactElement {
       sidebar={<AppSidebar />}
       bleed={fillsThePage && !unreachable}
       continuousTopBar={interfaceStyle.continuousTopBar === true}
+      hidesSidebarScrollbar={interfaceStyle.hidesSidebarScrollbar === true}
       topBarStart={<TopBarSearch />}
       topBarEnd={<TopBarActions />}
     >

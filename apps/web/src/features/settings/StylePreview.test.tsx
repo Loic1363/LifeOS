@@ -44,14 +44,15 @@ function numbersIn(path: string | null | undefined): number[] {
 }
 
 describe("the Studio thumbnail", () => {
-  it("draws a window without dots, a source list with one line in coral and columns with one in coral", () => {
+  it("draws a title and columns with one in coral, straight in the page beside the sidebar", () => {
     const preview = previewOf("studio");
-    const list = partOf(preview, "source-list");
+    const page = partOf(preview, "window");
     const columns = partOf(preview, "columns");
 
-    expect(partOf(preview, "window")).toContainElement(list);
-    expect(preview.querySelector('[data-part="dots"]')).toBeNull();
-    expect(list.querySelectorAll('[data-current="true"]')).toHaveLength(1);
+    expect(page.parentElement).toBe(preview.lastElementChild);
+    expect(page.children).toHaveLength(2);
+    expect(page.lastElementChild).toBe(columns);
+    expect(preview.querySelector('[data-part="source-list"]')).toBeNull();
     expect(columns.children).toHaveLength(6);
     expect(columns.querySelectorAll('[data-highlighted="true"]')).toHaveLength(
       1,

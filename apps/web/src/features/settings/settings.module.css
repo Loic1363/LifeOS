@@ -306,43 +306,15 @@
 .previewWindow {
   display: flex;
   flex: 1;
+  flex-direction: column;
   min-height: 0;
-  overflow: hidden;
+  padding: var(--space-3) var(--space-3) var(--space-2);
   background: var(--color-surface-raised);
-}
-
-.previewSource {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: var(--size-theme-preview-rail);
-  padding: var(--space-2);
-  border-right: var(--border-hairline) solid var(--color-hairline);
-  background: var(--color-surface-sidebar);
-}
-
-.previewSourceLine {
-  height: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-border-control);
-}
-
-.previewSourceLine[data-current="true"] {
-  background: var(--color-area-body-accent);
-}
-
-.previewWindowPage {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--space-3) var(--space-2) var(--space-2);
 }
 
 .previewWindowTitle {
   flex: none;
-  width: 60%;
+  width: 40%;
   height: var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--color-text-primary);

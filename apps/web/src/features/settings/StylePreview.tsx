@@ -32,7 +32,6 @@ const LAYERS: readonly { area: AreaName; share: number }[] = [
 const SOURCE_STYLE_ID = "source";
 const ATLAS_STYLE_ID = "atlas";
 const STUDIO_STYLE_ID = "studio";
-const SOURCE_LINES = 4;
 const HIGHLIGHTED_COLUMN = SAMPLE_BARS.length - 2;
 const LEVEL_LABEL = "LVL";
 const SAMPLE_LEVEL = "8";
@@ -166,28 +165,17 @@ function AtlasSheet(): ReactElement {
 function StudioSheet(): ReactElement {
   return (
     <span className={styles["previewWindow"]} data-part="window">
-      <span className={styles["previewSource"]} data-part="source-list">
-        {Array.from({ length: SOURCE_LINES }, (_, index) => (
-          <span
-            key={index}
-            className={styles["previewSourceLine"]}
-            data-current={index === 0}
-          />
+      <span className={styles["previewWindowTitle"]} />
+      <span className={styles["previewChart"]} data-part="columns">
+        {SAMPLE_BARS.map((value, index) => (
+          <span key={index} className={styles["previewTrack"]}>
+            <span
+              className={styles["previewColumn"]}
+              data-highlighted={index === HIGHLIGHTED_COLUMN}
+              style={share("--bar-share", value / HIGHEST_BAR)}
+            />
+          </span>
         ))}
-      </span>
-      <span className={styles["previewWindowPage"]}>
-        <span className={styles["previewWindowTitle"]} />
-        <span className={styles["previewChart"]} data-part="columns">
-          {SAMPLE_BARS.map((value, index) => (
-            <span key={index} className={styles["previewTrack"]}>
-              <span
-                className={styles["previewColumn"]}
-                data-highlighted={index === HIGHLIGHTED_COLUMN}
-                style={share("--bar-share", value / HIGHEST_BAR)}
-              />
-            </span>
-          ))}
-        </span>
       </span>
     </span>
   );

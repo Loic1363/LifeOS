@@ -106,7 +106,7 @@ export const studioSleep: Messages["studioSleep"] = {
     noTimes: "Heures non enregistrées",
     times: (start, end) => `${start} à ${end}`,
     scoreOf: (score) => `score ${String(score)}`,
-    note: "Chaque barre va du coucher au réveil. À l’intérieur, les minutes sont regroupées par phase : l’ordre des phases pendant la nuit n’est pas enregistré.",
+    stagesNote: "Minutes par phase : leur ordre n’est pas enregistré.",
     summary: (period, average, over) =>
       `${period} : en moyenne ${average} de sommeil par nuit ${over}, entre sommeil profond, paradoxal, léger et éveil.`,
     noDuration: (period) => `${period} : aucune durée de sommeil.`,

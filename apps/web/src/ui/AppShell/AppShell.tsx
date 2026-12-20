@@ -20,6 +20,7 @@ export interface AppShellProps {
   topBarEnd?: ReactNode;
   bleed?: boolean;
   continuousTopBar?: boolean;
+  hidesSidebarScrollbar?: boolean;
   children?: ReactNode;
 }
 
@@ -29,6 +30,7 @@ export function AppShell({
   topBarEnd,
   bleed = false,
   continuousTopBar = false,
+  hidesSidebarScrollbar = false,
   children,
 }: AppShellProps): ReactElement {
   const words = useWording().messages.frame;
@@ -73,6 +75,7 @@ export function AppShell({
       data-width={width}
       data-bleed={bleed}
       data-band={continuousTopBar && !narrow ? true : undefined}
+      data-sidebar-scrollbar={hidesSidebarScrollbar ? "hidden" : undefined}
     >
       {!narrow && <div className={styles["rail"]}>{sidebar}</div>}
       {drawerOpen && (

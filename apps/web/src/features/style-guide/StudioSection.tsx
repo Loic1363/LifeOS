@@ -184,7 +184,7 @@ export function StudioSection(): ReactElement {
               asleep: "Asleep",
             }}
             legend={{ label: "Sample stages", stages: STAGES }}
-            note="The order of the stages during the night is not recorded."
+            stagesNote="The order of the stages during the night is not recorded."
           />
         </GuideGroup>
         <GuideGroup label="ProgressRing and FactList">

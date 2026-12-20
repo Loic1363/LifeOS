@@ -217,3 +217,37 @@ describe("SidebarCalendarItem", () => {
     expect(screen.getByRole("switch")).toBeInTheDocument();
   });
 });
+
+describe("the sidebar of a style that hides its scrollbar", () => {
+  const menu = (
+    <Sidebar header="Brand">
+      <p>Entries</p>
+    </Sidebar>
+  );
+  const scrollerOf = (container: HTMLElement): CSSStyleDeclaration =>
+    getComputedStyle(
+      within(container).getByText("Entries").parentElement ?? container,
+    );
+
+  it("draws none and still scrolls, without any room under its last entry", () => {
+    const { container } = render(
+      <div data-band="true" data-sidebar-scrollbar="hidden">
+        {menu}
+      </div>,
+    );
+
+    expect(scrollerOf(container).getPropertyValue("scrollbar-width")).toBe(
+      "none",
+    );
+    expect(scrollerOf(container).overflowY).toBe("auto");
+    expect(scrollerOf(container).paddingBottom).toBe("0px");
+  });
+
+  it("leaves the other styles their scrollbar", () => {
+    const { container } = render(<div>{menu}</div>);
+
+    expect(scrollerOf(container).getPropertyValue("scrollbar-width")).not.toBe(
+      "none",
+    );
+  });
+});

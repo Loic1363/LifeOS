@@ -83,7 +83,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 var(--space-4);
+  gap: var(--space-1) var(--space-4);
 }
 
 .title {
@@ -94,6 +94,10 @@
 .subtitle {
   color: var(--studio-color-secondary);
   font: var(--studio-text-date);
+}
+
+.sentence {
+  flex: 1 1 100%;
 }
 
 .window[data-span="phone"] {

@@ -30,7 +30,7 @@ export interface NightBarsProps {
   nights: readonly NightBar[];
   words: NightBarsWords;
   legend: StageLegendProps;
-  note: string;
+  stagesNote: string;
   insight?: ChartInsight | undefined;
   markedKey?: string | undefined;
 }
@@ -101,7 +101,7 @@ export function NightBars({
   nights,
   words,
   legend,
-  note,
+  stagesNote,
   insight,
   markedKey,
 }: NightBarsProps): ReactElement {
@@ -118,7 +118,7 @@ export function NightBars({
   return (
     <StudioFigure
       title={title}
-      summary={summary}
+      summary={`${summary} ${stagesNote}`}
       insight={insight}
       aside={<StageLegend {...legend} />}
     >
@@ -189,13 +189,13 @@ export function NightBars({
               <NightTooltip
                 lead={active.title}
                 value={active.valueText}
+                note={active.stages.length === 0 ? undefined : stagesNote}
                 row={index}
                 rows={nights.length}
                 rowHeight={rowHeight}
               />
             )}
           </div>
-          <p className={styles["note"]}>{note}</p>
         </div>
       )}
     </StudioFigure>

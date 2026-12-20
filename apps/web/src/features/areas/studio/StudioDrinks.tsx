@@ -22,6 +22,7 @@ import {
   EnergySubPage,
   WeightSubPage,
 } from "./DrinksCharts";
+import { ChosenDaySentence } from "./ChosenDaySentence";
 import { DrinksOverview } from "./DrinksOverview";
 import {
   addressedView,
@@ -89,6 +90,15 @@ export function StudioDrinks({
   const lastDrinkDay =
     data.stretch?.state === "counting" ? data.stretch.lastDrinkDay : null;
 
+  const sentenceAt = (span: StudioSpan): ReactElement => (
+    <ChosenDaySentence
+      data={data}
+      chosen={chosen}
+      short={span === "phone"}
+      now={now}
+    />
+  );
+
   const pageAt = (span: StudioSpan): ReactElement => {
     switch (view) {
       case "overview":
@@ -127,6 +137,7 @@ export function StudioDrinks({
               formats.formatFullDate(toLocalDate(shownDay)),
             )
       }
+      sentence={view === "overview" ? sentenceAt : undefined}
       current={view}
       sections={drinksSections(valuesOf(data, wording), views, wording)}
       tabs={drinksTabs(wording)}

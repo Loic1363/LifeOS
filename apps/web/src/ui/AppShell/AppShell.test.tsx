@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import {
@@ -12,12 +18,15 @@ const { breakpointsPx } = defaultScale;
 
 function SampleShell({
   continuousTopBar = false,
+  hidesSidebarScrollbar = false,
 }: {
   continuousTopBar?: boolean;
+  hidesSidebarScrollbar?: boolean;
 }): ReactElement {
   return (
     <AppShell
       continuousTopBar={continuousTopBar}
+      hidesSidebarScrollbar={hidesSidebarScrollbar}
       sidebar={
         <nav aria-label="Sample">
           <a href="#somewhere">Somewhere</a>
@@ -59,6 +68,27 @@ describe("AppShell on a wide screen", () => {
     setViewportWidth(breakpointsPx.narrow);
     const { container } = render(<SampleShell />);
     expect(container.firstChild).toHaveAttribute("data-layout", "wide");
+  });
+});
+
+describe("the scrollbar of the sidebar", () => {
+  it("is hidden only when asked for, beside the page and in the drawer", () => {
+    const { container, rerender } = render(<SampleShell />);
+    expect(container.firstChild).not.toHaveAttribute("data-sidebar-scrollbar");
+
+    rerender(<SampleShell hidesSidebarScrollbar />);
+    expect(container.firstChild).toHaveAttribute(
+      "data-sidebar-scrollbar",
+      "hidden",
+    );
+    cleanup();
+
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    const narrow = render(<SampleShell hidesSidebarScrollbar />);
+    expect(narrow.container.firstChild).toHaveAttribute(
+      "data-sidebar-scrollbar",
+      "hidden",
+    );
   });
 });
 

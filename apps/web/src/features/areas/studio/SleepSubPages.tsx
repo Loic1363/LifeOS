@@ -6,7 +6,6 @@ import {
   FactList,
   fillsWindowAt,
   NightBars,
-  PillSentence,
   ProgressRing,
   RingBeside,
   StudioBlock,
@@ -36,7 +35,6 @@ import {
   scoreChartOf,
   scoreRingOf,
   SHORT_NIGHTS,
-  sleepSentence,
   sleepStripDay,
   stageChartOf,
   stageFactsOf,
@@ -87,7 +85,7 @@ function Nights({
           label: words.stages[stage],
         })),
       }}
-      note={words.nights.note}
+      stagesNote={words.nights.stagesNote}
       insight={insight?.insight}
       markedKey={insight?.markedKey}
     />
@@ -172,7 +170,6 @@ export function LastNightPage({
         chosen={chosen}
         onChoose={onChoose}
       />
-      <PillSentence sentence={sleepSentence(days, chosen, today, wording)} />
       <StudioColumns
         fill={fillsWindowAt(span)}
         main={
