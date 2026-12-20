@@ -1,6 +1,8 @@
 import { AddIcon } from "@solar-icons/react/linear/add";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import {
   useId,
+  useLayoutEffect,
   type MouseEvent,
   type ReactElement,
   type ReactNode,
@@ -8,19 +10,82 @@ import {
 import { AreaMarker, type MarkerArea } from "../AreaMarker/AreaMarker";
 import { Icon } from "../Icon/Icon";
 import styles from "./Sidebar.module.css";
+import { useSidebarSlide, type SidebarSlide } from "./use-sidebar-slide";
 import { useWording } from "../wording/WordingProvider";
 
 export interface SidebarProps {
   header?: ReactNode;
+  page?: ReactNode;
+  pageOpen?: boolean;
+  opensInPlace?: boolean;
   children: ReactNode;
 }
 
-export function Sidebar({ header, children }: SidebarProps): ReactElement {
-  const { mainNavigation } = useWording().messages.frame;
+function PagePanel({
+  open,
+  slide,
+  children,
+}: {
+  open: boolean;
+  slide: SidebarSlide;
+  children: ReactNode;
+}): ReactElement {
+  const { page, onPageGone, onAnimationEnd } = slide;
+
+  useLayoutEffect(() => {
+    const panel = page.current;
+    onPageGone(false);
+    return () => {
+      onPageGone(panel?.contains(document.activeElement) === true);
+    };
+  }, [page, onPageGone]);
+
   return (
-    <nav className={styles["sidebar"]} aria-label={mainNavigation}>
+    <div
+      ref={page}
+      className={styles["sections"]}
+      data-part="page-navigation"
+      hidden={!open}
+      inert={!open}
+      onAnimationEnd={onAnimationEnd}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function Sidebar({
+  header,
+  page,
+  pageOpen = false,
+  opensInPlace = false,
+  children,
+}: SidebarProps): ReactElement {
+  const { mainNavigation } = useWording().messages.frame;
+  const hasPage = page !== undefined;
+  const drilled = hasPage && pageOpen;
+  const slide = useSidebarSlide(drilled, opensInPlace);
+  return (
+    <nav
+      className={styles["sidebar"]}
+      aria-label={mainNavigation}
+      data-slide={slide.direction}
+    >
       {header !== undefined && <div className={styles["header"]}>{header}</div>}
-      <div className={styles["sections"]}>{children}</div>
+      <div
+        ref={slide.menu}
+        className={styles["sections"]}
+        hidden={drilled}
+        inert={drilled}
+        onAnimationEnd={slide.onAnimationEnd}
+      >
+        {children}
+      </div>
+      {hasPage && (
+        <PagePanel open={drilled} slide={slide}>
+          {page}
+        </PagePanel>
+      )}
     </nav>
   );
 }
@@ -70,10 +135,11 @@ export function SidebarSection({
 }
 
 export interface SidebarItemProps {
-  icon: ReactNode;
+  icon?: ReactNode;
   label: string;
-  count?: number;
+  count?: number | string;
   active?: boolean;
+  leadsToPages?: boolean;
   href?: string;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
 }
@@ -83,15 +149,26 @@ export function SidebarItem({
   label,
   count,
   active = false,
+  leadsToPages = false,
   href,
   onClick,
 }: SidebarItemProps): ReactElement {
   const current = active ? "page" : undefined;
   const content = (
     <>
-      <span className={styles["lead"]}>{icon}</span>
+      {icon !== undefined && <span className={styles["lead"]}>{icon}</span>}
       <span className={styles["label"]}>{label}</span>
-      {count !== undefined && <span className={styles["count"]}>{count}</span>}
+      {count !== undefined && (
+        <>
+          {" "}
+          <span className={styles["count"]}>{count}</span>
+        </>
+      )}
+      {leadsToPages && (
+        <span className={styles["pages"]} data-part="leads-to-pages">
+          <Icon glyph={AltArrowRightIcon} size="sm" />
+        </span>
+      )}
     </>
   );
   return (

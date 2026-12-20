@@ -96,6 +96,10 @@
   );
 }
 
+[data-span="wide"] .meter {
+  flex: 0 0 60%;
+}
+
 .cups {
   display: inline-flex;
   gap: var(--space-1);
@@ -110,13 +114,11 @@
 }
 
 [data-span="regular"] .cups,
-[data-span="folded"] .cups,
 [data-span="phone"] .cups {
   display: none;
 }
 
-[data-span="regular"] .rows,
-[data-span="folded"] .rows {
+[data-span="regular"] .rows {
   grid-template-columns:
     var(--space-5) minmax(var(--space-16), 1fr) minmax(0, auto)
     minmax(0, 2.4fr) minmax(var(--space-16), auto);

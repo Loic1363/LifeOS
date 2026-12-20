@@ -23,18 +23,28 @@ describe("the look of Studio", () => {
       expect(studioLookOf(theme, true).colors, theme.id).toBe(
         dark ? studioDarkColors : studioLightColors,
       );
-      expect(studioLookOf(theme).colors, theme.id).toEqual({
-        ...(dark ? studioWideDarkColors : studioWideLightColors),
-        source: theme.color.surface.sidebar,
-      });
+      expect(studioLookOf(theme).colors, theme.id).toBe(
+        dark ? studioWideDarkColors : studioWideLightColors,
+      );
     }
   });
 
-  it("gives the source list the background of the sidebar, and one step to every inner surface", () => {
+  it("puts the page beside the background of the sidebar, with one step to every inner surface", () => {
+    expect(
+      themes.map(({ theme }) => [
+        theme.color.surface.sidebar,
+        studioLookOf(theme).colors.window,
+        studioLookOf(theme).colors.raised,
+      ]),
+    ).toEqual(
+      themes.map(({ theme }) =>
+        theme.scheme === "dark"
+          ? ["#111111", "#191919", "#222222"]
+          : ["#f7f7f7", "#ffffff", "#f5f5f5"],
+      ),
+    );
     for (const { theme } of themes) {
       const { colors } = studioLookOf(theme);
-      expect(colors.source, theme.id).toBe(theme.color.surface.sidebar);
-      expect(colors.window, theme.id).not.toBe(colors.source);
       expect(
         new Set([
           colors.raised,
@@ -59,7 +69,6 @@ describe("the look of Studio", () => {
 
   it("holds the palette chosen for the dark theme on the phone", () => {
     expect(studioDarkColors).toMatchObject({
-      source: "#151518",
       window: "#1d1d21",
       raised: "#26262b",
       text: "#f5f5f7",

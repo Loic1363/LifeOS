@@ -16,6 +16,8 @@
   --side-width: var(--studio-size-side-wide);
   --beside-gap: var(--space-8);
   --block-gap: var(--space-4);
+
+  grid-template-columns: minmax(0, 7fr) minmax(var(--side-width), 3fr);
 }
 
 [data-span="single"] .columns,

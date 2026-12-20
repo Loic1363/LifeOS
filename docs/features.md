@@ -96,9 +96,9 @@ Each chart of the Body, Sleep, Activity, Heart, Drinks and Gym pages shows one s
 
 ## Styles
 
-Settings, section "Appearance", and the account menu offer four arrangements of the interface, independent of the theme: Atlas (the default), Classic, Source and Studio (ADR-0036, ADR-0039, ADR-0045). The sidebar and the top bar are the same in all of them.
+Settings, section "Appearance", and the account menu offer four arrangements of the interface, independent of the theme: Atlas (the default), Classic, Source and Studio (ADR-0036, ADR-0039, ADR-0045). The main menu and the top bar are the same in all of them.
 
-Studio shows Drinks and Sleep in a window with a list of sub-pages; every other page looks as in Atlas.
+Studio has its own Drinks and Sleep, whose sub-pages are in the sidebar: opening one of them slides the main menu away, "Main menu" brings it back without leaving the page, and the "›" beside the open area returns to its sub-pages. The title above the sub-pages opens a menu of the other areas. The top bar is one band with the logo, on every page. Every other page looks as in Atlas (ADR-0046).
 
 | Page | Sub-pages |
 | --- | --- |

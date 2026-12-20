@@ -5,6 +5,7 @@ export {
   type EnglishScopeProps,
   type WordingProviderProps,
 } from "./wording/WordingProvider";
+export { isPlainClick } from "./plain-click";
 export { AlertBanner, type AlertBannerProps } from "./AlertBanner/AlertBanner";
 export { AppShell, type AppShellProps } from "./AppShell/AppShell";
 export { useMediaQuery } from "./AppShell/use-media-query";
@@ -267,6 +268,19 @@ export {
   type SidebarProps,
   type SidebarSectionProps,
 } from "./Sidebar/Sidebar";
+export {
+  PageNavigationProvider,
+  usePageNavigation,
+  type PageEntry,
+  type PageNavigation,
+  type PageNavigationProviderProps,
+  type PageSection,
+} from "./Sidebar/page-navigation";
+export {
+  SidebarPage,
+  type SidebarDestination,
+  type SidebarPageProps,
+} from "./Sidebar/SidebarPage";
 export {
   StatusNote,
   type StatusIndicator,

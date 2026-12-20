@@ -46,7 +46,7 @@ The pixel palette (`color.pixel`) is what the scenes, the badges, the chest and 
 
 The character has a palette of its own, `color.pixelFigure`, with the same fourteen names (`--color-pixel-figure-*`). In "Default" it is the pixel palette. In "Default Dark" it is the palette of Default, so the character keeps a light body with a dark outline on the dark page, in front of scenes that stay dark.
 
-The Studio style has tokens of its own for its Drinks and Sleep pages, `--studio-*`, one dark and one light set for the phone and for wider screens in `apps/web/src/style/studio/`. A theme does not define them: Studio takes the set of the theme's `scheme`, and the sidebar color of the theme for its source list on wider screens.
+The Studio style has tokens of its own for its Drinks and Sleep pages, `--studio-*`, one dark and one light set for the phone and for wider screens in `apps/web/src/style/studio/`. A theme does not define them: Studio takes the set of the theme's `scheme`.
 
 ## Component variants
 

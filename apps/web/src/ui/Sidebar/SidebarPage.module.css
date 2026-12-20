@@ -1,0 +1,106 @@
+.top,
+.sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.sections {
+  gap: var(--space-5);
+}
+
+.back,
+.title,
+.heading {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.back {
+  gap: var(--space-2);
+  height: var(--size-row);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font: var(--text-body);
+}
+
+.title {
+  gap: var(--space-1);
+  max-width: 100%;
+  height: var(--size-row);
+  padding: 0 var(--space-2);
+  color: var(--color-text-primary);
+  font: var(--text-title);
+}
+
+.titleText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.back:hover,
+.title:hover,
+.title[aria-expanded="true"] {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.heading {
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  font: var(--text-label);
+}
+
+.heading:hover {
+  color: var(--color-text-primary);
+}
+
+.heading > svg {
+  transition: transform var(--motion-fast);
+}
+
+.heading[aria-expanded="false"] > svg {
+  transform: rotate(-90deg);
+}
+
+.entries span {
+  font-variant-numeric: normal;
+}
+
+.entries[data-tree="true"] {
+  margin-left: calc(var(--space-4) + var(--space-3));
+}
+
+.entries[data-tree="true"] > li {
+  position: relative;
+}
+
+.entries[data-tree="true"] > li::before {
+  position: absolute;
+  top: calc(var(--size-row) / -2 - var(--border-hairline));
+  left: calc(-1 * var(--space-3));
+  width: var(--space-3);
+  height: calc(var(--size-row) + var(--border-hairline));
+  border-bottom: var(--border-hairline) solid var(--color-text-muted);
+  border-left: var(--border-hairline) solid var(--color-text-muted);
+  border-bottom-left-radius: var(--radius-md);
+  opacity: var(--opacity-layer-fill);
+  content: "";
+}
+
+.entries[data-tree="true"] > li:first-child::before {
+  top: calc(-1 * var(--space-1));
+  height: calc(var(--size-row) / 2 + var(--space-1));
+}

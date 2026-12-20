@@ -1,7 +1,8 @@
 import { MoonIcon } from "@solar-icons/react/linear/moon";
 import { WidgetIcon } from "@solar-icons/react/linear/widget";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   NARROW_VIEWPORT_WIDTH,
   setViewportWidth,
@@ -12,20 +13,19 @@ import {
 } from "../../style/studio/studio-tokens";
 import { themeRegistry } from "../../style";
 import { ThemeProvider } from "../theme/ThemeProvider";
-import { neighborsOf, siblingsOnPhone } from "./source-entries";
-import type { PhoneTab, SourceSection } from "./source-entries";
 import {
-  fillsWindowAt,
-  isTightAt,
-  listStaysOpenAt,
-  studioSpanAt,
-} from "./studio-span";
+  PageNavigationProvider,
+  usePageNavigation,
+  type PageSection,
+} from "../Sidebar/page-navigation";
+import { fillsWindowAt, isTightAt, studioSpanAt } from "./studio-span";
 import { StudioButton } from "./StudioButton";
 import { StudioPopover } from "./StudioPopover";
 import { StudioScope } from "./StudioScope";
 import { StudioWindow } from "./StudioWindow";
+import { neighborsOf, siblingsOnPhone, type PhoneTab } from "./window-entries";
 
-const SECTIONS: readonly SourceSection[] = [
+const SECTIONS: readonly PageSection[] = [
   {
     key: "first",
     label: null,
@@ -51,6 +51,22 @@ const TABS: readonly PhoneTab[] = [
   },
 ];
 
+function Published(): ReactElement {
+  const navigation = usePageNavigation();
+  return (
+    <output>
+      {navigation === null
+        ? "nothing"
+        : [
+            navigation.title,
+            navigation.label,
+            navigation.current,
+            ...navigation.sections.map(({ key }) => key),
+          ].join(" / ")}
+    </output>
+  );
+}
+
 function renderWindow(current = "deep", width = 0) {
   if (width > 0) {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
@@ -58,63 +74,52 @@ function renderWindow(current = "deep", width = 0) {
     );
   }
   const onOpen = vi.fn();
-  render(
-    <StudioWindow
-      area="Sleep"
-      title="Deep"
-      subtitle="30 nights"
-      current={current}
-      sections={SECTIONS}
-      tabs={TABS}
-      actions={<StudioButton glyph={MoonIcon} label="Act" onClick={vi.fn()} />}
-      onOpen={onOpen}
-    >
-      {(span) => <p>span {span}</p>}
-    </StudioWindow>,
+  const view = render(
+    <PageNavigationProvider>
+      <Published />
+      <StudioWindow
+        area="Sleep"
+        title="Deep"
+        subtitle="30 nights"
+        current={current}
+        sections={SECTIONS}
+        tabs={TABS}
+        actions={
+          <StudioButton glyph={MoonIcon} label="Act" onClick={vi.fn()} />
+        }
+        onOpen={onOpen}
+      >
+        {(span) => <p>span {span}</p>}
+      </StudioWindow>
+    </PageNavigationProvider>,
   );
-  return onOpen;
+  return { onOpen, view };
 }
-
-const list = () => screen.queryByRole("navigation", { name: "Sleep pages" });
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 describe("the widths of the window", () => {
-  it("keep the list beside the page from 1140 px on, and fold it below", () => {
+  it("give two wide columns from 1144 px on, two narrow ones from 900 px on, and one below", () => {
     expect(
-      [1660, 1400, 1399, 1140, 1139, 900, 899, 508].map((width) =>
+      [1688, 1144, 1143, 900, 899, 508].map((width) =>
         studioSpanAt(width, false),
       ),
-    ).toEqual([
-      "wide",
-      "wide",
-      "regular",
-      "regular",
-      "folded",
-      "folded",
-      "single",
-      "single",
-    ]);
-    expect(studioSpanAt(1660, true)).toBe("phone");
+    ).toEqual(["wide", "wide", "regular", "regular", "single", "single"]);
+    expect(studioSpanAt(1688, true)).toBe("phone");
     expect(studioSpanAt(0, false)).toBe("wide");
-    expect(
-      (["wide", "regular", "folded", "single", "phone"] as const).map(
-        listStaysOpenAt,
-      ),
-    ).toEqual([true, true, false, false, false]);
   });
 
   it("let a page fill the window while two columns fit, and ask for less when they are narrow", () => {
-    const spans = ["wide", "regular", "folded", "single", "phone"] as const;
+    const spans = ["wide", "regular", "single", "phone"] as const;
 
-    expect(spans.map(fillsWindowAt)).toEqual([true, true, true, false, false]);
-    expect(spans.map(isTightAt)).toEqual([false, true, true, false, false]);
+    expect(spans.map(fillsWindowAt)).toEqual([true, true, false, false]);
+    expect(spans.map(isTightAt)).toEqual([false, true, false, false]);
   });
 });
 
-describe("the entries of the list", () => {
+describe("the pages of a window", () => {
   const entries = SECTIONS.flatMap((section) => section.entries);
 
   it("have neighbours, none before the first nor after the last", () => {
@@ -138,7 +143,7 @@ describe("the entries of the list", () => {
 });
 
 describe("the Studio window", () => {
-  it("has a title, a line under it, the path and the list with the current page, and nothing under the list", () => {
+  it("has a title, a line under it and the path, and leaves its pages to the sidebar", () => {
     renderWindow();
 
     expect(
@@ -148,34 +153,36 @@ describe("the Studio window", () => {
     expect(document.querySelector('[data-part="path"]')).toHaveTextContent(
       /^SleepDeep$/,
     );
-    expect(document.querySelector('[data-part="window-dots"]')).toBeNull();
-    expect(list()?.parentElement?.children).toHaveLength(1);
-    const links = within(list() ?? document.body).getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual([
-      "All",
-      "Deep 1 h",
-      "Light 4 h",
-    ]);
-    expect(links.map((link) => link.getAttribute("aria-current"))).toEqual([
-      null,
-      "page",
-      null,
-    ]);
     expect(screen.getByText("span wide")).toBeVisible();
+    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(
+      screen
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Previous page: All", "Next page: Light", "Act"]);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Sleep / Sleep pages / deep / first / stages",
+    );
   });
 
-  it("opens a page from the list and from the two steps, and leaves a modified click to the browser", () => {
-    const onOpen = renderWindow();
+  it("takes its pages back from the sidebar when it closes", () => {
+    const { view } = renderWindow();
+    view.rerender(
+      <PageNavigationProvider>
+        <Published />
+      </PageNavigationProvider>,
+    );
 
-    fireEvent.click(screen.getByRole("link", { name: "Light 4 h" }));
+    expect(screen.getByRole("status")).toHaveTextContent("nothing");
+  });
+
+  it("opens a page from the two steps", () => {
+    const { onOpen } = renderWindow();
+
     fireEvent.click(screen.getByRole("button", { name: "Previous page: All" }));
     fireEvent.click(screen.getByRole("button", { name: "Next page: Light" }));
-    expect(onOpen.mock.calls).toEqual([["light"], ["all"], ["light"]]);
-
-    fireEvent.click(screen.getByRole("link", { name: "All" }), {
-      ctrlKey: true,
-    });
-    expect(onOpen).toHaveBeenCalledTimes(3);
+    expect(onOpen.mock.calls).toEqual([["all"], ["light"]]);
   });
 
   it("has no step before the first page", () => {
@@ -186,62 +193,15 @@ describe("the Studio window", () => {
     ).toBeDisabled();
   });
 
-  it("folds a section and unfolds it", () => {
-    renderWindow();
-    const heading = screen.getByRole("button", { name: "Stages" });
-
-    expect(heading).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(heading);
-    expect(heading).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("link", { name: "Deep 1 h" })).toBeNull();
-    fireEvent.click(heading);
-    expect(screen.getByRole("link", { name: "Deep 1 h" })).toBeVisible();
-  });
-
-  it("hides the list beside the page and shows it again", () => {
-    renderWindow();
-
-    fireEvent.click(screen.getByRole("button", { name: "Hide the page list" }));
-    expect(list()).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Show the page list" }));
-    expect(list()).toBeVisible();
-  });
-
-  it("keeps the list behind its button when the width is short, and closes it on a choice, on Escape and outside", () => {
-    const onOpen = renderWindow("deep", 868);
-    const button = screen.getByRole("button", { name: "Show the page list" });
-    const open = (): HTMLElement => {
-      button.focus();
-      fireEvent.click(button);
-      return screen.getByRole("dialog", { name: "Sleep pages" });
-    };
+  it("follows its own width", () => {
+    renderWindow("deep", 868);
 
     expect(screen.getByText("span single")).toBeVisible();
-    expect(list()).toBeNull();
-
-    const drawer = open();
-    expect(drawer).toContainElement(document.activeElement as HTMLElement);
-    const links = within(drawer).getAllByRole("link");
-    links.at(-1)?.focus();
-    fireEvent.keyDown(document.activeElement ?? drawer, { key: "Tab" });
-    expect(document.activeElement).toBe(links[0]);
-    fireEvent.click(links[2] ?? drawer);
-    expect(onOpen).toHaveBeenCalledWith("light");
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(button);
-
-    open();
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).toBeNull();
-
-    open();
-    fireEvent.click(screen.getByTestId("source-list-scrim"));
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("has a bar of named tabs on the phone, the pages of the open section, and the whole list in a sheet", () => {
     setViewportWidth(NARROW_VIEWPORT_WIDTH);
-    const onOpen = renderWindow();
+    const { onOpen } = renderWindow();
     const bar = screen.getByRole("navigation", { name: "Sleep sections" });
     const siblings = screen.getByRole("navigation", {
       name: "Pages of this section",
@@ -266,9 +226,40 @@ describe("the Studio window", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Show the page list" }));
     const sheet = screen.getByRole("dialog", { name: "Sleep pages" });
-    expect(within(sheet).getAllByRole("link")).toHaveLength(3);
+    expect(
+      within(sheet)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("aria-current")]),
+    ).toEqual([
+      ["All", null],
+      ["Deep 1 h", "page"],
+      ["Light 4 h", null],
+    ]);
     fireEvent.click(screen.getByTestId("sheet-backdrop"));
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("nothing");
+  });
+
+  it("folds a section of the sheet, and closes the sheet on a choice and on Escape", () => {
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    const { onOpen } = renderWindow();
+    const button = screen.getByRole("button", { name: "Show the page list" });
+    button.focus();
+    fireEvent.click(button);
+    const heading = screen.getByRole("button", { name: "Stages" });
+
+    fireEvent.click(heading);
+    expect(heading).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Deep 1 h" })).toBeNull();
+    fireEvent.click(heading);
+    fireEvent.click(screen.getByRole("link", { name: "Light 4 h" }));
+    expect(onOpen).toHaveBeenCalledWith("light");
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(button);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(button).toHaveFocus();
   });
 });
 
@@ -315,226 +306,6 @@ describe("the Studio scope on the phone", () => {
         .getByText("inside")
         .parentElement?.style.getPropertyValue("--studio-color-window"),
     ).toBe(studioDarkColors.window);
-  });
-});
-
-describe("the button of the list", () => {
-  it("sits on the row of the first entry, and in the toolbar once the list is hidden", () => {
-    renderWindow();
-    const toolbar = screen.getByRole("group", { name: "Sleep" });
-    const hide = screen.getByRole("button", { name: "Hide the page list" });
-
-    expect(hide.closest("li")).toContainElement(
-      screen.getByRole("link", { name: "All" }),
-    );
-    expect(toolbar).not.toContainElement(hide);
-
-    fireEvent.click(hide);
-    const show = screen.getByRole("button", { name: "Show the page list" });
-    expect(toolbar).toContainElement(show);
-    expect(show).toHaveFocus();
-
-    fireEvent.click(show);
-    expect(
-      screen.getByRole("button", { name: "Hide the page list" }),
-    ).toHaveFocus();
-  });
-
-  it("closes the folded list from inside it", () => {
-    renderWindow("deep", 1000);
-    fireEvent.click(screen.getByRole("button", { name: "Show the page list" }));
-    const drawer = screen.getByRole("dialog", { name: "Sleep pages" });
-
-    fireEvent.click(
-      within(drawer).getByRole("button", { name: "Hide the page list" }),
-    );
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-});
-
-describe("the list revealed by the pointer", () => {
-  const LIST_WIDTH = 256;
-  const studio = (): HTMLElement =>
-    document.querySelector<HTMLElement>('[data-style="studio"]') ??
-    document.body;
-  const pointAt = (clientX: number, pointerType = "mouse"): void => {
-    fireEvent.pointerMove(studio(), { clientX, pointerType, buttons: 0 });
-  };
-  const wait = (milliseconds: number): void => {
-    act(() => {
-      vi.advanceTimersByTime(milliseconds);
-    });
-  };
-  const revealed = (): boolean =>
-    document.querySelector<HTMLElement>('[data-part="revealed-list"]')?.dataset[
-      "revealed"
-    ] === "true";
-  const hideList = (): void => {
-    fireEvent.click(screen.getByRole("button", { name: "Hide the page list" }));
-  };
-  const reveal = (): void => {
-    pointAt(5);
-    wait(150);
-    expect(revealed()).toBe(true);
-  };
-
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(
-      LIST_WIDTH,
-    );
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("comes after 150 ms at the left edge, and not before", () => {
-    renderWindow();
-    hideList();
-    expect(list()).toBeNull();
-
-    pointAt(13);
-    wait(500);
-    expect(revealed()).toBe(false);
-    pointAt(11);
-    wait(100);
-    pointAt(4);
-    wait(49);
-    expect(revealed()).toBe(false);
-    wait(1);
-    expect(revealed()).toBe(true);
-    expect(list()).toBeVisible();
-  });
-
-  it("does not come when the pointer only crosses the edge, presses a button, or is a finger", () => {
-    renderWindow();
-    hideList();
-
-    pointAt(5);
-    wait(100);
-    pointAt(60);
-    wait(500);
-    expect(revealed()).toBe(false);
-    pointAt(5);
-    fireEvent.pointerLeave(studio());
-    wait(500);
-    expect(revealed()).toBe(false);
-    pointAt(5, "touch");
-    wait(500);
-    expect(revealed()).toBe(false);
-    fireEvent.pointerMove(studio(), {
-      clientX: 5,
-      pointerType: "mouse",
-      buttons: 1,
-    });
-    wait(500);
-    expect(revealed()).toBe(false);
-  });
-
-  it("goes 300 ms after the pointer leaves it, unless the pointer returns", () => {
-    renderWindow();
-    hideList();
-    reveal();
-
-    pointAt(LIST_WIDTH - 1);
-    wait(1000);
-    expect(revealed()).toBe(true);
-    pointAt(400);
-    wait(200);
-    pointAt(100);
-    wait(1000);
-    expect(revealed()).toBe(true);
-    pointAt(400);
-    wait(299);
-    expect(revealed()).toBe(true);
-    wait(1);
-    expect(revealed()).toBe(false);
-
-    reveal();
-    fireEvent.pointerLeave(studio());
-    wait(300);
-    expect(revealed()).toBe(false);
-  });
-
-  it("stays while the focus is inside, and goes once the focus has left too", () => {
-    renderWindow();
-    hideList();
-    reveal();
-    act(() => {
-      screen.getByRole("link", { name: "Deep 1 h" }).focus();
-    });
-
-    pointAt(400);
-    wait(1000);
-    expect(revealed()).toBe(true);
-    act(() => {
-      screen.getByRole("button", { name: "Act" }).focus();
-    });
-    wait(300);
-    expect(revealed()).toBe(false);
-  });
-
-  it("closes on Escape and gives the focus back to the button", () => {
-    renderWindow();
-    hideList();
-    reveal();
-    const link = screen.getByRole("link", { name: "Deep 1 h" });
-    act(() => {
-      link.focus();
-    });
-
-    fireEvent.keyDown(link, { key: "Escape" });
-    expect(revealed()).toBe(false);
-    expect(
-      screen.getByRole("button", { name: "Show the page list" }),
-    ).toHaveFocus();
-  });
-
-  it("closes when an entry is chosen", () => {
-    const onOpen = renderWindow();
-    hideList();
-    reveal();
-
-    fireEvent.click(screen.getByRole("link", { name: "Light 4 h" }));
-    expect(onOpen).toHaveBeenCalledWith("light");
-    expect(revealed()).toBe(false);
-    wait(1000);
-    expect(revealed()).toBe(false);
-  });
-
-  it("stays beside the page when its button is pressed", () => {
-    renderWindow();
-    hideList();
-    reveal();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Keep the page list open" }),
-    );
-    expect(document.querySelector('[data-part="revealed-list"]')).toBeNull();
-    expect(studio()).toHaveAttribute("data-list", "beside");
-    expect(
-      screen.getByRole("button", { name: "Hide the page list" }),
-    ).toHaveFocus();
-    pointAt(400);
-    wait(1000);
-    expect(list()).toBeVisible();
-  });
-
-  it("also comes where the list is folded, and goes with its button", () => {
-    renderWindow("deep", 1000);
-    reveal();
-    fireEvent.click(screen.getByRole("button", { name: "Hide the page list" }));
-    expect(revealed()).toBe(false);
-  });
-
-  it("does not exist on the phone", () => {
-    setViewportWidth(NARROW_VIEWPORT_WIDTH);
-    renderWindow();
-
-    pointAt(5);
-    wait(1000);
-    expect(document.querySelector('[data-part="revealed-list"]')).toBeNull();
   });
 });
 

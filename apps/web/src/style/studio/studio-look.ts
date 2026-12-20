@@ -32,12 +32,7 @@ const WIDE_COLORS: Readonly<Record<ThemeScheme, StudioColors>> = {
 };
 
 function studioColorsOf(theme: Theme, onPhone: boolean): StudioColors {
-  return onPhone
-    ? PHONE_COLORS[theme.scheme]
-    : {
-        ...WIDE_COLORS[theme.scheme],
-        source: theme.color.surface.sidebar,
-      };
+  return (onPhone ? PHONE_COLORS : WIDE_COLORS)[theme.scheme];
 }
 
 const pixels = (value: number): string => `${String(value)}px`;
@@ -48,7 +43,7 @@ function studioThemeOf(theme: Theme, colors: StudioColors): Theme {
     color: {
       ...theme.color,
       surface: {
-        sidebar: colors.source,
+        ...theme.color.surface,
         topbar: colors.window,
         canvas: colors.window,
         raised: colors.raised,

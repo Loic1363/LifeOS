@@ -66,6 +66,7 @@ LifeOS is a self-hosted dashboard for health, habits and learning, built to run 
 - [ADR-0043 — User-defined charts](decisions/ADR-0043-user-defined-charts.md)
 - [ADR-0044 — French and English interface](decisions/ADR-0044-french-and-english-interface.md)
 - [ADR-0045 — Styles that bring their own look](decisions/ADR-0045-styles-that-bring-their-own-look.md)
+- [ADR-0046 — In Studio, the sidebar drills down into a page](decisions/ADR-0046-studio-sidebar-drills-down-into-a-page.md)
 
 ## Operations
 

@@ -4,4 +4,5 @@ export const interfaceStyle: InterfaceStyle = {
   id: "studio",
   label: "Studio",
   basedOn: "atlas",
+  continuousTopBar: true,
 };

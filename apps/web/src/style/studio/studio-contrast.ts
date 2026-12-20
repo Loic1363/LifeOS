@@ -11,12 +11,10 @@ type Named = readonly (readonly [string, string])[];
 function textPairs(colors: StudioColors): readonly ContrastPair[] {
   const { current, pill } = colors;
   const surfaces: Named = [
-    ["the source list", colors.source],
     ["the window", colors.window],
     ["the raised surface", colors.raised],
     ["a control", colors.control],
   ];
-  const blocks: Named = surfaces.slice(1);
   return [
     ...contrastPairsBetween("text", "text", colors.text, surfaces),
     ...contrastPairsBetween("text", "secondary text", colors.secondary, [
@@ -26,9 +24,9 @@ function textPairs(colors: StudioColors): readonly ContrastPair[] {
     ...contrastPairsBetween("text", "text on coral", colors.onCoral, [
       ["coral", colors.coral],
     ]),
-    ...contrastPairsBetween("text", "coral text", colors.coralText, blocks),
-    ...contrastPairsBetween("text", "green text", colors.green, blocks),
-    ...contrastPairsBetween("text", "alert text", colors.alert, blocks),
+    ...contrastPairsBetween("text", "coral text", colors.coralText, surfaces),
+    ...contrastPairsBetween("text", "green text", colors.green, surfaces),
+    ...contrastPairsBetween("text", "alert text", colors.alert, surfaces),
     ...contrastPairsBetween("text", "current entry", current.text, [
       ["its fill", current.surface],
     ]),

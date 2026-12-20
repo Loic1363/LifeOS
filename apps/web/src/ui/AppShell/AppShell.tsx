@@ -19,6 +19,7 @@ export interface AppShellProps {
   topBarStart?: ReactNode;
   topBarEnd?: ReactNode;
   bleed?: boolean;
+  continuousTopBar?: boolean;
   children?: ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function AppShell({
   topBarStart,
   topBarEnd,
   bleed = false,
+  continuousTopBar = false,
   children,
 }: AppShellProps): ReactElement {
   const words = useWording().messages.frame;
@@ -70,6 +72,7 @@ export function AppShell({
       data-layout={narrow ? "narrow" : "wide"}
       data-width={width}
       data-bleed={bleed}
+      data-band={continuousTopBar && !narrow ? true : undefined}
     >
       {!narrow && <div className={styles["rail"]}>{sidebar}</div>}
       {drawerOpen && (

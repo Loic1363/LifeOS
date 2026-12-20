@@ -12,7 +12,7 @@ export {
 export type { NightBar, NightSpan, NightStage } from "./night-clock";
 export { PillSentence, type PillSentenceProps } from "./PillSentence";
 export { ProgressRing, type ProgressRingProps } from "./ProgressRing";
-export type { PhoneTab, SourceEntry, SourceSection } from "./source-entries";
+export type { PhoneTab } from "./window-entries";
 export {
   FactList,
   StageLegend,

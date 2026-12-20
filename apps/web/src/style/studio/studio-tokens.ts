@@ -6,7 +6,6 @@ export interface StudioPair {
 }
 
 export interface StudioColors {
-  readonly source: string;
   readonly window: string;
   readonly raised: string;
   readonly control: string;
@@ -41,7 +40,6 @@ export interface StudioColors {
 }
 
 export const studioDarkColors: StudioColors = {
-  source: "#151518",
   window: "#1d1d21",
   raised: "#26262b",
   control: "#2a2a2f",
@@ -76,7 +74,6 @@ export const studioDarkColors: StudioColors = {
 };
 
 export const studioLightColors: StudioColors = {
-  source: "#f1f1f4",
   window: "#ffffff",
   raised: "#f5f5f7",
   control: "#f5f5f7",
@@ -112,7 +109,6 @@ export const studioLightColors: StudioColors = {
 
 export const studioWideDarkColors: StudioColors = {
   ...studioDarkColors,
-  source: "#111111",
   window: "#191919",
   raised: "#222222",
   control: "#222222",
@@ -129,7 +125,6 @@ export const studioWideDarkColors: StudioColors = {
 
 export const studioWideLightColors: StudioColors = {
   ...studioLightColors,
-  source: "#f7f7f7",
   raised: "#f5f5f5",
   control: "#f5f5f5",
   edge: "#d9d9d9",
@@ -168,8 +163,6 @@ export const studioTextStyles = {
 export const studioSizesPx = {
   round: 32,
   toolbar: 48,
-  sourceWide: 256,
-  sourceRegular: 240,
   sideWide: 372,
   sideRegular: 300,
   entry: 34,
@@ -210,12 +203,10 @@ export const studioSizesPx = {
   ring: 96,
   ringStroke: 8,
   sheetEntry: 44,
-  spanWide: 1400,
-  spanRegular: 1140,
-  spanFolded: 900,
+  spanWide: 1144,
+  spanRegular: 900,
   fullStrip: 700,
-  contentMax: 1600,
-  revealStrip: 12,
+  contentMax: 1760,
 } as const;
 
 export const studioRadiiPx = {
@@ -228,11 +219,6 @@ export const studioRadiiPx = {
   thin: 3,
   tabBar: 24,
   tab: 18,
-} as const;
-
-export const studioDelaysMs = {
-  reveal: 150,
-  hide: 300,
 } as const;
 
 export const studioDays = {

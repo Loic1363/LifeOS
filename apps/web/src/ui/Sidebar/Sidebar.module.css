@@ -21,6 +21,75 @@
   padding: var(--space-3) var(--space-2) var(--space-4);
 }
 
+.sections[hidden] {
+  display: none;
+}
+
+[data-band="true"] .sidebar {
+  overflow: clip;
+}
+
+[data-band="true"] .header {
+  background: var(--color-surface-topbar);
+}
+
+[data-band="true"] .sections {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sidebar[data-slide] {
+  position: relative;
+  overflow: clip;
+}
+
+.sidebar[data-slide] > .sections {
+  animation: page-in var(--motion-drawer) ease-out;
+}
+
+.sidebar[data-slide] > .sections[hidden] {
+  position: absolute;
+  top: var(--size-topbar);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  animation: menu-out var(--motion-drawer) ease-out forwards;
+}
+
+.sidebar[data-slide="back"] > .sections {
+  animation-name: menu-in;
+}
+
+.sidebar[data-slide="back"] > .sections[hidden] {
+  animation-name: page-out;
+}
+
+@keyframes page-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes page-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes menu-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 .sectionHead {
   display: flex;
   align-items: center;
@@ -123,6 +192,12 @@
   color: var(--color-text-muted);
   font: var(--text-caption);
   font-variant-numeric: tabular-nums;
+}
+
+.pages {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-muted);
 }
 
 .splitRow {

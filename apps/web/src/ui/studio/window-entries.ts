@@ -1,18 +1,5 @@
 import type { IconGlyph } from "../Icon/Icon";
-
-export interface SourceEntry {
-  readonly key: string;
-  readonly label: string;
-  readonly href: string;
-  readonly glyph?: IconGlyph;
-  readonly value?: string | undefined;
-}
-
-export interface SourceSection {
-  readonly key: string;
-  readonly label: string | null;
-  readonly entries: readonly SourceEntry[];
-}
+import type { PageEntry, PageSection } from "../Sidebar/page-navigation";
 
 export interface PhoneTab {
   readonly key: string;
@@ -22,18 +9,18 @@ export interface PhoneTab {
 }
 
 export function entriesOf(
-  sections: readonly SourceSection[],
-): readonly SourceEntry[] {
+  sections: readonly PageSection[],
+): readonly PageEntry[] {
   return sections.flatMap((section) => section.entries);
 }
 
 export interface Neighbors {
-  readonly previous: SourceEntry | null;
-  readonly next: SourceEntry | null;
+  readonly previous: PageEntry | null;
+  readonly next: PageEntry | null;
 }
 
 export function neighborsOf(
-  entries: readonly SourceEntry[],
+  entries: readonly PageEntry[],
   current: string,
 ): Neighbors {
   const index = entries.findIndex((entry) => entry.key === current);
@@ -45,9 +32,9 @@ export function neighborsOf(
 
 export function siblingsOnPhone(
   tabs: readonly PhoneTab[],
-  entries: readonly SourceEntry[],
+  entries: readonly PageEntry[],
   current: string,
-): readonly SourceEntry[] {
+): readonly PageEntry[] {
   const tab = tabs.find((each) => each.entries.includes(current));
   return tab === undefined || tab.entries.length < 2
     ? []

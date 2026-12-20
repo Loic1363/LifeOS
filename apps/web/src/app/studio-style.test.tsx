@@ -100,12 +100,51 @@ describe("the pages Studio does not redesign", () => {
     });
   });
 
-  it("keeps the sidebar and the top bar of Atlas on Drinks", async () => {
+  it.each([
+    "/",
+    "/areas/body",
+    "/routines",
+    "/statistics/insights",
+    "/settings",
+  ])("keep the sidebar of Atlas on %s", async (path) => {
+    const sidebar = (): string =>
+      withoutIds(screen.getByRole("navigation", { name: "Main" }).outerHTML);
+    renderStyled(api, path, { styleId: "atlas" });
+    await settled();
+    await screen.findByRole("button", { name: "Edit My calendar" });
+    const atlas = sidebar();
+    cleanup();
+
+    renderStyled(api, path, { styleId: "studio" });
+    await settled();
+    await vi.waitFor(() => {
+      expect(sidebar()).toBe(atlas);
+    });
+  });
+
+  it.each([
+    ["atlas", null],
+    ["studio", "true"],
+  ] as const)(
+    "have in %s a band across the sidebar: %s",
+    async (styleId, band) => {
+      for (const path of ["/", "/areas/drinks"]) {
+        renderStyled(api, path, { styleId });
+        const main = await settled();
+        expect(
+          main.closest("[data-layout]")?.getAttribute("data-band") ?? null,
+        ).toBe(band);
+        cleanup();
+      }
+    },
+  );
+
+  it("keep the logo and the top bar of Atlas on Drinks", async () => {
     const frame = (): string[] =>
       [
-        screen.getByRole("navigation", { name: "Main" }),
+        screen.getByRole("link", { name: "LifeOS" }),
         screen.getAllByRole("banner")[0] ?? document.body,
-      ].map((part) => withoutIds(part.innerHTML));
+      ].map((part) => withoutIds(part.outerHTML));
     renderStyled(api, "/areas/drinks", { styleId: "atlas" });
     await settled();
     await screen.findByRole("button", { name: /^Account/ });
@@ -156,8 +195,7 @@ describe("Drinks in Studio", () => {
     ).toEqual(["plain", "highlighted", "in-progress"]);
     expect(main).toHaveTextContent("7 d15 h 00 min");
     expect(
-      within(main).getByRole("navigation", { name: "Drinks pages" })
-        .textContent,
+      screen.getByRole("navigation", { name: "Drinks pages" }).textContent,
     ).toBe(
       "OverviewAlcohol, this monthDrinks 6Alcohol-free days 14Energy 1,290Other drinks, todayWater 1 LCoffee 1Soda 0 clBody, this monthWeight +0.2 kg",
     );
@@ -167,7 +205,7 @@ describe("Drinks in Studio", () => {
   });
 
   it("leaves the units and the average water to their pages when the columns are narrow", async () => {
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1208);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1008);
     renderStyled(api, "/areas/drinks", { styleId: "studio" });
     const main = await settled();
 
@@ -234,10 +272,10 @@ describe("Drinks in Studio", () => {
       within(main).getByRole("heading", { level: 1, name: "Water" }),
     ).toBeVisible();
 
-    fireEvent.click(within(main).getByRole("link", { name: /^Coffee/ }));
+    fireEvent.click(screen.getByRole("link", { name: /^Coffee/ }));
     await within(main).findByRole("heading", { level: 1, name: "Coffee" });
     expect(router.state.location.search).toBe("?view=coffee");
-    fireEvent.click(within(main).getByRole("link", { name: "Overview" }));
+    fireEvent.click(screen.getByRole("link", { name: "Overview" }));
     await within(main).findByRole("heading", { level: 1, name: "Drinks" });
     expect(router.state.location.search).toBe("");
 
@@ -469,6 +507,11 @@ describe("Studio in French", () => {
       const main = await settled();
       expect(studioWindow()?.closest("[lang]")).toBe(document.documentElement);
       expect(leftoverEnglishIn(main)).toEqual([]);
+      const navigation = screen.queryByRole("navigation", {
+        name: /^Pages de (Boissons|Sommeil)$/,
+      })?.parentElement;
+      expect(navigation == null).toBe(width === NARROW_VIEWPORT_WIDTH);
+      expect(navigation ? leftoverEnglishIn(navigation) : []).toEqual([]);
       cleanup();
     }
     expect(

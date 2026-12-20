@@ -1,36 +1,33 @@
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
-import { useId, type ReactElement, type ReactNode } from "react";
+import { useId, type ReactElement } from "react";
 import { Icon } from "../Icon/Icon";
-import type { SourceEntry, SourceSection } from "./source-entries";
-import styles from "./SourceList.module.css";
+import type { PageEntry, PageSection } from "../Sidebar/page-navigation";
+import styles from "./PhonePageList.module.css";
 import { StudioLink } from "./StudioLink";
 
-export interface SourceListProps {
+export interface PhonePageListProps {
   label: string;
-  sections: readonly SourceSection[];
+  sections: readonly PageSection[];
   current: string;
   folded: ReadonlySet<string>;
-  toggle?: ReactNode;
   onFold: (key: string) => void;
   onOpen: (key: string) => void;
 }
 
-type EntriesProps = Pick<SourceListProps, "current" | "onOpen"> & {
-  entries: readonly SourceEntry[];
+type EntriesProps = Pick<PhonePageListProps, "current" | "onOpen"> & {
+  entries: readonly PageEntry[];
   tree: boolean;
-  toggle?: ReactNode;
 };
 
 function Entries({
   entries,
   tree,
-  toggle,
   current,
   onOpen,
 }: EntriesProps): ReactElement {
   return (
     <ul className={styles["entries"]} data-tree={tree}>
-      {entries.map((entry, index) => (
+      {entries.map((entry) => (
         <li key={entry.key} className={styles["item"]}>
           <StudioLink
             entry={entry}
@@ -47,7 +44,6 @@ function Entries({
               </>
             )}
           </StudioLink>
-          {index === 0 && toggle}
         </li>
       ))}
     </ul>
@@ -61,8 +57,8 @@ function FoldingSection({
   current,
   onFold,
   onOpen,
-}: Pick<SourceListProps, "current" | "onFold" | "onOpen"> & {
-  section: SourceSection;
+}: Pick<PhonePageListProps, "current" | "onFold" | "onOpen"> & {
+  section: PageSection;
   label: string;
   folded: boolean;
 }): ReactElement {
@@ -93,15 +89,14 @@ function FoldingSection({
   );
 }
 
-export function SourceList({
+export function PhonePageList({
   label,
   sections,
   current,
   folded,
-  toggle,
   onFold,
   onOpen,
-}: SourceListProps): ReactElement {
+}: PhonePageListProps): ReactElement {
   return (
     <div className={styles["list"]}>
       <nav aria-label={label}>
@@ -112,7 +107,6 @@ export function SourceList({
                 <Entries
                   entries={section.entries}
                   tree={false}
-                  toggle={toggle}
                   current={current}
                   onOpen={onOpen}
                 />

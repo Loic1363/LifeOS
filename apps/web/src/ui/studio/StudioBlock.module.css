@@ -70,13 +70,11 @@
   border-top: var(--border-hairline) solid var(--studio-color-edge);
 }
 
-[data-span="regular"] .facts,
-[data-span="folded"] .facts {
+[data-span="regular"] .facts {
   padding-inline: var(--space-3);
 }
 
-[data-span="regular"] .fact,
-[data-span="folded"] .fact {
+[data-span="regular"] .fact {
   gap: var(--space-2);
 }
 

@@ -7,8 +7,8 @@ import type { Wording } from "../../../style";
 import type {
   IconGlyph,
   PhoneTab,
-  SourceEntry,
-  SourceSection,
+  PageEntry,
+  PageSection,
   StageName,
 } from "../../../ui";
 import type { AreaViews } from "../area-views";
@@ -112,9 +112,9 @@ export function sleepSections(
   averages: SleepAverages,
   views: AreaViews,
   wording: Wording,
-): readonly SourceSection[] {
+): readonly PageSection[] {
   const { sections } = wording.messages.studioSleep;
-  const entry = (view: SleepSubView): SourceEntry => {
+  const entry = (view: SleepSubView): PageEntry => {
     const glyph = GLYPHS[view];
     return {
       key: view,

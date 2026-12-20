@@ -1,9 +1,9 @@
 import type { ReactElement, ReactNode } from "react";
 import { isPlainClick } from "../plain-click";
-import type { SourceEntry } from "./source-entries";
+import type { PageEntry } from "../Sidebar/page-navigation";
 
 export interface StudioLinkProps {
-  entry: SourceEntry;
+  entry: PageEntry;
   current: boolean;
   className: string | undefined;
   onOpen: (key: string) => void;

@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type ReactElement,
 } from "react";
+import { AreaMarker, type MarkerArea } from "../AreaMarker/AreaMarker";
 import { Icon, type IconGlyph } from "../Icon/Icon";
 import styles from "./ContextMenu.module.css";
 
@@ -15,6 +16,7 @@ export interface MenuAction {
   readonly id: string;
   readonly label: string;
   readonly glyph?: IconGlyph;
+  readonly marker?: MarkerArea;
   readonly hint?: string;
   readonly disabled?: boolean;
   readonly checked?: boolean;
@@ -173,6 +175,9 @@ export function ContextMenu({
             }}
           >
             <span className={styles["lead"]}>
+              {entry.marker !== undefined && (
+                <AreaMarker area={entry.marker} size="md" />
+              )}
               {entry.checked === true ? (
                 <Icon glyph={CheckCircleIcon} />
               ) : (

@@ -9,6 +9,7 @@ export interface InterfaceStyle {
   readonly id: string;
   readonly label: string;
   readonly basedOn?: string;
+  readonly continuousTopBar?: boolean;
 }
 
 export interface InterfaceStyleModule {

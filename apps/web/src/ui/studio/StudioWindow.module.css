@@ -6,12 +6,12 @@
 }
 
 .window {
-  --list-width: var(--studio-size-source-wide);
   --page-space: var(--space-8);
 
   position: relative;
   display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -21,19 +21,8 @@
 }
 
 .window[data-span="regular"],
-.window[data-span="folded"],
 .window[data-span="single"] {
-  --list-width: var(--studio-size-source-regular);
   --page-space: var(--space-6);
-}
-
-.content {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
 }
 
 .toolbar {
@@ -43,13 +32,6 @@
   gap: var(--space-2);
   height: var(--studio-size-toolbar);
   padding: 0 var(--page-space);
-}
-
-.lead {
-  display: flex;
-  flex: none;
-  align-items: center;
-  align-self: stretch;
 }
 
 .path {
@@ -78,79 +60,11 @@
   margin-left: auto;
 }
 
-.body {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-.source {
-  display: flex;
-  flex: none;
-  width: var(--list-width);
-  border-right: var(--border-hairline) solid var(--studio-color-line);
-  background: var(--studio-color-source);
-}
-
-.scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--color-scrim);
-}
-
-.revealed {
-  position: absolute;
-  inset: 0 auto 0 0;
-  z-index: 3;
-  display: flex;
-  width: var(--list-width);
-  border-right: var(--border-hairline) solid var(--studio-color-edge);
-  background: var(--studio-color-source);
-  visibility: hidden;
-  transform: translateX(-100%);
-  transition:
-    transform var(--motion-drawer) ease-out,
-    visibility var(--motion-drawer);
-}
-
-.revealed[data-revealed="true"] {
-  visibility: visible;
-  transform: none;
-}
-
-.drawer {
-  position: absolute;
-  inset: 0 auto 0 0;
-  z-index: 3;
-  display: flex;
-  width: var(--studio-size-source-wide);
-  max-width: 100%;
-  border-right: var(--border-hairline) solid var(--studio-color-edge);
-  background: var(--studio-color-source);
-  animation: list-in var(--motion-drawer) ease-out;
-}
-
-.drawer:focus {
-  outline: none;
-}
-
-@keyframes list-in {
-  from {
-    transform: translateX(-100%);
-  }
-
-  to {
-    transform: none;
-  }
-}
-
 .scroller {
   display: flex;
   flex: 1;
   flex-direction: column;
-  min-width: 0;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -184,14 +98,6 @@
 
 .window[data-span="phone"] {
   --page-space: var(--space-4);
-}
-
-.window[data-span="phone"] .toolbar {
-  padding: 0 var(--space-4) 0 0;
-}
-
-.window[data-span="phone"] .lead {
-  padding: 0 var(--space-2) 0 var(--space-4);
 }
 
 .window[data-span="phone"] .title {
