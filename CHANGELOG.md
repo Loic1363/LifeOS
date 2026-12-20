@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.15.1] — 2026-12-20
+
+- 0071 — Studio polish: the sentence, chart notes, the sidebar scrollbar ([report](docs/reports/0071-studio-polish.md))
+
 ## [0.15.0] — 2026-12-20
 
 - 0069 — Studio refinements: no frame, one screen, fewer extras ([report](docs/reports/0069-studio-refinements.md))
