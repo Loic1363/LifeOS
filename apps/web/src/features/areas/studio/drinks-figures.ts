@@ -246,6 +246,8 @@ export function weekFacts(
       },
     ];
   };
+  const goalNotSet = (key: string, label: string): readonly Fact[] =>
+    goals === undefined ? [] : [{ key, label, value: words.notSet }];
   if (view === "energy") {
     const kcal = weeks.map((week) => week.drinksEnergy.alcoholicKcal);
     return [
@@ -276,7 +278,7 @@ export function weekFacts(
         value: formats.formatDrinks(drinks.at(-1) ?? 0),
       },
       ...(limit === null
-        ? []
+        ? goalNotSet("limit", words.limit)
         : [
             {
               key: "limit",
@@ -304,7 +306,7 @@ export function weekFacts(
       value: formats.formatDays(days.at(-1) ?? 0),
     },
     ...(target === null
-      ? []
+      ? goalNotSet("target", words.target)
       : [
           {
             key: "target",

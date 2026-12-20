@@ -1,7 +1,7 @@
 .sentence {
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-2) var(--space-4);
   border: var(--border-hairline) solid var(--studio-color-edge);
-  border-radius: var(--studio-radius-window);
+  border-radius: var(--studio-radius-block);
   background: var(--studio-color-raised);
   color: var(--studio-color-text);
   font: var(--studio-text-sentence);
@@ -34,13 +34,16 @@
   color: var(--studio-color-pill-green-text);
 }
 
+[data-span="regular"] .sentence,
+[data-span="folded"] .sentence,
+[data-span="phone"] .sentence {
+  font: var(--studio-text-sentence-small);
+}
+
 [data-span="phone"] .sentence {
   padding: var(--space-2) var(--space-3);
-  font: var(--studio-text-sentence-phone);
 }
 
 [data-span="phone"] .pill {
-  height: var(--studio-size-pill-phone);
   padding: 0 var(--space-2);
-  font: var(--studio-text-pill-phone);
 }

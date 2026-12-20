@@ -32,7 +32,6 @@ const LAYERS: readonly { area: AreaName; share: number }[] = [
 const SOURCE_STYLE_ID = "source";
 const ATLAS_STYLE_ID = "atlas";
 const STUDIO_STYLE_ID = "studio";
-const WINDOW_DOTS = 3;
 const SOURCE_LINES = 4;
 const HIGHLIGHTED_COLUMN = SAMPLE_BARS.length - 2;
 const LEVEL_LABEL = "LVL";
@@ -168,11 +167,6 @@ function StudioSheet(): ReactElement {
   return (
     <span className={styles["previewWindow"]} data-part="window">
       <span className={styles["previewSource"]} data-part="source-list">
-        <span className={styles["previewDots"]} data-part="dots">
-          {Array.from({ length: WINDOW_DOTS }, (_, index) => (
-            <span key={index} className={styles["previewDot"]} />
-          ))}
-        </span>
         {Array.from({ length: SOURCE_LINES }, (_, index) => (
           <span
             key={index}

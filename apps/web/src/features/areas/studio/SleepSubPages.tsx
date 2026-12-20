@@ -4,6 +4,7 @@ import { studioDays } from "../../../style";
 import {
   DayStrip,
   FactList,
+  fillsWindowAt,
   NightBars,
   PillSentence,
   ProgressRing,
@@ -15,6 +16,7 @@ import {
   ThinColumns,
   useWording,
   type StageName,
+  type StudioSpan,
 } from "../../../ui";
 import { lastDays } from "../garmin-view";
 import type { SleepData } from "../use-sleep-data";
@@ -42,8 +44,6 @@ import {
 } from "./sleep-figures";
 import { datesShown } from "./strip-days";
 import { insightWithPeriod } from "./studio-insight";
-
-const NIGHTS_ON_FIRST_PAGE = 12;
 
 export interface NightsProps {
   days: readonly GarminDay[];
@@ -133,14 +133,15 @@ export function LastNightPage({
   insights,
   today,
   chosen,
-  onPhone,
+  span,
   onChoose,
 }: NightsProps & {
-  onPhone: boolean;
+  span: StudioSpan;
   onChoose: (day: CalendarDateText) => void;
 }): ReactElement {
   const wording = useWording();
   const words = wording.messages.studioSleep;
+  const onPhone = span === "phone";
   const night = days.find(({ date }) => date === chosen);
   const score = scoreRingOf(night, days, averages.score, wording);
   const ring = (
@@ -173,11 +174,12 @@ export function LastNightPage({
       />
       <PillSentence sentence={sleepSentence(days, chosen, today, wording)} />
       <StudioColumns
+        fill={fillsWindowAt(span)}
         main={
           <>
             {onPhone && ring}
             <Nights
-              shown={nightsAround(days, chosen, NIGHTS_ON_FIRST_PAGE)}
+              shown={nightsAround(days, chosen, SHORT_NIGHTS)}
               averages={averages}
               insights={insights}
               today={today}
@@ -195,6 +197,7 @@ export function LastNightPage({
                   : words.facts.thatNight
               }
               note={words.facts.sevenNightAverage}
+              grow={1}
             >
               <FactList facts={stageFactsOf(night, days, wording)} />
             </StudioBlock>

@@ -5,6 +5,8 @@ import { studioDays } from "../../../style";
 import {
   DayStrip,
   FactList,
+  fillsWindowAt,
+  isTightAt,
   PillSentence,
   StudioBlock,
   StudioColumns,
@@ -31,6 +33,7 @@ export interface DrinksOverviewProps {
 }
 
 const DAYS_AFTER_MONDAY = 6;
+const DAYS_OF_A_WEEK = 7;
 
 function ChosenDaySentence({
   data,
@@ -83,15 +86,17 @@ function ChosenWeek({
   const from = weekStartOf(chosen);
   const end = addDays(from, DAYS_AFTER_MONDAY);
   const to = end > today ? today : end;
+  const days = daysOfWeek(data.days, from, to);
   const name = (day: CalendarDateText): string =>
     formats.formatDayMonth(toLocalDate(day));
   return (
     <StudioBlock
       title={from === weekStartOf(today) ? words.title : words.titleOfPast}
       note={words.range(name(from), name(to))}
+      grow={days.length / DAYS_OF_A_WEEK}
     >
       <WeekDayRows
-        days={daysOfWeek(data.days, from, to)}
+        days={days}
         today={today}
         mostWater={Math.max(0, ...data.days.map((day) => day.waterMl))}
       />
@@ -99,7 +104,13 @@ function ChosenWeek({
   );
 }
 
-function LastDays({ data }: { data: StudioDrinksData }): ReactElement {
+function LastDays({
+  data,
+  span,
+}: {
+  data: StudioDrinksData;
+  span: StudioSpan;
+}): ReactElement {
   const wording = useWording();
   const { messages } = wording;
   const words = messages.studioDrinks;
@@ -114,7 +125,7 @@ function LastDays({ data }: { data: StudioDrinksData }): ReactElement {
     ? messages.common.loading
     : messages.studioWindow.notEnoughDays;
   return (
-    <StudioBlock title={words.period.days(data.days.length)}>
+    <StudioBlock title={words.period.days(data.days.length)} grow={2}>
       <StudioPanel>
         <ThinColumns
           title={words.views.water}
@@ -122,15 +133,15 @@ function LastDays({ data }: { data: StudioDrinksData }): ReactElement {
           note={
             water.average === null
               ? words.period.todayOnly(water.today)
-              : words.period.todayAndAverage(
-                  water.today,
-                  water.average.text,
-                  water.average.over,
-                )
+              : isTightAt(span)
+                ? words.period.todayAndHighest(water.today, water.highest)
+                : words.period.todayAndAverage(
+                    water.today,
+                    water.average.text,
+                    water.average.over,
+                  )
           }
           columns={water.columns}
-          firstLabel={water.firstLabel}
-          lastLabel={water.lastLabel}
           level="part"
           emptyMessage={emptyMessage}
         />
@@ -139,8 +150,6 @@ function LastDays({ data }: { data: StudioDrinksData }): ReactElement {
           summary={coffee.summary}
           note={words.period.todayAndHighest(coffee.today, coffee.highest)}
           columns={coffee.columns}
-          firstLabel={coffee.firstLabel}
-          lastLabel={coffee.lastLabel}
           level="part"
           emptyMessage={emptyMessage}
         />
@@ -181,6 +190,7 @@ export function DrinksOverview({
       )}
       <ChosenDaySentence data={data} chosen={chosen} span={span} now={now} />
       <StudioColumns
+        fill={fillsWindowAt(span)}
         main={
           <>
             {onPhone && ring}
@@ -201,17 +211,18 @@ export function DrinksOverview({
                       formats.formatMonthInFull(toLocalDate(today)),
                     ),
               )}
+              grow={1}
             >
               <FactList
                 facts={[
                   month.drinks,
                   month.alcoholFree,
                   month.energy,
-                  month.units,
+                  ...(isTightAt(span) ? [] : [month.units]),
                 ]}
               />
             </StudioBlock>
-            <LastDays data={data} />
+            <LastDays data={data} span={span} />
           </>
         }
       />

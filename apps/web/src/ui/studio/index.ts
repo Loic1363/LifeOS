@@ -34,7 +34,12 @@ export {
 export { StudioPopover, type StudioPopoverProps } from "./StudioPopover";
 export { StudioButton, type StudioButtonProps } from "./StudioButton";
 export { StudioScope, type StudioScopeProps } from "./StudioScope";
-export { studioSpanAt, type StudioSpan } from "./studio-span";
+export {
+  fillsWindowAt,
+  isTightAt,
+  studioSpanAt,
+  type StudioSpan,
+} from "./studio-span";
 export { StudioWindow, type StudioWindowProps } from "./StudioWindow";
 export {
   ThinColumns,

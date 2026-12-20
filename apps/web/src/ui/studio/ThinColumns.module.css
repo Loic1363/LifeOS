@@ -18,6 +18,27 @@
   height: var(--studio-size-thin-large);
 }
 
+[data-fill="true"] .frame {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+[data-fill="true"] .plot {
+  flex: 1 0 auto;
+  min-height: var(--studio-size-thin-fitted);
+}
+
+[data-fill="true"] .plot[data-size="tall"] {
+  min-height: var(--studio-size-thin-tall-fitted);
+}
+
+[data-fill="true"] .plot > .columns {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
 .slot {
   --share: 0;
 
@@ -65,7 +86,7 @@
 .ends {
   display: flex;
   justify-content: space-between;
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
   color: var(--studio-color-secondary);
   font: var(--studio-text-note);
 }

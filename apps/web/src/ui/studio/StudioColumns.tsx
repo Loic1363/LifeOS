@@ -4,14 +4,16 @@ import styles from "./StudioColumns.module.css";
 export interface StudioColumnsProps {
   main: ReactNode;
   side: ReactNode;
+  fill?: boolean;
 }
 
 export function StudioColumns({
   main,
   side,
+  fill = false,
 }: StudioColumnsProps): ReactElement {
   return (
-    <div className={styles["columns"]}>
+    <div className={styles["columns"]} data-fill={fill}>
       <div className={styles["main"]}>{main}</div>
       <div className={styles["side"]}>{side}</div>
     </div>

@@ -67,7 +67,6 @@ export const studioSleep = {
     `${String(nights)} nights to ${day}`,
   goToNight: "Go to a night",
   chooseNight: "Night to show",
-  listNote: "The number beside each night is its sleep score, out of 100.",
   strip: {
     label: "Choose a night",
     scored: (day: string, score: number) =>
@@ -109,6 +108,7 @@ export const studioSleep = {
     title: "Night by night",
     night: "Night",
     score: "Score",
+    highestScore: "of 100",
     asleep: "Asleep",
     lastNight: "Last night",
     noScore: "No score",

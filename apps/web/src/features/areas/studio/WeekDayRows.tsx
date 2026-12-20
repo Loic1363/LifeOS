@@ -88,7 +88,10 @@ export function WeekDayRows({
   mostWater,
 }: WeekDayRowsProps): ReactElement {
   return (
-    <ul className={styles["rows"]}>
+    <ul
+      className={styles["rows"]}
+      style={{ "--days": String(days.length) } as CSSProperties}
+    >
       {days.map((day) => (
         <DayRow key={day.date} day={day} today={today} mostWater={mostWater} />
       ))}

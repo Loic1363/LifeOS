@@ -10,6 +10,8 @@ import {
   studioRadiiPx,
   studioSizesPx,
   studioTextStyles,
+  studioWideDarkColors,
+  studioWideLightColors,
   type StudioColors,
 } from "./studio-tokens";
 
@@ -19,10 +21,24 @@ export interface StudioLook {
   readonly properties: CustomProperties;
 }
 
-const COLORS: Readonly<Record<ThemeScheme, StudioColors>> = {
+const PHONE_COLORS: Readonly<Record<ThemeScheme, StudioColors>> = {
   dark: studioDarkColors,
   light: studioLightColors,
 };
+
+const WIDE_COLORS: Readonly<Record<ThemeScheme, StudioColors>> = {
+  dark: studioWideDarkColors,
+  light: studioWideLightColors,
+};
+
+function studioColorsOf(theme: Theme, onPhone: boolean): StudioColors {
+  return onPhone
+    ? PHONE_COLORS[theme.scheme]
+    : {
+        ...WIDE_COLORS[theme.scheme],
+        source: theme.color.surface.sidebar,
+      };
+}
 
 const pixels = (value: number): string => `${String(value)}px`;
 
@@ -96,8 +112,8 @@ function studioPropertiesOf(
   };
 }
 
-export function studioLookOf(theme: Theme): StudioLook {
-  const colors = COLORS[theme.scheme];
+export function studioLookOf(theme: Theme, onPhone = false): StudioLook {
+  const colors = studioColorsOf(theme, onPhone);
   return {
     theme: studioThemeOf(theme, colors),
     colors,

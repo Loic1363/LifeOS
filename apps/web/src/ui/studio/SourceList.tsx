@@ -10,7 +10,7 @@ export interface SourceListProps {
   sections: readonly SourceSection[];
   current: string;
   folded: ReadonlySet<string>;
-  foot?: ReactNode;
+  toggle?: ReactNode;
   onFold: (key: string) => void;
   onOpen: (key: string) => void;
 }
@@ -18,17 +18,19 @@ export interface SourceListProps {
 type EntriesProps = Pick<SourceListProps, "current" | "onOpen"> & {
   entries: readonly SourceEntry[];
   tree: boolean;
+  toggle?: ReactNode;
 };
 
 function Entries({
   entries,
   tree,
+  toggle,
   current,
   onOpen,
 }: EntriesProps): ReactElement {
   return (
     <ul className={styles["entries"]} data-tree={tree}>
-      {entries.map((entry) => (
+      {entries.map((entry, index) => (
         <li key={entry.key} className={styles["item"]}>
           <StudioLink
             entry={entry}
@@ -45,6 +47,7 @@ function Entries({
               </>
             )}
           </StudioLink>
+          {index === 0 && toggle}
         </li>
       ))}
     </ul>
@@ -95,7 +98,7 @@ export function SourceList({
   sections,
   current,
   folded,
-  foot,
+  toggle,
   onFold,
   onOpen,
 }: SourceListProps): ReactElement {
@@ -109,6 +112,7 @@ export function SourceList({
                 <Entries
                   entries={section.entries}
                   tree={false}
+                  toggle={toggle}
                   current={current}
                   onOpen={onOpen}
                 />
@@ -127,7 +131,6 @@ export function SourceList({
           )}
         </ul>
       </nav>
-      {foot !== undefined && <div className={styles["foot"]}>{foot}</div>}
     </div>
   );
 }

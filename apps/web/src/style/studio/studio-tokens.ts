@@ -6,7 +6,6 @@ export interface StudioPair {
 }
 
 export interface StudioColors {
-  readonly ground: string;
   readonly source: string;
   readonly window: string;
   readonly raised: string;
@@ -39,15 +38,9 @@ export interface StudioColors {
     readonly light: string;
     readonly awake: string;
   };
-  readonly dot: {
-    readonly close: string;
-    readonly fold: string;
-    readonly grow: string;
-  };
 }
 
 export const studioDarkColors: StudioColors = {
-  ground: "#0a0a0c",
   source: "#151518",
   window: "#1d1d21",
   raised: "#26262b",
@@ -80,11 +73,9 @@ export const studioDarkColors: StudioColors = {
     light: "#a3a3ae",
     awake: "#73737e",
   },
-  dot: { close: "#ff5f57", fold: "#febc2e", grow: "#28c840" },
 };
 
 export const studioLightColors: StudioColors = {
-  ground: "#e6e6eb",
   source: "#f1f1f4",
   window: "#ffffff",
   raised: "#f5f5f7",
@@ -117,23 +108,54 @@ export const studioLightColors: StudioColors = {
     light: "#63636d",
     awake: "#8b8b95",
   },
-  dot: { close: "#ff5f57", fold: "#febc2e", grow: "#28c840" },
+};
+
+export const studioWideDarkColors: StudioColors = {
+  ...studioDarkColors,
+  source: "#111111",
+  window: "#191919",
+  raised: "#222222",
+  control: "#222222",
+  edge: "#333333",
+  line: "#2c2c2c",
+  pill: {
+    ...studioDarkColors.pill,
+    neutral: { text: "#e6e6e6", surface: "#363636" },
+  },
+  track: "#222222",
+  trackLow: "#222222",
+  trackHigh: "#222222",
+};
+
+export const studioWideLightColors: StudioColors = {
+  ...studioLightColors,
+  source: "#f7f7f7",
+  raised: "#f5f5f5",
+  control: "#f5f5f5",
+  edge: "#d9d9d9",
+  line: "#e5e5e5",
+  pill: {
+    ...studioLightColors.pill,
+    neutral: { text: "#2f2f2f", surface: "#e6e6e6" },
+  },
+  track: "#f5f5f5",
+  trackLow: "#f5f5f5",
+  trackHigh: "#f5f5f5",
 };
 
 const sans = { family: "sans" } as const;
 
 export const studioTextStyles = {
-  title: { ...sans, sizePx: 40, lineHeightPx: 46, weight: 600 },
-  titlePhone: { ...sans, sizePx: 34, lineHeightPx: 40, weight: 600 },
-  date: { ...sans, sizePx: 16, lineHeightPx: 24, weight: 400 },
-  sentence: { ...sans, sizePx: 19, lineHeightPx: 34, weight: 500 },
-  sentencePhone: { ...sans, sizePx: 16, lineHeightPx: 32, weight: 500 },
-  pill: { ...sans, sizePx: 17, lineHeightPx: 24, weight: 500 },
-  pillPhone: { ...sans, sizePx: 15, lineHeightPx: 20, weight: 500 },
-  section: { ...sans, sizePx: 17, lineHeightPx: 24, weight: 600 },
-  dayNumber: { ...sans, sizePx: 22, lineHeightPx: 28, weight: 600 },
-  ring: { ...sans, sizePx: 30, lineHeightPx: 36, weight: 600 },
-  ringLarge: { ...sans, sizePx: 42, lineHeightPx: 46, weight: 600 },
+  title: { ...sans, sizePx: 26, lineHeightPx: 32, weight: 600 },
+  titlePhone: { ...sans, sizePx: 28, lineHeightPx: 34, weight: 600 },
+  date: { ...sans, sizePx: 14, lineHeightPx: 20, weight: 400 },
+  sentence: { ...sans, sizePx: 17, lineHeightPx: 30, weight: 500 },
+  sentenceSmall: { ...sans, sizePx: 16, lineHeightPx: 30, weight: 500 },
+  pill: { ...sans, sizePx: 15, lineHeightPx: 20, weight: 500 },
+  section: { ...sans, sizePx: 16, lineHeightPx: 22, weight: 600 },
+  dayNumber: { ...sans, sizePx: 18, lineHeightPx: 22, weight: 600 },
+  ring: { ...sans, sizePx: 22, lineHeightPx: 26, weight: 600 },
+  ringLarge: { ...sans, sizePx: 30, lineHeightPx: 36, weight: 600 },
   body: { ...sans, sizePx: 14, lineHeightPx: 20, weight: 400 },
   bodyStrong: { ...sans, sizePx: 14, lineHeightPx: 20, weight: 500 },
   value: { ...sans, sizePx: 14, lineHeightPx: 20, weight: 600 },
@@ -144,26 +166,26 @@ export const studioTextStyles = {
 } as const satisfies Record<string, TextStyle>;
 
 export const studioSizesPx = {
-  dot: 12,
   round: 32,
-  toolbar: 56,
+  toolbar: 48,
   sourceWide: 256,
   sourceRegular: 240,
   sideWide: 372,
   sideRegular: 300,
   entry: 34,
   branch: 13,
-  day: 84,
+  day: 60,
   dayMark: 6,
   dayDash: 12,
   dayDashHeight: 3,
-  pill: 30,
-  pillPhone: 26,
-  row: 46,
-  nightRow: 42,
-  nightBar: 20,
+  pill: 26,
+  row: 38,
+  weekRow: 28,
+  weekRowMost: 46,
+  nightRow: 34,
+  nightBar: 36,
   nightName: 118,
-  nightScore: 46,
+  nightScore: 78,
   nightTime: 84,
   nightNamePhone: 88,
   nightScorePhone: 32,
@@ -171,29 +193,32 @@ export const studioSizesPx = {
   weekMeter: 200,
   meter: 6,
   columns: 250,
+  columnsLeast: 150,
   columnsPhone: 200,
   columnRoom: 26,
   columnGap: 10,
   columnGapPhone: 5,
   columnLabels: 24,
   thin: 64,
+  thinFitted: 24,
   thinTall: 110,
+  thinTallFitted: 80,
   thinLarge: 200,
   thinGap: 3,
   thinLeast: 3,
   swatch: 10,
-  ring: 124,
-  ringStroke: 12,
+  ring: 96,
+  ringStroke: 8,
   sheetEntry: 44,
   spanWide: 1400,
   spanRegular: 1140,
   spanFolded: 900,
   fullStrip: 700,
   contentMax: 1600,
+  revealStrip: 12,
 } as const;
 
 export const studioRadiiPx = {
-  window: 16,
   block: 14,
   day: 16,
   entry: 9,
@@ -203,6 +228,11 @@ export const studioRadiiPx = {
   thin: 3,
   tabBar: 24,
   tab: 18,
+} as const;
+
+export const studioDelaysMs = {
+  reveal: 150,
+  hide: 300,
 } as const;
 
 export const studioDays = {

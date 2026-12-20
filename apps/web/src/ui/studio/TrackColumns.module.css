@@ -13,11 +13,23 @@
   height: calc(var(--studio-size-columns-phone) + var(--space-4));
 }
 
+[data-fill="true"] .plot {
+  flex: 1 0 auto;
+  height: auto;
+  min-height: var(--studio-size-columns-least);
+}
+
 .columns {
   position: relative;
   display: flex;
   gap: var(--column-gap);
   height: 100%;
+}
+
+[data-fill="true"] .columns {
+  position: absolute;
+  inset: 0;
+  height: auto;
 }
 
 .column {
@@ -80,7 +92,8 @@
   transform: translateX(50%);
 }
 
-.value[data-alone="true"] {
+.value[data-alone="true"],
+.value[data-crossed="true"] {
   z-index: 1;
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
@@ -145,6 +158,11 @@
   background: var(--studio-color-window);
   color: var(--studio-color-secondary);
   font: var(--studio-text-label);
+}
+
+.limit[data-side="end"] > .limitLabel {
+  right: 0;
+  left: auto;
 }
 
 .reader {

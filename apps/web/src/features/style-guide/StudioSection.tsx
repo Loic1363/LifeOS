@@ -177,7 +177,12 @@ export function StudioSection(): ReactElement {
             title="Night by night"
             summary="Three sample nights."
             nights={SAMPLE_NIGHTS}
-            words={{ night: "Night", score: "Score", asleep: "Asleep" }}
+            words={{
+              night: "Night",
+              score: "Score",
+              highestScore: "of 100",
+              asleep: "Asleep",
+            }}
             legend={{ label: "Sample stages", stages: STAGES }}
             note="The order of the stages during the night is not recorded."
           />

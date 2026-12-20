@@ -161,9 +161,44 @@ describe("Drinks in Studio", () => {
     ).toBe(
       "OverviewAlcohol, this monthDrinks 6Alcohol-free days 14Energy 1,290Other drinks, todayWater 1 LCoffee 1Soda 0 clBody, this monthWeight +0.2 kg",
     );
-    expect(main).toHaveTextContent(
-      "Goals2 drinks a week at most5 alcohol-free days a week",
-    );
+    expect(main).toHaveTextContent("Limit 2");
+    expect(main).toHaveTextContent("Standard units11.8");
+    expect(main).toHaveTextContent("L on average over 29 days");
+  });
+
+  it("leaves the units and the average water to their pages when the columns are narrow", async () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1208);
+    renderStyled(api, "/areas/drinks", { styleId: "studio" });
+    const main = await settled();
+
+    expect(studioWindow()).toHaveAttribute("data-span", "regular");
+    expect(main).not.toHaveTextContent("Standard units");
+    expect(main).toHaveTextContent("1 L today, 1.5 L at most");
+    vi.restoreAllMocks();
+  });
+
+  it("gives the two goals on their pages, and says when they are not set", async () => {
+    renderStyled(api, "/areas/drinks?view=drinks", { styleId: "studio" });
+    expect(await settled()).toHaveTextContent("Weekly limit2 drinks");
+    cleanup();
+    renderStyled(api, "/areas/drinks?view=alcohol-free", { styleId: "studio" });
+    const free = await settled();
+    expect(free).toHaveTextContent("Target 5");
+    expect(free).toHaveTextContent("Weekly target5 days");
+    cleanup();
+
+    api.setGoals({ weeklyDrinkLimit: null, weeklyAlcoholFreeDays: null });
+    for (const [view, text] of [
+      ["drinks", "Weekly limitNot set"],
+      ["alcohol-free", "Weekly targetNot set"],
+    ] as const) {
+      renderStyled(api, `/areas/drinks?view=${view}`, { styleId: "studio" });
+      const main = await settled();
+      await vi.waitFor(() => {
+        expect(main).toHaveTextContent(text);
+      });
+      cleanup();
+    }
   });
 
   it("follows the chosen day in the date, the sentence and the week, and leaves the month on today", async () => {
@@ -242,7 +277,6 @@ describe("Drinks in Studio", () => {
       expect(main).toHaveTextContent("No alcoholic drink is logged yet.");
     });
     expect(main).toHaveTextContent("No drink logged yet");
-    expect(main).toHaveTextContent("No weekly goal is set.");
     expect(
       within(main).queryByRole("button", { name: "Edit last drink" }),
     ).toBeNull();
@@ -321,7 +355,9 @@ describe("Sleep in Studio", () => {
     expect(
       within(main).getByRole("img", { name: "Sleep score: 80 of 100" }),
     ).toBeVisible();
-    expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(12);
+    expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
+    expect(main).toHaveTextContent("Score of 100");
+    expect(main).not.toHaveTextContent("The number beside");
     expect(main).toHaveTextContent(
       "the order of the stages during the night is not recorded",
     );

@@ -1,4 +1,9 @@
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 
 export interface RowReader {
   readonly role: "slider";
@@ -9,7 +14,7 @@ export interface RowReader {
   readonly "aria-valuenow": number;
   readonly onPointerMove: (event: PointerEvent<HTMLElement>) => void;
   readonly onPointerLeave: () => void;
-  readonly onFocus: () => void;
+  readonly onFocus: (event: FocusEvent<HTMLElement>) => void;
   readonly onBlur: () => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }
@@ -23,14 +28,26 @@ const KEY_STEPS: Readonly<Record<string, number>> = {
 
 export function useActiveRow(
   count: number,
-  rowHeight: number,
-): { readonly index: number | null; readonly reader: RowReader } {
+  usualHeight: number,
+): {
+  readonly index: number | null;
+  readonly rowHeight: number;
+  readonly reader: RowReader;
+} {
   const [chosen, setChosen] = useState<number | null>(null);
+  const [rowHeight, setRowHeight] = useState(usualHeight);
   const last = Math.max(0, count - 1);
   const within = (row: number): number => Math.min(last, Math.max(0, row));
   const index = chosen === null ? null : within(chosen);
+  const measure = (rows: HTMLElement): number => {
+    const height = rows.getBoundingClientRect().height / Math.max(1, count);
+    const measured = height > 0 ? height : usualHeight;
+    setRowHeight(measured);
+    return measured;
+  };
   return {
     index,
+    rowHeight,
     reader: {
       role: "slider",
       tabIndex: 0,
@@ -40,12 +57,13 @@ export function useActiveRow(
       "aria-valuenow": (index ?? 0) + 1,
       onPointerMove: ({ currentTarget, clientY }) => {
         const top = currentTarget.getBoundingClientRect().top;
-        setChosen(within(Math.floor((clientY - top) / rowHeight)));
+        setChosen(within(Math.floor((clientY - top) / measure(currentTarget))));
       },
       onPointerLeave: () => {
         setChosen(null);
       },
-      onFocus: () => {
+      onFocus: ({ currentTarget }) => {
+        measure(currentTarget);
         setChosen(index ?? 0);
       },
       onBlur: () => {

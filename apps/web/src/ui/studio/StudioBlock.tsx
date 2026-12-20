@@ -1,20 +1,31 @@
-import { useId, type ReactElement, type ReactNode } from "react";
+import {
+  useId,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import styles from "./StudioBlock.module.css";
 
 export interface StudioBlockProps {
   title: string;
   note?: string | undefined;
+  grow?: number;
   children: ReactNode;
 }
 
 export function StudioBlock({
   title,
   note,
+  grow = 0,
   children,
 }: StudioBlockProps): ReactElement {
   const titleId = useId();
   return (
-    <section className={styles["block"]} aria-labelledby={titleId}>
+    <section
+      className={styles["block"]}
+      aria-labelledby={titleId}
+      style={{ "--grow": String(grow) } as CSSProperties}
+    >
       <div className={styles["head"]}>
         <h2 id={titleId} className={styles["title"]}>
           {title}

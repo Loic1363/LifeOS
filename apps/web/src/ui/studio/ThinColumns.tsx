@@ -25,8 +25,8 @@ export interface ThinColumnsProps {
   note?: string | undefined;
   columns: readonly ThinColumn[];
   highest?: number;
-  firstLabel: string;
-  lastLabel: string;
+  firstLabel?: string;
+  lastLabel?: string;
   size?: ThinSize;
   level?: FigureLevel;
   insight?: ChartInsight | undefined;
@@ -133,7 +133,7 @@ export function ThinColumns({
       level={level}
     >
       {(summaryId) => (
-        <div>
+        <div className={styles["frame"]}>
           <div ref={area} className={styles["plot"]} data-size={size}>
             {drawn ? (
               <Plot
@@ -148,7 +148,7 @@ export function ThinColumns({
               <EmptySurface message={emptyMessage} size="sm" />
             )}
           </div>
-          {drawn && (
+          {drawn && firstLabel !== undefined && (
             <p className={styles["ends"]} aria-hidden="true">
               <span>{firstLabel}</span>
               <span>{lastLabel}</span>

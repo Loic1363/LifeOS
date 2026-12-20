@@ -12,6 +12,7 @@ export const studioWindow = {
   siblings: "Pages of this section",
   showList: "Show the page list",
   hideList: "Hide the page list",
+  keepList: "Keep the page list open",
   previous: (page: string) => `Previous page: ${page}`,
   noPrevious: "No previous page",
   next: (page: string) => `Next page: ${page}`,

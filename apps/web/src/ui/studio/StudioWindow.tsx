@@ -1,7 +1,14 @@
 import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { PanelLeftIcon } from "@solar-icons/react/linear/panel-left";
-import { useState, type ReactElement, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
 import { BottomSheet } from "../BottomSheet/BottomSheet";
 import { useElementWidth } from "../GroupedList/use-element-width";
@@ -22,6 +29,7 @@ import { StudioButton } from "./StudioButton";
 import { StudioScope } from "./StudioScope";
 import { listStaysOpenAt, studioSpanAt, type StudioSpan } from "./studio-span";
 import styles from "./StudioWindow.module.css";
+import { useHoverReveal, type HoverReveal } from "./use-hover-reveal";
 
 export interface StudioWindowProps {
   area: string;
@@ -30,22 +38,9 @@ export interface StudioWindowProps {
   current: string;
   sections: readonly SourceSection[];
   tabs: readonly PhoneTab[];
-  foot?: ReactNode;
   actions?: ReactNode;
   onOpen: (key: string) => void;
   children: (span: StudioSpan) => ReactNode;
-}
-
-const DOTS = ["close", "fold", "grow"] as const;
-
-function WindowDots(): ReactElement {
-  return (
-    <span className={styles["dots"]} data-part="window-dots" aria-hidden="true">
-      {DOTS.map((dot) => (
-        <span key={dot} className={styles["dot"]} data-dot={dot} />
-      ))}
-    </span>
-  );
 }
 
 function Steps({
@@ -119,6 +114,57 @@ function FoldedList({
   );
 }
 
+interface ListButtonProps {
+  label: string;
+  expanded: boolean;
+  buttonRef?: Ref<HTMLButtonElement>;
+  onClick: () => void;
+}
+
+function ListButton({
+  label,
+  expanded,
+  buttonRef,
+  onClick,
+}: ListButtonProps): ReactElement {
+  return (
+    <StudioButton
+      glyph={PanelLeftIcon}
+      label={label}
+      expanded={expanded}
+      ref={buttonRef}
+      onClick={onClick}
+    />
+  );
+}
+
+function RevealedList({
+  reveal,
+  onEscape,
+  children,
+}: {
+  reveal: HoverReveal;
+  onEscape: () => void;
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <div
+      ref={reveal.panel}
+      className={styles["revealed"]}
+      data-part="revealed-list"
+      data-revealed={reveal.revealed}
+      onBlur={reveal.onPanelBlur}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          onEscape();
+        }
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 function useFoldedSections(): [ReadonlySet<string>, (key: string) => void] {
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const toggle = (key: string): void => {
@@ -140,7 +186,6 @@ export function StudioWindow({
   current,
   sections,
   tabs,
-  foot,
   actions,
   onOpen,
   children,
@@ -157,6 +202,17 @@ export function StudioWindow({
   const siblings = siblingsOnPhone(tabs, entries, current);
   const currentLabel = entries.find((entry) => entry.key === current)?.label;
   const listLabel = words.pages(area);
+  const listBeside = beside && listShown;
+  const reveal = useHoverReveal(!onPhone && !listBeside && !drawerOpen);
+  const listButton = useRef<HTMLButtonElement>(null);
+  const focusListButton = useRef(false);
+
+  useLayoutEffect(() => {
+    if (focusListButton.current) {
+      focusListButton.current = false;
+      listButton.current?.focus();
+    }
+  }, [listShown]);
 
   if (beside && drawerOpen) {
     setDrawerOpen(false);
@@ -165,90 +221,140 @@ export function StudioWindow({
   const closeDrawer = (): void => {
     setDrawerOpen(false);
   };
+  const showListBeside = (shown: boolean): void => {
+    focusListButton.current = true;
+    setListShown(shown);
+  };
+  const closeRevealed = (): void => {
+    if (reveal.panel.current?.contains(document.activeElement) === true) {
+      listButton.current?.focus();
+    }
+    reveal.close();
+  };
   const openEntry = (key: string): void => {
     closeDrawer();
+    closeRevealed();
     onOpen(key);
   };
-  const list = (
+  const listWith = (toggle?: ReactNode): ReactElement => (
     <SourceList
       label={listLabel}
       sections={sections}
       current={current}
       folded={folded}
-      foot={foot}
+      toggle={toggle}
       onFold={toggleFold}
       onOpen={openEntry}
     />
   );
-  const listVisible = beside ? listShown : drawerOpen;
 
   return (
-    <StudioScope className={styles["ground"]}>
+    <StudioScope className={styles["place"]}>
       <div
         ref={frame}
         className={styles["window"]}
         data-style="studio"
         data-span={span}
-        data-list={beside && listShown ? "beside" : "away"}
+        data-list={listBeside ? "beside" : "away"}
+        {...reveal.windowEvents}
       >
-        <div className={styles["toolbar"]} role="group" aria-label={area}>
-          <div className={styles["lead"]}>
-            <WindowDots />
-            <StudioButton
-              glyph={PanelLeftIcon}
-              label={listVisible ? words.hideList : words.showList}
-              expanded={listVisible}
-              onClick={() => {
-                if (beside) {
-                  setListShown(!listShown);
-                } else {
-                  setDrawerOpen(!drawerOpen);
-                }
-              }}
-            />
+        {listBeside && (
+          <div className={styles["source"]}>
+            {listWith(
+              <ListButton
+                label={words.hideList}
+                expanded
+                buttonRef={listButton}
+                onClick={() => {
+                  showListBeside(false);
+                }}
+              />,
+            )}
           </div>
-          {!onPhone && (
-            <>
-              <Steps entries={entries} current={current} onOpen={openEntry} />
-              <p className={styles["path"]} data-part="path">
-                {area}
-                <Icon glyph={AltArrowRightIcon} size="sm" />
-                <span className={styles["here"]}>{currentLabel}</span>
-              </p>
-            </>
-          )}
-          <div className={styles["actions"]}>{actions}</div>
-        </div>
-        <div className={styles["body"]}>
-          {beside && listShown && (
-            <div className={styles["source"]}>{list}</div>
-          )}
-          {!onPhone && drawerOpen && (
-            <FoldedList label={listLabel} onClose={closeDrawer}>
-              {list}
-            </FoldedList>
-          )}
-          <div
-            className={styles["scroller"]}
-            data-testid="studio-scroller"
-            key={current}
-          >
-            <div className={styles["page"]}>
-              <header className={styles["header"]}>
-                <h1 className={styles["title"]}>{title}</h1>
-                <p className={styles["subtitle"]}>{subtitle}</p>
-              </header>
-              {onPhone && siblings.length > 0 && (
-                <PhoneSiblings
-                  entries={siblings}
-                  current={current}
-                  onOpen={openEntry}
+        )}
+        <div className={styles["content"]}>
+          <div className={styles["toolbar"]} role="group" aria-label={area}>
+            {!listBeside && (
+              <div className={styles["lead"]}>
+                <ListButton
+                  label={
+                    onPhone && drawerOpen ? words.hideList : words.showList
+                  }
+                  expanded={drawerOpen}
+                  buttonRef={listButton}
+                  onClick={() => {
+                    if (beside) {
+                      showListBeside(true);
+                    } else {
+                      setDrawerOpen(!drawerOpen);
+                    }
+                  }}
                 />
-              )}
-              {children(span)}
+              </div>
+            )}
+            {!onPhone && (
+              <>
+                <Steps entries={entries} current={current} onOpen={openEntry} />
+                <p className={styles["path"]} data-part="path">
+                  {area}
+                  <Icon glyph={AltArrowRightIcon} size="sm" />
+                  <span className={styles["here"]}>{currentLabel}</span>
+                </p>
+              </>
+            )}
+            <div className={styles["actions"]}>{actions}</div>
+          </div>
+          <div className={styles["body"]}>
+            <div
+              className={styles["scroller"]}
+              data-testid="studio-scroller"
+              key={current}
+            >
+              <div className={styles["page"]}>
+                <header className={styles["header"]}>
+                  <h1 className={styles["title"]}>{title}</h1>
+                  <p className={styles["subtitle"]}>{subtitle}</p>
+                </header>
+                {onPhone && siblings.length > 0 && (
+                  <PhoneSiblings
+                    entries={siblings}
+                    current={current}
+                    onOpen={openEntry}
+                  />
+                )}
+                {children(span)}
+              </div>
             </div>
           </div>
         </div>
+        {!onPhone && !listBeside && !drawerOpen && (
+          <RevealedList reveal={reveal} onEscape={closeRevealed}>
+            {listWith(
+              <ListButton
+                label={beside ? words.keepList : words.hideList}
+                expanded
+                onClick={() => {
+                  if (beside) {
+                    showListBeside(true);
+                  } else {
+                    closeRevealed();
+                  }
+                }}
+              />,
+            )}
+          </RevealedList>
+        )}
+        {!onPhone && drawerOpen && (
+          <FoldedList label={listLabel} onClose={closeDrawer}>
+            {listWith(
+              <ListButton
+                label={words.hideList}
+                expanded
+                onClick={closeDrawer}
+              />,
+            )}
+          </FoldedList>
+        )}
         {onPhone && (
           <>
             <PhoneBar
@@ -263,7 +369,7 @@ export function StudioWindow({
               label={listLabel}
               onClose={closeDrawer}
             >
-              {list}
+              {listWith()}
             </BottomSheet>
           </>
         )}

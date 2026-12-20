@@ -77,7 +77,7 @@ export function StudioSleep({ views }: SleepAreaProps): ReactElement {
           <LastNightPage
             {...shared}
             chosen={chosen}
-            onPhone={span === "phone"}
+            span={span}
             onChoose={setPicked}
           />
         );
@@ -101,7 +101,6 @@ export function StudioSleep({ views }: SleepAreaProps): ReactElement {
         wording,
       )}
       tabs={sleepTabs(wording)}
-      foot={<p>{words.listNote}</p>}
       actions={
         view === "last-night" &&
         recorded &&

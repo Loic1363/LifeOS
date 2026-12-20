@@ -18,3 +18,11 @@ export function studioSpanAt(width: number, onPhone: boolean): StudioSpan {
 export function listStaysOpenAt(span: StudioSpan): boolean {
   return span === "wide" || span === "regular";
 }
+
+export function isTightAt(span: StudioSpan): boolean {
+  return span === "regular" || span === "folded";
+}
+
+export function fillsWindowAt(span: StudioSpan): boolean {
+  return span === "wide" || isTightAt(span);
+}

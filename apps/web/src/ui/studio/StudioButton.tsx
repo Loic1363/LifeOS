@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, Ref } from "react";
 import { Icon, type IconGlyph } from "../Icon/Icon";
 import styles from "./StudioButton.module.css";
 
@@ -8,6 +8,7 @@ export interface StudioButtonProps {
   labelled?: boolean;
   disabled?: boolean;
   expanded?: boolean | undefined;
+  ref?: Ref<HTMLButtonElement> | undefined;
   onClick: () => void;
 }
 
@@ -17,10 +18,12 @@ export function StudioButton({
   labelled = false,
   disabled = false,
   expanded,
+  ref,
   onClick,
 }: StudioButtonProps): ReactElement {
   return (
     <button
+      ref={ref}
       type="button"
       className={styles["button"]}
       data-labelled={labelled}

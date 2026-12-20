@@ -21,7 +21,6 @@ function textPairs(colors: StudioColors): readonly ContrastPair[] {
     ...contrastPairsBetween("text", "text", colors.text, surfaces),
     ...contrastPairsBetween("text", "secondary text", colors.secondary, [
       ...surfaces,
-      ["the ground", colors.ground],
       ["the track", colors.track],
     ]),
     ...contrastPairsBetween("text", "text on coral", colors.onCoral, [

@@ -13,6 +13,7 @@ export const studioWindow: Messages["studioWindow"] = {
   siblings: "Pages de cette rubrique",
   showList: "Afficher la liste des pages",
   hideList: "Masquer la liste des pages",
+  keepList: "Garder la liste des pages ouverte",
   previous: (page) => `Page précédente : ${page}`,
   noPrevious: "Aucune page précédente",
   next: (page) => `Page suivante : ${page}`,

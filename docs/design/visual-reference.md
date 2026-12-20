@@ -98,7 +98,11 @@ The Atlas style (ADR-0039), the default style since Task 0056, arranges Today as
 - **Rail.** "Logged today" at 16 px with "Edit" at the right, then one row per entry: the colour square and the name at 14 px in the secondary colour at the left, the value at 14 px in weight 500 and its detail at 13 px in the muted colour at the right; Mood and Energy as five short steps of 4 px and "n / 5". A row without data says "Not logged" in the muted colour with "Log". Then "Records" at 16 px: every record of Source, the most recent first, the name at the left, the value in weight 500 and the date in the muted colour in two right-aligned columns; when the rail is stacked, the two most recent.
 
 ## Drinks and Sleep, Studio style
-The Studio style (ADR-0045) puts Drinks and Sleep in a window: a lighter panel with rounded corners on a darker ground, a toolbar with round buttons and three decorative dots, a large title with the date under it, and a source list of every sub-page with tree lines and a value beside each name (`docs/reports/0068-studio-style-part-1/`).
+The Studio style (ADR-0045) puts Drinks and Sleep in a window that fills the space under the top bar, edge to edge: a toolbar with round buttons, a title with the date beside it, and a source list of every sub-page with tree lines and a value beside each name, separated from the page by a hairline (`docs/reports/0069-studio-refinements/`).
+
+- Three greys on a wide screen: the source list has the background of the sidebar, the page is one step lighter, and the sentence, the cards and the chart tracks share one more step. In the light theme, the page is white and they share one step darker. The phone keeps its own greys.
+- The list button is on the row of the first entry. When the list is hidden, it is at the left of the toolbar, and the list slides in over the page when the mouse stays at the left edge.
+- The first page of each area fits one screen on a page of 1920 × 960 px: its charts and rows grow to the height of the window, and its two columns end together.
 
 - Coral has three roles. Solid, with dark text: the chosen day, and nothing else. Muted: the current page of the list and the pills of a sentence. Bright: rings, the highlighted column and small text.
 - Green means alcohol-free or a good score. The other columns and the light and awake stages are greys.

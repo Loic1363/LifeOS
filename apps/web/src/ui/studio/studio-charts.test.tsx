@@ -13,6 +13,7 @@ import {
   stageSharesOf,
   type NightBar,
 } from "./night-clock";
+import { isCrossedByLimit, limitSideOf } from "./limit-place";
 import { hoursWithRoom, NightBars } from "./NightBars";
 import { PillSentence } from "./PillSentence";
 import { ProgressRing } from "./ProgressRing";
@@ -36,6 +37,23 @@ describe("the slots of the columns", () => {
     expect(shareOf(3, 0)).toBe(0);
     expect(labelsFit(["1,505", "0"], 35, 7)).toBe(true);
     expect(labelsFit(["1,505", "0"], 34, 7)).toBe(false);
+  });
+});
+
+describe("the limit line of the columns", () => {
+  it("crosses the number of a column that ends just under it", () => {
+    expect(isCrossedByLimit(4, 7, 34)).toBe(true);
+    expect(isCrossedByLimit(7, 7, 34)).toBe(false);
+    expect(isCrossedByLimit(33, 7, 34)).toBe(false);
+    expect(isCrossedByLimit(3, 7, 8)).toBe(false);
+    expect(isCrossedByLimit(4, undefined, 34)).toBe(false);
+  });
+
+  it("is named over the first column, or over the last when the first has no room", () => {
+    expect(limitSideOf([3, 4, 0], 7, 8)).toBe("start");
+    expect(limitSideOf([3, 34, 33], 7, 34)).toBe("end");
+    expect(limitSideOf([3, 34, 5], 7, 34)).toBe("start");
+    expect(limitSideOf([], 7, 34)).toBe("start");
   });
 });
 
@@ -85,6 +103,7 @@ describe("TrackColumns", () => {
     ]);
     expect(columns.map(shareIn)).toEqual(["1", "0.625", "0.125"]);
     expect(shareIn(partsNamed("limit")[0])).toBe("0.5");
+    expect(partsNamed("limit")[0]?.dataset["side"]).toBe("start");
     expect(columns[2]).toHaveTextContent("1W46in progress");
     expect(columns[1]).not.toHaveTextContent("in progress");
     expect(columns[1]).toContainElement(
@@ -168,6 +187,20 @@ describe("ThinColumns", () => {
     expect(reader).toHaveAttribute("aria-valuetext", "Day 1: Nothing");
   });
 
+  it("leaves out the ends of the period when it is not given any", () => {
+    const { container } = render(
+      <ThinColumns
+        title="Water"
+        summary="A summary."
+        columns={days}
+        emptyMessage="Not enough days yet"
+      />,
+    );
+
+    expect(partsNamed("thin-column")).toHaveLength(3);
+    expect(container.querySelectorAll("p")).toHaveLength(1);
+  });
+
   it("measures against the highest value it is given", () => {
     render(
       <ThinColumns
@@ -248,7 +281,12 @@ describe("NightBars", () => {
           { ...NIGHT, key: "b", title: "Tue 17 Nov", stages: [] },
           { ...NIGHT, key: "c", title: "Mon 16 Nov", span: null },
         ]}
-        words={{ night: "Night", score: "Score", asleep: "Asleep" }}
+        words={{
+          night: "Night",
+          score: "Score",
+          highestScore: "of 100",
+          asleep: "Asleep",
+        }}
         legend={{
           label: "Sleep stages",
           stages: [{ stage: "deep", label: "Deep" }],
@@ -288,6 +326,20 @@ describe("NightBars", () => {
     expect(reader).toHaveAttribute("aria-valuenow", "1");
     fireEvent.pointerMove(reader, { clientY: 50 });
     expect(reader).toHaveAttribute("aria-valuenow", "2");
+    vi.spyOn(reader, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 600, 240),
+    );
+    fireEvent.pointerMove(reader, { clientY: 50 });
+    expect(reader).toHaveAttribute("aria-valuenow", "1");
+    expect(partsNamed("night-tooltip")[0]?.dataset["side"]).toBe("below");
+    expect(partsNamed("night-tooltip")[0]?.style.top).toBe("80px");
+    fireEvent.pointerMove(reader, { clientY: 170 });
+    expect(reader).toHaveAttribute("aria-valuenow", "3");
+    expect(partsNamed("night-tooltip")[0]?.dataset["side"]).toBe("above");
+    expect(partsNamed("night-tooltip")[0]?.style.top).toBe("160px");
+    expect(partsNamed("night-tooltip")[0]).toHaveTextContent(
+      "Mon 16 Nov7 h 20 min · score 83",
+    );
     fireEvent.pointerLeave(reader);
     expect(partsNamed("night")[1]?.dataset["active"]).toBe("false");
   });
