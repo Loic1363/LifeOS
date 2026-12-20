@@ -35,6 +35,7 @@ import {
 import { recentAverage } from "./recent-averages";
 import type { StudioDrinksData } from "./studio-drinks-data";
 import { useDrinksAverages } from "./use-averages";
+import { useDayHistory } from "./use-day-history";
 
 const currentTime = (): Date => new Date();
 
@@ -76,8 +77,10 @@ export function StudioDrinks({
   const openGoals = useOpenGoals();
   const shown = useDrinksData(wording.language);
   const { averages, averageQueries } = useDrinksAverages(shown.today);
+  const { history, historyQueries } = useDayHistory(shown.today);
   const data: StudioDrinksData = {
     ...shown,
+    history,
     averages: {
       ...averages,
       soda: recentAverage(shown.days.map((day) => day.sodaMl)),
@@ -167,7 +170,7 @@ export function StudioDrinks({
       {(span) => (
         <>
           <LoadFailure
-            queries={[...data.queries, ...averageQueries]}
+            queries={[...data.queries, ...averageQueries, ...historyQueries]}
             message={words.loadFailed}
           />
           {pageAt(span)}

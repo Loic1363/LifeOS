@@ -11,7 +11,14 @@ const FREE_DAY: Noun = {
   one: "jour sans alcool",
   several: "jours sans alcool",
 };
+const DAY: Noun = { one: "jour", several: "jours" };
+const LOGGED_DAY: Noun = { one: "jour noté", several: "jours notés" };
 const WEEK: Noun = { one: "semaine", several: "semaines" };
+
+const notLoggedDays = (days: number): string =>
+  days === 0
+    ? ""
+    : ` ${count(days, { one: "jour non noté", several: "jours non notés" })}.`;
 
 function amountsOf({ water, coffees }: DayAmounts): readonly SentencePart[] {
   const amounts: SentencePart[] = [
@@ -263,6 +270,36 @@ export const studioDrinks: Messages["studioDrinks"] = {
     soda: "Soda",
     missing:
       "L’évolution sans alcool et le rythme demandent plus de poids notés et plus de jours.",
+  },
+  matrix: {
+    everyDay: "Chaque jour",
+    since: (day) => `Chaque jour depuis le ${day}`,
+    energySince: (day) =>
+      `Énergie de l’alcool et du soda, chaque jour depuis le ${day}`,
+    legend: "Sens des carrés",
+    drinkLevels: "1, 2, 3 verres ou plus",
+    currentStretch: "Période en cours",
+    withDrinks: "Avec de l’alcool",
+    less: "Moins",
+    more: "Plus",
+    energyParts: (alcohol, soda) => `alcool ${alcohol}, soda ${soda}`,
+    drinksSummary: (period, { drinks, withDrinks, free, notLogged }) =>
+      `${period} : ${count(drinks, DRINK)} sur ${count(withDrinks, DAY)}, ${count(free, FREE_DAY)}.${notLoggedDays(notLogged)}`,
+    alcoholFreeSummary: (period, { free, stretch, withDrinks, notLogged }) =>
+      `${period} : ${count(free, FREE_DAY)}, dont ${figure(stretch)} dans la période en cours, et ${count(withDrinks, DAY)} avec de l’alcool.${notLoggedDays(notLogged)}`,
+    amountSummary: (
+      period,
+      { total, highest, withAmount, logged, notLogged },
+    ) =>
+      `${period} : ${total} en tout, sur ${figure(withAmount)} des ${count(logged, LOGGED_DAY)}, ${highest} au maximum par jour.${notLoggedDays(notLogged)}`,
+  },
+  dots: {
+    legend: "Sens des points",
+    oneDrink: "Un verre",
+    over: (limit) => `Au-dessus de la limite de ${figure(limit)}`,
+    fullIsLimit: (drinks) =>
+      `Colonne pleine : ${count(drinks, DRINK)}, la limite`,
+    fullColumn: (drinks) => `Colonne pleine : ${count(drinks, DRINK)}`,
   },
   timerTitle: "Période en cours",
 };

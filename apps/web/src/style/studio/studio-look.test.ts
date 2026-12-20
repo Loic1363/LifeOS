@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { registryWithTestTheme } from "../../../test/test-themes";
+import { contrastRatio } from "../color/contrast";
 import { toCustomProperties } from "../custom-properties";
 import { themeRegistry } from "../registered-themes";
 import { contrastShortfallsOf } from "../theme-contrast";
@@ -89,6 +90,33 @@ describe("the look of Studio", () => {
             ({ name }) => !name.endsWith(AREA_SQUARE),
           ),
         ).toEqual([]);
+      }
+    },
+  );
+
+  it.each(themes)(
+    "keeps the levels of a day of $id apart from each other, and a day at zero apart from one that is not logged",
+    ({ theme }) => {
+      for (const { colors } of [
+        studioLookOf(theme),
+        studioLookOf(theme, true),
+      ]) {
+        const { window, matrix } = colors;
+        for (const ramp of [matrix.drinks, matrix.amount]) {
+          const levels = Object.values(ramp);
+          levels.slice(1).forEach((color, index) => {
+            expect(
+              contrastRatio(color, levels[index] ?? ""),
+              color,
+            ).toBeGreaterThanOrEqual(1.5);
+          });
+        }
+        expect(contrastRatio(matrix.stretch, matrix.free)).toBeGreaterThan(2);
+        expect(contrastRatio(matrix.amount.one, matrix.zero)).toBeGreaterThan(
+          2,
+        );
+        expect(contrastRatio(matrix.zero, window)).toBeGreaterThan(1.3);
+        expect(contrastRatio(matrix.missing, window)).toBeGreaterThan(2.4);
       }
     },
   );

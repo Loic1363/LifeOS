@@ -105,7 +105,9 @@ Studio has its own Drinks and Sleep, whose sub-pages are in the sidebar: opening
 | Drinks | Overview, Drinks, Alcohol-free days, Energy, Water, Coffee, Soda, Weight |
 | Sleep | Last night, All nights, Deep, REM, Light, Awake, 7 nights, 30 nights |
 
-On Overview and Last night, a strip of days chooses the day told by the sentence under it. The month figures and the alcohol-free ring always stay on today. `GET /api/days` gives, for each day, the number of alcoholic drinks (`alcoholicDrinks`) and the volume of soda (`sodaMl`) besides its other figures.
+On Overview and Last night, a strip of days chooses the day told by the sentence under it. The month figures and the alcohol-free ring always stay on today. `GET /api/days` gives, for each day, the number of alcoholic drinks (`alcoholicDrinks`), the volume of soda (`sodaMl`) and the energy of alcohol and of sugary drinks (`alcoholicKcal`, `sugaryKcal`) besides its other figures.
+
+Drinks, Alcohol-free days, Water, Coffee, Soda and Weight show every day since the start of the statistics, up to a year, as one square a day (ADR-0047). A day that is not logged is an outlined square, different from a day at zero. On Drinks, the weeks are columns of dots: one dot is one drink and a full column is the weekly limit.
 
 ## Language
 

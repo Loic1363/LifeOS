@@ -1,0 +1,95 @@
+.mark {
+  display: block;
+}
+
+.mark[data-mark="drinks-one"] {
+  background: var(--studio-color-matrix-drinks-one);
+}
+
+.mark[data-mark="drinks-two"] {
+  background: var(--studio-color-matrix-drinks-two);
+}
+
+.mark[data-mark="drinks-three"] {
+  background: var(--studio-color-matrix-drinks-three);
+}
+
+.mark[data-mark="drank"] {
+  background: var(--studio-color-matrix-drank);
+}
+
+.mark[data-mark="free"] {
+  background: var(--studio-color-matrix-free);
+}
+
+.mark[data-mark="stretch"] {
+  background: var(--studio-color-matrix-stretch);
+}
+
+.mark[data-mark="zero"] {
+  background: var(--studio-color-matrix-zero);
+}
+
+.mark[data-mark="amount-one"] {
+  background: var(--studio-color-matrix-amount-one);
+}
+
+.mark[data-mark="amount-two"] {
+  background: var(--studio-color-matrix-amount-two);
+}
+
+.mark[data-mark="amount-three"] {
+  background: var(--studio-color-matrix-amount-three);
+}
+
+.mark[data-mark="amount-four"] {
+  background: var(--studio-color-matrix-amount-four);
+}
+
+.mark[data-mark="missing"] {
+  border: var(--border-hairline) solid var(--studio-color-matrix-missing);
+}
+
+.mark[data-mark="dot-empty"] {
+  background: var(--studio-color-dot-empty);
+}
+
+.mark[data-mark="dot-drink"] {
+  background: var(--studio-color-dot-drink);
+}
+
+.mark[data-mark="dot-over"] {
+  background: var(--studio-color-dot-over);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.entry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatches {
+  display: inline-flex;
+  gap: var(--border-focus);
+}
+
+.swatch {
+  width: var(--studio-size-swatch);
+  height: var(--studio-size-swatch);
+  border-radius: var(--studio-radius-thin);
+}
+
+.swatch[data-mark^="dot-"] {
+  border-radius: var(--radius-full);
+}

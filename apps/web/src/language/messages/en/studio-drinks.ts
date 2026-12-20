@@ -9,7 +9,25 @@ const FREE_DAY: Noun = {
   one: "alcohol-free day",
   several: "alcohol-free days",
 };
+const DAY: Noun = { one: "day", several: "days" };
 const WEEK: Noun = { one: "week", several: "weeks" };
+
+export interface MatrixCounts {
+  readonly withDrinks: number;
+  readonly free: number;
+  readonly notLogged: number;
+}
+
+export interface MatrixAmounts {
+  readonly total: string;
+  readonly highest: string;
+  readonly withAmount: number;
+  readonly logged: number;
+  readonly notLogged: number;
+}
+
+const notLoggedDays = (days: number): string =>
+  days === 0 ? "" : ` ${count(days, DAY)} not logged.`;
 
 export interface DayAmounts {
   readonly water: string | null;
@@ -284,6 +302,53 @@ export const studioDrinks = {
     soda: "Soda",
     missing:
       "The change without alcohol and the pace need more weights and more days.",
+  },
+  matrix: {
+    everyDay: "Every day",
+    since: (day: string) => `Every day since ${day}`,
+    energySince: (day: string) =>
+      `Energy from alcohol and soda, every day since ${day}`,
+    legend: "Meaning of the squares",
+    drinkLevels: "1, 2, 3 or more drinks",
+    currentStretch: "Current stretch",
+    withDrinks: "With drinks",
+    less: "Less",
+    more: "More",
+    energyParts: (alcohol: string, soda: string) =>
+      `alcohol ${alcohol}, soda ${soda}`,
+    drinksSummary: (
+      period: string,
+      {
+        drinks,
+        withDrinks,
+        free,
+        notLogged,
+      }: MatrixCounts & { readonly drinks: number },
+    ) =>
+      `${period}: ${count(drinks, DRINK)} on ${count(withDrinks, DAY)}, ${count(free, FREE_DAY)}.${notLoggedDays(notLogged)}`,
+    alcoholFreeSummary: (
+      period: string,
+      {
+        free,
+        stretch,
+        withDrinks,
+        notLogged,
+      }: MatrixCounts & { readonly stretch: number },
+    ) =>
+      `${period}: ${count(free, FREE_DAY)}, of which ${String(stretch)} in the current stretch, and ${count(withDrinks, DAY)} with drinks.${notLoggedDays(notLogged)}`,
+    amountSummary: (
+      period: string,
+      { total, highest, withAmount, logged, notLogged }: MatrixAmounts,
+    ) =>
+      `${period}: ${total} in all, on ${String(withAmount)} of the ${count(logged, DAY)} logged, ${highest} at most in a day.${notLoggedDays(notLogged)}`,
+  },
+  dots: {
+    legend: "Meaning of the dots",
+    oneDrink: "One drink",
+    over: (limit: number) => `Above the limit of ${String(limit)}`,
+    fullIsLimit: (drinks: number) =>
+      `Full column: ${count(drinks, DRINK)}, the limit`,
+    fullColumn: (drinks: number) => `Full column: ${count(drinks, DRINK)}`,
   },
   timerTitle: "Current stretch",
 };

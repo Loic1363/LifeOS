@@ -1,7 +1,9 @@
 import type { InsightChart } from "@lifeos/contracts";
 import type { ReactElement } from "react";
 import {
+  DotColumns,
   FactList,
+  fullColumnOf,
   StudioBlock,
   StudioColumns,
   StudioNote,
@@ -26,11 +28,27 @@ import {
   type WeekChart,
 } from "./drinks-figures";
 import type { PeriodAverage } from "./recent-averages";
+import { DrinksMatrix } from "./DrinksMatrix";
 import { insightWithPeriod } from "./studio-insight";
 import type { StudioDrinksData } from "./studio-drinks-data";
 
 export interface DrinksChartProps {
   data: StudioDrinksData;
+}
+
+function useWeekInsight(
+  data: StudioDrinksData,
+  insightOf: InsightChart,
+  average: PeriodAverage | null,
+): ReturnType<typeof insightWithPeriod> {
+  const { studioWindow } = useWording().messages;
+  return insightWithPeriod(
+    data.insights,
+    insightOf,
+    average === null
+      ? null
+      : studioWindow.averagePeriod(studioWindow.over.weeks(average.periods)),
+  );
 }
 
 interface WeekColumnsProps {
@@ -53,13 +71,7 @@ function WeekColumns({
   limit,
 }: WeekColumnsProps): ReactElement {
   const { common, studioWindow } = useWording().messages;
-  const insight = insightWithPeriod(
-    data.insights,
-    insightOf,
-    average === null
-      ? null
-      : studioWindow.averagePeriod(studioWindow.over.weeks(average.periods)),
-  );
+  const insight = useWeekInsight(data, insightOf, average);
   return (
     <TrackColumns
       title={title}
@@ -95,6 +107,48 @@ export function DrinksPerWeek({ data }: DrinksChartProps): ReactElement {
       limit={
         limit === null ? undefined : { value: limit, label: words.limit(limit) }
       }
+    />
+  );
+}
+
+function DrinksDotColumns({ data }: DrinksChartProps): ReactElement {
+  const wording = useWording();
+  const { common, studioDrinks, studioWindow } = wording.messages;
+  const { charts: words, dots } = studioDrinks;
+  const { weeks, goals, averages } = data;
+  const limit = goals?.weeklyDrinkLimit ?? undefined;
+  const full = fullColumnOf(limit);
+  const chart = drinksPerWeek(weeks, goals, averages.drinks, wording);
+  const insight = useWeekInsight(data, "alcoholicDrinks", averages.drinks);
+  return (
+    <DotColumns
+      title={words.drinks}
+      summary={chart.summary}
+      note={
+        averages.drinks === null
+          ? undefined
+          : words.averageOver(...averageOverWeeks(averages.drinks, wording))
+      }
+      columns={chart.columns}
+      limit={limit}
+      legend={{
+        label: dots.legend,
+        entries: [
+          { marks: ["dot-drink"], label: dots.oneDrink },
+          ...(limit === undefined
+            ? []
+            : [{ marks: ["dot-over"] as const, label: dots.over(limit) }]),
+          {
+            marks: ["dot-empty"],
+            label:
+              full === limit ? dots.fullIsLimit(full) : dots.fullColumn(full),
+          },
+        ],
+      }}
+      insight={insight?.insight}
+      markedKey={insight?.markedKey}
+      inProgressLabel={studioWindow.inProgress}
+      emptyMessage={data.loading ? common.loading : studioWindow.notEnoughWeeks}
     />
   );
 }
@@ -192,7 +246,12 @@ function LastWeeks({
 export function DrinksSubPage({ data }: DrinksChartProps): ReactElement {
   return (
     <StudioColumns
-      main={<DrinksPerWeek data={data} />}
+      main={
+        <>
+          <DrinksDotColumns data={data} />
+          <DrinksMatrix data={data} view="drinks" />
+        </>
+      }
       side={
         <>
           <ThisMonth data={data} facts={["drinks", "units"]} />
@@ -214,7 +273,12 @@ export function AlcoholFreeSubPage({
   const words = useWording().messages.studioDrinks;
   return (
     <StudioColumns
-      main={<AlcoholFreeChart data={data} />}
+      main={
+        <>
+          <AlcoholFreeChart data={data} />
+          <DrinksMatrix data={data} view="alcohol-free" />
+        </>
+      }
       side={
         <>
           <StudioBlock title={words.timerTitle}>
@@ -273,20 +337,23 @@ export function DailySubPage({
   return (
     <StudioColumns
       main={
-        <ThinColumns
-          title={words.charts[view]}
-          summary={chart.summary}
-          note={words.period.days(data.days.length)}
-          columns={chart.columns}
-          firstLabel={chart.firstLabel}
-          lastLabel={chart.lastLabel}
-          size="lg"
-          insight={insight?.insight}
-          markedKey={insight?.markedKey}
-          emptyMessage={
-            data.loading ? common.loading : studioWindow.notEnoughDays
-          }
-        />
+        <>
+          <ThinColumns
+            title={words.charts[view]}
+            summary={chart.summary}
+            note={words.period.days(data.days.length)}
+            columns={chart.columns}
+            firstLabel={chart.firstLabel}
+            lastLabel={chart.lastLabel}
+            size="lg"
+            insight={insight?.insight}
+            markedKey={insight?.markedKey}
+            emptyMessage={
+              data.loading ? common.loading : studioWindow.notEnoughDays
+            }
+          />
+          <DrinksMatrix data={data} view={view} />
+        </>
       }
       side={
         <>
@@ -309,10 +376,13 @@ export function WeightSubPage({ data }: DrinksChartProps): ReactElement {
   return (
     <StudioColumns
       main={
-        <StudioBlock title={words.title}>
-          <FactList facts={facts} />
-          {!complete && <StudioNote>{words.missing}</StudioNote>}
-        </StudioBlock>
+        <>
+          <StudioBlock title={words.title}>
+            <FactList facts={facts} />
+            {!complete && <StudioNote>{words.missing}</StudioNote>}
+          </StudioBlock>
+          <DrinksMatrix data={data} view="energy" />
+        </>
       }
       side={
         month !== undefined && (

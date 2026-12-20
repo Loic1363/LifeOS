@@ -1,0 +1,94 @@
+.plot {
+  position: relative;
+}
+
+.columns {
+  --pitch: 0;
+  --dot: 0;
+  --rows: 0;
+  --column-gap: 0;
+
+  display: flex;
+  gap: var(--column-gap);
+  padding-top: var(--space-2);
+}
+
+.column {
+  --slot: 0;
+
+  position: relative;
+  display: flex;
+  flex: 0 0 var(--slot);
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.dots {
+  display: grid;
+  grid-auto-columns: var(--pitch);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows), var(--pitch));
+  transform: scaleY(-1);
+}
+
+.place {
+  display: grid;
+  place-items: center;
+}
+
+.dot {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--radius-full);
+}
+
+.column[data-active="true"] .dots {
+  opacity: var(--opacity-chart-active);
+}
+
+.value {
+  padding-top: var(--space-1);
+  color: var(--studio-color-text);
+  font: var(--studio-text-value);
+}
+
+.label {
+  position: relative;
+  align-self: stretch;
+  height: calc(var(--studio-size-column-labels) + var(--space-2));
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  text-align: center;
+}
+
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  white-space: nowrap;
+}
+
+.column[data-state="highlighted"] .label {
+  color: var(--studio-color-text);
+  font: var(--studio-text-label-strong);
+}
+
+.marker {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  left: 50%;
+  width: var(--border-focus);
+  height: var(--studio-size-meter);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-text);
+  transform: translateX(-50%);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}

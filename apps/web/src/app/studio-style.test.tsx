@@ -402,6 +402,113 @@ describe("Drinks in Studio", () => {
   });
 });
 
+describe("the day matrices and the dot columns in Studio", () => {
+  const squaresIn = (main: HTMLElement): HTMLElement[] => [
+    ...main.querySelectorAll<HTMLElement>('[data-part="matrix-day"]'),
+  ];
+
+  async function openedOn(path: string): Promise<HTMLElement> {
+    renderStyled(api, path, { styleId: "studio" });
+    return settled();
+  }
+
+  beforeEach(() => {
+    api.statisticsStart = {
+      chosen: "2026-10-19",
+      firstDay: "2026-10-20",
+      from: "2026-10-19",
+    };
+  });
+
+  it.each([
+    ["drinks", "Every day since 19 October"],
+    ["alcohol-free", "Every day since 19 October"],
+    ["water", "Every day since 19 October"],
+    ["coffee", "Every day since 19 October"],
+    ["soda", "Every day since 19 October"],
+    ["weight", "Energy from alcohol and soda, every day since 19 October"],
+  ])(
+    "show on %s every day since the start of the statistics",
+    async (view, title) => {
+      const main = await openedOn(`/areas/drinks?view=${view}`);
+      const squares = squaresIn(main);
+
+      expect(within(main).getByRole("figure", { name: title })).toBeVisible();
+      expect(squares).toHaveLength(31);
+      expect(squares[0]).toHaveAttribute("data-mark", "missing");
+      expect(
+        squares.slice(1).map((square) => square.dataset["mark"]),
+      ).not.toContain("missing");
+      expect(squares.at(-1)).toHaveAttribute("data-today", "true");
+    },
+  );
+
+  it.each([
+    "/areas/drinks",
+    "/areas/drinks?view=energy",
+    ...SLEEP_VIEWS.map((view) => `/areas/sleep?view=${view}`),
+  ])("leave %s as it was", async (path) => {
+    const main = await openedOn(path);
+
+    expect(squaresIn(main)).toHaveLength(0);
+    expect(main.querySelector('[data-part="dot-column"]')).toBeNull();
+  });
+
+  it("mark the current stretch, and start after a later fresh start", async () => {
+    const main = await openedOn("/areas/drinks?view=alcohol-free");
+    expect(
+      squaresIn(main).filter(({ dataset }) => dataset["mark"] === "stretch"),
+    ).toHaveLength(8);
+    cleanup();
+
+    api.updates.freshStart = {
+      ...api.updates.freshStart,
+      categoryStarts: {
+        ...api.updates.freshStart.categoryStarts,
+        drinks: "2026-11-09",
+      },
+    };
+    const later = await openedOn("/areas/drinks?view=water");
+    await vi.waitFor(() => {
+      expect(squaresIn(later)).toHaveLength(10);
+    });
+    expect(later).toHaveTextContent("Every day since 9 November");
+  });
+
+  it("read the days of Weight with the keyboard, both energies included", async () => {
+    const main = await openedOn("/areas/drinks?view=weight");
+    const reader = within(main).getByRole("slider");
+
+    fireEvent.focus(reader);
+    fireEvent.keyDown(reader, { key: "ArrowUp" });
+    expect(reader).toHaveAttribute(
+      "aria-valuetext",
+      "Tue 17 Nov: 140 kcal · alcohol 0 kcal, soda 140 kcal",
+    );
+    fireEvent.keyDown(reader, { key: "ArrowLeft" });
+    expect(reader).toHaveAttribute(
+      "aria-valuetext",
+      "Tue 10 Nov: 645 kcal · alcohol 645 kcal, soda 0 kcal",
+    );
+  });
+
+  it("count the drinks of a week in dots on Drinks, against the limit", async () => {
+    api.setGoals({ weeklyDrinkLimit: 3, weeklyAlcoholFreeDays: 5 });
+    const main = await openedOn("/areas/drinks?view=drinks");
+    const lastWeek = [...main.querySelectorAll('[data-part="dot-column"]')].at(
+      -2,
+    );
+
+    expect(
+      [...(lastWeek?.querySelectorAll("[data-mark]") ?? [])].map((dot) =>
+        dot.getAttribute("data-mark"),
+      ),
+    ).toEqual(["dot-drink", "dot-drink", "dot-drink"]);
+    expect(main).toHaveTextContent("Full column: 3 drinks, the limit");
+    expect(main.querySelector('[data-part="column"]')).toBeNull();
+  });
+});
+
 describe("Sleep in Studio", () => {
   it("opens on last night, and shows another night on request", async () => {
     renderStyled(api, "/areas/sleep", { styleId: "studio" });

@@ -87,6 +87,8 @@ export const daySummarySchema = z.strictObject({
   coffeeCups: z.int(),
   waterMl: z.int(),
   sodaMl: z.int().min(0),
+  alcoholicKcal: z.number().min(0),
+  sugaryKcal: z.number().min(0),
   hasMemo: z.boolean(),
 });
 

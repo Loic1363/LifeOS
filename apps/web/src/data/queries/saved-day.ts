@@ -20,6 +20,8 @@ export function toDaySummary(day: DayResponse): DaySummary {
     coffeeCups: day.totals.coffeeCups,
     waterMl: day.totals.volumeMlByType.water,
     sodaMl: day.totals.volumeMlByType.soda,
+    alcoholicKcal: day.totals.alcoholicKcal,
+    sugaryKcal: day.totals.sugaryKcal,
     hasMemo: day.memo !== null,
   };
 }

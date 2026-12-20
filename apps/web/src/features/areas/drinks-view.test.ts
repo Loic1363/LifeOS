@@ -75,6 +75,8 @@ function summary(overrides: Partial<DaySummary>): DaySummary {
     coffeeCups: 0,
     waterMl: 0,
     sodaMl: 0,
+    alcoholicKcal: 0,
+    sugaryKcal: 0,
     hasMemo: false,
     ...overrides,
   };

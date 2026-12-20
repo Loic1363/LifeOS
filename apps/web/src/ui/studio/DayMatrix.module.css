@@ -1,0 +1,87 @@
+.matrix {
+  --cell: 0;
+  --gap: 0;
+  --corner: 0;
+  --first-row: 1;
+  --pitch: calc(var(--cell) + var(--gap));
+
+  display: grid;
+  grid-template-columns: var(--studio-size-matrix-names) max-content;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+}
+
+.months {
+  position: relative;
+  grid-column: 2;
+  height: var(--studio-size-matrix-months);
+}
+
+.month {
+  --week: 0;
+
+  position: absolute;
+  left: calc(var(--week) * var(--pitch));
+  white-space: nowrap;
+}
+
+.names {
+  display: grid;
+  grid-column: 1;
+  grid-template-rows: repeat(7, var(--cell));
+  gap: var(--gap);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  height: var(--cell);
+  white-space: nowrap;
+}
+
+.area {
+  position: relative;
+}
+
+.squares {
+  display: grid;
+  grid-auto-columns: var(--cell);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--cell));
+  gap: var(--gap);
+}
+
+.square {
+  border-radius: var(--corner);
+}
+
+.square:first-child {
+  grid-row-start: var(--first-row);
+}
+
+.square[data-today="true"] {
+  outline: var(--border-focus) solid var(--studio-color-text);
+  outline-offset: var(--border-hairline);
+}
+
+.active {
+  --week: 0;
+  --row: 0;
+
+  position: absolute;
+  top: calc(var(--row) * var(--pitch));
+  left: calc(var(--week) * var(--pitch));
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: var(--corner);
+  outline: var(--border-focus) solid var(--studio-color-text);
+  pointer-events: none;
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
