@@ -335,12 +335,18 @@ describe("the day answers", () => {
       coffeeCups: 0,
       waterMl: 0,
       sodaMl: 330,
+      alcoholicKcal: 430,
+      sugaryKcal: 139.92,
       hasMemo: false,
     };
 
     expect(daySummarySchema.parse(summary)).toEqual(summary);
     expect(
       daySummarySchema.safeParse({ ...summary, alcoholicDrinks: 1.5 }).success,
+    ).toBe(false);
+    expect(
+      daySummarySchema.safeParse({ ...summary, alcoholicKcal: undefined })
+        .success,
     ).toBe(false);
     expect(
       daySummarySchema.safeParse({ ...summary, sodaMl: undefined }).success,

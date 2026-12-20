@@ -89,6 +89,7 @@ export function ChartFrame({
 export interface ChartTooltipProps {
   lead: string;
   value: string;
+  detail?: string | undefined;
   note?: string;
   x: number;
   y: number;
@@ -105,6 +106,7 @@ function alignmentAt(x: number, plotWidth: number): "start" | "center" | "end" {
 export function ChartTooltip({
   lead,
   value,
+  detail,
   note,
   x,
   y,
@@ -119,6 +121,9 @@ export function ChartTooltip({
     >
       <span className={styles["tooltipLead"]}>{lead}</span>
       <span className={styles["tooltipValue"]}>{value}</span>
+      {detail !== undefined && (
+        <span className={styles["tooltipLead"]}>{detail}</span>
+      )}
       {note !== undefined && (
         <span className={styles["tooltipNote"]}>{note}</span>
       )}

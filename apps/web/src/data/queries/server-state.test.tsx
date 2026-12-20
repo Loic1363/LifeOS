@@ -667,6 +667,8 @@ describe("toDaySummary", () => {
       coffeeCups: 2,
       waterMl: 1500,
       sodaMl: day.totals.volumeMlByType.soda,
+      alcoholicKcal: day.totals.alcoholicKcal,
+      sugaryKcal: day.totals.sugaryKcal,
       hasMemo: true,
     });
   });

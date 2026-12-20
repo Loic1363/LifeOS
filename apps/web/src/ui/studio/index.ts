@@ -1,9 +1,20 @@
 export {
+  AMOUNT_SCALE,
+  amountMarkOf,
+  drinksMarkOf,
+  type MatrixMark,
+  type DotMark,
+} from "./chart-marks";
+export { DayMatrix, type DayMatrixProps, type MatrixDay } from "./DayMatrix";
+export {
   DayStrip,
   type DayMark,
   type DayStripProps,
   type StripDay,
 } from "./DayStrip";
+export { DotColumns, type DotColumnsProps } from "./DotColumns";
+export { fullColumnOf } from "./dot-stacks";
+export { type LegendEntry, type MarkLegendProps } from "./MarkLegend";
 export {
   NightBars,
   type NightBarsProps,

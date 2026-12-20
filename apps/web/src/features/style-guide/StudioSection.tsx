@@ -1,6 +1,9 @@
 import type { ReactElement } from "react";
 import {
+  AMOUNT_SCALE,
+  DayMatrix,
   DayStrip,
+  DotColumns,
   FactList,
   NightBars,
   PillSentence,
@@ -10,6 +13,7 @@ import {
   StudioScope,
   ThinColumns,
   TrackColumns,
+  type MatrixDay,
   type NightBar,
   type StageName,
   type StripDay,
@@ -56,6 +60,20 @@ const SAMPLE_COLUMNS: readonly TrackColumn[] = SAMPLE_WEEKS.map(
         : index === SAMPLE_WEEKS.length - 2
           ? "highlighted"
           : undefined,
+  }),
+);
+
+const SAMPLE_MATRIX: readonly MatrixDay[] = Array.from(
+  { length: 60 },
+  (_, index) => ({
+    key: String(index),
+    title: `Day ${String(index + 1)}`,
+    month: index < 30 ? "Nov" : "Dec",
+    mark:
+      index % 13 === 4
+        ? "missing"
+        : (AMOUNT_SCALE[(index * 3) % AMOUNT_SCALE.length] ?? "zero"),
+    valueText: index % 13 === 4 ? "Not logged" : "A sample amount",
   }),
 );
 
@@ -160,6 +178,40 @@ export function StudioSection(): ReactElement {
             markedKey="W49"
             inProgressLabel="in progress"
             emptyMessage="Not enough weeks yet"
+          />
+        </GuideGroup>
+        <GuideGroup label="DotColumns · one dot a drink, a full column is the limit, the drinks above it beside">
+          <DotColumns
+            title="Drinks per week, in dots"
+            summary="Seven sample weeks."
+            columns={SAMPLE_COLUMNS}
+            limit={4}
+            legend={{
+              label: "Sample dots",
+              entries: [
+                { marks: ["dot-drink"], label: "One drink" },
+                { marks: ["dot-over"], label: "Above the limit of 4" },
+              ],
+            }}
+            inProgressLabel="in progress"
+            emptyMessage="Not enough weeks yet"
+          />
+        </GuideGroup>
+        <GuideGroup label="DayMatrix · one square a day, the days not logged outlined, today ringed">
+          <DayMatrix
+            titleFrom={() => "Every day"}
+            summaryOf={() => "Sixty sample days."}
+            days={SAMPLE_MATRIX}
+            firstRow={2}
+            weekdays={WEEKDAYS}
+            legend={{
+              label: "Sample squares",
+              entries: [
+                { before: "Less", marks: AMOUNT_SCALE, label: "More" },
+                { marks: ["missing"], label: "Not logged" },
+              ],
+            }}
+            emptyMessage="Not enough days yet"
           />
         </GuideGroup>
         <GuideGroup label="ThinColumns · a missing day, today in coral">

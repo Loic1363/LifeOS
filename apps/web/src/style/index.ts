@@ -42,7 +42,12 @@ export {
   interfaceStyleRegistry,
 } from "./registered-interface-styles";
 export { studioLookOf, type StudioLook } from "./studio/studio-look";
-export { studioDays, studioSizesPx } from "./studio/studio-tokens";
+export {
+  studioDays,
+  studioMatrixWeeks,
+  studioShares,
+  studioSizesPx,
+} from "./studio/studio-tokens";
 export { cubicBezierCss, easingOf, type Easing } from "./motion/cubic-bezier";
 export {
   formatCalendarRange,

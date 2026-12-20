@@ -44,6 +44,8 @@ function day(overrides: Partial<DaySummary> = {}): DaySummary {
     coffeeCups: 2,
     waterMl: 1500,
     sodaMl: 0,
+    alcoholicKcal: 0,
+    sugaryKcal: 0,
     hasMemo: false,
     ...overrides,
   };

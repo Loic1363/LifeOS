@@ -37,6 +37,29 @@ export interface StudioColors {
     readonly light: string;
     readonly awake: string;
   };
+  readonly matrix: {
+    readonly drinks: {
+      readonly one: string;
+      readonly two: string;
+      readonly three: string;
+    };
+    readonly drank: string;
+    readonly free: string;
+    readonly stretch: string;
+    readonly amount: {
+      readonly one: string;
+      readonly two: string;
+      readonly three: string;
+      readonly four: string;
+    };
+    readonly zero: string;
+    readonly missing: string;
+  };
+  readonly dot: {
+    readonly empty: string;
+    readonly drink: string;
+    readonly over: string;
+  };
 }
 
 export const studioDarkColors: StudioColors = {
@@ -71,6 +94,21 @@ export const studioDarkColors: StudioColors = {
     light: "#a3a3ae",
     awake: "#73737e",
   },
+  matrix: {
+    drinks: { one: "#b64a35", two: "#e2674f", three: "#ff9d88" },
+    drank: "#e2674f",
+    free: "#287c69",
+    stretch: "#5ad097",
+    amount: {
+      one: "#50708a",
+      two: "#6c90af",
+      three: "#93b7d6",
+      four: "#c6def4",
+    },
+    zero: "#36363d",
+    missing: "#5e5e68",
+  },
+  dot: { empty: "#36363d", drink: "#c4563f", over: "#ff9d88" },
 };
 
 export const studioLightColors: StudioColors = {
@@ -105,6 +143,21 @@ export const studioLightColors: StudioColors = {
     light: "#63636d",
     awake: "#8b8b95",
   },
+  matrix: {
+    drinks: { one: "#dd6b55", two: "#b93d26", three: "#7a2312" },
+    drank: "#dd6b55",
+    free: "#339a83",
+    stretch: "#11603a",
+    amount: {
+      one: "#7996af",
+      two: "#517695",
+      three: "#2f5677",
+      four: "#12334c",
+    },
+    zero: "#e0e0e6",
+    missing: "#a0a0aa",
+  },
+  dot: { empty: "#e0e0e6", drink: "#dd6b55", over: "#b93d26" },
 };
 
 export const studioWideDarkColors: StudioColors = {
@@ -121,6 +174,8 @@ export const studioWideDarkColors: StudioColors = {
   track: "#222222",
   trackLow: "#222222",
   trackHigh: "#222222",
+  matrix: { ...studioDarkColors.matrix, zero: "#333333", missing: "#5a5a5a" },
+  dot: { ...studioDarkColors.dot, empty: "#333333" },
 };
 
 export const studioWideLightColors: StudioColors = {
@@ -136,6 +191,8 @@ export const studioWideLightColors: StudioColors = {
   track: "#f5f5f5",
   trackLow: "#f5f5f5",
   trackHigh: "#f5f5f5",
+  matrix: { ...studioLightColors.matrix, zero: "#e0e0e0", missing: "#a0a0a0" },
+  dot: { ...studioLightColors.dot, empty: "#e0e0e0" },
 };
 
 const sans = { family: "sans" } as const;
@@ -200,6 +257,17 @@ export const studioSizesPx = {
   thinGap: 3,
   thinLeast: 3,
   swatch: 10,
+  matrixNames: 36,
+  matrixMonths: 20,
+  matrixCellLeast: 7,
+  matrixGapLeast: 2,
+  matrixCellPhone: 15,
+  matrixGapPhone: 4,
+  matrixName: 16,
+  dotPitch: 30,
+  dots: 204,
+  dotSlot: 44,
+  dotSlotPhone: 18,
   ring: 96,
   ringStroke: 8,
   sheetEntry: 44,
@@ -219,6 +287,16 @@ export const studioRadiiPx = {
   thin: 3,
   tabBar: 24,
   tab: 18,
+} as const;
+
+export const studioShares = {
+  matrixGap: 0.14,
+  matrixCorner: 0.22,
+  dot: 0.8,
+} as const;
+
+export const studioMatrixWeeks = {
+  least: 22,
 } as const;
 
 export const studioDays = {

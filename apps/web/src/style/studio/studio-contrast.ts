@@ -44,6 +44,22 @@ function textPairs(colors: StudioColors): readonly ContrastPair[] {
   ];
 }
 
+function dayMarksOf({ matrix, dot }: StudioColors): Named {
+  return [
+    ...Object.entries(matrix.drinks).map(
+      ([level, color]) => [`day with drinks, level ${level}`, color] as const,
+    ),
+    ...Object.entries(matrix.amount).map(
+      ([level, color]) => [`amount of a day, level ${level}`, color] as const,
+    ),
+    ["day with drinks beside a stretch", matrix.drank],
+    ["alcohol-free day", matrix.free],
+    ["day of the current stretch", matrix.stretch],
+    ["drink", dot.drink],
+    ["drink over the limit", dot.over],
+  ];
+}
+
 function markPairs(colors: StudioColors): readonly ContrastPair[] {
   const blocks: Named = [
     ["the window", colors.window],
@@ -73,6 +89,11 @@ function markPairs(colors: StudioColors): readonly ContrastPair[] {
     ...contrastPairsBetween("mark", "green mark", colors.green, blocks),
     ...Object.entries(colors.stage).flatMap(([stage, color]) =>
       contrastPairsBetween("mark", `${stage} sleep`, color, blocks),
+    ),
+    ...dayMarksOf(colors).flatMap(([name, color]) =>
+      contrastPairsBetween("mark", name, color, [
+        ["the window", colors.window],
+      ]),
     ),
   ];
 }

@@ -93,6 +93,8 @@ function daySummaryFields(view: DayView): unknown {
     coffeeCups: view.totals.coffeeCups,
     waterMl: view.totals.volumeMlByType.water,
     sodaMl: view.totals.volumeMlByType.soda,
+    alcoholicKcal: quantityValue(view.totals.alcoholicKcal),
+    sugaryKcal: quantityValue(view.totals.sugaryKcal),
     hasMemo: view.day.memo !== null,
   };
 }

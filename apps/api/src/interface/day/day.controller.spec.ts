@@ -789,6 +789,8 @@ describe("GET /api/days", () => {
       coffeeCups: 2,
       waterMl: 1000,
       sodaMl: 500,
+      alcoholicKcal: 515,
+      sugaryKcal: 212,
       hasMemo: true,
     });
     expect(body.days[1]).toMatchObject({
@@ -799,6 +801,8 @@ describe("GET /api/days", () => {
       alcoholicDrinks: 0,
       alcoholUnits: 0,
       sodaMl: 0,
+      alcoholicKcal: 0,
+      sugaryKcal: 0,
       hasMemo: false,
     });
   });
