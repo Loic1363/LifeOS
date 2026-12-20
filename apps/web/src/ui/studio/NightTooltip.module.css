@@ -1,0 +1,40 @@
+.place {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.place[data-side="below"] {
+  transform: translateY(var(--space-1));
+}
+
+.place[data-side="above"] {
+  transform: translateY(calc(-100% - var(--space-1)));
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-hairline) solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font: var(--text-tick);
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  color: var(--color-text-primary);
+  font: var(--text-body-strong);
+  font-variant-numeric: tabular-nums;
+}

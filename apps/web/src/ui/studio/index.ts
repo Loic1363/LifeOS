@@ -12,7 +12,7 @@ export {
 export type { NightBar, NightSpan, NightStage } from "./night-clock";
 export { PillSentence, type PillSentenceProps } from "./PillSentence";
 export { ProgressRing, type ProgressRingProps } from "./ProgressRing";
-export type { PhoneTab, SourceEntry, SourceSection } from "./source-entries";
+export type { PhoneTab } from "./window-entries";
 export {
   FactList,
   StageLegend,
@@ -34,7 +34,12 @@ export {
 export { StudioPopover, type StudioPopoverProps } from "./StudioPopover";
 export { StudioButton, type StudioButtonProps } from "./StudioButton";
 export { StudioScope, type StudioScopeProps } from "./StudioScope";
-export { studioSpanAt, type StudioSpan } from "./studio-span";
+export {
+  fillsWindowAt,
+  isTightAt,
+  studioSpanAt,
+  type StudioSpan,
+} from "./studio-span";
 export { StudioWindow, type StudioWindowProps } from "./StudioWindow";
 export {
   ThinColumns,

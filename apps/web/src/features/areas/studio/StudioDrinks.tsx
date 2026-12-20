@@ -1,4 +1,4 @@
-import type { CalendarDateText, GoalsResponse } from "@lifeos/contracts";
+import type { CalendarDateText } from "@lifeos/contracts";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { Tuning2Icon } from "@solar-icons/react/linear/tuning-2";
 import { useState, type ReactElement } from "react";
@@ -62,30 +62,6 @@ function valuesOf(data: StudioDrinksData, wording: Wording): DrinksValues {
           soda: dailyChartOf("soda", days, averages.soda, wording).today,
         }),
   };
-}
-
-function GoalsFoot({
-  goals,
-}: {
-  goals: GoalsResponse | undefined;
-}): ReactElement | null {
-  const words = useWording().messages.studioDrinks.goals;
-  if (goals === undefined) {
-    return null;
-  }
-  const { weeklyDrinkLimit, weeklyAlcoholFreeDays } = goals;
-  return (
-    <>
-      <p>{words.title}</p>
-      {weeklyDrinkLimit === null && weeklyAlcoholFreeDays === null && (
-        <p>{words.none}</p>
-      )}
-      {weeklyDrinkLimit !== null && <p>{words.drinks(weeklyDrinkLimit)}</p>}
-      {weeklyAlcoholFreeDays !== null && (
-        <p>{words.alcoholFree(weeklyAlcoholFreeDays)}</p>
-      )}
-    </>
-  );
 }
 
 export function StudioDrinks({
@@ -154,7 +130,6 @@ export function StudioDrinks({
       current={view}
       sections={drinksSections(valuesOf(data, wording), views, wording)}
       tabs={drinksTabs(wording)}
-      foot={<GoalsFoot goals={data.goals} />}
       actions={
         <>
           {onEditLastDrink !== undefined && lastDrinkDay !== null && (

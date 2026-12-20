@@ -59,8 +59,6 @@ export const studioSleep: Messages["studioSleep"] = {
   nightsTo: (nights, day) => `${String(nights)} nuits jusqu’au ${day}`,
   goToNight: "Aller à une nuit",
   chooseNight: "Nuit à afficher",
-  listNote:
-    "Le nombre à côté de chaque nuit est son score de sommeil, sur 100.",
   strip: {
     label: "Choisir une nuit",
     scored: (day, score) => `Nuit jusqu’au ${day} : score ${String(score)}`,
@@ -100,6 +98,7 @@ export const studioSleep: Messages["studioSleep"] = {
     title: "Nuit par nuit",
     night: "Nuit",
     score: "Score",
+    highestScore: "sur 100",
     asleep: "Sommeil",
     lastNight: "Dernière nuit",
     noScore: "Aucun score",

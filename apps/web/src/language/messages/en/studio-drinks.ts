@@ -166,12 +166,6 @@ export const studioDrinks = {
   },
   editLastDrink: "Edit last drink",
   editGoals: "Edit goals",
-  goals: {
-    title: "Goals",
-    drinks: (drinks: number) => `${count(drinks, DRINK)} a week at most`,
-    alcoholFree: (days: number) => `${count(days, FREE_DAY)} a week`,
-    none: "No weekly goal is set.",
-  },
   strip: {
     label: "Choose a day",
     drinks: (day: string, drinks: number) => `${day}: ${count(drinks, DRINK)}`,
@@ -269,6 +263,7 @@ export const studioDrinks = {
     atTarget: "Weeks at the target",
     limit: "Weekly limit",
     target: "Weekly target",
+    notSet: "Not set",
     ofWeeks: (some: number, weeks: number) =>
       `${String(some)} of ${count(weeks, WEEK)}`,
     todayOnly: (today: string) => `${today} today`,

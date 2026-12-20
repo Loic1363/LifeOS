@@ -9,6 +9,7 @@ import { ServerUnreachablePage } from "../features/errors/ServerUnreachablePage"
 import { GarminKeyBanner } from "../features/garmin/GarminKeyBanner";
 import { GarminSyncControl } from "../features/garmin/GarminSyncControl";
 import { GoalsPanelProvider } from "../features/goals/GoalsPanelProvider";
+import { useStyleChoice } from "../features/settings/StyleChoiceProvider";
 import { ProfilePanelProvider } from "../features/profile/ProfilePanelProvider";
 import { RewardsProvider } from "../features/rewards/RewardsProvider";
 import {
@@ -19,6 +20,7 @@ import {
   AppShell,
   Icon,
   IconButton,
+  PageNavigationProvider,
   SearchField,
   useIsOverridden,
   useNarrowViewport,
@@ -76,6 +78,7 @@ function useOnWindowedArea(): boolean {
 
 function LayoutContent(): ReactElement {
   const server = useServerReachability();
+  const { interfaceStyle } = useStyleChoice();
   const updating = useUpdatesWatching();
   const onCalendar = useMatch(CALENDAR_PATH) !== null;
   const onFiles = useMatch(FILES_FOLDER_PATH) !== null;
@@ -87,6 +90,7 @@ function LayoutContent(): ReactElement {
     <AppShell
       sidebar={<AppSidebar />}
       bleed={fillsThePage && !unreachable}
+      continuousTopBar={interfaceStyle.continuousTopBar === true}
       topBarStart={<TopBarSearch />}
       topBarEnd={<TopBarActions />}
     >
@@ -115,7 +119,9 @@ export function AppLayout(): ReactElement {
                 void navigate(operationDetailsPath(operationId));
               }}
             >
-              <LayoutContent />
+              <PageNavigationProvider>
+                <LayoutContent />
+              </PageNavigationProvider>
             </UpdatesProvider>
           </RewardsProvider>
         </CalendarPanelProvider>

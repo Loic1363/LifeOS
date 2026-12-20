@@ -1,5 +1,6 @@
 import { useMemo, type ReactElement, type ReactNode } from "react";
 import { studioLookOf } from "../../style";
+import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
 import { ThemeScope, useTheme } from "../theme/ThemeProvider";
 
 export interface StudioScopeProps {
@@ -12,7 +13,8 @@ export function StudioScope({
   children,
 }: StudioScopeProps): ReactElement {
   const theme = useTheme();
-  const look = useMemo(() => studioLookOf(theme), [theme]);
+  const onPhone = useNarrowViewport();
+  const look = useMemo(() => studioLookOf(theme, onPhone), [theme, onPhone]);
   return (
     <ThemeScope
       theme={look.theme}

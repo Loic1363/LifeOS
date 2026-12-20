@@ -307,10 +307,7 @@
   display: flex;
   flex: 1;
   min-height: 0;
-  margin: var(--space-2);
   overflow: hidden;
-  border: var(--border-hairline) solid var(--color-hairline);
-  border-radius: var(--radius-xl);
   background: var(--color-surface-raised);
 }
 
@@ -323,18 +320,6 @@
   padding: var(--space-2);
   border-right: var(--border-hairline) solid var(--color-hairline);
   background: var(--color-surface-sidebar);
-}
-
-.previewDots {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.previewDot {
-  width: var(--size-status-dot);
-  height: var(--size-status-dot);
-  border-radius: var(--radius-full);
-  background: var(--color-border-control);
 }
 
 .previewSourceLine {

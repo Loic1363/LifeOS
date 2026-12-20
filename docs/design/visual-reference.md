@@ -98,9 +98,14 @@ The Atlas style (ADR-0039), the default style since Task 0056, arranges Today as
 - **Rail.** "Logged today" at 16 px with "Edit" at the right, then one row per entry: the colour square and the name at 14 px in the secondary colour at the left, the value at 14 px in weight 500 and its detail at 13 px in the muted colour at the right; Mood and Energy as five short steps of 4 px and "n / 5". A row without data says "Not logged" in the muted colour with "Log". Then "Records" at 16 px: every record of Source, the most recent first, the name at the left, the value in weight 500 and the date in the muted colour in two right-aligned columns; when the rail is stacked, the two most recent.
 
 ## Drinks and Sleep, Studio style
-The Studio style (ADR-0045) puts Drinks and Sleep in a window: a lighter panel with rounded corners on a darker ground, a toolbar with round buttons and three decorative dots, a large title with the date under it, and a source list of every sub-page with tree lines and a value beside each name (`docs/reports/0068-studio-style-part-1/`).
+The Studio style (ADR-0045, ADR-0046) puts Drinks and Sleep in a window that fills the space under the top bar, edge to edge: a toolbar with round buttons and a title with the date beside it. The sidebar holds every sub-page, with tree lines and a value beside each name (`docs/reports/0070-studio-sidebar-drill-down/`).
 
-- Coral has three roles. Solid, with dark text: the chosen day, and nothing else. Muted: the current page of the list and the pills of a sentence. Bright: rings, the highlighted column and small text.
+- Two backgrounds on a wide screen, the sidebar and the page, one step lighter; the sentence, the cards and the chart tracks share one more step. In the light theme, the page is white and they share one step darker. The phone keeps its own greys.
+- The sidebar slides in 200 ms between the main menu and the sub-pages, to the left to go in, to the right to come back. The sub-pages have the width, the fonts and the selected item of the main menu. "›" marks the open area in the main menu.
+- The top bar and the logo are one band, with one background and one hairline under it. The sidebar and its hairline start below, so the band stays still while the sidebar slides or scrolls.
+- The first page of each area fits one screen on a page of 1920 × 960 px: its charts and rows grow to the height of the window, and its two columns end together.
+
+- Coral has three roles. Solid, with dark text: the chosen day, and nothing else. Muted: the current page on the phone and the pills of a sentence. Bright: rings, the highlighted column and small text.
 - Green means alcohol-free or a good score. The other columns and the light and awake stages are greys.
 - Columns stand on tracks; nights are bars on a clock scale; thirty days are thin columns. One column is in coral.
 - A sentence with colored pills sums up the chosen day, with its own wording for every situation.

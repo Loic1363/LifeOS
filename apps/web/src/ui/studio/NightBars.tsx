@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactElement } from "react";
 import { studioSizesPx } from "../../style";
-import { ChartTooltip, type ChartInsight } from "../charts/ChartFrame";
+import type { ChartInsight } from "../charts/ChartFrame";
 import { useChartStyle } from "../charts/use-chart-style";
 import { useElementWidth } from "../GroupedList/use-element-width";
 import {
@@ -12,6 +12,7 @@ import {
   type NightBar,
 } from "./night-clock";
 import styles from "./NightBars.module.css";
+import { NightTooltip } from "./NightTooltip";
 import { StageLegend, type StageLegendProps } from "./StudioBlock";
 import { StudioFigure } from "./StudioFigure";
 import { useActiveRow } from "./use-active-row";
@@ -19,6 +20,7 @@ import { useActiveRow } from "./use-active-row";
 export interface NightBarsWords {
   readonly night: string;
   readonly score: string;
+  readonly highestScore: string;
   readonly asleep: string;
 }
 
@@ -106,7 +108,10 @@ export function NightBars({
   const { wording } = useChartStyle();
   const charts = wording.messages.charts;
   const [clock, clockWidth] = useElementWidth();
-  const { index, reader } = useActiveRow(nights.length, studioSizesPx.nightRow);
+  const { index, rowHeight, reader } = useActiveRow(
+    nights.length,
+    studioSizesPx.nightRow,
+  );
   const scale = clockScaleOf(nights, clockWidth, HOUR_LABEL_WIDTH);
   const active = index === null ? undefined : nights[index];
   const read = active ?? nights[0];
@@ -118,10 +123,13 @@ export function NightBars({
       aside={<StageLegend {...legend} />}
     >
       {(summaryId) => (
-        <div>
+        <div className={styles["frame"]}>
           <div className={styles["head"]} aria-hidden="true">
             <span>{words.night}</span>
-            <span>{words.score}</span>
+            <span>
+              {words.score}
+              <span className={styles["highest"]}> {words.highestScore}</span>
+            </span>
             <div ref={clock} className={styles["hours"]}>
               {hoursWithRoom(scale, clockWidth).map((hour) => (
                 <span
@@ -178,12 +186,12 @@ export function NightBars({
               {...reader}
             />
             {active !== undefined && index !== null && (
-              <ChartTooltip
+              <NightTooltip
                 lead={active.title}
                 value={active.valueText}
-                x={studioSizesPx.nightName + clockWidth / 2}
-                y={index * studioSizesPx.nightRow}
-                plotWidth={2 * studioSizesPx.nightName + clockWidth}
+                row={index}
+                rows={nights.length}
+                rowHeight={rowHeight}
               />
             )}
           </div>

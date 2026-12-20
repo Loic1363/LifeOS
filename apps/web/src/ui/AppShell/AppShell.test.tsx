@@ -10,9 +10,14 @@ import { AppShell } from "./AppShell";
 
 const { breakpointsPx } = defaultScale;
 
-function SampleShell(): ReactElement {
+function SampleShell({
+  continuousTopBar = false,
+}: {
+  continuousTopBar?: boolean;
+}): ReactElement {
   return (
     <AppShell
+      continuousTopBar={continuousTopBar}
       sidebar={
         <nav aria-label="Sample">
           <a href="#somewhere">Somewhere</a>
@@ -54,6 +59,22 @@ describe("AppShell on a wide screen", () => {
     setViewportWidth(breakpointsPx.narrow);
     const { container } = render(<SampleShell />);
     expect(container.firstChild).toHaveAttribute("data-layout", "wide");
+  });
+});
+
+describe("the continuous top bar", () => {
+  it("is drawn only when asked for, and only beside the sidebar", () => {
+    const { container, rerender } = render(<SampleShell />);
+    expect(container.firstChild).not.toHaveAttribute("data-band");
+
+    rerender(<SampleShell continuousTopBar />);
+    expect(container.firstChild).toHaveAttribute("data-band", "true");
+  });
+
+  it("does not exist on a narrow screen", () => {
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    const { container } = render(<SampleShell continuousTopBar />);
+    expect(container.firstChild).not.toHaveAttribute("data-band");
   });
 });
 

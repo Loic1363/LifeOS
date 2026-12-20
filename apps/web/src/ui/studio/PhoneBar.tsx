@@ -1,14 +1,15 @@
 import type { ReactElement } from "react";
 import { Icon } from "../Icon/Icon";
+import type { PageEntry } from "../Sidebar/page-navigation";
 import { useWording } from "../wording/WordingProvider";
 import styles from "./PhoneBar.module.css";
-import type { PhoneTab, SourceEntry } from "./source-entries";
+import type { PhoneTab } from "./window-entries";
 import { StudioLink } from "./StudioLink";
 
 export interface PhoneBarProps {
   label: string;
   tabs: readonly PhoneTab[];
-  entries: readonly SourceEntry[];
+  entries: readonly PageEntry[];
   current: string;
   onOpen: (key: string) => void;
 }

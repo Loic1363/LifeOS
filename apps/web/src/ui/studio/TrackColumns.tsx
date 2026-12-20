@@ -8,6 +8,7 @@ import { useChartStyle } from "../charts/use-chart-style";
 import { useChartWidth } from "../charts/use-chart-width";
 import { EmptySurface } from "../EmptySurface/EmptySurface";
 import { labelsFit, shareOf, slotCenters, slotWidth } from "./column-slots";
+import { isCrossedByLimit, limitSideOf } from "./limit-place";
 import { StudioFigure } from "./StudioFigure";
 import styles from "./TrackColumns.module.css";
 
@@ -92,7 +93,15 @@ function Plot({
               )}
               {column.value > 0 && <span className={styles["fill"]} />}
               {(everyLabel || column.state === "highlighted") && (
-                <span className={styles["value"]} data-alone={!everyLabel}>
+                <span
+                  className={styles["value"]}
+                  data-alone={!everyLabel}
+                  data-crossed={isCrossedByLimit(
+                    column.value,
+                    limit?.value,
+                    highest,
+                  )}
+                >
                   {column.valueLabel}
                 </span>
               )}
@@ -110,6 +119,11 @@ function Plot({
             <span
               className={styles["limit"]}
               data-part="limit"
+              data-side={limitSideOf(
+                columns.map((column) => column.value),
+                limit.value,
+                highest,
+              )}
               style={shareStyle(shareOf(limit.value, highest))}
             >
               <span className={styles["limitLabel"]}>{limit.label}</span>

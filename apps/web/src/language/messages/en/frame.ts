@@ -8,6 +8,10 @@ export const frame = {
   help: "Help",
   notifications: "Notifications",
   sidebar: {
+    mainMenu: "Main menu",
+    backToMainMenu: "Back to the main menu",
+    otherAreas: "Other areas",
+    otherAreasFrom: (area: string) => `${area}: go to another area`,
     today: "Today",
     routines: "Routines",
     areas: "Areas",

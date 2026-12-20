@@ -6,46 +6,35 @@ import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
 import { BottomSheet } from "../BottomSheet/BottomSheet";
 import { useElementWidth } from "../GroupedList/use-element-width";
 import { Icon } from "../Icon/Icon";
-import { useModalFocus } from "../overlay/use-modal-focus";
+import {
+  usePublishedNavigation,
+  type PageEntry,
+  type PageSection,
+} from "../Sidebar/page-navigation";
 import { useWording } from "../wording/WordingProvider";
 import { PhoneBar, PhoneSiblings } from "./PhoneBar";
+import { PhonePageList } from "./PhonePageList";
+import { StudioButton } from "./StudioButton";
+import { StudioScope } from "./StudioScope";
+import { studioSpanAt, type StudioSpan } from "./studio-span";
+import styles from "./StudioWindow.module.css";
 import {
   entriesOf,
   neighborsOf,
   siblingsOnPhone,
   type PhoneTab,
-  type SourceEntry,
-  type SourceSection,
-} from "./source-entries";
-import { SourceList } from "./SourceList";
-import { StudioButton } from "./StudioButton";
-import { StudioScope } from "./StudioScope";
-import { listStaysOpenAt, studioSpanAt, type StudioSpan } from "./studio-span";
-import styles from "./StudioWindow.module.css";
+} from "./window-entries";
 
 export interface StudioWindowProps {
   area: string;
   title: string;
   subtitle: string;
   current: string;
-  sections: readonly SourceSection[];
+  sections: readonly PageSection[];
   tabs: readonly PhoneTab[];
-  foot?: ReactNode;
   actions?: ReactNode;
   onOpen: (key: string) => void;
   children: (span: StudioSpan) => ReactNode;
-}
-
-const DOTS = ["close", "fold", "grow"] as const;
-
-function WindowDots(): ReactElement {
-  return (
-    <span className={styles["dots"]} data-part="window-dots" aria-hidden="true">
-      {DOTS.map((dot) => (
-        <span key={dot} className={styles["dot"]} data-dot={dot} />
-      ))}
-    </span>
-  );
 }
 
 function Steps({
@@ -53,7 +42,7 @@ function Steps({
   current,
   onOpen,
 }: {
-  entries: readonly SourceEntry[];
+  entries: readonly PageEntry[];
   current: string;
   onOpen: (key: string) => void;
 }): ReactElement {
@@ -87,38 +76,6 @@ function Steps({
   );
 }
 
-function FoldedList({
-  label,
-  onClose,
-  children,
-}: {
-  label: string;
-  onClose: () => void;
-  children: ReactNode;
-}): ReactElement {
-  const { container, keepFocusInside } = useModalFocus(onClose);
-  return (
-    <>
-      <div
-        className={styles["scrim"]}
-        data-testid="source-list-scrim"
-        onClick={onClose}
-      />
-      <div
-        ref={container}
-        className={styles["drawer"]}
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        tabIndex={-1}
-        onKeyDown={keepFocusInside}
-      >
-        {children}
-      </div>
-    </>
-  );
-}
-
 function useFoldedSections(): [ReadonlySet<string>, (key: string) => void] {
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const toggle = (key: string): void => {
@@ -140,7 +97,6 @@ export function StudioWindow({
   current,
   sections,
   tabs,
-  foot,
   actions,
   onOpen,
   children,
@@ -149,67 +105,48 @@ export function StudioWindow({
   const onPhone = useNarrowViewport();
   const [frame, width] = useElementWidth();
   const [folded, toggleFold] = useFoldedSections();
-  const [listShown, setListShown] = useState(true);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const span = studioSpanAt(width, onPhone);
-  const beside = listStaysOpenAt(span);
   const entries = entriesOf(sections);
   const siblings = siblingsOnPhone(tabs, entries, current);
   const currentLabel = entries.find((entry) => entry.key === current)?.label;
   const listLabel = words.pages(area);
+  usePublishedNavigation(
+    onPhone
+      ? null
+      : { title: area, label: listLabel, current, sections, onOpen },
+  );
 
-  if (beside && drawerOpen) {
-    setDrawerOpen(false);
+  if (!onPhone && sheetOpen) {
+    setSheetOpen(false);
   }
 
-  const closeDrawer = (): void => {
-    setDrawerOpen(false);
-  };
-  const openEntry = (key: string): void => {
-    closeDrawer();
+  const openFromSheet = (key: string): void => {
+    setSheetOpen(false);
     onOpen(key);
   };
-  const list = (
-    <SourceList
-      label={listLabel}
-      sections={sections}
-      current={current}
-      folded={folded}
-      foot={foot}
-      onFold={toggleFold}
-      onOpen={openEntry}
-    />
-  );
-  const listVisible = beside ? listShown : drawerOpen;
 
   return (
-    <StudioScope className={styles["ground"]}>
+    <StudioScope className={styles["place"]}>
       <div
         ref={frame}
         className={styles["window"]}
         data-style="studio"
         data-span={span}
-        data-list={beside && listShown ? "beside" : "away"}
       >
         <div className={styles["toolbar"]} role="group" aria-label={area}>
-          <div className={styles["lead"]}>
-            <WindowDots />
+          {onPhone ? (
             <StudioButton
               glyph={PanelLeftIcon}
-              label={listVisible ? words.hideList : words.showList}
-              expanded={listVisible}
+              label={sheetOpen ? words.hideList : words.showList}
+              expanded={sheetOpen}
               onClick={() => {
-                if (beside) {
-                  setListShown(!listShown);
-                } else {
-                  setDrawerOpen(!drawerOpen);
-                }
+                setSheetOpen(!sheetOpen);
               }}
             />
-          </div>
-          {!onPhone && (
+          ) : (
             <>
-              <Steps entries={entries} current={current} onOpen={openEntry} />
+              <Steps entries={entries} current={current} onOpen={onOpen} />
               <p className={styles["path"]} data-part="path">
                 {area}
                 <Icon glyph={AltArrowRightIcon} size="sm" />
@@ -219,34 +156,24 @@ export function StudioWindow({
           )}
           <div className={styles["actions"]}>{actions}</div>
         </div>
-        <div className={styles["body"]}>
-          {beside && listShown && (
-            <div className={styles["source"]}>{list}</div>
-          )}
-          {!onPhone && drawerOpen && (
-            <FoldedList label={listLabel} onClose={closeDrawer}>
-              {list}
-            </FoldedList>
-          )}
-          <div
-            className={styles["scroller"]}
-            data-testid="studio-scroller"
-            key={current}
-          >
-            <div className={styles["page"]}>
-              <header className={styles["header"]}>
-                <h1 className={styles["title"]}>{title}</h1>
-                <p className={styles["subtitle"]}>{subtitle}</p>
-              </header>
-              {onPhone && siblings.length > 0 && (
-                <PhoneSiblings
-                  entries={siblings}
-                  current={current}
-                  onOpen={openEntry}
-                />
-              )}
-              {children(span)}
-            </div>
+        <div
+          className={styles["scroller"]}
+          data-testid="studio-scroller"
+          key={current}
+        >
+          <div className={styles["page"]}>
+            <header className={styles["header"]}>
+              <h1 className={styles["title"]}>{title}</h1>
+              <p className={styles["subtitle"]}>{subtitle}</p>
+            </header>
+            {onPhone && siblings.length > 0 && (
+              <PhoneSiblings
+                entries={siblings}
+                current={current}
+                onOpen={onOpen}
+              />
+            )}
+            {children(span)}
           </div>
         </div>
         {onPhone && (
@@ -256,14 +183,23 @@ export function StudioWindow({
               tabs={tabs}
               entries={entries}
               current={current}
-              onOpen={openEntry}
+              onOpen={onOpen}
             />
             <BottomSheet
-              open={drawerOpen}
+              open={sheetOpen}
               label={listLabel}
-              onClose={closeDrawer}
+              onClose={() => {
+                setSheetOpen(false);
+              }}
             >
-              {list}
+              <PhonePageList
+                label={listLabel}
+                sections={sections}
+                current={current}
+                folded={folded}
+                onFold={toggleFold}
+                onOpen={openFromSheet}
+              />
             </BottomSheet>
           </>
         )}

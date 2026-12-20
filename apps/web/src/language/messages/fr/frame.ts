@@ -10,6 +10,10 @@ export const frame: Messages["frame"] = {
   help: "Aide",
   notifications: "Notifications",
   sidebar: {
+    mainMenu: "Menu principal",
+    backToMainMenu: "Revenir au menu principal",
+    otherAreas: "Autres domaines",
+    otherAreasFrom: (area) => `${area} : aller à un autre domaine`,
     today: "Aujourd’hui",
     routines: "Routines",
     areas: "Domaines",

@@ -17,6 +17,34 @@
   border-right: var(--border-hairline) solid var(--color-hairline);
 }
 
+.shell[data-band="true"] .rail {
+  padding-right: var(--border-hairline);
+  border-right: none;
+  background: var(--color-surface-topbar);
+}
+
+.shell[data-band="true"] .rail::before,
+.shell[data-band="true"] .rail::after {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  content: "";
+  pointer-events: none;
+}
+
+.shell[data-band="true"] .rail::before {
+  top: 0;
+  left: 0;
+  height: var(--size-topbar);
+  border-bottom: var(--border-hairline) solid var(--color-hairline);
+}
+
+.shell[data-band="true"] .rail::after {
+  top: var(--size-topbar);
+  bottom: 0;
+  border-right: var(--border-hairline) solid var(--color-hairline);
+}
+
 .main {
   display: flex;
   flex: 1;

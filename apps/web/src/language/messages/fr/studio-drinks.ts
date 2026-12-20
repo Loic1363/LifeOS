@@ -153,12 +153,6 @@ export const studioDrinks: Messages["studioDrinks"] = {
   },
   editLastDrink: "Modifier le dernier verre",
   editGoals: "Modifier les objectifs",
-  goals: {
-    title: "Objectifs",
-    drinks: (drinks) => `${count(drinks, DRINK)} par semaine au maximum`,
-    alcoholFree: (days) => `${count(days, FREE_DAY)} par semaine`,
-    none: "Aucun objectif par semaine n’est fixé.",
-  },
   strip: {
     label: "Choisir un jour",
     drinks: (day, drinks) => `${day} : ${count(drinks, DRINK)}`,
@@ -249,6 +243,7 @@ export const studioDrinks: Messages["studioDrinks"] = {
     atTarget: "Semaines à l’objectif",
     limit: "Limite par semaine",
     target: "Objectif par semaine",
+    notSet: "Non fixé",
     ofWeeks: (some, weeks) => `${figure(some)} sur ${count(weeks, WEEK)}`,
     todayOnly: (today) => `${today} aujourd’hui`,
     todayAndAverage: (today, average, over) =>

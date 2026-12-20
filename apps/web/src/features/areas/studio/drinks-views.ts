@@ -7,7 +7,7 @@ import { WaterdropIcon } from "@solar-icons/react/linear/waterdrop";
 import { WidgetIcon } from "@solar-icons/react/linear/widget";
 import { WineglassIcon } from "@solar-icons/react/linear/wineglass";
 import type { Wording } from "../../../style";
-import type { PhoneTab, SourceEntry, SourceSection } from "../../../ui";
+import type { PhoneTab, PageEntry, PageSection } from "../../../ui";
 import type { AreaViews } from "../area-views";
 
 export const DRINKS_VIEWS = [
@@ -55,9 +55,9 @@ export function drinksSections(
   values: DrinksValues,
   views: AreaViews,
   wording: Wording,
-): readonly SourceSection[] {
+): readonly PageSection[] {
   const { sections } = wording.messages.studioDrinks;
-  const entry = (view: DrinksView): SourceEntry => ({
+  const entry = (view: DrinksView): PageEntry => ({
     key: view,
     label: drinksLabelOf(view, wording),
     href: views.hrefOf(addressedView(view)),
