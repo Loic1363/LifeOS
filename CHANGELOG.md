@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.17.0] — 2026-12-21
+
+- 0073 — Studio Drinks in the layout of direction B ([report](docs/reports/0073-studio-drinks-tabs.md))
+
 ## [0.16.0] — 2026-12-20
 
 - 0072 — Studio: day matrices and dot columns from direction B ([report](docs/reports/0072-studio-day-matrices.md))
