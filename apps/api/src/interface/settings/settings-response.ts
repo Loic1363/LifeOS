@@ -6,5 +6,6 @@ export function toSettingsResponse(settings: Settings): SettingsResponse {
     themeId: settings.themeId,
     styleId: settings.styleId,
     language: settings.language,
+    drinksLayout: settings.drinksLayout,
   });
 }

@@ -1,0 +1,75 @@
+.figures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.figures[data-row="true"] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  color: var(--studio-color-text);
+  font: var(--studio-text-figure);
+}
+
+.unit {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-figure-unit);
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: var(--studio-size-chip);
+  margin-top: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--studio-radius-chip);
+  background: var(--studio-color-pill-neutral-surface);
+  color: var(--studio-color-pill-neutral-text);
+  font: var(--studio-text-note);
+}
+
+.chip[data-tone="coral"] {
+  background: var(--studio-color-pill-coral-surface);
+  color: var(--studio-color-pill-coral-text);
+}
+
+.chip[data-tone="green"] {
+  background: var(--studio-color-pill-green-surface);
+  color: var(--studio-color-pill-green-text);
+}
+
+.note {
+  margin-top: var(--border-focus);
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+[data-span="single"] .figures,
+[data-span="phone"] .figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-3);
+}

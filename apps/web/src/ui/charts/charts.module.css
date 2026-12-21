@@ -358,6 +358,10 @@
   transform: translate(-50%, calc(-100% - var(--space-3)));
 }
 
+.tooltip[data-fits-text="true"] {
+  max-width: none;
+}
+
 .tooltip[data-align="start"] {
   transform: translate(0, calc(-100% - var(--space-3)));
 }

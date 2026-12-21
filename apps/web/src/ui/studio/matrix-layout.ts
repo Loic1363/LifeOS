@@ -1,4 +1,10 @@
-import { studioMatrixWeeks, studioShares, studioSizesPx } from "../../style";
+import {
+  studioMatrixWeeks,
+  studioShares,
+  studioSizesPx,
+  studioTabsMatrixWeeks,
+  studioTabsSizesPx,
+} from "../../style";
 
 export const DAYS_OF_A_WEEK = 7;
 
@@ -7,6 +13,7 @@ export interface MatrixLayout {
   readonly gap: number;
   readonly pitch: number;
   readonly weeks: number;
+  readonly names: number;
   readonly hiddenDays: number;
   readonly firstRow: number;
 }
@@ -16,6 +23,49 @@ export interface MatrixSpace {
   readonly firstRow: number;
   readonly width: number;
   readonly onPhone: boolean;
+  readonly inTabs?: boolean;
+  readonly numbered?: boolean;
+}
+
+interface MatrixRules {
+  readonly leastCell: number;
+  readonly leastGap: number;
+  readonly names: number;
+  readonly fewestWeeks: number;
+  readonly mostWeeks: number;
+  readonly largestPitch: number;
+}
+
+function windowRules(onPhone: boolean): MatrixRules {
+  return {
+    leastCell: onPhone
+      ? studioSizesPx.matrixCellPhone
+      : studioSizesPx.matrixCellLeast,
+    leastGap: onPhone
+      ? studioSizesPx.matrixGapPhone
+      : studioSizesPx.matrixGapLeast,
+    names: studioSizesPx.matrixNames,
+    fewestWeeks: studioMatrixWeeks.least,
+    mostWeeks: Infinity,
+    largestPitch: Infinity,
+  };
+}
+
+function tabsRules(onPhone: boolean, numbered: boolean): MatrixRules {
+  const sizes = studioTabsSizesPx;
+  const [leastCell, leastGap] = onPhone
+    ? [sizes.matrixCellPhone, sizes.matrixGapPhone]
+    : numbered
+      ? [sizes.matrixCellNumbered, sizes.matrixGapNumbered]
+      : [sizes.matrixCellLeast, sizes.matrixGapLeast];
+  return {
+    leastCell,
+    leastGap,
+    names: onPhone ? 0 : sizes.matrixNames,
+    fewestWeeks: 1,
+    mostWeeks: numbered ? studioTabsMatrixWeeks.most : Infinity,
+    largestPitch: sizes.matrixPitch,
+  };
 }
 
 export function matrixLayoutOf({
@@ -23,23 +73,24 @@ export function matrixLayoutOf({
   firstRow,
   width,
   onPhone,
+  inTabs = false,
+  numbered = false,
 }: MatrixSpace): MatrixLayout {
-  const leastGap = onPhone
-    ? studioSizesPx.matrixGapPhone
-    : studioSizesPx.matrixGapLeast;
-  const leastCell = onPhone
-    ? studioSizesPx.matrixCellPhone
-    : studioSizesPx.matrixCellLeast;
+  const { leastCell, leastGap, names, fewestWeeks, mostWeeks, largestPitch } =
+    inTabs ? tabsRules(onPhone, numbered) : windowRules(onPhone);
   const leastPitch = leastCell + leastGap;
-  const room = Math.max(0, width - studioSizesPx.matrixNames + leastGap);
-  const fitting = Math.max(1, Math.floor(room / leastPitch));
+  const room = Math.max(0, width - names + leastGap);
+  const fitting = Math.min(
+    mostWeeks,
+    Math.max(1, Math.floor(room / leastPitch)),
+  );
   const allWeeks = Math.ceil((firstRow + days) / DAYS_OF_A_WEEK);
   const weeks = Math.min(allWeeks, fitting);
   const hiddenDays =
     weeks === allWeeks ? 0 : (allWeeks - weeks) * DAYS_OF_A_WEEK - firstRow;
   const pitch = Math.max(
     leastPitch,
-    Math.floor(room / Math.max(weeks, studioMatrixWeeks.least)),
+    Math.min(largestPitch, Math.floor(room / Math.max(weeks, fewestWeeks))),
   );
   const gap = Math.max(leastGap, Math.round(pitch * studioShares.matrixGap));
   return {
@@ -47,6 +98,7 @@ export function matrixLayoutOf({
     gap,
     pitch,
     weeks,
+    names,
     hiddenDays,
     firstRow: hiddenDays === 0 ? firstRow : 0,
   };

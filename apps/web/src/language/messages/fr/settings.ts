@@ -26,6 +26,13 @@ export const settings: Messages["settings"] = {
       default: "Par défaut",
       "default-dark": "Par défaut sombre",
     },
+    drinksLayout: {
+      title: "Disposition de Boissons",
+      description: "Comment le style Studio dispose la page Boissons.",
+      names: { tabs: "Onglets", sidebar: "Barre latérale" },
+      saveFailed:
+        "La disposition de Boissons n’a pas pu être enregistrée. La précédente a été remise.",
+    },
     themeSaveFailed:
       "Le thème n’a pas pu être enregistré. Le précédent a été remis.",
     styleSaveFailed:

@@ -1,0 +1,119 @@
+.plot {
+  position: relative;
+}
+
+.columns {
+  --cell: 0;
+  --gap: 0;
+  --corner: 0;
+
+  position: relative;
+  display: flex;
+  padding-top: var(--space-2);
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.squares {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--gap);
+  padding-top: var(--gap);
+}
+
+.square {
+  position: relative;
+  width: var(--cell);
+  height: var(--cell);
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: var(--studio-color-dot-empty);
+}
+
+.fill {
+  --share: 1;
+
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--share) * 100%);
+}
+
+.column[data-active="true"] .squares {
+  opacity: var(--opacity-chart-active);
+}
+
+.target {
+  --above: 0;
+
+  position: absolute;
+  top: calc(
+    var(--space-2) + var(--above) * (var(--cell) + var(--gap)) + var(--gap) /
+      2 - var(--border-hairline)
+  );
+  right: 0;
+  left: 0;
+  border-top: var(--border-focus) dashed var(--studio-color-text);
+}
+
+.value {
+  padding-top: var(--space-1);
+  color: var(--studio-color-text);
+  font: var(--studio-text-value);
+}
+
+.label {
+  position: relative;
+  align-self: stretch;
+  height: calc(var(--studio-size-column-labels) + var(--space-2));
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  text-align: center;
+}
+
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  white-space: nowrap;
+}
+
+.column[data-state="highlighted"] .label {
+  color: var(--studio-color-text);
+  font: var(--studio-text-label-strong);
+}
+
+.marker {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  left: 50%;
+  width: var(--border-focus);
+  height: var(--studio-size-meter);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-text);
+  transform: translateX(-50%);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--space-1);
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}

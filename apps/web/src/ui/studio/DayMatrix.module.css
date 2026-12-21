@@ -11,6 +11,14 @@
   font: var(--studio-text-label);
 }
 
+.matrix[data-names="false"] {
+  grid-template-columns: max-content;
+}
+
+.matrix[data-names="false"] .months {
+  grid-column: 1;
+}
+
 .months {
   position: relative;
   grid-column: 2;
@@ -52,7 +60,14 @@
 }
 
 .square {
+  display: grid;
+  place-items: center;
   border-radius: var(--corner);
+  font: var(--studio-text-square-number);
+}
+
+.matrix[data-numbers="small"] .square {
+  font: var(--studio-text-square-number-small);
 }
 
 .square:first-child {

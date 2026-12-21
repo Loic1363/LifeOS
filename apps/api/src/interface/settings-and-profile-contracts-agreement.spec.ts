@@ -1,5 +1,7 @@
 import {
+  DEFAULT_DRINKS_LAYOUT as CONTRACT_DEFAULT_DRINKS_LAYOUT,
   DEFAULT_LANGUAGE as CONTRACT_DEFAULT_LANGUAGE,
+  DRINKS_LAYOUTS as CONTRACT_DRINKS_LAYOUTS,
   LANGUAGES as CONTRACT_LANGUAGES,
   BIRTH_DATE_EARLIEST as CONTRACT_BIRTH_DATE_EARLIEST,
   COVER_UPLOAD_MEDIA_TYPES,
@@ -37,6 +39,10 @@ import {
 } from "../domain/profile/profile.js";
 import { DEFAULT_LANGUAGE, LANGUAGES } from "../domain/language/language.js";
 import {
+  DEFAULT_DRINKS_LAYOUT,
+  DRINKS_LAYOUTS,
+} from "../domain/settings/drinks-layout.js";
+import {
   DEFAULT_STYLE_ID,
   DEFAULT_THEME_ID,
   STYLE_ID_MAX_LENGTH,
@@ -54,6 +60,11 @@ describe("settings contracts and the API", () => {
   it("start on the same theme", () => {
     expect(DEFAULT_THEME_ID).toBe(CONTRACT_DEFAULT_THEME_ID);
     expect(isThemeId(CONTRACT_DEFAULT_THEME_ID)).toBe(true);
+  });
+
+  it("know the same layouts of Drinks and start on the same one", () => {
+    expect(DRINKS_LAYOUTS).toEqual(CONTRACT_DRINKS_LAYOUTS);
+    expect(DEFAULT_DRINKS_LAYOUT).toBe(CONTRACT_DEFAULT_DRINKS_LAYOUT);
   });
 
   it("have the same rule for a theme identifier", () => {

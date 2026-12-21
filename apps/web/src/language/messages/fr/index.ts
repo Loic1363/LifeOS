@@ -13,6 +13,7 @@ import { routines } from "./routines";
 import { settings } from "./settings";
 import { statistics } from "./statistics";
 import { studioDrinks } from "./studio-drinks";
+import { studioDrinksTabs } from "./studio-drinks-tabs";
 import { studioSleep } from "./studio-sleep";
 import { studioWindow } from "./studio-window";
 import { today } from "./today";
@@ -33,6 +34,7 @@ const messages: Messages = {
   settings,
   statistics,
   studioDrinks,
+  studioDrinksTabs,
   studioSleep,
   studioWindow,
   today,

@@ -20,6 +20,12 @@ export const settings = {
       default: "Default",
       "default-dark": "Default Dark",
     },
+    drinksLayout: {
+      title: "Drinks layout",
+      description: "How the Studio style arranges the Drinks page.",
+      names: { tabs: "Tabs", sidebar: "Sidebar" },
+      saveFailed: "Couldn't save the Drinks layout. It was put back.",
+    },
     themeSaveFailed: "Couldn't save the theme. It was put back.",
     styleSaveFailed: "Couldn't save the style. It was put back.",
     missingTheme: (stored: string, shown: string) =>

@@ -38,22 +38,27 @@ export interface DotSpace {
   readonly width: number;
   readonly gap: number;
   readonly leastSlot: number;
+  readonly largestPitch?: number;
+  readonly height?: number;
 }
 
 export function dotLayoutOf(
   values: readonly number[],
   limit: number | undefined,
-  { width, gap, leastSlot }: DotSpace,
+  {
+    width,
+    gap,
+    leastSlot,
+    largestPitch = studioSizesPx.dotPitch,
+    height = studioSizesPx.dots,
+  }: DotSpace,
 ): DotLayout {
   const rows = fullColumnOf(limit);
   const stacks = values.map((value) => Math.max(1, Math.ceil(value / rows)));
   const room = width - gap * Math.max(0, values.length - 1);
   const neededAt = (pitch: number): number =>
     total(stacks.map((count) => Math.max(leastSlot, count * pitch)));
-  let pitch = Math.max(
-    1,
-    Math.floor(Math.min(studioSizesPx.dotPitch, studioSizesPx.dots / rows)),
-  );
+  let pitch = Math.max(1, Math.floor(Math.min(largestPitch, height / rows)));
   while (pitch > 1 && neededAt(pitch) > room) {
     pitch -= 1;
   }

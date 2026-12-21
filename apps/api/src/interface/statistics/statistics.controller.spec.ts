@@ -210,6 +210,7 @@ describe("/api/statistics/start", () => {
       themeId: "default-dark",
       styleId: "source",
       language: "fr",
+      drinksLayout: "sidebar",
       statisticsFrom: null,
     });
     await change("2026-11-25", 200);

@@ -4,6 +4,10 @@ import {
   languageNamed,
 } from "../../domain/language/language.js";
 import {
+  DEFAULT_DRINKS_LAYOUT,
+  drinksLayoutNamed,
+} from "../../domain/settings/drinks-layout.js";
+import {
   DEFAULT_SETTINGS,
   type Settings,
 } from "../../domain/settings/settings.js";
@@ -25,6 +29,8 @@ export class PrismaSettingsRepository implements SettingsRepository {
           themeId: row.themeId,
           styleId: row.styleId,
           language: languageNamed(row.language) ?? DEFAULT_LANGUAGE,
+          drinksLayout:
+            drinksLayoutNamed(row.drinksLayout) ?? DEFAULT_DRINKS_LAYOUT,
           statisticsFrom:
             row.statisticsFrom === null
               ? null
@@ -37,6 +43,7 @@ export class PrismaSettingsRepository implements SettingsRepository {
       themeId: settings.themeId,
       styleId: settings.styleId,
       language: settings.language,
+      drinksLayout: settings.drinksLayout,
       statisticsFrom:
         settings.statisticsFrom === null
           ? null

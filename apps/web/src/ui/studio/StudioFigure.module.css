@@ -37,6 +37,12 @@
   font: var(--studio-text-note);
 }
 
+.line {
+  flex: 1 1 100%;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
 .insight {
   flex: 1 1 100%;
   color: var(--studio-color-secondary);

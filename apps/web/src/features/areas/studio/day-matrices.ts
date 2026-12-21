@@ -17,13 +17,14 @@ export type MatrixView =
 
 export type MatrixFigures = Omit<DayMatrixProps, "emptyMessage">;
 
-interface DayFigure {
+export interface DayFigure {
   readonly mark: MatrixMark;
   readonly text: string;
-  readonly detail?: string;
+  readonly detail?: string | undefined;
+  readonly number?: string;
 }
 
-interface Reading {
+export interface Reading {
   readonly figureOf: (day: DaySummary) => DayFigure;
   readonly legend: readonly LegendEntry[];
   readonly summaryOf: (
@@ -36,7 +37,7 @@ interface Reading {
 const A_MONDAY = "2026-01-05";
 const DAYS_AFTER_MONDAY = [0, 1, 2, 3, 4, 5, 6] as const;
 
-const isFree = (day: DaySummary): boolean =>
+export const isFree = (day: DaySummary): boolean =>
   day.logged && day.alcoholicDrinks === 0;
 
 export function isInCurrentStretch(
@@ -103,7 +104,7 @@ function alcoholFreeReading(
   };
 }
 
-interface Amount {
+export interface Amount {
   readonly value: (day: DaySummary) => number;
   readonly text: (value: number) => string;
   readonly detail?: (day: DaySummary) => string;
@@ -129,22 +130,23 @@ function amountOf(
   };
 }
 
-function amountReading(
+export function amountReading(
   { value, text, detail }: Amount,
   history: readonly DaySummary[],
   { messages }: Wording,
+  scale: readonly MatrixMark[] = AMOUNT_SCALE,
 ): Reading {
   const { matrix } = messages.studioDrinks;
   const highest = Math.max(0, ...history.map(value));
   return {
     figureOf: (day) => ({
-      mark: amountMarkOf(value(day), highest),
+      mark: amountMarkOf(value(day), highest, scale),
       text: text(value(day)),
       ...(detail === undefined || value(day) === 0
         ? {}
         : { detail: detail(day) }),
     }),
-    legend: [{ before: matrix.less, marks: AMOUNT_SCALE, label: matrix.more }],
+    legend: [{ before: matrix.less, marks: scale, label: matrix.more }],
     summaryOf: (period, logged, notLogged) => {
       const values = logged.map(value);
       return matrix.amountSummary(period, {
@@ -174,20 +176,14 @@ function readingOf(
   }
 }
 
-export function dayMatrixOf(
-  view: MatrixView,
+export function matrixFiguresOf(
+  { figureOf, legend, summaryOf }: Reading,
+  titleSince: (day: string) => string,
   history: readonly DaySummary[],
-  stretch: AlcoholFreeStretchResponse | undefined,
   wording: Wording,
 ): MatrixFigures {
   const { formats, messages } = wording;
   const { matrix, summaries, week } = messages.studioDrinks;
-  const { figureOf, legend, summaryOf } = readingOf(
-    view,
-    history,
-    stretch,
-    wording,
-  );
   const first = history[0];
   const last = history.at(-1);
   const byDate = new Map(history.map((day) => [day.date, day]));
@@ -198,20 +194,20 @@ export function dayMatrixOf(
       ? day
       : `${day} ${String(date.getFullYear())}`;
   };
-  const titleSince = view === "energy" ? matrix.energySince : matrix.since;
   return {
     days: history.map((day): MatrixDay => {
       const date = toLocalDate(day.date);
-      const figure = day.logged
+      const figure: DayFigure = day.logged
         ? figureOf(day)
-        : { mark: "missing" as const, text: week.notLogged };
+        : { mark: "missing", text: week.notLogged };
       return {
         key: day.date,
         title: formats.formatDate(date),
         month: formats.formatMonth(date),
         mark: figure.mark,
         valueText: figure.text,
-        detail: "detail" in figure ? figure.detail : undefined,
+        detail: figure.detail,
+        number: figure.number,
       };
     }),
     firstRow: first === undefined ? 0 : isoWeekdayOf(first.date) - 1,
@@ -239,4 +235,19 @@ export function dayMatrixOf(
           );
     },
   };
+}
+
+export function dayMatrixOf(
+  view: MatrixView,
+  history: readonly DaySummary[],
+  stretch: AlcoholFreeStretchResponse | undefined,
+  wording: Wording,
+): MatrixFigures {
+  const { matrix } = wording.messages.studioDrinks;
+  return matrixFiguresOf(
+    readingOf(view, history, stretch, wording),
+    view === "energy" ? matrix.energySince : matrix.since,
+    history,
+    wording,
+  );
 }

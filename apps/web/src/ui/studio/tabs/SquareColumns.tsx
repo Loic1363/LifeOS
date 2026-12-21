@@ -1,0 +1,239 @@
+import type { CSSProperties, ReactElement, ReactNode } from "react";
+import { studioShares, studioTabsSizesPx } from "../../../style";
+import { useNarrowViewport } from "../../AppShell/use-narrow-viewport";
+import { ChartTooltip, type ChartInsight } from "../../charts/ChartFrame";
+import { useActivePoint } from "../../charts/use-active-point";
+import { useChartStyle } from "../../charts/use-chart-style";
+import { useChartWidth } from "../../charts/use-chart-width";
+import { EmptySurface } from "../../EmptySurface/EmptySurface";
+import type { MatrixMark } from "../chart-marks";
+import marks from "../chart-marks.module.css";
+import { slotCenters, slotWidth } from "../column-slots";
+import { filledSharesOf, squarePitchOf } from "./square-stacks";
+import styles from "./SquareColumns.module.css";
+import { StudioFigure } from "../StudioFigure";
+import type { TrackColumn } from "../TrackColumns";
+
+export interface SquareColumn extends TrackColumn {
+  readonly mark: MatrixMark;
+}
+
+export interface SquareColumnsProps {
+  title: string;
+  summary: string;
+  lines?: readonly string[] | undefined;
+  columns: readonly SquareColumn[];
+  step: number;
+  rows: number;
+  target?: number | undefined;
+  names: "columns" | "ends";
+  insight?: ChartInsight | undefined;
+  markedKey?: string | undefined;
+  inProgressLabel?: string;
+  emptyMessage: string;
+  aside?: ReactNode;
+}
+
+interface PlotProps extends Pick<
+  SquareColumnsProps,
+  | "title"
+  | "columns"
+  | "step"
+  | "rows"
+  | "target"
+  | "names"
+  | "markedKey"
+  | "inProgressLabel"
+> {
+  summaryId: string;
+  width: number;
+}
+
+const LEAST_COLUMNS = 2;
+
+function Squares({
+  column,
+  step,
+  rows,
+}: {
+  column: SquareColumn;
+  step: number;
+  rows: number;
+}): ReactElement {
+  return (
+    <span className={styles["squares"]}>
+      {filledSharesOf(column.value, step, rows).map((share, index) => (
+        <span key={index} className={styles["square"]}>
+          {share > 0 && (
+            <span
+              className={`${marks["mark"] ?? ""} ${styles["fill"] ?? ""}`}
+              data-mark={column.mark}
+              data-part="filled-square"
+              style={{ "--share": String(share) } as CSSProperties}
+            />
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function ColumnNames({
+  column,
+  short,
+  inProgressLabel,
+}: {
+  column: SquareColumn;
+  short: boolean;
+  inProgressLabel: string | undefined;
+}): ReactElement {
+  return (
+    <>
+      <span className={styles["value"]}>{column.valueLabel}</span>
+      <span className={styles["label"]}>
+        {short ? (column.shortLabel ?? column.label) : column.label}
+        {column.state === "in-progress" && inProgressLabel !== undefined && (
+          <span className={styles["progress"]}>{inProgressLabel}</span>
+        )}
+      </span>
+    </>
+  );
+}
+
+function Plot({
+  title,
+  columns,
+  step,
+  rows,
+  target,
+  names,
+  markedKey,
+  inProgressLabel,
+  summaryId,
+  width,
+}: PlotProps): ReactElement {
+  const words = useChartStyle().wording.messages.charts;
+  const onPhone = useNarrowViewport();
+  const slot = slotWidth(columns.length, width, 0);
+  const pitch = squarePitchOf(rows, slot);
+  const gap = Math.max(
+    studioTabsSizesPx.squareGapLeast,
+    Math.round(pitch * studioShares.matrixGap),
+  );
+  const cell = pitch - gap;
+  const centers = slotCenters(columns.length, width, 0);
+  const { index, reader } = useActivePoint(centers);
+  const active = index === null ? undefined : columns[index];
+  const read = active ?? columns.at(-1);
+  const named = names === "columns";
+  return (
+    <>
+      <div
+        className={styles["columns"]}
+        aria-hidden="true"
+        style={
+          {
+            "--cell": `${String(cell)}px`,
+            "--gap": `${String(gap)}px`,
+            "--corner": `${String(cell * studioShares.matrixCorner)}px`,
+          } as CSSProperties
+        }
+      >
+        {columns.map((column) => (
+          <div
+            key={column.key}
+            className={styles["column"]}
+            data-part="square-column"
+            data-state={column.state ?? "plain"}
+            data-active={column === active}
+          >
+            {column.key === markedKey && (
+              <span className={styles["marker"]} data-part="insight-marker" />
+            )}
+            <Squares column={column} step={step} rows={rows} />
+            {named && (
+              <ColumnNames
+                column={column}
+                short={onPhone || slot < studioTabsSizesPx.squareWeek}
+                inProgressLabel={inProgressLabel}
+              />
+            )}
+          </div>
+        ))}
+        {target !== undefined && (
+          <span
+            className={styles["target"]}
+            data-part="target-line"
+            style={
+              { "--above": String(Math.max(0, rows - target)) } as CSSProperties
+            }
+          />
+        )}
+      </div>
+      {!named && (
+        <p className={styles["ends"]} aria-hidden="true">
+          <span>{columns[0]?.label}</span>
+          <span>{columns.at(-1)?.label}</span>
+        </p>
+      )}
+      <div
+        className={styles["reader"]}
+        aria-label={named ? words.weekByWeek(title) : words.barByBar(title)}
+        aria-describedby={summaryId}
+        aria-valuetext={
+          read === undefined
+            ? undefined
+            : words.reading(read.title, read.valueText)
+        }
+        {...reader}
+      />
+      {active !== undefined && index !== null && (
+        <ChartTooltip
+          lead={active.title}
+          value={active.valueText}
+          x={centers[index] ?? 0}
+          y={0}
+          plotWidth={width}
+        />
+      )}
+    </>
+  );
+}
+
+export function SquareColumns({
+  title,
+  summary,
+  lines,
+  columns,
+  insight,
+  emptyMessage,
+  aside,
+  ...plot
+}: SquareColumnsProps): ReactElement {
+  const [area, width] = useChartWidth();
+  return (
+    <StudioFigure
+      title={title}
+      summary={summary}
+      lines={lines}
+      insight={insight}
+      aside={aside}
+    >
+      {(summaryId) => (
+        <div ref={area} className={styles["plot"]}>
+          {columns.length >= LEAST_COLUMNS ? (
+            <Plot
+              {...plot}
+              title={title}
+              columns={columns}
+              summaryId={summaryId}
+              width={width}
+            />
+          ) : (
+            <EmptySurface message={emptyMessage} size="sm" />
+          )}
+        </div>
+      )}
+    </StudioFigure>
+  );
+}

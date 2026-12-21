@@ -1,5 +1,5 @@
-import type { CSSProperties, ReactElement } from "react";
-import { studioShares, studioSizesPx } from "../../style";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
+import { studioShares, studioSizesPx, studioTabsSizesPx } from "../../style";
 import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
 import { ChartTooltip, type ChartInsight } from "../charts/ChartFrame";
 import { useActivePoint } from "../charts/use-active-point";
@@ -19,7 +19,10 @@ export interface DotColumnsProps {
   note?: string | undefined;
   columns: readonly TrackColumn[];
   limit?: number | undefined;
-  legend: MarkLegendProps;
+  legend?: MarkLegendProps | undefined;
+  lines?: readonly string[] | undefined;
+  aside?: ReactNode;
+  inTabs?: boolean;
   insight?: ChartInsight | undefined;
   markedKey?: string | undefined;
   inProgressLabel: string;
@@ -28,7 +31,7 @@ export interface DotColumnsProps {
 
 interface PlotProps extends Pick<
   DotColumnsProps,
-  "title" | "columns" | "limit" | "markedKey" | "inProgressLabel"
+  "title" | "columns" | "limit" | "markedKey" | "inProgressLabel" | "inTabs"
 > {
   summaryId: string;
   width: number;
@@ -42,19 +45,25 @@ function Plot({
   limit,
   markedKey,
   inProgressLabel,
+  inTabs = false,
   summaryId,
   width,
 }: PlotProps): ReactElement {
   const words = useChartStyle().wording.messages.charts;
   const onPhone = useNarrowViewport();
-  const gap = onPhone ? studioSizesPx.columnGapPhone : studioSizesPx.columnGap;
+  const compact =
+    onPhone || (inTabs && width < columns.length * studioTabsSizesPx.dotWeek);
+  const sizes = inTabs ? studioTabsSizesPx : studioSizesPx;
+  const gap = compact ? studioSizesPx.columnGapPhone : studioSizesPx.columnGap;
   const { pitch, slots, centers } = dotLayoutOf(
     columns.map(({ value }) => value),
     limit,
     {
       width,
       gap,
-      leastSlot: onPhone ? studioSizesPx.dotSlotPhone : studioSizesPx.dotSlot,
+      leastSlot: compact ? sizes.dotSlotPhone : sizes.dotSlot,
+      largestPitch: sizes.dotPitch,
+      height: sizes.dots,
     },
   );
   const { index, reader } = useActivePoint(centers);
@@ -100,7 +109,7 @@ function Plot({
             </div>
             <span className={styles["value"]}>{column.valueLabel}</span>
             <span className={styles["label"]}>
-              {onPhone ? (column.shortLabel ?? column.label) : column.label}
+              {compact ? (column.shortLabel ?? column.label) : column.label}
               {column.state === "in-progress" && (
                 <span className={styles["progress"]}>{inProgressLabel}</span>
               )}
@@ -138,6 +147,8 @@ export function DotColumns({
   note,
   columns,
   legend,
+  lines,
+  aside,
   insight,
   emptyMessage,
   ...plot
@@ -149,8 +160,9 @@ export function DotColumns({
       title={title}
       summary={summary}
       note={note}
+      lines={lines}
       insight={insight}
-      aside={drawn ? <MarkLegend {...legend} /> : undefined}
+      aside={drawn && legend !== undefined ? <MarkLegend {...legend} /> : aside}
     >
       {(summaryId) => (
         <div ref={area} className={styles["plot"]}>

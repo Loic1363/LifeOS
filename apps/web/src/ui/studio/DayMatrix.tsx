@@ -1,5 +1,5 @@
 import { memo, type CSSProperties, type ReactElement } from "react";
-import { studioShares, studioSizesPx } from "../../style";
+import { studioShares, studioSizesPx, studioTabsSizesPx } from "../../style";
 import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
 import { ChartTooltip } from "../charts/ChartFrame";
 import { useChartStyle } from "../charts/use-chart-style";
@@ -25,6 +25,7 @@ export interface MatrixDay {
   readonly mark: MatrixMark;
   readonly valueText: string;
   readonly detail?: string | undefined;
+  readonly number?: string | undefined;
 }
 
 export interface DayMatrixProps {
@@ -33,7 +34,9 @@ export interface DayMatrixProps {
   days: readonly MatrixDay[];
   firstRow: number;
   weekdays: readonly string[];
-  legend: MarkLegendProps;
+  legend?: MarkLegendProps | undefined;
+  inTabs?: boolean;
+  numbered?: boolean;
   emptyMessage: string;
 }
 
@@ -44,6 +47,7 @@ interface PlotProps {
   weekdays: readonly string[];
   layout: MatrixLayout;
   width: number;
+  fitsText: boolean;
 }
 
 const LEAST_DAYS = 2;
@@ -62,7 +66,9 @@ const Squares = memo(function Squares({
           data-part="matrix-day"
           data-mark={day.mark}
           data-today={index === days.length - 1}
-        />
+        >
+          {day.number}
+        </span>
       ))}
     </>
   );
@@ -75,10 +81,11 @@ function Plot({
   weekdays,
   layout,
   width,
+  fitsText,
 }: PlotProps): ReactElement {
   const { wording, metrics } = useChartStyle();
   const words = wording.messages.charts;
-  const { cell, gap, pitch, firstRow } = layout;
+  const { cell, gap, pitch, firstRow, names } = layout;
   const { index, reader } = useActiveDay(days.length, layout);
   const active = index === null ? undefined : days[index];
   const read = active ?? days.at(-1);
@@ -87,6 +94,10 @@ function Plot({
   return (
     <div
       className={styles["matrix"]}
+      data-names={names > 0}
+      data-numbers={
+        cell >= studioTabsSizesPx.matrixNumber ? "regular" : "small"
+      }
       style={
         {
           "--cell": `${String(cell)}px`,
@@ -112,13 +123,15 @@ function Plot({
           </span>
         ))}
       </div>
-      <div className={styles["names"]} aria-hidden="true">
-        {weekdays.map((name, row) => (
-          <span key={name} className={styles["name"]}>
-            {(namesEveryDay || row % 2 === 0) && name}
-          </span>
-        ))}
-      </div>
+      {names > 0 && (
+        <div className={styles["names"]} aria-hidden="true">
+          {weekdays.map((name, row) => (
+            <span key={name} className={styles["name"]}>
+              {(namesEveryDay || row % 2 === 0) && name}
+            </span>
+          ))}
+        </div>
+      )}
       <div className={styles["area"]}>
         <div className={styles["squares"]} aria-hidden="true">
           <Squares days={days} />
@@ -155,9 +168,10 @@ function Plot({
               lead={active.title}
               value={active.valueText}
               detail={active.detail}
+              fitsText={fitsText}
               x={place.week * pitch + cell / 2}
               y={place.row * pitch}
-              plotWidth={width - studioSizesPx.matrixNames}
+              plotWidth={width - names}
             />
           </>
         )}
@@ -173,6 +187,8 @@ export function DayMatrix({
   firstRow,
   weekdays,
   legend,
+  inTabs = false,
+  numbered = false,
   emptyMessage,
 }: DayMatrixProps): ReactElement {
   const [area, width] = useChartWidth();
@@ -182,6 +198,8 @@ export function DayMatrix({
     firstRow,
     width,
     onPhone,
+    inTabs,
+    numbered,
   });
   const shown = days.slice(layout.hiddenDays);
   const title = titleFrom(shown[0]);
@@ -190,7 +208,9 @@ export function DayMatrix({
     <StudioFigure
       title={title}
       summary={summaryOf(shown)}
-      aside={drawn ? <MarkLegend {...legend} /> : undefined}
+      aside={
+        drawn && legend !== undefined ? <MarkLegend {...legend} /> : undefined
+      }
     >
       {(summaryId) => (
         <div ref={area}>
@@ -202,6 +222,7 @@ export function DayMatrix({
               weekdays={weekdays}
               layout={layout}
               width={width}
+              fitsText={inTabs}
             />
           ) : (
             <EmptySurface message={emptyMessage} size="sm" />

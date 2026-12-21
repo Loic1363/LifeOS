@@ -13,12 +13,12 @@
 
 [data-fill="true"] .rows {
   flex: 1 0 auto;
-  height: calc(var(--studio-size-week-row) * var(--days));
   grid-auto-rows: minmax(
     var(--studio-size-week-row),
     var(--studio-size-week-row-most)
   );
   align-content: start;
+  height: calc(var(--studio-size-week-row) * var(--days));
 }
 
 .row {
@@ -129,8 +129,8 @@
 }
 
 [data-span="phone"] .row {
-  padding: var(--space-2) 0;
   row-gap: var(--space-1);
+  padding: var(--space-2) 0;
 }
 
 [data-span="phone"] .tag {

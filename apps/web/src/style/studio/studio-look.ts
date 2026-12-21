@@ -5,6 +5,15 @@ import {
 } from "../custom-properties";
 import type { Theme, ThemeScheme } from "../tokens/theme";
 import {
+  studioTabsDarkColors,
+  studioTabsLightColors,
+  studioTabsRadiiPx,
+  studioTabsSizesPx,
+  studioTabsTextStyles,
+  type StudioTabsColors,
+} from "./studio-tabs-tokens";
+import type { TextStyle } from "../tokens/scale";
+import {
   studioDarkColors,
   studioLightColors,
   studioRadiiPx,
@@ -15,11 +24,34 @@ import {
   type StudioColors,
 } from "./studio-tokens";
 
-export interface StudioLook {
+export interface StudioLook<Colors extends StudioColors = StudioColors> {
   readonly theme: Theme;
-  readonly colors: StudioColors;
+  readonly colors: Colors;
   readonly properties: CustomProperties;
 }
+
+interface StudioMeasures {
+  readonly text: Readonly<Record<string, TextStyle>>;
+  readonly sizes: Readonly<Record<string, number>>;
+  readonly radii: Readonly<Record<string, number>>;
+}
+
+const WINDOW_MEASURES: StudioMeasures = {
+  text: studioTextStyles,
+  sizes: studioSizesPx,
+  radii: studioRadiiPx,
+};
+
+const TABS_MEASURES: StudioMeasures = {
+  text: studioTabsTextStyles,
+  sizes: studioTabsSizesPx,
+  radii: studioTabsRadiiPx,
+};
+
+const TABS_COLORS: Readonly<Record<ThemeScheme, StudioTabsColors>> = {
+  dark: studioTabsDarkColors,
+  light: studioTabsLightColors,
+};
 
 const PHONE_COLORS: Readonly<Record<ThemeScheme, StudioColors>> = {
   dark: studioDarkColors,
@@ -88,9 +120,10 @@ function studioThemeOf(theme: Theme, colors: StudioColors): Theme {
 function studioPropertiesOf(
   theme: Theme,
   colors: StudioColors,
+  measures: StudioMeasures,
 ): CustomProperties {
   const text = Object.fromEntries(
-    Object.entries(studioTextStyles).map(([name, style]) => [
+    Object.entries(measures.text).map(([name, style]) => [
       name,
       fontShorthandOf(style, theme.scale.fontFamilies),
     ]),
@@ -102,16 +135,27 @@ function studioPropertiesOf(
   return {
     ...customPropertiesOf("studio-color", colors),
     ...customPropertiesOf("studio-text", text),
-    ...customPropertiesOf("studio-size", inPixels(studioSizesPx)),
-    ...customPropertiesOf("studio-radius", inPixels(studioRadiiPx)),
+    ...customPropertiesOf("studio-size", inPixels(measures.sizes)),
+    ...customPropertiesOf("studio-radius", inPixels(measures.radii)),
+  };
+}
+
+function lookWith<Colors extends StudioColors>(
+  theme: Theme,
+  colors: Colors,
+  measures: StudioMeasures,
+): StudioLook<Colors> {
+  return {
+    theme: studioThemeOf(theme, colors),
+    colors,
+    properties: studioPropertiesOf(theme, colors, measures),
   };
 }
 
 export function studioLookOf(theme: Theme, onPhone = false): StudioLook {
-  const colors = studioColorsOf(theme, onPhone);
-  return {
-    theme: studioThemeOf(theme, colors),
-    colors,
-    properties: studioPropertiesOf(theme, colors),
-  };
+  return lookWith(theme, studioColorsOf(theme, onPhone), WINDOW_MEASURES);
+}
+
+export function studioTabsLookOf(theme: Theme): StudioLook<StudioTabsColors> {
+  return lookWith(theme, TABS_COLORS[theme.scheme], TABS_MEASURES);
 }

@@ -17,11 +17,12 @@
   transition: border-color var(--motion-fast);
 }
 
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--studio-color-secondary);
 }
 
-.button:disabled {
+.button:disabled,
+.button[aria-disabled="true"] {
   opacity: var(--opacity-disabled);
   cursor: default;
 }
@@ -30,10 +31,11 @@
   padding: 0 var(--space-3);
 }
 
-[data-span="phone"] .button[data-labelled="true"] {
+[data-span="phone"]:not([data-button-labels="kept"])
+  .button[data-labelled="true"] {
   padding: 0;
 }
 
-[data-span="phone"] .label {
+[data-span="phone"]:not([data-button-labels="kept"]) .label {
   display: none;
 }

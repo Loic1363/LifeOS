@@ -32,6 +32,9 @@ export class SettingsController {
         ...(settings.language === undefined
           ? {}
           : { language: settings.language }),
+        ...(settings.drinksLayout === undefined
+          ? {}
+          : { drinksLayout: settings.drinksLayout }),
       }),
     );
   }

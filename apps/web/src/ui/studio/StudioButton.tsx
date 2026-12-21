@@ -1,4 +1,4 @@
-import type { ReactElement, Ref } from "react";
+import { useId, type ReactElement, type Ref } from "react";
 import { Icon, type IconGlyph } from "../Icon/Icon";
 import styles from "./StudioButton.module.css";
 
@@ -7,6 +7,7 @@ export interface StudioButtonProps {
   label: string;
   labelled?: boolean;
   disabled?: boolean;
+  unavailable?: string | undefined;
   expanded?: boolean | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
   onClick: () => void;
@@ -17,10 +18,13 @@ export function StudioButton({
   label,
   labelled = false,
   disabled = false,
+  unavailable,
   expanded,
   ref,
   onClick,
 }: StudioButtonProps): ReactElement {
+  const reasonId = useId();
+  const blocked = unavailable !== undefined;
   return (
     <button
       ref={ref}
@@ -29,12 +33,19 @@ export function StudioButton({
       data-labelled={labelled}
       aria-label={label}
       aria-expanded={expanded}
-      title={label}
+      aria-describedby={blocked ? reasonId : undefined}
+      aria-disabled={blocked ? true : undefined}
+      title={unavailable ?? label}
       disabled={disabled}
-      onClick={onClick}
+      onClick={blocked ? undefined : onClick}
     >
       <Icon glyph={glyph} />
       {labelled && <span className={styles["label"]}>{label}</span>}
+      {blocked && (
+        <span id={reasonId} hidden>
+          {unavailable}
+        </span>
+      )}
     </button>
   );
 }

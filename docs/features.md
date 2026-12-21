@@ -98,11 +98,16 @@ Each chart of the Body, Sleep, Activity, Heart, Drinks and Gym pages shows one s
 
 Settings, section "Appearance", and the account menu offer four arrangements of the interface, independent of the theme: Atlas (the default), Classic, Source and Studio (ADR-0036, ADR-0039, ADR-0045). The main menu and the top bar are the same in all of them.
 
-Studio has its own Drinks and Sleep, whose sub-pages are in the sidebar: opening one of them slides the main menu away, "Main menu" brings it back without leaving the page, and the "›" beside the open area returns to its sub-pages. The title above the sub-pages opens a menu of the other areas. The top bar is one band with the logo, on every page. Every other page looks as in Atlas (ADR-0046).
+Studio has its own Drinks and Sleep. Their sub-pages are in the sidebar (for Drinks, when that layout is chosen): opening one of them slides the main menu away, "Main menu" brings it back without leaving the page, and the "›" beside the open area returns to its sub-pages. The title above the sub-pages opens a menu of the other areas. The top bar is one band with the logo, on every page. Every other page looks as in Atlas (ADR-0046).
+
+Drinks has two layouts to compare for now, chosen in Settings, section "Appearance", under "Drinks layout", which shows while Studio is the style (ADR-0048). The choice is kept by the installation, so it is the same on every device.
+
+- **Tabs**, the default: Alcohol, Water, Coffee, Energy and Weight at the top of a panel, each with its value and a small chart. The sidebar stays the main menu. Alcohol holds the alcohol-free counter, every day with its number of drinks, the figures of the month and the weeks; Energy also holds soda. "Edit last drink" is greyed out, with the reason, while no alcoholic drink was ever logged.
+- **Sidebar**: the sub-pages below.
 
 | Page | Sub-pages |
 | --- | --- |
-| Drinks | Overview, Drinks, Alcohol-free days, Energy, Water, Coffee, Soda, Weight |
+| Drinks, in the sidebar | Overview, Drinks, Alcohol-free days, Energy, Water, Coffee, Soda, Weight |
 | Sleep | Last night, All nights, Deep, REM, Light, Awake, 7 nights, 30 nights |
 
 On Overview and Last night, a strip of days chooses the day told by the sentence under it. The month figures and the alcohol-free ring always stay on today. `GET /api/days` gives, for each day, the number of alcoholic drinks (`alcoholicDrinks`), the volume of soda (`sodaMl`) and the energy of alcohol and of sugary drinks (`alcoholicKcal`, `sugaryKcal`) besides its other figures.

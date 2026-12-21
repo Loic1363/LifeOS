@@ -2,12 +2,13 @@ import type { SettingsResponse } from "@lifeos/contracts";
 import { useCallback, useState } from "react";
 import { useSaveSettings, useSettings } from "../../data";
 
-export type SettingKey = "themeId" | "styleId" | "language";
+export type SettingKey = "themeId" | "styleId" | "language" | "drinksLayout";
 
 const SETTING_NAMES: Readonly<Record<SettingKey, string>> = {
   themeId: "theme",
   styleId: "style",
   language: "language",
+  drinksLayout: "layout of Drinks",
 };
 
 export interface SettingChoice<Key extends SettingKey> {

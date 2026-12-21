@@ -1,0 +1,35 @@
+.bar {
+  --square: var(--studio-size-bar-square);
+
+  display: flex;
+  gap: var(--space-1);
+  max-width: 100%;
+}
+
+.bar[data-size="large"] {
+  --square: var(--studio-size-bar-square-large);
+}
+
+.bar[data-size="small"] {
+  --square: var(--studio-size-bar-square-small);
+}
+
+.square {
+  position: relative;
+  flex: 0 1 var(--square);
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--studio-color-dot-empty);
+  aspect-ratio: 1;
+}
+
+.fill {
+  --share: 1;
+
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--share) * 100%);
+}

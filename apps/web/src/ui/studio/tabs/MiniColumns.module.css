@@ -1,0 +1,30 @@
+.columns {
+  display: flex;
+  flex: none;
+  gap: var(--studio-size-mini-gap);
+}
+
+.column {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--studio-size-mini-gap);
+}
+
+.square {
+  width: var(--studio-size-mini);
+  height: var(--studio-size-mini);
+  border-radius: var(--studio-radius-mini);
+  background: var(--studio-color-mini-unlit);
+}
+
+.square[data-lit="true"] {
+  background: var(--studio-color-mini-lit);
+}
+
+.column[data-current="true"] .square[data-lit="true"] {
+  background: var(--studio-color-matrix-stretch);
+}
+
+.columns[data-tone="drinks"] .square[data-lit="true"] {
+  background: var(--studio-color-mini-drink);
+}
