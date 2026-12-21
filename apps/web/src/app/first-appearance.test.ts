@@ -76,6 +76,7 @@ describe("firstAppearance", () => {
       themeId: "default-dark",
       styleId: "source",
       language: "en",
+      drinksLayout: "tabs",
     });
   });
 

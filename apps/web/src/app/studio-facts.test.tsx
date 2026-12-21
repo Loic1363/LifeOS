@@ -177,6 +177,130 @@ const DRINKS_FACTS: readonly Fact[] = [
   })),
 ];
 
+interface Place {
+  readonly on: string;
+  readonly studio?: string;
+}
+
+const PLACES_IN_TABS: Readonly<Record<string, Place>> = {
+  "the time since the last drink": { on: "alcohol" },
+  "the longest stretch": {
+    on: "alcohol",
+    studio: "Your longest stretch, 18 d 4 h, ran from",
+  },
+  "the dates of the longest stretch": { on: "alcohol" },
+  "the way to the last drink": { on: "alcohol" },
+  "the drinks of the month": { on: "alcohol", studio: "Drinks in November6" },
+  "the change of the month": { on: "alcohol" },
+  "the drinks of the month before": { on: "alcohol" },
+  "the standard units": { on: "alcohol", studio: "11.8 standard units" },
+  "the alcohol-free days of the month": { on: "alcohol" },
+  "the logged days of the month": { on: "alcohol" },
+  "the alcohol energy of the month": {
+    on: "energy",
+    studio: "Alcohol energy in November1,290 kcal",
+  },
+  "the body weight of that energy": { on: "energy" },
+  "the sugary drinks of the month": {
+    on: "energy",
+    studio: "Sugary drinks this month280 kcal",
+  },
+  "the body weight of the sugary drinks": { on: "energy" },
+  "the weight of the alcohol of the month": { on: "weight" },
+  "the change without alcohol": {
+    on: "weight",
+    studio: "−0.9 kg lost this month−1.1 kg without alcohol",
+  },
+  "the pace": { on: "weight", studio: "+0.4 kg next month at this pace" },
+  "the weekly average and this week, in drinks": { on: "alcohol" },
+  "the weekly limit and the weeks over it": { on: "alcohol" },
+  "the weekly average of alcohol-free days": { on: "alcohol" },
+  "the weekly target and the weeks that reached it": { on: "alcohol" },
+  "the energy of the twelve weeks": { on: "energy" },
+  "the average water": { on: "water" },
+  "the coffee in all": { on: "coffee" },
+  "the sentence of drinks": { on: "alcohol" },
+  "the sentence of alcohol-free": { on: "alcohol" },
+  "the sentence of energy": { on: "energy" },
+  "the sentence of water": { on: "water" },
+  "the sentence of coffee": { on: "coffee" },
+};
+
+const DRINKS_FACTS_IN_TABS = DRINKS_FACTS.map(({ fact, studio }) => {
+  const place = PLACES_IN_TABS[fact];
+  return {
+    fact,
+    on: place?.on ?? "nowhere",
+    studio: place?.studio ?? studio,
+  };
+});
+
+const SIDEBAR_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
+  {
+    fact: "the alcohol-free days of this week",
+    on: "alcohol",
+    studio: "3 this week",
+  },
+  {
+    fact: "the way to the longest stretch",
+    on: "alcohol",
+    studio: "7 of 18 days.",
+  },
+  {
+    fact: "the drinks of this week against the limit",
+    on: "alcohol",
+    studio: "This week 0, 2 under your limit.",
+  },
+  {
+    fact: "the weekly limit and the weeks over it, in sight",
+    on: "alcohol",
+    studio: "Your limit is 2; 4 of 12 weeks went over it",
+  },
+  {
+    fact: "the weekly target and the weeks that reached it, in sight",
+    on: "alcohol",
+    studio: "Your target of 5, the line, is met in 4 of 12 weeks.",
+  },
+  {
+    fact: "the weekly averages, in sight",
+    on: "alcohol",
+    studio: "3 a week on average over 4 weeks.",
+  },
+  {
+    fact: "the way to the goals",
+    on: "alcohol",
+    studio: "Edit goals",
+  },
+  {
+    fact: "the day, its water and its coffee, for every day",
+    on: "alcohol",
+    studio: "Current stretch · 1 L of water · 1 coffee",
+  },
+  { fact: "the water of today", on: "water", studio: "Today1 L" },
+  { fact: "the highest water", on: "water", studio: "Highest1.5 L" },
+  { fact: "the coffee of today", on: "coffee", studio: "Today1 cup" },
+  { fact: "the highest coffee", on: "coffee", studio: "Highest2 cups" },
+  { fact: "the soda of today", on: "energy", studio: "Today0 cl" },
+  { fact: "the average soda", on: "energy", studio: "Average a day1.1 cl" },
+  { fact: "the highest soda", on: "energy", studio: "Highest33 cl" },
+  { fact: "the soda in all", on: "energy", studio: "In all33 cl" },
+  {
+    fact: "the energy of this week",
+    on: "energy",
+    studio: "This week0 kcal0 kg of body weight",
+  },
+  {
+    fact: "alcohol as body weight",
+    on: "weight",
+    studio: "Alcohol as body weight0.17 kg1,290 kcal",
+  },
+  {
+    fact: "soda as body weight",
+    on: "weight",
+    studio: "Soda as body weight0.04 kg280 kcal",
+  },
+];
+
 const SLEEP_FACTS: readonly Fact[] = [
   {
     fact: "the average score of 7 nights",
@@ -327,15 +451,17 @@ async function shownOn(
   area: string,
   styleId: "atlas" | "studio",
   view?: string,
+  drinksLayout: "tabs" | "sidebar" = "sidebar",
 ): Promise<HTMLElement> {
   renderStyled(
     api,
     `/areas/${area}${view === undefined ? "" : `?view=${view}`}`,
-    { styleId },
+    { styleId, drinksLayout },
   );
   const main = await screen.findByRole("main");
   await vi.waitFor(() => {
     expect(main).not.toHaveTextContent("Loading…");
+    expect(within(main).getAllByRole("heading").length).toBeGreaterThan(0);
     if (view !== "soda" && view !== "weight" && !view?.endsWith("nights")) {
       const stage = ["deep", "rem", "light", "awake"].includes(view ?? "");
       expect(main.querySelector('[data-part="insight"]') !== null).toBe(!stage);
@@ -353,6 +479,18 @@ function readAll(chart: HTMLElement): readonly string[] {
   return Array.from({ length: count }, () => {
     const text = slider.getAttribute("aria-valuetext") ?? "";
     fireEvent.keyDown(slider, { key: "ArrowRight" });
+    return text;
+  });
+}
+
+function readAllDays(matrix: HTMLElement): readonly string[] {
+  const slider = within(matrix).getByRole("slider");
+  fireEvent.focus(slider);
+  fireEvent.keyDown(slider, { key: "Home" });
+  const count = Number(slider.getAttribute("aria-valuemax"));
+  return Array.from({ length: count }, () => {
+    const text = slider.getAttribute("aria-valuetext") ?? "";
+    fireEvent.keyDown(slider, { key: "ArrowDown" });
     return text;
   });
 }
@@ -396,6 +534,88 @@ describe.each([
           .filter((each) => each.on === view && !studio.includes(each.studio))
           .map(({ fact }) => fact),
       ).toEqual([]);
+    },
+  );
+});
+
+describe("the facts of drinks in tabs", () => {
+  const inTabs = [...DRINKS_FACTS_IN_TABS, ...SIDEBAR_FACTS_IN_TABS];
+
+  async function tabShown(tab: string): Promise<HTMLElement> {
+    const main = await shownOn("drinks", "studio", tab, "tabs");
+    await vi.waitFor(() => {
+      expect(main).not.toHaveTextContent("–");
+      expect(main.querySelector('[data-part="matrix-day"]')).not.toBeNull();
+    });
+    return main;
+  }
+
+  it("each have a tab", () => {
+    expect(inTabs.filter(({ on }) => on === "nowhere")).toEqual([]);
+    expect(inTabs.length).toBeGreaterThan(DRINKS_FACTS.length);
+  });
+
+  it.each(["alcohol", "water", "coffee", "energy", "weight"])(
+    "keep their place on %s",
+    async (tab) => {
+      const main = await tabShown(tab);
+      const daily = within(main).getByRole("slider", { name: /day by day$/ });
+      const spoken = [
+        spokenTextOf(main),
+        daily.getAttribute("aria-valuetext"),
+      ].join("\n");
+
+      expect(
+        inTabs
+          .filter(({ on, studio }) => on === tab && !spoken.includes(studio))
+          .map(({ fact }) => fact),
+      ).toEqual([]);
+    },
+  );
+
+  it.each([
+    [
+      "the beer of a week",
+      "alcohol",
+      "Drinks per week",
+      /^W46 · 9 Nov – 15 Nov: 3 drinks · 1\.5 L of beer$/,
+    ],
+    [
+      "the logged days of a week",
+      "alcohol",
+      "Alcohol-free days per week",
+      /6 alcohol-free days · 7 days logged$/,
+    ],
+    [
+      "the energy of a week and its weight",
+      "energy",
+      "Alcohol energy per week",
+      /^W46 .*: 645 kcal · 0\.08 kg$/,
+    ],
+    ["the soda of a day", "energy", "Soda per day", /^Tue 17 Nov: 33 cl$/],
+    ["the water of a day", "water", "Water per day", /^Tue 17 Nov: 1\.25 L$/],
+    ["the coffee of a day", "coffee", "Coffee per day", /^Tue 17 Nov: 2 cups$/],
+    [
+      "the soda of any day, with its energy",
+      "energy",
+      /^Energy from alcohol and soda/,
+      /140 kcal · alcohol 0 kcal, soda 140 kcal \(33 cl\)$/,
+    ],
+    [
+      "the energy of any day as body weight",
+      "weight",
+      /^Body weight from alcohol and soda/,
+      /84 g · alcohol 84 g, soda 0 g$/,
+    ],
+  ] as const)(
+    "give %s on %s, with the keyboard",
+    async (_, tab, chart, reading) => {
+      const main = await tabShown(tab);
+
+      const figure = within(main).getByRole("figure", { name: chart });
+      const readings =
+        typeof chart === "string" ? readAll(figure) : readAllDays(figure);
+      expect(readings.some((text) => reading.test(text))).toBe(true);
     },
   );
 });

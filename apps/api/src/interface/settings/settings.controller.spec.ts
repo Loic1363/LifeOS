@@ -54,6 +54,7 @@ describe("GET /api/settings", () => {
       themeId: "default",
       styleId: ATLAS,
       language: "en",
+      drinksLayout: "tabs",
     });
   });
 });
@@ -64,6 +65,7 @@ describe("PUT /api/settings", () => {
       themeId: "default",
       styleId: "source",
       language: "en",
+      drinksLayout: "tabs",
       statisticsFrom: STATISTICS_FROM,
     });
 
@@ -76,6 +78,7 @@ describe("PUT /api/settings", () => {
       themeId: "default-dark",
       styleId: "source",
       language: "en",
+      drinksLayout: "tabs",
     } as const;
     expect(parseBody(response, settingsSchema)).toEqual(expected);
     expect(await storedSettings()).toEqual(expected);
@@ -85,11 +88,39 @@ describe("PUT /api/settings", () => {
     });
   });
 
+  it("stores the layout of Drinks alone, reads it back, and refuses an unknown one", async () => {
+    await settings.save({
+      themeId: "default-dark",
+      styleId: "studio",
+      language: "fr",
+      drinksLayout: "tabs",
+      statisticsFrom: STATISTICS_FROM,
+    });
+
+    await request(api.server)
+      .put("/api/settings")
+      .send({ drinksLayout: "sidebar" })
+      .expect(200);
+
+    expect(await storedSettings()).toEqual({
+      themeId: "default-dark",
+      styleId: "studio",
+      language: "fr",
+      drinksLayout: "sidebar",
+    });
+    await request(api.server)
+      .put("/api/settings")
+      .send({ drinksLayout: "cards" })
+      .expect(400);
+    expect((await storedSettings()).drinksLayout).toBe("sidebar");
+  });
+
   it("stores the style alone and keeps the theme", async () => {
     await settings.save({
       themeId: "default-dark",
       styleId: CLASSIC,
       language: "en",
+      drinksLayout: "tabs",
       statisticsFrom: null,
     });
 
@@ -102,6 +133,7 @@ describe("PUT /api/settings", () => {
       themeId: "default-dark",
       styleId: "source",
       language: "en",
+      drinksLayout: "tabs",
     });
   });
 
@@ -110,6 +142,7 @@ describe("PUT /api/settings", () => {
       themeId: "default-dark",
       styleId: "source",
       language: "en",
+      drinksLayout: "tabs",
       statisticsFrom: STATISTICS_FROM,
     });
 
@@ -122,11 +155,13 @@ describe("PUT /api/settings", () => {
       themeId: "default-dark",
       styleId: "source",
       language: "fr",
+      drinksLayout: "tabs",
     });
     expect(await settings.load()).toEqual({
       themeId: "default-dark",
       styleId: "source",
       language: "fr",
+      drinksLayout: "tabs",
       statisticsFrom: STATISTICS_FROM,
     });
   });
@@ -156,6 +191,7 @@ describe("PUT /api/settings", () => {
       themeId: "default-dark",
       styleId: "source",
       language: "en",
+      drinksLayout: "tabs",
     });
   });
 
@@ -169,6 +205,7 @@ describe("PUT /api/settings", () => {
       themeId: "pixel-art-2",
       styleId: "studio",
       language: "en",
+      drinksLayout: "tabs",
     });
   });
 
@@ -187,6 +224,7 @@ describe("PUT /api/settings", () => {
       themeId: "a".repeat(40),
       styleId: ATLAS,
       language: "en",
+      drinksLayout: "tabs",
     });
   });
 
@@ -208,6 +246,7 @@ describe("PUT /api/settings", () => {
         themeId: "default",
         styleId: ATLAS,
         language: "en",
+        drinksLayout: "tabs",
       });
     },
   );
@@ -227,6 +266,7 @@ describe("PUT /api/settings", () => {
         themeId: "default",
         styleId: ATLAS,
         language: "en",
+        drinksLayout: "tabs",
       });
     },
   );
@@ -246,13 +286,14 @@ describe("PUT /api/settings", () => {
       .expect(400);
 
     expect(issuesOf(empty).map((issue) => issue.message)).toEqual([
-      "must hold a theme, a style or a language",
+      "must hold a theme, a style, a language or a layout of Drinks",
     ]);
     expect(issuesOf(number).map((issue) => issue.path)).toEqual(["themeId"]);
     expect(await storedSettings()).toEqual({
       themeId: "default",
       styleId: ATLAS,
       language: "en",
+      drinksLayout: "tabs",
     });
   });
 });

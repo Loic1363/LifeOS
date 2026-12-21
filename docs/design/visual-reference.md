@@ -98,7 +98,7 @@ The Atlas style (ADR-0039), the default style since Task 0056, arranges Today as
 - **Rail.** "Logged today" at 16 px with "Edit" at the right, then one row per entry: the colour square and the name at 14 px in the secondary colour at the left, the value at 14 px in weight 500 and its detail at 13 px in the muted colour at the right; Mood and Energy as five short steps of 4 px and "n / 5". A row without data says "Not logged" in the muted colour with "Log". Then "Records" at 16 px: every record of Source, the most recent first, the name at the left, the value in weight 500 and the date in the muted colour in two right-aligned columns; when the rail is stacked, the two most recent.
 
 ## Drinks and Sleep, Studio style
-The Studio style (ADR-0045, ADR-0046) puts Drinks and Sleep in a window that fills the space under the top bar, edge to edge: a toolbar with round buttons and a title with the date beside it and, on the first page of each area, the sentence of the day under them. The sidebar holds every sub-page, with tree lines and a value beside each name (`docs/reports/0070-studio-sidebar-drill-down/`).
+The Studio style (ADR-0045, ADR-0046) puts Sleep, and Drinks when its sidebar layout is chosen, in a window that fills the space under the top bar, edge to edge: a toolbar with round buttons and a title with the date beside it and, on the first page of each area, the sentence of the day under them. The sidebar holds every sub-page, with tree lines and a value beside each name (`docs/reports/0070-studio-sidebar-drill-down/`).
 
 - Two backgrounds on a wide screen, the sidebar and the page, one step lighter; the cards and the chart tracks share one more step. In the light theme, the page is white and they share one step darker. The phone keeps its own greys.
 - The sidebar slides in 200 ms between the main menu and the sub-pages, to the left to go in, to the right to come back. The sub-pages have the width, the fonts and the selected item of the main menu. "›" marks the open area in the main menu.
@@ -110,6 +110,16 @@ The Studio style (ADR-0045, ADR-0046) puts Drinks and Sleep in a window that fil
 - Columns stand on tracks; nights are bars on a clock scale; thirty days are thin columns. One column is in coral.
 - A sentence with colored pills sums up the chosen day, with its own wording for every situation. It starts at the left edge of the title, without a background, at 18 px (16 px on the phone), between the title and the text.
 - No note stands under a chart.
+
+### Drinks in tabs
+The default layout of Drinks in Studio (ADR-0048), from direction B (`docs/reports/0073-studio-drinks-tabs/`).
+
+- Three tones: the page, which is the background of the sidebar (`#111111`, `#f7f7f7`), the closed tabs (`#151515`, `#eeeeee`) and the panel (`#191919`, `#ffffff`). The open tab has the color of the panel, with 20 px corners, and flows into it.
+- Blue is alcohol-free days, the current stretch, water, coffee and soda. Coral is drinks and energy. Green is only in the chips that bring good news. Zero is a grey square, a day that is not logged an outlined one.
+- The counter is at 72 px (64 px on the phone), the key figures at 34 px, the values of the tabs at 26 px (15 px on the phone).
+- Everything is counted in squares or dots: a day, a drink, 25 cl, a cup, 0.1 kg. A line under the title of the chart says what one square is.
+- Each square of the alcohol matrix holds its number of drinks, so it holds 34 weeks at most.
+- Alcohol fits a page of 1920 × 960 px, in both languages.
 
 ## Day list
 The "Day" section of Today, after "This week", is the grouped list of direction 7 of design exploration 06 (`explorations/06-today-redesign/direction-7-light.png`). Only its structure is taken: it is drawn with the tokens of the active theme, as the rest of Today. It replaces the row of day tiles of exploration 03 and the "Today's plans" section. `docs/reports/0039-today-list/` shows it in both themes at 1920 and 390 px.

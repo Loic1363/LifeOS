@@ -5,16 +5,22 @@ import {
   DayStrip,
   DotColumns,
   FactList,
+  KeyFigure,
+  KeyFigures,
+  MiniColumns,
   NightBars,
   PillSentence,
   ProgressRing,
   RingBeside,
+  SquareBar,
+  SquareColumns,
   StudioNote,
   StudioScope,
   ThinColumns,
   TrackColumns,
   type MatrixDay,
   type NightBar,
+  type SquareColumn,
   type StageName,
   type StripDay,
   type ThinColumn,
@@ -60,6 +66,18 @@ const SAMPLE_COLUMNS: readonly TrackColumn[] = SAMPLE_WEEKS.map(
         : index === SAMPLE_WEEKS.length - 2
           ? "highlighted"
           : undefined,
+  }),
+);
+
+const SAMPLE_SQUARES: readonly SquareColumn[] = SAMPLE_COLUMNS.map(
+  (column, index) => ({
+    ...column,
+    mark:
+      index === SAMPLE_COLUMNS.length - 1
+        ? "stretch"
+        : column.value >= 5
+          ? "met"
+          : "free",
   }),
 );
 
@@ -271,6 +289,47 @@ export function StudioSection(): ReactElement {
                 stage: "deep",
               },
             ]}
+          />
+        </GuideGroup>
+      </StudioScope>
+      <StudioScope className={styles["studio"]} look="tabs">
+        <GuideGroup label="Page with tabs · SquareColumns: one square a unit, a target line, the current week in progress">
+          <SquareColumns
+            title="Alcohol-free days per week"
+            summary="Seven sample weeks."
+            lines={["One square is one day."]}
+            columns={SAMPLE_SQUARES}
+            step={1}
+            rows={7}
+            target={5}
+            names="columns"
+            inProgressLabel="in progress"
+            emptyMessage="Not enough weeks yet"
+          />
+        </GuideGroup>
+        <GuideGroup label="Page with tabs · SquareBar, KeyFigure with its chip, MiniColumns of a tab">
+          <SquareBar
+            value={8.8}
+            step={1}
+            squares={11}
+            mark="stretch"
+            reading="8 of 11 days"
+          />
+          <KeyFigures>
+            <KeyFigure
+              label="Drinks in December"
+              value="12"
+              chip={{ text: "+2 drinks", tone: "coral", direction: "up" }}
+              note="from 10 by 19 Nov"
+            />
+          </KeyFigures>
+          <MiniColumns
+            tone="amount"
+            columns={SAMPLE_WEEKS.map((lit, index) => ({
+              key: String(index),
+              lit,
+              current: index === SAMPLE_WEEKS.length - 1,
+            }))}
           />
         </GuideGroup>
       </StudioScope>

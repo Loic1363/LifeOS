@@ -11,6 +11,7 @@ import { routines } from "./routines";
 import { settings } from "./settings";
 import { statistics } from "./statistics";
 import { studioDrinks } from "./studio-drinks";
+import { studioDrinksTabs } from "./studio-drinks-tabs";
 import { studioSleep } from "./studio-sleep";
 import { studioWindow } from "./studio-window";
 import { today } from "./today";
@@ -31,6 +32,7 @@ export const en = {
   settings,
   statistics,
   studioDrinks,
+  studioDrinksTabs,
   studioSleep,
   studioWindow,
   today,

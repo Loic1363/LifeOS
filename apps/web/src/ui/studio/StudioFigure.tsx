@@ -8,6 +8,7 @@ export interface StudioFigureProps {
   title: string;
   summary: string;
   note?: string | undefined;
+  lines?: readonly string[] | undefined;
   insight?: ChartInsight | undefined;
   aside?: ReactNode;
   level?: FigureLevel;
@@ -42,6 +43,7 @@ export function StudioFigure({
   title,
   summary,
   note,
+  lines = [],
   insight,
   aside,
   level = "section",
@@ -62,6 +64,11 @@ export function StudioFigure({
         </Title>
         {note !== undefined && <p className={styles["note"]}>{note}</p>}
         {aside}
+        {lines.map((line) => (
+          <p key={line} className={styles["line"]} data-part="chart-line">
+            {line}
+          </p>
+        ))}
         {insight !== undefined && <InsightLine insight={insight} />}
       </figcaption>
       <p id={summaryId} className={styles["summary"]}>

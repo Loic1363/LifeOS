@@ -142,14 +142,18 @@ export function quantityFormats({
     return `≈ ${joined(weightParts(kilograms))}`;
   }
 
-  function formatWeightImpact(kilograms: number): string {
-    return joined({
+  function weightImpactParts(kilograms: number): QuantityParts {
+    return {
       value: tools.fixed(
         Math.abs(rounded(kilograms, WEIGHT_IMPACT_DECIMALS)),
         WEIGHT_IMPACT_DECIMALS,
       ),
       unit: "kg",
-    });
+    };
+  }
+
+  function formatWeightImpact(kilograms: number): string {
+    return joined(weightImpactParts(kilograms));
   }
 
   function formatWeightImpactChange(kilograms: number): string {
@@ -384,6 +388,7 @@ export function quantityFormats({
     weightJourneyParts,
     formatWeightToGo,
     formatBodyWeightEquivalent,
+    weightImpactParts,
     formatWeightImpact,
     formatWeightImpactChange,
     weightChangeParts,

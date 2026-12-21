@@ -68,6 +68,7 @@ LifeOS is a self-hosted dashboard for health, habits and learning, built to run 
 - [ADR-0045 — Styles that bring their own look](decisions/ADR-0045-styles-that-bring-their-own-look.md)
 - [ADR-0046 — In Studio, the sidebar drills down into a page](decisions/ADR-0046-studio-sidebar-drills-down-into-a-page.md)
 - [ADR-0047 — Direction B joins Studio](decisions/ADR-0047-direction-b-joins-studio.md)
+- [ADR-0048 — Tabs on a Studio page](decisions/ADR-0048-tabs-on-a-studio-page.md)
 
 ## Operations
 

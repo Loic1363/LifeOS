@@ -344,6 +344,7 @@ export class FakeApi {
     backupStale: false,
   };
   aboutUnavailable = false;
+  drinksLayout: SettingsResponse["drinksLayout"] = "tabs";
   settings: Pick<SettingsResponse, "themeId" | "styleId"> = {
     themeId: "default",
     styleId: "classic",
@@ -812,11 +813,16 @@ export class FakeApi {
       styleId: parsed.data.styleId ?? this.settings.styleId,
     };
     this.language = parsed.data.language ?? this.language;
+    this.drinksLayout = parsed.data.drinksLayout ?? this.drinksLayout;
     return json(200, this.settingsAnswer());
   }
 
   private settingsAnswer(): SettingsResponse {
-    return { ...this.settings, language: this.language };
+    return {
+      ...this.settings,
+      language: this.language,
+      drinksLayout: this.drinksLayout,
+    };
   }
 
   private replaceProfile(body: unknown): Response {

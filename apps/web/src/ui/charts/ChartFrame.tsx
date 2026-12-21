@@ -91,6 +91,7 @@ export interface ChartTooltipProps {
   value: string;
   detail?: string | undefined;
   note?: string;
+  fitsText?: boolean;
   x: number;
   y: number;
   plotWidth: number;
@@ -108,6 +109,7 @@ export function ChartTooltip({
   value,
   detail,
   note,
+  fitsText = false,
   x,
   y,
   plotWidth,
@@ -116,6 +118,7 @@ export function ChartTooltip({
     <div
       className={styles["tooltip"]}
       data-align={alignmentAt(x, plotWidth)}
+      data-fits-text={fitsText || undefined}
       style={{ left: x, top: y }}
       aria-hidden="true"
     >

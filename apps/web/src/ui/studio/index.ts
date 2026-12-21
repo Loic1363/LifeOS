@@ -1,5 +1,6 @@
 export {
   AMOUNT_SCALE,
+  ENERGY_SCALE,
   amountMarkOf,
   drinksMarkOf,
   type MatrixMark,
@@ -12,9 +13,31 @@ export {
   type DayStripProps,
   type StripDay,
 } from "./DayStrip";
+export {
+  CounterFigure,
+  type CounterFigureProps,
+  type CounterSlot,
+} from "./tabs/CounterFigure";
 export { DotColumns, type DotColumnsProps } from "./DotColumns";
 export { fullColumnOf } from "./dot-stacks";
-export { type LegendEntry, type MarkLegendProps } from "./MarkLegend";
+export {
+  KeyFigure,
+  KeyFigures,
+  type ChipTone,
+  type FigureChip,
+  type KeyFigureProps,
+} from "./tabs/KeyFigure";
+export {
+  MarkLegend,
+  type LegendEntry,
+  type MarkLegendProps,
+} from "./MarkLegend";
+export {
+  MINI_ROWS,
+  MiniColumns,
+  type MiniColumn,
+  type MiniColumnsProps,
+} from "./tabs/MiniColumns";
 export {
   NightBars,
   type NightBarsProps,
@@ -42,6 +65,19 @@ export {
   type RingBesideProps,
   type StudioColumnsProps,
 } from "./StudioColumns";
+export { SquareBar, type SquareBarProps } from "./tabs/SquareBar";
+export {
+  SquareColumns,
+  type SquareColumn,
+  type SquareColumnsProps,
+} from "./tabs/SquareColumns";
+export { squaresFor, squareStepOf } from "./tabs/square-stacks";
+export { BoardRow, BoardStack, StudioBoard } from "./tabs/StudioBoard";
+export {
+  StudioTabs,
+  type StudioTab,
+  type StudioTabsProps,
+} from "./tabs/StudioTabs";
 export { StudioPopover, type StudioPopoverProps } from "./StudioPopover";
 export { StudioButton, type StudioButtonProps } from "./StudioButton";
 export { StudioScope, type StudioScopeProps } from "./StudioScope";
@@ -52,6 +88,12 @@ export {
   type StudioSpan,
 } from "./studio-span";
 export { StudioWindow, type StudioWindowProps } from "./StudioWindow";
+export {
+  WeightLine,
+  WeightLines,
+  type WeightLineProps,
+  type WeightLinesProps,
+} from "./tabs/WeightLines";
 export {
   ThinColumns,
   type ThinColumn,

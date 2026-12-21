@@ -4,14 +4,17 @@
 
 .mark[data-mark="drinks-one"] {
   background: var(--studio-color-matrix-drinks-one);
+  color: var(--studio-color-matrix-number-one);
 }
 
 .mark[data-mark="drinks-two"] {
   background: var(--studio-color-matrix-drinks-two);
+  color: var(--studio-color-matrix-number-two);
 }
 
 .mark[data-mark="drinks-three"] {
   background: var(--studio-color-matrix-drinks-three);
+  color: var(--studio-color-matrix-number-three);
 }
 
 .mark[data-mark="drank"] {
@@ -44,6 +47,26 @@
 
 .mark[data-mark="amount-four"] {
   background: var(--studio-color-matrix-amount-four);
+}
+
+.mark[data-mark="met"] {
+  background: var(--studio-color-matrix-met);
+}
+
+.mark[data-mark="energy-one"] {
+  background: var(--studio-color-matrix-energy-one);
+}
+
+.mark[data-mark="energy-two"] {
+  background: var(--studio-color-matrix-energy-two);
+}
+
+.mark[data-mark="energy-three"] {
+  background: var(--studio-color-matrix-energy-three);
+}
+
+.mark[data-mark="energy-four"] {
+  background: var(--studio-color-matrix-energy-four);
 }
 
 .mark[data-mark="missing"] {

@@ -20,6 +20,7 @@ import { goalSummaries } from "../goals/goals-summaries";
 import { ageText } from "../profile/profile-draft";
 import { aboutRows, backupWarning } from "./about-view";
 import { driveText, passwordText, sessionText } from "./files-password-draft";
+import { DrinksLayoutChoice } from "./DrinksLayoutChoice";
 import { FilesPasswordForm } from "./FilesPasswordForm";
 import { FreshStartSection } from "./FreshStartSection";
 import {
@@ -64,6 +65,8 @@ function Rows({ rows }: { rows: readonly Row[] }): ReactElement {
   );
 }
 
+const STYLE_WITH_DRINKS_LAYOUTS = "studio";
+
 function Appearance(): ReactElement {
   const words = useWording().messages.settings.appearance;
   const { theme, missingThemeId, error: themeError } = useThemeChoice();
@@ -86,6 +89,9 @@ function Appearance(): ReactElement {
           />
         </div>
       ))}
+      {interfaceStyle.id === STYLE_WITH_DRINKS_LAYOUTS && (
+        <DrinksLayoutChoice />
+      )}
       {missingThemeId !== null && (
         <p className={styles["note"]}>
           {words.missingTheme(

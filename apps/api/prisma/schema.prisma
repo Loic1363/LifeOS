@@ -745,6 +745,7 @@ model AppSettings {
   themeId        String    @default("default") @map("theme_id") @db.VarChar(40)
   styleId        String    @default("atlas") @map("style_id") @db.VarChar(40)
   language       String    @default("en") @db.VarChar(8)
+  drinksLayout   String    @default("tabs") @map("drinks_layout") @db.VarChar(16)
   statisticsFrom DateTime? @map("statistics_from") @db.Date
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)

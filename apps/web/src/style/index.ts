@@ -41,7 +41,15 @@ export {
   defaultInterfaceStyle,
   interfaceStyleRegistry,
 } from "./registered-interface-styles";
-export { studioLookOf, type StudioLook } from "./studio/studio-look";
+export {
+  studioLookOf,
+  studioTabsLookOf,
+  type StudioLook,
+} from "./studio/studio-look";
+export {
+  studioTabsMatrixWeeks,
+  studioTabsSizesPx,
+} from "./studio/studio-tabs-tokens";
 export {
   studioDays,
   studioMatrixWeeks,

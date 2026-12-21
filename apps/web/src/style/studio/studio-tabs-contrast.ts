@@ -1,0 +1,80 @@
+import {
+  contrastPairsBetween,
+  shortfallsOf,
+  type ContrastPair,
+  type ContrastShortfall,
+} from "../theme-contrast";
+import { studioContrastPairsOf } from "./studio-contrast";
+import type { StudioTabsColors } from "./studio-tabs-tokens";
+
+export interface ContrastException {
+  readonly mark: string;
+  readonly required: number;
+  readonly reason: string;
+}
+
+const ALCOHOL_FREE_DAY = "alcohol-free day";
+
+export const studioContrastExceptions: readonly ContrastException[] = [
+  {
+    mark: ALCOHOL_FREE_DAY,
+    required: 1.5,
+    reason:
+      "The deep blue of direction B stays quiet behind the days with drinks. An alcohol-free day is a filled square and a day that is not logged an outlined one, so their shapes already tell them apart.",
+  },
+];
+
+export function studioTabsContrastPairsOf(
+  colors: StudioTabsColors,
+): readonly ContrastPair[] {
+  const { closedTab, ground, matrix, mini, window } = colors;
+  const drinks: Readonly<Record<string, string>> = matrix.drinks;
+  const energies: Readonly<Record<string, string>> = { ...matrix.energy };
+  const numbers: Readonly<Record<string, string>> = matrix.number;
+  const onPanel = (name: string, color: string): readonly ContrastPair[] =>
+    contrastPairsBetween("mark", name, color, [["the panel", window]]);
+  return [
+    ...studioContrastPairsOf(colors),
+    ...[
+      ["text", colors.text] as const,
+      ["secondary text", colors.secondary] as const,
+    ].flatMap(([name, color]) =>
+      contrastPairsBetween("text", name, color, [
+        ["the ground of the page", ground],
+        ["a closed tab", closedTab],
+      ]),
+    ),
+    ...Object.entries(numbers).flatMap(([level, color]) =>
+      contrastPairsBetween("text", `number of drinks, level ${level}`, color, [
+        ["its square", drinks[level] ?? color],
+      ]),
+    ),
+    ...Object.entries(energies).flatMap(([level, color]) =>
+      onPanel(`energy of a day, level ${level}`, color),
+    ),
+    ...onPanel("week at its target", matrix.met),
+    ...[
+      ["lit square of a tab", mini.lit] as const,
+      ["drink in a tab", mini.drink] as const,
+      ["today in a tab", matrix.stretch] as const,
+    ].flatMap(([name, color]) =>
+      contrastPairsBetween("mark", name, color, [
+        ["the panel", window],
+        ["a closed tab", closedTab],
+      ]),
+    ),
+  ];
+}
+
+export function studioTabsContrastShortfallsOf(
+  colors: StudioTabsColors,
+): readonly ContrastShortfall[] {
+  return shortfallsOf(studioTabsContrastPairsOf(colors)).filter(
+    ({ kind, name, ratio }) => {
+      const exception = studioContrastExceptions.find(
+        ({ mark }) => kind === "mark" && mark === name,
+      );
+      return exception === undefined || ratio < exception.required;
+    },
+  );
+}

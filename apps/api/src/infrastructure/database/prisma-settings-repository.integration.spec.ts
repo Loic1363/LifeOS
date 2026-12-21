@@ -14,6 +14,7 @@ const DARK_SOURCE = {
   themeId: "default-dark",
   styleId: "source",
   language: "fr" as const,
+  drinksLayout: "sidebar" as const,
   statisticsFrom: unsafeCalendarDate(2026, 11, 25),
 };
 
@@ -33,6 +34,7 @@ describe("PrismaSettingsRepository", () => {
       themeId: "default",
       styleId: "atlas",
       language: "en",
+      drinksLayout: "tabs",
       statisticsFrom: null,
     });
     expect(await prisma.appSettings.count()).toBe(1);
@@ -81,6 +83,15 @@ describe("PrismaSettingsRepository", () => {
     });
 
     expect((await repository.load()).language).toBe("en");
+  });
+
+  it("reads a layout of Drinks it does not know as the tabs", async () => {
+    await prisma.appSettings.update({
+      where: { id: 1 },
+      data: { drinksLayout: "cards" },
+    });
+
+    expect((await repository.load()).drinksLayout).toBe("tabs");
   });
 
   it("refuses a second settings row in the database itself", async () => {
