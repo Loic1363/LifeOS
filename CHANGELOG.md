@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.17.1] — 2026-12-22
+
+- 0074 — Studio Drinks tabs: less text, one grid, no empty space ([report](docs/reports/0074-studio-drinks-lighter.md))
+
 ## [0.17.0] — 2026-12-21
 
 - 0073 — Studio Drinks in the layout of direction B ([report](docs/reports/0073-studio-drinks-tabs.md))
