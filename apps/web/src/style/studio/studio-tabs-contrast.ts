@@ -15,19 +15,28 @@ export interface ContrastException {
 
 const ALCOHOL_FREE_DAY = "alcohol-free day";
 
+const LOWEST_AMOUNT = "amount of a day, level one";
+
 export const studioContrastExceptions: readonly ContrastException[] = [
   {
     mark: ALCOHOL_FREE_DAY,
-    required: 1.5,
+    required: 1.4,
     reason:
-      "The deep blue of direction B stays quiet behind the days with drinks. An alcohol-free day is a filled square and a day that is not logged an outlined one, so their shapes already tell them apart.",
+      "The dark slate of direction B stays quiet behind the days with drinks. An alcohol-free day is a filled square and a day that is not logged an outlined one, so their shapes already tell them apart.",
+  },
+  {
+    mark: LOWEST_AMOUNT,
+    required: 1.9,
+    reason:
+      "The lowest slate of an amount stays quiet under the three levels above it, which keep 3 : 1. The box of each day gives its amount.",
   },
 ];
 
 export function studioTabsContrastPairsOf(
   colors: StudioTabsColors,
 ): readonly ContrastPair[] {
-  const { closedTab, ground, matrix, mini, window } = colors;
+  const { closedTab, ground, hoveredTab, matrix, mini, tabName, window } =
+    colors;
   const drinks: Readonly<Record<string, string>> = matrix.drinks;
   const energies: Readonly<Record<string, string>> = { ...matrix.energy };
   const numbers: Readonly<Record<string, string>> = matrix.number;
@@ -42,6 +51,13 @@ export function studioTabsContrastPairsOf(
       contrastPairsBetween("text", name, color, [
         ["the ground of the page", ground],
         ["a closed tab", closedTab],
+        ["a hovered tab", hoveredTab],
+      ]),
+    ),
+    ...Object.entries(tabName).flatMap(([accent, color]) =>
+      contrastPairsBetween("text", `${accent} name of a tab`, color, [
+        ["a closed tab", closedTab],
+        ["a hovered tab", hoveredTab],
       ]),
     ),
     ...Object.entries(numbers).flatMap(([level, color]) =>
@@ -61,6 +77,7 @@ export function studioTabsContrastPairsOf(
       contrastPairsBetween("mark", name, color, [
         ["the panel", window],
         ["a closed tab", closedTab],
+        ["a hovered tab", hoveredTab],
       ]),
     ),
   ];

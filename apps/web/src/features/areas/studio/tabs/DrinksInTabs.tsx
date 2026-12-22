@@ -21,7 +21,7 @@ import {
 } from "./drinks-tabs";
 import { EnergyTab } from "./EnergyTab";
 import type { StudioDrinksData } from "../studio-drinks-data";
-import { tabSummaryOf } from "./tab-summaries";
+import { tabAccentOf, tabSummaryOf } from "./tab-summaries";
 import type { StudioDrinksQueries } from "../use-studio-drinks-data";
 import { WeightTab } from "./WeightTab";
 
@@ -110,6 +110,7 @@ export function DrinksInTabs({
           glyph: DRINKS_GLYPHS[key],
           value: summary.value,
           unit: summary.unit,
+          accent: tabAccentOf(summary.tone),
           chart: <MiniColumns columns={summary.columns} tone={summary.tone} />,
         };
       })}

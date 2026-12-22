@@ -80,6 +80,7 @@ export { BoardRow, BoardStack, StudioBoard } from "./tabs/StudioBoard";
 export {
   StudioTabs,
   type StudioTab,
+  type StudioTabAccent,
   type StudioTabsProps,
 } from "./tabs/StudioTabs";
 export { StudioPopover, type StudioPopoverProps } from "./StudioPopover";

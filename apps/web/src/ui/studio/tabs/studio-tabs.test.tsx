@@ -22,6 +22,7 @@ const TABS: readonly StudioTab[] = ["one", "two", "three"].map(
     glyph: MoonIcon,
     value: String(index),
     unit: "today",
+    accent: index === 0 ? "coral" : "slate",
     chart: (
       <MiniColumns
         tone="amount"
@@ -73,6 +74,11 @@ describe("StudioTabs", () => {
     expect(panel).toHaveTextContent("span wide");
     expect(tab(/^two/)).toHaveAttribute("aria-controls", panel.id);
     expect(partsNamed("mini-columns")).toHaveLength(3);
+    expect(
+      within(list)
+        .getAllByRole("tab")
+        .map((each) => each.dataset["accent"]),
+    ).toEqual(["coral", "slate", "slate"]);
   });
 
   it("moves the focus with the arrows, Home and End without opening anything", () => {

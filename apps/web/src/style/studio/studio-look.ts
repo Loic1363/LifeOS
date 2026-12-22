@@ -3,17 +3,21 @@ import {
   fontShorthandOf,
   type CustomProperties,
 } from "../custom-properties";
+import { cubicBezierCss } from "../motion/cubic-bezier";
 import type { Theme, ThemeScheme } from "../tokens/theme";
 import {
   studioTabsDarkColors,
+  studioTabsEasings,
+  studioTabsFactors,
   studioTabsLayout,
   studioTabsLightColors,
+  studioTabsMotionMs,
   studioTabsRadiiPx,
   studioTabsSizesPx,
   studioTabsTextStyles,
   type StudioTabsColors,
 } from "./studio-tabs-tokens";
-import type { TextStyle } from "../tokens/scale";
+import type { CubicBezierPoints, TextStyle } from "../tokens/scale";
 import {
   studioDarkColors,
   studioLightColors,
@@ -36,6 +40,9 @@ interface StudioMeasures {
   readonly sizes: Readonly<Record<string, number>>;
   readonly radii: Readonly<Record<string, number>>;
   readonly layout?: Readonly<Record<string, string>>;
+  readonly motionMs?: Readonly<Record<string, number>>;
+  readonly easings?: Readonly<Record<string, CubicBezierPoints>>;
+  readonly factors?: Readonly<Record<string, number>>;
 }
 
 const WINDOW_MEASURES: StudioMeasures = {
@@ -49,6 +56,9 @@ const TABS_MEASURES: StudioMeasures = {
   sizes: studioTabsSizesPx,
   radii: studioTabsRadiiPx,
   layout: studioTabsLayout,
+  motionMs: studioTabsMotionMs,
+  easings: studioTabsEasings,
+  factors: studioTabsFactors,
 };
 
 const TABS_COLORS: Readonly<Record<ThemeScheme, StudioTabsColors>> = {
@@ -71,6 +81,17 @@ function studioColorsOf(theme: Theme, onPhone: boolean): StudioColors {
 }
 
 const pixels = (value: number): string => `${String(value)}px`;
+
+const milliseconds = (value: number): string => `${String(value)}ms`;
+
+function convertedValues<Value>(
+  values: Readonly<Record<string, Value>>,
+  convert: (value: Value) => string,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [name, convert(value)]),
+  );
+}
 
 function studioThemeOf(theme: Theme, colors: StudioColors): Theme {
   return {
@@ -131,16 +152,30 @@ function studioPropertiesOf(
       fontShorthandOf(style, theme.scale.fontFamilies),
     ]),
   );
-  const inPixels = (sizes: Readonly<Record<string, number>>) =>
-    Object.fromEntries(
-      Object.entries(sizes).map(([name, value]) => [name, pixels(value)]),
-    );
   return {
     ...customPropertiesOf("studio-color", colors),
     ...customPropertiesOf("studio-text", text),
-    ...customPropertiesOf("studio-size", inPixels(measures.sizes)),
-    ...customPropertiesOf("studio-radius", inPixels(measures.radii)),
+    ...customPropertiesOf(
+      "studio-size",
+      convertedValues(measures.sizes, pixels),
+    ),
+    ...customPropertiesOf(
+      "studio-radius",
+      convertedValues(measures.radii, pixels),
+    ),
     ...customPropertiesOf("studio-layout", measures.layout ?? {}),
+    ...customPropertiesOf(
+      "studio-motion",
+      convertedValues(measures.motionMs ?? {}, milliseconds),
+    ),
+    ...customPropertiesOf(
+      "studio-ease",
+      convertedValues(measures.easings ?? {}, cubicBezierCss),
+    ),
+    ...customPropertiesOf(
+      "studio-factor",
+      convertedValues(measures.factors ?? {}, String),
+    ),
   };
 }
 

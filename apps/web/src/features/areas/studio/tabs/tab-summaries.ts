@@ -1,7 +1,11 @@
 import type { DaySummary, WeekProgressResponse } from "@lifeos/contracts";
 import { stretchParts } from "../../../../data";
 import type { Wording } from "../../../../style";
-import { MINI_ROWS, type MiniColumn } from "../../../../ui";
+import {
+  MINI_ROWS,
+  type MiniColumn,
+  type StudioTabAccent,
+} from "../../../../ui";
 import { dailyFigureOf } from "../drinks-figures";
 import type { DrinksTab } from "./drinks-tabs";
 import { NO_VALUE } from "./month-figures";
@@ -12,6 +16,15 @@ export interface TabSummary {
   readonly unit: string;
   readonly columns: readonly MiniColumn[];
   readonly tone: "amount" | "drinks";
+}
+
+const ACCENT_OF_TONE: Readonly<Record<TabSummary["tone"], StudioTabAccent>> = {
+  drinks: "coral",
+  amount: "slate",
+};
+
+export function tabAccentOf(tone: TabSummary["tone"]): StudioTabAccent {
+  return ACCENT_OF_TONE[tone];
 }
 
 const DAYS_OF_DRINKS = 12;

@@ -8,7 +8,7 @@ import {
   studioWideLightColors,
   type StudioColors,
 } from "./studio-tokens";
-import type { TextStyle } from "../tokens/scale";
+import type { CubicBezierPoints, TextStyle } from "../tokens/scale";
 
 interface FourLevels {
   readonly one: string;
@@ -20,6 +20,11 @@ interface FourLevels {
 export interface StudioTabsColors extends StudioColors {
   readonly ground: string;
   readonly closedTab: string;
+  readonly hoveredTab: string;
+  readonly tabName: {
+    readonly coral: string;
+    readonly slate: string;
+  };
   readonly matrix: StudioColors["matrix"] & {
     readonly number: Omit<FourLevels, "four">;
     readonly met: string;
@@ -32,22 +37,34 @@ export interface StudioTabsColors extends StudioColors {
   };
 }
 
+const SLATE = {
+  dark: {
+    one: "#3a4a5a",
+    two: "#5f7081",
+    three: "#8396a8",
+    four: "#a8bccf",
+  },
+  light: {
+    one: "#7d8fa1",
+    two: "#5d6d7d",
+    three: "#3e4b58",
+    four: "#1e2934",
+  },
+} as const satisfies Readonly<Record<string, FourLevels>>;
+
 export const studioTabsDarkColors: StudioTabsColors = {
   ...studioWideDarkColors,
   ground: "#111111",
   closedTab: "#151515",
+  hoveredTab: "#1c1c1c",
+  tabName: { coral: studioWideDarkColors.coralText, slate: SLATE.dark.four },
   matrix: {
     ...studioWideDarkColors.matrix,
     number: { one: "#ffffff", two: "#1c0a06", three: "#1c0a06" },
-    free: "#1d4561",
-    met: "#2f78a8",
-    stretch: "#46a8ea",
-    amount: {
-      one: "#2f6f9d",
-      two: "#378fcd",
-      three: "#62b3ee",
-      four: "#aed9f8",
-    },
+    free: "#2b3744",
+    met: SLATE.dark.two,
+    stretch: SLATE.dark.four,
+    amount: SLATE.dark,
     energy: {
       one: "#b04a33",
       two: "#e16044",
@@ -63,18 +80,18 @@ export const studioTabsLightColors: StudioTabsColors = {
   ...studioWideLightColors,
   ground: "#f7f7f7",
   closedTab: "#eeeeee",
+  hoveredTab: "#e6e6e6",
+  tabName: {
+    coral: studioWideLightColors.coralText,
+    slate: SLATE.light.four,
+  },
   matrix: {
     ...studioWideLightColors.matrix,
     number: { one: "#1c0a06", two: "#ffffff", three: "#ffffff" },
-    free: "#4a90c4",
-    met: "#2a75b0",
-    stretch: "#0f5a91",
-    amount: {
-      one: "#4596d0",
-      two: "#2b75ab",
-      three: "#20587f",
-      four: "#163c57",
-    },
+    free: "#8394a6",
+    met: SLATE.light.two,
+    stretch: SLATE.light.four,
+    amount: SLATE.light,
     energy: {
       one: "#d7745e",
       two: "#bf4a30",
@@ -122,6 +139,9 @@ export const studioTabsSizesPx = {
   barSquareSmall: 20,
   tabs: 88,
   tabFoot: 8,
+  tabRise: 5,
+  tabLift: 3,
+  waveRoom: 2,
   mini: 7,
   miniGap: 3,
   chip: 26,
@@ -132,6 +152,22 @@ export const studioTabsRadiiPx = {
   panel: 20,
   chip: 8,
   mini: 2,
+} as const;
+
+export const studioTabsMotionMs = {
+  tabHover: 280,
+  wave: 600,
+  waveStep: 24,
+} as const;
+
+export const studioTabsEasings = {
+  tabHover: [0.2, 0.8, 0.2, 1],
+  wave: [0.3, 0.7, 0.3, 1],
+} as const satisfies Readonly<Record<string, CubicBezierPoints>>;
+
+export const studioTabsFactors = {
+  waveScale: 1.3,
+  waveBrightness: 1.4,
 } as const;
 
 export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;
