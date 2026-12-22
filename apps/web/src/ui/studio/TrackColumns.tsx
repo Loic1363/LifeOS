@@ -20,6 +20,7 @@ export interface TrackColumn {
   readonly value: number;
   readonly valueLabel: string;
   readonly valueText: string;
+  readonly detail?: string | undefined;
   readonly state?: "highlighted" | "in-progress" | undefined;
 }
 

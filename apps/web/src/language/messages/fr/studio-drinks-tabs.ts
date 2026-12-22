@@ -12,9 +12,6 @@ const FREE_DAY: Noun = {
 const DAY: Noun = { one: "jour", several: "jours" };
 const WEEK: Noun = { one: "semaine", several: "semaines" };
 
-const ended = (text: string): string =>
-  text.endsWith(".") ? text : `${text}.`;
-
 const notLoggedDays = (days: number): string =>
   days === 0
     ? ""
@@ -25,11 +22,11 @@ function standingText(standing: LimitStanding): string {
     case "none":
       return "";
     case "under":
-      return `, ${figure(standing.left)} de moins que votre limite`;
+      return ` · reste ${figure(standing.left)}`;
     case "at":
-      return ", pile votre limite";
+      return " · atteinte";
     case "over":
-      return `, ${figure(standing.over)} de plus que votre limite`;
+      return ` · ${figure(standing.over)} de trop`;
   }
 }
 
@@ -54,33 +51,38 @@ export const studioDrinksTabs: Messages["studioDrinksTabs"] = {
   counter: {
     title: "Sans alcool depuis",
     toMatch: (days, longestDays) =>
-      `${figure(days)} sur ${count(longestDays, DAY)}.`,
-    longest: (duration, dates) =>
-      `Votre plus longue période a duré ${duration} (${dates})`,
-    match: (day, time) => ` ; vous l’égalerez le ${day} à ${time}.`,
-    longestYet: (since) => ended(`Votre plus longue période, ${since}`),
+      `${figure(days)} sur ${count(longestDays, DAY)}`,
+    longest: (duration) => `Record ${duration}`,
+    longestDates: (duration, dates) => `Record ${duration} · ${dates}`,
+    longestYet: "Record actuel",
+    freshStart: "Nouveau départ",
+    match: (day, time) => `Vous l’égalerez le ${day} à ${time}`,
     noDrink: "Aucun verre noté",
-    squareOfDays: (days) => `Un carré vaut ${count(days, DAY)}.`,
+    squareOfDays: (days) => `1 carré = ${count(days, DAY)}`,
   },
-  lines: {
-    dot: "Un point est un verre.",
-    fullColumnIsLimit: (limit) =>
-      `Une colonne pleine est votre limite de ${figure(limit)}`,
-    limit: (limit) => `Votre limite est de ${figure(limit)}`,
+  chips: {
+    limit: (limit, standing) =>
+      `Limite ${figure(limit)}${standingText(standing)}`,
+    noLimit: "Sans limite",
+    target: (target, met, weeks) =>
+      `Objectif ${figure(target)} · atteint ${figure(met)} sur ${figure(weeks)}`,
+    noTarget: "Sans objectif",
+    average: (value, weeks) => `Moy. ${value} · ${figure(weeks)} sem.`,
+    lastDays: (days) => `${figure(days)} derniers jours`,
+    square: (amount) => `1 carré = ${amount}`,
+  },
+  boxes: {
     overLimit: (over, weeks) =>
-      over === 0
-        ? `, tenue sur les ${figure(weeks)} semaines.`
-        : ` ; ${figure(over)} sur ${count(weeks, WEEK)} au-dessus, plus marqué.`,
-    noLimit: "Limite par semaine : non fixée.",
-    squareIsDay: "Un carré est un jour.",
-    target: (target, reached, weeks) =>
-      `Votre objectif de ${figure(target)}, le trait, est atteint sur ${figure(reached)} des ${count(weeks, WEEK)}.`,
-    noTarget: "Objectif par semaine : non fixé.",
-    thisWeek: (value, standing) =>
-      `Cette semaine ${value}${standingText(standing)}.`,
-    average: (average, over) => `${average} par semaine en moyenne ${over}.`,
-    square: (amount) => `Un carré vaut ${amount}.`,
-    lastDays: (days) => `${figure(days)} derniers jours.`,
+      `Au-dessus de la limite · ${figure(over)} sur ${count(weeks, WEEK)}`,
+    loggedDays: (days) =>
+      count(days, { one: "jour noté", several: "jours notés" }),
+  },
+  weekly: {
+    water: "Eau par semaine",
+    coffee: "Café par semaine",
+    weight: "L’alcool en poids corporel par semaine",
+    summary: (period, inAll, thisWeek) =>
+      `${period} : ${inAll} en tout, ${thisWeek} cette semaine.`,
   },
   month: {
     drinks: (month) => `Verres en ${month}`,
@@ -101,6 +103,8 @@ export const studioDrinksTabs: Messages["studioDrinksTabs"] = {
     today: "Aujourd’hui",
     total: "En tout",
     highest: "Maximum",
+    lastWeeks: (weeks) =>
+      weeks === 1 ? "Dernière semaine" : `${figure(weeks)} dernières semaines`,
   },
   impact: {
     title: "Le poids ce mois-ci",
@@ -110,14 +114,14 @@ export const studioDrinksTabs: Messages["studioDrinksTabs"] = {
     without: "sans alcool",
     pace: "le mois prochain à ce rythme",
     month: "Alcool ce mois-ci",
-    ofBodyWeight:
-      "C’est le poids corporel que représente l’énergie de l’alcool.",
+    missing: "Il faut plus de pesées pour l’écart et le rythme",
     alcohol: "L’alcool en poids corporel",
     soda: "Le soda en poids corporel",
   },
   matrix: {
-    weightSince: (day) =>
-      `Poids corporel dû à l’alcool et au soda, chaque jour depuis le ${day}`,
+    energySince: (day) => `Énergie chaque jour depuis le ${day}`,
+    weightSince: (day) => `Poids corporel chaque jour depuis le ${day}`,
+    drinkLevels: "1, 2, 3+ verres",
     volume: (energy, volume) => `${energy} (${volume})`,
     alcoholSummary: (
       period,

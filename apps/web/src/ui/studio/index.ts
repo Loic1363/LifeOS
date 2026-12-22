@@ -21,12 +21,12 @@ export {
 export { DotColumns, type DotColumnsProps } from "./DotColumns";
 export { fullColumnOf } from "./dot-stacks";
 export {
-  KeyFigure,
-  KeyFigures,
+  FigureChips,
+  MOST_CHIPS,
   type ChipTone,
   type FigureChip,
-  type KeyFigureProps,
-} from "./tabs/KeyFigure";
+} from "./tabs/FigureChips";
+export { KeyFigure, KeyFigures, type KeyFigureProps } from "./tabs/KeyFigure";
 export {
   MarkLegend,
   type LegendEntry,
@@ -65,7 +65,11 @@ export {
   type RingBesideProps,
   type StudioColumnsProps,
 } from "./StudioColumns";
-export { SquareBar, type SquareBarProps } from "./tabs/SquareBar";
+export {
+  SquareBar,
+  type SquareBarBox,
+  type SquareBarProps,
+} from "./tabs/SquareBar";
 export {
   SquareColumns,
   type SquareColumn,

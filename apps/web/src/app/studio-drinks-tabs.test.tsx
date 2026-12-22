@@ -114,16 +114,22 @@ describe("Drinks in tabs", () => {
     ).toEqual([
       "Alcohol-free for",
       expect.stringMatching(/^Every day since /) as string,
-      "Drinks per week",
       "Alcohol-free days per week",
+      "Drinks per week",
       "Weight this month",
     ]);
     expect(screen.getByRole("timer")).toHaveTextContent("7 d15 h00 min");
     expect(
-      screen.getByRole("img", { name: "7 of 18 days." }).children,
+      screen.getByRole("img", { name: /^7 of 18 days · Longest 18 d 4 h/ })
+        .children,
     ).toHaveLength(19);
-    expect(main).toHaveTextContent(
-      "7 of 18 days. Your longest stretch, 18 d 4 h, ran from 6 to 24 Oct; you match it on Sunday 29 November at 01:00.",
+    expect(
+      screen.getByRole("img", {
+        name: "7 of 18 days · Longest 18 d 4 h · 6 to 24 Oct",
+      }),
+    ).toBeInTheDocument();
+    expect(partsNamed("counter")[0]).toHaveTextContent(
+      "Longest 18 d 4 hYou match it on Sunday 29 November at 01:00",
     );
     expect(
       partsNamed("key-figure").map((figure) => figure.textContent),
@@ -133,6 +139,41 @@ describe("Drinks in tabs", () => {
       "Alcohol energy1,290 kcal0.17 kg of body weight",
     ]);
   });
+
+  it.each(["alcohol", "water", "coffee", "energy", "weight"])(
+    "keeps two chips at most and one short line under each title on %s",
+    async (view) => {
+      const { main } = await opened(
+        view === "alcohol" ? undefined : `/areas/drinks?view=${view}`,
+      );
+      const blocks = [
+        ...main.querySelectorAll<HTMLElement>(
+          'figure, section, [data-part="key-figure"]',
+        ),
+      ];
+
+      for (const block of blocks) {
+        const own = (selector: string) =>
+          [...block.querySelectorAll<HTMLElement>(selector)].filter(
+            (element) =>
+              element.parentElement?.closest(
+                'figure, section, [data-part="key-figure"]',
+              ) === block,
+          );
+        expect(own('[data-part="chip"]').length).toBeLessThanOrEqual(2);
+        const lines = own(
+          '[data-part="chart-line"], [data-part="insight"], [data-part="figure-line"]',
+        );
+        expect(lines.length).toBeLessThanOrEqual(1);
+        for (const line of lines) {
+          expect(line.textContent.length).toBeLessThanOrEqual(50);
+        }
+      }
+      expect(
+        main.querySelectorAll('[data-part="chip"]').length,
+      ).toBeGreaterThan(0);
+    },
+  );
 
   it("writes the number of drinks in the squares of the days with drinks, and nowhere else", async () => {
     await opened();
@@ -181,9 +222,7 @@ describe("Drinks in tabs", () => {
     expect(week).toHaveTextContent("34");
     expect(week?.querySelectorAll('[data-mark="dot-drink"]')).toHaveLength(7);
     expect(week?.querySelectorAll('[data-mark="dot-over"]')).toHaveLength(27);
-    expect(main).toHaveTextContent(
-      "A full column is your limit of 7; 2 of 12 weeks went over it, in a stronger color.",
-    );
+    expect(main).toHaveTextContent("Limit 7 · 7 left");
   });
 
   it("opens the goals from the weekly drinks, and says when none is set", async () => {
@@ -196,8 +235,8 @@ describe("Drinks in tabs", () => {
 
     api.setGoals({ weeklyDrinkLimit: null, weeklyAlcoholFreeDays: null });
     const { main } = await opened();
-    expect(main).toHaveTextContent("Weekly limit: not set.");
-    expect(main).toHaveTextContent("Weekly target: not set.");
+    expect(main).toHaveTextContent("No limit");
+    expect(main).toHaveTextContent("No target");
     expect(partsNamed("target-line")).toEqual([]);
   });
 });

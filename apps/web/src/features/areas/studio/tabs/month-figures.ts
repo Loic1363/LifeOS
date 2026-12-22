@@ -56,11 +56,13 @@ export function monthDrinksFigure(
   return {
     label: words.drinks(monthNameOf(statistics, wording)),
     value: formats.formatFigure(month.alcoholicDrinks),
-    chip: {
-      text: `${formats.formatDrinksChange(change)}${percent}`,
-      tone: changeToneOf(change),
-      direction: directionOf(change),
-    },
+    chips: [
+      {
+        text: `${formats.formatDrinksChange(change)}${percent}`,
+        tone: changeToneOf(change),
+        direction: directionOf(change),
+      },
+    ],
     note: [
       words.previous(
         formats.formatFigure(previousMonth.alcoholicDrinks),
@@ -84,18 +86,18 @@ export function monthFreeDaysFigure(
     label: words.alcoholFree,
     value: formats.formatFigure(month.alcoholFreeDays),
     unit: words.ofLogged(formats.formatDays(month.loggedDays)),
-    chip:
+    chips:
       thisWeek === undefined
-        ? undefined
-        : {
-            text: [
-              words.freeThisWeek(thisWeek),
-              ...(best === null || thisWeek === 0
-                ? []
-                : [words.bestInWeeks(best)]),
-            ].join(", "),
-            tone: thisWeek === 0 ? "neutral" : "green",
-          },
+        ? []
+        : [
+            {
+              text: words.freeThisWeek(thisWeek),
+              tone: thisWeek === 0 ? "neutral" : "green",
+            },
+            ...(best === null || thisWeek === 0
+              ? []
+              : [{ text: words.bestInWeeks(best), tone: "green" as const }]),
+          ],
   };
 }
 
@@ -110,7 +112,7 @@ export function energyFigure(
     label,
     value,
     unit,
-    chip: { text: bodyWeightText(kilograms, wording), tone: "neutral" },
+    chips: [{ text: bodyWeightText(kilograms, wording), tone: "neutral" }],
   };
 }
 

@@ -5,10 +5,9 @@ import {
   KeyFigure,
   KeyFigures,
   StudioBoard,
-  StudioNote,
   useWording,
 } from "../../../../ui";
-import { TabLegend } from "./TabLegend";
+import { WeeklyColumns } from "./DrinksCharts";
 import { TabMatrix } from "./TabMatrix";
 import { NO_VALUE, weightText } from "./month-figures";
 import type { StudioDrinksData } from "../studio-drinks-data";
@@ -26,7 +25,7 @@ export function WeightTab({ data }: WeightTabProps): ReactElement {
   const month = statistics?.month;
   return (
     <StudioBoard>
-      <BoardRow layout="figures">
+      <BoardRow layout="thirds">
         <CounterFigure
           title={words.month}
           slots={[
@@ -34,10 +33,7 @@ export function WeightTab({ data }: WeightTabProps): ReactElement {
               ? { value: NO_VALUE, unit: "" }
               : formats.weightImpactParts(statistics.weightImpact.monthKg),
           ]}
-        >
-          <StudioNote>{words.ofBodyWeight}</StudioNote>
-          <TabLegend view="weight" />
-        </CounterFigure>
+        />
         <TabMatrix data={data} view="weight" />
         <KeyFigures>
           {month !== undefined && (
@@ -45,24 +41,31 @@ export function WeightTab({ data }: WeightTabProps): ReactElement {
               <KeyFigure
                 label={words.alcohol}
                 value={weightText(month.alcoholicBodyWeightKg, wording)}
-                chip={{
-                  text: formats.formatKilocalories(month.alcoholicKcal),
-                  tone: "neutral",
-                }}
+                chips={[
+                  {
+                    text: formats.formatKilocalories(month.alcoholicKcal),
+                    tone: "neutral",
+                  },
+                ]}
               />
               <KeyFigure
                 label={words.soda}
                 value={weightText(month.sugaryBodyWeightKg, wording)}
-                chip={{
-                  text: formats.formatKilocalories(month.sugaryKcal),
-                  tone: "neutral",
-                }}
+                chips={[
+                  {
+                    text: formats.formatKilocalories(month.sugaryKcal),
+                    tone: "neutral",
+                  },
+                ]}
               />
             </>
           )}
         </KeyFigures>
       </BoardRow>
-      <WeightSquares data={data} beside />
+      <BoardRow layout="wide-first">
+        <WeeklyColumns data={data} view="weight" />
+        <WeightSquares data={data} />
+      </BoardRow>
     </StudioBoard>
   );
 }

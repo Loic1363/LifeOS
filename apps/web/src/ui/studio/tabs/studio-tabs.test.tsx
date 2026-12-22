@@ -2,10 +2,12 @@ import { MoonIcon } from "@solar-icons/react/linear/moon";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { StudioButton } from "../StudioButton";
+import { FigureChips, MOST_CHIPS } from "./FigureChips";
 import { KeyFigure, KeyFigures } from "./KeyFigure";
 import { MiniColumns } from "./MiniColumns";
 import { SquareBar } from "./SquareBar";
 import { SquareColumns, type SquareColumn } from "./SquareColumns";
+import { BoardRow, StudioBoard } from "./StudioBoard";
 import { StudioTabs, type StudioTab } from "./StudioTabs";
 
 const partsNamed = (name: string): HTMLElement[] => [
@@ -180,6 +182,38 @@ describe("SquareColumns", () => {
     expect(partsNamed("square-column")[0]).toHaveTextContent("");
   });
 
+  it("sets its chips beside the title and the detail of a column in its box", () => {
+    render(
+      <SquareColumns
+        title="Units per week"
+        summary="A summary."
+        chips={[{ text: "Avg 3 · 2 wk", tone: "neutral" }]}
+        columns={COLUMNS.map((column) =>
+          column.key === "W2"
+            ? { ...column, detail: "Over the limit" }
+            : column,
+        )}
+        step={1}
+        rows={7}
+        names="columns"
+        inProgressLabel="in progress"
+        emptyMessage="Not enough weeks yet"
+      />,
+    );
+    const reader = screen.getByRole("slider");
+
+    expect(
+      screen.getByRole("heading", { name: "Units per week" }).parentElement,
+    ).toHaveTextContent("Units per weekAvg 3 · 2 wk");
+    fireEvent.focus(reader);
+    fireEvent.keyDown(reader, { key: "ArrowLeft" });
+    expect(reader).toHaveAttribute(
+      "aria-valuetext",
+      "W2 title: 2.5 units · Over the limit",
+    );
+    expect(screen.getByText("Over the limit")).toBeInTheDocument();
+  });
+
   it("says when there is too little to draw", () => {
     render(squares(COLUMNS.slice(0, 1)));
 
@@ -213,7 +247,7 @@ describe("the small parts of a panel", () => {
           label="Drinks"
           value="12"
           unit="this month"
-          chip={{ text: "2 more", tone: "coral", direction: "up" }}
+          chips={[{ text: "2 more", tone: "coral", direction: "up" }]}
           note="from 10"
         />
       </KeyFigures>,
@@ -223,6 +257,71 @@ describe("the small parts of a panel", () => {
     expect(partsNamed("key-figure")[0]).toHaveTextContent(
       "Drinks12 this month2 morefrom 10",
     );
+    expect(screen.getByText("2 more").closest("dd")).toHaveTextContent(
+      "12 this month2 more",
+    );
+  });
+
+  it("show two chips at most", () => {
+    render(
+      <FigureChips
+        chips={["one", "two", "three"].map((text) => ({
+          text,
+          tone: "neutral" as const,
+        }))}
+      />,
+    );
+
+    expect(partsNamed("chip").map((chip) => chip.textContent)).toEqual([
+      "one",
+      "two",
+    ]);
+    expect(MOST_CHIPS).toBe(2);
+  });
+
+  it("open the box of a bar of squares on hover and on focus", () => {
+    render(
+      <SquareBar
+        value={8}
+        step={1}
+        squares={11}
+        mark="stretch"
+        reading="8 of 11 days · Longest 11 d"
+        box={{ lead: "Longest 11 d", value: "8 of 11 days" }}
+      />,
+    );
+    const bar = screen.getByRole("img", {
+      name: "8 of 11 days · Longest 11 d",
+    });
+
+    expect(screen.queryByText("Longest 11 d")).toBeNull();
+    fireEvent.mouseEnter(bar);
+    expect(screen.getByText("Longest 11 d")).toBeInTheDocument();
+    fireEvent.mouseLeave(bar);
+    expect(screen.queryByText("Longest 11 d")).toBeNull();
+    fireEvent.focus(bar);
+    expect(screen.getByText("8 of 11 days")).toBeInTheDocument();
+  });
+
+  it("place the blocks of every row on the columns of one grid", () => {
+    render(
+      <StudioBoard>
+        <BoardRow layout="thirds">
+          <p>a</p>
+          <p>b</p>
+          <p>c</p>
+        </BoardRow>
+        <BoardRow layout="wide-first">
+          <p>ab</p>
+          <p>c</p>
+        </BoardRow>
+      </StudioBoard>,
+    );
+
+    expect(partsNamed("board-row").map((row) => row.dataset["layout"])).toEqual(
+      ["thirds", "wide-first"],
+    );
+    expect(partsNamed("board")[0]?.children).toHaveLength(2);
   });
 
   it("keep a button that has nothing to do in reach, with the reason", () => {

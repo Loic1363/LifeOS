@@ -27,11 +27,11 @@ function standingText(standing: LimitStanding): string {
     case "none":
       return "";
     case "under":
-      return `, ${String(standing.left)} under your limit`;
+      return ` · ${String(standing.left)} left`;
     case "at":
-      return ", exactly your limit";
+      return " · at limit";
     case "over":
-      return `, ${String(standing.over)} over your limit`;
+      return ` · ${String(standing.over)} over`;
   }
 }
 
@@ -55,35 +55,39 @@ export const studioDrinksTabs = {
   counter: {
     title: "Alcohol-free for",
     toMatch: (days: number, longestDays: number) =>
-      `${String(days)} of ${count(longestDays, DAY)}.`,
-    longest: (duration: string, dates: string) =>
-      `Your longest stretch, ${duration}, ran from ${dates}`,
-    match: (day: string, time: string) =>
-      `; you match it on ${day} at ${time}.`,
-    longestYet: (since: string) => `Your longest stretch yet, ${since}.`,
+      `${String(days)} of ${count(longestDays, DAY)}`,
+    longest: (duration: string) => `Longest ${duration}`,
+    longestDates: (duration: string, dates: string) =>
+      `Longest ${duration} · ${dates}`,
+    longestYet: "Longest yet",
+    freshStart: "Fresh start",
+    match: (day: string, time: string) => `You match it on ${day} at ${time}`,
     noDrink: "No drink logged yet",
-    squareOfDays: (days: number) => `One square is ${count(days, DAY)}.`,
+    squareOfDays: (days: number) => `1 square = ${count(days, DAY)}`,
   },
-  lines: {
-    dot: "One dot is one drink.",
-    fullColumnIsLimit: (limit: number) =>
-      `A full column is your limit of ${String(limit)}`,
-    limit: (limit: number) => `Your limit is ${String(limit)}`,
+  chips: {
+    limit: (limit: number, standing: LimitStanding) =>
+      `Limit ${String(limit)}${standingText(standing)}`,
+    noLimit: "No limit",
+    target: (target: number, met: number, weeks: number) =>
+      `Target ${String(target)} · met ${String(met)} of ${String(weeks)}`,
+    noTarget: "No target",
+    average: (value: string, weeks: number) =>
+      `Avg ${value} · ${String(weeks)} wk`,
+    lastDays: (days: number) => `Last ${String(days)} days`,
+    square: (amount: string) => `1 square = ${amount}`,
+  },
+  boxes: {
     overLimit: (over: number, weeks: number) =>
-      over === 0
-        ? `, kept in all ${String(weeks)} weeks.`
-        : `; ${String(over)} of ${count(weeks, WEEK)} went over it, in a stronger color.`,
-    noLimit: "Weekly limit: not set.",
-    squareIsDay: "One square is one day.",
-    target: (target: number, reached: number, weeks: number) =>
-      `Your target of ${String(target)}, the line, is met in ${String(reached)} of ${count(weeks, WEEK)}.`,
-    noTarget: "Weekly target: not set.",
-    thisWeek: (figure: string, standing: LimitStanding) =>
-      `This week ${figure}${standingText(standing)}.`,
-    average: (average: string, over: string) =>
-      `${average} a week on average ${over}.`,
-    square: (amount: string) => `One square is ${amount}.`,
-    lastDays: (days: number) => `Last ${String(days)} days.`,
+      `Over the limit · ${String(over)} of ${count(weeks, WEEK)}`,
+    loggedDays: (days: number) => `${count(days, DAY)} logged`,
+  },
+  weekly: {
+    water: "Water per week",
+    coffee: "Coffee per week",
+    weight: "Alcohol as body weight per week",
+    summary: (period: string, inAll: string, thisWeek: string) =>
+      `${period}: ${inAll} in all, ${thisWeek} this week.`,
   },
   month: {
     drinks: (month: string) => `Drinks in ${month}`,
@@ -104,6 +108,7 @@ export const studioDrinksTabs = {
     today: "Today",
     total: "In all",
     highest: "Highest",
+    lastWeeks: (weeks: number) => `Last ${count(weeks, WEEK)}`,
   },
   impact: {
     title: "Weight this month",
@@ -113,14 +118,14 @@ export const studioDrinksTabs = {
     without: "without alcohol",
     pace: "next month at this pace",
     month: "Alcohol this month",
-    ofBodyWeight:
-      "This is the body weight that the energy of alcohol stands for.",
+    missing: "Change and pace need more weigh-ins",
     alcohol: "Alcohol as body weight",
     soda: "Soda as body weight",
   },
   matrix: {
-    weightSince: (day: string) =>
-      `Body weight from alcohol and soda, every day since ${day}`,
+    energySince: (day: string) => `Energy every day since ${day}`,
+    weightSince: (day: string) => `Body weight every day since ${day}`,
+    drinkLevels: "1, 2, 3+ drinks",
     volume: (energy: string, volume: string) => `${energy} (${volume})`,
     alcoholSummary: (
       period: string,

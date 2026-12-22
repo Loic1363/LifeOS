@@ -134,4 +134,22 @@ export const studioTabsRadiiPx = {
   mini: 2,
 } as const;
 
-export const studioTabsMatrixWeeks = { most: 34 } as const;
+export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;
+
+export const studioTabsBoardShares = {
+  first: 21,
+  middle: 38,
+  last: 15,
+} as const;
+
+const fraction = (share: number): string => `minmax(0, ${String(share)}fr)`;
+
+export const studioTabsLayout = {
+  boardColumns: [
+    studioTabsBoardShares.first,
+    studioTabsBoardShares.middle,
+    studioTabsBoardShares.last,
+  ]
+    .map(fraction)
+    .join(" "),
+} as const;

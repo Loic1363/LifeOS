@@ -6,6 +6,7 @@ import { useActivePoint } from "../charts/use-active-point";
 import { useChartStyle } from "../charts/use-chart-style";
 import { useChartWidth } from "../charts/use-chart-width";
 import { EmptySurface } from "../EmptySurface/EmptySurface";
+import type { FigureChip } from "./tabs/FigureChips";
 import marks from "./chart-marks.module.css";
 import { dotLayoutOf, dotsOf, fullColumnOf } from "./dot-stacks";
 import styles from "./DotColumns.module.css";
@@ -21,6 +22,7 @@ export interface DotColumnsProps {
   limit?: number | undefined;
   legend?: MarkLegendProps | undefined;
   lines?: readonly string[] | undefined;
+  chips?: readonly FigureChip[] | undefined;
   aside?: ReactNode;
   inTabs?: boolean;
   insight?: ChartInsight | undefined;
@@ -124,7 +126,12 @@ function Plot({
         aria-valuetext={
           read === undefined
             ? undefined
-            : words.reading(read.title, read.valueText)
+            : words.reading(
+                read.title,
+                read.detail === undefined
+                  ? read.valueText
+                  : `${read.valueText} · ${read.detail}`,
+              )
         }
         {...reader}
       />
@@ -132,6 +139,8 @@ function Plot({
         <ChartTooltip
           lead={active.title}
           value={active.valueText}
+          detail={active.detail}
+          wraps={inTabs}
           x={centers[index] ?? 0}
           y={studioSizesPx.columnRoom}
           plotWidth={width}
@@ -148,6 +157,7 @@ export function DotColumns({
   columns,
   legend,
   lines,
+  chips,
   aside,
   insight,
   emptyMessage,
@@ -161,6 +171,7 @@ export function DotColumns({
       summary={summary}
       note={note}
       lines={lines}
+      chips={chips}
       insight={insight}
       aside={drawn && legend !== undefined ? <MarkLegend {...legend} /> : aside}
     >

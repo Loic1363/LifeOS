@@ -11,6 +11,7 @@ import marks from "../chart-marks.module.css";
 import { slotCenters, slotWidth } from "../column-slots";
 import { filledSharesOf, squarePitchOf } from "./square-stacks";
 import styles from "./SquareColumns.module.css";
+import type { FigureChip } from "./FigureChips";
 import { StudioFigure } from "../StudioFigure";
 import type { TrackColumn } from "../TrackColumns";
 
@@ -22,6 +23,7 @@ export interface SquareColumnsProps {
   title: string;
   summary: string;
   lines?: readonly string[] | undefined;
+  chips?: readonly FigureChip[] | undefined;
   columns: readonly SquareColumn[];
   step: number;
   rows: number;
@@ -183,7 +185,12 @@ function Plot({
         aria-valuetext={
           read === undefined
             ? undefined
-            : words.reading(read.title, read.valueText)
+            : words.reading(
+                read.title,
+                read.detail === undefined
+                  ? read.valueText
+                  : `${read.valueText} · ${read.detail}`,
+              )
         }
         {...reader}
       />
@@ -191,6 +198,8 @@ function Plot({
         <ChartTooltip
           lead={active.title}
           value={active.valueText}
+          detail={active.detail}
+          wraps
           x={centers[index] ?? 0}
           y={0}
           plotWidth={width}
@@ -204,6 +213,7 @@ export function SquareColumns({
   title,
   summary,
   lines,
+  chips,
   columns,
   insight,
   emptyMessage,
@@ -216,6 +226,7 @@ export function SquareColumns({
       title={title}
       summary={summary}
       lines={lines}
+      chips={chips}
       insight={insight}
       aside={aside}
     >

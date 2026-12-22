@@ -184,10 +184,7 @@ interface Place {
 
 const PLACES_IN_TABS: Readonly<Record<string, Place>> = {
   "the time since the last drink": { on: "alcohol" },
-  "the longest stretch": {
-    on: "alcohol",
-    studio: "Your longest stretch, 18 d 4 h, ran from",
-  },
+  "the longest stretch": { on: "alcohol", studio: "Longest 18 d 4 h" },
   "the dates of the longest stretch": { on: "alcohol" },
   "the way to the last drink": { on: "alcohol" },
   "the drinks of the month": { on: "alcohol", studio: "Drinks in November6" },
@@ -244,27 +241,27 @@ const SIDEBAR_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
   {
     fact: "the way to the longest stretch",
     on: "alcohol",
-    studio: "7 of 18 days.",
+    studio: "7 of 18 days",
   },
   {
     fact: "the drinks of this week against the limit",
     on: "alcohol",
-    studio: "This week 0, 2 under your limit.",
-  },
-  {
-    fact: "the weekly limit and the weeks over it, in sight",
-    on: "alcohol",
-    studio: "Your limit is 2; 4 of 12 weeks went over it",
+    studio: "Limit 2 · 2 left",
   },
   {
     fact: "the weekly target and the weeks that reached it, in sight",
     on: "alcohol",
-    studio: "Your target of 5, the line, is met in 4 of 12 weeks.",
+    studio: "Target 5 · met 4 of 12",
   },
   {
-    fact: "the weekly averages, in sight",
+    fact: "the weekly average of drinks, in sight",
     on: "alcohol",
-    studio: "3 a week on average over 4 weeks.",
+    studio: "Avg 3 · 4 wk",
+  },
+  {
+    fact: "the weekly average of alcohol-free days, in sight",
+    on: "alcohol",
+    studio: "Avg 5.8 · 4 wk",
   },
   {
     fact: "the way to the goals",
@@ -578,7 +575,13 @@ describe("the facts of drinks in tabs", () => {
       "the beer of a week",
       "alcohol",
       "Drinks per week",
-      /^W46 · 9 Nov – 15 Nov: 3 drinks · 1\.5 L of beer$/,
+      /^W46 · 9 Nov – 15 Nov: 3 drinks · 1\.5 L of beer( · |$)/,
+    ],
+    [
+      "the weeks over the limit, in the box of each",
+      "alcohol",
+      "Drinks per week",
+      /^W46 .*: 3 drinks · .* · Over the limit · 4 of 12 weeks$/,
     ],
     [
       "the logged days of a week",
@@ -598,13 +601,13 @@ describe("the facts of drinks in tabs", () => {
     [
       "the soda of any day, with its energy",
       "energy",
-      /^Energy from alcohol and soda/,
+      /^Energy every day since/,
       /140 kcal · alcohol 0 kcal, soda 140 kcal \(33 cl\)$/,
     ],
     [
       "the energy of any day as body weight",
       "weight",
-      /^Body weight from alcohol and soda/,
+      /^Body weight every day since/,
       /84 g · alcohol 84 g, soda 0 g$/,
     ],
   ] as const)(

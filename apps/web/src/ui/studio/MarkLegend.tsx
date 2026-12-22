@@ -11,11 +11,20 @@ export interface LegendEntry {
 export interface MarkLegendProps {
   label: string;
   entries: readonly LegendEntry[];
+  inOneRow?: boolean;
 }
 
-export function MarkLegend({ label, entries }: MarkLegendProps): ReactElement {
+export function MarkLegend({
+  label,
+  entries,
+  inOneRow = false,
+}: MarkLegendProps): ReactElement {
   return (
-    <ul className={styles["legend"]} aria-label={label}>
+    <ul
+      className={styles["legend"]}
+      aria-label={label}
+      data-one-row={inOneRow || undefined}
+    >
       {entries.map(({ marks, before, label: name }) => (
         <li key={name} className={styles["entry"]}>
           {before}

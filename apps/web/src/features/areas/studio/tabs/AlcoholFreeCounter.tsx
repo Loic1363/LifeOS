@@ -1,14 +1,8 @@
 import type { AlcoholFreeStretchResponse } from "@lifeos/contracts";
 import type { ReactElement } from "react";
-import {
-  CounterFigure,
-  SquareBar,
-  StudioNote,
-  useWording,
-} from "../../../../ui";
+import { CounterFigure, SquareBar, useWording } from "../../../../ui";
 import { useTickingClock } from "../../../today/use-ticking-clock";
 import { counterViewOf } from "./alcohol-free-counter";
-import { TabLegend } from "./TabLegend";
 
 export interface AlcoholFreeCounterProps {
   stretch: AlcoholFreeStretchResponse | undefined;
@@ -27,6 +21,8 @@ export function AlcoholFreeCounter({
       slots={view.slots}
       small={view.small}
       timer={view.reading}
+      chips={view.chips}
+      line={view.line}
     >
       {view.bar !== null && (
         <SquareBar
@@ -35,10 +31,9 @@ export function AlcoholFreeCounter({
           squares={view.bar.squares}
           mark="stretch"
           reading={view.bar.reading}
+          box={view.bar.box}
         />
       )}
-      {view.sentence !== "" && <StudioNote>{view.sentence}</StudioNote>}
-      <TabLegend view="alcohol" />
     </CounterFigure>
   );
 }

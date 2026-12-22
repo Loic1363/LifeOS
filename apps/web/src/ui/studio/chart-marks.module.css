@@ -96,6 +96,17 @@
   font: var(--studio-text-note);
 }
 
+.legend[data-one-row="true"] {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+[data-span="single"] .legend[data-one-row="true"],
+[data-span="phone"] .legend[data-one-row="true"] {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
 .entry {
   display: inline-flex;
   align-items: center;

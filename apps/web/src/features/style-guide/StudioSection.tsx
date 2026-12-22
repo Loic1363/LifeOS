@@ -319,7 +319,7 @@ export function StudioSection(): ReactElement {
             <KeyFigure
               label="Drinks in December"
               value="12"
-              chip={{ text: "+2 drinks", tone: "coral", direction: "up" }}
+              chips={[{ text: "+2 drinks", tone: "coral", direction: "up" }]}
               note="from 10 by 19 Nov"
             />
           </KeyFigures>
