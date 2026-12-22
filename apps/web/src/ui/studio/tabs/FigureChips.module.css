@@ -1,0 +1,31 @@
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: var(--studio-size-chip);
+  padding: 0 var(--space-2);
+  border-radius: var(--studio-radius-chip);
+  background: var(--studio-color-pill-neutral-surface);
+  color: var(--studio-color-pill-neutral-text);
+  font: var(--studio-text-note);
+  white-space: nowrap;
+}
+
+.chip[data-tone="coral"] {
+  background: var(--studio-color-pill-coral-surface);
+  color: var(--studio-color-pill-coral-text);
+}
+
+.chip[data-tone="green"] {
+  background: var(--studio-color-pill-green-surface);
+  color: var(--studio-color-pill-green-text);
+}

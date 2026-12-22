@@ -1,8 +1,19 @@
 .counter {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-4);
   min-width: 0;
+}
+
+.counter > * {
+  max-width: 100%;
+}
+
+.line {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+  white-space: nowrap;
 }
 
 .title {
@@ -30,6 +41,10 @@
   font: var(--studio-text-counter-unit);
   letter-spacing: normal;
   white-space: nowrap;
+}
+
+[data-span="phone"] .line {
+  white-space: normal;
 }
 
 [data-span="phone"] .figure {

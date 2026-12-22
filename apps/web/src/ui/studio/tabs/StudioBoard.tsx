@@ -1,14 +1,18 @@
 import type { ReactElement, ReactNode } from "react";
 import styles from "./StudioBoard.module.css";
 
-export type BoardLayout = "figures" | "charts" | "halves";
+export type BoardLayout = "thirds" | "wide-first" | "wide-last";
 
 export function StudioBoard({
   children,
 }: {
   children: ReactNode;
 }): ReactElement {
-  return <div className={styles["board"]}>{children}</div>;
+  return (
+    <div className={styles["board"]} data-part="board">
+      {children}
+    </div>
+  );
 }
 
 export function BoardStack({
@@ -27,7 +31,7 @@ export function BoardRow({
   children: ReactNode;
 }): ReactElement {
   return (
-    <div className={styles["row"]} data-layout={layout}>
+    <div className={styles["row"]} data-layout={layout} data-part="board-row">
       {children}
     </div>
   );

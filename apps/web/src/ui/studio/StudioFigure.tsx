@@ -1,6 +1,7 @@
 import { useId, type ReactElement, type ReactNode } from "react";
 import type { ChartInsight } from "../charts/ChartFrame";
 import styles from "./StudioFigure.module.css";
+import { FigureChips, type FigureChip } from "./tabs/FigureChips";
 
 export type FigureLevel = "section" | "part";
 
@@ -10,6 +11,7 @@ export interface StudioFigureProps {
   note?: string | undefined;
   lines?: readonly string[] | undefined;
   insight?: ChartInsight | undefined;
+  chips?: readonly FigureChip[] | undefined;
   aside?: ReactNode;
   level?: FigureLevel;
   children: (summaryId: string) => ReactNode;
@@ -45,6 +47,7 @@ export function StudioFigure({
   note,
   lines = [],
   insight,
+  chips,
   aside,
   level = "section",
   children,
@@ -59,9 +62,18 @@ export function StudioFigure({
       data-level={level}
     >
       <figcaption className={styles["caption"]}>
-        <Title id={titleId} className={styles["title"]}>
-          {title}
-        </Title>
+        {chips === undefined ? (
+          <Title id={titleId} className={styles["title"]}>
+            {title}
+          </Title>
+        ) : (
+          <div className={styles["heading"]}>
+            <Title id={titleId} className={styles["title"]}>
+              {title}
+            </Title>
+            <FigureChips chips={chips} />
+          </div>
+        )}
         {note !== undefined && <p className={styles["note"]}>{note}</p>}
         {aside}
         {lines.map((line) => (

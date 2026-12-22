@@ -53,14 +53,14 @@ export function AlcoholTab({
 }: AlcoholTabProps): ReactElement {
   return (
     <StudioBoard>
-      <BoardRow layout="figures">
+      <BoardRow layout="thirds">
         <AlcoholFreeCounter stretch={data.stretch} now={now} />
         <TabMatrix data={data} view="alcohol" />
         <MonthFigures data={data} />
       </BoardRow>
-      <BoardRow layout="charts">
-        <DrinksPerWeek data={data} onEditGoals={onEditGoals} />
+      <BoardRow layout="thirds">
         <FreeDaysPerWeek data={data} />
+        <DrinksPerWeek data={data} onEditGoals={onEditGoals} />
         <WeightSquares data={data} />
       </BoardRow>
     </StudioBoard>

@@ -92,6 +92,7 @@ export interface ChartTooltipProps {
   detail?: string | undefined;
   note?: string;
   fitsText?: boolean;
+  wraps?: boolean;
   x: number;
   y: number;
   plotWidth: number;
@@ -104,12 +105,24 @@ function alignmentAt(x: number, plotWidth: number): "start" | "center" | "end" {
   return x > (plotWidth * 2) / 3 ? "end" : "center";
 }
 
+function roomAt(x: number, plotWidth: number): number {
+  switch (alignmentAt(x, plotWidth)) {
+    case "start":
+      return plotWidth - x;
+    case "end":
+      return x;
+    case "center":
+      return 2 * Math.min(x, plotWidth - x);
+  }
+}
+
 export function ChartTooltip({
   lead,
   value,
   detail,
   note,
   fitsText = false,
+  wraps = false,
   x,
   y,
   plotWidth,
@@ -119,7 +132,12 @@ export function ChartTooltip({
       className={styles["tooltip"]}
       data-align={alignmentAt(x, plotWidth)}
       data-fits-text={fitsText || undefined}
-      style={{ left: x, top: y }}
+      data-wraps={wraps || undefined}
+      style={
+        wraps
+          ? { left: x, top: y, maxWidth: roomAt(x, plotWidth) }
+          : { left: x, top: y }
+      }
       aria-hidden="true"
     >
       <span className={styles["tooltipLead"]}>{lead}</span>

@@ -16,7 +16,8 @@
 
 .square {
   position: relative;
-  flex: 0 1 var(--square);
+  flex: 0 1 auto;
+  width: var(--square);
   min-width: 0;
   overflow: hidden;
   border-radius: var(--radius-md);
@@ -32,4 +33,15 @@
   bottom: 0;
   left: 0;
   width: calc(var(--share) * 100%);
+}
+
+.place {
+  position: relative;
+  min-width: 0;
+}
+
+.bar:focus-visible {
+  border-radius: var(--radius-md);
+  outline: var(--border-focus) solid var(--studio-color-text);
+  outline-offset: var(--border-focus);
 }

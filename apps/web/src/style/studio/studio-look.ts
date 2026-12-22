@@ -6,6 +6,7 @@ import {
 import type { Theme, ThemeScheme } from "../tokens/theme";
 import {
   studioTabsDarkColors,
+  studioTabsLayout,
   studioTabsLightColors,
   studioTabsRadiiPx,
   studioTabsSizesPx,
@@ -34,6 +35,7 @@ interface StudioMeasures {
   readonly text: Readonly<Record<string, TextStyle>>;
   readonly sizes: Readonly<Record<string, number>>;
   readonly radii: Readonly<Record<string, number>>;
+  readonly layout?: Readonly<Record<string, string>>;
 }
 
 const WINDOW_MEASURES: StudioMeasures = {
@@ -46,6 +48,7 @@ const TABS_MEASURES: StudioMeasures = {
   text: studioTabsTextStyles,
   sizes: studioTabsSizesPx,
   radii: studioTabsRadiiPx,
+  layout: studioTabsLayout,
 };
 
 const TABS_COLORS: Readonly<Record<ThemeScheme, StudioTabsColors>> = {
@@ -137,6 +140,7 @@ function studioPropertiesOf(
     ...customPropertiesOf("studio-text", text),
     ...customPropertiesOf("studio-size", inPixels(measures.sizes)),
     ...customPropertiesOf("studio-radius", inPixels(measures.radii)),
+    ...customPropertiesOf("studio-layout", measures.layout ?? {}),
   };
 }
 

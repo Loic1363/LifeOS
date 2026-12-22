@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import styles from "./CounterFigure.module.css";
+import { FigureChips, type FigureChip } from "./FigureChips";
 
 export interface CounterSlot {
   readonly value: string;
@@ -11,7 +12,9 @@ export interface CounterFigureProps {
   slots: readonly CounterSlot[];
   small?: CounterSlot | undefined;
   timer?: string | undefined;
-  children: ReactNode;
+  chips?: readonly FigureChip[] | undefined;
+  line?: string | undefined;
+  children?: ReactNode;
 }
 
 function Slot({ value, unit }: CounterSlot): ReactElement {
@@ -28,6 +31,8 @@ export function CounterFigure({
   slots,
   small,
   timer,
+  chips = [],
+  line,
   children,
 }: CounterFigureProps): ReactElement {
   return (
@@ -48,6 +53,12 @@ export function CounterFigure({
         )}
       </p>
       {children}
+      <FigureChips chips={chips} />
+      {line !== undefined && (
+        <p className={styles["line"]} data-part="figure-line">
+          {line}
+        </p>
+      )}
     </section>
   );
 }

@@ -3,12 +3,9 @@ import {
   type AlcoholFreeStretchResponse,
   type DaySummary,
 } from "@lifeos/contracts";
-import type { Wording } from "../../../../style";
-import {
-  ENERGY_SCALE,
-  drinksMarkOf,
-  type MarkLegendProps,
-} from "../../../../ui";
+import { addDays, isoWeekdayOf, toLocalDate } from "../../../../data";
+import { studioTabsMatrixWeeks, type Wording } from "../../../../style";
+import { ENERGY_SCALE, drinksMarkOf, type MatrixDay } from "../../../../ui";
 import {
   amountReading,
   isFree,
@@ -31,6 +28,7 @@ function alcoholReading(
   { formats, messages }: Wording,
 ): Reading {
   const { matrix, week: words } = messages.studioDrinks;
+  const tabWords = messages.studioDrinksTabs.matrix;
   const current = (day: DaySummary): boolean =>
     isInCurrentStretch(day, stretch);
   const detailOf = (day: DaySummary): string | undefined => {
@@ -62,7 +60,7 @@ function alcoholReading(
       { marks: ["free"], label: words.free },
       {
         marks: ["drinks-one", "drinks-two", "drinks-three"],
-        label: matrix.drinkLevels,
+        label: tabWords.drinkLevels,
       },
     ],
     summaryOf: (period, logged, notLogged) =>
@@ -145,12 +143,82 @@ function titleSinceOf(
   const { studioDrinks, studioDrinksTabs } = messages;
   switch (tab) {
     case "energy":
-      return studioDrinks.matrix.energySince;
+      return studioDrinksTabs.matrix.energySince;
     case "weight":
       return studioDrinksTabs.matrix.weightSince;
     default:
       return studioDrinks.matrix.since;
   }
+}
+
+const DAYS_OF_A_WEEK = 7;
+
+function amountOfTab(
+  tab: Exclude<DrinksTab, "alcohol">,
+  wording: Wording,
+): (day: DaySummary) => number {
+  switch (tab) {
+    case "water":
+    case "coffee":
+      return dailyFigureOf(tab, wording).value;
+    case "energy":
+      return energyAmount(wording).value;
+    case "weight":
+      return weightAmount(wording).value;
+  }
+}
+
+export function measuredDaysOf(
+  history: readonly DaySummary[],
+  amount: (day: DaySummary) => number,
+): readonly DaySummary[] {
+  const first = history.findIndex((day) => amount(day) > 0);
+  return first <= 0 ? history : history.slice(first);
+}
+
+export function fewestWeeksStart(last: string): string {
+  const monday = addDays(last, 1 - isoWeekdayOf(last));
+  return addDays(monday, -(studioTabsMatrixWeeks.least - 1) * DAYS_OF_A_WEEK);
+}
+
+function notLoggedDaysBefore(
+  first: string,
+  last: string,
+  { formats, messages }: Wording,
+): readonly MatrixDay[] {
+  const start = fewestWeeksStart(last);
+  const days: MatrixDay[] = [];
+  for (let day = start; day < first; day = addDays(day, 1)) {
+    const date = toLocalDate(day);
+    days.push({
+      key: day,
+      title: formats.formatDate(date),
+      month: formats.formatMonth(date),
+      mark: "missing",
+      valueText: messages.studioDrinks.week.notLogged,
+    });
+  }
+  return days;
+}
+
+function withFewestWeeks(
+  figures: MatrixFigures,
+  wording: Wording,
+): MatrixFigures {
+  const first = figures.days[0];
+  const last = figures.days.at(-1);
+  if (first === undefined || last === undefined) {
+    return figures;
+  }
+  const before = notLoggedDaysBefore(first.key, last.key, wording);
+  return before.length === 0
+    ? figures
+    : {
+        ...figures,
+        days: [...before, ...figures.days],
+        firstRow: 0,
+        titleFrom: () => figures.titleFrom(first),
+      };
 }
 
 export function tabMatrixOf(
@@ -159,28 +227,21 @@ export function tabMatrixOf(
   stretch: AlcoholFreeStretchResponse | undefined,
   wording: Wording,
 ): MatrixFigures {
+  const shown =
+    tab === "alcohol"
+      ? history
+      : measuredDaysOf(history, amountOfTab(tab, wording));
   const figures = matrixFiguresOf(
-    readingOf(tab, history, stretch, wording),
+    readingOf(tab, shown, stretch, wording),
     titleSinceOf(tab, wording),
-    history,
+    shown,
     wording,
   );
+  const placed =
+    tab === "alcohol" ? figures : withFewestWeeks(figures, wording);
   return {
-    ...figures,
-    legend: undefined,
+    ...placed,
     inTabs: true,
     numbered: tab === "alcohol",
   };
-}
-
-export function tabLegendOf(
-  tab: DrinksTab,
-  wording: Wording,
-): MarkLegendProps | undefined {
-  return matrixFiguresOf(
-    readingOf(tab, [], undefined, wording),
-    titleSinceOf(tab, wording),
-    [],
-    wording,
-  ).legend;
 }

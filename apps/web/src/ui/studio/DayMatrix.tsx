@@ -209,7 +209,9 @@ export function DayMatrix({
       title={title}
       summary={summaryOf(shown)}
       aside={
-        drawn && legend !== undefined ? <MarkLegend {...legend} /> : undefined
+        drawn && legend !== undefined ? (
+          <MarkLegend {...legend} inOneRow={inTabs} />
+        ) : undefined
       }
     >
       {(summaryId) => (

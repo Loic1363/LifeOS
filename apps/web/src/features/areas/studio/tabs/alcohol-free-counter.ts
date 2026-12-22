@@ -1,21 +1,31 @@
 import type { AlcoholFreeStretchResponse } from "@lifeos/contracts";
 import { brusselsWallTime, stretchParts } from "../../../../data";
 import type { Wording } from "../../../../style";
-import { squaresFor, squareStepOf, type CounterSlot } from "../../../../ui";
+import {
+  squaresFor,
+  squareStepOf,
+  type CounterSlot,
+  type FigureChip,
+  type SquareBarBox,
+} from "../../../../ui";
 import { alcoholFreeView } from "../../../today/alcohol-free";
 import { NO_VALUE } from "./month-figures";
+
+export interface CounterBar {
+  readonly days: number;
+  readonly step: number;
+  readonly squares: number;
+  readonly reading: string;
+  readonly box: SquareBarBox;
+}
 
 export interface CounterView {
   readonly slots: readonly CounterSlot[];
   readonly small: CounterSlot | undefined;
   readonly reading: string | undefined;
-  readonly bar: {
-    readonly days: number;
-    readonly step: number;
-    readonly squares: number;
-    readonly reading: string;
-  } | null;
-  readonly sentence: string;
+  readonly bar: CounterBar | null;
+  readonly chips: readonly FigureChip[];
+  readonly line: string | undefined;
 }
 
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -51,7 +61,8 @@ export function counterViewOf(
       small: undefined,
       reading: undefined,
       bar: null,
-      sentence: view.state === "no_data" ? words.noDrink : "",
+      chips: [],
+      line: view.state === "no_data" ? words.noDrink : undefined,
     };
   }
   const { start, end } = stretch.longestStretch;
@@ -67,10 +78,19 @@ export function counterViewOf(
   const days = elapsed / MILLISECONDS_PER_DAY;
   const longestDays = Math.max(elapsed, longest) / MILLISECONDS_PER_DAY;
   const step = squareStepOf(longestDays, DAYS_PER_SQUARE, MOST_SQUARES);
-  const progress = words.toMatch(Math.floor(days), Math.floor(longestDays));
+  const box: SquareBarBox = {
+    lead: words.longestDates(view.longest.duration, view.longest.dates),
+    value: words.toMatch(Math.floor(days), Math.floor(longestDays)),
+    detail: step === 1 ? undefined : words.squareOfDays(step),
+  };
   const slots = wording.formats.stretchSlots(
     stretchParts(new Date(stretch.currentStretchStart), now),
   );
+  const chip: FigureChip = beaten
+    ? { text: words.longestYet, tone: "green" }
+    : view.origin !== null
+      ? { text: words.freshStart, tone: "neutral" }
+      : { text: words.longest(view.longest.duration), tone: "neutral" };
   return {
     slots: slots.slice(0, LARGE_SLOTS),
     small: slots[LARGE_SLOTS],
@@ -79,16 +99,16 @@ export function counterViewOf(
       days,
       step,
       squares: Math.max(1, squaresFor(longestDays, step)),
-      reading: progress,
+      reading: [
+        box.value,
+        box.lead,
+        ...(box.detail === undefined ? [] : [box.detail]),
+      ].join(" · "),
+      box,
     },
-    sentence: [
-      beaten
-        ? words.longestYet(view.longest.dates)
-        : `${progress} ${words.longest(view.longest.duration, view.longest.dates)}${matchedAt(new Date(now.getTime() + longest - elapsed), wording)}`,
-      ...(view.origin === null
-        ? []
-        : [`${wording.formats.formatCapitalized(view.origin)}.`]),
-      ...(step === 1 ? [] : [words.squareOfDays(step)]),
-    ].join(" "),
+    chips: [chip],
+    line: beaten
+      ? undefined
+      : matchedAt(new Date(now.getTime() + longest - elapsed), wording),
   };
 }
