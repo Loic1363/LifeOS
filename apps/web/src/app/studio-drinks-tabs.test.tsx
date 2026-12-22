@@ -89,6 +89,17 @@ describe("Drinks in tabs", () => {
     expect(screen.queryByRole("group", { name: "Choose a day" })).toBeNull();
   });
 
+  it("gives each tab the color of its small chart for its hover: coral for drinks, slate for amounts", async () => {
+    await opened();
+
+    expect(
+      screen.getAllByRole("tab").map((each) => each.dataset["accent"]),
+    ).toEqual(["coral", "slate", "slate", "coral", "coral"]);
+    expect(
+      partsNamed("mini-columns").map((each) => each.dataset["tone"]),
+    ).toEqual(["drinks", "amount", "amount", "drinks", "drinks"]);
+  });
+
   it("leaves the sidebar on the main menu", async () => {
     await opened();
     const menu = screen.getByRole("navigation", { name: "Main" });

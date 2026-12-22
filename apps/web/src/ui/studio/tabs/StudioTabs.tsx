@@ -13,6 +13,8 @@ import { StudioScope } from "../StudioScope";
 import { studioSpanAt, type StudioSpan } from "../studio-span";
 import styles from "./StudioTabs.module.css";
 
+export type StudioTabAccent = "coral" | "slate";
+
 export interface StudioTab {
   readonly key: string;
   readonly label: string;
@@ -20,6 +22,7 @@ export interface StudioTab {
   readonly glyph: IconGlyph;
   readonly value: string;
   readonly unit: string;
+  readonly accent: StudioTabAccent;
   readonly chart: ReactNode;
 }
 
@@ -98,6 +101,7 @@ function TabList({
             href={tab.href}
             aria-selected={open}
             aria-controls={open ? panelId : undefined}
+            data-accent={tab.accent}
             tabIndex={open ? 0 : -1}
             onClick={(event) => {
               if (isPlainClick(event)) {

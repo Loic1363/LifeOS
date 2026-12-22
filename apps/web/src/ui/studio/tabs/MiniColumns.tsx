@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import styles from "./MiniColumns.module.css";
 
 export interface MiniColumn {
@@ -14,6 +14,10 @@ export interface MiniColumnsProps {
 
 export const MINI_ROWS = 5;
 
+export function waveStepOf(column: number, row: number): number {
+  return column + row;
+}
+
 export function MiniColumns({ columns, tone }: MiniColumnsProps): ReactElement {
   return (
     <span
@@ -22,10 +26,20 @@ export function MiniColumns({ columns, tone }: MiniColumnsProps): ReactElement {
       data-part="mini-columns"
       aria-hidden="true"
     >
-      {columns.map(({ key, lit, current }) => (
+      {columns.map(({ key, lit, current }, column) => (
         <span key={key} className={styles["column"]} data-current={current}>
           {Array.from({ length: MINI_ROWS }, (_, row) => (
-            <span key={row} className={styles["square"]} data-lit={row < lit} />
+            <span
+              key={row}
+              className={styles["square"]}
+              data-lit={row < lit}
+              data-wave-step={waveStepOf(column, row)}
+              style={
+                {
+                  "--wave-step": String(waveStepOf(column, row)),
+                } as CSSProperties
+              }
+            />
           ))}
         </span>
       ))}

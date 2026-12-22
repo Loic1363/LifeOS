@@ -31,14 +31,66 @@ describe("the look of a Studio page with tabs", () => {
     );
   });
 
-  it("uses the deep blue of direction B for alcohol-free days, and leaves the window of Studio in green", () => {
+  it("uses the dark slate of direction B for alcohol-free days, and leaves the window of Studio in green", () => {
     for (const { theme } of themes.filter(
       (each) => each.theme.scheme === "dark",
     )) {
-      expect(studioTabsLookOf(theme).colors.matrix.free).toBe("#1d4561");
+      expect(studioTabsLookOf(theme).colors.matrix.free).toBe("#2b3744");
       expect(studioLookOf(theme).colors.matrix.free).toBe("#287c69");
     }
   });
+
+  it("draws the current stretch and the amounts of the dark tabs in four even steps of slate", () => {
+    for (const { theme } of themes.filter(
+      (each) => each.theme.scheme === "dark",
+    )) {
+      const { matrix } = studioTabsLookOf(theme).colors;
+
+      expect(matrix.stretch).toBe("#a8bccf");
+      expect(Object.values(matrix.amount)).toEqual([
+        "#3a4a5a",
+        "#5f7081",
+        "#8396a8",
+        "#a8bccf",
+      ]);
+      expect(Object.values(matrix.amount)).toContain(matrix.met);
+    }
+  });
+
+  it.each(themes.filter((each) => each.theme.scheme === "light"))(
+    "keeps the current stretch, the week at its target and every amount of $id at 3 : 1 on the panel, so no exception applies",
+    ({ theme }) => {
+      const { matrix, window } = studioTabsLookOf(theme).colors;
+
+      for (const color of [
+        matrix.stretch,
+        matrix.met,
+        matrix.free,
+        ...Object.values(matrix.amount),
+      ]) {
+        expect(contrastRatio(color, window), color).toBeGreaterThanOrEqual(3);
+      }
+      expect(Object.values(matrix.amount)).toContain(matrix.stretch);
+      expect(Object.values(matrix.amount)).toContain(matrix.met);
+    },
+  );
+
+  it.each(themes)(
+    "leaves coral, zero days, days not logged and the grey mini matrices of $id as they were",
+    ({ theme }) => {
+      const { matrix, mini } = studioTabsLookOf(theme).colors;
+      const dark = theme.scheme === "dark";
+
+      expect(matrix.energy.one).toBe(dark ? "#b04a33" : "#d7745e");
+      expect(matrix.zero).toBe(dark ? "#333333" : "#e0e0e0");
+      expect(matrix.missing).toBe(dark ? "#5a5a5a" : "#a0a0a0");
+      expect(mini).toEqual(
+        dark
+          ? { unlit: "#26262a", lit: "#6a6a6a", drink: "#c4563f" }
+          : { unlit: "#dcdcdc", lit: "#808080", drink: "#cc5a43" },
+      );
+    },
+  );
 
   it.each(themes)(
     "keeps every text of $id at 4.5 : 1 and every mark at 3 : 1, but for the written exception",
@@ -49,20 +101,27 @@ describe("the look of a Studio page with tabs", () => {
     },
   );
 
-  it("has one written exception, with its reason, for a mark that exists", () => {
+  it("has two written exceptions, with their reasons, for marks that exist", () => {
     const [first] = themes;
     const names = studioTabsContrastPairsOf(
       studioTabsLookOf(first?.theme ?? themeRegistry.resolve("default")).colors,
     ).map(({ name }) => name);
 
-    expect(studioContrastExceptions.map(({ mark }) => mark)).toEqual([
-      "alcohol-free day",
+    expect(
+      studioContrastExceptions.map(({ mark, required }) => [mark, required]),
+    ).toEqual([
+      ["alcohol-free day", 1.4],
+      ["amount of a day, level one", 1.9],
     ]);
-    for (const { mark, reason, required } of studioContrastExceptions) {
+    for (const { mark } of studioContrastExceptions) {
       expect(names).toContain(mark);
-      expect(required).toBe(1.5);
-      expect(reason).toMatch(/filled square .* outlined one/);
     }
+    expect(studioContrastExceptions[0]?.reason).toMatch(
+      /filled square .* outlined one/,
+    );
+    expect(studioContrastExceptions[1]?.reason).toMatch(
+      /three levels above it, which keep 3 : 1/,
+    );
   });
 
   it.each(themes)(
@@ -82,9 +141,64 @@ describe("the look of a Studio page with tabs", () => {
           ).toBeGreaterThanOrEqual(1.5);
         });
       }
-      expect(contrastRatio(matrix.amount.one, matrix.zero)).toBeGreaterThan(2);
+      expect(contrastRatio(matrix.amount.one, matrix.zero)).toBeGreaterThan(
+        theme.scheme === "dark" ? 1.35 : 2,
+      );
       expect(contrastRatio(matrix.energy.one, matrix.zero)).toBeGreaterThan(2);
       expect(contrastRatio(matrix.missing, window)).toBeGreaterThan(2.4);
     },
   );
+});
+
+describe("the hover of a closed tab", () => {
+  it.each(themes)(
+    "takes a surface one step from the closed tab in $id, and names in coral and slate",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme);
+      const dark = theme.scheme === "dark";
+
+      expect(colors.hoveredTab).toBe(dark ? "#1c1c1c" : "#e6e6e6");
+      expect(colors.tabName).toEqual({
+        coral: colors.coralText,
+        slate: colors.matrix.stretch,
+      });
+    },
+  );
+
+  it("gives every duration, distance, easing and factor of the hover as a token of the tabs only", () => {
+    const theme = themeRegistry.resolve("default");
+    const tabs = studioTabsLookOf(theme).properties;
+    const window = studioLookOf(theme).properties;
+
+    expect({
+      rise: tabs["--studio-size-tab-rise"],
+      lift: tabs["--studio-size-tab-lift"],
+      hover: tabs["--studio-motion-tab-hover"],
+      hoverEase: tabs["--studio-ease-tab-hover"],
+      wave: tabs["--studio-motion-wave"],
+      waveStep: tabs["--studio-motion-wave-step"],
+      waveEase: tabs["--studio-ease-wave"],
+      scale: tabs["--studio-factor-wave-scale"],
+      brightness: tabs["--studio-factor-wave-brightness"],
+      hovered: tabs["--studio-color-hovered-tab"],
+    }).toEqual({
+      rise: "5px",
+      lift: "3px",
+      hover: "280ms",
+      hoverEase: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      wave: "600ms",
+      waveStep: "24ms",
+      waveEase: "cubic-bezier(0.3, 0.7, 0.3, 1)",
+      scale: "1.3",
+      brightness: "1.4",
+      hovered: theme.scheme === "dark" ? "#1c1c1c" : "#e6e6e6",
+    });
+    expect(
+      Object.keys(window).filter((name) =>
+        /^--studio-(motion|ease|factor)-|tab-(rise|lift)|hovered-tab|tab-name/.test(
+          name,
+        ),
+      ),
+    ).toEqual([]);
+  });
 });

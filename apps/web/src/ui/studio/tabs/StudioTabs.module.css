@@ -80,8 +80,10 @@
   text-decoration: none;
 }
 
-.tab:hover {
-  color: var(--studio-color-text);
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--studio-color-text);
+  }
 }
 
 .tab:focus-visible {
@@ -184,6 +186,113 @@
 
 .panel[data-last="true"] {
   border-top-right-radius: 0;
+}
+
+.frame:not([data-span="phone"]) .tab[aria-selected="false"] {
+  isolation: isolate;
+  background: transparent;
+}
+
+.frame:not([data-span="phone"]) .tab[aria-selected="false"]::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--studio-radius-panel);
+  background: var(--studio-color-closed-tab);
+  content: "";
+}
+
+.chart [data-wave-step] {
+  --wave-step: 0;
+}
+
+.tab[data-accent="coral"] {
+  --tab-name: var(--studio-color-tab-name-coral);
+}
+
+.tab[data-accent="slate"] {
+  --tab-name: var(--studio-color-tab-name-slate);
+}
+
+.frame:not([data-span="phone"])
+  .tab[aria-selected="false"]:focus-visible::before {
+  background: var(--studio-color-hovered-tab);
+}
+
+.frame:not([data-span="phone"])
+  .tab[aria-selected="false"]:focus-visible
+  .name {
+  color: var(--tab-name);
+}
+
+@media (hover: hover) {
+  .frame:not([data-span="phone"]) .tab[aria-selected="false"]:hover::before {
+    background: var(--studio-color-hovered-tab);
+  }
+
+  .frame:not([data-span="phone"]) .tab[aria-selected="false"]:hover .name {
+    color: var(--tab-name);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame:not([data-span="phone"]) .tab[aria-selected="false"]::before {
+    transition:
+      top var(--studio-motion-tab-hover) var(--studio-ease-tab-hover),
+      background-color var(--studio-motion-tab-hover)
+        var(--studio-ease-tab-hover);
+  }
+
+  .frame:not([data-span="phone"]) .tab[aria-selected="false"] .words {
+    transition: transform var(--studio-motion-tab-hover)
+      var(--studio-ease-tab-hover);
+  }
+
+  .frame:not([data-span="phone"]) .tab[aria-selected="false"] .name {
+    transition: color var(--studio-motion-tab-hover)
+      var(--studio-ease-tab-hover);
+  }
+
+  .frame:not([data-span="phone"])
+    .tab[aria-selected="false"]:focus-visible::before {
+    top: calc(var(--studio-size-tab-rise) * -1);
+  }
+
+  .frame:not([data-span="phone"])
+    .tab[aria-selected="false"]:focus-visible
+    .words {
+    transform: translateY(calc(var(--studio-size-tab-lift) * -1));
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .frame:not([data-span="phone"]) .tab[aria-selected="false"]:hover::before {
+    top: calc(var(--studio-size-tab-rise) * -1);
+  }
+
+  .frame:not([data-span="phone"]) .tab[aria-selected="false"]:hover .words {
+    transform: translateY(calc(var(--studio-size-tab-lift) * -1));
+  }
+
+  .frame:not([data-span="phone"]) .tab[aria-selected="false"]:hover .chart {
+    overflow: clip;
+    overflow-clip-margin: var(--studio-size-wave-room);
+  }
+
+  .frame:not([data-span="phone"])
+    .tab[aria-selected="false"]:hover
+    .chart
+    [data-wave-step] {
+    animation: wave var(--studio-motion-wave) var(--studio-ease-wave)
+      calc(var(--wave-step) * var(--studio-motion-wave-step));
+  }
+}
+
+@keyframes wave {
+  50% {
+    transform: scale(var(--studio-factor-wave-scale));
+    filter: brightness(var(--studio-factor-wave-brightness));
+  }
 }
 
 .frame[data-span="phone"] {
