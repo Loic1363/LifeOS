@@ -65,6 +65,7 @@ export {
 } from "./tabs/StageColumns";
 export {
   NightBars,
+  nightRowsHeight,
   type NightBarsProps,
   type NightBarsWords,
 } from "./NightBars";
@@ -113,6 +114,7 @@ export {
   type StudioTabAccent,
   type StudioTabsProps,
 } from "./tabs/StudioTabs";
+export { ListToggle, type ListToggleProps } from "./ListToggle";
 export { StudioPopover, type StudioPopoverProps } from "./StudioPopover";
 export { StudioButton, type StudioButtonProps } from "./StudioButton";
 export { StudioScope, type StudioScopeProps } from "./StudioScope";
@@ -123,6 +125,7 @@ export {
   type StudioSpan,
 } from "./studio-span";
 export { StudioWindow, type StudioWindowProps } from "./StudioWindow";
+export { useKeptInView, type KeptInView } from "./use-kept-in-view";
 export {
   WeightLine,
   WeightLines,

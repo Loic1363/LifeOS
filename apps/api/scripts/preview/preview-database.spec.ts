@@ -92,7 +92,14 @@ describe("every preview database operation", () => {
     ["recreating", (url: string) => recreatePreviewDatabase(url)],
     ["waiting for", (url: string) => waitForDatabaseServer(url, 0)],
     ["migrating", (url: string) => migratePreviewDatabase(url)],
-    ["loading demo data into", (url: string) => loadPreviewData(url, false)],
+    [
+      "loading fresh demo data into",
+      (url: string) => loadPreviewData(url, "fresh"),
+    ],
+    [
+      "refreshing old demo data in",
+      (url: string) => loadPreviewData(url, "when-empty-or-old"),
+    ],
   ] as const;
 
   for (const [action, operation] of operations) {

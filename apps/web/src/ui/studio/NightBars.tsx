@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactElement } from "react";
-import { studioSizesPx } from "../../style";
+import { studioSizesPx, studioTabsMotionMs } from "../../style";
+import { useMediaQuery } from "../AppShell/use-media-query";
 import type { ChartInsight } from "../charts/ChartFrame";
 import { useChartStyle } from "../charts/use-chart-style";
 import { useElementWidth } from "../GroupedList/use-element-width";
+import { useThemeMediaQueries } from "../theme/ThemeProvider";
 import {
   clockScaleOf,
   hourOfDay,
@@ -13,6 +15,7 @@ import {
 } from "./night-clock";
 import styles from "./NightBars.module.css";
 import { NightTooltip } from "./NightTooltip";
+import { useRowPresence } from "./row-presence";
 import { StageLegend, type StageLegendProps } from "./StudioBlock";
 import { StudioFigure } from "./StudioFigure";
 import { useActiveRow } from "./use-active-row";
@@ -33,11 +36,18 @@ export interface NightBarsProps {
   stagesNote: string;
   insight?: ChartInsight | undefined;
   markedKey?: string | undefined;
+  scaleNights?: readonly Pick<NightBar, "span">[] | undefined;
 }
 
 const HOUR_LABEL_WIDTH = studioSizesPx.entry + studioSizesPx.columnRoom;
 
 const MINUTES_PER_HOUR = 60;
+
+export function nightRowsHeight(rows: number): number {
+  return rows * studioSizesPx.nightRow;
+}
+
+const keyOfNight = (night: NightBar): string => night.key;
 
 export function hoursWithRoom(
   scale: ClockScale,
@@ -104,6 +114,7 @@ export function NightBars({
   stagesNote,
   insight,
   markedKey,
+  scaleNights = nights,
 }: NightBarsProps): ReactElement {
   const { wording } = useChartStyle();
   const charts = wording.messages.charts;
@@ -112,7 +123,13 @@ export function NightBars({
     nights.length,
     studioSizesPx.nightRow,
   );
-  const scale = clockScaleOf(nights, clockWidth, HOUR_LABEL_WIDTH);
+  const still = useMediaQuery(useThemeMediaQueries().reducedMotion);
+  const rows = useRowPresence(nights, {
+    keyOf: keyOfNight,
+    still,
+    leaveMs: studioTabsMotionMs.listRow,
+  });
+  const scale = clockScaleOf(scaleNights, clockWidth, HOUR_LABEL_WIDTH);
   const active = index === null ? undefined : nights[index];
   const read = active ?? nights[0];
   return (
@@ -150,13 +167,15 @@ export function NightBars({
             <span className={styles["asleep"]}>{words.asleep}</span>
           </div>
           <div className={styles["rows"]}>
-            {nights.map((night) => (
+            {rows.map(({ key, row: night, presence }) => (
               <div
-                key={night.key}
+                key={key}
                 className={styles["row"]}
                 data-part="night"
+                data-presence={presence}
                 data-current={night.current}
-                data-active={night === active}
+                data-active={presence !== "leaving" && key === active?.key}
+                aria-hidden={presence === "leaving" ? true : undefined}
               >
                 <span className={styles["name"]}>
                   {night.name}

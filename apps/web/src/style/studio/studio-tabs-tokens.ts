@@ -21,6 +21,10 @@ export interface StudioTabsColors extends StudioColors {
   readonly ground: string;
   readonly closedTab: string;
   readonly hoveredTab: string;
+  readonly toggleHover: {
+    readonly surface: string;
+    readonly edge: string;
+  };
   readonly tabName: {
     readonly coral: string;
     readonly slate: string;
@@ -79,6 +83,7 @@ export const studioTabsDarkColors: StudioTabsColors = {
   ground: "#111111",
   closedTab: "#151515",
   hoveredTab: "#1c1c1c",
+  toggleHover: { surface: "#2c2c2c", edge: "#3d3d3d" },
   tabName: { coral: studioWideDarkColors.coralText, slate: SLATE.dark.four },
   matrix: {
     ...studioWideDarkColors.matrix,
@@ -100,6 +105,10 @@ export const studioTabsLightColors: StudioTabsColors = {
   ground: "#f7f7f7",
   closedTab: "#eeeeee",
   hoveredTab: "#e6e6e6",
+  toggleHover: {
+    surface: "#e6e6e6",
+    edge: studioWideLightColors.secondary,
+  },
   tabName: {
     coral: studioWideLightColors.coralText,
     slate: SLATE.light.four,
@@ -174,6 +183,7 @@ export const studioTabsSizesPx = {
   miniStackGap: 3,
   miniStageGap: 3,
   chip: 26,
+  labelShift: 6,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -187,16 +197,27 @@ export const studioTabsMotionMs = {
   tabHover: 280,
   wave: 600,
   waveStep: 24,
+  listLine: 300,
+  listLineStep: 40,
+  listLineExtra: 120,
+  labelSwap: 220,
+  listRow: 320,
 } as const;
 
+const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
+
 export const studioTabsEasings = {
-  tabHover: [0.2, 0.8, 0.2, 1],
+  tabHover: SETTLING,
   wave: [0.3, 0.7, 0.3, 1],
+  list: SETTLING,
 } as const satisfies Readonly<Record<string, CubicBezierPoints>>;
 
 export const studioTabsFactors = {
   waveScale: 1.3,
   waveBrightness: 1.4,
+  listLineFirst: 1.25,
+  listLineSecond: 0.7,
+  listLineThird: 1.1,
 } as const;
 
 export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;

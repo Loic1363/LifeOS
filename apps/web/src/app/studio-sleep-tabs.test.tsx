@@ -122,7 +122,81 @@ describe("Sleep in tabs", () => {
     fireEvent.click(
       within(main).getByRole("button", { name: "Show 7 nights" }),
     );
+    await vi.waitFor(() => {
+      expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
+    });
+  });
+
+  it("grows the list below the seven nights and shrinks it back, under one time scale", async () => {
+    const { main } = await opened();
+    const names = (presence: string): string[] =>
+      [
+        ...main.querySelectorAll(
+          `[data-part="night"][data-presence="${presence}"]`,
+        ),
+      ].map((row) => row.firstChild?.textContent ?? "");
+    const hours = (): string[] =>
+      [
+        ...main.querySelectorAll<HTMLElement>(
+          '[aria-hidden="true"] > div > span',
+        ),
+      ].map(
+        (hour) =>
+          `${hour.textContent} ${hour.style.getPropertyValue("--from")}`,
+      );
+    const seven = names("kept");
+    const scale = hours();
+
+    const toggle = within(main).getByRole("button", { name: "Show 30 nights" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+
+    expect(names("kept")).toEqual(seven);
+    expect(names("entering")).toHaveLength(23);
+    expect(
+      [...main.querySelectorAll('[data-part="night"]')]
+        .slice(0, 7)
+        .map((row) => row.firstChild?.textContent),
+    ).toEqual(seven);
+    expect(hours()).toEqual(scale);
+    expect(
+      within(main).getByRole("button", { name: "Show 7 nights" }),
+    ).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Show 7 nights" }),
+    );
+    expect(names("leaving")).toHaveLength(23);
+    expect(hours()).toEqual(scale);
+    await vi.waitFor(() => {
+      expect(names("leaving")).toHaveLength(0);
+    });
+    expect(
+      [...main.querySelectorAll('[data-part="night"]')].map(
+        (row) => row.firstChild?.textContent,
+      ),
+    ).toEqual(seven);
+  });
+
+  it("changes the list and the label at once with reduced motion", async () => {
+    setViewportWidth(WIDE_VIEWPORT_WIDTH, { reducedMotion: true });
+    const { main } = await opened();
+
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Show 30 nights" }),
+    );
+    expect(
+      main.querySelectorAll('[data-part="night"][data-presence="entering"]'),
+    ).toHaveLength(0);
+    expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(30);
+
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Show 7 nights" }),
+    );
     expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
+    expect(
+      within(main).getByRole("button", { name: "Show 30 nights" }),
+    ).toBeInTheDocument();
   });
 
   it("opens All nights on the 30 nights", async () => {

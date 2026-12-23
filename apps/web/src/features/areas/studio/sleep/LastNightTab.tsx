@@ -1,4 +1,3 @@
-import { ListIcon } from "@solar-icons/react/linear/list";
 import { useMemo, type ReactElement } from "react";
 import {
   BoardRow,
@@ -6,10 +5,12 @@ import {
   CounterFigure,
   KeyFigure,
   KeyFigures,
+  ListToggle,
   NightBars,
+  nightRowsHeight,
   StudioBoard,
   StudioBlock,
-  StudioButton,
+  useKeptInView,
   useWording,
 } from "../../../../ui";
 import {
@@ -43,10 +44,15 @@ function NightByNight({
 }: LastNightTabProps): ReactElement {
   const wording = useWording();
   const words = wording.messages.studioSleep;
+  const { showNights } = wording.messages.studioSleepTabs.lastNight;
   const { nights, today, chosen, averages, insights } = data;
-  const shown = allNights ? nights : nightsAround(nights, chosen, SHORT_NIGHTS);
+  const toggle = useKeptInView<HTMLButtonElement>();
+  const fewer = nightsAround(nights, chosen, SHORT_NIGHTS);
+  const shown = allNights ? nights : fewer;
   const placed = placedInsight(insights, "sleepStages");
-  const bars = nightBarsOf(shown, chosen, today, wording);
+  const everyBar = nightBarsOf(nights, chosen, today, wording);
+  const shownKeys = new Set(shown.map(({ date }) => date));
+  const bars = everyBar.filter(({ key }) => shownKeys.has(key));
   const marked =
     placed.boxText === undefined
       ? undefined
@@ -72,16 +78,20 @@ function NightByNight({
         stagesNote={words.nights.stagesNote}
         insight={placed.line}
         markedKey={placed.markedKey}
+        scaleNights={everyBar}
       />
       <span>
-        <StudioButton
-          glyph={ListIcon}
-          label={wording.messages.studioSleepTabs.lastNight.showNights(
-            allNights ? SHORT_NIGHTS : nights.length,
-          )}
-          labelled
+        <ListToggle
+          ref={toggle.ref}
           expanded={allNights}
-          onClick={() => {
+          closedLabel={showNights(nights.length)}
+          openLabel={showNights(SHORT_NIGHTS)}
+          onToggle={() => {
+            if (allNights) {
+              toggle.keepThroughRise(
+                nightRowsHeight(nights.length - fewer.length),
+              );
+            }
             onShowAllNights(!allNights);
           }}
         />

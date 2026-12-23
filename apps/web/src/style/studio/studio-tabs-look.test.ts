@@ -202,3 +202,53 @@ describe("the hover of a closed tab", () => {
     ).toEqual([]);
   });
 });
+
+describe("the list toggle of Night by night", () => {
+  it.each(themes)(
+    "lightens one step on hover in dark, and keeps the light hover, in $id",
+    ({ theme }) => {
+      const { colors, properties } = studioTabsLookOf(theme);
+      const dark = theme.scheme === "dark";
+
+      expect(colors.control).toBe(dark ? "#222222" : "#f5f5f5");
+      expect(colors.edge).toBe(dark ? "#333333" : "#d9d9d9");
+      expect({
+        surface: properties["--studio-color-toggle-hover-surface"],
+        edge: properties["--studio-color-toggle-hover-edge"],
+      }).toEqual(
+        dark
+          ? { surface: "#2c2c2c", edge: "#3d3d3d" }
+          : { surface: "#e6e6e6", edge: colors.secondary },
+      );
+    },
+  );
+
+  it("gives the lines, the label and the rows their durations, distances, scales and easing as tokens of the tabs", () => {
+    const theme = themeRegistry.resolve("default");
+    const tabs = studioTabsLookOf(theme).properties;
+
+    expect({
+      line: tabs["--studio-motion-list-line"],
+      lineStep: tabs["--studio-motion-list-line-step"],
+      lineExtra: tabs["--studio-motion-list-line-extra"],
+      label: tabs["--studio-motion-label-swap"],
+      row: tabs["--studio-motion-list-row"],
+      ease: tabs["--studio-ease-list"],
+      first: tabs["--studio-factor-list-line-first"],
+      second: tabs["--studio-factor-list-line-second"],
+      third: tabs["--studio-factor-list-line-third"],
+      shift: tabs["--studio-size-label-shift"],
+    }).toEqual({
+      line: "300ms",
+      lineStep: "40ms",
+      lineExtra: "120ms",
+      label: "220ms",
+      row: "320ms",
+      ease: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      first: "1.25",
+      second: "0.7",
+      third: "1.1",
+      shift: "6px",
+    });
+  });
+});
