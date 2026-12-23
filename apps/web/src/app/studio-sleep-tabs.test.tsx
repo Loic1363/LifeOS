@@ -112,6 +112,33 @@ describe("Sleep in tabs", () => {
     );
   });
 
+  it("compares the stages of the night with 7 nights by default, without chips, and with the night before on request", async () => {
+    const { main } = await opened();
+    const stages = within(main).getByRole("region", { name: "Last night" });
+    const readings = (): (string | null)[] =>
+      [...stages.querySelectorAll('[data-part="row-reading"]')].map(
+        (reading) => reading.textContent,
+      );
+
+    expect(
+      within(stages).getByRole("radio", { name: "7-night average" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(stages.querySelectorAll('[data-part="chip"]')).toHaveLength(0);
+    expect(stages.querySelectorAll('[data-part="key-figure"]')).toHaveLength(0);
+    expect(readings()[0]).toBe("6 n 20% (1 h 30) → last 20% (1 h 30)");
+    expect(
+      within(stages)
+        .getAllByRole("radio")
+        .map((radio) => radio.textContent),
+    ).toEqual(["Prev", "7 n", "30 n"]);
+
+    fireEvent.click(
+      within(stages).getByRole("radio", { name: "Previous night" }),
+    );
+
+    expect(readings()[0]).toBe("Prev 20% (1 h 30) → last 20% (1 h 30)");
+  });
+
   it("shows the 30 nights on request, and for the address of All nights", async () => {
     const { main } = await opened();
 
@@ -385,6 +412,9 @@ describe("Sleep in tabs in French", () => {
     expect(
       screen.getAllByRole("tab").map((tab) => tab.textContent.split(" ")[0]),
     ).toEqual(["Dernière", "Durée", "Phases", "Horaires"]);
+    expect(
+      screen.getAllByRole("radio").map((radio) => radio.textContent),
+    ).toEqual(["Veille", "7 n", "30 n"]);
     expect(leftoverEnglishIn(main)).toEqual([]);
   });
 });

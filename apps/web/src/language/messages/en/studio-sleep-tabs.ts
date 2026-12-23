@@ -41,6 +41,29 @@ export const studioSleepTabs = {
         : `${score} · ${String(points)} ${comparison} the ${String(count)}-night avg`,
     stagesOfLastNight: "Last night",
     stagesOfThatNight: "That night",
+    compare: {
+      label: "Compare the stages with",
+      periods: {
+        previous: { short: "Prev", name: "Previous night" },
+        week: { short: "7 n", name: "7-night average" },
+        month: { short: "30 n", name: "30-night average" },
+      },
+      lastNight: "last",
+      thatNight: "that night",
+      same: "=",
+      periodNights: (count: number) => `${String(count)} n`,
+      reading: (
+        period: string,
+        share: string,
+        duration: string | null,
+        night: string,
+        nightShare: string,
+        nightDuration: string | null,
+      ): readonly [string, string] => [
+        `${period} ${share}${duration === null ? "" : ` (${duration})`}`,
+        `→ ${night} ${nightShare}${nightDuration === null ? "" : ` (${nightDuration})`}`,
+      ],
+    },
     showNights: (count: number) => `Show ${nights(count)}`,
     scoreEveryNight: "Score every night",
     scoreAverage: (average: number, scored: number, count: number) =>

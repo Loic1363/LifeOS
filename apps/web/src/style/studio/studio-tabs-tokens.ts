@@ -25,6 +25,15 @@ export interface StudioTabsColors extends StudioColors {
     readonly surface: string;
     readonly edge: string;
   };
+  readonly segments: {
+    readonly track: string;
+    readonly pill: string;
+    readonly hover: string;
+  };
+  readonly compare: {
+    readonly rowHover: string;
+    readonly axis: string;
+  };
   readonly tabName: {
     readonly coral: string;
     readonly slate: string;
@@ -84,6 +93,8 @@ export const studioTabsDarkColors: StudioTabsColors = {
   closedTab: "#151515",
   hoveredTab: "#1c1c1c",
   toggleHover: { surface: "#2c2c2c", edge: "#3d3d3d" },
+  segments: { track: "#222222", pill: "#3a3a3a", hover: "#2c2c2c" },
+  compare: { rowHover: "#202020", axis: "#333333" },
   tabName: { coral: studioWideDarkColors.coralText, slate: SLATE.dark.four },
   matrix: {
     ...studioWideDarkColors.matrix,
@@ -109,6 +120,8 @@ export const studioTabsLightColors: StudioTabsColors = {
     surface: "#e6e6e6",
     edge: studioWideLightColors.secondary,
   },
+  segments: { track: "#f0f0f0", pill: "#ffffff", hover: "#e6e6e6" },
+  compare: { rowHover: "#f7f7f7", axis: "#d9d9d9" },
   tabName: {
     coral: studioWideLightColors.coralText,
     slate: SLATE.light.four,
@@ -184,6 +197,13 @@ export const studioTabsSizesPx = {
   miniStageGap: 3,
   chip: 26,
   labelShift: 6,
+  segment: 26,
+  segmentPad: 3,
+  dumbbell: 14,
+  dumbbellDot: 9,
+  dumbbellRing: 2,
+  dumbbellLine: 2,
+  compareShift: 5,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -202,6 +222,11 @@ export const studioTabsMotionMs = {
   listLineExtra: 120,
   labelSwap: 220,
   listRow: 320,
+  segmentSlide: 320,
+  compareMove: 450,
+  compareSwap: 220,
+  lineDraw: 500,
+  lineDrawDelay: 150,
 } as const;
 
 const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
@@ -210,6 +235,7 @@ export const studioTabsEasings = {
   tabHover: SETTLING,
   wave: [0.3, 0.7, 0.3, 1],
   list: SETTLING,
+  compare: SETTLING,
 } as const satisfies Readonly<Record<string, CubicBezierPoints>>;
 
 export const studioTabsFactors = {
@@ -218,6 +244,8 @@ export const studioTabsFactors = {
   listLineFirst: 1.25,
   listLineSecond: 0.7,
   listLineThird: 1.1,
+  dotGrow: 1.25,
+  press: 0.94,
 } as const;
 
 export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;

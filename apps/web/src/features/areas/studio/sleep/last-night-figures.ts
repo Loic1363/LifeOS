@@ -1,17 +1,11 @@
 import type { CalendarDateText, GarminDay } from "@lifeos/contracts";
 import type { Comparison } from "../../../../language";
 import type { Wording } from "../../../../style";
-import type {
-  CounterSlot,
-  FigureChip,
-  KeyFigureProps,
-  StageName,
-} from "../../../../ui";
+import type { CounterSlot, FigureChip } from "../../../../ui";
 import { lastDays } from "../../garmin-view";
 import { sleepAveragesOf, type PeriodAverage } from "../recent-averages";
-import { bestInNights, SHORT_NIGHTS, STAGES } from "../sleep-figures";
+import { bestInNights, SHORT_NIGHTS } from "../sleep-figures";
 import {
-  averageValue,
   clockTextOf,
   datedValues,
   highestOf,
@@ -19,8 +13,6 @@ import {
   SECONDS_PER_MINUTE,
   scoreOfNight,
   spanOf,
-  stageOfNight,
-  stagesOfNight,
   type Dated,
 } from "./night-values";
 
@@ -111,50 +103,6 @@ export function shareText(
   return formats.formatShare(
     total <= 0 ? 0 : Math.round((seconds / total) * PERCENT),
   );
-}
-
-export function nightStageFigures(
-  nights: readonly GarminDay[],
-  chosen: CalendarDateText,
-  wording: Wording,
-): readonly KeyFigureProps[] {
-  const { formats, messages } = wording;
-  const day = nights.find(({ date }) => date === chosen);
-  const stages = stagesOfNight(day);
-  const total = stages.reduce((sum, { seconds }) => sum + seconds, 0);
-  const week = lastDays(
-    nights.filter(({ date }) => date <= chosen),
-    SHORT_NIGHTS,
-  );
-  return STAGES.map((stage: StageName) => {
-    const seconds = stages.find((each) => each.stage === stage)?.seconds;
-    const average = averageValue(week, stageOfNight(stage));
-    return {
-      label: messages.studioSleep.stages[stage],
-      value: seconds === undefined ? NO_VALUE : formats.formatDuration(seconds),
-      chips: [
-        ...(seconds === undefined
-          ? []
-          : [
-              {
-                text: shareText(seconds, total, wording),
-                tone: "neutral" as const,
-              },
-            ]),
-        ...(average === null
-          ? []
-          : [
-              {
-                text: messages.studioSleepTabs.average(
-                  formats.formatDuration(average.value),
-                  average.count,
-                ),
-                tone: "neutral" as const,
-              },
-            ]),
-      ],
-    };
-  });
 }
 
 export interface ScoreChips {

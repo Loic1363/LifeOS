@@ -284,3 +284,140 @@ Run on 23 December 2026.
 ### Proposal for later specs
 
 1. **A preview left running past 05:00 keeps the day before** until it is started again. A refresh at that moment could be added to the running preview if that matters to you.
+
+## Part 3 — Last night: stage figures as dumbbells with a period selector
+
+### Status
+
+Done. Two new reusable Studio components, `ComparisonDumbbells` and `StudioSegments`, both in `ui/studio/`, replace the four stage figures and their chips.
+
+- **The selector** "Prev · 7 n · 30 n" sits right of the column title, with 7 n by default. In French it reads « Veille · 7 n · 30 n ».
+- **Each stage row** shows:
+  - its label in the stage color;
+  - the share in large figures, the duration in grey, and the difference in points;
+  - the dumbbell under it, on one scale for the four stages.
+- **No chip remains**, and the column got shorter. It is 318 px tall, against 362 px for Night by night beside it, so Night by night now sets the row's height. The bottom row moved up by about 18 px: "Score every night" starts at y 634 instead of 652. Nothing overlaps.
+
+### What the figures mean
+
+- **Share of a stage.** The existing definition, unchanged: the stage's seconds divided by the sum of the four stages of that night (deep, REM, light and awake, so awake is included), rounded to a whole percent. It is the same `shareText` the Stages tab uses.
+- **Prev.** The night dated the day before the chosen night. If that night was not recorded, the row shows no hollow dot and no difference, and the text reads "Prev – → last 17% (1 h 22)".
+- **7 n and 30 n.**
+  - Share: the mean of the nightly shares over the recorded nights among the last 7 or 30 nights.
+  - Duration: the mean stage duration over the same nights. These are the averages the chips showed: the chips' "Avg 1 h 18 min · 7 n" is now the "(1 h 18)" of the comparison text.
+  - Which nights: the chosen night is included, as the chips included it. The nights come from the longer history, so a night chosen further back still gets 30 nights before it.
+- **Difference.** The rounded share of the night minus the rounded share of the period, in points, so it always matches the two percentages shown: "+2", "−1" (true minus sign), "=".
+- **Judgement.** Deep and REM: more is better. Awake: less is better. Light: never judged. Better is green, worse is coral, and Light or equal is grey. This applies to both the ring of the hollow dot and the difference.
+- **Scale.** From 0 to the highest share rounded up to the next 10 %, at least 70 %. The highest share is taken over this night and all three periods, so the scale and the filled dots never move when you change the period. Only the hollow dot, the line and the difference move.
+
+### Measures (live, headless Edge, demo data)
+
+| What | Result |
+| --- | --- |
+| 7 n, dark, English | Deep "17% 1 h 22 −1" (coral); REM "20% 1 h 38 =" (grey); Light "60% 4 h 48 +2" (grey); Awake "3% 14 min =" (grey). Deep's comparison text: "7 n 18% (1 h 18) → last 17% (1 h 22)" |
+| Prev | Deep −3 (coral), REM −1 (coral), Light +3 (grey), Awake +1 (coral: more time awake) |
+| First display | One `draw` animation per line: 500 ms, delay 150 ms |
+| Changing the period (sampled every 45 ms) | The pill slides from 51.6 px to 0 in about 390 ms. The hollow dot moves from 1640 to 1651 and the line from 3 to 13 px in about 400 ms. The old difference fades out by about 200 ms and the new one fades in from about 250 ms, fully shown at about 435 ms. The filled dot never moves |
+| Hovering a row | Background rgb(32, 32, 32), dots `scale(1.25)`, figures at opacity 0, comparison text at opacity 1 with no offset |
+| Keyboard | Arrow Right moves the focus to the next period without choosing it. Enter chooses it. Tab reaches the rows, and a focused row shows its comparison |
+| Real touch (Edge touch emulation) | A tap shows the row's comparison; the next tap hides it |
+| Reduced motion | No animation running (`getAnimations()` empty). Difference, dot and pill change at once |
+| Light theme | Same geometry as dark: column 318 px, next row at y 623. Coral is rgb(178, 58, 34), grey is rgb(90, 90, 99) |
+| Comparison text width | Measured with realistic worst cases in English and French, at 1920, 1440 and 1366: nothing passes the column edge (see Choices 2 and 3) |
+
+### Screenshots
+
+- `part-3-stages-7n-1920x960-dark.png`: 7 n selected.
+- `part-3-stages-prev-row-hovered-1920x960-dark.png`: Prev selected, the Deep row hovered.
+- `part-3-stages-7n-1920x960-light.png`: light theme.
+
+### Checks
+
+Run on 23 December 2026.
+
+| Check | Result |
+| --- | --- |
+| Tests of the touched modules | 4623 of 4624 tests in 257 files (all of `ui/studio`, `features/areas/studio`, `style`, `language`, `test/`, and the Sleep, facts and Drinks page tests). The one failure was the French typography guard, on `""` inside my first French text. I rewrote that text; the language tests (50) then passed, and `routes.test.tsx` (style guide, 87) passes too |
+| New and changed test files | `comparison-dumbbells.test.tsx` 16 (new); `stage-comparison.test.ts` 10 (new); `studio-sleep-tabs.test.tsx` 22; `studio-facts.test.tsx` 45; `studio-tabs-look.test.ts` 20; `sleep-tabs.test.ts` 23 (the chip test removed) |
+| What the tests cover | Radio-group semantics; arrows move without choosing; Enter and Space choose; Home, End and wrap-around. The differences and their colors per stage. The fade-out and fade-in of the difference. The touch tap. That every transition and animation waits for `prefers-reduced-motion: no-preference`. That hover answers only pointers that can hover. That no duration, size or easing is a literal. The new tokens |
+| List-of-facts test | The 7-night averages are read from the comparison text ("7 n 20% (1 h 30) → last 20% (1 h 30)"). Two facts are added, read after choosing their period: "Prev 23% (1 h 42) → last 23% (1 h 42)" and "30 n 54% (4 h 00) → last 54% (4 h 00)" |
+| `lint`, `format:check`, web build | Pass |
+| Live run | Scratch PostgreSQL (`127.0.0.1:5433`, `lifeos_test`, demo data); API on 4100 with "Outbound variables empty: 14 of 14" and "Automatic Garmin sync is off"; web on 5174; no request left the machine. All stopped and removed afterwards |
+
+### What changed
+
+- **Style layer**
+  - `style/studio/studio-tabs-tokens.ts`:
+    - colors `segments` (track, pill, hover) and `compare` (row hover, axis), in both themes;
+    - sizes `segment`, `segmentPad`, `dumbbell`, `dumbbellDot`, `dumbbellRing`, `dumbbellLine` and `compareShift` (5 px);
+    - durations `segmentSlide` 320, `compareMove` 450, `compareSwap` 220, `lineDraw` 500 and `lineDrawDelay` 150 ms;
+    - easing `compare`, cubic-bezier(.2,.8,.2,1);
+    - factors `dotGrow` 1.25 and `press` 0.94.
+  - `style/format/quantities.ts`: `formatShortDuration` ("1 h 22", "4 h 00", "14 min").
+- **Interface components**
+  - `ui/studio/StudioSegments.tsx` and `.module.css`: the radio group with its sliding pill.
+  - `ui/studio/ComparisonDumbbells.tsx` and `.module.css`: the rows, dumbbells, crossfade, difference swap and touch tap.
+  - `ui/studio/StudioBlock.tsx`: an optional `action` beside the title.
+  - `ui/studio/index.ts`: exports.
+- **Sleep feature**
+  - `features/areas/studio/sleep/stage-comparison.ts`, new: shares, periods, differences, judgements and the rows.
+  - `LastNightTab.tsx` uses it.
+  - `last-night-figures.ts` loses `nightStageFigures`, now unused.
+- **Wording:** `language/messages/en|fr/studio-sleep-tabs.ts` gain `lastNight.compare`.
+- **Tests:** listed under Checks.
+
+### Choices
+
+1. **The selected period is not remembered.** Each visit opens on 7 n, as the spec's default. Storing it would be a new setting.
+2. **The comparison text is two unbreakable halves.** "7 n 16% (1 h 18)" and "→ last 17% (1 h 22)" share one line when they fit. Otherwise they wrap between the halves, onto two lines inside the height of the large figures. The row never grows. At 1920 the hovered Deep row of the demo data reads on one line (screenshot). Realistic worst cases take two lines at 1920 for three of the four English rows, and two lines on every row at 1440.
+3. **When even half the text cannot fit beside the label, the label gives way too** during the hover, and the text uses the whole line. The stage stays readable from its colored dots. In my measures this happened only in English at 1440, on the Awake row with "that night".
+4. **French says « nuit » for the night, not « cette nuit ».** For example: « 7 n 18 % (1 h 18) → nuit 17 % (1 h 22) ». « cette nuit » was 25 px too wide on the « Paradoxal » row at 1920. Shares follow each language's own format: "17%" in English, « 17 % » in French.
+5. **For a night other than last night**, the text says "that night" in English and « nuit » in French, instead of "last".
+6. **Arrows move the focus only; Enter or Space choose,** as the spec asks. A standard radio group would also choose on arrows. Enter and Space are handled by the selector itself, so they work the same in every browser.
+7. **Stage labels use the stage color tokens.** The light and awake labels are therefore grey, as in the stage legend.
+
+### Deviations
+
+1. **The full `npm run build` was not run.** Your preview was running again (API 4000, web 5173). This part changes the web app only: the web build passed, and the API is unchanged since Part 2.
+2. **The comparison text's line box ends 5 px below the head line.** Its last line sits on the label's baseline. That is the space under the letters, inside the 4 px gap above the dumbbell. No letter touches a dot: checked on the French 1440 hover captures.
+
+### Open questions
+
+1. **The 7 n text counts only recorded nights.** Should it name how many nights the average covers when fewer than 7 (or 30) are recorded? The chips used to say "· 6 n"; the text now says "7 n" whatever the count. **Answered in Correction 1: it names the real count.**
+2. **The differences are small on real data** (1 to 3 points), so the hollow and filled dots often almost touch. Do you want the scale to start higher than 0 for this pattern, or is the honest 0-based scale right? **Answered in Correction 1: the scale stays from 0.**
+
+## Part 3 — Correction 1
+
+### Status
+
+Done.
+
+- **The comparison text names the nights it covers.** When a period has fewer recorded nights than its length, the text says so: "6 n 20% (1 h 30) → last 20% (1 h 30)" when 6 of the last 7 nights are recorded, "29 n …" for 29 of 30.
+- **Nothing else names the count.** The selector buttons still read "Prev · 7 n · 30 n", and the difference has no count to show.
+- **The averages already used only the recorded nights,** and the difference is computed from them, so both follow the real count. A full period still reads "7 n" and "30 n". "Prev" is unchanged.
+- **The scale stays from 0,** as you chose.
+- **Standing rule 1 noted:** no git command at all, not even typed by mistake.
+
+### What changed
+
+- `features/areas/studio/sleep/stage-comparison.ts`: a period now carries the shares and the number of recorded nights they cover (`PeriodShares`). The comparison text names the period with that number.
+- `language/messages/en|fr/studio-sleep-tabs.ts`: `compare.periodNights(count)`, which gives "6 n" in both languages, as the selector writes « 7 n ».
+- **Tests:**
+  - `stage-comparison.test.ts` gains one test. With one night of 7 unrecorded it checks:
+    - the period counts 6 nights and 30 n counts 9 (only 10 days of history);
+    - the text reads "6 n 21% (1 h 32) → last 23% (1 h 40)", and the difference is "+2", from the 6 nights;
+    - a full week still reads "7 n";
+    - French reads « 6 n 21 % ».
+  - `studio-sleep-tabs.test.tsx`: the fixture's text reads "6 n …" while the selector still reads "Prev · 7 n · 30 n".
+  - `studio-facts.test.tsx`: the 7-night fact now reads "6 n 20% (1 h 30) → last 20% (1 h 30)" and the 30-night fact "29 n 54% (4 h 00) → last 54% (4 h 00)", the real counts of the fixture.
+
+### Checks
+
+Run on 23 December 2026.
+
+| Check | Result |
+| --- | --- |
+| Tests of the touched areas | 4625 of 4625 in 257 files (`features/areas/studio`, `ui/studio`, the Sleep and facts page tests, `language`, `test/`). `stage-comparison.test.ts` 11, `studio-sleep-tabs.test.tsx` 22, `studio-facts.test.tsx` 45 |
+| `lint`, `format:check`, web build | Pass |
+| Screenshots | None asked for this correction |
+| Full build | Not run: your preview is running (API 4000, web 5173), and this correction changes the web app only |

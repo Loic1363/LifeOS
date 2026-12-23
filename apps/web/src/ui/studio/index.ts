@@ -115,6 +115,19 @@ export {
   type StudioTabsProps,
 } from "./tabs/StudioTabs";
 export { ListToggle, type ListToggleProps } from "./ListToggle";
+export {
+  ComparisonDumbbells,
+  dumbbellScaleTop,
+  type ComparisonDumbbellsProps,
+  type DumbbellComparison,
+  type DumbbellRow,
+  type Judgement,
+} from "./ComparisonDumbbells";
+export {
+  StudioSegments,
+  type Segment,
+  type StudioSegmentsProps,
+} from "./StudioSegments";
 export { StudioPopover, type StudioPopoverProps } from "./StudioPopover";
 export { StudioButton, type StudioButtonProps } from "./StudioButton";
 export { StudioScope, type StudioScopeProps } from "./StudioScope";

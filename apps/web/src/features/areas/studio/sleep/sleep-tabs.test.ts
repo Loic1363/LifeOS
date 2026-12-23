@@ -8,7 +8,7 @@ import { addDays } from "../../../../data";
 import { wordingOf } from "../../../../style";
 import { sleepAveragesOf } from "../recent-averages";
 import { averageFigureOf, missedThisWeek } from "./duration-figures";
-import { nightStageFigures, sleptFigureOf } from "./last-night-figures";
+import { sleptFigureOf } from "./last-night-figures";
 import {
   bedtimeOnTheNight,
   clockTextOf,
@@ -175,21 +175,6 @@ describe("Last night", () => {
     expect(sleptFigureOf([night(0, null)], TODAY, null, english)).toMatchObject(
       { slots: [{ value: "–" }], line: "Not recorded" },
     );
-  });
-
-  it("gives each stage of the night, its share and its 7-night average", () => {
-    const figures = nightStageFigures(nightsBack(8), TODAY, english);
-
-    expect(figures.map(({ label }) => label)).toEqual([
-      "Deep",
-      "REM",
-      "Light",
-      "Awake",
-    ]);
-    expect(figures[0]?.chips?.map(({ text }) => text)).toEqual([
-      "20%",
-      "Avg 1 h 30 min · 7 n",
-    ]);
   });
 });
 

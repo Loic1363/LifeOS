@@ -1,14 +1,16 @@
 # Task 0078 — progress
 
-Updated 23 December 2026, 17:55.
+Updated 23 December 2026, 18:42.
 
 ## Parts done
 
 - Part 1, "Show 30 nights" on Sleep: done.
 - Part 1, Correction 1 (lighter hover in dark): done.
 - Part 2, preview data reach today: done.
+- Part 3, stage dumbbells with a period selector: done.
+- Part 3, Correction 1 (real night count in the comparison text): done.
 
-All three are reported in `docs/reports/0078-studio-polish.md`. Touched tests pass: web 153 (7 files), API 116 (11 files). Lint and format:check pass. The web build passes. The full `npm run build` was skipped for Part 2 because the lead's preview was running; it must run at the final check. Full suites not run yet.
+All four are reported in `docs/reports/0078-studio-polish.md`. Part 3: web tests 4623 in 257 files of the touched areas passed after the French wording fix (one French typography failure, then fixed and rerun), `routes.test.tsx` 87, lint, format:check and the web build pass. Touched tests pass: web 153 (7 files), API 116 (11 files). Lint and format:check pass. The web build passes. The full `npm run build` was skipped for Part 2 because the lead's preview was running; it must run at the final check. Full suites not run yet.
 
 ## Files touched
 
@@ -30,6 +32,13 @@ All three are reported in `docs/reports/0078-studio-polish.md`. Touched tests pa
   - `apps/api/src/application/demo/demo-data-seeding.ts` and its spec
   - `apps/api/src/interface/demo/demo-data-database.ts`
 - `tools/local/local.ps1`
+- Part 3:
+  - `apps/web/src/ui/studio/StudioSegments.tsx` and `.module.css`, `ComparisonDumbbells.tsx` and `.module.css`
+  - `apps/web/src/ui/studio/StudioBlock.tsx`, `index.ts`
+  - `apps/web/src/features/areas/studio/sleep/stage-comparison.ts`, `LastNightTab.tsx`, `last-night-figures.ts`
+  - `apps/web/src/style/format/quantities.ts`; `apps/web/src/language/messages/en/studio-sleep-tabs.ts` and `fr/studio-sleep-tabs.ts`
+  - Tests: `apps/web/src/ui/studio/comparison-dumbbells.test.tsx` (new); `apps/web/src/features/areas/studio/sleep/stage-comparison.test.ts` (new); `sleep-tabs.test.ts`; `apps/web/src/app/studio-sleep-tabs.test.tsx`; `apps/web/src/app/studio-facts.test.tsx`; `apps/web/src/style/studio/studio-tabs-look.test.ts`
+  - Docs: 3 screenshots (`part-3-*`)
 
 ## Next step
 

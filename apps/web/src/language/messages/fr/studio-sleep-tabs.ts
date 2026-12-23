@@ -7,6 +7,9 @@ const NIGHT: Noun = { one: "nuit", several: "nuits" };
 
 const nights = (number: number): string => count(number, NIGHT);
 
+const withDuration = (text: string, duration: string | null): string =>
+  duration === null ? text : `${text} (${duration})`;
+
 export const studioSleepTabs: Messages["studioSleepTabs"] = {
   tabList: "Parties du sommeil",
   tabs: {
@@ -39,6 +42,22 @@ export const studioSleepTabs: Messages["studioSleepTabs"] = {
         : `${score} · ${String(points)} ${comparison === "above" ? "au-dessus" : "en dessous"} de la moy. sur ${String(number)} n.`,
     stagesOfLastNight: "Dernière nuit",
     stagesOfThatNight: "Cette nuit-là",
+    compare: {
+      label: "Comparer les phases avec",
+      periods: {
+        previous: { short: "Veille", name: "Nuit de la veille" },
+        week: { short: "7 n", name: "Moyenne sur 7 nuits" },
+        month: { short: "30 n", name: "Moyenne sur 30 nuits" },
+      },
+      lastNight: "nuit",
+      thatNight: "nuit",
+      same: "=",
+      periodNights: (number) => `${String(number)} n`,
+      reading: (period, share, duration, night, nightShare, nightDuration) => [
+        withDuration(`${period} ${share}`, duration),
+        withDuration(`→ ${night} ${nightShare}`, nightDuration),
+      ],
+    },
     showNights: (number) => `Afficher ${nights(number)}`,
     scoreEveryNight: "Score de chaque nuit",
     scoreAverage: (average, scored, number) =>

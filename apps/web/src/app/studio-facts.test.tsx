@@ -14,6 +14,7 @@ interface Fact {
   readonly studio: string;
   readonly on: string;
   readonly inBoxOf?: string;
+  readonly afterChoosing?: string;
 }
 
 const DRINKS_FACTS: readonly Fact[] = [
@@ -391,8 +392,20 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
   },
   {
     fact: "the stages of the night with their 7-night average",
-    studio: "Deep1 h 30 min20%Avg 1 h 30 min · 6 n",
+    studio: "6 n 20% (1 h 30) → last 20% (1 h 30)",
     on: "last-night",
+  },
+  {
+    fact: "the stages of the night against the previous night",
+    studio: "Prev 23% (1 h 42) → last 23% (1 h 42)",
+    on: "last-night",
+    afterChoosing: "Previous night",
+  },
+  {
+    fact: "the stages of the night against their 30-night average",
+    studio: "29 n 54% (4 h 00) → last 54% (4 h 00)",
+    on: "last-night",
+    afterChoosing: "30-night average",
   },
   {
     fact: "the way to another night",
@@ -794,7 +807,18 @@ describe("the facts of sleep in tabs", () => {
           ? readAllDays(within(main).getByRole("figure", { name: inBoxOf }))
           : [],
       );
-      const spoken = [spokenTextOf(main), ...boxes].join("\n");
+      const first = spokenTextOf(main);
+      const chosen = [
+        ...new Set(
+          SLEEP_FACTS_IN_TABS.flatMap(({ on, afterChoosing }) =>
+            on === tab && afterChoosing !== undefined ? [afterChoosing] : [],
+          ),
+        ),
+      ].map((name) => {
+        fireEvent.click(within(main).getByRole("radio", { name }));
+        return spokenTextOf(main);
+      });
+      const spoken = [first, ...boxes, ...chosen].join("\n");
 
       expect(
         SLEEP_FACTS_IN_TABS.filter(

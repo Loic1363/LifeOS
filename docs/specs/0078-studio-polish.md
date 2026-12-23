@@ -49,3 +49,24 @@ In the project lead's local preview, the fictional data stop a few days before t
 3. Only the preview database (lifeos_preview) is touched, never lifeos. The preview keeps every outbound setting cleared.
 4. Document the behaviour in docs/development.md, "Local preview".
 Checks: tests for the date shift or regeneration; one screenshot of Sleep, Last night, at 1920 × 960 dark from a preview started today, with every tab filled.
+
+Part 3 — Last night: stage figures as dumbbells with a period selector
+The project lead replaces the chips under the four stage figures of the Last night tab (share of the night, "Avg … · 7 n") with a comparison he chose from a prototype. Build it as a reusable Studio component (for example ui/studio/ComparisonDumbbells), because other pages will use the same pattern later.
+
+1. Meaning: each stage shows its share of the night's sleep (the existing definition of the share, unchanged; state it in the report) and compares it with a period chosen by the viewer.
+2. Period selector, at the right of the column title "Last night": a segmented control "Prev · 7 n · 30 n" (previous night, 7-night average, 30-night average; French « Veille · 7 n · 30 n »). Default 7 n. A pill slides behind the selected button (320 ms, cubic-bezier(.2,.8,.2,1)); buttons lighten on hover and press in slightly on click (scale .94). Keyboard: arrows move, Enter or Space selects; proper radio-group semantics.
+3. Each stage row: the coloured stage label on the left; on the right the share in large figures ("17 %"), the duration in grey ("1 h 22"), and the difference in points with the chosen period ("+2", "−1", "=").
+4. Under it, the dumbbell on one shared scale for the four stages (0 to the highest value rounded up to the next 10 %, at least 70 %): a thin axis, a hollow dot for the chosen period, a filled dot in the stage colour for this night, and a line in the stage colour between them.
+5. Colour of judgement: Deep and REM, more is better; Awake, less is better; Light has no judgement. The hollow dot's ring and the difference are green when better, coral when worse, grey for Light and for equal.
+6. Changing the period: the hollow dot, the line and the difference move to their new values (450 ms, same easing); the difference fades out and back in with its new value. No re-render flash.
+7. Hovering or focusing a stage row: the row background lightens slightly, both dots grow 1.25×, and the share, duration and difference give way (crossfade, 5 px) to the comparison text "7 n 16 % (1 h 18) → last 17 % (1 h 22)". This keeps the average durations that the chips showed.
+8. On first display, each line draws from the hollow dot to the filled dot (500 ms, 150 ms delay).
+9. prefers-reduced-motion: no movement, values change at once. Touch: no hover; a tap on a row shows the comparison text until the next tap.
+10. The column keeps its current height or less; nothing overlaps the bottom row; no chip remains under the four figures.
+11. Both languages. All sizes, durations, easings and colours are Studio tokens. The list-of-facts test is updated: the 7-night averages are read from the comparison text; add the previous-night and 30-night comparisons.
+Checks: tests for the selector, the differences and their colours per stage, the reduced-motion rule; screenshots at 1920 × 960 dark: 7 n selected, Prev selected with one row hovered, and light theme.
+
+Part 3 — Correction 1
+1. When a period has fewer recorded nights than its length, its label says how many it covers: "6 n" instead of "7 n" (selector button unchanged; the comparison text and the difference use the real count). Test it.
+2. Keep the honest scale from 0.
+3. Reminder of standing rule 1: no git command at all, not even typed by mistake.

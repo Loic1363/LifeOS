@@ -203,6 +203,48 @@ describe("the hover of a closed tab", () => {
   });
 });
 
+describe("the stages compared on Last night", () => {
+  it("gives the selector, the dumbbells and their motion as tokens of the tabs", () => {
+    const tabs = studioTabsLookOf(themeRegistry.resolve("default")).properties;
+
+    expect({
+      slide: tabs["--studio-motion-segment-slide"],
+      move: tabs["--studio-motion-compare-move"],
+      swap: tabs["--studio-motion-compare-swap"],
+      draw: tabs["--studio-motion-line-draw"],
+      drawDelay: tabs["--studio-motion-line-draw-delay"],
+      ease: tabs["--studio-ease-compare"],
+      grow: tabs["--studio-factor-dot-grow"],
+      press: tabs["--studio-factor-press"],
+      shift: tabs["--studio-size-compare-shift"],
+    }).toEqual({
+      slide: "320ms",
+      move: "450ms",
+      swap: "220ms",
+      draw: "500ms",
+      drawDelay: "150ms",
+      ease: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      grow: "1.25",
+      press: "0.94",
+      shift: "5px",
+    });
+  });
+
+  it.each(themes)("names every color it uses in $id", ({ theme }) => {
+    const tabs = studioTabsLookOf(theme).properties;
+
+    for (const name of [
+      "--studio-color-segments-track",
+      "--studio-color-segments-pill",
+      "--studio-color-segments-hover",
+      "--studio-color-compare-row-hover",
+      "--studio-color-compare-axis",
+    ] as const) {
+      expect(tabs[name], name).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+});
+
 describe("the list toggle of Night by night", () => {
   it.each(themes)(
     "lightens one step on hover in dark, and keeps the light hover, in $id",

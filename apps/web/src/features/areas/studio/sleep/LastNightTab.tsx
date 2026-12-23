@@ -1,15 +1,15 @@
-import { useMemo, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import {
   BoardRow,
   BoardStack,
+  ComparisonDumbbells,
   CounterFigure,
-  KeyFigure,
-  KeyFigures,
   ListToggle,
   NightBars,
   nightRowsHeight,
   StudioBoard,
   StudioBlock,
+  StudioSegments,
   useKeptInView,
   useWording,
 } from "../../../../ui";
@@ -21,15 +21,17 @@ import {
   STAGES,
 } from "../sleep-figures";
 import { placedInsight } from "../tabs/tab-insight";
-import {
-  nightStageFigures,
-  scoreChipsOf,
-  sleptFigureOf,
-} from "./last-night-figures";
+import { scoreChipsOf, sleptFigureOf } from "./last-night-figures";
 import { SleepColumns, SleepMatrix } from "./SleepCharts";
 import { hoursPerNightChart, scorePerWeekChart } from "./sleep-columns";
 import { sleepMatrixOf } from "./sleep-matrices";
 import type { SleepTabData } from "./sleep-tabs";
+import {
+  COMPARE_PERIODS,
+  DEFAULT_COMPARE_PERIOD,
+  stageComparisonOf,
+  type ComparePeriod,
+} from "./stage-comparison";
 
 export interface LastNightTabProps {
   data: SleepTabData;
@@ -139,6 +141,46 @@ function ScoreEveryNight({ data }: { data: SleepTabData }): ReactElement {
   );
 }
 
+function StagesCompared({ data }: { data: SleepTabData }): ReactElement {
+  const wording = useWording();
+  const words = wording.messages.studioSleepTabs.lastNight;
+  const { history, chosen, today } = data;
+  const [period, setPeriod] = useState<ComparePeriod>(DEFAULT_COMPARE_PERIOD);
+  const { rows, scaleTop } = stageComparisonOf(
+    history,
+    chosen,
+    today,
+    period,
+    wording,
+  );
+  return (
+    <StudioBlock
+      title={
+        chosen === today ? words.stagesOfLastNight : words.stagesOfThatNight
+      }
+      action={
+        <StudioSegments
+          label={words.compare.label}
+          segments={COMPARE_PERIODS.map((key) => ({
+            key,
+            label: words.compare.periods[key].short,
+            name: words.compare.periods[key].name,
+          }))}
+          chosen={period}
+          onChoose={setPeriod}
+        />
+      }
+    >
+      <ComparisonDumbbells
+        label={words.compare.label}
+        rows={rows}
+        scaleTop={scaleTop}
+        period={period}
+      />
+    </StudioBlock>
+  );
+}
+
 export function LastNightTab(props: LastNightTabProps): ReactElement {
   const wording = useWording();
   const words = wording.messages.studioSleepTabs;
@@ -155,19 +197,7 @@ export function LastNightTab(props: LastNightTabProps): ReactElement {
           line={slept.line}
         />
         <NightByNight {...props} />
-        <StudioBlock
-          title={
-            chosen === today
-              ? words.lastNight.stagesOfLastNight
-              : words.lastNight.stagesOfThatNight
-          }
-        >
-          <KeyFigures>
-            {nightStageFigures(nights, chosen, wording).map((figure) => (
-              <KeyFigure key={figure.label} {...figure} />
-            ))}
-          </KeyFigures>
-        </StudioBlock>
+        <StagesCompared data={data} />
       </BoardRow>
       <BoardRow layout="thirds">
         <ScoreEveryNight data={data} />
