@@ -535,6 +535,20 @@ describe("the matrix of a tab", () => {
     );
   });
 
+  it("names in its title the first day shown when the width leaves out the first measured one", () => {
+    const water = tabMatrixOf("water", history, undefined, EN);
+    const weight = tabMatrixOf("weight", history, undefined, EN);
+
+    expect(water.titleFrom(water.days.at(-1))).toBe(
+      "Every day since 18 November",
+    );
+    expect(weight.titleFrom(weight.days.at(-2))).toBe(
+      "Body weight every day since 17 November",
+    );
+    expect(water.titleFrom(water.days[40])).toBe("Every day since 16 November");
+    expect(water.titleFrom(undefined)).toBe("Every day since 16 November");
+  });
+
   it("keeps a long history from its first measured day", () => {
     const long = Array.from({ length: 120 }, (_, index) =>
       toDaySummary(

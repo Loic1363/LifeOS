@@ -217,7 +217,12 @@ function withFewestWeeks(
         ...figures,
         days: [...before, ...figures.days],
         firstRow: 0,
-        titleFrom: () => figures.titleFrom(first),
+        titleFrom: (firstShown) =>
+          figures.titleFrom(
+            firstShown !== undefined && firstShown.key > first.key
+              ? firstShown
+              : first,
+          ),
       };
 }
 

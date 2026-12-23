@@ -5,6 +5,7 @@ import {
   studioTabsMatrixWeeks,
   studioTabsSizesPx,
 } from "../../style";
+import { wholeColumnsIn } from "../charts/whole-columns";
 
 export const DAYS_OF_A_WEEK = 7;
 
@@ -82,7 +83,14 @@ export function matrixLayoutOf({
   const room = Math.max(0, width - names + leastGap);
   const fitting = Math.min(
     mostWeeks,
-    Math.max(1, Math.floor(room / leastPitch)),
+    Math.max(
+      1,
+      wholeColumnsIn({
+        width: width - names,
+        column: leastCell,
+        gap: leastGap,
+      }),
+    ),
   );
   const allWeeks = Math.ceil((firstRow + days) / DAYS_OF_A_WEEK);
   const weeks = Math.min(allWeeks, fitting);

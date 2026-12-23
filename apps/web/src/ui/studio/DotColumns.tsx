@@ -5,6 +5,7 @@ import { ChartTooltip, type ChartInsight } from "../charts/ChartFrame";
 import { useActivePoint } from "../charts/use-active-point";
 import { useChartStyle } from "../charts/use-chart-style";
 import { useChartWidth } from "../charts/use-chart-width";
+import { newestColumns, wholeColumnsIn } from "../charts/whole-columns";
 import { EmptySurface } from "../EmptySurface/EmptySurface";
 import type { FigureChip } from "./tabs/FigureChips";
 import marks from "./chart-marks.module.css";
@@ -57,20 +58,25 @@ function Plot({
     onPhone || (inTabs && width < columns.length * studioTabsSizesPx.dotWeek);
   const sizes = inTabs ? studioTabsSizesPx : studioSizesPx;
   const gap = compact ? studioSizesPx.columnGapPhone : studioSizesPx.columnGap;
+  const leastSlot = compact ? sizes.dotSlotPhone : sizes.dotSlot;
+  const shown = newestColumns(
+    columns,
+    wholeColumnsIn({ width, column: leastSlot, gap }),
+  );
   const { pitch, slots, centers } = dotLayoutOf(
-    columns.map(({ value }) => value),
+    shown.map(({ value }) => value),
     limit,
     {
       width,
       gap,
-      leastSlot: compact ? sizes.dotSlotPhone : sizes.dotSlot,
+      leastSlot,
       largestPitch: sizes.dotPitch,
       height: sizes.dots,
     },
   );
   const { index, reader } = useActivePoint(centers);
-  const active = index === null ? undefined : columns[index];
-  const read = active ?? columns.at(-1);
+  const active = index === null ? undefined : shown[index];
+  const read = active ?? shown.at(-1);
   return (
     <>
       <div
@@ -85,7 +91,7 @@ function Plot({
           } as CSSProperties
         }
       >
-        {columns.map((column, place) => (
+        {shown.map((column, place) => (
           <div
             key={column.key}
             className={styles["column"]}
