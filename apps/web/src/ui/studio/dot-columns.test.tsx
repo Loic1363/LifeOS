@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DotColumns } from "./DotColumns";
 import { dotLayoutOf, dotsOf, fullColumnOf } from "./dot-stacks";
 import type { TrackColumn } from "./TrackColumns";
@@ -95,6 +95,10 @@ const chart = (columns = WEEKS) => (
 );
 
 describe("DotColumns", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("draws one dot a drink, with the number and the week under them", () => {
     render(chart());
     const columns = partsNamed("dot-column");
@@ -135,6 +139,23 @@ describe("DotColumns", () => {
     fireEvent.keyDown(reader, { key: "ArrowLeft" });
     expect(reader).toHaveAttribute("aria-valuetext", "W45 · days: 5 drinks");
     expect(screen.getByText("5 drinks")).toBeInTheDocument();
+  });
+
+  it("drops the oldest weeks that the width cannot hold whole, never the current one", () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
+    render(chart());
+
+    expect(
+      partsNamed("dot-column").map((column) => column.textContent),
+    ).toEqual(["5W45", "1W46in progress"]);
+
+    cleanup();
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(20);
+    render(chart());
+
+    expect(
+      partsNamed("dot-column").map((column) => column.textContent),
+    ).toEqual(["1W46in progress"]);
   });
 
   it("says when there is too little to draw", () => {

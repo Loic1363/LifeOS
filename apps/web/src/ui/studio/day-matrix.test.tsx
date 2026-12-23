@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { amountMarkOf, drinksMarkOf } from "./chart-marks";
 import { DayMatrix, type MatrixDay } from "./DayMatrix";
 import { dayAt, matrixLayoutOf, monthLabelsOf } from "./matrix-layout";
@@ -123,6 +123,10 @@ describe("the layout of the matrix", () => {
 });
 
 describe("DayMatrix", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("draws one square a day, the last one being today, and a legend", () => {
     render(matrix());
     const squares = partsNamed("matrix-day");
@@ -144,6 +148,21 @@ describe("DayMatrix", () => {
     for (const name of WEEKDAYS) {
       expect(screen.getByText(name)).toBeInTheDocument();
     }
+  });
+
+  it("names in its title the first day it shows when the width drops whole weeks", () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(45);
+    render(matrix());
+
+    expect(
+      partsNamed("matrix-day").map((square) => square.dataset["today"]),
+    ).toEqual(["false", "false", "false", "false", "false", "false", "true"]);
+    expect(
+      screen.getByRole("figure", { name: "Every day since Day 3" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("slider", { name: "Every day since Day 3, day by day" }),
+    ).toHaveAccessibleDescription("7 days.");
   });
 
   it("reads day by day up and down, and week by week left and right", () => {
