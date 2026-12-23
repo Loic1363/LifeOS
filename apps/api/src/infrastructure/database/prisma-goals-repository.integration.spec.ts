@@ -20,6 +20,8 @@ const FULL_GOALS: Goals = {
   weeklyNewSenses: 20,
   weeklyOutings: 3,
   weeklyGymSessions: 4,
+  nightlySleepMinutes: 465,
+  bedtimeMinute: 1410,
   planStartDate: unsafeCalendarDate(2026, 9, 1),
   planStartWeightKg: 101.25,
   targetWeightKg: 78.5,

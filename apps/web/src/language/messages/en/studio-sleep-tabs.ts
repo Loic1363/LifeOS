@@ -1,0 +1,132 @@
+const nights = (count: number): string =>
+  `${String(count)} ${count === 1 ? "night" : "nights"}`;
+
+export type Comparison = "above" | "below" | "same";
+
+export const studioSleepTabs = {
+  tabList: "Sleep sections",
+  tabs: {
+    "last-night": "Last night",
+    duration: "Duration",
+    stages: "Stages",
+    schedule: "Schedule",
+  },
+  tabUnits: {
+    average: (count: number) => `avg ${nights(count)}`,
+    deep: "deep last night",
+    asleep: "asleep",
+  },
+  noNight: "No night recorded",
+  notRecorded: "Not recorded",
+  noScore: "No score",
+  noTimes: "Times not recorded",
+  inNights: (count: number) => `in ${nights(count)}`,
+  nightsShort: (count: number) => `${String(count)} n`,
+  average: (value: string, count: number) =>
+    `Avg ${value} · ${String(count)} n`,
+  bestIn: (count: number) => `Best in ${nights(count)}`,
+  fewestIn: (count: number) => `Fewest in ${nights(count)}`,
+  lastNight: {
+    slept: "You slept",
+    times: (from: string, to: string) => `${from} → ${to}`,
+    score: (score: number) => `Score ${String(score)} of 100`,
+    compared: (
+      score: string,
+      comparison: Comparison,
+      points: number,
+      count: number,
+    ) =>
+      comparison === "same"
+        ? `${score} · the same as the ${String(count)}-night avg`
+        : `${score} · ${String(points)} ${comparison} the ${String(count)}-night avg`,
+    stagesOfLastNight: "Last night",
+    stagesOfThatNight: "That night",
+    showNights: (count: number) => `Show ${nights(count)}`,
+    scoreEveryNight: "Score every night",
+    scoreAverage: (average: number, scored: number, count: number) =>
+      `Avg ${String(average)} · ${String(scored)} of ${String(count)} n`,
+    best: (score: number) => `Best ${String(score)}`,
+    shortAverage: (average: number | null, scored: number, count: number) =>
+      average === null
+        ? `${nights(count)}: no score`
+        : `${nights(count)}: avg ${String(average)}, ${String(scored)} of ${String(count)} scored`,
+    bestNight: (count: number) => `Best in ${nights(count)}`,
+    scoreOf: (score: number) => `Score ${String(score)}`,
+    hoursPerNight: "Hours per night",
+    scorePerWeek: "Score per week",
+    weekScore: (average: number, scored: number) =>
+      `Average ${String(average)} · ${nights(scored)} scored`,
+    weekNoScore: "No score",
+  },
+  duration: {
+    average: (count: number) => `Average, ${nights(count)}`,
+    target: (target: string, met: number, count: number) =>
+      `Target ${target} · met ${String(met)} of ${String(count)}`,
+    noTarget: "No target",
+    gap: (sign: string, duration: string) => `${sign}${duration} a night`,
+    everyNight: "Hours every night",
+    longest: "Longest",
+    shortest: "Shortest",
+    missed: "Missed this week",
+    underTarget: "under target",
+    missedReading: (duration: string) =>
+      `${duration} under the target this week`,
+  },
+  stages: {
+    deepLastNight: "Deep sleep last night",
+    deepThatNight: "Deep sleep that night",
+    ofTheNight: (share: string) => `${share} of the night`,
+    lastNights: (count: number) => `Stages, last ${nights(count)}`,
+    deepEveryNight: "Deep sleep every night",
+    deepPerNight: "Deep sleep per night",
+    remPerNight: "REM per night",
+    boxLead: (count: number) => `Last ${nights(count)}`,
+    longest: (duration: string, day: string) => `Longest ${duration}, ${day}`,
+    shortest: (duration: string, day: string) => `Shortest ${duration}, ${day}`,
+    shareOfDeep: (share: string) => `deep ${share}`,
+  },
+  schedule: {
+    asleepLastNight: "Asleep last night",
+    asleepThatNight: "Asleep that night",
+    fromAverage: (duration: string, comparison: Comparison) =>
+      comparison === "same"
+        ? "At your average"
+        : `${duration} ${comparison === "above" ? "after" : "before"} your average`,
+    upAt: (time: string) => `Up at ${time}`,
+    bedToWake: (count: number) => `Bed to wake, last ${nights(count)}`,
+    asleep: "Asleep",
+    after: (time: string) => `After ${time}`,
+    range: (from: string, to: string) => `${from} to ${to}`,
+    late: "late",
+    averageAsleep: "Average asleep",
+    averageUp: "Average up",
+    regularity: "Regularity",
+    spread: (minutes: string) => `± ${minutes}`,
+    moreRegular: "more regular",
+    lessRegular: "less regular",
+    asRegular: "as regular",
+    bedtimeEveryNight: "Bedtime every night",
+    asleepPerNight: "Asleep per night",
+    latePerWeek: "Late nights per week",
+    lateNights: (count: number) =>
+      `${String(count)} late ${count === 1 ? "night" : "nights"}`,
+    noGoal: "No goal",
+  },
+  matrix: {
+    lower: "Lower",
+    higher: "Higher",
+    shorter: "Shorter",
+    longer: "Longer",
+    earlier: "Earlier",
+    later: "Later",
+    summary: (period: string, recorded: number, notRecorded: number) =>
+      `${period}: ${nights(recorded)} recorded${notRecorded === 0 ? "" : `, ${String(notRecorded)} not recorded`}.`,
+  },
+  summaries: {
+    columns: (title: string, count: number) =>
+      `${title}, the last ${nights(count)}.`,
+    weeks: (title: string, count: number) =>
+      `${title}, the last ${String(count)} ${count === 1 ? "week" : "weeks"}.`,
+    nights: (count: number) => `The last ${nights(count)}, one row a night.`,
+  },
+};

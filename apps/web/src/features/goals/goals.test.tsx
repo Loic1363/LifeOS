@@ -34,6 +34,8 @@ const PLAN = {
   weeklyNewSenses: 25,
   weeklyOutings: 3,
   weeklyGymSessions: 4,
+  nightlySleepMinutes: 465,
+  bedtime: "23:30",
   planStartDate: "2026-09-07",
   planStartWeightKg: 101,
   targetWeightKg: 80,
@@ -53,6 +55,8 @@ describe("goals draft", () => {
       weeklyNewSenses: "25",
       weeklyOutings: "3",
       weeklyGymSessions: "4",
+      nightlySleepHours: "7.75",
+      bedtime: "23:30",
       planStartDate: "2026-09-07",
       planStartWeightKg: "101",
       targetWeightKg: "80",
@@ -200,6 +204,12 @@ describe("goals panel", () => {
     return panel;
   }
 
+  function sleepSummaryIn(panel: HTMLElement): string | undefined {
+    return within(panel)
+      .getByRole("region", { name: "Sleep" })
+      .querySelector('[data-part="card-header"]')?.textContent;
+  }
+
   function type(panel: HTMLElement, label: string, text: string): void {
     fireEvent.change(within(panel).getByLabelText(label), {
       target: { value: text },
@@ -270,6 +280,7 @@ describe("goals panel", () => {
       "Alcohol",
       "Running",
       "Gym",
+      "Sleep",
       "Learning",
       "Social",
       "Weight plan",
@@ -384,6 +395,50 @@ describe("goals panel", () => {
       "Too small: expected number to be >=1",
     );
     expect(api.goals.weeklyGymSessions).toBe(4);
+  });
+
+  it("edits the nightly sleep in hours: eight suggested, saved in minutes, quarters of an hour only", async () => {
+    renderPanel();
+    const panel = await openPanel();
+    const field = (): HTMLElement =>
+      within(panel).getByLabelText("Sleep a night");
+
+    expect(field()).toHaveAccessibleDescription("Suggested: 8");
+    type(panel, "Sleep a night", "7.5");
+
+    expect(await within(panel).findByText("Saved")).toBeInTheDocument();
+    expect(api.lastSavedBody()).toMatchObject({ nightlySleepMinutes: 450 });
+    expect(sleepSummaryIn(panel)).toBe("Sleep7 h 30 min a night");
+
+    type(panel, "Sleep a night", "7.6");
+
+    expect(field()).toHaveAccessibleDescription(
+      "From 4 to 12 hours, in quarters of an hour",
+    );
+    type(panel, "Sleep a night", "13");
+    expect(field()).toHaveAccessibleDescription(
+      "From 4 to 12 hours, in quarters of an hour",
+    );
+    expect(api.goals.nightlySleepMinutes).toBe(450);
+  });
+
+  it("edits the bedtime as a time of day, and clears it", async () => {
+    renderPanel();
+    const panel = await openPanel();
+    const field = (): HTMLElement => within(panel).getByLabelText("Asleep by");
+
+    expect(field()).toHaveAttribute("type", "time");
+    expect(field()).toHaveAccessibleDescription("Suggested: 23:00");
+    type(panel, "Asleep by", "23:30");
+
+    expect(await within(panel).findByText("Saved")).toBeInTheDocument();
+    expect(api.lastSavedBody()).toMatchObject({ bedtime: "23:30" });
+    expect(sleepSummaryIn(panel)).toBe("Sleepasleep by 23:30");
+
+    type(panel, "Asleep by", "");
+    await waitFor(() => {
+      expect(api.goals.bedtime).toBeNull();
+    });
   });
 
   it("shows under its field a weekly target the API refuses", async () => {
@@ -534,6 +589,7 @@ describe("goals panel", () => {
       "drinks",
       "activity",
       "gym",
+      "sleep",
       "learning",
       "social",
       "body",
@@ -571,6 +627,7 @@ describe("goal summaries", () => {
       alcohol: "No max set",
       running: "Not set",
       gym: "Not set",
+      sleep: "Not set",
       learning: "Not set",
       social: "Not set",
       plan: "Not set",
@@ -613,6 +670,19 @@ describe("goal summaries", () => {
       goalSummaries({ ...empty, weeklyEnglishHours: "5" }, englishWording)
         .learning,
     ).toBe("5 h of English a week");
+  });
+
+  it("gives the nightly sleep and the bedtime", () => {
+    expect(
+      goalSummaries(
+        { ...empty, nightlySleepHours: "8", bedtime: "23:30" },
+        englishWording,
+      ).sleep,
+    ).toBe("8 h a night · asleep by 23:30");
+    expect(
+      goalSummaries({ ...empty, nightlySleepHours: "7,25" }, englishWording)
+        .sleep,
+    ).toBe("7 h 15 min a night");
   });
 
   it("gives the gym sessions a week", () => {

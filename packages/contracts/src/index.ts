@@ -195,6 +195,11 @@ export { streakResponseSchema } from "./day/streak.js";
 export type { StreakResponse } from "./day/streak.js";
 
 export {
+  BEDTIME_DEFAULT,
+  NIGHTLY_SLEEP_MINUTES_DEFAULT,
+  NIGHTLY_SLEEP_MINUTES_MAX,
+  NIGHTLY_SLEEP_MINUTES_MIN,
+  NIGHTLY_SLEEP_MINUTES_STEP,
   TARGET_WEIGHT_KG_MAX,
   TARGET_WEIGHT_KG_MIN,
   TARGET_WEIGHT_KG_STEP,
@@ -229,7 +234,9 @@ export {
   WEEKLY_WEIGHT_CHANGE_KG_MAX,
   WEEKLY_WEIGHT_CHANGE_KG_MIN,
   WEEKLY_WEIGHT_CHANGE_KG_STEP,
+  bedtimeSchema,
   goalsSchema,
+  nightlySleepMinutesSchema,
   targetWeightKgSchema,
   weeklyAlcoholFreeDaysSchema,
   weeklyDrinkLimitSchema,

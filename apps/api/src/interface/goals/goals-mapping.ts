@@ -11,6 +11,7 @@ import {
   formatCalendarDate,
 } from "../../domain/calendar/calendar-date.js";
 import { formatIsoWeek } from "../../domain/calendar/iso-week.js";
+import { formatMinuteOfDay } from "../../domain/calendar/time-of-day.js";
 import type { Goals, GoalsDraft } from "../../domain/goals/goals.js";
 import type {
   WeekChanges,
@@ -42,6 +43,8 @@ export function toGoalsDraft(response: GoalsResponse): GoalsDraft {
     weeklyNewSenses: response.weeklyNewSenses,
     weeklyOutings: response.weeklyOutings,
     weeklyGymSessions: response.weeklyGymSessions,
+    nightlySleepMinutes: response.nightlySleepMinutes,
+    bedtime: response.bedtime,
     planStartDate: response.planStartDate,
     planStartWeightKg: response.planStartWeightKg,
     targetWeightKg: response.targetWeightKg,
@@ -61,6 +64,11 @@ export function toGoalsResponse(goals: Goals): GoalsResponse {
     weeklyNewSenses: goals.weeklyNewSenses,
     weeklyOutings: goals.weeklyOutings,
     weeklyGymSessions: goals.weeklyGymSessions,
+    nightlySleepMinutes: goals.nightlySleepMinutes,
+    bedtime:
+      goals.bedtimeMinute === null
+        ? null
+        : formatMinuteOfDay(goals.bedtimeMinute),
     planStartDate: optionalDateText(goals.planStartDate),
     planStartWeightKg: goals.planStartWeightKg,
     targetWeightKg: goals.targetWeightKg,

@@ -1,4 +1,6 @@
 import {
+  BEDTIME_DEFAULT,
+  NIGHTLY_SLEEP_MINUTES_DEFAULT,
   WEEKLY_ALCOHOL_FREE_DAYS_DEFAULT,
   WEEKLY_DRINK_LIMIT_DEFAULT,
   WEEKLY_ENGLISH_EPISODES_DEFAULT,
@@ -40,12 +42,14 @@ interface GoalFieldProps {
   errors: GoalErrors;
   edit: GoalsEntry["edit"];
   suffix?: string;
-  type?: "text" | "date";
+  type?: "text" | "date" | "time";
   hint?: string;
   whole?: boolean;
 }
 
 const FIRST_FIELD = "input:not(:disabled)";
+
+const MINUTES_PER_HOUR = 60;
 
 function GoalInput({
   field,
@@ -65,7 +69,7 @@ function GoalInput({
       value={draft[field]}
       type={type}
       scale="roomy"
-      inputMode={type === "date" ? "text" : whole ? "numeric" : "decimal"}
+      inputMode={type === "text" ? (whole ? "numeric" : "decimal") : "text"}
       {...(suffix === undefined ? {} : { suffix })}
       {...(hint === undefined ? {} : { hint })}
       {...(error === undefined ? {} : { error })}
@@ -168,6 +172,33 @@ function GoalsForm({ entry }: { entry: GoalsEntry }): ReactElement {
               WEEKLY_GYM_SESSIONS_DEFAULT,
             )}
             whole
+          />
+        </div>
+      </PanelSection>
+      <PanelSection
+        marker="sleep"
+        title={words.sleep}
+        summary={summaries.sleep}
+      >
+        <div className={styles["pair"]}>
+          <GoalInput
+            {...shared}
+            field="nightlySleepHours"
+            label={words.nightlySleep}
+            suffix="h"
+            {...suggestedWhileEmpty(
+              draft.nightlySleepHours,
+              NIGHTLY_SLEEP_MINUTES_DEFAULT / MINUTES_PER_HOUR,
+            )}
+          />
+          <GoalInput
+            {...shared}
+            field="bedtime"
+            label={words.bedtime}
+            type="time"
+            {...(draft.bedtime === ""
+              ? { hint: words.suggested(BEDTIME_DEFAULT) }
+              : {})}
           />
         </div>
       </PanelSection>

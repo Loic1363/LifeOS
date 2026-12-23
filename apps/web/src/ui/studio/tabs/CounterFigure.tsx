@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import styles from "./CounterFigure.module.css";
+import { Boxed, type FigureBox } from "./FigureBox";
 import { FigureChips, type FigureChip } from "./FigureChips";
 
 export interface CounterSlot {
@@ -14,6 +15,7 @@ export interface CounterFigureProps {
   timer?: string | undefined;
   chips?: readonly FigureChip[] | undefined;
   line?: string | undefined;
+  box?: FigureBox | undefined;
   children?: ReactNode;
 }
 
@@ -33,6 +35,7 @@ export function CounterFigure({
   timer,
   chips = [],
   line,
+  box,
   children,
 }: CounterFigureProps): ReactElement {
   return (
@@ -43,14 +46,16 @@ export function CounterFigure({
         role={timer === undefined ? undefined : "timer"}
         aria-label={timer}
       >
-        {slots.map((slot) => (
-          <Slot key={slot.unit} {...slot} />
-        ))}
-        {small !== undefined && (
-          <span className={styles["small"]}>
-            {small.value} {small.unit}
-          </span>
-        )}
+        <Boxed box={box}>
+          {slots.map((slot) => (
+            <Slot key={slot.unit} {...slot} />
+          ))}
+          {small !== undefined && (
+            <span className={styles["small"]}>
+              {small.value} {small.unit}
+            </span>
+          )}
+        </Boxed>
       </p>
       {children}
       <FigureChips chips={chips} />

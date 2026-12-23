@@ -5,6 +5,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import { studioTabsSizesPx } from "../../../style";
 import { useNarrowViewport } from "../../AppShell/use-narrow-viewport";
 import { useElementWidth } from "../../GroupedList/use-element-width";
 import { Icon, type IconGlyph } from "../../Icon/Icon";
@@ -12,6 +13,7 @@ import { isPlainClick } from "../../plain-click";
 import { StudioScope } from "../StudioScope";
 import { studioSpanAt, type StudioSpan } from "../studio-span";
 import styles from "./StudioTabs.module.css";
+import { useWordsGiveWay } from "./use-words-give-way";
 
 export type StudioTabAccent = "coral" | "slate";
 
@@ -52,6 +54,72 @@ function tabReachedBy(key: string, index: number, count: number): number {
   }
 }
 
+function Tab({
+  tab,
+  open,
+  id,
+  panelId,
+  onOpen,
+  onKeyDown,
+}: {
+  tab: StudioTab;
+  open: boolean;
+  id: string;
+  panelId: string;
+  onOpen: (key: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLAnchorElement>) => void;
+}): ReactElement {
+  const [parts, quiet] = useWordsGiveWay(
+    studioTabsSizesPx.tabChartLeast,
+    `${tab.value} ${tab.unit}`,
+  );
+  return (
+    <a
+      ref={parts.tab}
+      id={id}
+      className={styles["tab"]}
+      role="tab"
+      href={tab.href}
+      aria-selected={open}
+      aria-controls={open ? panelId : undefined}
+      data-accent={tab.accent}
+      tabIndex={open ? 0 : -1}
+      onClick={(event) => {
+        if (isPlainClick(event)) {
+          event.preventDefault();
+          onOpen(tab.key);
+        }
+      }}
+      onKeyDown={onKeyDown}
+    >
+      <span className={styles["words"]}>
+        <span className={styles["name"]}>
+          <span className={styles["glyph"]}>
+            <Icon glyph={tab.glyph} />
+          </span>
+          {tab.label}
+        </span>{" "}
+        <span ref={parts.reading} className={styles["reading"]}>
+          <span ref={parts.value} className={styles["value"]}>
+            {tab.value}
+          </span>{" "}
+          <span
+            ref={parts.unit}
+            className={styles["unit"]}
+            data-quiet={quiet}
+            data-part="tab-unit"
+          >
+            {tab.unit}
+          </span>
+        </span>
+      </span>
+      <span ref={parts.chart} className={styles["chart"]}>
+        {tab.chart}
+      </span>
+    </a>
+  );
+}
+
 function TabList({
   label,
   tabs,
@@ -90,45 +158,19 @@ function TabList({
       role="tablist"
       aria-label={label}
     >
-      {tabs.map((tab, index) => {
-        const open = tab.key === current;
-        return (
-          <a
-            key={tab.key}
-            id={tabIdOf(tab.key)}
-            className={styles["tab"]}
-            role="tab"
-            href={tab.href}
-            aria-selected={open}
-            aria-controls={open ? panelId : undefined}
-            data-accent={tab.accent}
-            tabIndex={open ? 0 : -1}
-            onClick={(event) => {
-              if (isPlainClick(event)) {
-                event.preventDefault();
-                onOpen(tab.key);
-              }
-            }}
-            onKeyDown={(event) => {
-              onKeyDown(event, index);
-            }}
-          >
-            <span className={styles["words"]}>
-              <span className={styles["name"]}>
-                <span className={styles["glyph"]}>
-                  <Icon glyph={tab.glyph} />
-                </span>
-                {tab.label}
-              </span>{" "}
-              <span className={styles["reading"]}>
-                <span className={styles["value"]}>{tab.value}</span>{" "}
-                <span className={styles["unit"]}>{tab.unit}</span>
-              </span>
-            </span>
-            <span className={styles["chart"]}>{tab.chart}</span>
-          </a>
-        );
-      })}
+      {tabs.map((tab, index) => (
+        <Tab
+          key={tab.key}
+          tab={tab}
+          open={tab.key === current}
+          id={tabIdOf(tab.key)}
+          panelId={panelId}
+          onOpen={onOpen}
+          onKeyDown={(event) => {
+            onKeyDown(event, index);
+          }}
+        />
+      ))}
     </div>
   );
 }

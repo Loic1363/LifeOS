@@ -112,6 +112,8 @@ model Goals {
   weeklyNewSenses       Int?      @map("weekly_new_senses") @db.SmallInt
   weeklyOutings         Int?      @map("weekly_outings") @db.SmallInt
   weeklyGymSessions     Int?      @map("weekly_gym_sessions") @db.SmallInt
+  nightlySleepMinutes   Int?      @map("nightly_sleep_minutes") @db.SmallInt
+  bedtimeMinute         Int?      @map("bedtime_minute") @db.SmallInt
   createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 

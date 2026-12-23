@@ -13,6 +13,7 @@ interface Fact {
   readonly atlas: string;
   readonly studio: string;
   readonly on: string;
+  readonly inBoxOf?: string;
 }
 
 const DRINKS_FACTS: readonly Fact[] = [
@@ -302,38 +303,38 @@ const SLEEP_FACTS: readonly Fact[] = [
   {
     fact: "the average score of 7 nights",
     atlas: "Average score · 7 nights78",
-    studio: "Average score78over 5 nights",
-    on: "7-nights",
+    studio: "7 nights: avg 78, 5 of 7 scored",
+    on: "last-night",
   },
   {
     fact: "the scored nights of the 7",
     atlas: "5 of 7 nights scored",
-    studio: "Nights with a score5 of 7",
-    on: "7-nights",
+    studio: "5 of 7 scored",
+    on: "last-night",
   },
   {
     fact: "the average score of 30 nights",
     atlas: "Average score · 30 nights76",
-    studio: "Average score76over 28 nights",
-    on: "30-nights",
+    studio: "Avg 76 · 28 of 30 n",
+    on: "last-night",
   },
   {
     fact: "the scored nights of the 30",
     atlas: "28 of 30 nights scored",
-    studio: "Nights with a score28 of 30",
-    on: "30-nights",
+    studio: "28 of 30 n",
+    on: "last-night",
   },
   {
     fact: "the score of last night",
     atlas: "an average score of 76. Last night 80.",
-    studio: "an average score of 76 over 28 nights. Last night 80.",
+    studio: "Score 80 of 100 · 4 above the 28-night avg",
     on: "last-night",
   },
   {
     fact: "the average sleep",
     atlas: "on average 7 h 12 min of sleep a night",
     studio: "on average 7 h 12 min of sleep a night over 29 nights",
-    on: "all-nights",
+    on: "last-night",
   },
   {
     fact: "the names of the stages",
@@ -346,19 +347,131 @@ const SLEEP_FACTS: readonly Fact[] = [
     atlas: "80 sentence of the score",
     studio: "80 sentence of the score",
     on: "last-night",
+    inBoxOf: "Score every night",
   },
   {
     fact: "the sentence of the stages",
     atlas: "7 h sentence of the stages",
     studio: "7 h sentence of the stages",
-    on: "all-nights",
+    on: "last-night",
+  },
+];
+
+const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
+  {
+    fact: "the time slept, which the sentence gave",
+    studio: "You slept7 h12 min",
+    on: "last-night",
+  },
+  {
+    fact: "the bedtime and the wake time, which the sentence gave",
+    studio: "22:45 → 06:19",
+    on: "last-night",
+  },
+  {
+    fact: "the best night in some nights, which the sentence gave",
+    studio: "Best in 10 nights",
+    on: "last-night",
+  },
+  {
+    fact: "the score against its average, which the ring gave",
+    studio: "Score 80 of 100 · 4 above the 28-night avg",
+    on: "last-night",
+  },
+  {
+    fact: "the best score of 30 nights, which the ring gave",
+    studio: "Best 80",
+    on: "last-night",
+  },
+  {
+    fact: "the day of the best score, which the ring gave",
+    studio: "Best in 30 nights",
+    on: "last-night",
+    inBoxOf: "Score every night",
+  },
+  {
+    fact: "the stages of the night with their 7-night average",
+    studio: "Deep1 h 30 min20%Avg 1 h 30 min · 6 n",
+    on: "last-night",
+  },
+  {
+    fact: "the way to another night",
+    studio: "Go to a night",
+    on: "last-night",
+  },
+  {
+    fact: "the 30 nights, one row a night",
+    studio: "Show 30 nights",
+    on: "last-night",
+  },
+  {
+    fact: "the average sleep of 7 nights",
+    studio: "Average, 6 nights7 h12 min",
+    on: "duration",
+  },
+  {
+    fact: "the average sleep of 30 nights",
+    studio: "Average, 29 nights7 h 12 min",
+    on: "duration",
+  },
+  {
+    fact: "the deep sleep of the night",
+    studio: "Deep sleep last night1 h30 min",
+    on: "stages",
+  },
+  {
+    fact: "the 30-night average of deep sleep",
+    studio: "Deep sleep per nightAvg 1 h 30 min · 29 n",
+    on: "stages",
+  },
+  {
+    fact: "the 30-night average of REM",
+    studio: "REM per nightAvg 1 h 42 min · 29 n",
+    on: "stages",
+  },
+  {
+    fact: "the 30-night average of light sleep",
+    studio: "Avg 4 h · 29 n",
+    on: "stages",
+  },
+  {
+    fact: "the 30-night average of the time awake",
+    studio: "Avg 10 min · 29 n",
+    on: "stages",
+  },
+  ...(
+    [
+      ["deep sleep", "1 h 30 min"],
+      ["REM", "1 h 42 min"],
+      ["light sleep", "4 h"],
+      ["the time awake", "10 min"],
+    ] as const
+  ).map(([stage, duration]) => ({
+    fact: `the longest and shortest night of ${stage}, with their days`,
+    studio: `Last 30 nights · Longest ${duration}, Tue 20 Oct · Shortest ${duration}, Tue 20 Oct`,
+    on: "stages",
+  })),
+  {
+    fact: "the bedtime of the night",
+    studio: "Asleep last night22:45",
+    on: "schedule",
+  },
+  {
+    fact: "the wake time of the night",
+    studio: "Up at 06:19",
+    on: "schedule",
   },
 ];
 
 interface Reading {
   readonly fact: string;
   readonly atlas: readonly [chart: string, reading: RegExp];
-  readonly studio: readonly [on: string, chart: string, reading: RegExp];
+  readonly studio: readonly [
+    on: string,
+    chart: string,
+    reading: RegExp,
+    by?: "days",
+  ];
 }
 
 const DRINKS_READINGS: readonly Reading[] = [
@@ -414,7 +527,7 @@ const SLEEP_READINGS: readonly Reading[] = [
   {
     fact: "the score of a night",
     atlas: ["Sleep score per night", /^Tue 17 Nov: 79$/],
-    studio: ["last-night", "Score, 30 nights", /^Tue 17 Nov: 79$/],
+    studio: ["last-night", "Score every night", /^Tue 17 Nov: 79$/, "days"],
   },
   {
     fact: "the duration and the stages of a night",
@@ -423,7 +536,7 @@ const SLEEP_READINGS: readonly Reading[] = [
       /^Tue 17 Nov: 7 h 12 min · deep 1 h 30 min, REM 1 h 42 min, light 4 h, awake 10 min$/,
     ],
     studio: [
-      "all-nights",
+      "last-night",
       "Night by night",
       /^Tue 17 Nov: 7 h 12 min · deep 1 h 30 min, REM 1 h 42 min, light 4 h, awake 10 min/,
     ],
@@ -524,7 +637,13 @@ describe.each([
   it.each([...new Set(facts.map(({ on }) => on))])(
     "keep their place in Studio on %s",
     async (view) => {
-      const studio = spokenTextOf(await shownOn(area, "studio", view));
+      const main = await shownOn(area, "studio", view);
+      const boxes = facts.flatMap(({ on, inBoxOf }) =>
+        on === view && inBoxOf !== undefined
+          ? readAllDays(within(main).getByRole("figure", { name: inBoxOf }))
+          : [],
+      );
+      const studio = [spokenTextOf(main), ...boxes].join("\n");
 
       expect(
         facts
@@ -639,13 +758,113 @@ describe.each([
       ).toBe(true);
 
       cleanup();
-      const [view, studioChart, studioReading] = studio;
+      const [view, studioChart, studioReading, by] = studio;
       await shownOn(area, "studio", view);
+      const figure = screen.getByRole("figure", { name: studioChart });
       expect(
-        readAll(screen.getByRole("figure", { name: studioChart })).some(
-          (text) => studioReading.test(text),
+        (by === "days" ? readAllDays(figure) : readAll(figure)).some((text) =>
+          studioReading.test(text),
         ),
       ).toBe(true);
+    },
+  );
+});
+
+describe("the facts of sleep in tabs", () => {
+  async function tabShown(tab: string): Promise<HTMLElement> {
+    renderStyled(api, `/areas/sleep?view=${tab}`, { styleId: "studio" });
+    const main = await screen.findByRole("main");
+    await vi.waitFor(() => {
+      expect(main).not.toHaveTextContent("Loading…");
+      expect(within(main).getAllByRole("figure").length).toBeGreaterThan(0);
+    });
+    return main;
+  }
+
+  it("cover every fact of the former pages", () => {
+    expect(SLEEP_FACTS_IN_TABS.length).toBeGreaterThan(SLEEP_FACTS.length);
+  });
+
+  it.each(["last-night", "duration", "stages", "schedule"])(
+    "keep their place on %s",
+    async (tab) => {
+      const main = await tabShown(tab);
+      const boxes = SLEEP_FACTS_IN_TABS.flatMap(({ on, inBoxOf }) =>
+        on === tab && inBoxOf !== undefined
+          ? readAllDays(within(main).getByRole("figure", { name: inBoxOf }))
+          : [],
+      );
+      const spoken = [spokenTextOf(main), ...boxes].join("\n");
+
+      expect(
+        SLEEP_FACTS_IN_TABS.filter(
+          ({ on, studio }) => on === tab && !spoken.includes(studio),
+        ).map(({ fact }) => fact),
+      ).toEqual([]);
+    },
+  );
+
+  it.each([
+    [
+      "a night without a score, which the strip of nights gave",
+      "last-night",
+      "Score every night",
+      /^Sat 14 Nov: No score$/,
+    ],
+    [
+      "a night that was not recorded, which the strip of nights gave",
+      "last-night",
+      "Score every night",
+      /^Fri 13 Nov: Not recorded$/,
+    ],
+    [
+      "the deep sleep of any night, which the Deep page gave",
+      "stages",
+      "Deep sleep every night",
+      /^Tue 17 Nov: 1 h 30 min$/,
+    ],
+    [
+      "the bedtime of any night",
+      "schedule",
+      "Bedtime every night",
+      /^Tue 17 Nov: 22:45$/,
+    ],
+  ] as const)(
+    "give %s on %s, with the keyboard",
+    async (_, tab, chart, reading) => {
+      const main = await tabShown(tab);
+
+      const figure = within(main).getByRole("figure", { name: chart });
+      expect(readAllDays(figure).some((text) => reading.test(text))).toBe(true);
+    },
+  );
+
+  it.each([
+    [
+      "the stages of any of the last nights, which the stage pages gave",
+      "stages",
+      "Stages, last 14 nights",
+      /^Tue 17 Nov: 7 h 12 min · deep 1 h 30 min, REM 1 h 42 min, light 4 h, awake 10 min/,
+    ],
+    [
+      "the light sleep and the time awake of the last 30 nights",
+      "last-night",
+      "Night by night",
+      /light 4 h, awake 10 min/,
+    ],
+    [
+      "the hours of a night",
+      "last-night",
+      "Hours per night",
+      /^Tue 17 Nov: 7 h 12 min$/,
+    ],
+  ] as const)(
+    "give %s on %s, with the keyboard",
+    async (_, tab, chart, reading) => {
+      const main = await tabShown(tab);
+
+      const figure = within(main).getByRole("figure", { name: chart });
+      expect(readAll(figure).some((text) => reading.test(text))).toBe(true);
     },
   );
 });

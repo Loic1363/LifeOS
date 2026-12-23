@@ -34,6 +34,8 @@ export interface SquareColumnsProps {
   inProgressLabel?: string;
   emptyMessage: string;
   aside?: ReactNode;
+  shape?: "square" | "dot";
+  by?: "week" | "night";
 }
 
 interface PlotProps extends Pick<
@@ -46,6 +48,8 @@ interface PlotProps extends Pick<
   | "names"
   | "markedKey"
   | "inProgressLabel"
+  | "shape"
+  | "by"
 > {
   summaryId: string;
   width: number;
@@ -111,6 +115,8 @@ function Plot({
   names,
   markedKey,
   inProgressLabel,
+  shape = "square",
+  by = "week",
   summaryId,
   width,
 }: PlotProps): ReactElement {
@@ -132,6 +138,7 @@ function Plot({
     <>
       <div
         className={styles["columns"]}
+        data-shape={shape}
         aria-hidden="true"
         style={
           {
@@ -180,7 +187,13 @@ function Plot({
       )}
       <div
         className={styles["reader"]}
-        aria-label={named ? words.weekByWeek(title) : words.barByBar(title)}
+        aria-label={
+          by === "night"
+            ? words.dayByDay(title)
+            : named
+              ? words.weekByWeek(title)
+              : words.barByBar(title)
+        }
         aria-describedby={summaryId}
         aria-valuetext={
           read === undefined

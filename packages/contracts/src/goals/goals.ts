@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { calendarDateSchema } from "../common/calendar.js";
+import { calendarDateSchema, timeOfDaySchema } from "../common/calendar.js";
 
 export const WEEKLY_DRINK_LIMIT_MIN = 0;
 export const WEEKLY_DRINK_LIMIT_MAX = 50;
@@ -33,6 +33,11 @@ export const WEEKLY_OUTINGS_DEFAULT = 2;
 export const WEEKLY_GYM_SESSIONS_MIN = 1;
 export const WEEKLY_GYM_SESSIONS_MAX = 7;
 export const WEEKLY_GYM_SESSIONS_DEFAULT = 3;
+export const NIGHTLY_SLEEP_MINUTES_MIN = 240;
+export const NIGHTLY_SLEEP_MINUTES_MAX = 720;
+export const NIGHTLY_SLEEP_MINUTES_STEP = 15;
+export const NIGHTLY_SLEEP_MINUTES_DEFAULT = 480;
+export const BEDTIME_DEFAULT = "23:00";
 
 export const WEEKLY_RUNNING_KM_MIN = 0;
 export const WEEKLY_RUNNING_KM_MAX = 300;
@@ -97,6 +102,14 @@ export const weeklyGymSessionsSchema = z
   .min(WEEKLY_GYM_SESSIONS_MIN)
   .max(WEEKLY_GYM_SESSIONS_MAX);
 
+export const nightlySleepMinutesSchema = z
+  .int()
+  .min(NIGHTLY_SLEEP_MINUTES_MIN)
+  .max(NIGHTLY_SLEEP_MINUTES_MAX)
+  .multipleOf(NIGHTLY_SLEEP_MINUTES_STEP);
+
+export const bedtimeSchema = timeOfDaySchema;
+
 export const goalsSchema = z.strictObject({
   weeklyDrinkLimit: weeklyDrinkLimitSchema.nullable().default(null),
   weeklyAlcoholFreeDays: weeklyAlcoholFreeDaysSchema.nullable().default(null),
@@ -107,6 +120,8 @@ export const goalsSchema = z.strictObject({
   weeklyNewSenses: weeklyNewSensesSchema.nullable().default(null),
   weeklyOutings: weeklyOutingsSchema.nullable().default(null),
   weeklyGymSessions: weeklyGymSessionsSchema.nullable().default(null),
+  nightlySleepMinutes: nightlySleepMinutesSchema.nullable().default(null),
+  bedtime: bedtimeSchema.nullable().default(null),
   planStartDate: calendarDateSchema.nullable().default(null),
   planStartWeightKg: targetWeightKgSchema.nullable().default(null),
   targetWeightKg: targetWeightKgSchema.nullable().default(null),

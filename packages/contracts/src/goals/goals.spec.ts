@@ -27,6 +27,8 @@ describe("goalsSchema", () => {
       weeklyNewSenses: null,
       weeklyOutings: null,
       weeklyGymSessions: null,
+      nightlySleepMinutes: null,
+      bedtime: null,
       planStartDate: null,
       planStartWeightKg: null,
       targetWeightKg: null,
@@ -46,6 +48,8 @@ describe("goalsSchema", () => {
       weeklyNewSenses: 30,
       weeklyOutings: 2,
       weeklyGymSessions: 3,
+      nightlySleepMinutes: 480,
+      bedtime: "23:30",
       planStartDate: "2026-09-01",
       planStartWeightKg: 101,
       targetWeightKg: 78.5,
@@ -96,6 +100,35 @@ describe("goalsSchema", () => {
     expect(issuePaths({ weeklyEnglishHours: 5.25 })).toEqual([
       "weeklyEnglishHours",
     ]);
+  });
+
+  it("accepts a nightly sleep from 4 to 12 hours, in quarters of an hour", () => {
+    expect(
+      goalsSchema.parse({ nightlySleepMinutes: 240 }).nightlySleepMinutes,
+    ).toBe(240);
+    expect(
+      goalsSchema.parse({ nightlySleepMinutes: 720 }).nightlySleepMinutes,
+    ).toBe(720);
+    expect(
+      goalsSchema.parse({ nightlySleepMinutes: 465 }).nightlySleepMinutes,
+    ).toBe(465);
+    expect(issuePaths({ nightlySleepMinutes: 225 })).toEqual([
+      "nightlySleepMinutes",
+    ]);
+    expect(issuePaths({ nightlySleepMinutes: 735 })).toEqual([
+      "nightlySleepMinutes",
+    ]);
+    expect(issuePaths({ nightlySleepMinutes: 470 })).toEqual([
+      "nightlySleepMinutes",
+    ]);
+  });
+
+  it("accepts a bedtime as a time of day and refuses any other text", () => {
+    expect(goalsSchema.parse({ bedtime: "00:00" }).bedtime).toBe("00:00");
+    expect(goalsSchema.parse({ bedtime: "23:59" }).bedtime).toBe("23:59");
+    expect(issuePaths({ bedtime: "24:00" })).toEqual(["bedtime"]);
+    expect(issuePaths({ bedtime: "11 pm" })).toEqual(["bedtime"]);
+    expect(issuePaths({ bedtime: 1380 })).toEqual(["bedtime"]);
   });
 
   it("accepts the bounds of the weekly drink limit, in whole drinks", () => {

@@ -102,6 +102,9 @@ export function oneYearAfter(date: CalendarDate): CalendarDate {
   );
 }
 
+export const DEMO_NIGHTLY_SLEEP_MINUTES = 480;
+export const DEMO_BEDTIME = "23:30";
+
 export function demoGoals(today: CalendarDate): GoalsDraft {
   return {
     weeklyDrinkLimit: DEMO_WEEKLY_DRINK_LIMIT,
@@ -113,6 +116,8 @@ export function demoGoals(today: CalendarDate): GoalsDraft {
     weeklyNewSenses: WEEKLY_NEW_SENSES_DEFAULT,
     weeklyOutings: WEEKLY_OUTINGS_DEFAULT,
     weeklyGymSessions: WEEKLY_GYM_SESSIONS_DEFAULT,
+    nightlySleepMinutes: DEMO_NIGHTLY_SLEEP_MINUTES,
+    bedtime: DEMO_BEDTIME,
     planStartDate: formatCalendarDate(today),
     planStartWeightKg: DEMO_TODAY_WEIGHT_KG,
     targetWeightKg: DEMO_TARGET_WEIGHT_KG,

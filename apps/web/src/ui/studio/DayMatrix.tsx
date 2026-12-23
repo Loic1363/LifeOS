@@ -16,6 +16,7 @@ import {
   type MatrixLayout,
 } from "./matrix-layout";
 import { StudioFigure } from "./StudioFigure";
+import type { FigureChip } from "./tabs/FigureChips";
 import { useActiveDay } from "./use-active-day";
 
 export interface MatrixDay {
@@ -37,6 +38,9 @@ export interface DayMatrixProps {
   legend?: MarkLegendProps | undefined;
   inTabs?: boolean;
   numbered?: boolean;
+  chips?: readonly FigureChip[] | undefined;
+  lines?: readonly string[] | undefined;
+  legendInOneRow?: boolean;
   emptyMessage: string;
 }
 
@@ -189,6 +193,9 @@ export function DayMatrix({
   legend,
   inTabs = false,
   numbered = false,
+  chips,
+  lines,
+  legendInOneRow = inTabs,
   emptyMessage,
 }: DayMatrixProps): ReactElement {
   const [area, width] = useChartWidth();
@@ -208,9 +215,11 @@ export function DayMatrix({
     <StudioFigure
       title={title}
       summary={summaryOf(shown)}
+      chips={chips}
+      lines={lines}
       aside={
         drawn && legend !== undefined ? (
-          <MarkLegend {...legend} inOneRow={inTabs} />
+          <MarkLegend {...legend} inOneRow={legendInOneRow} />
         ) : undefined
       }
     >

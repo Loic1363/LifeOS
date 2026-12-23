@@ -178,6 +178,8 @@ describe("generateDemoData", () => {
       weeklyNewSenses: 30,
       weeklyOutings: 2,
       weeklyGymSessions: 3,
+      nightlySleepMinutes: 480,
+      bedtime: "23:30",
       planStartDate: "2026-11-13",
       planStartWeightKg: 101,
       targetWeightKg: 80,
