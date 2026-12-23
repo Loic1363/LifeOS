@@ -1,7 +1,13 @@
 import type { CalendarDateText, GarminDay } from "@lifeos/contracts";
 import type { Comparison } from "../../../../language";
 import type { Wording } from "../../../../style";
-import type { CounterSlot, FigureChip } from "../../../../ui";
+import type {
+  CounterSlot,
+  DialAside,
+  DialDuration,
+  DialSpan,
+  FigureChip,
+} from "../../../../ui";
 import { lastDays } from "../../garmin-view";
 import { sleepAveragesOf, type PeriodAverage } from "../recent-averages";
 import { bestInNights, SHORT_NIGHTS } from "../sleep-figures";
@@ -46,52 +52,94 @@ export interface SleptFigure {
   readonly line: string;
 }
 
-export function sleptFigureOf(
+export interface SleepDial {
+  readonly span: DialSpan | null;
+  readonly duration: DialDuration | null;
+  readonly times: string | null;
+  readonly hover: string | null;
+  readonly empty: string;
+  readonly dialLabel: string;
+  readonly aside: DialAside | null;
+}
+
+const MINUS = "−";
+
+export function scoreGapText(points: number): string {
+  return points === 0
+    ? "0"
+    : `${points > 0 ? "+" : MINUS}${String(Math.abs(points))}`;
+}
+
+export function sleepDialOf(
   nights: readonly GarminDay[],
   chosen: CalendarDateText,
   averageScore: PeriodAverage | null,
   wording: Wording,
-): SleptFigure {
-  const words = wording.messages.studioSleepTabs;
+): SleepDial {
+  const { formats, messages } = wording;
+  const words = messages.studioSleepTabs;
+  const dial = words.lastNight.dial;
   const day = nights.find(({ date }) => date === chosen);
   const night = day?.sleep ?? null;
-  const span = day === undefined ? null : spanOf(day);
-  const bestIn = bestInNights(nights, chosen);
-  const score = night?.score ?? null;
-  const scoreText =
-    night === null
-      ? words.notRecorded
-      : score === null
-        ? words.noScore
-        : words.lastNight.score(score);
+  if (day === undefined || night === null) {
+    return {
+      span: null,
+      duration: null,
+      times: null,
+      hover: null,
+      empty: words.notRecorded,
+      dialLabel: dial.notRecorded,
+      aside: null,
+    };
+  }
+  const span = spanOf(day);
+  const seconds = night.totalSeconds;
+  const from = span === null ? null : clockTextOf(span.from);
+  const to = span === null ? null : clockTextOf(span.to);
+  const durationText =
+    seconds === null ? NO_VALUE : formats.formatDuration(seconds);
+  const score = night.score;
   const average = averageScore === null ? null : Math.round(averageScore.value);
+  const bestIn = bestInNights(nights, chosen);
+  const points = score === null || average === null ? null : score - average;
   return {
-    slots: sleptSlots(night?.totalSeconds ?? null, wording),
-    chips: [
-      ...(span === null
-        ? []
-        : [
-            {
-              text: words.lastNight.times(
-                clockTextOf(span.from),
-                clockTextOf(span.to),
+    span,
+    duration:
+      seconds === null
+        ? null
+        : {
+            minutes: Math.round(seconds / SECONDS_PER_MINUTE),
+            hoursUnit: messages.formats.stretch.units.hours,
+            text: durationText,
+          },
+    times:
+      from === null || to === null ? null : words.lastNight.times(from, to),
+    hover: from === null || to === null ? null : dial.hover(from, to),
+    empty: NO_VALUE,
+    dialLabel:
+      from === null || to === null
+        ? dial.withoutTimes(durationText)
+        : dial.label(from, to, durationText),
+    aside: {
+      label: dial.score,
+      value: score,
+      emptyText: words.noScore,
+      note:
+        points === null || averageScore === null
+          ? null
+          : {
+              text: dial.versus(
+                scoreGapText(points),
+                comparisonOf(points),
+                averageScore.periods,
               ),
-              tone: "neutral" as const,
+              tone: comparisonOf(points),
             },
-          ]),
-      ...(bestIn === null
-        ? []
-        : [{ text: words.bestIn(bestIn), tone: "green" as const }]),
-    ],
-    line:
-      score === null || average === null || averageScore === null
-        ? scoreText
-        : words.lastNight.compared(
-            scoreText,
-            comparisonOf(score - average),
-            Math.abs(score - average),
-            averageScore.periods,
-          ),
+      chips:
+        bestIn === null
+          ? []
+          : [{ text: words.bestIn(bestIn), tone: "green" as const }],
+    },
   };
 }
 

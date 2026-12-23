@@ -116,6 +116,22 @@ export {
 } from "./tabs/StudioTabs";
 export { ListToggle, type ListToggleProps } from "./ListToggle";
 export {
+  DialFigure,
+  type DialAside,
+  type DialDuration,
+  type DialFigureProps,
+  type DialTone,
+} from "./DialFigure";
+export {
+  angleOfMinute,
+  arcPath,
+  dialArcOf,
+  dialGeometry,
+  minuteOfDay,
+  type DialArc,
+  type DialSpan,
+} from "./dial-geometry";
+export {
   ComparisonDumbbells,
   dumbbellScaleTop,
   type ComparisonDumbbellsProps,

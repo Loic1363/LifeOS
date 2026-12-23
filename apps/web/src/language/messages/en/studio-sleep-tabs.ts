@@ -41,6 +41,19 @@ export const studioSleepTabs = {
         : `${score} · ${String(points)} ${comparison} the ${String(count)}-night avg`,
     stagesOfLastNight: "Last night",
     stagesOfThatNight: "That night",
+    dial: {
+      label: (from: string, to: string, duration: string) =>
+        `24-hour dial: asleep ${from}, up ${to}, ${duration}`,
+      withoutTimes: (duration: string) =>
+        `24-hour dial: times not recorded, ${duration}`,
+      notRecorded: "24-hour dial: night not recorded",
+      hover: (from: string, to: string) => `Asleep ${from} · up ${to}`,
+      score: "Score",
+      versus: (gap: string, comparison: Comparison, count: number) =>
+        comparison === "same"
+          ? `Same as the ${String(count)}-night avg`
+          : `${gap} vs ${String(count)}-night avg`,
+    },
     compare: {
       label: "Compare the stages with",
       periods: {

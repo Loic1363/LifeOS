@@ -28,7 +28,7 @@ async function stableMain(): Promise<string> {
       before = now;
       expect(same).toBe(true);
     },
-    { interval: 80 },
+    { interval: 80, timeout: 3000 },
   );
   return before;
 }

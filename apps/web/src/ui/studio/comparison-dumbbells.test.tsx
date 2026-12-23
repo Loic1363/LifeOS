@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState, type ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { rulesOf, type CssRule } from "../../../test/css-rules";
@@ -201,10 +201,8 @@ describe("ComparisonDumbbells", () => {
     expect(
       ["deep", "awake"].map((key) => [
         partIn(rowNamed(key), "period-dot")?.dataset["judgement"],
-        rowNamed(key).querySelector('[data-swap="arriving"]')?.textContent,
-        rowNamed(key)
-          .querySelector('[data-swap="arriving"]')
-          ?.getAttribute("data-judgement"),
+        partIn(rowNamed(key), "difference")?.textContent,
+        partIn(rowNamed(key), "difference")?.dataset["judgement"],
       ]),
     ).toEqual([
       ["better", "+3", "better"],
@@ -226,28 +224,87 @@ describe("ComparisonDumbbells", () => {
     ]);
   });
 
-  it("fades the old difference out and the new one in when the period changes", () => {
+  it("keeps the same nodes when the period changes, and only changes their values", () => {
     render(<Compared />);
-    const deep = (): HTMLElement => rowNamed("deep");
-
-    expect(
-      [...deep().querySelectorAll("[data-swap]")].map((each) => [
-        each.getAttribute("data-swap"),
-        each.textContent,
-      ]),
-    ).toEqual([["still", "+1"]]);
+    const parts = (): (HTMLElement | null)[] => [
+      rowNamed("deep"),
+      partIn(rowNamed("deep"), "difference"),
+      partIn(rowNamed("deep"), "period-dot"),
+      partIn(rowNamed("deep"), "dumbbell-line"),
+      partIn(rowNamed("deep"), "night-dot"),
+    ];
+    const before = parts();
 
     fireEvent.click(screen.getByRole("radio", { name: "Previous night" }));
 
-    expect(
-      [...deep().querySelectorAll("[data-swap]")].map((each) => [
-        each.getAttribute("data-swap"),
-        each.textContent,
-      ]),
-    ).toEqual([
-      ["leaving", "+1"],
-      ["arriving", "+3"],
-    ]);
+    parts().forEach((node, index) => {
+      expect(node).toBe(before[index]);
+    });
+    expect(partIn(rowNamed("deep"), "difference")?.textContent).toBe("+3");
+  });
+
+  it("fades the difference out, takes its new value, then fades it back in", async () => {
+    const calls: {
+      keyframes: Keyframe[];
+      options: KeyframeAnimationOptions;
+    }[] = [];
+    const finish: (() => void)[] = [];
+    const original = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      "animate",
+    );
+    const fakeAnimate = function animate(
+      keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
+      options?: number | KeyframeAnimationOptions,
+    ): Animation {
+      calls.push({
+        keyframes: keyframes as Keyframe[],
+        options: options as KeyframeAnimationOptions,
+      });
+      const finished = new Promise<Animation>((resolve) => {
+        finish.push(() => {
+          resolve({} as Animation);
+        });
+      });
+      return { finished, cancel: () => undefined } as unknown as Animation;
+    };
+    Object.defineProperty(HTMLElement.prototype, "animate", {
+      configurable: true,
+      writable: true,
+      value: fakeAnimate,
+    });
+    try {
+      render(<Compared />);
+      fireEvent.click(screen.getByRole("radio", { name: "Previous night" }));
+      const difference = partIn(rowNamed("deep"), "difference");
+
+      expect(difference?.textContent).toBe("+1");
+      expect(calls[0]).toEqual({
+        keyframes: [{ opacity: 1 }, { opacity: 0 }],
+        options: {
+          duration: 225,
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+          fill: "forwards",
+        },
+      });
+
+      await act(async () => {
+        finish.forEach((resolve) => {
+          resolve();
+        });
+        await Promise.resolve();
+      });
+
+      expect(partIn(rowNamed("deep"), "difference")).toBe(difference);
+      expect(difference?.textContent).toBe("+3");
+      expect(calls.at(-1)?.keyframes).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    } finally {
+      if (original === undefined) {
+        Reflect.deleteProperty(HTMLElement.prototype, "animate");
+      } else {
+        Object.defineProperty(HTMLElement.prototype, "animate", original);
+      }
+    }
   });
 
   it("keeps the comparison text in each row, for the period chosen", () => {

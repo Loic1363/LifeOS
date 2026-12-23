@@ -3,7 +3,7 @@ import {
   BoardRow,
   BoardStack,
   ComparisonDumbbells,
-  CounterFigure,
+  DialFigure,
   ListToggle,
   NightBars,
   nightRowsHeight,
@@ -21,7 +21,7 @@ import {
   STAGES,
 } from "../sleep-figures";
 import { placedInsight } from "../tabs/tab-insight";
-import { scoreChipsOf, sleptFigureOf } from "./last-night-figures";
+import { scoreChipsOf, sleepDialOf } from "./last-night-figures";
 import { SleepColumns, SleepMatrix } from "./SleepCharts";
 import { hoursPerNightChart, scorePerWeekChart } from "./sleep-columns";
 import { sleepMatrixOf } from "./sleep-matrices";
@@ -32,6 +32,11 @@ import {
   stageComparisonOf,
   type ComparePeriod,
 } from "./stage-comparison";
+
+const HOUR_DIGITS = 2;
+
+const hourLabelOf = (hour: number): string =>
+  String(hour).padStart(HOUR_DIGITS, "0");
 
 export interface LastNightTabProps {
   data: SleepTabData;
@@ -186,15 +191,15 @@ export function LastNightTab(props: LastNightTabProps): ReactElement {
   const words = wording.messages.studioSleepTabs;
   const { data } = props;
   const { nights, history, chosen, today, averages, goals } = data;
-  const slept = sleptFigureOf(nights, chosen, averages.score, wording);
+  const dial = sleepDialOf(nights, chosen, averages.score, wording);
   return (
     <StudioBoard>
       <BoardRow layout="thirds">
-        <CounterFigure
+        <DialFigure
+          key={chosen}
           title={words.lastNight.slept}
-          slots={slept.slots}
-          chips={slept.chips}
-          line={slept.line}
+          hourLabel={hourLabelOf}
+          {...dial}
         />
         <NightByNight {...props} />
         <StagesCompared data={data} />

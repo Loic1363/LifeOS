@@ -421,3 +421,138 @@ Run on 23 December 2026.
 | `lint`, `format:check`, web build | Pass |
 | Screenshots | None asked for this correction |
 | Full build | Not run: your preview is running (API 4000, web 5173), and this correction changes the web app only |
+
+## Part 3 — Correction 2: the period change keeps its nodes and its animation
+
+### Status
+
+Done. On each period change:
+
+- the difference fades out, takes its new value and fades back in, on one element that stays in place;
+- the hollow dot and the line slide (450 ms);
+- the pill slides.
+
+Every element of the rows is now the same node before and after a change. This was checked in headless Edge, not only in the simulated page.
+
+### The cause
+
+I measured it in a real browser before changing anything, with four period changes in a row.
+
+- **Rows, dots and lines were already kept.** Each row, hollow dot, line and filled dot stayed the same node (4 of 4 each time), and their transitions ran (`left` and `width`).
+- **The difference was not kept.** It was drawn as two text elements, the old value fading out and the new one fading in, keyed on a change counter. Every period change removed both and created two new ones (0 of 8 nodes kept). The fade relied on CSS keyframe animations starting on freshly created nodes. That is fragile: a re-render at the wrong moment, or a browser that starts the animation a frame late, shows the new value at once.
+- **The motion was also hard to see.** The settling easing, cubic-bezier(.2,.8,.2,1), puts most of the change in the first frames. The old difference was at 24 % opacity after 58 ms, so the swap read as instant. The dots move only 2 to 10 px, front-loaded the same way.
+- **Windows is not the cause.** Its "Animation effects" setting is on, so Edge does not report reduced motion.
+- **I could not reproduce a complete loss of animation on my side.** The two causes above are the ones I could establish.
+
+### The fix
+
+- **The difference is one element that stays in place.** On a change it fades out with the Web Animations API (225 ms, half of `compareMove`). It then takes its new value and color, and fades back in (225 ms). Under reduced motion it changes at once.
+- **The fade has its own easing token**, `fade` = cubic-bezier(.4,0,.2,1), symmetric, so both halves are visible. The dot, line and pill keep `compare` (450 ms, settling easing) as Part 3 asked.
+- **The CSS keyframes of the old swap are removed.**
+
+### Checked in headless Edge
+
+Four changes: Prev, 30 n, 7 n, Prev. The page was sampled on every animation frame.
+
+| What | Result |
+| --- | --- |
+| Same nodes after each change | Rows 4/4, hollow dots 4/4, lines 4/4, filled dots 4/4, differences 4/4 |
+| Running during a change (`document.getAnimations()`) | Transitions `left` on the hollow dot, `left` and `width` on the line, the border color of the dot, and `transform` on the pill. The difference's fade shows in its measured opacity (next row) |
+| Difference, first change (−1 → −3) | Opacity 0.84 at 61 ms, 0.44 at 98 ms, 0 at 225 ms. Then −3 fades in: 0.01 at 261 ms, fully shown at the next kept sample, 498 ms |
+| Hollow dot and line, first change | 1636 → 1646 px, and the line 3 → 13 px. The transitions last 450 ms; with the settling easing, the dot is at 1645 px by 171 ms |
+
+Tests (`comparison-dumbbells.test.tsx`, 17):
+
+- the row, difference, hollow dot, line and filled dot are the same nodes after a change;
+- with a stubbed `animate`: fade out 1 → 0 (225 ms, the fade easing, held at the end), then the new value on the same node, then fade in 0 → 1.
+
+## Part 4 — "You slept" as a 24-hour dial
+
+### Status
+
+Done. A reusable `DialFigure` (`ui/studio/`) replaces the large "7 h 48 min", the "22:45 → 06:47" chip and the score line. It keeps the title "You slept".
+
+- **The dial (220 px).** A ring with 24 ticks, longer every 6 hours, and the labels 00, 06, 12 and 18 outside. Midnight is at the top, and time turns clockwise.
+  - **The arc** is in the Sleep coral, from the time asleep to the wake time, with rounded ends and a white dot at each end.
+  - **In the center:** "7 h 48" (the figures large, "h" small and grey) and "22:45 → 06:47" in grey.
+- **Right of the dial:** "Score" (small grey), the score in large figures, the gap to the 30-night average ("+7 vs 30-night avg"), and "Best in N nights" as a green chip when it applies.
+  - The gap is green above the average, coral below, and grey when equal ("Same as the 30-night avg").
+  - The count in the gap is the real number of scored nights, as in the former line.
+- **Motion.**
+  - The arc draws from the time asleep to the wake time: 1.1 s after 150 ms, cubic-bezier(.2,.8,.2,1).
+  - The start dot fades in as the arc starts and the end dot when it arrives.
+  - The duration and the score count up from 0: 900 ms, ease-out cubic-bezier(0,0,.58,1).
+  - All of this replays when another night is chosen with "Go to a night": the dial is rebuilt for each night.
+- **Hovering the arc** shows a small box: "Asleep 22:45 · up 06:47".
+- **A night not recorded** shows the empty ring, "Not recorded" in the center, and no score.
+- **Reduced motion:** everything is shown at once.
+- **Both languages.** French reads « Endormi 22:45 · levé 06:47 » and « +7 face à la moy. sur 30 n. ».
+- **Height:** the block is 258 px tall, under Night by night's 362 px, so the row and the bottom row do not move. The next row starts at y 623, as before this part.
+
+### Measures (headless Edge, demo data)
+
+| What | Result |
+| --- | --- |
+| Arc of last night (22:45 → 06:47) | Starts at 341.25°, sweeps 120.5° |
+| First display, sampled every 60 ms | Duration and score 1 h 49 and 19 at 2 ms, 4 h 41 and 50 at 249 ms, 7 h 48 and 83 by 747 ms. Start dot opacity 0.59 at 125 ms, 1 by 249 ms. End dot 0 until 1116 ms, 0.72 at 1239 ms, 1 at 1362 ms |
+| "Go to a night" (18 December) | The counters start again from 0 h 00 and 0. The arc becomes 343.75° + 115° (22:55 → 06:35) |
+| Hovering the middle of the arc | Box "Asleep 22:45 · up 06:47" |
+| Reduced motion | Counters final at once; both end dots at opacity 1; no dial animation running |
+| Column heights, top row (1920 × 960) | 258, 362 and 318 px; the next row at y 623 in dark and light. In French: 258, 344 and 318 px |
+| Phone (390 px) | The block spans x 28 to 362; the score wraps under the dial; the page is 390 px wide, so nothing scrolls sideways |
+
+### Screenshots
+
+- `part-4-dial-1920x960-dark.png`
+- `part-4-dial-1920x960-light.png`
+- `part-4-dial-mid-animation-1920x960-dark.png`: about 550 ms after load. The arc is nearly drawn, the end dot is not shown yet, and the counters read 7 h 16 and 77.
+- `part-4-dial-arc-hovered-1920x960-dark.png`: the box over the arc.
+- `part-4-dial-390-dark.png`: the phone.
+
+### Checks
+
+Run on 23 December 2026.
+
+| Check | Result |
+| --- | --- |
+| Tests of the touched areas | 4642 of 4642 in 258 files (`ui`, `features/areas/studio`, `features/today`, `style`, `language`, `test/`, and the Sleep, facts, Drinks, Drinks-layout and style-guide page tests) |
+| New and changed test files | `dial-figure.test.tsx` 12 (new); `sleep-tabs.test.ts` 24; `studio-sleep-tabs.test.tsx` 22; `studio-facts.test.tsx` 45; `studio-tabs-look.test.ts` 23 |
+| What the tests cover | Arc angles: a night across midnight (22:45 → 06:47), one starting after midnight (00:30 → 07:00), a daytime sleep, and one over 12 hours (large arc). The ticks and labels. The not-recorded state. The hover box. Reduced motion, where the counters show their final values at once. That motion waits for `no-preference`. The tokens. The gap colors |
+| `lint`, `format:check`, web build | Pass |
+| Live run | Scratch PostgreSQL (`127.0.0.1:5433`, `lifeos_test`); API on 4100 ("Outbound variables empty: 14 of 14"); web on 5174; no request left the machine. All stopped and removed afterwards |
+
+### What changed
+
+- **Style layer**
+  - `style/studio/studio-tabs-tokens.ts`:
+    - colors `dial` (track, tick, arc = the Sleep coral `coralMark`, end = white), in both themes;
+    - sizes `dial` 220, `dialRing`, `dialTick`, `dialTickLong`, `dialTickGap`, `dialLabelGap`, `dialEnd` and `dialSide`;
+    - durations `dialDraw` 1100, `dialDrawDelay` 150, `dialEndFade` 200 and `dialCount` 900 ms;
+    - easings `dialDraw` (settling), `countUp` (ease-out), and `fade` (Correction 2).
+  - `style/index.ts` exports the easings.
+- **Interface components**
+  - `ui/studio/dial-geometry.ts` (angles, arc path, ticks, labels) and `DialFigure.tsx` with its `.module.css`, all new.
+  - `ui/motion/use-count-up.ts` takes an optional duration and easing.
+  - `ui/studio/ComparisonDumbbells.tsx` and `.module.css` (Correction 2).
+  - `ui/studio/index.ts`: exports.
+- **Sleep feature**
+  - `features/areas/studio/sleep/last-night-figures.ts`: `sleepDialOf` replaces `sleptFigureOf`.
+  - `LastNightTab.tsx` shows the dial, rebuilt for each chosen night.
+- **Wording:** `language/messages/en|fr/studio-sleep-tabs.ts` gain `lastNight.dial`.
+- **Tests:**
+  - New: `ui/studio/dial-figure.test.tsx`.
+  - Updated: `sleep-tabs.test.ts`, `studio-sleep-tabs.test.tsx`, `studio-tabs-look.test.ts` and `comparison-dumbbells.test.tsx`.
+  - `studio-facts.test.tsx`: the duration is now read as "7 h 12 min", the score as "Score 80", and the gap as "+4 vs 28-night avg". One fact is added: the dial's spoken label "24-hour dial: asleep 22:45, up 06:19, 7 h 12 min".
+  - `drinks-layout-setting.test.tsx`: it waits for the page to stop changing, and now allows 3 s instead of 1 s, because the 900 ms count-up keeps the page changing by design.
+
+### Choices
+
+1. **The counted figures are hidden from screen readers.** They read, and the tests check, the final values in hidden text ("7 h 12 min", "Score 80"), so nobody hears a number halfway through the count.
+2. **The center shows "7 h 48"** with only "h" as a unit, as in the spec's example. The full "7 h 48 min" is in the dial's spoken label and in the hidden text.
+3. **"Best in N nights" keeps its green chip.** The spec names it, not its look.
+4. **The hover box sits above the middle of the arc.** It can cover the "00" label while it is shown.
+5. **Every night is redrawn and counted again** when "Go to a night" changes it. Only the dial is rebuilt; the other blocks keep their elements.
+
+### Deviations
+
+1. **The full `npm run build` was not run.** Your preview was running (API 4000, web 5173). These parts change the web app only, and the web build passed.

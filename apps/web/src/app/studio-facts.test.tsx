@@ -328,7 +328,7 @@ const SLEEP_FACTS: readonly Fact[] = [
   {
     fact: "the score of last night",
     atlas: "an average score of 76. Last night 80.",
-    studio: "Score 80 of 100 · 4 above the 28-night avg",
+    studio: "Score 80",
     on: "last-night",
   },
   {
@@ -361,12 +361,17 @@ const SLEEP_FACTS: readonly Fact[] = [
 const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
   {
     fact: "the time slept, which the sentence gave",
-    studio: "You slept7 h12 min",
+    studio: "7 h 12 min",
     on: "last-night",
   },
   {
     fact: "the bedtime and the wake time, which the sentence gave",
     studio: "22:45 → 06:19",
+    on: "last-night",
+  },
+  {
+    fact: "the time asleep and the wake time on the dial",
+    studio: "24-hour dial: asleep 22:45, up 06:19, 7 h 12 min",
     on: "last-night",
   },
   {
@@ -376,7 +381,7 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
   },
   {
     fact: "the score against its average, which the ring gave",
-    studio: "Score 80 of 100 · 4 above the 28-night avg",
+    studio: "+4 vs 28-night avg",
     on: "last-night",
   },
   {

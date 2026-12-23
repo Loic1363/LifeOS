@@ -107,9 +107,22 @@ describe("Sleep in tabs", () => {
       "Score per week",
     ]);
     expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
-    expect(partsNamed("counter")[0]).toHaveTextContent(
-      "You slept7 h12 min22:45 → 06:19Best in 10 nightsScore 80 of 100 · 4 above the 28-night avg",
-    );
+    const dial = partsNamed("dial-figure")[0];
+    for (const fact of [
+      "You slept",
+      "7 h 12 min",
+      "22:45 → 06:19",
+      "Score 80",
+      "+4 vs 28-night avg",
+      "Best in 10 nights",
+    ]) {
+      expect(dial).toHaveTextContent(fact);
+    }
+    expect(
+      within(main).getByRole("img", {
+        name: "24-hour dial: asleep 22:45, up 06:19, 7 h 12 min",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("compares the stages of the night with 7 nights by default, without chips, and with the night before on request", async () => {
@@ -262,13 +275,13 @@ describe("Sleep in tabs", () => {
     fireEvent.change(screen.getByLabelText("Night to show"), {
       target: { value: "2026-11-14" },
     });
-    expect(partsNamed("counter")[0]).toHaveTextContent("No score");
+    expect(partsNamed("dial-aside")[0]).toHaveTextContent("No score");
     fireEvent.change(screen.getByLabelText("Night to show"), {
       target: { value: "2026-11-13" },
     });
-    expect(partsNamed("counter")[0]).toHaveTextContent(
-      "You slept–Not recorded",
-    );
+    expect(partsNamed("dial-figure")[0]).toHaveTextContent("Not recorded");
+    expect(partsNamed("dial-aside")).toHaveLength(0);
+    expect(partsNamed("dial-arc")).toHaveLength(0);
   });
 
   it.each([

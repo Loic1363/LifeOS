@@ -42,6 +42,19 @@ export const studioSleepTabs: Messages["studioSleepTabs"] = {
         : `${score} · ${String(points)} ${comparison === "above" ? "au-dessus" : "en dessous"} de la moy. sur ${String(number)} n.`,
     stagesOfLastNight: "Dernière nuit",
     stagesOfThatNight: "Cette nuit-là",
+    dial: {
+      label: (from, to, duration) =>
+        `Cadran de 24 h : endormi ${from}, levé ${to}, ${duration}`,
+      withoutTimes: (duration) =>
+        `Cadran de 24 h : heures non enregistrées, ${duration}`,
+      notRecorded: "Cadran de 24 h : nuit non enregistrée",
+      hover: (from, to) => `Endormi ${from} · levé ${to}`,
+      score: "Score",
+      versus: (gap, comparison, number) =>
+        comparison === "same"
+          ? `Égal à la moy. sur ${String(number)} n.`
+          : `${gap} face à la moy. sur ${String(number)} n.`,
+    },
     compare: {
       label: "Comparer les phases avec",
       periods: {

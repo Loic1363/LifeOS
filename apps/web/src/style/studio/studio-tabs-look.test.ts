@@ -245,6 +245,40 @@ describe("the stages compared on Last night", () => {
   });
 });
 
+describe("the 24-hour dial of Last night", () => {
+  it("gives its sizes, motion, easings and the fade of the differences as tokens of the tabs", () => {
+    const tabs = studioTabsLookOf(themeRegistry.resolve("default")).properties;
+
+    expect({
+      size: tabs["--studio-size-dial"],
+      draw: tabs["--studio-motion-dial-draw"],
+      delay: tabs["--studio-motion-dial-draw-delay"],
+      count: tabs["--studio-motion-dial-count"],
+      drawEase: tabs["--studio-ease-dial-draw"],
+      countEase: tabs["--studio-ease-count-up"],
+      fade: tabs["--studio-ease-fade"],
+    }).toEqual({
+      size: "220px",
+      draw: "1100ms",
+      delay: "150ms",
+      count: "900ms",
+      drawEase: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      countEase: "cubic-bezier(0, 0, 0.58, 1)",
+      fade: "cubic-bezier(0.4, 0, 0.2, 1)",
+    });
+  });
+
+  it.each(themes)(
+    "draws the arc in the Sleep coral with white ends in $id",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme);
+
+      expect(colors.dial.arc).toBe(colors.coralMark);
+      expect(colors.dial.end).toBe("#ffffff");
+    },
+  );
+});
+
 describe("the list toggle of Night by night", () => {
   it.each(themes)(
     "lightens one step on hover in dark, and keeps the light hover, in $id",

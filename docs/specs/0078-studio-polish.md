@@ -70,3 +70,20 @@ Part 3 — Correction 1
 1. When a period has fewer recorded nights than its length, its label says how many it covers: "6 n" instead of "7 n" (selector button unchanged; the comparison text and the difference use the real count). Test it.
 2. Keep the honest scale from 0.
 3. Reminder of standing rule 1: no git command at all, not even typed by mistake.
+
+Part 3 — Correction 2: the period change lost its animation
+On the project lead's preview, changing the period (Prev · 7 n · 30 n) switches the differences (−1, =, +2) at once: the fade out and back in is gone, and the hollow dots and lines may no longer slide.
+1. Find why (likely the rows or the component remount on a period change, or keys change, so transitions never run) and fix it so the DOM of the rows is kept and only values change.
+2. Expected on each period change: the difference fades out, takes its new value and fades back in (as specified in Part 3, point 6); the hollow dot and the line slide to their new place (450 ms); the pill slides.
+3. Test it in a real browser, not only in the simulated page: record that the elements are the same nodes before and after a change, and that their transitions run. Explain the cause in the report.
+
+Part 4 — "You slept" as a 24-hour dial
+The project lead chose a 24-hour dial for the first block of the Last night tab (column 1, top row). It replaces the large "7 h 48 min", the "22:45 → 06:47" chip and the score line, within the same space.
+1. Left: a 24-hour dial (about 220 px): a ring with 24 hour ticks (longer every 6 hours) and the labels 00, 06, 12, 18 outside. On the ring, an arc in the Sleep coral from the time asleep to the wake time of the night shown, with rounded ends and a small white dot at each end.
+2. In the centre of the dial: the duration ("7 h 48", hours and minutes in the big style, the units small and grey) and under it "22:45 → 06:47" in grey.
+3. Right of the dial: "Score" (small grey label), the score in large figures, the difference with the 30-night average ("+7 vs 30-night avg", green when above, coral when below, grey when equal), and "Best in N nights" when it applies.
+4. Animation on first display and when another night is chosen with "Go to a night": the arc draws from the time asleep to the wake time (1.1 s after 150 ms, cubic-bezier(.2,.8,.2,1)); the end dots fade in when the arc reaches them; the duration and the score count up from 0 (900 ms, ease-out). Hovering the arc shows a small box "Asleep 22:45 · up 06:47".
+5. A night not recorded: the empty ring, "Not recorded" in the centre, no score.
+6. prefers-reduced-motion: everything shown at once. Both languages. Sizes, colours, durations and easings are Studio tokens. The facts of the block (duration, asleep and wake times, score, its gap to the 30-night average, best in N nights) stay; the list-of-facts test follows.
+7. The column keeps its height; nothing overlaps the bottom row.
+Checks: tests for the arc angles (including a night that crosses midnight and one that starts after midnight), the not-recorded state and reduced motion; screenshots at 1920 × 960 dark and light, one mid-animation, and the phone.

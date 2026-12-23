@@ -7,6 +7,13 @@ import {
   type CSSProperties,
   type ReactElement,
 } from "react";
+import {
+  cubicBezierCss,
+  studioTabsEasings,
+  studioTabsMotionMs,
+} from "../../style";
+import { useMediaQuery } from "../AppShell/use-media-query";
+import { useThemeMediaQueries } from "../theme/ThemeProvider";
 import styles from "./ComparisonDumbbells.module.css";
 import type { StageName } from "./StudioBlock";
 
@@ -95,50 +102,65 @@ interface ShownDifference {
   readonly judgement: Judgement;
 }
 
-interface DifferenceState {
-  readonly current: ShownDifference;
-  readonly previous: ShownDifference | null;
-  readonly swaps: number;
-}
+const sameDifference = (a: ShownDifference, b: ShownDifference): boolean =>
+  a.period === b.period && a.text === b.text && a.judgement === b.judgement;
 
-function Difference(shown: ShownDifference): ReactElement {
-  const [state, setState] = useState<DifferenceState>({
-    current: shown,
-    previous: null,
-    swaps: 0,
-  });
-  const changed =
-    state.current.period !== shown.period ||
-    state.current.text !== shown.text ||
-    state.current.judgement !== shown.judgement;
-  let { current, previous, swaps } = state;
-  if (changed) {
-    previous = current;
-    current = shown;
-    swaps += 1;
-    setState({ current, previous, swaps });
-  }
+const FADE = {
+  half: studioTabsMotionMs.compareMove / 2,
+  easing: cubicBezierCss(studioTabsEasings.fade),
+};
+
+function Difference(wanted: ShownDifference): ReactElement {
+  const node = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState<ShownDifference>(wanted);
+  const still = useMediaQuery(useThemeMediaQueries().reducedMotion);
+  const { period, text, judgement } = wanted;
+
+  useLayoutEffect(() => {
+    const next = { period, text, judgement };
+    if (sameDifference(shown, next)) {
+      return undefined;
+    }
+    const element = node.current;
+    if (still || element === null || typeof element.animate !== "function") {
+      setShown(next);
+      return undefined;
+    }
+    const fadeOut = element.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: FADE.half,
+      easing: FADE.easing,
+      fill: "forwards",
+    });
+    let current = true;
+    void fadeOut.finished.then(
+      () => {
+        if (!current) {
+          return;
+        }
+        element.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: FADE.half,
+          easing: FADE.easing,
+        });
+        fadeOut.cancel();
+        setShown(next);
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+      fadeOut.cancel();
+    };
+  }, [period, text, judgement, shown, still]);
+
   return (
-    <span className={styles["difference"]} data-part="difference">
-      {previous !== null && (
-        <span
-          key={`left-${String(swaps)}`}
-          className={styles["differenceText"]}
-          data-judgement={previous.judgement}
-          data-swap="leaving"
-          aria-hidden="true"
-        >
-          {previous.text}
-        </span>
-      )}
-      <span
-        key={`shown-${String(swaps)}`}
-        className={styles["differenceText"]}
-        data-judgement={current.judgement}
-        data-swap={swaps === 0 ? "still" : "arriving"}
-      >
-        {current.text}
-      </span>
+    <span
+      ref={node}
+      className={styles["difference"]}
+      data-part="difference"
+      data-judgement={shown.judgement}
+      data-period={shown.period}
+    >
+      {shown.text}
     </span>
   );
 }

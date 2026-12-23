@@ -34,6 +34,12 @@ export interface StudioTabsColors extends StudioColors {
     readonly rowHover: string;
     readonly axis: string;
   };
+  readonly dial: {
+    readonly track: string;
+    readonly tick: string;
+    readonly arc: string;
+    readonly end: string;
+  };
   readonly tabName: {
     readonly coral: string;
     readonly slate: string;
@@ -95,6 +101,12 @@ export const studioTabsDarkColors: StudioTabsColors = {
   toggleHover: { surface: "#2c2c2c", edge: "#3d3d3d" },
   segments: { track: "#222222", pill: "#3a3a3a", hover: "#2c2c2c" },
   compare: { rowHover: "#202020", axis: "#333333" },
+  dial: {
+    track: "#262626",
+    tick: "#5a5a5a",
+    arc: studioWideDarkColors.coralMark,
+    end: "#ffffff",
+  },
   tabName: { coral: studioWideDarkColors.coralText, slate: SLATE.dark.four },
   matrix: {
     ...studioWideDarkColors.matrix,
@@ -122,6 +134,12 @@ export const studioTabsLightColors: StudioTabsColors = {
   },
   segments: { track: "#f0f0f0", pill: "#ffffff", hover: "#e6e6e6" },
   compare: { rowHover: "#f7f7f7", axis: "#d9d9d9" },
+  dial: {
+    track: "#eeeeee",
+    tick: "#a0a0a0",
+    arc: studioWideLightColors.coralMark,
+    end: "#ffffff",
+  },
   tabName: {
     coral: studioWideLightColors.coralText,
     slate: SLATE.light.four,
@@ -204,6 +222,14 @@ export const studioTabsSizesPx = {
   dumbbellRing: 2,
   dumbbellLine: 2,
   compareShift: 5,
+  dial: 220,
+  dialRing: 12,
+  dialTick: 5,
+  dialTickLong: 10,
+  dialTickGap: 4,
+  dialLabelGap: 12,
+  dialEnd: 3,
+  dialSide: 150,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -227,6 +253,10 @@ export const studioTabsMotionMs = {
   compareSwap: 220,
   lineDraw: 500,
   lineDrawDelay: 150,
+  dialDraw: 1100,
+  dialDrawDelay: 150,
+  dialEndFade: 200,
+  dialCount: 900,
 } as const;
 
 const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
@@ -236,6 +266,9 @@ export const studioTabsEasings = {
   wave: [0.3, 0.7, 0.3, 1],
   list: SETTLING,
   compare: SETTLING,
+  fade: [0.4, 0, 0.2, 1],
+  dialDraw: SETTLING,
+  countUp: [0, 0, 0.58, 1],
 } as const satisfies Readonly<Record<string, CubicBezierPoints>>;
 
 export const studioTabsFactors = {

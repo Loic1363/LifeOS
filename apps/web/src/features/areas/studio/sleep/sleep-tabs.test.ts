@@ -8,7 +8,7 @@ import { addDays } from "../../../../data";
 import { wordingOf } from "../../../../style";
 import { sleepAveragesOf } from "../recent-averages";
 import { averageFigureOf, missedThisWeek } from "./duration-figures";
-import { sleptFigureOf } from "./last-night-figures";
+import { sleepDialOf } from "./last-night-figures";
 import {
   bedtimeOnTheNight,
   clockTextOf,
@@ -144,37 +144,79 @@ describe("the values of a night", () => {
 });
 
 describe("Last night", () => {
-  it("gives the time slept in large figures, its times, a best and the score against its average", () => {
+  it("puts the night on the dial with its duration, times, score against its average and best", () => {
     const nights = nightsBack(10, (back) =>
       night(back, { score: back === 0 ? 85 : 70 }),
     );
-    const figure = sleptFigureOf(
+    const dial = sleepDialOf(
       nights,
       TODAY,
       { value: 72.4, periods: 10 },
       english,
     );
 
-    expect(figure.slots).toEqual([
-      { value: "7", unit: "h" },
-      { value: "12", unit: "min" },
-    ]);
-    expect(figure.chips.map(({ text }) => text)).toEqual([
-      "22:45 → 06:19",
-      "Best in 10 nights",
-    ]);
-    expect(figure.line).toBe("Score 85 of 100 · 13 above the 10-night avg");
+    expect(dial.span).toEqual({ from: -75, to: 379 });
+    expect(dial.duration).toEqual({
+      minutes: 432,
+      hoursUnit: "h",
+      text: "7 h 12 min",
+    });
+    expect(dial.times).toBe("22:45 → 06:19");
+    expect(dial.hover).toBe("Asleep 22:45 · up 06:19");
+    expect(dial.aside).toMatchObject({
+      label: "Score",
+      value: 85,
+      note: { text: "+13 vs 10-night avg", tone: "above" },
+      chips: [{ text: "Best in 10 nights", tone: "green" }],
+    });
     expect(
-      sleptFigureOf(nights, TODAY, { value: 72.4, periods: 10 }, french).line,
-    ).toBe("Score 85 sur 100 · 13 au-dessus de la moy. sur 10 n.");
+      sleepDialOf(nights, TODAY, { value: 72.4, periods: 10 }, french).aside
+        ?.note?.text,
+    ).toBe("+13 face à la moy. sur 10 n.");
   });
 
-  it("says when the night has no score or was not recorded", () => {
-    const nights = [night(1), night(0, { score: null })];
-    expect(sleptFigureOf(nights, TODAY, null, english).line).toBe("No score");
-    expect(sleptFigureOf([night(0, null)], TODAY, null, english)).toMatchObject(
-      { slots: [{ value: "–" }], line: "Not recorded" },
+  it("colors the gap to the average: green above, coral below, grey when equal", () => {
+    const nights = nightsBack(3, (back) =>
+      night(back, { score: back === 0 ? 60 : 70 }),
     );
+    const below = sleepDialOf(
+      nights,
+      TODAY,
+      { value: 70, periods: 3 },
+      english,
+    );
+    const same = sleepDialOf(nights, TODAY, { value: 60, periods: 3 }, english);
+
+    expect(below.aside?.note).toEqual({
+      text: "−10 vs 3-night avg",
+      tone: "below",
+    });
+    expect(same.aside?.note).toEqual({
+      text: "Same as the 3-night avg",
+      tone: "same",
+    });
+  });
+
+  it("shows the empty ring and no score for a night not recorded, and no score when there is none", () => {
+    expect(sleepDialOf([night(0, null)], TODAY, null, english)).toEqual({
+      span: null,
+      duration: null,
+      times: null,
+      hover: null,
+      empty: "Not recorded",
+      dialLabel: "24-hour dial: night not recorded",
+      aside: null,
+    });
+    const unscored = sleepDialOf(
+      [night(1), night(0, { score: null })],
+      TODAY,
+      null,
+      english,
+    );
+    expect(unscored.aside).toMatchObject({
+      value: null,
+      emptyText: "No score",
+    });
   });
 });
 
