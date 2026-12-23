@@ -1,7 +1,10 @@
-import type {
-  ApiErrorIssue,
-  GoalsInput,
-  GoalsResponse,
+import {
+  NIGHTLY_SLEEP_MINUTES_MAX,
+  NIGHTLY_SLEEP_MINUTES_MIN,
+  NIGHTLY_SLEEP_MINUTES_STEP,
+  type ApiErrorIssue,
+  type GoalsInput,
+  type GoalsResponse,
 } from "@lifeos/contracts";
 import { MINUS_SIGN, type Wording } from "../../style";
 
@@ -15,6 +18,8 @@ export interface GoalsDraft {
   readonly weeklyNewSenses: string;
   readonly weeklyOutings: string;
   readonly weeklyGymSessions: string;
+  readonly nightlySleepHours: string;
+  readonly bedtime: string;
   readonly planStartDate: string;
   readonly planStartWeightKg: string;
   readonly targetWeightKg: string;
@@ -32,6 +37,7 @@ const WHOLE_UP_TO_9999 = /^\d{0,4}$/;
 const ONE_DIGIT = /^\d?$/;
 const ONE_DECIMAL = /^\d{0,3}([.,]\d?)?$/;
 const TWO_DECIMALS = /^\d{0,3}([.,]\d{0,2})?$/;
+const HOURS_IN_QUARTERS = /^\d{0,2}([.,]\d{0,2})?$/;
 const SIGNED_TWO_DECIMALS = /^[-+−]?\d?([.,]\d{0,2})?$/;
 const ANY_TEXT = /^.*$/;
 
@@ -45,6 +51,8 @@ const FIELD_PATTERNS: Readonly<Record<GoalField, RegExp>> = {
   weeklyNewSenses: WHOLE_UP_TO_999,
   weeklyOutings: WHOLE_UP_TO_99,
   weeklyGymSessions: ONE_DIGIT,
+  nightlySleepHours: HOURS_IN_QUARTERS,
+  bedtime: ANY_TEXT,
   planStartDate: ANY_TEXT,
   planStartWeightKg: TWO_DECIMALS,
   targetWeightKg: TWO_DECIMALS,
@@ -53,6 +61,12 @@ const FIELD_PATTERNS: Readonly<Record<GoalField, RegExp>> = {
 };
 
 const GOAL_FIELDS = Object.keys(FIELD_PATTERNS) as GoalField[];
+
+const FIELDS_OF_API_PATHS: Readonly<Record<string, GoalField>> = {
+  nightlySleepMinutes: "nightlySleepHours",
+};
+
+const MINUTES_PER_HOUR = 60;
 
 export function isGoalText(field: GoalField, text: string): boolean {
   return FIELD_PATTERNS[field].test(text);
@@ -74,6 +88,28 @@ function parseDate(text: string): string | null {
   return text === "" ? null : text;
 }
 
+function parseTime(text: string): string | null {
+  return text === "" ? null : text;
+}
+
+function minutesOfHours(text: string): number | null {
+  const hours = parseNumber(text);
+  return hours === null ? null : hours * MINUTES_PER_HOUR;
+}
+
+function hoursOfMinutes(minutes: number | null): number | null {
+  return minutes === null ? null : minutes / MINUTES_PER_HOUR;
+}
+
+export function isNightlySleepAccepted(minutes: number): boolean {
+  return (
+    Number.isInteger(minutes) &&
+    minutes >= NIGHTLY_SLEEP_MINUTES_MIN &&
+    minutes <= NIGHTLY_SLEEP_MINUTES_MAX &&
+    minutes % NIGHTLY_SLEEP_MINUTES_STEP === 0
+  );
+}
+
 export function draftOfGoals(
   goals: GoalsResponse,
   wording: Wording,
@@ -88,6 +124,11 @@ export function draftOfGoals(
     weeklyNewSenses: numberText(goals.weeklyNewSenses, wording),
     weeklyOutings: numberText(goals.weeklyOutings, wording),
     weeklyGymSessions: numberText(goals.weeklyGymSessions, wording),
+    nightlySleepHours: numberText(
+      hoursOfMinutes(goals.nightlySleepMinutes),
+      wording,
+    ),
+    bedtime: goals.bedtime ?? "",
     planStartDate: goals.planStartDate ?? "",
     planStartWeightKg: numberText(goals.planStartWeightKg, wording),
     targetWeightKg: numberText(goals.targetWeightKg, wording),
@@ -107,6 +148,8 @@ export function toGoalsInput(draft: GoalsDraft): GoalsInput {
     weeklyNewSenses: parseNumber(draft.weeklyNewSenses),
     weeklyOutings: parseNumber(draft.weeklyOutings),
     weeklyGymSessions: parseNumber(draft.weeklyGymSessions),
+    nightlySleepMinutes: minutesOfHours(draft.nightlySleepHours),
+    bedtime: parseTime(draft.bedtime),
     planStartDate: parseDate(draft.planStartDate),
     planStartWeightKg: parseNumber(draft.planStartWeightKg),
     targetWeightKg: parseNumber(draft.targetWeightKg),
@@ -120,11 +163,17 @@ export function heldBackErrors(
   { messages }: Wording,
 ): GoalErrors {
   const { planStartDate, targetWeightDate } = draft;
-  return planStartDate !== "" &&
+  const sleepMinutes = minutesOfHours(draft.nightlySleepHours);
+  return {
+    ...(planStartDate !== "" &&
     targetWeightDate !== "" &&
     targetWeightDate <= planStartDate
-    ? { targetWeightDate: messages.goals.targetDateTooEarly }
-    : {};
+      ? { targetWeightDate: messages.goals.targetDateTooEarly }
+      : {}),
+    ...(sleepMinutes !== null && !isNightlySleepAccepted(sleepMinutes)
+      ? { nightlySleepHours: messages.goals.sleepHoursRange }
+      : {}),
+  };
 }
 
 function isGoalField(path: string): path is GoalField {
@@ -137,7 +186,9 @@ export function toGoalErrors(
 ): GoalErrors {
   const errors: Partial<Record<GoalField | "goals", string>> = {};
   for (const issue of issues) {
-    const field = isGoalField(issue.path) ? issue.path : "goals";
+    const field =
+      FIELDS_OF_API_PATHS[issue.path] ??
+      (isGoalField(issue.path) ? issue.path : "goals");
     errors[field] ??= messages.common.refusedValue(issue.message);
   }
   return errors;

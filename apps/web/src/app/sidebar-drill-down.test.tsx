@@ -265,17 +265,20 @@ describe("the area menu", () => {
     expect(pages()).toBeVisible();
   });
 
-  it("jumps to another area with pages without a slide", async () => {
+  it("jumps to Sleep, whose sections are tabs, back on the main menu", async () => {
     const router = await openDrinks();
     press(trigger());
     fireEvent.click(screen.getByRole("menuitem", { name: "Sleep" }));
 
     await vi.waitFor(() => {
-      expect(pages("Sleep")).toBeVisible();
+      expect(inMenu("Sleep")).toHaveAttribute("aria-current", "page");
     });
     expect(router.state.location.pathname).toBe("/areas/sleep");
-    expect(slide()).toBeUndefined();
-    expect(button("Sleep: go to another area")).toHaveFocus();
+    expect(pages("Sleep")).toBeNull();
+    expect(slide()).toBe("back");
+    expect(
+      await screen.findByRole("tablist", { name: "Sleep sections" }),
+    ).toBeVisible();
   });
 
   it("jumps to an area without pages, back on the main menu", async () => {

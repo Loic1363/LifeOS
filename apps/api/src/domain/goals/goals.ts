@@ -9,6 +9,7 @@ import {
 } from "../validation/bounded-number.js";
 import { IssueCollector, type Validated } from "../validation/issue.js";
 import { WEIGHT_KG_DECIMALS } from "../day/day-fields.js";
+import { parseMinuteOfDay } from "../calendar/time-of-day.js";
 
 export const WEEKLY_DRINK_LIMIT_MIN = 0;
 export const WEEKLY_DRINK_LIMIT_MAX = 50;
@@ -38,6 +39,9 @@ export const WEEKLY_OUTINGS_DEFAULT = 2;
 export const WEEKLY_GYM_SESSIONS_MIN = 1;
 export const WEEKLY_GYM_SESSIONS_MAX = 7;
 export const WEEKLY_GYM_SESSIONS_DEFAULT = 3;
+export const NIGHTLY_SLEEP_MINUTES_MIN = 240;
+export const NIGHTLY_SLEEP_MINUTES_MAX = 720;
+export const NIGHTLY_SLEEP_MINUTES_STEP = 15;
 export const TARGET_WEIGHT_KG_MIN = 20;
 export const TARGET_WEIGHT_KG_MAX = 300;
 export const WEEKLY_WEIGHT_CHANGE_KG_MIN = -5;
@@ -106,6 +110,13 @@ export const WEEKLY_GYM_SESSIONS_BOUNDS: NumberBounds = {
   decimals: 0,
 };
 
+export const NIGHTLY_SLEEP_MINUTES_BOUNDS: NumberBounds = {
+  name: "nightlySleepMinutes",
+  minimum: NIGHTLY_SLEEP_MINUTES_MIN,
+  maximum: NIGHTLY_SLEEP_MINUTES_MAX,
+  decimals: 0,
+};
+
 export const PLAN_START_WEIGHT_KG_BOUNDS: NumberBounds = {
   name: "planStartWeightKg",
   minimum: TARGET_WEIGHT_KG_MIN,
@@ -137,6 +148,8 @@ export interface Goals {
   readonly weeklyNewSenses: number | null;
   readonly weeklyOutings: number | null;
   readonly weeklyGymSessions: number | null;
+  readonly nightlySleepMinutes: number | null;
+  readonly bedtimeMinute: number | null;
   readonly planStartDate: CalendarDate | null;
   readonly planStartWeightKg: number | null;
   readonly targetWeightKg: number | null;
@@ -154,6 +167,8 @@ export interface GoalsDraft {
   readonly weeklyNewSenses: number | null;
   readonly weeklyOutings: number | null;
   readonly weeklyGymSessions: number | null;
+  readonly nightlySleepMinutes: number | null;
+  readonly bedtime: string | null;
   readonly planStartDate: string | null;
   readonly planStartWeightKg: number | null;
   readonly targetWeightKg: number | null;
@@ -171,6 +186,8 @@ export const EMPTY_GOALS: Goals = {
   weeklyNewSenses: null,
   weeklyOutings: null,
   weeklyGymSessions: null,
+  nightlySleepMinutes: null,
+  bedtimeMinute: null,
   planStartDate: null,
   planStartWeightKg: null,
   targetWeightKg: null,
@@ -197,6 +214,34 @@ function optionalNumber(
     validateOptionalBoundedNumber(value, bounds, [bounds.name]),
     null,
   );
+}
+
+function optionalMinuteOfDay(
+  collector: IssueCollector,
+  text: string | null,
+  path: readonly string[],
+): number | null {
+  return text === null
+    ? null
+    : collector.take(parseMinuteOfDay(text, path), null);
+}
+
+function optionalSleepMinutes(
+  collector: IssueCollector,
+  value: number | null,
+): number | null {
+  const minutes = optionalNumber(
+    collector,
+    value,
+    NIGHTLY_SLEEP_MINUTES_BOUNDS,
+  );
+  if (minutes !== null && minutes % NIGHTLY_SLEEP_MINUTES_STEP !== 0) {
+    collector.add(
+      [NIGHTLY_SLEEP_MINUTES_BOUNDS.name],
+      `must be a multiple of ${String(NIGHTLY_SLEEP_MINUTES_STEP)}`,
+    );
+  }
+  return minutes;
 }
 
 export function createGoals(draft: GoalsDraft): Validated<Goals> {
@@ -246,6 +291,13 @@ export function createGoals(draft: GoalsDraft): Validated<Goals> {
     draft.weeklyGymSessions,
     WEEKLY_GYM_SESSIONS_BOUNDS,
   );
+  const nightlySleepMinutes = optionalSleepMinutes(
+    collector,
+    draft.nightlySleepMinutes,
+  );
+  const bedtimeMinute = optionalMinuteOfDay(collector, draft.bedtime, [
+    "bedtime",
+  ]);
   const planStartDate = optionalDate(collector, draft.planStartDate, [
     "planStartDate",
   ]);
@@ -284,6 +336,8 @@ export function createGoals(draft: GoalsDraft): Validated<Goals> {
     weeklyNewSenses,
     weeklyOutings,
     weeklyGymSessions,
+    nightlySleepMinutes,
+    bedtimeMinute,
     planStartDate,
     planStartWeightKg,
     targetWeightKg,

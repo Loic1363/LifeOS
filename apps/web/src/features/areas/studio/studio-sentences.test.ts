@@ -1,12 +1,6 @@
-import {
-  goalsSchema,
-  type DaySummary,
-  type GarminDay,
-} from "@lifeos/contracts";
+import { goalsSchema, type DaySummary } from "@lifeos/contracts";
 import { describe, expect, it } from "vitest";
-import { emptyGarminDay, garminNight } from "../../../../test/fake-garmin-api";
 import { weekProgress } from "../../../../test/week-fixtures";
-import { addDays } from "../../../data";
 import type { Language, Sentence } from "../../../language";
 import { wordingOf } from "../../../style";
 import { alcoholFreeRingView } from "./AlcoholFreeRing";
@@ -16,7 +10,6 @@ import {
   limitStandingOf,
   type DrinksSentenceSources,
 } from "./drinks-sentence";
-import { bestInNights, sleepSentence } from "./sleep-figures";
 
 const TODAY = "2026-11-18";
 const YESTERDAY = "2026-11-17";
@@ -247,96 +240,5 @@ describe("the alcohol-free ring", () => {
       note: "No drink logged yet",
     });
     expect(ring(undefined)).toMatchObject({ fraction: null, note: "" });
-  });
-});
-
-const TIMES = {
-  startLocal: "2026-11-17T22:45:00",
-  endLocal: "2026-11-18T06:19:00",
-};
-
-function night(
-  date: string,
-  overrides: Parameters<typeof garminNight>[0] | null = {},
-): GarminDay {
-  return {
-    ...emptyGarminDay(date),
-    sleep: overrides === null ? null : garminNight({ ...TIMES, ...overrides }),
-  };
-}
-
-function slept(
-  latest: Parameters<typeof night>[1],
-  {
-    chosen = TODAY,
-    language = "en",
-  }: { readonly chosen?: string; readonly language?: Language } = {},
-): string {
-  const days = [
-    night(addDays(TODAY, -2), { score: 70 }),
-    night(YESTERDAY, { score: 71 }),
-    night(TODAY, latest),
-  ];
-  return textOf(sleepSentence(days, chosen, TODAY, wordingOf(language)));
-}
-
-describe("the sentence of Sleep", () => {
-  it("tells a full night, a best night, and one that is not", () => {
-    expect(slept({ score: 83 })).toBe(
-      "You slept [7 h 12 min] from [22:45] to [06:19] and scored [83 of 100], your best night in 3.",
-    );
-    expect(slept({ score: 71 })).toBe(
-      "You slept [7 h 12 min] from [22:45] to [06:19] and scored [71 of 100].",
-    );
-    expect(
-      bestInNights([night(YESTERDAY), night(TODAY, { score: null })], TODAY),
-    ).toBeNull();
-  });
-
-  it("leaves out what was not recorded", () => {
-    expect(slept({ score: null })).toBe(
-      "You slept [7 h 12 min] from [22:45] to [06:19]. This night has no score.",
-    );
-    expect(slept({ score: 60, startLocal: null })).toBe(
-      "You slept [7 h 12 min] and scored [60 of 100].",
-    );
-    expect(slept({ score: 60, totalSeconds: null })).toBe(
-      "You scored [60 of 100].",
-    );
-    expect(slept({ score: null, totalSeconds: null })).toBe(
-      "You slept an unknown time from [22:45] to [06:19].",
-    );
-  });
-
-  it("tells a night that is not there yet, a past one and a missing one", () => {
-    expect(slept(null)).toBe(
-      "Last night is not recorded yet. Your latest night is [Tuesday 17 November].",
-    );
-    expect(
-      textOf(
-        sleepSentence([night(TODAY, null)], TODAY, TODAY, wordingOf("en")),
-      ),
-    ).toBe("Last night is not recorded yet.");
-    expect(slept({}, { chosen: YESTERDAY })).toBe(
-      "On the night to Tuesday 17 November, you slept [7 h 12 min] from [22:45] to [06:19] and scored [71 of 100].",
-    );
-    expect(slept({}, { chosen: "2026-11-10" })).toBe(
-      "No sleep is recorded for the night to Tuesday 10 November.",
-    );
-  });
-
-  it("has its own French in every situation", () => {
-    expect(slept({ score: 83 }, { language: "fr" })).toBe(
-      "Vous avez dormi [7 h 12 min] de [22:45] à [06:19] et obtenu [83 sur 100], votre meilleure nuit sur 3.",
-    );
-    expect(slept({ score: null }, { language: "fr" })).toBe(
-      "Vous avez dormi [7 h 12 min] de [22:45] à [06:19]. Cette nuit n’a pas de score.",
-    );
-    expect(slept(null, { language: "fr" })).toBe(
-      "La dernière nuit n’est pas encore enregistrée. La plus récente est celle du [mardi 17 novembre].",
-    );
-    expect(slept({}, { chosen: YESTERDAY, language: "fr" })).toBe(
-      "La nuit jusqu’au mardi 17 novembre, vous avez dormi [7 h 12 min] de [22:45] à [06:19] et obtenu [71 sur 100].",
-    );
   });
 });

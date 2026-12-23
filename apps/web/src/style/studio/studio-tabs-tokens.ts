@@ -29,6 +29,8 @@ export interface StudioTabsColors extends StudioColors {
     readonly number: Omit<FourLevels, "four">;
     readonly met: string;
     readonly energy: FourLevels;
+    readonly sleep: FourLevels;
+    readonly sleepNumber: FourLevels;
   };
   readonly mini: {
     readonly unlit: string;
@@ -36,6 +38,26 @@ export interface StudioTabsColors extends StudioColors {
     readonly drink: string;
   };
 }
+
+const SLEEP_CORAL = {
+  dark: {
+    one: "#b04a33",
+    two: "#e16044",
+    three: "#ff8b71",
+    four: "#ffc7ba",
+  },
+  light: {
+    one: "#d7745e",
+    two: "#bf4a30",
+    three: "#903824",
+    four: "#622619",
+  },
+} as const satisfies Readonly<Record<string, FourLevels>>;
+
+const SLEEP_NUMBER = {
+  dark: { one: "#ffffff", two: "#1c0a06", three: "#1c0a06", four: "#1c0a06" },
+  light: { one: "#1c0a06", two: "#ffffff", three: "#ffffff", four: "#ffffff" },
+} as const satisfies Readonly<Record<string, FourLevels>>;
 
 const SLATE = {
   dark: {
@@ -65,12 +87,9 @@ export const studioTabsDarkColors: StudioTabsColors = {
     met: SLATE.dark.two,
     stretch: SLATE.dark.four,
     amount: SLATE.dark,
-    energy: {
-      one: "#b04a33",
-      two: "#e16044",
-      three: "#ff8b71",
-      four: "#ffc7ba",
-    },
+    energy: SLEEP_CORAL.dark,
+    sleep: SLEEP_CORAL.dark,
+    sleepNumber: SLEEP_NUMBER.dark,
   },
   dot: { ...studioDarkColors.dot, empty: "#333333" },
   mini: { unlit: "#26262a", lit: "#6a6a6a", drink: "#c4563f" },
@@ -92,12 +111,9 @@ export const studioTabsLightColors: StudioTabsColors = {
     met: SLATE.light.two,
     stretch: SLATE.light.four,
     amount: SLATE.light,
-    energy: {
-      one: "#d7745e",
-      two: "#bf4a30",
-      three: "#903824",
-      four: "#622619",
-    },
+    energy: SLEEP_CORAL.light,
+    sleep: SLEEP_CORAL.light,
+    sleepNumber: SLEEP_NUMBER.light,
   },
   dot: { ...studioLightColors.dot, empty: "#e0e0e0" },
   mini: { unlit: "#dcdcdc", lit: "#808080", drink: "#cc5a43" },
@@ -144,6 +160,19 @@ export const studioTabsSizesPx = {
   waveRoom: 2,
   mini: 7,
   miniGap: 3,
+  tabChartLeast: 40,
+  miniHeight: 46,
+  miniWide: 130,
+  stageColumn: 26,
+  stageColumns: 300,
+  rangeRow: 21,
+  rangeBar: 8,
+  rangeName: 96,
+  miniCell: 5,
+  miniCellGap: 2,
+  miniStack: 6,
+  miniStackGap: 3,
+  miniStageGap: 3,
   chip: 26,
 } as const;
 

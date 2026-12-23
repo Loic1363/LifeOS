@@ -6,6 +6,7 @@ export interface GoalSummaries {
   readonly alcohol: string;
   readonly running: string;
   readonly gym: string;
+  readonly sleep: string;
   readonly learning: string;
   readonly social: string;
   readonly plan: string;
@@ -45,6 +46,20 @@ function alcoholSummary(
     drinkLimit === null ? noMax : max(formats.formatDrinks(drinkLimit)),
     ...freeDays,
   ].join(SEPARATOR);
+}
+
+function sleepSummary(
+  minutes: number | null,
+  bedtime: string | null,
+  { messages, formats }: Wording,
+): string {
+  const parts = [
+    ...(minutes === null
+      ? []
+      : [messages.goals.aNight(formats.formatDuration(minutes * 60))]),
+    ...(bedtime === null ? [] : [messages.goals.asleepBy(bedtime)]),
+  ];
+  return parts.length === 0 ? messages.common.notSet : parts.join(SEPARATOR);
 }
 
 function learningSummary(
@@ -91,6 +106,11 @@ export function goalSummaries(
       weeklyGymSessions === null
         ? notSet
         : formats.formatWeeklyTarget("gym", weeklyGymSessions),
+    sleep: sleepSummary(
+      goals.nightlySleepMinutes ?? null,
+      goals.bedtime ?? null,
+      wording,
+    ),
     learning: learningSummary(
       goals.weeklyEnglishEpisodes ?? null,
       goals.weeklyEnglishHours ?? null,

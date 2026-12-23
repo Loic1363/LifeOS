@@ -30,6 +30,8 @@ export const PREVIEW_WEEKLY_RUNNING_KM = 18;
 export const PREVIEW_WEEKLY_EPISODES = 3;
 export const PREVIEW_WEEKLY_PAGES = 70;
 export const PREVIEW_WEEKLY_GYM_SESSIONS = 3;
+export const PREVIEW_NIGHTLY_SLEEP_MINUTES = 480;
+export const PREVIEW_BEDTIME = "23:30";
 
 const DAYS_TO_TARGET = 365;
 
@@ -45,6 +47,8 @@ export function previewGoals(today: CalendarDate): GoalsDraft {
     weeklyNewSenses: WEEKLY_NEW_SENSES_DEFAULT,
     weeklyOutings: WEEKLY_OUTINGS_DEFAULT,
     weeklyGymSessions: PREVIEW_WEEKLY_GYM_SESSIONS,
+    nightlySleepMinutes: PREVIEW_NIGHTLY_SLEEP_MINUTES,
+    bedtime: PREVIEW_BEDTIME,
     planStartDate: formatCalendarDate(planStart),
     planStartWeightKg: START_WEIGHT_KG,
     targetWeightKg: PREVIEW_TARGET_WEIGHT_KG,

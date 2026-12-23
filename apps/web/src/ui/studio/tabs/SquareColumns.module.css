@@ -37,6 +37,10 @@
   background: var(--studio-color-dot-empty);
 }
 
+.columns[data-shape="dot"] .square {
+  border-radius: var(--radius-full);
+}
+
 .fill {
   --share: 1;
 

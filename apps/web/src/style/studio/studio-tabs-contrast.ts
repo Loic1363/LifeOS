@@ -40,6 +40,10 @@ export function studioTabsContrastPairsOf(
   const drinks: Readonly<Record<string, string>> = matrix.drinks;
   const energies: Readonly<Record<string, string>> = { ...matrix.energy };
   const numbers: Readonly<Record<string, string>> = matrix.number;
+  const sleeps: Readonly<Record<string, string>> = { ...matrix.sleep };
+  const sleepNumbers: Readonly<Record<string, string>> = {
+    ...matrix.sleepNumber,
+  };
   const onPanel = (name: string, color: string): readonly ContrastPair[] =>
     contrastPairsBetween("mark", name, color, [["the panel", window]]);
   return [
@@ -67,6 +71,14 @@ export function studioTabsContrastPairsOf(
     ),
     ...Object.entries(energies).flatMap(([level, color]) =>
       onPanel(`energy of a day, level ${level}`, color),
+    ),
+    ...Object.entries(sleeps).flatMap(([level, color]) =>
+      onPanel(`sleep of a night, level ${level}`, color),
+    ),
+    ...Object.entries(sleepNumbers).flatMap(([level, color]) =>
+      contrastPairsBetween("text", `number of a night, level ${level}`, color, [
+        ["its square", sleeps[level] ?? color],
+      ]),
     ),
     ...onPanel("week at its target", matrix.met),
     ...[

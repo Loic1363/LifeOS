@@ -22,7 +22,6 @@ import {
   recentAverage,
   sleepAveragesOf,
 } from "./recent-averages";
-import { scoreRingOf } from "./sleep-figures";
 import { insightWithPeriod } from "./studio-insight";
 
 const TODAY = "2026-11-18";
@@ -180,19 +179,6 @@ describe("the period of an average", () => {
         ({ key }) => key,
       ),
     ).toEqual(["week"]);
-  });
-
-  it("follows the nights that were counted, beside the ring too", () => {
-    const nights = [night(1, { score: 70 }), night(0, { score: 83 })];
-
-    expect(
-      scoreRingOf(
-        nights[1],
-        nights,
-        { value: 75.4, periods: 28 },
-        wordingOf("en"),
-      ).notes[0],
-    ).toBe("8 above your 28-night average of 75.");
   });
 });
 

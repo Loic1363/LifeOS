@@ -142,6 +142,8 @@ describe("formatDemoSummary", () => {
         weeklyNewSenses: null,
         weeklyOutings: null,
         weeklyGymSessions: null,
+        nightlySleepMinutes: null,
+        bedtime: null,
         planStartDate: null,
         planStartWeightKg: null,
         targetWeightKg: null,

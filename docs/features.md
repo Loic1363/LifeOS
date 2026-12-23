@@ -98,7 +98,16 @@ Each chart of the Body, Sleep, Activity, Heart, Drinks and Gym pages shows one s
 
 Settings, section "Appearance", and the account menu offer four arrangements of the interface, independent of the theme: Atlas (the default), Classic, Source and Studio (ADR-0036, ADR-0039, ADR-0045). The main menu and the top bar are the same in all of them.
 
-Studio has its own Drinks and Sleep. Their sub-pages are in the sidebar (for Drinks, when that layout is chosen): opening one of them slides the main menu away, "Main menu" brings it back without leaving the page, and the "›" beside the open area returns to its sub-pages. The title above the sub-pages opens a menu of the other areas. The top bar is one band with the logo, on every page. Every other page looks as in Atlas (ADR-0046).
+Studio has its own Drinks and Sleep. Sleep, and Drinks in its Tabs layout, show their sections as tabs at the top of a panel, and the sidebar stays the main menu (ADR-0049). The sub-pages of Drinks in its Sidebar layout are in the sidebar: opening one of them slides the main menu away, "Main menu" brings it back without leaving the page, and the "›" beside the open area returns to its sub-pages. The title above the sub-pages opens a menu of the other areas. The top bar is one band with the logo, on every page. Every other page looks as in Atlas (ADR-0046).
+
+Sleep has four tabs, each with its value and a small chart drawn from one chart of its panel:
+
+- **Last night**: the time slept in large figures with the bedtime and the wake time, night by night over 7 nights ("Show 30 nights" for the 30), the four stages of the night, the score of every night, the hours per night and the score per week. "Go to a night" in the header shows another night. The small chart is the night's stages, grouped, each on its own level: Garmin gives their totals, not their order.
+- **Duration**: the average of 7 nights against the nightly target, the hours of every night, the average, longest and shortest of 30 nights, the hours per night with the target line and the time missed this week under the target.
+- **Stages**: deep sleep of the night, the stages of the last 14 nights, REM, light and awake, deep sleep of every night, and deep sleep and REM per night. The box of each stage figure gives its longest and shortest night of the 30, with their days.
+- **Schedule**: the bedtime of the night against its average and the wake time, bed to wake over 14 nights, the average bedtime and wake time and their regularity, the bedtime of every night, the bedtime per night with the goal line and the late nights per week.
+
+A late night is a night asleep after the bedtime goal. The two sleep goals are `nightlySleepMinutes` (4 to 12 hours, in quarters of an hour, entered in hours) and `bedtime` (a time of day, `HH:MM`) on `GET` and `PUT /api/goals`, set in the Goals panel, section Sleep, with 8 h and 23:00 suggested. Without them, the charts say "No target" or "No goal" and draw no line. When a tab is narrow, the words beside its value give way first, so that its small chart keeps room; they are still read by screen readers.
 
 Drinks has two layouts to compare for now, chosen in Settings, section "Appearance", under "Drinks layout", which shows while Studio is the style (ADR-0048). The choice is kept by the installation, so it is the same on every device.
 
@@ -108,9 +117,8 @@ Drinks has two layouts to compare for now, chosen in Settings, section "Appearan
 | Page | Sub-pages |
 | --- | --- |
 | Drinks, in the sidebar | Overview, Drinks, Alcohol-free days, Energy, Water, Coffee, Soda, Weight |
-| Sleep | Last night, All nights, Deep, REM, Light, Awake, 7 nights, 30 nights |
 
-On Overview and Last night, a strip of days chooses the day told by the sentence under it. The month figures and the alcohol-free ring always stay on today. `GET /api/days` gives, for each day, the number of alcoholic drinks (`alcoholicDrinks`), the volume of soda (`sodaMl`) and the energy of alcohol and of sugary drinks (`alcoholicKcal`, `sugaryKcal`) besides its other figures.
+On Overview, a strip of days chooses the day told by the sentence under it. The month figures and the alcohol-free ring always stay on today. `GET /api/days` gives, for each day, the number of alcoholic drinks (`alcoholicDrinks`), the volume of soda (`sodaMl`) and the energy of alcohol and of sugary drinks (`alcoholicKcal`, `sugaryKcal`) besides its other figures.
 
 Drinks, Alcohol-free days, Water, Coffee, Soda and Weight show every day since the start of the statistics, up to a year, as one square a day (ADR-0047). A day that is not logged is an outlined square, different from a day at zero. On Drinks, the weeks are columns of dots: one dot is one drink and a full column is the weekly limit.
 

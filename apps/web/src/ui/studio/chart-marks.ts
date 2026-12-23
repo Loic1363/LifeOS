@@ -15,6 +15,12 @@ export type MatrixMark =
   | "energy-two"
   | "energy-three"
   | "energy-four"
+  | "sleep-one"
+  | "sleep-two"
+  | "sleep-three"
+  | "sleep-four"
+  | "late"
+  | "asleep"
   | "missing";
 
 export type DotMark = "dot-drink" | "dot-over" | "dot-empty";
@@ -32,6 +38,28 @@ const ENERGY_LEVELS = [
   "energy-three",
   "energy-four",
 ] as const satisfies readonly MatrixMark[];
+
+const SLEEP_LEVELS = [
+  "sleep-one",
+  "sleep-two",
+  "sleep-three",
+  "sleep-four",
+] as const satisfies readonly MatrixMark[];
+
+export const SLEEP_SCALE: readonly MatrixMark[] = ["zero", ...SLEEP_LEVELS];
+
+export type SleepLevel = 1 | 2 | 3 | 4;
+
+const SLEEP_MARKS: Readonly<Record<SleepLevel, MatrixMark>> = {
+  1: "sleep-one",
+  2: "sleep-two",
+  3: "sleep-three",
+  4: "sleep-four",
+};
+
+export function sleepLevelMarkOf(level: SleepLevel): MatrixMark {
+  return SLEEP_MARKS[level];
+}
 
 export const AMOUNT_SCALE: readonly MatrixMark[] = ["zero", ...AMOUNT_LEVELS];
 

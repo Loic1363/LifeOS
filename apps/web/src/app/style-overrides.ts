@@ -1,5 +1,5 @@
 import { StudioDrinks } from "../features/areas/studio/StudioDrinks";
-import { StudioSleep } from "../features/areas/studio/StudioSleep";
+import { SleepInTabs } from "../features/areas/studio/sleep/SleepInTabs";
 import { DrinksArea, SleepArea } from "../features/areas/styled-areas";
 import { AtlasTodayFrame } from "../features/today/atlas/AtlasTodayFrame";
 import { AtlasTodayHero } from "../features/today/atlas/AtlasTodayHero";
@@ -16,6 +16,6 @@ export const STYLE_OVERRIDES: StyleOverrides = {
   ],
   studio: [
     overrideOf(DrinksArea, StudioDrinks),
-    overrideOf(SleepArea, StudioSleep),
+    overrideOf(SleepArea, SleepInTabs),
   ],
 };

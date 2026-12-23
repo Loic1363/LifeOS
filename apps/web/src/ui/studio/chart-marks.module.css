@@ -69,6 +69,34 @@
   background: var(--studio-color-matrix-energy-four);
 }
 
+.mark[data-mark="sleep-one"] {
+  background: var(--studio-color-matrix-sleep-one);
+  color: var(--studio-color-matrix-sleep-number-one);
+}
+
+.mark[data-mark="sleep-two"] {
+  background: var(--studio-color-matrix-sleep-two);
+  color: var(--studio-color-matrix-sleep-number-two);
+}
+
+.mark[data-mark="sleep-three"] {
+  background: var(--studio-color-matrix-sleep-three);
+  color: var(--studio-color-matrix-sleep-number-three);
+}
+
+.mark[data-mark="sleep-four"] {
+  background: var(--studio-color-matrix-sleep-four);
+  color: var(--studio-color-matrix-sleep-number-four);
+}
+
+.mark[data-mark="late"] {
+  background: var(--studio-color-stage-deep);
+}
+
+.mark[data-mark="asleep"] {
+  background: var(--studio-color-stage-light);
+}
+
 .mark[data-mark="missing"] {
   border: var(--border-hairline) solid var(--studio-color-matrix-missing);
 }

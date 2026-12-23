@@ -188,6 +188,8 @@ describe("DemoDataSeeding.replaceEverythingWith", () => {
       weeklyNewSenses: 30,
       weeklyOutings: 2,
       weeklyGymSessions: 3,
+      nightlySleepMinutes: 480,
+      bedtimeMinute: 1410,
       planStartDate: TODAY,
       planStartWeightKg: 101,
       targetWeightKg: 80,

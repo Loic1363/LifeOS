@@ -1,10 +1,13 @@
 export {
   AMOUNT_SCALE,
   ENERGY_SCALE,
+  SLEEP_SCALE,
   amountMarkOf,
   drinksMarkOf,
+  sleepLevelMarkOf,
   type MatrixMark,
   type DotMark,
+  type SleepLevel,
 } from "./chart-marks";
 export { DayMatrix, type DayMatrixProps, type MatrixDay } from "./DayMatrix";
 export {
@@ -27,6 +30,7 @@ export {
   type FigureChip,
 } from "./tabs/FigureChips";
 export { KeyFigure, KeyFigures, type KeyFigureProps } from "./tabs/KeyFigure";
+export { Boxed, type FigureBox } from "./tabs/FigureBox";
 export {
   MarkLegend,
   type LegendEntry,
@@ -39,11 +43,37 @@ export {
   type MiniColumnsProps,
 } from "./tabs/MiniColumns";
 export {
+  MiniMatrix,
+  MiniRanges,
+  MiniStacks,
+  MiniStages,
+  stageSpansOf,
+  type MiniDay,
+  type MiniRange,
+  type MiniStack,
+  type MiniWeek,
+} from "./tabs/SleepMinis";
+export {
+  NightRanges,
+  type NightRange,
+  type NightRangesProps,
+} from "./tabs/NightRanges";
+export {
+  StageColumns,
+  type StageColumn,
+  type StageColumnsProps,
+} from "./tabs/StageColumns";
+export {
   NightBars,
   type NightBarsProps,
   type NightBarsWords,
 } from "./NightBars";
-export type { NightBar, NightSpan, NightStage } from "./night-clock";
+export {
+  clockScaleOf,
+  type NightBar,
+  type NightSpan,
+  type NightStage,
+} from "./night-clock";
 export { PillSentence, type PillSentenceProps } from "./PillSentence";
 export { ProgressRing, type ProgressRingProps } from "./ProgressRing";
 export type { PhoneTab } from "./window-entries";

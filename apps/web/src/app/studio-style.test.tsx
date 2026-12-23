@@ -15,7 +15,7 @@ import {
   WIDE_VIEWPORT_WIDTH,
 } from "../../test/viewport";
 import { DRINKS_VIEWS } from "../features/areas/studio/drinks-views";
-import { SLEEP_VIEWS } from "../features/areas/studio/sleep-views";
+import { SLEEP_TABS } from "../features/areas/studio/sleep/sleep-tabs";
 
 let api: FakeApi;
 
@@ -443,16 +443,15 @@ describe("the day matrices and the dot columns in Studio", () => {
     },
   );
 
-  it.each([
-    "/areas/drinks",
-    "/areas/drinks?view=energy",
-    ...SLEEP_VIEWS.map((view) => `/areas/sleep?view=${view}`),
-  ])("leave %s as it was", async (path) => {
-    const main = await openedOn(path);
+  it.each(["/areas/drinks", "/areas/drinks?view=energy"])(
+    "leave %s as it was",
+    async (path) => {
+      const main = await openedOn(path);
 
-    expect(squaresIn(main)).toHaveLength(0);
-    expect(main.querySelector('[data-part="dot-column"]')).toBeNull();
-  });
+      expect(squaresIn(main)).toHaveLength(0);
+      expect(main.querySelector('[data-part="dot-column"]')).toBeNull();
+    },
+  );
 
   it("mark the current stretch, and start after a later fresh start", async () => {
     const main = await openedOn("/areas/drinks?view=alcohol-free");
@@ -509,102 +508,12 @@ describe("the day matrices and the dot columns in Studio", () => {
   });
 });
 
-describe("Sleep in Studio", () => {
-  it("opens on last night, and shows another night on request", async () => {
-    renderStyled(api, "/areas/sleep", { styleId: "studio" });
-    const main = await settled();
-
-    expect(
-      within(main).getByText("Night of Tuesday 17 to Wednesday 18 November"),
-    ).toBeVisible();
-    expect(
-      within(main).getByRole("img", { name: "Sleep score: 80 of 100" }),
-    ).toBeVisible();
-    expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
-    expect(main).toHaveTextContent("Score of 100");
-    expect(main).not.toHaveTextContent("The number beside");
-
-    fireEvent.click(
-      within(main).getByRole("button", { name: "Go to a night" }),
-    );
-    const field = screen.getByLabelText("Night to show");
-    expect(field).toHaveAttribute("min", "2026-10-20");
-    expect(field).toHaveAttribute("max", STUDIO_TODAY);
-    fireEvent.change(field, { target: { value: "2026-10-28" } });
-    expect(
-      within(main).getByText("Night of Tuesday 27 to Wednesday 28 October"),
-    ).toBeVisible();
-    expect(
-      main.querySelector('[data-part="night"][data-current="true"]'),
-    ).toHaveTextContent("Wed 28 Oct");
-    expect(
-      within(
-        within(main).getByRole("group", { name: "Choose a night" }),
-      ).getByRole("button", { pressed: true }),
-    ).toHaveAccessibleName(/28 October/);
-  });
-
-  it("tells a night without a score and a night that was not recorded", async () => {
-    renderStyled(api, "/areas/sleep", { styleId: "studio" });
-    const main = await settled();
-
-    fireEvent.click(
-      within(main).getByRole("button", {
-        name: "Night to Saturday 14 November: no score",
-      }),
-    );
-    expect(main).toHaveTextContent("This night has no score.");
-    expect(
-      within(main).getByRole("img", { name: "No score for this night" }),
-    ).toBeVisible();
-    fireEvent.click(
-      within(main).getByRole("button", {
-        name: "Night to Friday 13 November: not recorded",
-      }),
-    );
-    expect(main).toHaveTextContent(
-      "No sleep is recorded for the night to Friday 13 November.",
-    );
-  });
-
-  it("gives each stage its nights, its averages and its longest and shortest", async () => {
-    renderStyled(api, "/areas/sleep?view=deep", { styleId: "studio" });
-    const main = await settled();
-
-    expect(
-      within(main).getByRole("figure", { name: "Deep sleep per night" }),
-    ).toBeVisible();
-    expect(
-      within(main)
-        .getAllByRole("term")
-        .map((term) => term.textContent),
-    ).toEqual([
-      "Last night",
-      "7-night average",
-      "30-night average",
-      "Longest",
-      "Shortest",
-    ]);
-  });
-
-  it("says when Garmin brought nothing yet", async () => {
-    api = new FakeApi(STUDIO_TODAY);
-    api.install();
-    renderStyled(api, "/areas/sleep", { styleId: "studio" });
-
-    expect(
-      await screen.findByText("No Garmin data yet. Sync Garmin to import it."),
-    ).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Go to a night" })).toBeNull();
-  });
-});
-
 describe.each(["en", "fr"] as const)("the Studio pages in %s", (language) => {
   const VIEWS = [
     ...DRINKS_VIEWS.map((view) => ["drinks", view] as const),
-    ...SLEEP_VIEWS.map((view) => ["sleep", view] as const),
+    ...SLEEP_TABS.map((view) => ["sleep", view] as const),
   ];
-  const WITH_SENTENCE = ["overview", "last-night"];
+  const WITH_SENTENCE = ["overview"];
 
   it.each(VIEWS)("have no note under a chart on %s, %s", async (area, view) => {
     for (const width of [WIDE_VIEWPORT_WIDTH, NARROW_VIEWPORT_WIDTH]) {
@@ -672,7 +581,7 @@ describe("Studio in French", () => {
 
   it.each([
     ...DRINKS_VIEWS.map((view) => ["drinks", view] as const),
-    ...SLEEP_VIEWS.map((view) => ["sleep", view] as const),
+    ...SLEEP_TABS.map((view) => ["sleep", view] as const),
   ])("leaves no English on %s, %s", async (area, view) => {
     for (const width of [WIDE_VIEWPORT_WIDTH, NARROW_VIEWPORT_WIDTH]) {
       setViewportWidth(width);
@@ -686,7 +595,9 @@ describe("Studio in French", () => {
       const navigation = screen.queryByRole("navigation", {
         name: /^Pages de (Boissons|Sommeil)$/,
       })?.parentElement;
-      expect(navigation == null).toBe(width === NARROW_VIEWPORT_WIDTH);
+      expect(navigation == null).toBe(
+        area === "sleep" || width === NARROW_VIEWPORT_WIDTH,
+      );
       expect(navigation ? leftoverEnglishIn(navigation) : []).toEqual([]);
       cleanup();
     }

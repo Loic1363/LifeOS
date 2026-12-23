@@ -1,0 +1,23 @@
+.place {
+  position: relative;
+  min-width: 0;
+}
+
+.boxed {
+  border-radius: var(--radius-md);
+  cursor: default;
+}
+
+.boxed:focus-visible {
+  outline: var(--border-focus) solid var(--studio-color-text);
+  outline-offset: var(--border-focus);
+}
+
+.text {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

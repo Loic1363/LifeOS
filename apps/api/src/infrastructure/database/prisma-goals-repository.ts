@@ -22,6 +22,8 @@ interface GoalsRow {
   readonly weeklyNewSenses: number | null;
   readonly weeklyOutings: number | null;
   readonly weeklyGymSessions: number | null;
+  readonly nightlySleepMinutes: number | null;
+  readonly bedtimeMinute: number | null;
   readonly planStartDate: Date | null;
   readonly planStartWeightKg: DecimalColumn;
   readonly targetWeightKg: DecimalColumn;
@@ -48,6 +50,8 @@ function toGoals(row: GoalsRow): Goals {
     weeklyNewSenses: row.weeklyNewSenses,
     weeklyOutings: row.weeklyOutings,
     weeklyGymSessions: row.weeklyGymSessions,
+    nightlySleepMinutes: row.nightlySleepMinutes,
+    bedtimeMinute: row.bedtimeMinute,
     planStartDate: fromOptionalDateColumn(row.planStartDate),
     planStartWeightKg: fromDecimalColumn(row.planStartWeightKg),
     targetWeightKg: fromDecimalColumn(row.targetWeightKg),
@@ -67,6 +71,8 @@ function goalsColumns(goals: Goals) {
     weeklyNewSenses: goals.weeklyNewSenses,
     weeklyOutings: goals.weeklyOutings,
     weeklyGymSessions: goals.weeklyGymSessions,
+    nightlySleepMinutes: goals.nightlySleepMinutes,
+    bedtimeMinute: goals.bedtimeMinute,
     planStartDate: toOptionalDateColumn(goals.planStartDate),
     planStartWeightKg: goals.planStartWeightKg,
     targetWeightKg: goals.targetWeightKg,

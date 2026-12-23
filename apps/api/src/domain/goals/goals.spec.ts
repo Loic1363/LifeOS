@@ -25,6 +25,8 @@ function draft(overrides: Partial<GoalsDraft> = {}): GoalsDraft {
     weeklyNewSenses: null,
     weeklyOutings: null,
     weeklyGymSessions: null,
+    nightlySleepMinutes: null,
+    bedtime: null,
     planStartDate: null,
     planStartWeightKg: null,
     targetWeightKg: null,
@@ -54,6 +56,34 @@ describe("the weekly target of gym sessions", () => {
   });
 });
 
+describe("the sleep goals", () => {
+  it("take a nightly sleep from 4 to 12 hours, in quarters of an hour", () => {
+    expect(createGoals(draft({ nightlySleepMinutes: 240 })).ok).toBe(true);
+    expect(createGoals(draft({ nightlySleepMinutes: 720 })).ok).toBe(true);
+    expect(createGoals(draft({ nightlySleepMinutes: 465 })).ok).toBe(true);
+    for (const minutes of [225, 735, 470, 480.5]) {
+      expect(
+        paths(createGoals(draft({ nightlySleepMinutes: minutes }))),
+      ).toEqual([["nightlySleepMinutes"]]);
+    }
+  });
+
+  it("keep a bedtime as its minute of the day", () => {
+    const result = createGoals(draft({ bedtime: "23:30" }));
+
+    expect(result.ok && result.value.bedtimeMinute).toBe(1410);
+    expect(createGoals(draft({ bedtime: "00:15" }))).toMatchObject({
+      value: { bedtimeMinute: 15 },
+    });
+  });
+
+  it("refuse a bedtime that is not a time of day", () => {
+    for (const bedtime of ["24:00", "23:60", "11 pm", ""]) {
+      expect(paths(createGoals(draft({ bedtime })))).toEqual([["bedtime"]]);
+    }
+  });
+});
+
 describe("createGoals", () => {
   it("accepts goals that are entirely empty", () => {
     expect(createGoals(draft())).toEqual({ ok: true, value: EMPTY_GOALS });
@@ -72,6 +102,8 @@ describe("createGoals", () => {
           weeklyNewSenses: 20,
           weeklyOutings: 3,
           weeklyGymSessions: 4,
+          nightlySleepMinutes: 450,
+          bedtime: "00:30",
           planStartDate: "2026-09-01",
           planStartWeightKg: 101,
           targetWeightKg: 78.5,
@@ -91,6 +123,8 @@ describe("createGoals", () => {
         weeklyNewSenses: 20,
         weeklyOutings: 3,
         weeklyGymSessions: 4,
+        nightlySleepMinutes: 450,
+        bedtimeMinute: 30,
         planStartDate: unsafeCalendarDate(2026, 9, 1),
         planStartWeightKg: 101,
         targetWeightKg: 78.5,

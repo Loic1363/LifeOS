@@ -1,0 +1,85 @@
+.plot {
+  position: relative;
+}
+
+.columns {
+  display: flex;
+  height: var(--studio-size-stage-columns);
+  padding-top: var(--space-2);
+}
+
+.column {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--border-focus);
+  width: min(var(--studio-size-stage-column), 70%);
+  min-height: 0;
+}
+
+.stack[data-empty="true"] {
+  border-radius: var(--studio-radius-night);
+  background: var(--studio-color-dot-empty);
+}
+
+.piece {
+  --share: 1;
+
+  flex: var(--share) 1 0;
+  min-height: 0;
+  border-radius: var(--studio-radius-night);
+}
+
+.piece[data-stage="deep"] {
+  background: var(--studio-color-stage-deep);
+}
+
+.piece[data-stage="rem"] {
+  background: var(--studio-color-stage-rem);
+}
+
+.piece[data-stage="light"] {
+  background: var(--studio-color-stage-light);
+}
+
+.piece[data-stage="awake"] {
+  background: var(--studio-color-stage-awake);
+}
+
+.column[data-active="true"] .stack {
+  opacity: var(--opacity-chart-active);
+}
+
+.share {
+  color: var(--studio-color-text);
+  font: var(--studio-text-value);
+  white-space: nowrap;
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  white-space: nowrap;
+}
+
+.column[data-current="true"] .label {
+  color: var(--studio-color-text);
+  font: var(--studio-text-label-strong);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
