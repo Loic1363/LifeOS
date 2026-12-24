@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "../color/contrast";
 import { themeRegistry } from "../registered-themes";
+import { spacingUnitPx } from "../tokens/scale";
 import { studioLookOf, studioTabsLookOf } from "./studio-look";
+import { studioTabsSizesPx, studioTabsTextStyles } from "./studio-tabs-tokens";
 import {
   studioContrastExceptions,
   studioTabsContrastPairsOf,
@@ -336,6 +338,22 @@ describe("the score of every night on Last night", () => {
       }
     },
   );
+});
+
+describe("the bottom row of Last night", () => {
+  it("keeps under the matrix the height of the two label lines of a column chart", () => {
+    const valueLine = studioTabsTextStyles.value.lineHeightPx;
+    const labelBlock = studioTabsSizesPx.columnLabels + 2 * spacingUnitPx;
+
+    expect(studioTabsSizesPx.columnFoot).toBe(
+      spacingUnitPx + valueLine + labelBlock,
+    );
+    expect(
+      studioTabsLookOf(themeRegistry.resolve("default")).properties[
+        "--studio-size-column-foot"
+      ],
+    ).toBe("56px");
+  });
 });
 
 describe("the list toggle of Night by night", () => {

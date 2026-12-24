@@ -9,6 +9,7 @@ import { EmptySurface } from "../../EmptySurface/EmptySurface";
 import type { MatrixMark } from "../chart-marks";
 import marks from "../chart-marks.module.css";
 import { slotCenters, slotWidth } from "../column-slots";
+import { fittedSquaresOf, useRowPlot } from "./row-plot";
 import { filledSharesOf, squarePitchOf } from "./square-stacks";
 import styles from "./SquareColumns.module.css";
 import type { FigureChip } from "./FigureChips";
@@ -123,12 +124,19 @@ function Plot({
   const words = useChartStyle().wording.messages.charts;
   const onPhone = useNarrowViewport();
   const slot = slotWidth(columns.length, width, 0);
+  const rowPlot = useRowPlot();
+  const fitted =
+    rowPlot === null
+      ? null
+      : fittedSquaresOf(rowPlot, rows, slot, studioTabsSizesPx.columnFoot);
   const pitch = squarePitchOf(rows, slot);
-  const gap = Math.max(
-    studioTabsSizesPx.squareGapLeast,
-    Math.round(pitch * studioShares.matrixGap),
-  );
-  const cell = pitch - gap;
+  const gap =
+    fitted?.gap ??
+    Math.max(
+      studioTabsSizesPx.squareGapLeast,
+      Math.round(pitch * studioShares.matrixGap),
+    );
+  const cell = fitted?.cell ?? pitch - gap;
   const centers = slotCenters(columns.length, width, 0);
   const { index, reader } = useActivePoint(centers);
   const active = index === null ? undefined : columns[index];
@@ -139,12 +147,16 @@ function Plot({
       <div
         className={styles["columns"]}
         data-shape={shape}
+        data-fitted={fitted !== null || undefined}
         aria-hidden="true"
         style={
           {
             "--cell": `${String(cell)}px`,
             "--gap": `${String(gap)}px`,
             "--corner": `${String(cell * studioShares.matrixCorner)}px`,
+            ...(fitted === null
+              ? {}
+              : { "--plot-height": `${String(fitted.height)}px` }),
           } as CSSProperties
         }
       >
@@ -174,7 +186,10 @@ function Plot({
             className={styles["target"]}
             data-part="target-line"
             style={
-              { "--above": String(Math.max(0, rows - target)) } as CSSProperties
+              {
+                "--above": String(Math.max(0, rows - target)),
+                "--below": String(Math.min(rows, Math.max(0, target))),
+              } as CSSProperties
             }
           />
         )}

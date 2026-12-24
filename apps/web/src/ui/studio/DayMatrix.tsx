@@ -17,12 +17,14 @@ import { MarkLegend, type MarkLegendProps } from "./MarkLegend";
 import { NightMarkerIcon, type NightMarker } from "./NightMarkerIcon";
 import type { RevealedFigure } from "./RevealHeading";
 import {
+  DAYS_OF_A_WEEK,
   matrixLayoutOf,
   monthLabelsOf,
   placeOfDay,
   type MatrixLayout,
 } from "./matrix-layout";
 import { StudioFigure } from "./StudioFigure";
+import { useReportRowPlot } from "./tabs/row-plot";
 import type { FigureChip } from "./tabs/FigureChips";
 import { useActiveDay } from "./use-active-day";
 
@@ -115,6 +117,7 @@ function Plot({
   const { wording, metrics } = useChartStyle();
   const words = wording.messages.charts;
   const { cell, gap, pitch, firstRow, names } = layout;
+  useReportRowPlot({ cell, gap, rows: DAYS_OF_A_WEEK });
   const { index, reader } = useActiveDay(days.length, layout);
   const active = index === null ? undefined : days[index];
   const read = active ?? days.at(-1);

@@ -254,6 +254,7 @@ export const studioTabsSizesPx = {
   infoGap: 4,
   infoMargin: 8,
   keyGap: 2,
+  columnFoot: 56,
 } as const;
 
 export const studioTabsRadiiPx = {

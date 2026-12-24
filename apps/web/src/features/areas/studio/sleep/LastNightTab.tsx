@@ -43,6 +43,7 @@ export interface LastNightTabProps {
   data: SleepTabData;
   allNights: boolean;
   onShowAllNights: (all: boolean) => void;
+  plotsAligned?: boolean;
 }
 
 function NightByNight({
@@ -236,7 +237,7 @@ export function LastNightTab(props: LastNightTabProps): ReactElement {
         <NightByNight {...props} />
         <StagesCompared data={data} />
       </BoardRow>
-      <BoardRow layout="thirds">
+      <BoardRow layout="thirds" alignPlots={props.plotsAligned ?? false}>
         <ScoreEveryNight data={data} />
         <SleepColumns
           chart={hoursPerNightChart(

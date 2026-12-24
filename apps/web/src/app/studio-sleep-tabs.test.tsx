@@ -532,6 +532,40 @@ describe("the score of every night", () => {
   });
 });
 
+describe("the bottom row of Last night", () => {
+  const bottomRow = (main: HTMLElement): HTMLElement | undefined =>
+    [...main.querySelectorAll<HTMLElement>('[data-part="board-row"]')].at(-1);
+
+  it("aligns the plots of the matrix and the two column charts when they stand side by side", async () => {
+    const { main } = await opened();
+    const row = bottomRow(main);
+
+    expect(row).toHaveAttribute("data-plots", "aligned");
+    expect(
+      [...(row?.querySelectorAll("h2") ?? [])].map((h) => h.textContent),
+    ).toEqual(["Score every night", "Hours per night", "Score per week"]);
+    await vi.waitFor(() => {
+      expect(row?.querySelectorAll('[data-fitted="true"]')).toHaveLength(2);
+    });
+    const [hours, weeks] = [
+      ...(row?.querySelectorAll<HTMLElement>('[data-fitted="true"]') ?? []),
+    ];
+    expect(hours?.style.getPropertyValue("--plot-height")).not.toBe("");
+    expect(hours?.style.getPropertyValue("--plot-height")).toBe(
+      weeks?.style.getPropertyValue("--plot-height"),
+    );
+    expect(main.querySelectorAll('[data-plots="aligned"]')).toHaveLength(1);
+  });
+
+  it("leaves the stacked rows of the phone as they were", async () => {
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    const { main } = await opened();
+
+    expect(bottomRow(main)).not.toHaveAttribute("data-plots");
+    expect(main.querySelectorAll('[data-fitted="true"]')).toHaveLength(0);
+  });
+});
+
 describe("the sleep goals in the tabs", () => {
   it("say there is no target nor goal, and draw no target line, while none is set", async () => {
     const { main } = await opened("/areas/sleep?view=duration");

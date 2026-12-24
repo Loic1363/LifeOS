@@ -189,6 +189,10 @@
   background: var(--studio-color-window);
 }
 
+.panel:has(> [data-part="board"] > [data-plots="aligned"]) {
+  flex: 1 0 auto;
+}
+
 .panel[data-first="true"] {
   border-top-left-radius: 0;
 }

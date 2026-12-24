@@ -11,6 +11,7 @@ Done. Every part and correction of the spec is in, and the final check passes. N
 | 3 and Corrections 1 and 2 | Stage figures as dumbbells with a "Prev · 7 n · 30 n" selector; the real night count in the comparison; the difference kept as one node with a scripted fade | Done |
 | 4 | "You slept" as a 24-hour dial with counting figures | Done |
 | 5 and Correction 1 | "Score every night": figures revealed beside the title, the key in the box of the "i", nights marked by holiday or eve, day off, outing and drinks; a "Day off" flag on all-day calendar events | Done |
+| 6 and Correction 1 | Last night's bottom row: every block the height of "Score every night", the column charts and their labels fitted to the matrix, the row at the bottom of the panel | Done, after the final check (see Part 6) |
 
 ## Final check
 
@@ -876,7 +877,7 @@ Folded from the progress file of the series, which is now deleted.
 
 - **Docs**
   - `docs/specs/0078-studio-polish.md`: every part and correction, verbatim.
-  - This report and its 23 screenshots in `docs/reports/0078-studio-polish/`.
+  - This report and its 27 screenshots in `docs/reports/0078-studio-polish/`.
   - `docs/development.md` (Part 2); `docs/features.md` and `docs/architecture.md` (Part 5).
 - **Tools:** `tools/local/local.ps1` (Part 2).
 - **Database:** migration `20261224120000_event_day_off`, `apps/api/prisma/schema.prisma` (Part 5).
@@ -899,13 +900,14 @@ Folded from the progress file of the series, which is now deleted.
     - Part 3: `StudioSegments`, `ComparisonDumbbells`, `StudioBlock`.
     - Part 4: `DialFigure` with `dial-geometry.ts`; `ui/motion/use-count-up.ts`.
     - Part 5: `RevealHeading`, `InfoTip` with `info-tip-place.ts`, `NightMarkerIcon`, `StudioFigure`, `DayMatrix`, `MarkLegend`, `chart-marks.module.css`.
+    - Part 6: `tabs/row-plot.ts` (new), `tabs/StudioBoard`, `tabs/SquareColumns`, `tabs/StudioTabs.module.css`, `DayMatrix`.
     - `index.ts`.
   - Data (Part 5): `data/endpoints/calendar-endpoints.ts`, `data/queries/calendar-queries.ts`, `query-keys.ts`, `saved-day.ts`, `data/index.ts`.
-  - Sleep feature (`features/areas/studio/sleep/`): `LastNightTab.tsx`, `stage-comparison.ts`, `last-night-figures.ts`, `night-marks.ts`, `sleep-matrices.ts`, `use-sleep-tab-data.ts`, `sleep-tabs.ts`, `SleepCharts.tsx`.
+  - Sleep feature (`features/areas/studio/sleep/`): `SleepInTabs.tsx` (Part 6), `LastNightTab.tsx`, `stage-comparison.ts`, `last-night-figures.ts`, `night-marks.ts`, `sleep-matrices.ts`, `use-sleep-tab-data.ts`, `sleep-tabs.ts`, `SleepCharts.tsx`.
   - Calendar (Part 5): `features/calendar/event-draft.ts`, `EventPanel.tsx`.
   - Wording: `language/messages/en|fr/studio-sleep-tabs.ts`.
   - Tests:
-    - new: `list-toggle.test.tsx`, `row-presence.test.ts`, `comparison-dumbbells.test.tsx`, `stage-comparison.test.ts`, `dial-figure.test.tsx`, `night-marks.test.ts`, `reveal-heading.test.tsx`;
+    - new: `list-toggle.test.tsx`, `row-presence.test.ts`, `comparison-dumbbells.test.tsx`, `stage-comparison.test.ts`, `dial-figure.test.tsx`, `night-marks.test.ts`, `reveal-heading.test.tsx`, `row-plot.test.tsx`;
     - updated: `day-matrix.test.tsx`, `studio-tab-hover.test.tsx`, `sleep-tabs.test.ts`, `studio-tabs-look.test.ts`, `event-draft.test.ts`, `calendar-page.test.tsx`, `app/studio-sleep-tabs.test.tsx`, `app/studio-facts.test.tsx`, `app/drinks-layout-setting.test.tsx`;
     - test support: `test/css-rules.ts` (new), `setup.ts`, `viewport.ts`, `fake-calendar-api.ts`.
 
@@ -914,3 +916,138 @@ Folded from the progress file of the series, which is now deleted.
 1. Restart `local.cmd` once, if you have not since Part 5: step 6 applies the day-off migration to `lifeos_preview`.
 2. The demo day off and the Christmas marks follow the dates, as told in Part 5.
 3. Nothing else is needed.
+
+## Part 6 — Last night: a compact, aligned bottom row
+
+### Status
+
+Done. The bottom row of Last night now has one plot height: that of the matrix's 7 rows.
+
+- **"Hours per night" and "Score per week" fit it.** Their squares are sized from that height, with the matrix's gap, and never larger than the matrix's squares. Their scales and the target line are unchanged; the target line is now placed from the bottom of the plot.
+- **The tops of the three plots are on one line, and their bottoms on one line.** The three blocks stretch to the row's height and each plot sits at the bottom of its block, so a taller heading does not break the alignment. One such heading is "Score every night" at 1440, whose hidden figures wrap under the title.
+- **The label lines under the columns** (the values, then the days or the weeks and "in progress") sit on one baseline across both charts, in the same text styles. Under the matrix, the row keeps the same height empty: the new token `columnFoot`, 56 px, the height of those two lines.
+- **The row is shorter, with the standard 24 px under it in the panel.** Only the two label lines hang below the plots.
+- **Only when the blocks stand side by side** (the wide span, 1920 and 1440). On narrower layouts, where they stack, nothing changes. Nothing else on the page changes, and the Drinks charts, which use the same column component, are untouched.
+
+### Measures (headless Edge, demo data, today's date)
+
+| Window | Language | Plot tops (matrix, hours, weeks) | Plot bottoms | Value / label baselines (hours, weeks) | Row | Under the row |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1920 × 960 | English | 673, 673, 673 | 817, 817, 817 | 836 / 853 in both | 623 to 873, 250 px | 24 px |
+| 1920 × 960 | French | 655, 655, 655 | 799, 799, 799 | 818 / 835 in both | 605 to 855, 250 px | 24 px |
+| 1440 × 800 | English | 724, 724, 724 | 875, 875, 875 | 894 / 911 in both | 650 to 931, 281 px | 24 px |
+| 1440 × 800 | French | 742, 742, 742 | 893, 893, 893 | 912 / 929 in both | 668 to 949, 281 px | 24 px |
+| 1920 × 960, light | English | 673, 673, 673 | 817, 817, 817 | 836 / 853 in both | 623 to 873 | 24 px |
+
+- **Squares at 1920:** matrix 18 px with a 3 px gap; Hours per night 13.3 px for its 9 rows, filling the 144 px exactly; Score per week 18 px for its 5 rows. 1440: 19, 14.1 and 19 px.
+- **Fonts:** values 600 14/20 and labels 12/16 in both charts.
+- **Whole columns:** no column square crosses its plot's edges (0 at every size).
+- **Hover:** the box of every chart opens at both sizes and in both languages, for example "Fri 6 Nov · 67 · 1 drink", "Sat 19 Dec · 7 h 18 min", "W50 · 7 Dec – 13 Dec · Average 75 · 7 nights scored".
+- **Phone:** the row is not aligned and no chart is fitted.
+- **Outbound requests:** none.
+
+### Screenshots
+
+- `part-6-bottom-row-1920x960-dark.png`
+- `part-6-bottom-row-1920x960-light.png`
+
+### Checks
+
+Run on 24 December 2026. Your preview was running, so I built the web app only; the API did not change in this part.
+
+| Check | Result |
+| --- | --- |
+| Tests of the touched modules | 1997 of 1997 in 116 files (`ui`, `features/areas/studio`, `style`, `language`, and the Sleep, facts, Drinks, Drinks-layout and style-guide page tests) |
+| New tests | `ui/studio/tabs/row-plot.test.tsx` 7. Covered: the plot height of 7 rows; 9 rows filling it exactly with the matrix gap; 5 and 7 rows never larger than the matrix; narrow columns smaller; an aligned row giving the columns `--plot-height`, the gap and the target from the bottom; any other row unchanged; the stretch, bottom placement and foot rules |
+| Updated tests | `studio-tabs-look.test.ts`: `columnFoot` equals the two label lines (4 + 20 + 24 + 8). `studio-sleep-tabs.test.tsx`: the bottom row aligned in the wide span with both charts fitted to one height, and not on the phone |
+| `lint`, `format:check`, web build | Pass |
+| Full suites | Not run again: they ran at the final check, before this part |
+| Live run | Scratch PostgreSQL (`127.0.0.1:5433`, `lifeos_test`); API on 4100 ("Outbound variables empty: 14 of 14", Garmin sync off); web on 5174. All stopped and removed afterwards. Your preview and its database were not touched |
+
+### What changed
+
+- `ui/studio/tabs/row-plot.ts` (new): the shared plot of a row and the fitted square size.
+- `ui/studio/tabs/StudioBoard.tsx` and `.module.css`: `BoardRow` takes `alignPlots`, which shares the plot and stretches the blocks.
+- `ui/studio/DayMatrix.tsx` and `.module.css`: the matrix reports its squares to the row and keeps the foot under itself in an aligned row.
+- `ui/studio/tabs/SquareColumns.tsx` and `.module.css`: the fitted mode.
+- `style/studio/studio-tabs-tokens.ts`: `columnFoot`.
+- `features/areas/studio/sleep/SleepInTabs.tsx` and `LastNightTab.tsx`: the bottom row aligned in the wide span.
+- Tests listed above.
+
+### Choices
+
+1. **"Score per week" keeps 5 squares of the matrix's size,** since squares may not be larger. Its plot box has the same top and bottom as the other two, and its squares stand at the bottom of it. They start about two rows lower, as a column chart's bars do.
+2. **Hours per night uses fractional square sizes** (13.3 px at 1920) so its 9 rows fill the plot height exactly. Integer sizes would leave its top up to 8 px low.
+3. **Aligned only in the wide span.** At narrower widths the blocks wrap or stack, so there is no row to align. Those layouts are unchanged.
+
+### Deviation
+
+1. **The spec's starting figures (910, 940, 970) come from your preview, with your data.** I did not measure a "before" on today's demo data. In my Part 5 measures, on demo data dated 8 January, the same row was 265 px tall, set by Hours per night. It is now 250 px at 1920, set by the matrix, with the plots aligned and 24 px under it.
+
+## Part 6 — Correction 1: the whole row fits the matrix block, lower on the page
+
+### Status
+
+Done.
+
+- **Every block of the bottom row has the height of "Score every night"**, from its title to the bottom of its last row of squares.
+- **"Hours per night" and "Score per week"** now fit their plot and their two label lines into that height:
+  - the plot starts on the line of the matrix's first row of squares, under the month labels;
+  - the bottom of the label lines is on the bottom line of the matrix's last row;
+  - the plot is shorter by the height of the label lines (56 px), and the squares are sized from it, with the matrix's gap and never larger than its squares.
+- **The row sits at the bottom of the panel**, 24 px above its edge.
+  - On Last night the panel now reaches the bottom of the page, and the freed space goes between the top row and the bottom row.
+  - This applies only to a board with an aligned row, so the other tabs and their panels are unchanged.
+- **The page still fits 1920 × 960 without scrolling.**
+- **The empty space under the matrix is gone:** the Part 6 rule for it was removed.
+
+### Measures (headless Edge, demo data)
+
+| Window | Language | Blocks, top to bottom (all three) | Plot tops (matrix first row, hours, weeks) | Label lines (value / label baselines, bottom) | Row bottom / panel bottom | Gap between the rows |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1920 × 960 | English | 730 to 924 | 780, 780, 780 | 887 / 904, bottom 924 = matrix bottom 924 | 924 / 948 (24 px) | 131 px |
+| 1920 × 960 | French | 730 to 924 | 780, 780, 780 | 887 / 904, bottom 924 | 924 / 948 (24 px) | 149 px |
+| 1440 × 800 | English | 650 to 875 | 724, 724, 724 | 838 / 855, bottom 875 = matrix bottom | 875 / 899 (24 px) | 24 px |
+| 1440 × 800 | French | 668 to 893 | 742, 742, 742 | 856 / 873, bottom 893 | 893 / 917 (24 px) | 24 px |
+| 1920 × 960, light | English | 730 to 924 | 780, 780, 780 | 887 / 904, bottom 924 | 924 / 948 (24 px) | 131 px |
+
+- **The page:** at 1920 × 960 the panel ends at 948, the page's 12 px above the window's bottom, and nothing scrolls.
+- **At 1440 × 800:** the page is taller than the window, as before this part, so the panel follows its content and the two rows keep the standard 24 px between them.
+- **Squares:** the matrix's are 18 px at 1920, with a 3 px gap. The plot of the column charts is 88 px:
+  - Hours per night: 7.1 px for its 9 rows;
+  - Score per week: 15.2 px for its 5 rows.
+  - At 1440: 19, 7.9 and 16.6 px.
+- **"in progress"** under the current week ends on the matrix's bottom line (924 at 1920).
+- **Whole columns:** no column square crosses its plot's edges.
+- **Hover:** the box of every chart opens at both sizes and in both languages.
+- **Elsewhere:** the phone is unchanged, and no request left the machine.
+
+### Screenshots
+
+- `part-6-c1-bottom-row-1920x960-dark.png`
+- `part-6-c1-bottom-row-1920x960-light.png`
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Tests of the touched modules | 1997 of 1997 in 116 files |
+| `row-plot.test.tsx` | Updated: the plot of the columns is the matrix's height less the two label lines (88 px for a 144 px matrix); 9 and 5 rows fill it exactly; squares never larger than the matrix's; the panel and the board grow only with an aligned row |
+| `lint`, `format:check`, web build | Pass. The API did not change; your preview kept running |
+| Live run | Scratch database, API 4100 and web 5174, all removed afterwards |
+
+### What changed
+
+- `ui/studio/tabs/row-plot.ts`: the fitted height leaves out the label lines (`columnFoot`).
+- `ui/studio/tabs/SquareColumns.tsx`: it passes the foot.
+- `ui/studio/DayMatrix.tsx` and `.module.css`: the foot under the matrix is removed.
+- `ui/studio/tabs/StudioBoard.module.css`: a board with an aligned row grows and puts its rows at the top and the bottom.
+- `ui/studio/tabs/StudioTabs.module.css`: such a panel reaches the bottom of the page.
+
+### Choice
+
+1. **The freed space is the panel's own.** The panel of Last night reaches the bottom of the page, so its bottom row sits 24 px above the panel's edge, and the space between the two rows grows. On a window too short for the content, the panel follows the content and the gap between the rows is the standard 24 px.
+
+### Finding
+
+1. **The squares of "Hours per night" are small at 1920: 7.1 px.** Nine rows have to fit into 88 px, which is the matrix's 144 px less the two label lines. Score per week, with five rows, keeps 15.2 px squares. If you want larger squares there, a later spec could use fewer rows of hours, for example one square per 1.5 hours, or let the column charts reach a little higher than the matrix.

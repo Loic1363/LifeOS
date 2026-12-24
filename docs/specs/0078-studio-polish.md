@@ -119,3 +119,19 @@ Checks: screenshots of the box open at 1920 × 960 and 1440 × 800, dark.
 Then run the final check as below.
 
 Final check: run the full build, test and test:integration once, fix only what fails because of this series, finish docs/reports/0078-studio-polish.md (status, checks, every part), fold and delete docs/reports/0078-progress.md, and print the final report.
+
+Part 6 — Last night: a compact, aligned bottom row
+The bottom row of the Last night tab ("Score every night", "Hours per night", "Score per week") is not aligned: the matrix ends at about y 910, "Score per week" at 940 and "Hours per night" at 970 (1920 × 960), leaving empty space under the matrix and making the row taller than needed. The matrix has the right size; the two column charts must fit it.
+1. One plot height for the row: the height of the matrix's 7 rows. The plots of "Hours per night" and "Score per week" use exactly that height: their squares are sized from it (same gap as the matrix; never larger than the matrix squares, smaller if needed). Their scales and target line are unchanged.
+2. The tops of the three plots are on one line, and their bottoms on one line.
+3. The labels under the columns (values and days or weeks, "in progress") sit on one baseline across both column charts, in the same text style; the matrix has no labels under it, so nothing hangs below the row except these two label lines.
+4. The row is therefore shorter; the space under it in the panel is the standard 24 px.
+5. Nothing else on the page changes. Whole columns (0076) and the hover of every chart keep working.
+Checks: measure the tops, bottoms and label baselines at 1920 × 960 and 1440 × 800, both languages; tests of the touched modules; screenshots at 1920 × 960 dark and light.
+
+Part 6 — Correction 1: the whole row fits the matrix block, lower on the page
+The plots are now aligned, but the labels under the columns hang below the matrix. The project lead wants each block of the bottom row to have exactly the height of the "Score every night" block (title to the bottom of its last row of squares), and the row moved down.
+1. Each block of the row (title, plot, labels) has the same top and the same bottom as the "Score every night" block. For "Hours per night" and "Score per week", the plot plus its two label lines fit in that height: the bottom of the label lines is on the bottom line of the matrix's last row; the plot is shorter accordingly (squares sized from it, same gap, never larger than the matrix squares). Their tops start on the line of the matrix's first row of squares (under the month labels).
+2. Move the whole bottom row down: its bottom sits at the standard 24 px above the panel's bottom edge; the freed space goes between the top row ("You slept", "Night by night", "Last night") and the bottom row.
+3. Nothing else changes; the page still fits 1920 × 960 without scrolling.
+Checks: measure tops, bottoms and label baselines at 1920 × 960 and 1440 × 800, both languages; screenshots at 1920 × 960 dark and light.

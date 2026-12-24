@@ -17,6 +17,19 @@
   min-width: 0;
 }
 
+.board:has(> .row[data-plots="aligned"]) {
+  flex: 1 0 auto;
+  align-content: space-between;
+}
+
+.row[data-plots="aligned"] {
+  align-items: stretch;
+}
+
+.row[data-plots="aligned"] > * > :last-child {
+  margin-top: auto;
+}
+
 .row[data-layout="wide-first"] > :first-child {
   grid-column: 1 / span 2;
 }
