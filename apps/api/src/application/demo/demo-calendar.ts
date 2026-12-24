@@ -29,6 +29,7 @@ export interface DemoCalendar {
 export const DEMO_SERIES_WEEKS_BACK = 8;
 export const DEMO_BIRTH_YEAR = 1990;
 export const DEMO_LEAP_BIRTHDAY = unsafeCalendarDate(1988, 2, 29);
+export const DEMO_DAY_OFF = "Day off";
 
 const MONDAY = 0;
 const TUESDAY = 1;
@@ -57,6 +58,7 @@ function timed(
     title,
     notes: null,
     allDay: false,
+    dayOff: false,
     startDate: day,
     startTime,
     endDate: day,
@@ -70,11 +72,13 @@ function allDay(
   from: CalendarDate,
   to: CalendarDate,
   recurrence: RecurrenceDraft | null = null,
+  dayOff = false,
 ): DemoEvent {
   return {
     title,
     notes: null,
     allDay: true,
+    dayOff,
     startDate: formatCalendarDate(from),
     startTime: null,
     endDate: formatCalendarDate(to),
@@ -103,6 +107,13 @@ function personalEvents(week: CalendarDate): readonly DemoEvent[] {
       "Weekend in the Ardennes",
       addDays(week, FRIDAY),
       addDays(week, SUNDAY),
+    ),
+    allDay(
+      DEMO_DAY_OFF,
+      addDays(week, FRIDAY - DAYS_PER_WEEK),
+      addDays(week, FRIDAY - DAYS_PER_WEEK),
+      null,
+      true,
     ),
     timed("Dentist", addDays(week, TUESDAY), "08:30", "09:15"),
     timed(

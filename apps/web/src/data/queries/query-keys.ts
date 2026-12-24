@@ -87,6 +87,8 @@ export const queryKeys = {
     range.to,
   ],
   calendarEvent: (id: number) => ["calendar-event", id],
+  allDayMarks: ["day-marks"],
+  dayMarks: (range: DayRange) => ["day-marks", range.from, range.to],
   garminStatus: ["garmin-status"],
   allGarminData: ["garmin"],
   garminDays: (range: DayRange) => ["garmin", "days", range.from, range.to],

@@ -558,6 +558,27 @@ export type {
   RecurrenceInput,
   RunFigures,
 } from "./calendar/calendar.js";
+export {
+  DAY_MARKS_RANGE_MAX_DAYS,
+  HOLIDAY_COUNTRIES,
+  PUBLIC_DAY_KEYS,
+  PUBLIC_DAY_KINDS,
+  dayMarkSchema,
+  dayMarksQuerySchema,
+  dayMarksResponseSchema,
+  holidayCountrySchema,
+  publicDayKeySchema,
+  publicDaySchema,
+} from "./calendar/day-marks.js";
+export type {
+  DayMark,
+  DayMarksQuery,
+  DayMarksResponse,
+  HolidayCountry,
+  PublicDay,
+  PublicDayKey,
+  PublicDayKind,
+} from "./calendar/day-marks.js";
 
 export {
   CATALOG_SEARCH_MAX_LENGTH,

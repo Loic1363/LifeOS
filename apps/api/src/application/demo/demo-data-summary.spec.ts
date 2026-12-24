@@ -93,7 +93,7 @@ describe("summarizeDemoData", () => {
   it("names the one demo calendar and counts its events", () => {
     expect(summarizeDemoData(generateDemoData(TODAY)).calendar).toEqual({
       name: "My calendar",
-      events: 16,
+      events: 17,
     });
   });
 

@@ -14,6 +14,8 @@ export const PREVIEW_BIRTH_YEAR = 1991;
 export const PREVIEW_BIRTHDAY_IN_DAYS = 5;
 export const PREVIEW_TRIP = "Weekend in Ghent";
 export const PREVIEW_BIRTHDAY = "Lea's birthday";
+export const PREVIEW_DAY_OFF = "Day off";
+export const PREVIEW_DAY_OFF_DAYS_AGO = 12;
 
 function timed(
   title: string,
@@ -26,6 +28,7 @@ function timed(
     title,
     notes: null,
     allDay: false,
+    dayOff: false,
     startDate: day,
     startTime,
     endDate: day,
@@ -39,11 +42,13 @@ function allDay(
   from: CalendarDate,
   to: CalendarDate,
   yearly = false,
+  dayOff = false,
 ): DemoEvent {
   return {
     title,
     notes: null,
     allDay: true,
+    dayOff,
     startDate: formatCalendarDate(from),
     startTime: null,
     endDate: formatCalendarDate(to),
@@ -66,6 +71,13 @@ export function generatePreviewCalendar(today: CalendarDate): DemoCalendar {
     events: [
       allDay("Parents visiting", inDays(-24), inDays(-23)),
       timed("Team lunch", inDays(-16), "12:30", "13:30"),
+      allDay(
+        PREVIEW_DAY_OFF,
+        inDays(-PREVIEW_DAY_OFF_DAYS_AGO),
+        inDays(-PREVIEW_DAY_OFF_DAYS_AGO),
+        false,
+        true,
+      ),
       timed("Dentist", inDays(-9), "14:30", "15:15"),
       timed("Dinner with Nora", inDays(-3), "19:30", "22:00"),
       timed("Car inspection", inDays(2), "09:00", "10:00"),

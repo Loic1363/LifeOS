@@ -1,6 +1,11 @@
 import type { CalendarDateText } from "@lifeos/contracts";
 import { useState, type ReactElement } from "react";
-import { EmptySurface, StudioTabs, useWording } from "../../../../ui";
+import {
+  EmptySurface,
+  StudioTabs,
+  useWording,
+  type StudioSpan,
+} from "../../../../ui";
 import { LoadFailure } from "../../LoadFailure";
 import type { SleepAreaProps } from "../../styled-areas";
 import { GoToNight } from "../GoToNight";
@@ -41,7 +46,7 @@ export function SleepInTabs({ views }: SleepAreaProps): ReactElement {
       : { ...load.data, today, chosen };
   const first = load.data?.nights[0]?.date;
 
-  const openTab = (): ReactElement | null => {
+  const openTab = (span: StudioSpan): ReactElement | null => {
     if (data === undefined) {
       return load.queries.some(({ isError }) => isError) ? null : (
         <EmptySurface message={messages.common.loading} size="lg" />
@@ -57,6 +62,7 @@ export function SleepInTabs({ views }: SleepAreaProps): ReactElement {
             data={data}
             allNights={allNights}
             onShowAllNights={setAllNights}
+            plotsAligned={span === "wide"}
           />
         );
       case "duration":
@@ -114,13 +120,13 @@ export function SleepInTabs({ views }: SleepAreaProps): ReactElement {
         views.open(addressedSleepTab(key));
       }}
     >
-      {() => (
+      {(span) => (
         <>
           <LoadFailure
             queries={load.queries}
             message={messages.studioSleep.loadFailed}
           />
-          {openTab()}
+          {openTab(span)}
         </>
       )}
     </StudioTabs>

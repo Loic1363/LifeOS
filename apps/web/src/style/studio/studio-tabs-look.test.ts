@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "../color/contrast";
 import { themeRegistry } from "../registered-themes";
+import { spacingUnitPx } from "../tokens/scale";
 import { studioLookOf, studioTabsLookOf } from "./studio-look";
+import { studioTabsSizesPx, studioTabsTextStyles } from "./studio-tabs-tokens";
 import {
   studioContrastExceptions,
   studioTabsContrastPairsOf,
@@ -200,5 +202,206 @@ describe("the hover of a closed tab", () => {
         ),
       ),
     ).toEqual([]);
+  });
+});
+
+describe("the stages compared on Last night", () => {
+  it("gives the selector, the dumbbells and their motion as tokens of the tabs", () => {
+    const tabs = studioTabsLookOf(themeRegistry.resolve("default")).properties;
+
+    expect({
+      slide: tabs["--studio-motion-segment-slide"],
+      move: tabs["--studio-motion-compare-move"],
+      swap: tabs["--studio-motion-compare-swap"],
+      draw: tabs["--studio-motion-line-draw"],
+      drawDelay: tabs["--studio-motion-line-draw-delay"],
+      ease: tabs["--studio-ease-compare"],
+      grow: tabs["--studio-factor-dot-grow"],
+      press: tabs["--studio-factor-press"],
+      shift: tabs["--studio-size-compare-shift"],
+    }).toEqual({
+      slide: "320ms",
+      move: "450ms",
+      swap: "220ms",
+      draw: "500ms",
+      drawDelay: "150ms",
+      ease: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      grow: "1.25",
+      press: "0.94",
+      shift: "5px",
+    });
+  });
+
+  it.each(themes)("names every color it uses in $id", ({ theme }) => {
+    const tabs = studioTabsLookOf(theme).properties;
+
+    for (const name of [
+      "--studio-color-segments-track",
+      "--studio-color-segments-pill",
+      "--studio-color-segments-hover",
+      "--studio-color-compare-row-hover",
+      "--studio-color-compare-axis",
+    ] as const) {
+      expect(tabs[name], name).toMatch(/^#[0-9a-f]{6}$/);
+    }
+  });
+});
+
+describe("the 24-hour dial of Last night", () => {
+  it("gives its sizes, motion, easings and the fade of the differences as tokens of the tabs", () => {
+    const tabs = studioTabsLookOf(themeRegistry.resolve("default")).properties;
+
+    expect({
+      size: tabs["--studio-size-dial"],
+      draw: tabs["--studio-motion-dial-draw"],
+      delay: tabs["--studio-motion-dial-draw-delay"],
+      count: tabs["--studio-motion-dial-count"],
+      drawEase: tabs["--studio-ease-dial-draw"],
+      countEase: tabs["--studio-ease-count-up"],
+      fade: tabs["--studio-ease-fade"],
+    }).toEqual({
+      size: "220px",
+      draw: "1100ms",
+      delay: "150ms",
+      count: "900ms",
+      drawEase: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      countEase: "cubic-bezier(0, 0, 0.58, 1)",
+      fade: "cubic-bezier(0.4, 0, 0.2, 1)",
+    });
+  });
+
+  it.each(themes)(
+    "draws the arc in the Sleep coral with white ends in $id",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme);
+
+      expect(colors.dial.arc).toBe(colors.coralMark);
+      expect(colors.dial.end).toBe("#ffffff");
+    },
+  );
+});
+
+describe("the score of every night on Last night", () => {
+  it("gives the reveal of the header, the i, its box and the markers their sizes and motion as tokens of the tabs", () => {
+    const tabs = studioTabsLookOf(themeRegistry.resolve("default")).properties;
+
+    expect({
+      shift: tabs["--studio-size-reveal-shift"],
+      reveal: tabs["--studio-motion-reveal"],
+      revealEase: tabs["--studio-ease-reveal"],
+      info: tabs["--studio-size-info"],
+      infoBox: tabs["--studio-size-info-box"],
+      infoGap: tabs["--studio-size-info-gap"],
+      infoMargin: tabs["--studio-size-info-margin"],
+      keyGap: tabs["--studio-size-key-gap"],
+      marker: tabs["--studio-size-marker"],
+      halo: tabs["--studio-size-marker-halo"],
+      outset: tabs["--studio-size-marker-outset"],
+      key: tabs["--studio-size-marker-key"],
+      fade: tabs["--studio-motion-marker-fade"],
+      fadeDelay: tabs["--studio-motion-marker-fade-delay"],
+    }).toEqual({
+      shift: "6px",
+      reveal: "300ms",
+      revealEase: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      info: "16px",
+      infoBox: "340px",
+      infoGap: "4px",
+      infoMargin: "8px",
+      keyGap: "2px",
+      marker: "7px",
+      halo: "1px",
+      outset: "2px",
+      key: "12px",
+      fade: "200ms",
+      fadeDelay: "150ms",
+    });
+  });
+
+  it.each(themes)(
+    "draws a marker in the text color on a halo of the panel in $id, the same on every score level",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme);
+      const markers = studioTabsContrastPairsOf(colors).filter(({ name }) =>
+        name.startsWith("marker of a night"),
+      );
+
+      expect(colors.matrix.marker).toEqual({
+        icon: colors.text,
+        halo: colors.window,
+      });
+      expect(
+        markers.map(({ name, kind, on }) => `${kind}: ${name} on ${on}`),
+      ).toEqual(["mark: marker of a night on its halo"]);
+      for (const { color, surface, name } of markers) {
+        expect(contrastRatio(color, surface), name).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+});
+
+describe("the bottom row of Last night", () => {
+  it("keeps under the matrix the height of the two label lines of a column chart", () => {
+    const valueLine = studioTabsTextStyles.value.lineHeightPx;
+    const labelBlock = studioTabsSizesPx.columnLabels + 2 * spacingUnitPx;
+
+    expect(studioTabsSizesPx.columnFoot).toBe(
+      spacingUnitPx + valueLine + labelBlock,
+    );
+    expect(
+      studioTabsLookOf(themeRegistry.resolve("default")).properties[
+        "--studio-size-column-foot"
+      ],
+    ).toBe("56px");
+  });
+});
+
+describe("the list toggle of Night by night", () => {
+  it.each(themes)(
+    "lightens one step on hover in dark, and keeps the light hover, in $id",
+    ({ theme }) => {
+      const { colors, properties } = studioTabsLookOf(theme);
+      const dark = theme.scheme === "dark";
+
+      expect(colors.control).toBe(dark ? "#222222" : "#f5f5f5");
+      expect(colors.edge).toBe(dark ? "#333333" : "#d9d9d9");
+      expect({
+        surface: properties["--studio-color-toggle-hover-surface"],
+        edge: properties["--studio-color-toggle-hover-edge"],
+      }).toEqual(
+        dark
+          ? { surface: "#2c2c2c", edge: "#3d3d3d" }
+          : { surface: "#e6e6e6", edge: colors.secondary },
+      );
+    },
+  );
+
+  it("gives the lines, the label and the rows their durations, distances, scales and easing as tokens of the tabs", () => {
+    const theme = themeRegistry.resolve("default");
+    const tabs = studioTabsLookOf(theme).properties;
+
+    expect({
+      line: tabs["--studio-motion-list-line"],
+      lineStep: tabs["--studio-motion-list-line-step"],
+      lineExtra: tabs["--studio-motion-list-line-extra"],
+      label: tabs["--studio-motion-label-swap"],
+      row: tabs["--studio-motion-list-row"],
+      ease: tabs["--studio-ease-list"],
+      first: tabs["--studio-factor-list-line-first"],
+      second: tabs["--studio-factor-list-line-second"],
+      third: tabs["--studio-factor-list-line-third"],
+      shift: tabs["--studio-size-label-shift"],
+    }).toEqual({
+      line: "300ms",
+      lineStep: "40ms",
+      lineExtra: "120ms",
+      label: "220ms",
+      row: "320ms",
+      ease: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      first: "1.25",
+      second: "0.7",
+      third: "1.1",
+      shift: "6px",
+    });
   });
 });

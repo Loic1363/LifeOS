@@ -13,6 +13,7 @@ function draft(overrides: Partial<EventDraft> = {}): EventDraft {
     title: "Team meeting",
     notes: null,
     allDay: false,
+    dayOff: false,
     startDate: "2026-11-16",
     startTime: "10:00",
     endDate: "2026-11-16",
@@ -45,6 +46,7 @@ describe("a timed event", () => {
         title: "Team meeting",
         notes: null,
         allDay: false,
+        dayOff: false,
         startDate: unsafeCalendarDate(2026, 11, 16),
         startMinute: 600,
         endDate: unsafeCalendarDate(2026, 11, 16),
@@ -105,6 +107,22 @@ describe("a timed event", () => {
     expect(
       issuesOf(draft({ startTime: "24:00" })).map((issue) => issue.path),
     ).toEqual(["startTime"]);
+  });
+});
+
+describe("a day off", () => {
+  it("is an all-day event marked as a day off", () => {
+    expect(
+      createEventDetails(
+        allDay({ title: "Leave", dayOff: true, endDate: "2026-11-18" }),
+      ),
+    ).toMatchObject({ ok: true, value: { allDay: true, dayOff: true } });
+  });
+
+  it("is refused on a timed event", () => {
+    expect(issuesOf(draft({ dayOff: true }))).toEqual([
+      { path: "dayOff", message: "a day off is an all-day event" },
+    ]);
   });
 });
 

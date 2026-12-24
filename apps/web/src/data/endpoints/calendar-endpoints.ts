@@ -2,12 +2,14 @@ import {
   calendarEventSchema,
   calendarSchema,
   calendarsResponseSchema,
+  dayMarksResponseSchema,
   occurrencesResponseSchema,
   type Calendar,
   type CalendarEvent,
   type CalendarEventInput,
   type CalendarInput,
   type CalendarsResponse,
+  type DayMarksResponse,
   type OccurrencesResponse,
 } from "@lifeos/contracts";
 import {
@@ -52,6 +54,14 @@ export function fetchOccurrences(
   return requestJson(
     occurrencesResponseSchema,
     `/calendar/occurrences?${query.toString()}`,
+  );
+}
+
+export function fetchDayMarks(range: DayRange): Promise<DayMarksResponse> {
+  const query = new URLSearchParams({ from: range.from, to: range.to });
+  return requestJson(
+    dayMarksResponseSchema,
+    `/calendar/day-marks?${query.toString()}`,
   );
 }
 

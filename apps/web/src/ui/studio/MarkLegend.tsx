@@ -12,18 +12,21 @@ export interface MarkLegendProps {
   label: string;
   entries: readonly LegendEntry[];
   inOneRow?: boolean;
+  stacked?: boolean;
 }
 
 export function MarkLegend({
   label,
   entries,
   inOneRow = false,
+  stacked = false,
 }: MarkLegendProps): ReactElement {
   return (
     <ul
       className={styles["legend"]}
       aria-label={label}
       data-one-row={inOneRow || undefined}
+      data-stacked={stacked || undefined}
     >
       {entries.map(({ marks, before, label: name }) => (
         <li key={name} className={styles["entry"]}>

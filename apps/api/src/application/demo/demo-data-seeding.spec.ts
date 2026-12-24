@@ -17,6 +17,7 @@ import { FakeSettingsRepository } from "../../../test/fake-settings-repository.j
 import { createFakeLearningStore } from "../../../test/fake-learning-repositories.js";
 import { FixedClock } from "../../../test/fixed-clock.js";
 import {
+  addDays,
   calendarDateRange,
   formatCalendarDate,
   unsafeCalendarDate,
@@ -97,6 +98,18 @@ describe("DemoDataSeeding.holdsData", () => {
     expect(
       await seedingWith(new FakeDayLogRepository(), goals).seeding.holdsData(),
     ).toBe(true);
+  });
+});
+
+describe("DemoDataSeeding.garminReaches", () => {
+  it("tells whether the Garmin data hold a summary of that day", async () => {
+    const { seeding } = seedingWith();
+    expect(await seeding.garminReaches(TODAY)).toBe(false);
+
+    await seeding.replaceEverythingWith(generateDemoData(TODAY));
+
+    expect(await seeding.garminReaches(TODAY)).toBe(true);
+    expect(await seeding.garminReaches(addDays(TODAY, 1))).toBe(false);
   });
 });
 
@@ -287,6 +300,7 @@ describe("DemoDataSeeding and the calendar", () => {
       title: "Dentist",
       notes: null,
       allDay: true,
+      dayOff: false,
       startDate: TODAY,
       startMinute: null,
       endDate: TODAY,
@@ -316,6 +330,7 @@ describe("DemoDataSeeding and the calendar", () => {
       title: "Dentist",
       notes: null,
       allDay: true,
+      dayOff: false,
       startDate: TODAY,
       startMinute: null,
       endDate: TODAY,
@@ -335,10 +350,10 @@ describe("DemoDataSeeding and the calendar", () => {
         visible: true,
         sources: EVERY_SOURCE_INCLUDED,
         isDefault: true,
-        eventCount: 16,
+        eventCount: 17,
       },
     ]);
-    expect(await calendarEvents.count()).toBe(16);
+    expect(await calendarEvents.count()).toBe(17);
     expect(calendarEvents.all().every((event) => event.calendarId === 1)).toBe(
       true,
     );

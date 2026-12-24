@@ -80,6 +80,9 @@ export function studioTabsContrastPairsOf(
         ["its square", sleeps[level] ?? color],
       ]),
     ),
+    ...contrastPairsBetween("mark", "marker of a night", matrix.marker.icon, [
+      ["its halo", matrix.marker.halo],
+    ]),
     ...onPanel("week at its target", matrix.met),
     ...[
       ["lit square of a tab", mini.lit] as const,

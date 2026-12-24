@@ -70,6 +70,70 @@
   font: var(--studio-text-square-number-small);
 }
 
+.square[data-marked="true"] {
+  position: relative;
+}
+
+.marker {
+  position: absolute;
+  top: calc(var(--studio-size-marker-outset) * -1);
+  right: calc(var(--studio-size-marker-outset) * -1);
+  box-sizing: content-box;
+  width: var(--studio-size-marker);
+  height: var(--studio-size-marker);
+  padding: var(--studio-size-marker-halo);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-matrix-marker-halo);
+  color: var(--studio-color-matrix-marker-icon);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marker {
+    animation: marker-in var(--studio-motion-marker-fade)
+      var(--studio-ease-fade) var(--studio-motion-marker-fade-delay) both;
+  }
+}
+
+@keyframes marker-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.markerKey {
+  display: flex;
+  flex-direction: column;
+  gap: var(--studio-size-key-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+}
+
+.markerEntry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.keyIcon {
+  display: inline-grid;
+  place-items: center;
+  width: var(--studio-size-marker-key);
+  height: var(--studio-size-marker-key);
+  color: var(--studio-color-text);
+}
+
+.keyIcon svg {
+  width: 100%;
+  height: 100%;
+}
+
 .square:first-child {
   grid-row-start: var(--first-row);
 }

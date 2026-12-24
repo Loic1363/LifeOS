@@ -1,16 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
-import { easingOf } from "../../style";
+import { easingOf, type CubicBezierPoints } from "../../style";
 import { useMediaQuery } from "../AppShell/use-media-query";
 import { useTheme, useThemeMediaQueries } from "../theme/ThemeProvider";
 
-export function useCountUp(target: number, play: boolean): number {
+export interface CountTiming {
+  readonly durationMs: number;
+  readonly easing: CubicBezierPoints;
+}
+
+export function useCountUp(
+  target: number,
+  play: boolean,
+  timing?: CountTiming,
+): number {
   const { scale } = useTheme();
   const reducedMotion = useMediaQuery(useThemeMediaQueries().reducedMotion);
-  const duration = scale.motionMilliseconds.countUp;
-  const ease = useMemo(
-    () => easingOf(scale.easings.decelerate),
-    [scale.easings.decelerate],
-  );
+  const duration = timing?.durationMs ?? scale.motionMilliseconds.countUp;
+  const points = timing?.easing ?? scale.easings.decelerate;
+  const ease = useMemo(() => easingOf(points), [points]);
   const animate = play && !reducedMotion;
   const [shown, setShown] = useState(0);
 

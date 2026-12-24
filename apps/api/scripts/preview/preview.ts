@@ -97,10 +97,18 @@ async function migrate(settings: () => PreviewSettings): Promise<number> {
 async function demoData(settings: () => PreviewSettings): Promise<number> {
   await withApiSources();
   const loader = await import("./preview-data-loader.ts");
-  const outcome = await loader.loadPreviewData(settings().databaseUrl, true);
+  const outcome = await loader.loadPreviewData(
+    settings().databaseUrl,
+    "when-empty-or-old",
+  );
   if (outcome === "kept") {
     console.log(
-      `${PREVIEW_DATABASE} already holds data: it is kept as it is. Run local-reset.cmd for fresh demo data.`,
+      `${PREVIEW_DATABASE} already holds demo data up to today: it is kept as it is. Run local-reset.cmd for fresh demo data.`,
+    );
+  }
+  if (outcome === "refreshed") {
+    console.log(
+      `The demo data of ${PREVIEW_DATABASE} ended before today: they were generated again up to today. Your theme, style, language and other settings are kept.`,
     );
   }
   return 0;
@@ -124,7 +132,7 @@ async function reset(settings: () => PreviewSettings): Promise<number> {
   await admin.recreatePreviewDatabase(databaseUrl);
   console.log(`Dropped and recreated the database ${PREVIEW_DATABASE}.`);
   await loader.migratePreviewDatabase(databaseUrl);
-  await loader.loadPreviewData(databaseUrl, false);
+  await loader.loadPreviewData(databaseUrl, "fresh");
   return 0;
 }
 

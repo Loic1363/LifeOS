@@ -4,6 +4,7 @@ import type {
   CalendarEventInput,
   CalendarInput,
   CalendarsResponse,
+  DayMarksResponse,
   OccurrencesResponse,
 } from "@lifeos/contracts";
 import {
@@ -18,6 +19,7 @@ import {
   deleteCalendarEvent,
   fetchCalendarEvent,
   fetchCalendars,
+  fetchDayMarks,
   fetchOccurrences,
   postCalendar,
   postCalendarEvent,
@@ -39,6 +41,15 @@ export function useOccurrences(
     queryKey: queryKeys.occurrences(range ?? { from: "", to: "" }),
     queryFn: range === undefined ? skipToken : () => fetchOccurrences(range),
     placeholderData: (previous) => previous,
+  });
+}
+
+export function useDayMarks(
+  range: DayRange | undefined,
+): ServerState<DayMarksResponse> {
+  return useQuery({
+    queryKey: queryKeys.dayMarks(range ?? { from: "", to: "" }),
+    queryFn: range === undefined ? skipToken : () => fetchDayMarks(range),
   });
 }
 
@@ -72,6 +83,7 @@ async function reloadCalendars(client: QueryClient): Promise<void> {
   await Promise.all([
     client.invalidateQueries({ queryKey: queryKeys.calendars }),
     client.invalidateQueries({ queryKey: queryKeys.allOccurrences }),
+    client.invalidateQueries({ queryKey: queryKeys.allDayMarks }),
   ]);
 }
 

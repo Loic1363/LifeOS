@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { amountMarkOf, drinksMarkOf } from "./chart-marks";
+import { rulesOf } from "../../../test/css-rules";
+import { amountMarkOf, drinksMarkOf, sleepLevelMarkOf } from "./chart-marks";
 import { DayMatrix, type MatrixDay } from "./DayMatrix";
+import matrixStyles from "./DayMatrix.module.css?raw";
 import { dayAt, matrixLayoutOf, monthLabelsOf } from "./matrix-layout";
 
 const partsNamed = (name: string): HTMLElement[] => [
@@ -242,5 +244,119 @@ describe("DayMatrix", () => {
     expect(screen.getByText("Not enough days yet")).toBeVisible();
     expect(screen.queryByRole("slider")).toBeNull();
     expect(screen.queryByRole("list")).toBeNull();
+  });
+});
+
+describe("the markers of a matrix", () => {
+  const marked: readonly MatrixDay[] = DAYS.map((day, index) =>
+    index === 4
+      ? { ...day, marker: "star", detail: "Christmas · 3 drinks" }
+      : index === 6
+        ? { ...day, marker: "glass", detail: "2 drinks" }
+        : day,
+  );
+
+  it("draw one icon in the corner of each marked square, and none elsewhere", () => {
+    render(matrix(marked));
+    const squares = partsNamed("matrix-day");
+
+    expect(squares.map((square) => square.dataset["marked"] ?? null)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      "true",
+      null,
+      "true",
+      null,
+      null,
+      null,
+    ]);
+    expect(
+      partsNamed("night-marker").map((icon) => icon.dataset["marker"]),
+    ).toEqual(["star", "glass"]);
+    expect(squares[4]?.querySelector("svg")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
+  it("put every reason in the box of the square", () => {
+    render(matrix(marked));
+    const reader = screen.getByRole("slider");
+    fireEvent.focus(reader);
+    fireEvent.keyDown(reader, { key: "Home" });
+    for (let step = 0; step < 4; step += 1) {
+      fireEvent.keyDown(reader, { key: "ArrowDown" });
+    }
+
+    expect(reader).toHaveAttribute(
+      "aria-valuetext",
+      "Day 4: 4 L · Christmas · 3 drinks",
+    );
+  });
+
+  it("move the legend into the box of the i when the header reveals its figures", () => {
+    render(
+      <DayMatrix
+        titleFrom={() => "Score every night"}
+        summaryOf={() => "10 nights."}
+        days={marked}
+        firstRow={0}
+        weekdays={WEEKDAYS}
+        legend={{
+          label: "Score every night",
+          entries: [{ marks: [sleepLevelMarkOf(1)], label: "Under 60" }],
+        }}
+        revealed={{
+          figures: [{ key: "best", label: "best", value: "87" }],
+          spoken: ["Best 87"],
+          infoLabel: "Key of the squares",
+          markers: [
+            { marker: "star", label: "Public holiday or eve" },
+            { marker: "glass", label: "Alcoholic drinks" },
+          ],
+        }}
+        emptyMessage="Not enough days yet"
+      />,
+    );
+
+    expect(
+      screen.queryByRole("list", { name: "Score every night" }),
+    ).toBeNull();
+    fireEvent.focus(screen.getByRole("button", { name: "Key of the squares" }));
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Under 60Public holiday or eveAlcoholic drinks",
+    );
+  });
+
+  it("sit on the corner as a badge, the text color on a halo of the panel, and fade in after the squares unless motion is reduced", () => {
+    const rules = rulesOf(matrixStyles);
+    const marker = rules.find(
+      ({ selector, media }) => selector === ".marker" && media.length === 0,
+    )?.body;
+
+    expect(marker).toContain(
+      "top: calc(var(--studio-size-marker-outset) * -1)",
+    );
+    expect(marker).toContain(
+      "right: calc(var(--studio-size-marker-outset) * -1)",
+    );
+    expect(marker).toContain("width: var(--studio-size-marker)");
+    expect(marker).toContain("padding: var(--studio-size-marker-halo)");
+    expect(marker).toContain(
+      "background: var(--studio-color-matrix-marker-halo)",
+    );
+    expect(marker).toContain("color: var(--studio-color-matrix-marker-icon)");
+    expect(
+      rules.filter(({ selector }) => selector.includes(" .marker")),
+    ).toEqual([]);
+    const fading = rules.filter(({ body }) => body.includes("animation"));
+    expect(fading.map(({ selector }) => selector)).toEqual([".marker"]);
+    expect(fading[0]?.media).toEqual([
+      "@media (prefers-reduced-motion: no-preference)",
+    ]);
+    expect(fading[0]?.body).toContain("var(--studio-motion-marker-fade)");
+    expect(fading[0]?.body).toContain("var(--studio-motion-marker-fade-delay)");
   });
 });

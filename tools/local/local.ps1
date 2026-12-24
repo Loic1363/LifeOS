@@ -26,7 +26,7 @@ try {
     Write-Step 6 $total "Applying the migrations to lifeos_preview"
     Update-PreviewSchema
 
-    Write-Step 7 $total "Loading the demo data if lifeos_preview is empty"
+    Write-Step 7 $total "Loading the demo data if lifeos_preview is empty or ends before today"
     Import-DemoData
 
     Write-Step 8 $total "Starting the API and the web app"

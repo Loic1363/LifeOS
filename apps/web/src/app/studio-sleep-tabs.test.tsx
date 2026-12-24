@@ -107,9 +107,49 @@ describe("Sleep in tabs", () => {
       "Score per week",
     ]);
     expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
-    expect(partsNamed("counter")[0]).toHaveTextContent(
-      "You slept7 h12 min22:45 → 06:19Best in 10 nightsScore 80 of 100 · 4 above the 28-night avg",
+    const dial = partsNamed("dial-figure")[0];
+    for (const fact of [
+      "You slept",
+      "7 h 12 min",
+      "22:45 → 06:19",
+      "Score 80",
+      "+4 vs 28-night avg",
+      "Best in 10 nights",
+    ]) {
+      expect(dial).toHaveTextContent(fact);
+    }
+    expect(
+      within(main).getByRole("img", {
+        name: "24-hour dial: asleep 22:45, up 06:19, 7 h 12 min",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("compares the stages of the night with 7 nights by default, without chips, and with the night before on request", async () => {
+    const { main } = await opened();
+    const stages = within(main).getByRole("region", { name: "Last night" });
+    const readings = (): (string | null)[] =>
+      [...stages.querySelectorAll('[data-part="row-reading"]')].map(
+        (reading) => reading.textContent,
+      );
+
+    expect(
+      within(stages).getByRole("radio", { name: "7-night average" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(stages.querySelectorAll('[data-part="chip"]')).toHaveLength(0);
+    expect(stages.querySelectorAll('[data-part="key-figure"]')).toHaveLength(0);
+    expect(readings()[0]).toBe("6 n 20% (1 h 30) → last 20% (1 h 30)");
+    expect(
+      within(stages)
+        .getAllByRole("radio")
+        .map((radio) => radio.textContent),
+    ).toEqual(["Prev", "7 n", "30 n"]);
+
+    fireEvent.click(
+      within(stages).getByRole("radio", { name: "Previous night" }),
     );
+
+    expect(readings()[0]).toBe("Prev 20% (1 h 30) → last 20% (1 h 30)");
   });
 
   it("shows the 30 nights on request, and for the address of All nights", async () => {
@@ -122,7 +162,81 @@ describe("Sleep in tabs", () => {
     fireEvent.click(
       within(main).getByRole("button", { name: "Show 7 nights" }),
     );
+    await vi.waitFor(() => {
+      expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
+    });
+  });
+
+  it("grows the list below the seven nights and shrinks it back, under one time scale", async () => {
+    const { main } = await opened();
+    const names = (presence: string): string[] =>
+      [
+        ...main.querySelectorAll(
+          `[data-part="night"][data-presence="${presence}"]`,
+        ),
+      ].map((row) => row.firstChild?.textContent ?? "");
+    const hours = (): string[] =>
+      [
+        ...main.querySelectorAll<HTMLElement>(
+          '[aria-hidden="true"] > div > span',
+        ),
+      ].map(
+        (hour) =>
+          `${hour.textContent} ${hour.style.getPropertyValue("--from")}`,
+      );
+    const seven = names("kept");
+    const scale = hours();
+
+    const toggle = within(main).getByRole("button", { name: "Show 30 nights" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+
+    expect(names("kept")).toEqual(seven);
+    expect(names("entering")).toHaveLength(23);
+    expect(
+      [...main.querySelectorAll('[data-part="night"]')]
+        .slice(0, 7)
+        .map((row) => row.firstChild?.textContent),
+    ).toEqual(seven);
+    expect(hours()).toEqual(scale);
+    expect(
+      within(main).getByRole("button", { name: "Show 7 nights" }),
+    ).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Show 7 nights" }),
+    );
+    expect(names("leaving")).toHaveLength(23);
+    expect(hours()).toEqual(scale);
+    await vi.waitFor(() => {
+      expect(names("leaving")).toHaveLength(0);
+    });
+    expect(
+      [...main.querySelectorAll('[data-part="night"]')].map(
+        (row) => row.firstChild?.textContent,
+      ),
+    ).toEqual(seven);
+  });
+
+  it("changes the list and the label at once with reduced motion", async () => {
+    setViewportWidth(WIDE_VIEWPORT_WIDTH, { reducedMotion: true });
+    const { main } = await opened();
+
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Show 30 nights" }),
+    );
+    expect(
+      main.querySelectorAll('[data-part="night"][data-presence="entering"]'),
+    ).toHaveLength(0);
+    expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(30);
+
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Show 7 nights" }),
+    );
     expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
+    expect(
+      within(main).getByRole("button", { name: "Show 30 nights" }),
+    ).toBeInTheDocument();
   });
 
   it("opens All nights on the 30 nights", async () => {
@@ -161,13 +275,13 @@ describe("Sleep in tabs", () => {
     fireEvent.change(screen.getByLabelText("Night to show"), {
       target: { value: "2026-11-14" },
     });
-    expect(partsNamed("counter")[0]).toHaveTextContent("No score");
+    expect(partsNamed("dial-aside")[0]).toHaveTextContent("No score");
     fireEvent.change(screen.getByLabelText("Night to show"), {
       target: { value: "2026-11-13" },
     });
-    expect(partsNamed("counter")[0]).toHaveTextContent(
-      "You slept–Not recorded",
-    );
+    expect(partsNamed("dial-figure")[0]).toHaveTextContent("Not recorded");
+    expect(partsNamed("dial-aside")).toHaveLength(0);
+    expect(partsNamed("dial-arc")).toHaveLength(0);
   });
 
   it.each([
@@ -242,6 +356,216 @@ describe("Sleep in tabs", () => {
   });
 });
 
+const MARKED_DAYS = [
+  {
+    date: "2026-11-11",
+    publicDays: [{ key: "armistice-day" as const, kind: "holiday" as const }],
+    dayOff: true,
+    outings: 1,
+    alcoholicDrinks: 3,
+  },
+  {
+    date: "2026-11-12",
+    publicDays: [],
+    dayOff: false,
+    outings: 0,
+    alcoholicDrinks: 2,
+  },
+  {
+    date: "2026-11-15",
+    publicDays: [],
+    dayOff: true,
+    outings: 0,
+    alcoholicDrinks: 0,
+  },
+  {
+    date: "2026-11-16",
+    publicDays: [],
+    dayOff: false,
+    outings: 2,
+    alcoholicDrinks: 1,
+  },
+];
+
+function scoreMatrix(main: HTMLElement): HTMLElement {
+  return within(main).getByRole("figure", { name: "Score every night" });
+}
+
+function readEveryNight(figure: HTMLElement): readonly string[] {
+  const slider = within(figure).getByRole("slider");
+  fireEvent.focus(slider);
+  fireEvent.keyDown(slider, { key: "Home" });
+  const count = Number(slider.getAttribute("aria-valuemax"));
+  return Array.from({ length: count }, () => {
+    const text = slider.getAttribute("aria-valuetext") ?? "";
+    fireEvent.keyDown(slider, { key: "ArrowDown" });
+    return text;
+  });
+}
+
+describe("the score of every night", () => {
+  it("stands alone with a round i, its chips, legend and line out of view", async () => {
+    const { main } = await opened();
+    const figure = scoreMatrix(main);
+    const header = figure.querySelector<HTMLElement>(
+      '[data-part="reveal-heading"]',
+    );
+
+    expect(header).not.toBeNull();
+    expect(
+      within(figure).getByRole("heading", { name: "Score every night" }),
+    ).toBeVisible();
+    expect(
+      within(figure).getByRole("button", { name: "Key of the squares" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(figure.querySelector('[data-part="figure-chips"]')).toBeNull();
+    expect(figure.querySelector('[data-part="chart-line"]')).toBeNull();
+    expect(within(figure).queryByRole("list")).toBeNull();
+  });
+
+  it("reveals the 30-night average with its real count, the best and the 7 nights with theirs", async () => {
+    const { main } = await opened();
+    const figures = [
+      ...scoreMatrix(main).querySelectorAll('[data-part="revealed"]'),
+    ].map((figure) => figure.textContent);
+
+    expect(figures).toEqual(["avg7628 n", "best80", "5 n78"]);
+  });
+
+  it("shows the figures on a tap of the header until the next tap", async () => {
+    const { main } = await opened();
+    const header = scoreMatrix(main).querySelector<HTMLElement>(
+      '[data-part="reveal-heading"]',
+    );
+    const tap = (): void => {
+      fireEvent(
+        within(scoreMatrix(main)).getByRole("heading", {
+          name: "Score every night",
+        }),
+        Object.assign(new MouseEvent("pointerup", { bubbles: true }), {
+          pointerType: "touch",
+        }),
+      );
+    };
+
+    tap();
+    expect(header).toHaveAttribute("data-shown", "true");
+    tap();
+    expect(header).toHaveAttribute("data-shown", "false");
+  });
+
+  it("holds the key in the box of the i: four levels, no score, not recorded and each marker", async () => {
+    const { main } = await opened();
+    fireEvent.focus(
+      within(scoreMatrix(main)).getByRole("button", {
+        name: "Key of the squares",
+      }),
+    );
+
+    expect(
+      screen.getByRole("note", { name: "Key of the squares" }),
+    ).toHaveTextContent(
+      [
+        "Under 60",
+        "60 to 79",
+        "80 to 89",
+        "90 and over",
+        "No score",
+        "Not recorded",
+        "Public holiday or eve",
+        "Day off",
+        "Outing",
+        "Alcoholic drinks",
+      ].join(""),
+    );
+  });
+
+  it("marks each night by the day it starts on, one marker by priority, every reason in its box", async () => {
+    api.calendar.dayMarks = MARKED_DAYS;
+    const { main } = await opened();
+    const figure = scoreMatrix(main);
+
+    expect(
+      [
+        ...figure.querySelectorAll<HTMLElement>('[data-part="night-marker"]'),
+      ].map((icon) => icon.dataset["marker"]),
+    ).toEqual(["star", "glass", "sun", "people"]);
+    const readings = readEveryNight(figure);
+    expect(readings).toContainEqual(
+      expect.stringMatching(
+        /^Thu 12 Nov: \d+ · Armistice Day · Day off · Outing · 3 drinks$/,
+      ),
+    );
+    expect(readings).toContain("Fri 13 Nov: Not recorded · 2 drinks");
+    expect(readings).toContainEqual(
+      expect.stringMatching(/^Mon 16 Nov: \d+ · Day off$/),
+    );
+    expect(readings).toContainEqual(
+      expect.stringMatching(/^Tue 17 Nov: 79 · 2 outings · 1 drink/),
+    );
+    expect(
+      api.requestsTo("GET", "/api/calendar/day-marks")[0]?.query,
+    ).toContain("from=2025-11-18&to=2026-11-17");
+  });
+
+  it("names the reasons and the key in French", async () => {
+    api.calendar.dayMarks = MARKED_DAYS;
+    const { main } = await opened("/areas/sleep", { language: "fr" });
+    const figure = within(main).getByRole("figure", {
+      name: "Score de chaque nuit",
+    });
+
+    expect(readEveryNight(figure)).toContainEqual(
+      expect.stringMatching(/Armistice · Congé · Sortie · 3 verres$/),
+    );
+    fireEvent.focus(
+      within(figure).getByRole("button", { name: "Légende des carrés" }),
+    );
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Jour férié ou réveillonCongéSortieBoissons alcoolisées",
+    );
+    expect(
+      [...figure.querySelectorAll('[data-part="revealed"]')].map(
+        (each) => each.textContent,
+      ),
+    ).toEqual(["moy.7628 n", "record80", "5 n78"]);
+  });
+});
+
+describe("the bottom row of Last night", () => {
+  const bottomRow = (main: HTMLElement): HTMLElement | undefined =>
+    [...main.querySelectorAll<HTMLElement>('[data-part="board-row"]')].at(-1);
+
+  it("aligns the plots of the matrix and the two column charts when they stand side by side", async () => {
+    const { main } = await opened();
+    const row = bottomRow(main);
+
+    expect(row).toHaveAttribute("data-plots", "aligned");
+    expect(
+      [...(row?.querySelectorAll("h2") ?? [])].map((h) => h.textContent),
+    ).toEqual(["Score every night", "Hours per night", "Score per week"]);
+    await vi.waitFor(() => {
+      expect(row?.querySelectorAll('[data-fitted="true"]')).toHaveLength(2);
+    });
+    const [hours, weeks] = [
+      ...(row?.querySelectorAll<HTMLElement>('[data-fitted="true"]') ?? []),
+    ];
+    expect(hours?.style.getPropertyValue("--plot-height")).not.toBe("");
+    expect(hours?.style.getPropertyValue("--plot-height")).toBe(
+      weeks?.style.getPropertyValue("--plot-height"),
+    );
+    expect(main.querySelectorAll('[data-plots="aligned"]')).toHaveLength(1);
+  });
+
+  it("leaves the stacked rows of the phone as they were", async () => {
+    setViewportWidth(NARROW_VIEWPORT_WIDTH);
+    const { main } = await opened();
+
+    expect(bottomRow(main)).not.toHaveAttribute("data-plots");
+    expect(main.querySelectorAll('[data-fitted="true"]')).toHaveLength(0);
+  });
+});
+
 describe("the sleep goals in the tabs", () => {
   it("say there is no target nor goal, and draw no target line, while none is set", async () => {
     const { main } = await opened("/areas/sleep?view=duration");
@@ -311,6 +635,9 @@ describe("Sleep in tabs in French", () => {
     expect(
       screen.getAllByRole("tab").map((tab) => tab.textContent.split(" ")[0]),
     ).toEqual(["Dernière", "Durée", "Phases", "Horaires"]);
+    expect(
+      screen.getAllByRole("radio").map((radio) => radio.textContent),
+    ).toEqual(["Veille", "7 n", "30 n"]);
     expect(leftoverEnglishIn(main)).toEqual([]);
   });
 });

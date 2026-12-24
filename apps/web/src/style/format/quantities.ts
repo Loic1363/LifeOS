@@ -306,6 +306,15 @@ export function quantityFormats({
     return durationParts(seconds).map(joined).join(tools.unitSpace);
   }
 
+  function formatShortDuration(seconds: number): string {
+    const minutes = Math.round(Math.max(0, seconds) / SECONDS_PER_MINUTE);
+    const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+    const rest = minutes % MINUTES_PER_HOUR;
+    return hours === 0
+      ? joined({ value: String(rest), unit: "min" })
+      : `${joined({ value: tools.figure(hours), unit: "h" })}${tools.unitSpace}${String(rest).padStart(2, "0")}`;
+  }
+
   function formatPace(secondsPerKm: number): string {
     const total = Math.round(secondsPerKm);
     const minutes = Math.floor(total / SECONDS_PER_MINUTE);
@@ -416,6 +425,7 @@ export function quantityFormats({
     formatDateDifference,
     durationParts,
     formatDuration,
+    formatShortDuration,
     formatPace,
     distanceParts,
     formatDistance,
@@ -471,6 +481,7 @@ export const {
   formatDateDifference,
   durationParts,
   formatDuration,
+  formatShortDuration,
   formatPace,
   distanceParts,
   formatDistance,

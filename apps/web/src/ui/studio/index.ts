@@ -9,7 +9,25 @@ export {
   type DotMark,
   type SleepLevel,
 } from "./chart-marks";
-export { DayMatrix, type DayMatrixProps, type MatrixDay } from "./DayMatrix";
+export {
+  DayMatrix,
+  type DayMatrixProps,
+  type MarkerKeyEntry,
+  type MatrixDay,
+  type MatrixReveal,
+} from "./DayMatrix";
+export { InfoTip, type InfoTipProps } from "./InfoTip";
+export {
+  NIGHT_MARKERS,
+  NightMarkerIcon,
+  type NightMarker,
+} from "./NightMarkerIcon";
+export {
+  RevealHeading,
+  type RevealedFigure,
+  type RevealedHeader,
+  type RevealHeadingProps,
+} from "./RevealHeading";
 export {
   DayStrip,
   type DayMark,
@@ -65,6 +83,7 @@ export {
 } from "./tabs/StageColumns";
 export {
   NightBars,
+  nightRowsHeight,
   type NightBarsProps,
   type NightBarsWords,
 } from "./NightBars";
@@ -113,6 +132,36 @@ export {
   type StudioTabAccent,
   type StudioTabsProps,
 } from "./tabs/StudioTabs";
+export { ListToggle, type ListToggleProps } from "./ListToggle";
+export {
+  DialFigure,
+  type DialAside,
+  type DialDuration,
+  type DialFigureProps,
+  type DialTone,
+} from "./DialFigure";
+export {
+  angleOfMinute,
+  arcPath,
+  dialArcOf,
+  dialGeometry,
+  minuteOfDay,
+  type DialArc,
+  type DialSpan,
+} from "./dial-geometry";
+export {
+  ComparisonDumbbells,
+  dumbbellScaleTop,
+  type ComparisonDumbbellsProps,
+  type DumbbellComparison,
+  type DumbbellRow,
+  type Judgement,
+} from "./ComparisonDumbbells";
+export {
+  StudioSegments,
+  type Segment,
+  type StudioSegmentsProps,
+} from "./StudioSegments";
 export { StudioPopover, type StudioPopoverProps } from "./StudioPopover";
 export { StudioButton, type StudioButtonProps } from "./StudioButton";
 export { StudioScope, type StudioScopeProps } from "./StudioScope";
@@ -123,6 +172,7 @@ export {
   type StudioSpan,
 } from "./studio-span";
 export { StudioWindow, type StudioWindowProps } from "./StudioWindow";
+export { useKeptInView, type KeptInView } from "./use-kept-in-view";
 export {
   WeightLine,
   WeightLines,

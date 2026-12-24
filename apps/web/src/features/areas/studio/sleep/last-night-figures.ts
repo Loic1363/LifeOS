@@ -3,15 +3,16 @@ import type { Comparison } from "../../../../language";
 import type { Wording } from "../../../../style";
 import type {
   CounterSlot,
+  DialAside,
+  DialDuration,
+  DialSpan,
   FigureChip,
-  KeyFigureProps,
-  StageName,
+  RevealedFigure,
 } from "../../../../ui";
 import { lastDays } from "../../garmin-view";
 import { sleepAveragesOf, type PeriodAverage } from "../recent-averages";
-import { bestInNights, SHORT_NIGHTS, STAGES } from "../sleep-figures";
+import { bestInNights, SHORT_NIGHTS } from "../sleep-figures";
 import {
-  averageValue,
   clockTextOf,
   datedValues,
   highestOf,
@@ -19,8 +20,6 @@ import {
   SECONDS_PER_MINUTE,
   scoreOfNight,
   spanOf,
-  stageOfNight,
-  stagesOfNight,
   type Dated,
 } from "./night-values";
 
@@ -54,52 +53,94 @@ export interface SleptFigure {
   readonly line: string;
 }
 
-export function sleptFigureOf(
+export interface SleepDial {
+  readonly span: DialSpan | null;
+  readonly duration: DialDuration | null;
+  readonly times: string | null;
+  readonly hover: string | null;
+  readonly empty: string;
+  readonly dialLabel: string;
+  readonly aside: DialAside | null;
+}
+
+const MINUS = "−";
+
+export function scoreGapText(points: number): string {
+  return points === 0
+    ? "0"
+    : `${points > 0 ? "+" : MINUS}${String(Math.abs(points))}`;
+}
+
+export function sleepDialOf(
   nights: readonly GarminDay[],
   chosen: CalendarDateText,
   averageScore: PeriodAverage | null,
   wording: Wording,
-): SleptFigure {
-  const words = wording.messages.studioSleepTabs;
+): SleepDial {
+  const { formats, messages } = wording;
+  const words = messages.studioSleepTabs;
+  const dial = words.lastNight.dial;
   const day = nights.find(({ date }) => date === chosen);
   const night = day?.sleep ?? null;
-  const span = day === undefined ? null : spanOf(day);
-  const bestIn = bestInNights(nights, chosen);
-  const score = night?.score ?? null;
-  const scoreText =
-    night === null
-      ? words.notRecorded
-      : score === null
-        ? words.noScore
-        : words.lastNight.score(score);
+  if (day === undefined || night === null) {
+    return {
+      span: null,
+      duration: null,
+      times: null,
+      hover: null,
+      empty: words.notRecorded,
+      dialLabel: dial.notRecorded,
+      aside: null,
+    };
+  }
+  const span = spanOf(day);
+  const seconds = night.totalSeconds;
+  const from = span === null ? null : clockTextOf(span.from);
+  const to = span === null ? null : clockTextOf(span.to);
+  const durationText =
+    seconds === null ? NO_VALUE : formats.formatDuration(seconds);
+  const score = night.score;
   const average = averageScore === null ? null : Math.round(averageScore.value);
+  const bestIn = bestInNights(nights, chosen);
+  const points = score === null || average === null ? null : score - average;
   return {
-    slots: sleptSlots(night?.totalSeconds ?? null, wording),
-    chips: [
-      ...(span === null
-        ? []
-        : [
-            {
-              text: words.lastNight.times(
-                clockTextOf(span.from),
-                clockTextOf(span.to),
+    span,
+    duration:
+      seconds === null
+        ? null
+        : {
+            minutes: Math.round(seconds / SECONDS_PER_MINUTE),
+            hoursUnit: messages.formats.stretch.units.hours,
+            text: durationText,
+          },
+    times:
+      from === null || to === null ? null : words.lastNight.times(from, to),
+    hover: from === null || to === null ? null : dial.hover(from, to),
+    empty: NO_VALUE,
+    dialLabel:
+      from === null || to === null
+        ? dial.withoutTimes(durationText)
+        : dial.label(from, to, durationText),
+    aside: {
+      label: dial.score,
+      value: score,
+      emptyText: words.noScore,
+      note:
+        points === null || averageScore === null
+          ? null
+          : {
+              text: dial.versus(
+                scoreGapText(points),
+                comparisonOf(points),
+                averageScore.periods,
               ),
-              tone: "neutral" as const,
+              tone: comparisonOf(points),
             },
-          ]),
-      ...(bestIn === null
-        ? []
-        : [{ text: words.bestIn(bestIn), tone: "green" as const }]),
-    ],
-    line:
-      score === null || average === null || averageScore === null
-        ? scoreText
-        : words.lastNight.compared(
-            scoreText,
-            comparisonOf(score - average),
-            Math.abs(score - average),
-            averageScore.periods,
-          ),
+      chips:
+        bestIn === null
+          ? []
+          : [{ text: words.bestIn(bestIn), tone: "green" as const }],
+    },
   };
 }
 
@@ -113,88 +154,62 @@ export function shareText(
   );
 }
 
-export function nightStageFigures(
-  nights: readonly GarminDay[],
-  chosen: CalendarDateText,
-  wording: Wording,
-): readonly KeyFigureProps[] {
-  const { formats, messages } = wording;
-  const day = nights.find(({ date }) => date === chosen);
-  const stages = stagesOfNight(day);
-  const total = stages.reduce((sum, { seconds }) => sum + seconds, 0);
-  const week = lastDays(
-    nights.filter(({ date }) => date <= chosen),
-    SHORT_NIGHTS,
-  );
-  return STAGES.map((stage: StageName) => {
-    const seconds = stages.find((each) => each.stage === stage)?.seconds;
-    const average = averageValue(week, stageOfNight(stage));
-    return {
-      label: messages.studioSleep.stages[stage],
-      value: seconds === undefined ? NO_VALUE : formats.formatDuration(seconds),
-      chips: [
-        ...(seconds === undefined
-          ? []
-          : [
-              {
-                text: shareText(seconds, total, wording),
-                tone: "neutral" as const,
-              },
-            ]),
-        ...(average === null
-          ? []
-          : [
-              {
-                text: messages.studioSleepTabs.average(
-                  formats.formatDuration(average.value),
-                  average.count,
-                ),
-                tone: "neutral" as const,
-              },
-            ]),
-      ],
-    };
-  });
-}
-
-export interface ScoreChips {
-  readonly chips: readonly FigureChip[];
-  readonly line: string;
+export interface ScoreHeader {
+  readonly figures: readonly RevealedFigure[];
+  readonly spoken: readonly string[];
   readonly best: Dated | undefined;
 }
 
-export function scoreChipsOf(
+export function scoreHeaderOf(
   nights: readonly GarminDay[],
   average: PeriodAverage | null,
   { messages }: Wording,
-): ScoreChips {
+): ScoreHeader {
   const words = messages.studioSleepTabs.lastNight;
   const best = highestOf(datedValues(nights, scoreOfNight));
   const week = lastDays(nights, SHORT_NIGHTS);
   const weekScore = sleepAveragesOf(week).score;
-  return {
-    chips: [
-      ...(average === null
-        ? []
-        : [
-            {
-              text: words.scoreAverage(
-                Math.round(average.value),
-                average.periods,
-                nights.length,
-              ),
-              tone: "neutral" as const,
-            },
-          ]),
-      ...(best === undefined
-        ? []
-        : [{ text: words.best(best.value), tone: "neutral" as const }]),
-    ],
-    line: words.shortAverage(
+  const figures: RevealedFigure[] = [];
+  const spoken: string[] = [];
+  if (average !== null) {
+    figures.push({
+      key: "average",
+      label: words.header.average,
+      value: String(Math.round(average.value)),
+      note:
+        average.periods < nights.length
+          ? words.header.nights(average.periods)
+          : undefined,
+    });
+    spoken.push(
+      words.scoreAverage(
+        Math.round(average.value),
+        average.periods,
+        nights.length,
+      ),
+    );
+  }
+  if (best !== undefined) {
+    figures.push({
+      key: "best",
+      label: words.header.best,
+      value: String(best.value),
+    });
+    spoken.push(words.best(best.value));
+  }
+  if (weekScore !== null) {
+    figures.push({
+      key: "week",
+      label: words.header.nights(weekScore.periods),
+      value: String(Math.round(weekScore.value)),
+    });
+  }
+  spoken.push(
+    words.shortAverage(
       weekScore === null ? null : Math.round(weekScore.value),
       weekScore?.periods ?? 0,
       week.length,
     ),
-    best,
-  };
+  );
+  return { figures, spoken, best };
 }

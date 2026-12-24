@@ -3,6 +3,7 @@ import {
   calendarEventSchema,
   calendarSchema,
   calendarsResponseSchema,
+  dayMarksResponseSchema,
   occurrencesResponseSchema,
   planSchema,
 } from "@lifeos/contracts";
@@ -476,6 +477,7 @@ describe("the events of /api/calendar/events", () => {
       id: 1,
       ...MEETING,
       notes: "Room 2",
+      dayOff: false,
       recurrence: null,
     });
 
@@ -503,6 +505,28 @@ describe("the events of /api/calendar/events", () => {
     });
     expect(await titles("2027-02-28", "2027-02-28")).toEqual([
       "Anne's birthday",
+    ]);
+  });
+
+  it("stores an all-day event as a day off, and refuses a timed day off", async () => {
+    const leave = await addEvent({
+      calendarId: PERSONAL_ID,
+      title: "Leave",
+      allDay: true,
+      dayOff: true,
+      startDate: "2026-11-23",
+      endDate: "2026-11-24",
+    });
+
+    expect(leave).toMatchObject({ allDay: true, dayOff: true });
+
+    const timed = await request(api.server)
+      .post("/api/calendar/events")
+      .send({ ...MEETING, dayOff: true })
+      .expect(400);
+
+    expect(issuesOf(timed)).toEqual([
+      { path: "dayOff", message: "a day off is an all-day event" },
     ]);
   });
 
@@ -1117,5 +1141,110 @@ describe("GET /api/calendar/occurrences", () => {
     ]);
     expect(pathsOf(malformed)).toEqual(["from"]);
     expect(pathsOf(missing)).toEqual(["to"]);
+  });
+});
+
+describe("GET /api/calendar/day-marks", () => {
+  async function marked(from: string, to: string) {
+    const response = await request(api.server)
+      .get(`/api/calendar/day-marks?from=${from}&to=${to}`)
+      .expect(200);
+    return parseBody(response, dayMarksResponseSchema);
+  }
+
+  it("gives the reasons of each marked day of Belgium, and leaves out the other days", async () => {
+    await dayLogs.save({
+      ...emptyDayLog(unsafeCalendarDate(2026, 11, 11)),
+      drinks: [
+        { type: "beer", sizeMl: 330, quantity: 2, abvPercent: 5 },
+        { type: "soda", sizeMl: 330, quantity: 1, abvPercent: null },
+      ],
+    });
+    await addEvent({
+      calendarId: WORK_ID,
+      title: "Leave",
+      allDay: true,
+      dayOff: true,
+      startDate: "2026-11-12",
+      endDate: "2026-11-12",
+    });
+
+    expect(await marked("2026-11-10", "2026-11-14")).toEqual({
+      country: "BE",
+      from: "2026-11-10",
+      to: "2026-11-14",
+      days: [
+        {
+          date: "2026-11-11",
+          publicDays: [{ key: "armistice-day", kind: "holiday" }],
+          dayOff: false,
+          outings: 0,
+          alcoholicDrinks: 2,
+        },
+        {
+          date: "2026-11-12",
+          publicDays: [],
+          dayOff: true,
+          outings: 0,
+          alcoholicDrinks: 0,
+        },
+        {
+          date: "2026-11-13",
+          publicDays: [],
+          dayOff: false,
+          outings: 1,
+          alcoholicDrinks: 0,
+        },
+      ],
+    });
+  });
+
+  it("names the eves, and keeps a day off of a hidden calendar", async () => {
+    await addEvent({
+      calendarId: WORK_ID,
+      title: "Leave",
+      allDay: true,
+      dayOff: true,
+      startDate: "2026-12-30",
+      endDate: "2026-12-30",
+    });
+    await request(api.server)
+      .put(`/api/calendar/calendars/${String(WORK_ID)}`)
+      .send({ ...WORK, visible: false })
+      .expect(200);
+
+    expect(
+      (await marked("2026-12-24", "2026-12-31")).days.map(
+        ({ date, publicDays, dayOff }) => [
+          date,
+          publicDays.map(({ key }) => key).join(),
+          dayOff,
+        ],
+      ),
+    ).toEqual([
+      ["2026-12-24", "christmas-eve", false],
+      ["2026-12-25", "christmas-day", false],
+      ["2026-12-30", "", true],
+      ["2026-12-31", "new-years-eve", false],
+    ]);
+  });
+
+  it("accepts 400 days and refuses 401, or a range that ends before it starts", async () => {
+    await request(api.server)
+      .get("/api/calendar/day-marks?from=2026-01-01&to=2027-02-04")
+      .expect(200);
+    const long = await request(api.server)
+      .get("/api/calendar/day-marks?from=2026-01-01&to=2027-02-05")
+      .expect(400);
+    const backwards = await request(api.server)
+      .get("/api/calendar/day-marks?from=2026-11-15&to=2026-11-09")
+      .expect(400);
+
+    expect(issuesOf(long)).toEqual([
+      { path: "to", message: "the range must cover at most 400 days" },
+    ]);
+    expect(issuesOf(backwards)).toEqual([
+      { path: "to", message: "must not be before from" },
+    ]);
   });
 });

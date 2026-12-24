@@ -41,6 +41,42 @@ export const studioSleepTabs = {
         : `${score} · ${String(points)} ${comparison} the ${String(count)}-night avg`,
     stagesOfLastNight: "Last night",
     stagesOfThatNight: "That night",
+    dial: {
+      label: (from: string, to: string, duration: string) =>
+        `24-hour dial: asleep ${from}, up ${to}, ${duration}`,
+      withoutTimes: (duration: string) =>
+        `24-hour dial: times not recorded, ${duration}`,
+      notRecorded: "24-hour dial: night not recorded",
+      hover: (from: string, to: string) => `Asleep ${from} · up ${to}`,
+      score: "Score",
+      versus: (gap: string, comparison: Comparison, count: number) =>
+        comparison === "same"
+          ? `Same as the ${String(count)}-night avg`
+          : `${gap} vs ${String(count)}-night avg`,
+    },
+    compare: {
+      label: "Compare the stages with",
+      periods: {
+        previous: { short: "Prev", name: "Previous night" },
+        week: { short: "7 n", name: "7-night average" },
+        month: { short: "30 n", name: "30-night average" },
+      },
+      lastNight: "last",
+      thatNight: "that night",
+      same: "=",
+      periodNights: (count: number) => `${String(count)} n`,
+      reading: (
+        period: string,
+        share: string,
+        duration: string | null,
+        night: string,
+        nightShare: string,
+        nightDuration: string | null,
+      ): readonly [string, string] => [
+        `${period} ${share}${duration === null ? "" : ` (${duration})`}`,
+        `→ ${night} ${nightShare}${nightDuration === null ? "" : ` (${nightDuration})`}`,
+      ],
+    },
     showNights: (count: number) => `Show ${nights(count)}`,
     scoreEveryNight: "Score every night",
     scoreAverage: (average: number, scored: number, count: number) =>
@@ -52,6 +88,47 @@ export const studioSleepTabs = {
         : `${nights(count)}: avg ${String(average)}, ${String(scored)} of ${String(count)} scored`,
     bestNight: (count: number) => `Best in ${nights(count)}`,
     scoreOf: (score: number) => `Score ${String(score)}`,
+    header: {
+      average: "avg",
+      best: "best",
+      nights: (count: number) => `${String(count)} n`,
+      info: "Key of the squares",
+    },
+    key: {
+      levels: {
+        below: (value: number) => `Under ${String(value)}`,
+        between: (from: number, to: number) =>
+          `${String(from)} to ${String(to)}`,
+        atLeast: (value: number) => `${String(value)} and over`,
+      },
+      markers: {
+        star: "Public holiday or eve",
+        sun: "Day off",
+        people: "Outing",
+        glass: "Alcoholic drinks",
+      },
+    },
+    reasons: {
+      publicDays: {
+        "new-years-day": "New Year's Day",
+        "easter-monday": "Easter Monday",
+        "labour-day": "Labor Day",
+        "ascension-day": "Ascension Day",
+        "whit-monday": "Whit Monday",
+        "national-day": "National Day",
+        assumption: "Assumption",
+        "all-saints-day": "All Saints' Day",
+        "armistice-day": "Armistice Day",
+        "christmas-eve": "Christmas Eve",
+        "christmas-day": "Christmas",
+        "new-years-eve": "New Year's Eve",
+      },
+      dayOff: "Day off",
+      outings: (count: number) =>
+        count === 1 ? "Outing" : `${String(count)} outings`,
+      drinks: (count: number) =>
+        `${String(count)} ${count === 1 ? "drink" : "drinks"}`,
+    },
     hoursPerNight: "Hours per night",
     scorePerWeek: "Score per week",
     weekScore: (average: number, scored: number) =>

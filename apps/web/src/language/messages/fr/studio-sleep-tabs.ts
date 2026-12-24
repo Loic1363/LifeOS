@@ -7,6 +7,9 @@ const NIGHT: Noun = { one: "nuit", several: "nuits" };
 
 const nights = (number: number): string => count(number, NIGHT);
 
+const withDuration = (text: string, duration: string | null): string =>
+  duration === null ? text : `${text} (${duration})`;
+
 export const studioSleepTabs: Messages["studioSleepTabs"] = {
   tabList: "Parties du sommeil",
   tabs: {
@@ -39,6 +42,35 @@ export const studioSleepTabs: Messages["studioSleepTabs"] = {
         : `${score} · ${String(points)} ${comparison === "above" ? "au-dessus" : "en dessous"} de la moy. sur ${String(number)} n.`,
     stagesOfLastNight: "Dernière nuit",
     stagesOfThatNight: "Cette nuit-là",
+    dial: {
+      label: (from, to, duration) =>
+        `Cadran de 24 h : endormi ${from}, levé ${to}, ${duration}`,
+      withoutTimes: (duration) =>
+        `Cadran de 24 h : heures non enregistrées, ${duration}`,
+      notRecorded: "Cadran de 24 h : nuit non enregistrée",
+      hover: (from, to) => `Endormi ${from} · levé ${to}`,
+      score: "Score",
+      versus: (gap, comparison, number) =>
+        comparison === "same"
+          ? `Égal à la moy. sur ${String(number)} n.`
+          : `${gap} face à la moy. sur ${String(number)} n.`,
+    },
+    compare: {
+      label: "Comparer les phases avec",
+      periods: {
+        previous: { short: "Veille", name: "Nuit de la veille" },
+        week: { short: "7 n", name: "Moyenne sur 7 nuits" },
+        month: { short: "30 n", name: "Moyenne sur 30 nuits" },
+      },
+      lastNight: "nuit",
+      thatNight: "nuit",
+      same: "=",
+      periodNights: (number) => `${String(number)} n`,
+      reading: (period, share, duration, night, nightShare, nightDuration) => [
+        withDuration(`${period} ${share}`, duration),
+        withDuration(`→ ${night} ${nightShare}`, nightDuration),
+      ],
+    },
     showNights: (number) => `Afficher ${nights(number)}`,
     scoreEveryNight: "Score de chaque nuit",
     scoreAverage: (average, scored, number) =>
@@ -50,6 +82,47 @@ export const studioSleepTabs: Messages["studioSleepTabs"] = {
         : `${nights(number)} : moy. ${String(average)}, ${String(scored)} sur ${String(number)} notées`,
     bestNight: (number) => `Record en ${nights(number)}`,
     scoreOf: (score) => `Score ${String(score)}`,
+    header: {
+      average: "moy.",
+      best: "record",
+      nights: (number) => `${String(number)} n`,
+      info: "Légende des carrés",
+    },
+    key: {
+      levels: {
+        below: (value) => `Moins de ${String(value)}`,
+        between: (from, to) => `${String(from)} à ${String(to)}`,
+        atLeast: (value) => `${String(value)} et plus`,
+      },
+      markers: {
+        star: "Jour férié ou réveillon",
+        sun: "Congé",
+        people: "Sortie",
+        glass: "Boissons alcoolisées",
+      },
+    },
+    reasons: {
+      publicDays: {
+        "new-years-day": "Jour de l’An",
+        "easter-monday": "Lundi de Pâques",
+        "labour-day": "Fête du Travail",
+        "ascension-day": "Ascension",
+        "whit-monday": "Lundi de Pentecôte",
+        "national-day": "Fête nationale",
+        assumption: "Assomption",
+        "all-saints-day": "Toussaint",
+        "armistice-day": "Armistice",
+        "christmas-eve": "Réveillon de Noël",
+        "christmas-day": "Noël",
+        "new-years-eve": "Réveillon du Nouvel An",
+      },
+      dayOff: "Congé",
+      outings: (number) =>
+        number === 1
+          ? "Sortie"
+          : count(number, { one: "sortie", several: "sorties" }),
+      drinks: (number) => count(number, { one: "verre", several: "verres" }),
+    },
     hoursPerNight: "Heures par nuit",
     scorePerWeek: "Score par semaine",
     weekScore: (average, scored) =>

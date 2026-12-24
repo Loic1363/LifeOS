@@ -17,12 +17,14 @@ import {
   SegmentedControl,
   SidePanel,
   StatusNote,
+  Switch,
   TextArea,
   TextField,
   TimeField,
 } from "../../ui";
 import styles from "./calendar-panels.module.css";
 import {
+  DAY_OFF_LABEL,
   REPEAT_OPTIONS,
   draftErrors,
   draftOfEvent,
@@ -374,6 +376,15 @@ function EventForm({
                 />
               )}
             </div>
+            {draft.allDay && (
+              <Switch
+                label={DAY_OFF_LABEL}
+                checked={draft.dayOff}
+                onChange={(dayOff) => {
+                  set({ dayOff });
+                }}
+              />
+            )}
           </div>
         </PanelSection>
         <PanelSection

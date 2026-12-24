@@ -19,16 +19,20 @@ import type {
   CalendarEventFields,
   CalendarFields,
   CalendarsResponse,
+  DayMarksQuery,
+  DayMarksResponse,
   OccurrencesQuery,
   OccurrencesResponse,
   RecordIdPath,
 } from "@lifeos/contracts";
+import { ListDayMarks } from "../../application/calendars/list-day-marks.js";
 import { ListOccurrences } from "../../application/calendars/list-occurrences.js";
 import { ManageCalendarEvents } from "../../application/calendars/manage-calendar-events.js";
 import { ManageCalendars } from "../../application/calendars/manage-calendars.js";
 import {
   calendarEventInputPipe,
   calendarInputPipe,
+  dayMarksQueryPipe,
   occurrencesQueryPipe,
   recordIdPathPipe,
 } from "../validation/contract-pipes.js";
@@ -36,6 +40,7 @@ import {
   toCalendarDraft,
   toCalendarResponse,
   toCalendarsResponse,
+  toDayMarksResponse,
   toEventDraft,
   toEventResponse,
   toOccurrencesResponse,
@@ -64,6 +69,7 @@ export class CalendarController {
     @Inject(ManageCalendarEvents)
     private readonly events: ManageCalendarEvents,
     @Inject(ListOccurrences) private readonly listOccurrences: ListOccurrences,
+    @Inject(ListDayMarks) private readonly listDayMarks: ListDayMarks,
   ) {}
 
   @Get("calendars")
@@ -108,6 +114,15 @@ export class CalendarController {
   ): Promise<OccurrencesResponse> {
     return toOccurrencesResponse(
       await this.listOccurrences.execute(query.from, query.to),
+    );
+  }
+
+  @Get("day-marks")
+  async dayMarks(
+    @Query(dayMarksQueryPipe) query: DayMarksQuery,
+  ): Promise<DayMarksResponse> {
+    return toDayMarksResponse(
+      await this.listDayMarks.execute(query.from, query.to),
     );
   }
 

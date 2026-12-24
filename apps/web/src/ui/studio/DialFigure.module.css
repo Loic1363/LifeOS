@@ -1,0 +1,190 @@
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.title {
+  color: var(--studio-color-text);
+  font: var(--studio-text-section);
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  max-width: 100%;
+}
+
+.dial {
+  position: relative;
+  flex: none;
+  width: var(--studio-size-dial);
+  height: var(--studio-size-dial);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.track {
+  fill: none;
+  stroke: var(--studio-color-dial-track);
+}
+
+.tick {
+  stroke: var(--studio-color-dial-tick);
+  stroke-width: var(--border-hairline);
+}
+
+.tick[data-long="true"] {
+  stroke-width: var(--border-focus);
+}
+
+.hour {
+  fill: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.arc {
+  fill: none;
+  stroke: var(--studio-color-dial-arc);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  stroke-linecap: round;
+  pointer-events: stroke;
+}
+
+.end {
+  fill: var(--studio-color-dial-end);
+  pointer-events: none;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  pointer-events: none;
+}
+
+.duration {
+  color: var(--studio-color-text);
+  font: var(--studio-text-figure);
+  white-space: nowrap;
+}
+
+.unit {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-figure-unit);
+}
+
+.times,
+.empty {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+  white-space: nowrap;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: var(--studio-size-dial-side);
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.score {
+  color: var(--studio-color-text);
+  font: var(--studio-text-counter);
+}
+
+.none {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-body);
+}
+
+.note {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.note[data-tone="above"] {
+  color: var(--studio-color-green);
+}
+
+.note[data-tone="below"] {
+  color: var(--studio-color-coral-text);
+}
+
+.box {
+  --at-x: 50%;
+  --at-y: 0%;
+
+  position: absolute;
+  top: var(--at-y);
+  left: var(--at-x);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-hairline) solid var(--studio-color-edge);
+  border-radius: var(--studio-radius-chip);
+  background: var(--studio-color-raised);
+  color: var(--studio-color-text);
+  font: var(--studio-text-note);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - var(--space-2)));
+}
+
+.hidden {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arc {
+    animation: dial-draw var(--studio-motion-dial-draw)
+      var(--studio-ease-dial-draw) var(--studio-motion-dial-draw-delay) both;
+  }
+
+  .end {
+    animation: dial-end var(--studio-motion-dial-end-fade)
+      var(--studio-ease-dial-draw) var(--studio-motion-dial-draw-delay) both;
+  }
+
+  .end[data-end="finish"] {
+    animation-delay: calc(
+      var(--studio-motion-dial-draw-delay) + var(--studio-motion-dial-draw)
+    );
+  }
+}
+
+@keyframes dial-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes dial-end {
+  from {
+    opacity: 0;
+  }
+}

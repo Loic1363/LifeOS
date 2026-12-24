@@ -19,6 +19,7 @@ export interface EventDraft {
   readonly title: string;
   readonly calendarId: number | null;
   readonly allDay: boolean;
+  readonly dayOff: boolean;
   readonly startDate: string;
   readonly startTime: string;
   readonly endDate: string;
@@ -70,6 +71,8 @@ const PERIODS: Readonly<
   yearly: { one: "year", several: "years" },
 };
 
+export const DAY_OFF_LABEL = "Day off";
+
 const INTERVAL_TEXT = /^\d{0,2}$/;
 const SEPARATOR = " · ";
 
@@ -99,6 +102,7 @@ export function newEventDraft(
   const shared = {
     title: "",
     calendarId,
+    dayOff: false,
     startDate: start.date,
     repeat: "never" as const,
     interval: String(RECURRENCE_INTERVAL_MIN),
@@ -132,6 +136,7 @@ export function draftOfEvent(event: CalendarEvent): EventDraft {
     title: event.title,
     calendarId: event.calendarId,
     allDay: event.allDay,
+    dayOff: event.dayOff,
     startDate: event.startDate,
     startTime: event.startTime ?? "",
     endDate: event.endDate,
@@ -225,6 +230,7 @@ export function toEventInput(draft: EventDraft): CalendarEventInput {
     title: draft.title.trim(),
     notes: notes === "" ? null : notes,
     allDay: draft.allDay,
+    dayOff: draft.allDay && draft.dayOff,
     startDate: draft.startDate,
     startTime: draft.allDay ? null : draft.startTime,
     endDate: draft.endDate,
@@ -336,9 +342,10 @@ export function whenSummary(draft: EventDraft): string {
   }
   const oneDay = draft.endDate === "" || draft.endDate === draft.startDate;
   if (draft.allDay) {
-    return oneDay
+    const days = oneDay
       ? `${dayText(draft.startDate)}${SEPARATOR}All day`
       : `${dayText(draft.startDate)} – ${dayText(draft.endDate)}`;
+    return draft.dayOff ? `${days}${SEPARATOR}${DAY_OFF_LABEL}` : days;
   }
   if (draft.startTime === "" || draft.endTime === "") {
     return dayText(draft.startDate);

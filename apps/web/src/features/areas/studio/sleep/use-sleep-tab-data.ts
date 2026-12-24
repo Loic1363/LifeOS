@@ -5,7 +5,13 @@ import {
   type Language,
 } from "@lifeos/contracts";
 import { useMemo } from "react";
-import { daysEndingOn, useGarminDays, useGoals } from "../../../../data";
+import {
+  addDays,
+  daysEndingOn,
+  useDayMarks,
+  useGarminDays,
+  useGoals,
+} from "../../../../data";
 import { lastDays } from "../../garmin-view";
 import type { RetryableQuery } from "../../LoadFailure";
 import { SLEEP_NIGHTS } from "../../sleep-view";
@@ -18,6 +24,16 @@ import {
 } from "./sleep-tabs";
 
 const NO_NIGHTS: readonly GarminDay[] = [];
+
+export function dayMarksRangeOf(today: CalendarDateText): {
+  from: CalendarDateText;
+  to: CalendarDateText;
+} {
+  return {
+    from: addDays(today, -INSIGHT_HISTORY_DAYS),
+    to: addDays(today, -1),
+  };
+}
 
 export interface SleepTabLoad {
   readonly today: CalendarDateText | undefined;
@@ -33,7 +49,11 @@ export function useSleepTabData(language: Language): SleepTabLoad {
     today === undefined ? undefined : daysEndingOn(today, INSIGHT_HISTORY_DAYS),
   );
   const goals = useGoals().data;
+  const marks = useDayMarks(
+    today === undefined ? undefined : dayMarksRangeOf(today),
+  );
   const history = longer.data?.days;
+  const dayMarks = marks.data?.days;
   const nights = useMemo(
     () => lastDays(days ?? NO_NIGHTS, SLEEP_NIGHTS),
     [days],
@@ -51,7 +71,10 @@ export function useSleepTabData(language: Language): SleepTabLoad {
           bedtime: goals.bedtime,
         };
   const loading =
-    today === undefined || days === undefined || history === undefined;
+    today === undefined ||
+    days === undefined ||
+    history === undefined ||
+    dayMarks === undefined;
   return {
     today,
     data: loading
@@ -62,9 +85,10 @@ export function useSleepTabData(language: Language): SleepTabLoad {
           averages,
           insights,
           goals: sleepGoals,
+          dayMarks,
         },
     recorded: nights.some(({ sleep }) => sleep !== null),
-    queries: [...queries, longer],
+    queries: [...queries, longer, marks],
     loading,
   };
 }

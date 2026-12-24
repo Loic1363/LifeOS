@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { DayMatrix, SquareColumns, useWording } from "../../../../ui";
 import type { SleepColumnsChart } from "./sleep-columns";
 import type { SleepMatrixFigures } from "./sleep-matrices";
-import type { FigureChip } from "../../../../ui";
+import type { FigureChip, MatrixReveal } from "../../../../ui";
 
 export function SleepColumns({
   chart,
@@ -38,10 +38,12 @@ export function SleepMatrix({
   figures,
   chips,
   lines,
+  revealed,
 }: {
   figures: SleepMatrixFigures;
   chips?: readonly FigureChip[];
   lines?: readonly string[];
+  revealed?: MatrixReveal;
 }): ReactElement {
   const { studioWindow } = useWording().messages;
   return (
@@ -49,6 +51,7 @@ export function SleepMatrix({
       {...figures}
       chips={chips}
       lines={lines}
+      revealed={revealed}
       emptyMessage={studioWindow.notEnoughDays}
     />
   );

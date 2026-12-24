@@ -17,10 +17,34 @@ interface FourLevels {
   readonly four: string;
 }
 
+interface MarkerColors {
+  readonly icon: string;
+  readonly halo: string;
+}
+
 export interface StudioTabsColors extends StudioColors {
   readonly ground: string;
   readonly closedTab: string;
   readonly hoveredTab: string;
+  readonly toggleHover: {
+    readonly surface: string;
+    readonly edge: string;
+  };
+  readonly segments: {
+    readonly track: string;
+    readonly pill: string;
+    readonly hover: string;
+  };
+  readonly compare: {
+    readonly rowHover: string;
+    readonly axis: string;
+  };
+  readonly dial: {
+    readonly track: string;
+    readonly tick: string;
+    readonly arc: string;
+    readonly end: string;
+  };
   readonly tabName: {
     readonly coral: string;
     readonly slate: string;
@@ -31,6 +55,7 @@ export interface StudioTabsColors extends StudioColors {
     readonly energy: FourLevels;
     readonly sleep: FourLevels;
     readonly sleepNumber: FourLevels;
+    readonly marker: MarkerColors;
   };
   readonly mini: {
     readonly unlit: string;
@@ -79,6 +104,15 @@ export const studioTabsDarkColors: StudioTabsColors = {
   ground: "#111111",
   closedTab: "#151515",
   hoveredTab: "#1c1c1c",
+  toggleHover: { surface: "#2c2c2c", edge: "#3d3d3d" },
+  segments: { track: "#222222", pill: "#3a3a3a", hover: "#2c2c2c" },
+  compare: { rowHover: "#202020", axis: "#333333" },
+  dial: {
+    track: "#262626",
+    tick: "#5a5a5a",
+    arc: studioWideDarkColors.coralMark,
+    end: "#ffffff",
+  },
   tabName: { coral: studioWideDarkColors.coralText, slate: SLATE.dark.four },
   matrix: {
     ...studioWideDarkColors.matrix,
@@ -90,6 +124,10 @@ export const studioTabsDarkColors: StudioTabsColors = {
     energy: SLEEP_CORAL.dark,
     sleep: SLEEP_CORAL.dark,
     sleepNumber: SLEEP_NUMBER.dark,
+    marker: {
+      icon: studioWideDarkColors.text,
+      halo: studioWideDarkColors.window,
+    },
   },
   dot: { ...studioDarkColors.dot, empty: "#333333" },
   mini: { unlit: "#26262a", lit: "#6a6a6a", drink: "#c4563f" },
@@ -100,6 +138,18 @@ export const studioTabsLightColors: StudioTabsColors = {
   ground: "#f7f7f7",
   closedTab: "#eeeeee",
   hoveredTab: "#e6e6e6",
+  toggleHover: {
+    surface: "#e6e6e6",
+    edge: studioWideLightColors.secondary,
+  },
+  segments: { track: "#f0f0f0", pill: "#ffffff", hover: "#e6e6e6" },
+  compare: { rowHover: "#f7f7f7", axis: "#d9d9d9" },
+  dial: {
+    track: "#eeeeee",
+    tick: "#a0a0a0",
+    arc: studioWideLightColors.coralMark,
+    end: "#ffffff",
+  },
   tabName: {
     coral: studioWideLightColors.coralText,
     slate: SLATE.light.four,
@@ -114,6 +164,10 @@ export const studioTabsLightColors: StudioTabsColors = {
     energy: SLEEP_CORAL.light,
     sleep: SLEEP_CORAL.light,
     sleepNumber: SLEEP_NUMBER.light,
+    marker: {
+      icon: studioWideLightColors.text,
+      halo: studioWideLightColors.window,
+    },
   },
   dot: { ...studioLightColors.dot, empty: "#e0e0e0" },
   mini: { unlit: "#dcdcdc", lit: "#808080", drink: "#cc5a43" },
@@ -174,6 +228,33 @@ export const studioTabsSizesPx = {
   miniStackGap: 3,
   miniStageGap: 3,
   chip: 26,
+  labelShift: 6,
+  segment: 26,
+  segmentPad: 3,
+  dumbbell: 14,
+  dumbbellDot: 9,
+  dumbbellRing: 2,
+  dumbbellLine: 2,
+  compareShift: 5,
+  dial: 220,
+  dialRing: 12,
+  dialTick: 5,
+  dialTickLong: 10,
+  dialTickGap: 4,
+  dialLabelGap: 12,
+  dialEnd: 3,
+  dialSide: 150,
+  marker: 7,
+  markerHalo: 1,
+  markerOutset: 2,
+  markerKey: 12,
+  revealShift: 6,
+  info: 16,
+  infoBox: 340,
+  infoGap: 4,
+  infoMargin: 8,
+  keyGap: 2,
+  columnFoot: 56,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -187,16 +268,46 @@ export const studioTabsMotionMs = {
   tabHover: 280,
   wave: 600,
   waveStep: 24,
+  listLine: 300,
+  listLineStep: 40,
+  listLineExtra: 120,
+  labelSwap: 220,
+  listRow: 320,
+  segmentSlide: 320,
+  compareMove: 450,
+  compareSwap: 220,
+  lineDraw: 500,
+  lineDrawDelay: 150,
+  dialDraw: 1100,
+  dialDrawDelay: 150,
+  dialEndFade: 200,
+  dialCount: 900,
+  reveal: 300,
+  markerFade: 200,
+  markerFadeDelay: 150,
 } as const;
 
+const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
+
 export const studioTabsEasings = {
-  tabHover: [0.2, 0.8, 0.2, 1],
+  tabHover: SETTLING,
   wave: [0.3, 0.7, 0.3, 1],
+  list: SETTLING,
+  compare: SETTLING,
+  fade: [0.4, 0, 0.2, 1],
+  dialDraw: SETTLING,
+  countUp: [0, 0, 0.58, 1],
+  reveal: SETTLING,
 } as const satisfies Readonly<Record<string, CubicBezierPoints>>;
 
 export const studioTabsFactors = {
   waveScale: 1.3,
   waveBrightness: 1.4,
+  listLineFirst: 1.25,
+  listLineSecond: 0.7,
+  listLineThird: 1.1,
+  dotGrow: 1.25,
+  press: 0.94,
 } as const;
 
 export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;

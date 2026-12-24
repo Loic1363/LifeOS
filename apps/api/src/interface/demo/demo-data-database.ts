@@ -1,5 +1,6 @@
 import { PrismaPlanRepository } from "../../infrastructure/database/prisma-plan-repository.js";
 import type { Clock } from "../../application/clock.js";
+import type { SettingsRepository } from "../../application/settings/settings-repository.js";
 import { DemoDataSeeding } from "../../application/demo/demo-data-seeding.js";
 import { SystemClock } from "../../infrastructure/clock/system-clock.js";
 import { createPrismaClient } from "../../infrastructure/database/create-prisma-client.js";
@@ -27,14 +28,17 @@ export { defaultEntryDate } from "../../domain/calendar/entry-date.js";
 export interface DemoDataDatabase {
   readonly clock: Clock;
   readonly seeding: DemoDataSeeding;
+  readonly settings: SettingsRepository;
   close(): Promise<void>;
 }
 
 export function openDemoDataDatabase(databaseUrl: string): DemoDataDatabase {
   const prisma = createPrismaClient(databaseUrl);
   const clock = new SystemClock();
+  const settings = new PrismaSettingsRepository(prisma);
   return {
     clock,
+    settings,
     seeding: new DemoDataSeeding(
       new PrismaDayLogRepository(prisma),
       new PrismaGoalsRepository(prisma),
@@ -50,7 +54,7 @@ export function openDemoDataDatabase(databaseUrl: string): DemoDataDatabase {
       new PrismaGymRepository(prisma),
       new PrismaMilestonesRepository(prisma),
       new PrismaRewardsRepository(prisma),
-      new PrismaSettingsRepository(prisma),
+      settings,
       new PrismaProfileRepository(prisma),
       new PrismaPlanRepository(prisma),
       new PrismaFreshStartRepository(prisma),

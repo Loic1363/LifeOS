@@ -25,6 +25,7 @@ export interface EventDetails {
   readonly title: string;
   readonly notes: string | null;
   readonly allDay: boolean;
+  readonly dayOff: boolean;
   readonly startDate: CalendarDate;
   readonly startMinute: number | null;
   readonly endDate: CalendarDate;
@@ -41,6 +42,7 @@ export interface EventDraft {
   readonly title: string;
   readonly notes: string | null;
   readonly allDay: boolean;
+  readonly dayOff: boolean;
   readonly startDate: string;
   readonly startTime: string | null;
   readonly endDate: string;
@@ -112,6 +114,9 @@ function validateTimedTimes(
   draft: EventDraft,
   collector: IssueCollector,
 ): Minutes {
+  if (draft.dayOff) {
+    collector.add(["dayOff"], "a day off is an all-day event");
+  }
   return {
     startMinute: requiredMinute(draft.startTime, "startTime", collector),
     endMinute: requiredMinute(draft.endTime, "endTime", collector),
@@ -180,6 +185,7 @@ export function createEventDetails(draft: EventDraft): Validated<EventDetails> {
     title,
     notes,
     allDay: draft.allDay,
+    dayOff: draft.dayOff,
     startDate,
     ...minutes,
     endDate,

@@ -1,4 +1,11 @@
-import type { ReactElement, ReactNode } from "react";
+import {
+  useCallback,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { RowPlotContext, sameRowPlot, type RowPlot } from "./row-plot";
 import styles from "./StudioBoard.module.css";
 
 export type BoardLayout = "thirds" | "wide-first" | "wide-last";
@@ -23,13 +30,44 @@ export function BoardStack({
   return <div className={styles["stack"]}>{children}</div>;
 }
 
-export function BoardRow({
+function AlignedRow({
   layout,
   children,
 }: {
   layout: BoardLayout;
   children: ReactNode;
 }): ReactElement {
+  const [plot, setPlot] = useState<RowPlot | null>(null);
+  const report = useCallback((next: RowPlot) => {
+    setPlot((before) => (sameRowPlot(before, next) ? before : next));
+  }, []);
+  const sharing = useMemo(() => ({ plot, report }), [plot, report]);
+  return (
+    <RowPlotContext.Provider value={sharing}>
+      <div
+        className={styles["row"]}
+        data-layout={layout}
+        data-part="board-row"
+        data-plots="aligned"
+      >
+        {children}
+      </div>
+    </RowPlotContext.Provider>
+  );
+}
+
+export function BoardRow({
+  layout,
+  alignPlots = false,
+  children,
+}: {
+  layout: BoardLayout;
+  alignPlots?: boolean;
+  children: ReactNode;
+}): ReactElement {
+  if (alignPlots) {
+    return <AlignedRow layout={layout}>{children}</AlignedRow>;
+  }
   return (
     <div className={styles["row"]} data-layout={layout} data-part="board-row">
       {children}

@@ -1,0 +1,63 @@
+.area {
+  position: relative;
+  display: inline-flex;
+  align-self: center;
+}
+
+.button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--studio-size-info);
+  height: var(--studio-size-info);
+  padding: 0;
+  border: var(--border-hairline) solid var(--studio-color-edge);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--studio-color-secondary);
+  cursor: help;
+}
+
+.glyph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.area[data-open="true"] .button {
+  border-color: var(--studio-color-secondary);
+  color: var(--studio-color-text);
+}
+
+.box {
+  --shift: 0;
+  --room: var(--studio-size-info-box);
+
+  position: absolute;
+  left: var(--shift);
+  z-index: 2;
+  width: max-content;
+  max-width: min(var(--studio-size-info-box), var(--room));
+}
+
+.box[data-side="below"] {
+  top: 100%;
+  padding-top: var(--studio-size-info-gap);
+}
+
+.box[data-side="above"] {
+  bottom: 100%;
+  padding-bottom: var(--studio-size-info-gap);
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hairline) solid var(--studio-color-edge);
+  border-radius: var(--studio-radius-chip);
+  background: var(--studio-color-raised);
+  box-shadow: var(--shadow-overlay);
+  color: var(--studio-color-text);
+  font: var(--studio-text-note);
+}

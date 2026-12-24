@@ -119,7 +119,7 @@ describe("formatDemoSummary", () => {
       "  Goals: alcohol 7 drinks at most and 5 alcohol-free days a week, running 20 km a week, weight change −0.4 kg a week",
       "  Weight plan: 101 kg on 2026-11-13 to 80 kg on 2027-11-13",
       `  Garmin: 390 daily summaries, 390 nights, ${String(summary.garmin.runs)} runs`,
-      '  Calendar: "My calendar" alone, with 16 events',
+      '  Calendar: "My calendar" alone, with 17 events',
       "  Learning: The Office with 72 episodes and 43 viewings, 4 books, 3 videos",
       `  Vocabulary: ${String(summary.vocabulary.words)} words with ${String(summary.vocabulary.senses)} senses and ${String(summary.vocabulary.sightings)} sightings`,
       `  Gym: 2 routines, ${String(summary.gym.workouts)} workouts with ${String(summary.gym.sets)} sets`,

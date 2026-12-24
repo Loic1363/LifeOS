@@ -7,6 +7,7 @@ import {
   CALENDAR_REPOSITORY,
   type CalendarRepository,
 } from "../../application/calendars/calendar-repository.js";
+import { ListDayMarks } from "../../application/calendars/list-day-marks.js";
 import { ListOccurrences } from "../../application/calendars/list-occurrences.js";
 import { ManageCalendarEvents } from "../../application/calendars/manage-calendar-events.js";
 import { ManageCalendars } from "../../application/calendars/manage-calendars.js";
@@ -46,6 +47,19 @@ import { CalendarController } from "./calendar.controller.js";
         calendars: CalendarRepository,
       ) => new ManageCalendarEvents(events, calendars),
       inject: [CALENDAR_EVENT_REPOSITORY, CALENDAR_REPOSITORY],
+    },
+    {
+      provide: ListDayMarks,
+      useFactory: (
+        calendars: CalendarRepository,
+        events: CalendarEventRepository,
+        dayLogs: DayLogRepository,
+      ) => new ListDayMarks(calendars, events, dayLogs),
+      inject: [
+        CALENDAR_REPOSITORY,
+        CALENDAR_EVENT_REPOSITORY,
+        DAY_LOG_REPOSITORY,
+      ],
     },
     {
       provide: ListOccurrences,

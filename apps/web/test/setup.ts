@@ -8,6 +8,7 @@ beforeEach(() => {
   HTMLCanvasElement.prototype.getContext = (() =>
     null) as HTMLCanvasElement["getContext"];
   Element.prototype.scrollIntoView = () => undefined;
+  Element.prototype.scrollBy = () => undefined;
 });
 
 afterEach(() => {

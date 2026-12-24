@@ -9,6 +9,7 @@ import styles from "./StudioBlock.module.css";
 export interface StudioBlockProps {
   title: string;
   note?: string | undefined;
+  action?: ReactNode;
   grow?: number;
   children: ReactNode;
 }
@@ -16,6 +17,7 @@ export interface StudioBlockProps {
 export function StudioBlock({
   title,
   note,
+  action,
   grow = 0,
   children,
 }: StudioBlockProps): ReactElement {
@@ -31,6 +33,7 @@ export function StudioBlock({
           {title}
         </h2>
         {note !== undefined && <p className={styles["note"]}>{note}</p>}
+        {action}
       </div>
       {children}
     </section>

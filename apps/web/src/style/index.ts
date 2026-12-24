@@ -47,7 +47,9 @@ export {
   type StudioLook,
 } from "./studio/studio-look";
 export {
+  studioTabsEasings,
   studioTabsMatrixWeeks,
+  studioTabsMotionMs,
   studioTabsSizesPx,
 } from "./studio/studio-tabs-tokens";
 export {

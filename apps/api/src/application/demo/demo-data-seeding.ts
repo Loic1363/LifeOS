@@ -1,4 +1,7 @@
-import { formatCalendarDate } from "../../domain/calendar/calendar-date.js";
+import {
+  type CalendarDate,
+  formatCalendarDate,
+} from "../../domain/calendar/calendar-date.js";
 import { defaultEntryDate } from "../../domain/calendar/entry-date.js";
 import type { Goals } from "../../domain/goals/goals.js";
 import { DEFAULT_SETTINGS } from "../../domain/settings/settings.js";
@@ -150,6 +153,10 @@ export class DemoDataSeeding {
       (await this.gym.holdsRecords()) ||
       (await this.plans.list()).length > 0
     );
+  }
+
+  async garminReaches(day: CalendarDate): Promise<boolean> {
+    return (await this.garminRecords.findDailySummaries(day, day)).length > 0;
   }
 
   async replaceEverythingWith(demo: DemoData): Promise<void> {

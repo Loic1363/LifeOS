@@ -1,0 +1,294 @@
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  margin: 0 calc(var(--space-2) * -1);
+  border-radius: var(--studio-radius-chip);
+  cursor: default;
+}
+
+.row:focus-visible {
+  outline-offset: calc(var(--border-focus) * -1);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-3);
+  min-width: 0;
+}
+
+.label {
+  grid-area: 1 / 1;
+  font: var(--studio-text-body-strong);
+}
+
+.figures,
+.reading {
+  grid-area: 1 / 2;
+  justify-self: end;
+}
+
+.figures {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.row[data-crowded="true"] .reading {
+  grid-column: 1 / -1;
+}
+
+.share {
+  color: var(--studio-color-text);
+  font: var(--studio-text-figure);
+}
+
+.detail {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.difference {
+  min-width: var(--studio-size-chip);
+  font: var(--studio-text-body-strong);
+  text-align: right;
+}
+
+.difference[data-judgement="better"] {
+  color: var(--studio-color-green);
+}
+
+.difference[data-judgement="worse"] {
+  color: var(--studio-color-coral-text);
+}
+
+.difference[data-judgement="even"],
+.difference[data-judgement="plain"] {
+  color: var(--studio-color-secondary);
+}
+
+.reading {
+  align-self: last baseline;
+  max-width: 100%;
+  color: var(--studio-color-text);
+  font: var(--studio-text-note);
+  text-align: right;
+  opacity: 0;
+  transform: translateY(var(--studio-size-compare-shift));
+}
+
+.readingPart {
+  white-space: nowrap;
+}
+
+.track {
+  --night: 0%;
+  --period: 0%;
+  --from: 0%;
+  --length: 0%;
+
+  position: relative;
+  display: block;
+  height: var(--studio-size-dumbbell);
+}
+
+.axis {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: var(--border-hairline) solid var(--studio-color-compare-axis);
+}
+
+.line {
+  position: absolute;
+  top: 50%;
+  left: var(--from);
+  width: var(--length);
+  height: var(--studio-size-dumbbell-line);
+  background: var(--studio-color-stage-light);
+  transform: translateY(-50%);
+}
+
+.row[data-stage="deep"] .label {
+  color: var(--studio-color-stage-deep);
+}
+
+.row[data-stage="deep"] .line,
+.row[data-stage="deep"] .filled {
+  background: var(--studio-color-stage-deep);
+}
+
+.row[data-stage="rem"] .label {
+  color: var(--studio-color-stage-rem);
+}
+
+.row[data-stage="rem"] .line,
+.row[data-stage="rem"] .filled {
+  background: var(--studio-color-stage-rem);
+}
+
+.row[data-stage="light"] .label {
+  color: var(--studio-color-stage-light);
+}
+
+.row[data-stage="light"] .line,
+.row[data-stage="light"] .filled {
+  background: var(--studio-color-stage-light);
+}
+
+.row[data-stage="awake"] .label {
+  color: var(--studio-color-stage-awake);
+}
+
+.row[data-stage="awake"] .line,
+.row[data-stage="awake"] .filled {
+  background: var(--studio-color-stage-awake);
+}
+
+.hollow,
+.filled {
+  position: absolute;
+  top: 50%;
+  width: var(--studio-size-dumbbell-dot);
+  height: var(--studio-size-dumbbell-dot);
+  border-radius: var(--radius-full);
+  transform: translate(-50%, -50%);
+}
+
+.hollow {
+  left: var(--period);
+  border: var(--studio-size-dumbbell-ring) solid var(--studio-color-secondary);
+  background: var(--studio-color-window);
+}
+
+.hollow[data-judgement="better"] {
+  border-color: var(--studio-color-green);
+}
+
+.hollow[data-judgement="worse"] {
+  border-color: var(--studio-color-coral-text);
+}
+
+.filled {
+  left: var(--night);
+}
+
+.row[data-pinned="true"],
+.row:focus-visible {
+  background: var(--studio-color-compare-row-hover);
+}
+
+.row[data-pinned="true"] .hollow,
+.row[data-pinned="true"] .filled,
+.row:focus-visible .hollow,
+.row:focus-visible .filled {
+  transform: translate(-50%, -50%) scale(var(--studio-factor-dot-grow));
+}
+
+.row[data-pinned="true"] .figures,
+.row:focus-visible .figures {
+  opacity: 0;
+  transform: translateY(calc(var(--studio-size-compare-shift) * -1));
+}
+
+.row[data-pinned="true"] .reading,
+.row:focus-visible .reading {
+  opacity: 1;
+  transform: none;
+}
+
+.row[data-crowded="true"][data-pinned="true"] .label,
+.row[data-crowded="true"]:focus-visible .label {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--studio-color-compare-row-hover);
+  }
+
+  .row:hover .hollow,
+  .row:hover .filled {
+    transform: translate(-50%, -50%) scale(var(--studio-factor-dot-grow));
+  }
+
+  .row:hover .figures {
+    opacity: 0;
+    transform: translateY(calc(var(--studio-size-compare-shift) * -1));
+  }
+
+  .row:hover .reading {
+    opacity: 1;
+    transform: none;
+  }
+
+  .row[data-crowded="true"]:hover .label {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    transition: background-color var(--studio-motion-tab-hover)
+      var(--studio-ease-compare);
+  }
+
+  .label,
+  .figures,
+  .reading {
+    transition:
+      opacity var(--studio-motion-compare-swap) var(--studio-ease-compare),
+      transform var(--studio-motion-compare-swap) var(--studio-ease-compare);
+  }
+
+  .hollow {
+    transition:
+      left var(--studio-motion-compare-move) var(--studio-ease-compare),
+      border-color var(--studio-motion-compare-move) var(--studio-ease-compare),
+      transform var(--studio-motion-compare-swap) var(--studio-ease-compare);
+  }
+
+  .filled {
+    transition: transform var(--studio-motion-compare-swap)
+      var(--studio-ease-compare);
+  }
+
+  .line {
+    transform-origin: left center;
+    transition:
+      left var(--studio-motion-compare-move) var(--studio-ease-compare),
+      width var(--studio-motion-compare-move) var(--studio-ease-compare);
+    animation: draw var(--studio-motion-line-draw) var(--studio-ease-compare)
+      var(--studio-motion-line-draw-delay) both;
+  }
+
+  .line[data-draw-from="right"] {
+    transform-origin: right center;
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: translateY(-50%) scaleX(0);
+  }
+
+  to {
+    transform: translateY(-50%) scaleX(1);
+  }
+}

@@ -40,7 +40,7 @@ function titlesOn(date: CalendarDate): readonly string[] {
 }
 
 describe("generateDemoCalendar", () => {
-  it('fills "My calendar" alone, with every source and sixteen events', () => {
+  it('fills "My calendar" alone, with every source and seventeen events', () => {
     const calendar = generateDemoCalendar(SATURDAY);
 
     expect(calendar.details).toEqual({
@@ -54,7 +54,22 @@ describe("generateDemoCalendar", () => {
         workouts: true,
       },
     });
-    expect(calendar.events).toHaveLength(16);
+    expect(calendar.events).toHaveLength(17);
+  });
+
+  it("holds one day off, on the Friday of the week before", () => {
+    const daysOff = generateDemoCalendar(SATURDAY).events.filter(
+      ({ dayOff }) => dayOff,
+    );
+
+    expect(
+      daysOff.map(({ title, allDay, startDate, endDate }) => [
+        title,
+        allDay,
+        startDate,
+        endDate,
+      ]),
+    ).toEqual([["Day off", true, "2026-11-06", "2026-11-06"]]);
   });
 
   it("is deterministic for the same today, and the same for every day of a week", () => {

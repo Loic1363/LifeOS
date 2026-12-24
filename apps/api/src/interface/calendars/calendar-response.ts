@@ -4,13 +4,16 @@ import {
   type CalendarEventFields,
   type CalendarFields,
   type CalendarsResponse,
+  type DayMarksResponse,
   type OccurrencesResponse,
   calendarEventSchema,
   calendarSchema,
   calendarsResponseSchema,
+  dayMarksResponseSchema,
   occurrencesResponseSchema,
 } from "@lifeos/contracts";
 import type { CalendarWithEventCount } from "../../application/calendars/calendar-repository.js";
+import type { DayMarkList } from "../../application/calendars/list-day-marks.js";
 import type { OccurrenceList } from "../../application/calendars/list-occurrences.js";
 import type { CalendarList } from "../../application/calendars/manage-calendars.js";
 import {
@@ -53,6 +56,7 @@ export function toEventDraft(fields: CalendarEventFields): EventDraft {
     title: fields.title,
     notes: fields.notes,
     allDay: fields.allDay,
+    dayOff: fields.dayOff,
     startDate: fields.startDate,
     startTime: fields.startTime,
     endDate: fields.endDate,
@@ -93,6 +97,7 @@ export function toEventResponse(event: CalendarEvent): CalendarEventResponse {
     title: event.title,
     notes: event.notes,
     allDay: event.allDay,
+    dayOff: event.dayOff,
     startDate: formatCalendarDate(event.startDate),
     startTime: optionalTime(event.startMinute),
     endDate: formatCalendarDate(event.endDate),
@@ -147,5 +152,20 @@ export function toOccurrencesResponse(
     to: formatCalendarDate(list.to),
     occurrences: list.occurrences.map(occurrenceFields),
     periods: list.periods.map(toPeriodResponse),
+  });
+}
+
+export function toDayMarksResponse(list: DayMarkList): DayMarksResponse {
+  return dayMarksResponseSchema.parse({
+    country: list.country,
+    from: formatCalendarDate(list.from),
+    to: formatCalendarDate(list.to),
+    days: list.days.map((day) => ({
+      date: formatCalendarDate(day.date),
+      publicDays: day.publicDays.map(({ key, kind }) => ({ key, kind })),
+      dayOff: day.dayOff,
+      outings: day.outings,
+      alcoholicDrinks: day.alcoholicDrinks,
+    })),
   });
 }

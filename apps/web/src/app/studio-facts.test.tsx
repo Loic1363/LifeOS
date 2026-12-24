@@ -14,6 +14,9 @@ interface Fact {
   readonly studio: string;
   readonly on: string;
   readonly inBoxOf?: string;
+  readonly inHeaderOf?: string;
+  readonly inKeyOf?: string;
+  readonly afterChoosing?: string;
 }
 
 const DRINKS_FACTS: readonly Fact[] = [
@@ -327,7 +330,7 @@ const SLEEP_FACTS: readonly Fact[] = [
   {
     fact: "the score of last night",
     atlas: "an average score of 76. Last night 80.",
-    studio: "Score 80 of 100 · 4 above the 28-night avg",
+    studio: "Score 80",
     on: "last-night",
   },
   {
@@ -360,12 +363,17 @@ const SLEEP_FACTS: readonly Fact[] = [
 const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
   {
     fact: "the time slept, which the sentence gave",
-    studio: "You slept7 h12 min",
+    studio: "7 h 12 min",
     on: "last-night",
   },
   {
     fact: "the bedtime and the wake time, which the sentence gave",
     studio: "22:45 → 06:19",
+    on: "last-night",
+  },
+  {
+    fact: "the time asleep and the wake time on the dial",
+    studio: "24-hour dial: asleep 22:45, up 06:19, 7 h 12 min",
     on: "last-night",
   },
   {
@@ -375,7 +383,7 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
   },
   {
     fact: "the score against its average, which the ring gave",
-    studio: "Score 80 of 100 · 4 above the 28-night avg",
+    studio: "+4 vs 28-night avg",
     on: "last-night",
   },
   {
@@ -390,9 +398,75 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
     inBoxOf: "Score every night",
   },
   {
-    fact: "the stages of the night with their 7-night average",
-    studio: "Deep1 h 30 min20%Avg 1 h 30 min · 6 n",
+    fact: "the average score of 30 nights and its scored nights, which a chip gave",
+    studio: "Avg 76 · 28 of 30 n",
     on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the best score of 30 nights, which a chip gave",
+    studio: "Best 80",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the average score of 7 nights and its scored nights, which a line gave",
+    studio: "7 nights: avg 78, 5 of 7 scored",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the 30-night average beside the title, with the nights it covers",
+    studio: "avg7628 n",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the best score beside the title",
+    studio: "best80",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the 7-night average beside the title, with the nights it covers",
+    studio: "5 n78",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the levels of the score, which the legend gave",
+    studio: "Under 6060 to 7980 to 8990 and over",
+    on: "last-night",
+    inKeyOf: "Score every night",
+  },
+  {
+    fact: "a night without a score and a night not recorded, which the legend gave",
+    studio: "No scoreNot recorded",
+    on: "last-night",
+    inKeyOf: "Score every night",
+  },
+  {
+    fact: "the meaning of each marker of a night",
+    studio: "Public holiday or eveDay offOutingAlcoholic drinks",
+    on: "last-night",
+    inKeyOf: "Score every night",
+  },
+  {
+    fact: "the stages of the night with their 7-night average",
+    studio: "6 n 20% (1 h 30) → last 20% (1 h 30)",
+    on: "last-night",
+  },
+  {
+    fact: "the stages of the night against the previous night",
+    studio: "Prev 23% (1 h 42) → last 23% (1 h 42)",
+    on: "last-night",
+    afterChoosing: "Previous night",
+  },
+  {
+    fact: "the stages of the night against their 30-night average",
+    studio: "29 n 54% (4 h 00) → last 54% (4 h 00)",
+    on: "last-night",
+    afterChoosing: "30-night average",
   },
   {
     fact: "the way to another night",
@@ -794,11 +868,41 @@ describe("the facts of sleep in tabs", () => {
           ? readAllDays(within(main).getByRole("figure", { name: inBoxOf }))
           : [],
       );
-      const spoken = [spokenTextOf(main), ...boxes].join("\n");
+      const first = spokenTextOf(main);
+      const chosen = [
+        ...new Set(
+          SLEEP_FACTS_IN_TABS.flatMap(({ on, afterChoosing }) =>
+            on === tab && afterChoosing !== undefined ? [afterChoosing] : [],
+          ),
+        ),
+      ].map((name) => {
+        fireEvent.click(within(main).getByRole("radio", { name }));
+        return spokenTextOf(main);
+      });
+      const spoken = [first, ...boxes, ...chosen].join("\n");
+      const headerOf = (chart: string): string =>
+        within(main)
+          .getByRole("figure", { name: chart })
+          .querySelector('[data-part="reveal-heading"]')?.textContent ?? "";
+      const keyOf = (chart: string): string => {
+        const button = within(
+          within(main).getByRole("figure", { name: chart }),
+        ).getByRole("button", { name: "Key of the squares" });
+        fireEvent.focus(button);
+        const key = screen.getByRole("note").textContent;
+        fireEvent.blur(button);
+        return key;
+      };
+      const placeOf = ({ inHeaderOf, inKeyOf }: Omit<Fact, "atlas">): string =>
+        inHeaderOf !== undefined
+          ? headerOf(inHeaderOf)
+          : inKeyOf !== undefined
+            ? keyOf(inKeyOf)
+            : spoken;
 
       expect(
         SLEEP_FACTS_IN_TABS.filter(
-          ({ on, studio }) => on === tab && !spoken.includes(studio),
+          (each) => each.on === tab && !placeOf(each).includes(each.studio),
         ).map(({ fact }) => fact),
       ).toEqual([]);
     },

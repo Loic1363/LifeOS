@@ -49,6 +49,7 @@ function event(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
     title: "Team meeting",
     notes: null,
     allDay: false,
+    dayOff: false,
     startDate: day("2026-11-16"),
     startMinute: 600,
     endDate: day("2026-11-16"),

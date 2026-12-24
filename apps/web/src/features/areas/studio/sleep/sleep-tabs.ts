@@ -1,6 +1,7 @@
 import type {
   AreaInsightsResponse,
   CalendarDateText,
+  DayMark,
   GarminDay,
 } from "@lifeos/contracts";
 import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
@@ -73,4 +74,5 @@ export interface SleepTabData {
   readonly averages: SleepAverages;
   readonly insights: AreaInsightsResponse | undefined;
   readonly goals: SleepGoals;
+  readonly dayMarks: readonly DayMark[];
 }
