@@ -304,8 +304,24 @@ describe("calendarEventInputSchema", () => {
     expect(calendarEventInputSchema.parse(TIMED_EVENT)).toEqual({
       ...TIMED_EVENT,
       notes: null,
+      dayOff: false,
       recurrence: null,
     });
+  });
+
+  it("carries whether an event is a day off", () => {
+    expect(
+      calendarEventInputSchema.parse({
+        ...TIMED_EVENT,
+        allDay: true,
+        dayOff: true,
+        startTime: null,
+        endTime: null,
+      }).dayOff,
+    ).toBe(true);
+    expect(
+      issuePaths(calendarEventInputSchema, { ...TIMED_EVENT, dayOff: "yes" }),
+    ).toEqual(["dayOff"]);
   });
 
   it("accepts an all-day event without times", () => {

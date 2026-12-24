@@ -1,5 +1,8 @@
 import {
   AUTOMATIC_SOURCES as CONTRACT_AUTOMATIC_SOURCES,
+  DAY_MARKS_RANGE_MAX_DAYS,
+  HOLIDAY_COUNTRIES as CONTRACT_HOLIDAY_COUNTRIES,
+  PUBLIC_DAY_KEYS,
   CALENDAR_COLORS as CONTRACT_CALENDAR_COLORS,
   CALENDAR_NAME_MAX_LENGTH as CONTRACT_CALENDAR_NAME_MAX_LENGTH,
   CALENDAR_NAME_MIN_LENGTH as CONTRACT_CALENDAR_NAME_MIN_LENGTH,
@@ -45,6 +48,10 @@ import {
   EVENT_TITLE_MIN_LENGTH,
 } from "../domain/calendars/event.js";
 import { OCCURRENCE_KINDS } from "../domain/calendars/occurrence.js";
+import {
+  HOLIDAY_COUNTRIES,
+  publicDaysOf,
+} from "../domain/calendars/public-days.js";
 import { planCalendarOccurrence } from "../domain/calendars/plan-occurrences.js";
 import {
   RECURRENCE_FREQUENCIES,
@@ -115,6 +122,14 @@ describe("the calendar rules of the contracts and of the API", () => {
   it("agree on the occurrences", () => {
     expect(CONTRACT_OCCURRENCE_KINDS).toEqual(OCCURRENCE_KINDS);
     expect(CONTRACT_OCCURRENCE_RANGE_MAX_DAYS).toBe(OCCURRENCE_RANGE_MAX_DAYS);
+  });
+
+  it("agree on the countries, the public days and the range of the day marks", () => {
+    expect(CONTRACT_HOLIDAY_COUNTRIES).toEqual(HOLIDAY_COUNTRIES);
+    expect(publicDaysOf("BE", 2026).map(({ key }) => key)).toEqual(
+      PUBLIC_DAY_KEYS,
+    );
+    expect(DAY_MARKS_RANGE_MAX_DAYS).toBe(OCCURRENCE_RANGE_MAX_DAYS);
   });
 
   it("carry the same fields in an occurrence", () => {

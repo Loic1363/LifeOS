@@ -416,6 +416,16 @@ ADR-0018, ADR-0020 and ADR-0038. The calendar looks ahead and back in two views,
 | Web, features | `features/calendar`: `calendar-view` (the views, the range, the former `day` and `workWeek` addresses shown as the week), `calendar-day-model` (the entries of a day in a fixed order: routines with their state, events and holidays, outings, workouts and runs, and inside each the entries with a time first; the weight when it was really logged; the periods over a week; the detail of a day), `routines-filter` (the "Routines" switch, kept in the browser under `lifeos.calendar.routines` and marked "Routines hidden" when off), `DayDetails` (everything of a day with Done, Decline and Postpone on a routine, the periods with their progress, "New event" and "New routine", which opens the routine form with that weekday), `CalendarPage` (the day opens in a side panel, or under the grid in the month of a phone), `EventPanel`, `CalendarPanel`. |
 | Web, app | `CalendarRoute` at `/calendar` with `?view=`, `?date=` and `?day=`, the open day. |
 
+### Days off and day marks
+
+| Layer | Content |
+|---|---|
+| Database | `calendar_event.day_off`, false by default; a check keeps it on all-day events only. |
+| Domain | `domain/calendars/event` refuses a day off on a timed event. `domain/calendars/public-days` gives the public days of a year by country (`HolidayCountry`, Belgium only and the default, no setting yet): the ten Belgian holidays of `belgian-holidays`, Easter included, and the eves of 24 and 31 December. `domain/calendars/day-marks` gathers the reasons of each day of a range: its public days, a day off from any event of any calendar (repeats and spans included), its outings and its alcoholic drinks, and keeps only the days with one. |
+| Application and interface | `ListDayMarks` and `GET /api/calendar/day-marks?from=&to=`, 400 days at most, which answers with its country. |
+| Contracts | `calendar/day-marks.ts`; `dayOff` on events. |
+| Web | `features/areas/studio/sleep/night-marks`: a night belongs to the day before the one it is dated, the evening it starts on; its marker is the first of star (holiday or eve), sun (day off), people (outing) and glass (drinks), and its box lists every reason. `ui/studio/DayMatrix` draws the marker as a badge on the corner of a square; `ui/studio/RevealHeading` and `InfoTip` are the header that reveals its figures and the "i" with its key. |
+
 
 ## Chart insights
 ADR-0027. Each chart of an area page shows one sentence in its header and one marker on the period the sentence is about.

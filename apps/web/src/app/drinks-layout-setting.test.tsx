@@ -7,6 +7,7 @@ import {
   renderStyled,
   STUDIO_TODAY,
 } from "../../test/studio-fixtures";
+import { setViewportWidth, WIDE_VIEWPORT_WIDTH } from "../../test/viewport";
 
 let api: FakeApi;
 
@@ -46,6 +47,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  setViewportWidth(WIDE_VIEWPORT_WIDTH);
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -170,6 +172,7 @@ describe("the layout of Drinks", () => {
     ["studio", "/areas/sleep"],
     ["studio", "/areas/sleep?view=all-nights"],
   ] as const)("changes nothing in %s on %s", async (styleId, path) => {
+    setViewportWidth(WIDE_VIEWPORT_WIDTH, { reducedMotion: true });
     renderStyled(api, path, { styleId, drinksLayout: "tabs" });
     const inTabs = await stableMain();
     cleanup();

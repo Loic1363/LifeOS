@@ -118,6 +118,7 @@ const eventFields = {
   title: z.string().min(EVENT_TITLE_MIN_LENGTH).max(EVENT_TITLE_MAX_LENGTH),
   notes: z.string().max(EVENT_NOTES_MAX_LENGTH).nullable().default(null),
   allDay: z.boolean(),
+  dayOff: z.boolean().default(false),
   startDate: calendarDateSchema,
   startTime: timeOfDaySchema.nullable().default(null),
   endDate: calendarDateSchema,

@@ -58,6 +58,7 @@ import {
 import {
   PREVIEW_BIRTHDAY,
   PREVIEW_BIRTHDAY_IN_DAYS,
+  PREVIEW_DAY_OFF,
   PREVIEW_TRIP,
   generatePreviewCalendar,
 } from "./preview-calendar.ts";
@@ -543,12 +544,12 @@ describe("the preview demo data", () => {
     ).toBe("2026-11-30 to 2026-12-06: 2 of 3 times, open");
   });
 
-  it("holds nine events from 24 days back to 17 days ahead, with a yearly birthday in 5 days and a trip of two days", () => {
+  it("holds ten events from 24 days back to 17 days ahead, with a day off 12 days back, a yearly birthday in 5 days and a trip of two days", () => {
     const { details, events } = PREVIEW.calendar;
     const inDays = (days: number) => formatCalendarDate(addDays(TODAY, days));
 
     expect(details).toEqual(DEFAULT_CALENDAR);
-    expect(events).toHaveLength(9);
+    expect(events).toHaveLength(10);
     expect(
       events.map((event) => [
         event.title,
@@ -560,6 +561,7 @@ describe("the preview demo data", () => {
     ).toEqual([
       ["Parents visiting", inDays(-24), inDays(-23), true, null],
       ["Team lunch", inDays(-16), inDays(-16), false, null],
+      [PREVIEW_DAY_OFF, inDays(-12), inDays(-12), true, null],
       ["Dentist", inDays(-9), inDays(-9), false, null],
       ["Dinner with Nora", inDays(-3), inDays(-3), false, null],
       ["Car inspection", inDays(2), inDays(2), false, null],
@@ -598,6 +600,7 @@ describe("the preview demo data", () => {
     expect(shownBetween(TODAY, -24, 17)).toEqual([
       "Parents visiting",
       "Team lunch",
+      PREVIEW_DAY_OFF,
       "Dentist",
       "Dinner with Nora",
       "Car inspection",
@@ -611,7 +614,7 @@ describe("the preview demo data", () => {
       expect(
         shownBetween(today, PREVIEW_BIRTHDAY_IN_DAYS, PREVIEW_BIRTHDAY_IN_DAYS),
       ).toEqual([PREVIEW_BIRTHDAY]);
-      expect(shownBetween(today, -24, 17)).toHaveLength(9);
+      expect(shownBetween(today, -24, 17)).toHaveLength(10);
     }
   });
 
@@ -639,8 +642,8 @@ describe("the preview demo data", () => {
         calendar.name,
         calendar.eventCount,
       ]),
-    ).toEqual([["My calendar", 9]]);
-    expect(await calendarEvents.count()).toBe(9);
+    ).toEqual([["My calendar", 10]]);
+    expect(await calendarEvents.count()).toBe(10);
   });
 
   it('names the profile "Alex", a fictional name, without a birth date or a height', () => {

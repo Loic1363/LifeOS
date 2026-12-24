@@ -88,6 +88,47 @@ export const studioSleepTabs = {
         : `${nights(count)}: avg ${String(average)}, ${String(scored)} of ${String(count)} scored`,
     bestNight: (count: number) => `Best in ${nights(count)}`,
     scoreOf: (score: number) => `Score ${String(score)}`,
+    header: {
+      average: "avg",
+      best: "best",
+      nights: (count: number) => `${String(count)} n`,
+      info: "Key of the squares",
+    },
+    key: {
+      levels: {
+        below: (value: number) => `Under ${String(value)}`,
+        between: (from: number, to: number) =>
+          `${String(from)} to ${String(to)}`,
+        atLeast: (value: number) => `${String(value)} and over`,
+      },
+      markers: {
+        star: "Public holiday or eve",
+        sun: "Day off",
+        people: "Outing",
+        glass: "Alcoholic drinks",
+      },
+    },
+    reasons: {
+      publicDays: {
+        "new-years-day": "New Year's Day",
+        "easter-monday": "Easter Monday",
+        "labour-day": "Labor Day",
+        "ascension-day": "Ascension Day",
+        "whit-monday": "Whit Monday",
+        "national-day": "National Day",
+        assumption: "Assumption",
+        "all-saints-day": "All Saints' Day",
+        "armistice-day": "Armistice Day",
+        "christmas-eve": "Christmas Eve",
+        "christmas-day": "Christmas",
+        "new-years-eve": "New Year's Eve",
+      },
+      dayOff: "Day off",
+      outings: (count: number) =>
+        count === 1 ? "Outing" : `${String(count)} outings`,
+      drinks: (count: number) =>
+        `${String(count)} ${count === 1 ? "drink" : "drinks"}`,
+    },
     hoursPerNight: "Hours per night",
     scorePerWeek: "Score per week",
     weekScore: (average: number, scored: number) =>

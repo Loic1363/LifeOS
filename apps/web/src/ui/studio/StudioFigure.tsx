@@ -1,5 +1,6 @@
 import { useId, type ReactElement, type ReactNode } from "react";
 import type { ChartInsight } from "../charts/ChartFrame";
+import { RevealHeading, type RevealedHeader } from "./RevealHeading";
 import styles from "./StudioFigure.module.css";
 import { FigureChips, type FigureChip } from "./tabs/FigureChips";
 
@@ -13,6 +14,7 @@ export interface StudioFigureProps {
   insight?: ChartInsight | undefined;
   chips?: readonly FigureChip[] | undefined;
   aside?: ReactNode;
+  revealed?: RevealedHeader | undefined;
   level?: FigureLevel;
   children: (summaryId: string) => ReactNode;
 }
@@ -49,6 +51,7 @@ export function StudioFigure({
   insight,
   chips,
   aside,
+  revealed,
   level = "section",
   children,
 }: StudioFigureProps): ReactElement {
@@ -62,7 +65,14 @@ export function StudioFigure({
       data-level={level}
     >
       <figcaption className={styles["caption"]}>
-        {chips === undefined ? (
+        {revealed !== undefined ? (
+          <RevealHeading
+            title={title}
+            titleId={titleId}
+            level={Title}
+            {...revealed}
+          />
+        ) : chips === undefined ? (
           <Title id={titleId} className={styles["title"]}>
             {title}
           </Title>

@@ -21,10 +21,11 @@ import {
   STAGES,
 } from "../sleep-figures";
 import { placedInsight } from "../tabs/tab-insight";
-import { scoreChipsOf, sleepDialOf } from "./last-night-figures";
+import { scoreHeaderOf, sleepDialOf } from "./last-night-figures";
+import { MARKER_PRIORITY, nightMarksOf } from "./night-marks";
 import { SleepColumns, SleepMatrix } from "./SleepCharts";
 import { hoursPerNightChart, scorePerWeekChart } from "./sleep-columns";
-import { sleepMatrixOf } from "./sleep-matrices";
+import { scoreKeyOf, sleepMatrixOf } from "./sleep-matrices";
 import type { SleepTabData } from "./sleep-tabs";
 import {
   COMPARE_PERIODS,
@@ -109,9 +110,9 @@ function NightByNight({
 
 function ScoreEveryNight({ data }: { data: SleepTabData }): ReactElement {
   const wording = useWording();
-  const { history, nights, averages, insights, goals } = data;
+  const { history, nights, averages, insights, goals, dayMarks } = data;
   const placed = placedInsight(insights, "sleepScore");
-  const score = scoreChipsOf(nights, averages.score, wording);
+  const score = scoreHeaderOf(nights, averages.score, wording);
   const words = wording.messages.studioSleepTabs.lastNight;
   const figures = useMemo(() => {
     const details = new Map<string, string>();
@@ -131,10 +132,30 @@ function ScoreEveryNight({ data }: { data: SleepTabData }): ReactElement {
         before === undefined ? insightText : `${before} · ${insightText}`,
       );
     }
-    return sleepMatrixOf("score", history, goals.bedtime, details, wording);
+    const marks = nightMarksOf(
+      history.map(({ date }) => date),
+      dayMarks,
+      wording,
+    );
+    const matrix = sleepMatrixOf(
+      "score",
+      history,
+      goals.bedtime,
+      details,
+      wording,
+      marks,
+    );
+    return {
+      ...matrix,
+      legend:
+        matrix.legend === undefined
+          ? undefined
+          : { ...matrix.legend, entries: scoreKeyOf(wording) },
+    };
   }, [
     history,
     goals.bedtime,
+    dayMarks,
     nights.length,
     placed,
     score.best,
@@ -142,7 +163,18 @@ function ScoreEveryNight({ data }: { data: SleepTabData }): ReactElement {
     wording,
   ]);
   return (
-    <SleepMatrix figures={figures} chips={score.chips} lines={[score.line]} />
+    <SleepMatrix
+      figures={figures}
+      revealed={{
+        figures: score.figures,
+        spoken: score.spoken,
+        infoLabel: words.header.info,
+        markers: MARKER_PRIORITY.map((marker) => ({
+          marker,
+          label: words.key.markers[marker],
+        })),
+      }}
+    />
   );
 }
 

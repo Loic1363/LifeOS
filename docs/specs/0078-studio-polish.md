@@ -87,3 +87,35 @@ The project lead chose a 24-hour dial for the first block of the Last night tab 
 6. prefers-reduced-motion: everything shown at once. Both languages. Sizes, colours, durations and easings are Studio tokens. The facts of the block (duration, asleep and wake times, score, its gap to the 30-night average, best in N nights) stay; the list-of-facts test follows.
 7. The column keeps its height; nothing overlaps the bottom row.
 Checks: tests for the arc angles (including a night that crosses midnight and one that starts after midnight), the not-recorded state and reduced motion; screenshots at 1920 × 960 dark and light, one mid-animation, and the phone.
+
+Part 5 — "Score every night": header revealed on hover, and marked nights
+Read: the Last night tab, its "Score every night" block and day matrix, the Social outings data, the Drinks daily data, the Calendar data and its event types, the Studio tokens.
+
+A. Header (variant F of the project lead's prototype)
+1. The title "Score every night" stands alone, with a small round "i" beside it. The chips "Avg … · 30 of 30 n", "Best 87", the legend row and the "7 nights: …" line are removed from view.
+2. On hover or keyboard focus of the header, three figures slide in beside the title (opacity and 6 px from the left, 300 ms, cubic-bezier(.2,.8,.2,1)): "avg 76", "best 87", "7 n 81" (grey labels, white numbers; the real night counts as in Part 3 Correction 1 when nights are missing). Touch: a tap on the header shows them until the next tap.
+3. The "i" opens a small box (hover, focus, tap) holding the legend: the four score levels, "No score", "Not recorded", and the meaning of each marker of part B.
+4. Nothing is lost: the list-of-facts test reads these facts from the header and the box.
+
+B. Marked nights in the matrix
+1. A night is marked when the day it starts on (the evening before waking) is one of:
+   - a Belgian public holiday: 1 Jan, Easter Monday, 1 May, Ascension, Whit Monday, 21 Jul, 15 Aug, 1 Nov, 11 Nov, 25 Dec (Easter computed in the domain layer, no outside call, no new dependency);
+   - an eve: 24 Dec or 31 Dec;
+   - a day with an outing logged in Social;
+   - a day with at least one alcoholic drink;
+   - a day off in the Calendar. First check how the Calendar marks a day off (event type, all-day event, a flag). If there is no such notion, stop and ask before building one.
+2. Holidays are computed by a small domain module keyed by country, with Belgium the only country for now and the default; no country setting yet; no single-user assumption.
+3. Marker: one small icon in the top-right corner of the square (about 7 px, a token), one per square by priority: holiday or eve (star) > day off (sun) > outing (two people) > drinks (glass). The icon stays readable on every score level (contrast check). The square's box lists every reason with its name: "New Year's Eve", "Christmas", "Outing", "3 drinks", "Day off".
+4. The marker icons appear with the matrix, fading in after the squares (200 ms); reduced motion: at once.
+5. Both languages for every name (« Réveillon du Nouvel An », « Noël », « Lundi de Pâques », « Sortie », « Congé »…).
+Checks: unit tests for the Belgian holidays over 2025–2028 (Easter-based dates included), the priority, the night-to-day rule; screenshots at 1920 × 960 dark: header at rest, header hovered, the "i" box open, and the matrix with the demo data showing every marker kind (make the demo data include a Christmas, a New Year's Eve, an outing, a drink day and a day off if they do not).
+
+Part 5 — Correction 1: the "i" and its box
+1. The "i" is upright (not italic) and centred in its circle, optically and in both themes.
+2. In the box, remove the sentence "A marker shows the day a night starts on, one per square:". Keep the levels, "No score", "Not recorded" and the four markers with their icons, more compact (tighter line height and gap, two columns if it fits).
+3. The box never leaves the panel or the window: it opens below the "i" when there is room, otherwise above it, and shifts sideways to stay inside. Measure it at 1920 × 960 and 1440 × 800, both languages.
+4. The removed sentence is not a fact of the list-of-facts test; if it was, drop it from the test.
+Checks: screenshots of the box open at 1920 × 960 and 1440 × 800, dark.
+Then run the final check as below.
+
+Final check: run the full build, test and test:integration once, fix only what fails because of this series, finish docs/reports/0078-studio-polish.md (status, checks, every part), fold and delete docs/reports/0078-progress.md, and print the final report.

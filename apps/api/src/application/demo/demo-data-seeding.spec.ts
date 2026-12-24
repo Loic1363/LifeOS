@@ -300,6 +300,7 @@ describe("DemoDataSeeding and the calendar", () => {
       title: "Dentist",
       notes: null,
       allDay: true,
+      dayOff: false,
       startDate: TODAY,
       startMinute: null,
       endDate: TODAY,
@@ -329,6 +330,7 @@ describe("DemoDataSeeding and the calendar", () => {
       title: "Dentist",
       notes: null,
       allDay: true,
+      dayOff: false,
       startDate: TODAY,
       startMinute: null,
       endDate: TODAY,
@@ -348,10 +350,10 @@ describe("DemoDataSeeding and the calendar", () => {
         visible: true,
         sources: EVERY_SOURCE_INCLUDED,
         isDefault: true,
-        eventCount: 16,
+        eventCount: 17,
       },
     ]);
-    expect(await calendarEvents.count()).toBe(16);
+    expect(await calendarEvents.count()).toBe(17);
     expect(calendarEvents.all().every((event) => event.calendarId === 1)).toBe(
       true,
     );

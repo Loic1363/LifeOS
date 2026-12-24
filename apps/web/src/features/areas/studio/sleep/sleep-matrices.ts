@@ -12,6 +12,7 @@ import {
   type SleepLevel,
 } from "../../../../ui";
 import { fewestWeeksStart } from "../tabs/tab-matrices";
+import type { NightMark } from "./night-marks";
 import {
   asleepSecondsOf,
   bedMinuteOf,
@@ -36,7 +37,7 @@ interface NightFigure {
 
 const A_MONDAY = "2026-01-05";
 const DAYS_AFTER_MONDAY = [0, 1, 2, 3, 4, 5, 6] as const;
-const SCORE_BANDS = [60, 80, 90] as const;
+export const SCORE_BANDS = [60, 80, 90] as const;
 const HOUR_BANDS = [6, 7, 8] as const;
 const BEDTIME_BANDS = [-MINUTES_PER_HOUR, 0, MINUTES_PER_HOUR] as const;
 const LEVELS: readonly MatrixMark[] = [
@@ -164,12 +165,35 @@ function notRecordedBefore(
   return days;
 }
 
+const NO_MARKS: ReadonlyMap<string, NightMark> = new Map();
+
+export function scoreKeyOf({ messages }: Wording): readonly LegendEntry[] {
+  const words = messages.studioSleepTabs;
+  const { levels } = words.lastNight.key;
+  const [second, third, fourth] = SCORE_BANDS;
+  return [
+    { marks: [sleepLevelMarkOf(1)], label: levels.below(second) },
+    {
+      marks: [sleepLevelMarkOf(2)],
+      label: levels.between(second, third - 1),
+    },
+    {
+      marks: [sleepLevelMarkOf(3)],
+      label: levels.between(third, fourth - 1),
+    },
+    { marks: [sleepLevelMarkOf(4)], label: levels.atLeast(fourth) },
+    { marks: ["zero"], label: words.noScore },
+    { marks: ["missing"], label: words.notRecorded },
+  ];
+}
+
 export function sleepMatrixOf(
   matrix: SleepMatrix,
   history: readonly GarminDay[],
   bedtime: string | null,
   details: ReadonlyMap<string, string>,
   wording: Wording,
+  marks: ReadonlyMap<string, NightMark> = NO_MARKS,
 ): SleepMatrixFigures {
   const { formats, messages } = wording;
   const words = messages.studioSleepTabs;
@@ -182,7 +206,8 @@ export function sleepMatrixOf(
         ? { mark: "missing", text: words.notRecorded }
         : figureOf(day);
     const extra = details.get(day.date);
-    const detail = [figure.detail, extra].filter(
+    const mark = marks.get(day.date);
+    const detail = [figure.detail, ...(mark?.reasons ?? []), extra].filter(
       (part): part is string => part !== undefined,
     );
     return {
@@ -193,6 +218,7 @@ export function sleepMatrixOf(
       valueText: figure.text,
       detail: detail.length === 0 ? undefined : detail.join(" · "),
       number: figure.number,
+      marker: mark?.marker,
     };
   });
   const first = recorded[0];

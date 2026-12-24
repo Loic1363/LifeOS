@@ -1,4 +1,9 @@
-import { memo, type CSSProperties, type ReactElement } from "react";
+import {
+  memo,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { studioShares, studioSizesPx, studioTabsSizesPx } from "../../style";
 import { useNarrowViewport } from "../AppShell/use-narrow-viewport";
 import { ChartTooltip } from "../charts/ChartFrame";
@@ -9,6 +14,8 @@ import type { MatrixMark } from "./chart-marks";
 import marks from "./chart-marks.module.css";
 import styles from "./DayMatrix.module.css";
 import { MarkLegend, type MarkLegendProps } from "./MarkLegend";
+import { NightMarkerIcon, type NightMarker } from "./NightMarkerIcon";
+import type { RevealedFigure } from "./RevealHeading";
 import {
   matrixLayoutOf,
   monthLabelsOf,
@@ -27,6 +34,19 @@ export interface MatrixDay {
   readonly valueText: string;
   readonly detail?: string | undefined;
   readonly number?: string | undefined;
+  readonly marker?: NightMarker | undefined;
+}
+
+export interface MarkerKeyEntry {
+  readonly marker: NightMarker;
+  readonly label: string;
+}
+
+export interface MatrixReveal {
+  readonly figures: readonly RevealedFigure[];
+  readonly spoken: readonly string[];
+  readonly infoLabel: string;
+  readonly markers?: readonly MarkerKeyEntry[] | undefined;
 }
 
 export interface DayMatrixProps {
@@ -41,6 +61,7 @@ export interface DayMatrixProps {
   chips?: readonly FigureChip[] | undefined;
   lines?: readonly string[] | undefined;
   legendInOneRow?: boolean;
+  revealed?: MatrixReveal | undefined;
   emptyMessage: string;
 }
 
@@ -70,8 +91,12 @@ const Squares = memo(function Squares({
           data-part="matrix-day"
           data-mark={day.mark}
           data-today={index === days.length - 1}
+          data-marked={day.marker !== undefined || undefined}
         >
           {day.number}
+          {day.marker !== undefined && (
+            <NightMarkerIcon className={styles["marker"]} marker={day.marker} />
+          )}
         </span>
       ))}
     </>
@@ -184,6 +209,32 @@ function Plot({
   );
 }
 
+function MatrixKey({
+  legend,
+  markers,
+}: {
+  legend: MarkLegendProps | undefined;
+  markers: MatrixReveal["markers"];
+}): ReactNode {
+  return (
+    <>
+      {legend !== undefined && <MarkLegend {...legend} stacked />}
+      {markers !== undefined && (
+        <ul className={styles["markerKey"]} data-part="marker-key">
+          {markers.map(({ marker, label }) => (
+            <li key={marker} className={styles["markerEntry"]}>
+              <span className={styles["keyIcon"]}>
+                <NightMarkerIcon marker={marker} />
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
 export function DayMatrix({
   titleFrom,
   summaryOf,
@@ -196,6 +247,7 @@ export function DayMatrix({
   chips,
   lines,
   legendInOneRow = inTabs,
+  revealed,
   emptyMessage,
 }: DayMatrixProps): ReactElement {
   const [area, width] = useChartWidth();
@@ -215,10 +267,20 @@ export function DayMatrix({
     <StudioFigure
       title={title}
       summary={summaryOf(shown)}
-      chips={chips}
-      lines={lines}
+      chips={revealed === undefined ? chips : undefined}
+      lines={revealed === undefined ? lines : undefined}
+      revealed={
+        revealed === undefined
+          ? undefined
+          : {
+              figures: revealed.figures,
+              spoken: revealed.spoken,
+              infoLabel: revealed.infoLabel,
+              info: <MatrixKey legend={legend} markers={revealed.markers} />,
+            }
+      }
       aside={
-        drawn && legend !== undefined ? (
+        drawn && legend !== undefined && revealed === undefined ? (
           <MarkLegend {...legend} inOneRow={legendInOneRow} />
         ) : undefined
       }

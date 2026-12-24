@@ -44,6 +44,7 @@ import {
   type NewWordInput,
   type NextViewingInput,
   type OccurrencesQuery,
+  type DayMarksQuery,
   type NewPlanInput,
   type PlanDayQuery,
   type PlanInput,
@@ -133,6 +134,7 @@ import {
   newWordInputSchema,
   nextViewingInputSchema,
   occurrencesQuerySchema,
+  dayMarksQuerySchema,
   newPlanInputSchema,
   planDayQuerySchema,
   planInputSchema,
@@ -279,6 +281,10 @@ export const calendarEventInputPipe =
 
 export const occurrencesQueryPipe = new ZodValidationPipe<OccurrencesQuery>(
   occurrencesQuerySchema,
+);
+
+export const dayMarksQueryPipe = new ZodValidationPipe<DayMarksQuery>(
+  dayMarksQuerySchema,
 );
 
 export const seriesSearchQueryPipe = new ZodValidationPipe<SeriesSearchQuery>(

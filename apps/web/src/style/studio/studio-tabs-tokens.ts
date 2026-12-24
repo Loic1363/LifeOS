@@ -17,6 +17,11 @@ interface FourLevels {
   readonly four: string;
 }
 
+interface MarkerColors {
+  readonly icon: string;
+  readonly halo: string;
+}
+
 export interface StudioTabsColors extends StudioColors {
   readonly ground: string;
   readonly closedTab: string;
@@ -50,6 +55,7 @@ export interface StudioTabsColors extends StudioColors {
     readonly energy: FourLevels;
     readonly sleep: FourLevels;
     readonly sleepNumber: FourLevels;
+    readonly marker: MarkerColors;
   };
   readonly mini: {
     readonly unlit: string;
@@ -118,6 +124,10 @@ export const studioTabsDarkColors: StudioTabsColors = {
     energy: SLEEP_CORAL.dark,
     sleep: SLEEP_CORAL.dark,
     sleepNumber: SLEEP_NUMBER.dark,
+    marker: {
+      icon: studioWideDarkColors.text,
+      halo: studioWideDarkColors.window,
+    },
   },
   dot: { ...studioDarkColors.dot, empty: "#333333" },
   mini: { unlit: "#26262a", lit: "#6a6a6a", drink: "#c4563f" },
@@ -154,6 +164,10 @@ export const studioTabsLightColors: StudioTabsColors = {
     energy: SLEEP_CORAL.light,
     sleep: SLEEP_CORAL.light,
     sleepNumber: SLEEP_NUMBER.light,
+    marker: {
+      icon: studioWideLightColors.text,
+      halo: studioWideLightColors.window,
+    },
   },
   dot: { ...studioLightColors.dot, empty: "#e0e0e0" },
   mini: { unlit: "#dcdcdc", lit: "#808080", drink: "#cc5a43" },
@@ -230,6 +244,16 @@ export const studioTabsSizesPx = {
   dialLabelGap: 12,
   dialEnd: 3,
   dialSide: 150,
+  marker: 7,
+  markerHalo: 1,
+  markerOutset: 2,
+  markerKey: 12,
+  revealShift: 6,
+  info: 16,
+  infoBox: 340,
+  infoGap: 4,
+  infoMargin: 8,
+  keyGap: 2,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -257,6 +281,9 @@ export const studioTabsMotionMs = {
   dialDrawDelay: 150,
   dialEndFade: 200,
   dialCount: 900,
+  reveal: 300,
+  markerFade: 200,
+  markerFadeDelay: 150,
 } as const;
 
 const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
@@ -269,6 +296,7 @@ export const studioTabsEasings = {
   fade: [0.4, 0, 0.2, 1],
   dialDraw: SETTLING,
   countUp: [0, 0, 0.58, 1],
+  reveal: SETTLING,
 } as const satisfies Readonly<Record<string, CubicBezierPoints>>;
 
 export const studioTabsFactors = {

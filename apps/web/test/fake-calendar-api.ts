@@ -8,6 +8,7 @@ import {
   type CalendarDateText,
   type CalendarEvent,
   type CalendarEventInput,
+  type DayMark,
   type Occurrence,
   type Plan,
   type PlanOccurrence,
@@ -217,6 +218,7 @@ export class FakeCalendarApi {
   automaticOccurrences: Occurrence[] = [];
   routines: PlanOccurrence[] = [];
   periods: PlanPeriod[] = [];
+  dayMarks: DayMark[] = [];
   routinesOf: () => readonly Plan[] = () => [];
   settledRoutines: () => readonly PlanOccurrence[] = () => [];
   private refusal: readonly ApiErrorIssue[] | null = null;
@@ -272,6 +274,19 @@ export class FakeCalendarApi {
     }
     if (resource === "events") {
       return this.eventRoute(method, identifier, body);
+    }
+    if (resource === "day-marks" && method === "GET") {
+      const from = query.get("from") ?? "";
+      const to = query.get("to") ?? "";
+      return {
+        status: 200,
+        body: {
+          country: "BE",
+          from,
+          to,
+          days: this.dayMarks.filter(({ date }) => date >= from && date <= to),
+        },
+      };
     }
     return NOT_FOUND;
   }

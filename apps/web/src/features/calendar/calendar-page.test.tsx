@@ -1038,11 +1038,34 @@ describe("creating an event", () => {
       title: "Dentist",
       notes: "Bring the insurance card",
       allDay: false,
+      dayOff: false,
       startDate: TODAY,
       startTime: "14:00",
       endDate: TODAY,
       endTime: "15:00",
       recurrence: null,
+    });
+  });
+
+  it("offers a day off on an all-day event only, and saves it", async () => {
+    renderPage();
+    const panel = await openTimedEvent();
+
+    expect(within(panel).queryByRole("switch", { name: "Day off" })).toBeNull();
+
+    fireEvent.click(within(panel).getByRole("radio", { name: "All day" }));
+    type(panel, "Title", "Leave");
+    const dayOff = within(panel).getByRole("switch", { name: "Day off" });
+    expect(dayOff).not.toBeChecked();
+    fireEvent.click(dayOff);
+    expect(dayOff).toBeChecked();
+    expect(panel).toHaveTextContent("All day · Day off");
+    fireEvent.click(within(panel).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(
+        api.requestsTo("POST", "/api/calendar/events")[0]?.body,
+      ).toMatchObject({ title: "Leave", allDay: true, dayOff: true });
     });
   });
 

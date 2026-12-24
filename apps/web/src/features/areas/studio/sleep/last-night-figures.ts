@@ -7,6 +7,7 @@ import type {
   DialDuration,
   DialSpan,
   FigureChip,
+  RevealedFigure,
 } from "../../../../ui";
 import { lastDays } from "../../garmin-view";
 import { sleepAveragesOf, type PeriodAverage } from "../recent-averages";
@@ -153,44 +154,62 @@ export function shareText(
   );
 }
 
-export interface ScoreChips {
-  readonly chips: readonly FigureChip[];
-  readonly line: string;
+export interface ScoreHeader {
+  readonly figures: readonly RevealedFigure[];
+  readonly spoken: readonly string[];
   readonly best: Dated | undefined;
 }
 
-export function scoreChipsOf(
+export function scoreHeaderOf(
   nights: readonly GarminDay[],
   average: PeriodAverage | null,
   { messages }: Wording,
-): ScoreChips {
+): ScoreHeader {
   const words = messages.studioSleepTabs.lastNight;
   const best = highestOf(datedValues(nights, scoreOfNight));
   const week = lastDays(nights, SHORT_NIGHTS);
   const weekScore = sleepAveragesOf(week).score;
-  return {
-    chips: [
-      ...(average === null
-        ? []
-        : [
-            {
-              text: words.scoreAverage(
-                Math.round(average.value),
-                average.periods,
-                nights.length,
-              ),
-              tone: "neutral" as const,
-            },
-          ]),
-      ...(best === undefined
-        ? []
-        : [{ text: words.best(best.value), tone: "neutral" as const }]),
-    ],
-    line: words.shortAverage(
+  const figures: RevealedFigure[] = [];
+  const spoken: string[] = [];
+  if (average !== null) {
+    figures.push({
+      key: "average",
+      label: words.header.average,
+      value: String(Math.round(average.value)),
+      note:
+        average.periods < nights.length
+          ? words.header.nights(average.periods)
+          : undefined,
+    });
+    spoken.push(
+      words.scoreAverage(
+        Math.round(average.value),
+        average.periods,
+        nights.length,
+      ),
+    );
+  }
+  if (best !== undefined) {
+    figures.push({
+      key: "best",
+      label: words.header.best,
+      value: String(best.value),
+    });
+    spoken.push(words.best(best.value));
+  }
+  if (weekScore !== null) {
+    figures.push({
+      key: "week",
+      label: words.header.nights(weekScore.periods),
+      value: String(Math.round(weekScore.value)),
+    });
+  }
+  spoken.push(
+    words.shortAverage(
       weekScore === null ? null : Math.round(weekScore.value),
       weekScore?.periods ?? 0,
       week.length,
     ),
-    best,
-  };
+  );
+  return { figures, spoken, best };
 }

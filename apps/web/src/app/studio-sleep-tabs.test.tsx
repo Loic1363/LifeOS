@@ -356,6 +356,182 @@ describe("Sleep in tabs", () => {
   });
 });
 
+const MARKED_DAYS = [
+  {
+    date: "2026-11-11",
+    publicDays: [{ key: "armistice-day" as const, kind: "holiday" as const }],
+    dayOff: true,
+    outings: 1,
+    alcoholicDrinks: 3,
+  },
+  {
+    date: "2026-11-12",
+    publicDays: [],
+    dayOff: false,
+    outings: 0,
+    alcoholicDrinks: 2,
+  },
+  {
+    date: "2026-11-15",
+    publicDays: [],
+    dayOff: true,
+    outings: 0,
+    alcoholicDrinks: 0,
+  },
+  {
+    date: "2026-11-16",
+    publicDays: [],
+    dayOff: false,
+    outings: 2,
+    alcoholicDrinks: 1,
+  },
+];
+
+function scoreMatrix(main: HTMLElement): HTMLElement {
+  return within(main).getByRole("figure", { name: "Score every night" });
+}
+
+function readEveryNight(figure: HTMLElement): readonly string[] {
+  const slider = within(figure).getByRole("slider");
+  fireEvent.focus(slider);
+  fireEvent.keyDown(slider, { key: "Home" });
+  const count = Number(slider.getAttribute("aria-valuemax"));
+  return Array.from({ length: count }, () => {
+    const text = slider.getAttribute("aria-valuetext") ?? "";
+    fireEvent.keyDown(slider, { key: "ArrowDown" });
+    return text;
+  });
+}
+
+describe("the score of every night", () => {
+  it("stands alone with a round i, its chips, legend and line out of view", async () => {
+    const { main } = await opened();
+    const figure = scoreMatrix(main);
+    const header = figure.querySelector<HTMLElement>(
+      '[data-part="reveal-heading"]',
+    );
+
+    expect(header).not.toBeNull();
+    expect(
+      within(figure).getByRole("heading", { name: "Score every night" }),
+    ).toBeVisible();
+    expect(
+      within(figure).getByRole("button", { name: "Key of the squares" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(figure.querySelector('[data-part="figure-chips"]')).toBeNull();
+    expect(figure.querySelector('[data-part="chart-line"]')).toBeNull();
+    expect(within(figure).queryByRole("list")).toBeNull();
+  });
+
+  it("reveals the 30-night average with its real count, the best and the 7 nights with theirs", async () => {
+    const { main } = await opened();
+    const figures = [
+      ...scoreMatrix(main).querySelectorAll('[data-part="revealed"]'),
+    ].map((figure) => figure.textContent);
+
+    expect(figures).toEqual(["avg7628 n", "best80", "5 n78"]);
+  });
+
+  it("shows the figures on a tap of the header until the next tap", async () => {
+    const { main } = await opened();
+    const header = scoreMatrix(main).querySelector<HTMLElement>(
+      '[data-part="reveal-heading"]',
+    );
+    const tap = (): void => {
+      fireEvent(
+        within(scoreMatrix(main)).getByRole("heading", {
+          name: "Score every night",
+        }),
+        Object.assign(new MouseEvent("pointerup", { bubbles: true }), {
+          pointerType: "touch",
+        }),
+      );
+    };
+
+    tap();
+    expect(header).toHaveAttribute("data-shown", "true");
+    tap();
+    expect(header).toHaveAttribute("data-shown", "false");
+  });
+
+  it("holds the key in the box of the i: four levels, no score, not recorded and each marker", async () => {
+    const { main } = await opened();
+    fireEvent.focus(
+      within(scoreMatrix(main)).getByRole("button", {
+        name: "Key of the squares",
+      }),
+    );
+
+    expect(
+      screen.getByRole("note", { name: "Key of the squares" }),
+    ).toHaveTextContent(
+      [
+        "Under 60",
+        "60 to 79",
+        "80 to 89",
+        "90 and over",
+        "No score",
+        "Not recorded",
+        "Public holiday or eve",
+        "Day off",
+        "Outing",
+        "Alcoholic drinks",
+      ].join(""),
+    );
+  });
+
+  it("marks each night by the day it starts on, one marker by priority, every reason in its box", async () => {
+    api.calendar.dayMarks = MARKED_DAYS;
+    const { main } = await opened();
+    const figure = scoreMatrix(main);
+
+    expect(
+      [
+        ...figure.querySelectorAll<HTMLElement>('[data-part="night-marker"]'),
+      ].map((icon) => icon.dataset["marker"]),
+    ).toEqual(["star", "glass", "sun", "people"]);
+    const readings = readEveryNight(figure);
+    expect(readings).toContainEqual(
+      expect.stringMatching(
+        /^Thu 12 Nov: \d+ · Armistice Day · Day off · Outing · 3 drinks$/,
+      ),
+    );
+    expect(readings).toContain("Fri 13 Nov: Not recorded · 2 drinks");
+    expect(readings).toContainEqual(
+      expect.stringMatching(/^Mon 16 Nov: \d+ · Day off$/),
+    );
+    expect(readings).toContainEqual(
+      expect.stringMatching(/^Tue 17 Nov: 79 · 2 outings · 1 drink/),
+    );
+    expect(
+      api.requestsTo("GET", "/api/calendar/day-marks")[0]?.query,
+    ).toContain("from=2025-11-18&to=2026-11-17");
+  });
+
+  it("names the reasons and the key in French", async () => {
+    api.calendar.dayMarks = MARKED_DAYS;
+    const { main } = await opened("/areas/sleep", { language: "fr" });
+    const figure = within(main).getByRole("figure", {
+      name: "Score de chaque nuit",
+    });
+
+    expect(readEveryNight(figure)).toContainEqual(
+      expect.stringMatching(/Armistice · Congé · Sortie · 3 verres$/),
+    );
+    fireEvent.focus(
+      within(figure).getByRole("button", { name: "Légende des carrés" }),
+    );
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Jour férié ou réveillonCongéSortieBoissons alcoolisées",
+    );
+    expect(
+      [...figure.querySelectorAll('[data-part="revealed"]')].map(
+        (each) => each.textContent,
+      ),
+    ).toEqual(["moy.7628 n", "record80", "5 n78"]);
+  });
+});
+
 describe("the sleep goals in the tabs", () => {
   it("say there is no target nor goal, and draw no target line, while none is set", async () => {
     const { main } = await opened("/areas/sleep?view=duration");

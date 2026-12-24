@@ -77,6 +77,7 @@ function dataOf(
     averages: sleepAveragesOf(nights),
     insights: undefined,
     goals,
+    dayMarks: [],
   };
 }
 

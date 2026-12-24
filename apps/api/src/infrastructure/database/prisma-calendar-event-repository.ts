@@ -21,6 +21,7 @@ interface EventRow {
   readonly title: string;
   readonly notes: string | null;
   readonly allDay: boolean;
+  readonly dayOff: boolean;
   readonly startDate: Date;
   readonly startMinute: number | null;
   readonly endDate: Date;
@@ -49,6 +50,7 @@ function toCalendarEvent(row: EventRow): CalendarEvent {
     title: row.title,
     notes: row.notes,
     allDay: row.allDay,
+    dayOff: row.dayOff,
     startDate: fromDateColumn(row.startDate),
     startMinute: row.startMinute,
     endDate: fromDateColumn(row.endDate),
@@ -64,6 +66,7 @@ function eventColumns(details: EventDetails) {
     title: details.title,
     notes: details.notes,
     allDay: details.allDay,
+    dayOff: details.dayOff,
     startDate: toDateColumn(details.startDate),
     startMinute: details.startMinute,
     endDate: toDateColumn(details.endDate),

@@ -279,6 +279,65 @@ describe("the 24-hour dial of Last night", () => {
   );
 });
 
+describe("the score of every night on Last night", () => {
+  it("gives the reveal of the header, the i, its box and the markers their sizes and motion as tokens of the tabs", () => {
+    const tabs = studioTabsLookOf(themeRegistry.resolve("default")).properties;
+
+    expect({
+      shift: tabs["--studio-size-reveal-shift"],
+      reveal: tabs["--studio-motion-reveal"],
+      revealEase: tabs["--studio-ease-reveal"],
+      info: tabs["--studio-size-info"],
+      infoBox: tabs["--studio-size-info-box"],
+      infoGap: tabs["--studio-size-info-gap"],
+      infoMargin: tabs["--studio-size-info-margin"],
+      keyGap: tabs["--studio-size-key-gap"],
+      marker: tabs["--studio-size-marker"],
+      halo: tabs["--studio-size-marker-halo"],
+      outset: tabs["--studio-size-marker-outset"],
+      key: tabs["--studio-size-marker-key"],
+      fade: tabs["--studio-motion-marker-fade"],
+      fadeDelay: tabs["--studio-motion-marker-fade-delay"],
+    }).toEqual({
+      shift: "6px",
+      reveal: "300ms",
+      revealEase: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      info: "16px",
+      infoBox: "340px",
+      infoGap: "4px",
+      infoMargin: "8px",
+      keyGap: "2px",
+      marker: "7px",
+      halo: "1px",
+      outset: "2px",
+      key: "12px",
+      fade: "200ms",
+      fadeDelay: "150ms",
+    });
+  });
+
+  it.each(themes)(
+    "draws a marker in the text color on a halo of the panel in $id, the same on every score level",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme);
+      const markers = studioTabsContrastPairsOf(colors).filter(({ name }) =>
+        name.startsWith("marker of a night"),
+      );
+
+      expect(colors.matrix.marker).toEqual({
+        icon: colors.text,
+        halo: colors.window,
+      });
+      expect(
+        markers.map(({ name, kind, on }) => `${kind}: ${name} on ${on}`),
+      ).toEqual(["mark: marker of a night on its halo"]);
+      for (const { color, surface, name } of markers) {
+        expect(contrastRatio(color, surface), name).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  );
+});
+
 describe("the list toggle of Night by night", () => {
   it.each(themes)(
     "lightens one step on hover in dark, and keeps the light hover, in $id",

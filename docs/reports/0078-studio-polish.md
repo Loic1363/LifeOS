@@ -1,5 +1,39 @@
 # Report 0078 — Studio polish series
 
+## Status of the series
+
+Done. Every part and correction of the spec is in, and the final check passes. Nothing is released: the version stays 0.18.0.
+
+| Part | What it brought | Status |
+| --- | --- | --- |
+| 1 and Correction 1 | "Show 30 nights" on Sleep: icon of stretching lines, label crossfade, rows growing and shrinking, button kept in view; a lighter hover in dark | Done |
+| 2 | The preview's demo data always reach today: generated again at the first start of a new day, settings kept | Done |
+| 3 and Corrections 1 and 2 | Stage figures as dumbbells with a "Prev · 7 n · 30 n" selector; the real night count in the comparison; the difference kept as one node with a scripted fade | Done |
+| 4 | "You slept" as a 24-hour dial with counting figures | Done |
+| 5 and Correction 1 | "Score every night": figures revealed beside the title, the key in the box of the "i", nights marked by holiday or eve, day off, outing and drinks; a "Day off" flag on all-day calendar events | Done |
+
+## Final check
+
+Run on 24 December 2026, once, after Part 5 Correction 1.
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | Contracts 532 of 532 (34 files); API 5,064 passed and 2 skipped of 5,066 (333 files); web 4,678 of 4,678 (260 files); updater 202 of 202 (12 files); release 23 of 23 (1 file) |
+| `npm run test:integration` | 429 of 429 (42 files), on "Database target: host 127.0.0.1:5432, database lifeos_test". The 31 migrations, the day-off migration included, applied to `lifeos_test` |
+| Build | Passes, run as you chose (see below): contracts, web and updater with their own build; the API compiled with its build configuration (`tsc -p tsconfig.build.json`, the builder of `nest build`) into a scratchpad folder |
+| `npm run lint`, `npm run format:check` | Pass |
+
+**One failure fixed, caused by this series.** The first `npm run test` had one API failure out of 5,066: `scripts/demo-seed.spec.ts` expected "My calendar" with 16 demo events. Part 5 added the demo day off, so there are 17. The test now says 17; the file passes (10 of 10), and the whole API suite passed again afterwards (the figures above). Nothing else failed.
+
+**How the build ran.** Your preview was running (API 4000, web 5173). Its API runs `nest start --watch` from `apps/api/dist`, which the full `npm run build` empties. I asked, and you chose a scratch API build:
+
+- `npm run build -w @lifeos/contracts`, `-w @lifeos/web` and `-w @lifeos/updater` ran as usual;
+- the API compiled with `tsconfig.build.json` into the scratchpad, with no error, `main.js` included;
+- `prisma generate` was not run again: the schema has not changed since it ran this morning, and it would have rewritten files your preview's watcher follows;
+- the real `npm run build`, with `prisma generate`, had passed in full this morning, in Part 5, while the preview was stopped. The API changed only by one test since then.
+
+**Not touched:** `lifeos`, `.env`, port 4000 and your preview. Every live run used a scratch container (`127.0.0.1:5433`) with every outbound setting cleared, and was removed afterwards.
+
 ## Part 1 — "Show 30 nights" on Sleep: stretching lines and an animated list
 
 ### Status
@@ -556,3 +590,327 @@ Run on 23 December 2026.
 ### Deviations
 
 1. **The full `npm run build` was not run.** Your preview was running (API 4000, web 5173). These parts change the web app only, and the web build passed.
+
+## Part 5 — "Score every night": header revealed on hover, and marked nights
+
+### Status
+
+Done. Both halves are in.
+
+- **A. The header.**
+  - "Score every night" now stands alone with a small round "i".
+  - On hover, keyboard focus or a tap, "avg 75 · best 87 · 7 n 81" slide in beside the title.
+  - The "i" opens the key: the four score levels, "No score", "Not recorded" and the four markers.
+  - The chips, the legend row and the "7 nights: …" line are gone from view.
+- **B. Marked nights.** A night now carries a small icon on the corner of its square when the evening it starts on was:
+  - a Belgian public holiday or an eve (star);
+  - a day off (sun);
+  - a day with an outing (two people);
+  - a day with alcoholic drinks (glass).
+  The box of the square names every reason, for example "Sat 26 Dec · 59 · Christmas · 4 drinks".
+
+**The day off.** The Calendar had no way to mark a day off, so I stopped and asked, as the part says. You chose a "Day off" flag on the event. It is now:
+
+- a switch in the event panel, shown only for an all-day event;
+- the field `dayOff` on events;
+- a new database column, which only an all-day event may set.
+
+**What to do on your machine:**
+
+1. Restart `local.cmd`. Step 6 applies the new migration to `lifeos_preview`.
+2. The preview's demo data then gain a day off 12 days back, at their next refresh: the first start of a new day, or `local-reset.cmd`.
+3. With today's date, the stars show from tomorrow:
+   - 25 December: the night of Christmas Eve;
+   - 26 December: the night of Christmas;
+   - 1 January: the night of New Year's Eve.
+   1 and 11 November are already marked.
+
+### What the marks mean
+
+- **Which day a night belongs to.** A night dated D, the morning of waking, belongs to day D − 1, the evening it starts on. A night that starts after midnight still belongs to the evening before, as the part says.
+- **Public days.** They come from a domain module keyed by country (`domain/calendars/public-days`), with Belgium the only country and the default, and no setting.
+  - The holidays are the ten Belgian ones the calendar already computed, Easter included.
+  - The eves are 24 and 31 December.
+  - The API answers with its country, so a later setting can choose another one.
+- **Day off.** Any all-day event marked as a day off, in any calendar, hidden ones included. Every day it covers counts, repeats too.
+- **Outing.** At least one outing logged that day in Social.
+- **Drinks.** At least one alcoholic drink that day. Soda and water do not count.
+- **One marker per square, by priority:** star, then sun, then two people, then glass. The box lists every reason in the same order:
+  - English: "Christmas Eve · Day off · Outing · 3 drinks";
+  - French: « Réveillon de Noël · Congé · Sortie · 3 verres ».
+
+The web app reads all of this from one new route, `GET /api/calendar/day-marks?from=&to=`. For each day that has a reason, it gives its public days, whether it is a day off, its outings and its alcoholic drinks.
+
+### The header in figures
+
+- **avg**: the 30-night average score.
+- **best**: the best score of the 30 nights.
+- **7 n**: the average of the last 7 nights.
+- **Real counts**, as in Part 3 Correction 1:
+  - the 7-night figure is named by the nights scored, so "5 n 78" when 5 of 7 are scored;
+  - the average gets the count after it, "avg 76 28 n", only when nights are missing.
+- **Nothing is lost.** The former facts stay as hidden text in the header for screen readers: "Avg 76 · 28 of 30 n", "Best 80" and "7 nights: avg 78, 5 of 7 scored".
+
+### Measures (live, headless Edge, demo data)
+
+The scratch API and the browser ran with their clocks moved to 8 January 2027, so that the demo data hold a Christmas and a New Year's Eve (see Deviations).
+
+| What | Result |
+| --- | --- |
+| Markers on the demo matrix (120 nights) | people 26, glass 12, star 6, sun 1 |
+| Christmas nights | "Fri 25 Dec · 73 · Christmas Eve"; "Sat 26 Dec · 59 · Christmas · 4 drinks" |
+| Day marks route, 20 Dec to 8 Jan | Christmas Eve, Christmas (4 drinks), an outing on the 26th, the day off on the 27th, New Year's Eve, New Year's Day, and the drink days |
+| Header at rest | Figures at opacity 0, shifted −6 px |
+| Header on hover, sampled every 30 ms | 0.44 at 37 ms, 0.86 at 114 ms, 1.00 at 252 ms; −6 px to 0; transition 300 ms, cubic-bezier(.2,.8,.2,1) |
+| "i" on hover | Box open below the header, 280 px wide, inside the window (y 645 to 931 of 960); closes when the pointer leaves |
+| Keyboard | Tab reaches the "i" (`:focus-visible`): box open and figures shown. Escape closes the box |
+| Real touch | A tap on the title shows the figures, the next tap hides them. A tap on the "i" opens the box, the next tap closes it |
+| Marker fade | Opacity 0 until about 140 ms, 0.62 at 184 ms, 1 at about 324 ms (200 ms after a 150 ms delay); squares at 1 throughout |
+| Reduced motion | Markers at opacity 1 at once, no animation running; figures shown at once on hover (no transition) |
+| Marker | 7 px icon on a 1 px halo, 9 × 9 px in all, reaching 2 px out of the corner, into the 3 px gap. No marker is clipped |
+| Contrast of a marker | Text color on the panel color, the same on every score level: 16.15 : 1 dark, 16.83 : 1 light |
+| Heights | The bottom row starts at y 623 as before. The block is 194 px tall, under the 265 px of Hours per night beside it. The page does not scroll |
+| Phone (390 px) | The box spans x 28 to 308, inside the screen |
+| French | « moy. 75 · record 87 · 7 n 81 »; the key reads « Moins de 60 … Jour férié ou réveillon · Congé · Sortie · Boissons alcoolisées » |
+| Outbound requests | None (blocked list empty) |
+
+### Screenshots
+
+In `docs/reports/0078-studio-polish/`, all 1920 × 960, dark, the clocks at 8 January 2027:
+
+- `part-5-header-at-rest-1920x960-dark.png`
+- `part-5-header-hovered-1920x960-dark.png`
+- `part-5-info-box-open-1920x960-dark.png`
+- `part-5-matrix-markers-1920x960-dark.png`: every marker kind, with the box of the Christmas night open.
+
+Two more:
+
+- `part-5-matrix-markers-zoom-2x-dark.png`: the matrix at twice the pixel density, to see the icons.
+- `part-5-info-box-open-390-dark.png`: the box on a phone.
+
+### Checks
+
+Run on 24 December 2026. Your preview was not running and Docker was stopped, so the full `npm run build` ran this time.
+
+| Check | Result |
+| --- | --- |
+| `npm run build` (API and web) | Passes |
+| `npm run lint`, `npm run format:check` | Pass |
+| API, touched folders | 449 of 449 in 30 files (`domain/calendars`, `interface/calendars`, the contracts agreement, `application/demo`, `scripts/preview`, `interface/plans`) |
+| Contracts | 532 of 532 in 34 files |
+| Web, touched areas | 4671 of 4671 in 260 files (`ui`, `features/areas/studio`, `features/calendar`, `features/today`, `style`, `language`, `data`, `test`, and the Sleep, facts, Drinks, Drinks-layout and style-guide page tests). After the last change (the marker as a badge): `ui/studio`, `style`, Sleep and facts again, 800 of 800 in 42 files |
+| Integration tests | Not run, as the series rules say. `prisma-calendar-repositories.integration.spec.ts` is updated for the new column: a day off round trip, and the check that refuses a day off on a timed event |
+| Live run | Scratch PostgreSQL in a container (`127.0.0.1:5433`, `lifeos_test`), with "Database target: … lifeos_test" printed. API on 4100 with "Outbound variables empty: 14 of 14" and "Automatic Garmin sync is off". Web on 5174. All stopped and removed afterwards, and Docker Desktop stopped again |
+
+What the new tests cover:
+
+- **Belgian holidays 2025 to 2028** (`public-days.spec.ts`): the ten holidays and two eves of each year, with Easter Monday, Ascension and Whit Monday, their order, and a range across the new year.
+- **Day marks** (`day-marks.spec.ts`, controller spec):
+  - every reason of a day;
+  - a day off over a span, in a weekly series, and inside the range only;
+  - soda not counted;
+  - only the days with a reason;
+  - a day off of a hidden calendar kept;
+  - 400 days accepted and 401 refused.
+- **The day off:** refused on a timed event (domain and API), kept in the contract, the draft and the panel. The panel shows the switch only for an all-day event and saves `dayOff: true`.
+- **The night-to-day rule:** across a month and a year, and the night after the day marked, never the night before.
+- **The priority:** every combination, from all four reasons down to drinks alone.
+- **The reasons in both languages:** the twelve public day names, unique in each language.
+- **The header:**
+  - figures hidden from speech and the full facts kept as hidden text;
+  - a touch tap shows them until the next tap;
+  - the "i" opens on keyboard focus, closes on blur and Escape, toggles on a tap or a click, and closes on a tap outside;
+  - every movement waits for `prefers-reduced-motion: no-preference`, and hover answers only pointers that can hover.
+- **The markers:** one per marked square, the reasons in the square's box, the badge built from tokens only, and the fade waiting for no-preference.
+- **The tokens:** the new tokens, and the marker contrast, at least 4.5 : 1 in every theme.
+- **The list-of-facts test.** Facts with a place in the header or the box are now read there only:
+  - from the header: the average, the best and the 7 nights with their counts, both as shown and as spoken;
+  - from the box of the "i": the four levels, "No score", "Not recorded" and the marker meanings.
+
+### What changed
+
+- **Database:** migration `20261224120000_event_day_off` (`calendar_event.day_off`, false by default, with the check `calendar_event_day_off_all_day`); `schema.prisma`.
+- **API**
+  - Domain:
+    - `domain/calendars/event.ts`: `dayOff`, refused on a timed event;
+    - `public-days.ts` (new): public days by country, Belgium only;
+    - `day-marks.ts` (new): the reasons of each day.
+  - Application:
+    - `application/calendars/list-day-marks.ts` (new);
+    - `list-occurrences.ts` exports its range check.
+  - Interface:
+    - `interface/calendars`: the route, its pipe, its response and its module;
+    - `toEventDraft` and `toEventResponse` carry `dayOff`.
+  - Infrastructure: `prisma-calendar-event-repository.ts`.
+  - Demo data:
+    - `application/demo/demo-calendar.ts`: a day off on the Friday of the week before;
+    - `scripts/preview/demo/preview-calendar.ts`: a day off 12 days back.
+- **Contracts:** `calendar/day-marks.ts` (new, with its spec); `dayOff` on events.
+- **Web**
+  - Style: `style/studio/studio-tabs-tokens.ts`, with the new sizes, durations, easing and the marker colors, and `studio-tabs-contrast.ts`.
+  - UI, in `ui/studio/`:
+    - `RevealHeading`, `InfoTip` and `NightMarkerIcon` (new);
+    - `StudioFigure` takes a revealed heading;
+    - `DayMatrix` draws markers and moves its legend into the "i" when the header reveals;
+    - `MarkLegend` can stack;
+    - `index.ts` exports them.
+  - Data: `fetchDayMarks`, `useDayMarks` and their query key. Saving a day or an event refreshes the marks.
+  - Sleep feature:
+    - `night-marks.ts` (new);
+    - `sleep-matrices.ts`: markers, reasons and the score key;
+    - `last-night-figures.ts`: `scoreHeaderOf` replaces `scoreChipsOf`;
+    - `use-sleep-tab-data.ts` and `sleep-tabs.ts` load the marks;
+    - `SleepCharts.tsx` and `LastNightTab.tsx`.
+  - Calendar: `event-draft.ts` and `EventPanel.tsx`, the "Day off" switch.
+  - Wording: `language/messages/en|fr/studio-sleep-tabs.ts` gain `lastNight.header`, `key` and `reasons`.
+- **Tests**
+  - New: `public-days.spec.ts`, `day-marks.spec.ts`, `contracts/calendar/day-marks.spec.ts`, `night-marks.test.ts`, `reveal-heading.test.tsx`.
+  - Updated:
+    - API: `event.spec.ts`, `occurrences.spec.ts`, `calendar.controller.spec.ts`, `calendar-contracts-agreement.spec.ts`, the integration spec of the calendar repositories, and the demo calendar, seeding, summary and preview specs (one event more);
+    - contracts: `calendar.spec.ts`;
+    - web: `event-draft.test.ts`, `calendar-page.test.tsx`, `day-matrix.test.tsx`, `studio-tabs-look.test.ts`, `sleep-tabs.test.ts`, `studio-sleep-tabs.test.tsx`, `studio-facts.test.tsx`, `drinks-layout-setting.test.tsx`;
+    - `test/fake-calendar-api.ts` answers the day marks.
+- **Docs:**
+  - `docs/features.md`, under Calendar and Sleep;
+  - `docs/architecture.md`, "Days off and day marks";
+  - the spec with Part 5, verbatim.
+
+### Choices
+
+1. **A day off is an all-day event only.** A timed event cannot be one; the switch shows only for "All day". I offered it that way in the question, and the API and the database enforce it.
+2. **A day off counts in every calendar,** hidden ones included. Hiding a calendar is a way of viewing it, not a statement about the day.
+3. **The "Day off" switch is in English only,** like the rest of the event panel, which has no French yet. The names of the markers and reasons on Sleep are in both languages.
+4. **One focus stop for the header: the "i".** Tabbing to it shows the figures and opens the key. The header itself is not a second stop.
+5. **The four score levels are named by their ranges** ("Under 60", "60 to 79", "80 to 89", "90 and over"), instead of the former "Lower … Higher" row.
+6. **The marker icons are the filled Solar icons** the app already uses (star, sun, a group of two, a wine glass). No new dependency.
+7. **"Outing" becomes "2 outings" for two,** and drinks read "1 drink", "3 drinks" (« 1 verre », « 3 verres »).
+8. **Christmas Day is named "Christmas"** in the box, as in the part. The calendar's own holiday list still says "Christmas Day".
+
+### Deviations
+
+1. **The marker sits on the corner as a small badge, not inside the square.** At 1920 px the squares are 18 px wide and their two digits fill them. A 7 px icon inside the top-right corner covered the second digit (first capture, replaced).
+   - The icon is now the text color on a 1 px halo of the panel color, and reaches 2 px into the 3 px gap between squares, so the digits stay clear.
+   - "Readable on every score level" is then met by one pair, text on panel: 16 : 1 in both themes.
+   - The former idea, the number color of each level, would have needed a check per level. It no longer applies.
+2. **The screenshots and live measures were taken with the scratch clocks at 8 January 2027.** Today is 24 December, so Christmas and New Year's Eve are still ahead, and last year's fall outside the matrix. The demo data cannot hold a Christmas otherwise.
+   - The scratch API, the demo-data load and the headless page ran with their clocks moved through a scratchpad hook.
+   - Nothing in the repository depends on it.
+   - The demo data did gain the day off the part asked for. Outings and drink days were already there.
+3. **The Drinks layout test now compares the two layouts with reduced motion.** It compares the HTML of a page in both layouts. In one large run it caught the Part 4 count-up of the dial at "0 h 00" in one layout and "7 h 12" in the other. With reduced motion the counters show their final values at once, so the comparison no longer depends on timing. It passes alone and in the full set of touched tests.
+4. **A migration and a contract change in a polish series.** They follow from your answer on the day off.
+
+### Proposals for later specs
+
+1. **The two-people icon is hard to tell at 7 px.** The star, the sun and the glass read well. A simpler mark for outings, or slightly larger squares when the matrix has room, would help.
+2. **A country setting** for the public days, now that the module and the route are keyed by country.
+3. **The event panel and the rest of the Calendar in French.**
+
+## Part 5 — Correction 1: the "i" and its box
+
+### Status
+
+Done.
+
+- **The "i" is upright and centred.** It is no longer a letter in italics but a drawn glyph, a dot and a stem on the middle line of its circle.
+  - Measured in Edge, the ink sits 0 px off centre across and 0.2 px off centre up and down, in both themes and at both sizes.
+  - Its color follows the theme: grey at rest, the text color when the box is open.
+- **The sentence is gone.** "A marker shows the day a night starts on, one per square:" is removed in both languages.
+- **The key is more compact.** The levels, "No score", "Not recorded" and the four markers with their icons now:
+  - sit in two columns, levels on the left and markers on the right;
+  - use the 12/16 label text instead of the 13/18 note text;
+  - are 2 px apart (a new `keyGap` token).
+- **The box stays inside the panel and the window.**
+  - It opens below the "i" when there is room, otherwise above it.
+  - It starts at the "i" and shifts sideways to stay inside, keeping 8 px from the edges.
+  - Where even that is too narrow, it narrows to the room it has.
+  - It is placed by measurement before it is painted, and again when the window is resized.
+- **The list-of-facts test.** The sentence was never one of its facts: it read the levels, "No score", "Not recorded" and the marker meanings from the box, and still does. Only two UI tests had the sentence in an expected text; they no longer do.
+
+### Measures (headless Edge, dark, the "i" hovered)
+
+| Window | Language | Side | Box (left, top, right, bottom) | Panel | Inside panel and window | Columns |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1920 × 960 | English | below | 435, 646, 706, 770 | 288, 236, 1864, 888 | Yes | 2 |
+| 1920 × 960 | French | below | 461, 628, 752, 752 | 288, 236, 1864, 870 | Yes | 2 |
+| 1440 × 800 | English | above | 435, 525, 706, 649 | 288, 236, 1384, 915 | Yes | 2 |
+| 1440 × 800 | French | above | 461, 543, 752, 667 | 288, 236, 1384, 933 | Yes | 2 |
+| 1920 × 960, light | English | below | 435, 646, 706, 770 | 288, 236, 1864, 888 | Yes | 2 |
+| 390 × 844, header at the bottom of the screen | French | above, shifted 112 px left | 63, 673, 354, 797 | the panel spans the page | Yes | 2 |
+
+At 1440 × 800 the panel runs below the window, so the box opens above the "i". On the phone it moves left to stay inside. No request left the machine.
+
+### Screenshots
+
+- `part-5-c1-info-box-open-1920x960-dark.png`: below the "i", two columns.
+- `part-5-c1-info-box-open-1440x800-dark.png`: above the "i", two columns.
+
+### Checks
+
+- **Tests of the touched modules:** 836 of 836 in 46 files (`ui/studio`, `style`, `language`, the Sleep feature, the Sleep, facts and Drinks-layout page tests), then the final check above.
+- **New tests in `reveal-heading.test.tsx`:**
+  - the "i" is a glyph with no letter and no italic, its dot and stem on the middle line;
+  - the bounds keep inside both the panel and the window, less the margin;
+  - the box opens below with room, above without, and stays below when there is even less room above;
+  - it shifts left at the right edge and right at the left edge;
+  - it narrows when even the bounds are too small.
+- **Token test:** `infoGap` 4, `infoMargin` 8, `keyGap` 2, `infoBox` 340.
+
+### What changed
+
+- `ui/studio/InfoTip.tsx` and `.module.css`: the drawn "i", the placement and the box anchored to the "i".
+- `ui/studio/info-tip-place.ts` (new): the pure placement.
+- `ui/studio/DayMatrix.tsx` and `.module.css`: the key without its sentence, markers as a plain list (`markers` is now a list of entries), compact list.
+- `ui/studio/chart-marks.module.css`: the stacked legend, compact.
+- `style/studio/studio-tabs-tokens.ts`: `infoGap`, `infoMargin`, `keyGap`; `infoBox` from 280 to 340.
+- `features/areas/studio/sleep/LastNightTab.tsx`.
+- `language/messages/en|fr/studio-sleep-tabs.ts`: `key.marked` removed.
+- Tests: `reveal-heading.test.tsx`, `day-matrix.test.tsx`, `studio-sleep-tabs.test.tsx`, `studio-tabs-look.test.ts`.
+
+### Choice
+
+1. **The box may be up to 340 px wide** (was 280) so that the French key also fits in two columns. In English it measures 271 px. On a narrow screen it still keeps inside, as the phone row shows.
+
+## Files touched in the series
+
+Folded from the progress file of the series, which is now deleted.
+
+- **Docs**
+  - `docs/specs/0078-studio-polish.md`: every part and correction, verbatim.
+  - This report and its 23 screenshots in `docs/reports/0078-studio-polish/`.
+  - `docs/development.md` (Part 2); `docs/features.md` and `docs/architecture.md` (Part 5).
+- **Tools:** `tools/local/local.ps1` (Part 2).
+- **Database:** migration `20261224120000_event_day_off`, `apps/api/prisma/schema.prisma` (Part 5).
+- **API**
+  - Preview (Part 2): `scripts/preview/preview-data-loader.ts` (+ spec, new), `preview.ts`, `preview-database.spec.ts`; `src/application/demo/demo-data-seeding.ts` (+ spec); `src/interface/demo/demo-data-database.ts`.
+  - Calendar and day marks (Part 5):
+    - domain: `src/domain/calendars/event.ts`, `public-days.ts`, `day-marks.ts` (+ specs);
+    - application: `src/application/calendars/list-day-marks.ts`, `list-occurrences.ts`;
+    - interface: `src/interface/calendars/*`, `src/interface/validation/contract-pipes.ts`;
+    - infrastructure: `src/infrastructure/database/prisma-calendar-event-repository.ts`;
+    - demo: `src/application/demo/demo-calendar.ts`, `scripts/preview/demo/preview-calendar.ts`.
+  - Tests updated: `event.spec.ts`, `occurrences.spec.ts`, `calendar.controller.spec.ts`, `calendar-contracts-agreement.spec.ts`, `prisma-calendar-repositories.integration.spec.ts`, `demo-calendar.spec.ts`, `demo-data-seeding.spec.ts`, `demo-data-summary.spec.ts`, `preview-demo-data.spec.ts`, `scripts/demo-seed.spec.ts`.
+- **Contracts:** `calendar/calendar.ts`, `calendar/day-marks.ts` (+ spec, new), `calendar/calendar.spec.ts`, `index.ts` (Part 5).
+- **Web**
+  - Style:
+    - `style/studio/studio-tabs-tokens.ts` and `studio-tabs-contrast.ts` (Parts 1 to 5);
+    - `style/index.ts`, `style/format/quantities.ts`.
+  - UI (`ui/studio/`):
+    - Part 1: `ListToggle` with `list-lines.ts`, `row-presence.ts`, `use-kept-in-view.ts`; `NightBars`.
+    - Part 3: `StudioSegments`, `ComparisonDumbbells`, `StudioBlock`.
+    - Part 4: `DialFigure` with `dial-geometry.ts`; `ui/motion/use-count-up.ts`.
+    - Part 5: `RevealHeading`, `InfoTip` with `info-tip-place.ts`, `NightMarkerIcon`, `StudioFigure`, `DayMatrix`, `MarkLegend`, `chart-marks.module.css`.
+    - `index.ts`.
+  - Data (Part 5): `data/endpoints/calendar-endpoints.ts`, `data/queries/calendar-queries.ts`, `query-keys.ts`, `saved-day.ts`, `data/index.ts`.
+  - Sleep feature (`features/areas/studio/sleep/`): `LastNightTab.tsx`, `stage-comparison.ts`, `last-night-figures.ts`, `night-marks.ts`, `sleep-matrices.ts`, `use-sleep-tab-data.ts`, `sleep-tabs.ts`, `SleepCharts.tsx`.
+  - Calendar (Part 5): `features/calendar/event-draft.ts`, `EventPanel.tsx`.
+  - Wording: `language/messages/en|fr/studio-sleep-tabs.ts`.
+  - Tests:
+    - new: `list-toggle.test.tsx`, `row-presence.test.ts`, `comparison-dumbbells.test.tsx`, `stage-comparison.test.ts`, `dial-figure.test.tsx`, `night-marks.test.ts`, `reveal-heading.test.tsx`;
+    - updated: `day-matrix.test.tsx`, `studio-tab-hover.test.tsx`, `sleep-tabs.test.ts`, `studio-tabs-look.test.ts`, `event-draft.test.ts`, `calendar-page.test.tsx`, `app/studio-sleep-tabs.test.tsx`, `app/studio-facts.test.tsx`, `app/drinks-layout-setting.test.tsx`;
+    - test support: `test/css-rules.ts` (new), `setup.ts`, `viewport.ts`, `fake-calendar-api.ts`.
+
+## What to do on your machine
+
+1. Restart `local.cmd` once, if you have not since Part 5: step 6 applies the day-off migration to `lifeos_preview`.
+2. The demo day off and the Christmas marks follow the dates, as told in Part 5.
+3. Nothing else is needed.

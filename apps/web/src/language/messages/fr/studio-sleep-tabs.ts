@@ -82,6 +82,47 @@ export const studioSleepTabs: Messages["studioSleepTabs"] = {
         : `${nights(number)} : moy. ${String(average)}, ${String(scored)} sur ${String(number)} notées`,
     bestNight: (number) => `Record en ${nights(number)}`,
     scoreOf: (score) => `Score ${String(score)}`,
+    header: {
+      average: "moy.",
+      best: "record",
+      nights: (number) => `${String(number)} n`,
+      info: "Légende des carrés",
+    },
+    key: {
+      levels: {
+        below: (value) => `Moins de ${String(value)}`,
+        between: (from, to) => `${String(from)} à ${String(to)}`,
+        atLeast: (value) => `${String(value)} et plus`,
+      },
+      markers: {
+        star: "Jour férié ou réveillon",
+        sun: "Congé",
+        people: "Sortie",
+        glass: "Boissons alcoolisées",
+      },
+    },
+    reasons: {
+      publicDays: {
+        "new-years-day": "Jour de l’An",
+        "easter-monday": "Lundi de Pâques",
+        "labour-day": "Fête du Travail",
+        "ascension-day": "Ascension",
+        "whit-monday": "Lundi de Pentecôte",
+        "national-day": "Fête nationale",
+        assumption: "Assomption",
+        "all-saints-day": "Toussaint",
+        "armistice-day": "Armistice",
+        "christmas-eve": "Réveillon de Noël",
+        "christmas-day": "Noël",
+        "new-years-eve": "Réveillon du Nouvel An",
+      },
+      dayOff: "Congé",
+      outings: (number) =>
+        number === 1
+          ? "Sortie"
+          : count(number, { one: "sortie", several: "sorties" }),
+      drinks: (number) => count(number, { one: "verre", several: "verres" }),
+    },
     hoursPerNight: "Heures par nuit",
     scorePerWeek: "Score par semaine",
     weekScore: (average, scored) =>

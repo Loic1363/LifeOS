@@ -129,6 +129,13 @@
   white-space: nowrap;
 }
 
+.legend[data-stacked="true"] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--studio-size-key-gap);
+  font: var(--studio-text-label);
+}
+
 [data-span="single"] .legend[data-one-row="true"],
 [data-span="phone"] .legend[data-one-row="true"] {
   flex-wrap: wrap;

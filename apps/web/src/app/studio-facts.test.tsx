@@ -14,6 +14,8 @@ interface Fact {
   readonly studio: string;
   readonly on: string;
   readonly inBoxOf?: string;
+  readonly inHeaderOf?: string;
+  readonly inKeyOf?: string;
   readonly afterChoosing?: string;
 }
 
@@ -394,6 +396,60 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
     studio: "Best in 30 nights",
     on: "last-night",
     inBoxOf: "Score every night",
+  },
+  {
+    fact: "the average score of 30 nights and its scored nights, which a chip gave",
+    studio: "Avg 76 · 28 of 30 n",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the best score of 30 nights, which a chip gave",
+    studio: "Best 80",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the average score of 7 nights and its scored nights, which a line gave",
+    studio: "7 nights: avg 78, 5 of 7 scored",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the 30-night average beside the title, with the nights it covers",
+    studio: "avg7628 n",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the best score beside the title",
+    studio: "best80",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the 7-night average beside the title, with the nights it covers",
+    studio: "5 n78",
+    on: "last-night",
+    inHeaderOf: "Score every night",
+  },
+  {
+    fact: "the levels of the score, which the legend gave",
+    studio: "Under 6060 to 7980 to 8990 and over",
+    on: "last-night",
+    inKeyOf: "Score every night",
+  },
+  {
+    fact: "a night without a score and a night not recorded, which the legend gave",
+    studio: "No scoreNot recorded",
+    on: "last-night",
+    inKeyOf: "Score every night",
+  },
+  {
+    fact: "the meaning of each marker of a night",
+    studio: "Public holiday or eveDay offOutingAlcoholic drinks",
+    on: "last-night",
+    inKeyOf: "Score every night",
   },
   {
     fact: "the stages of the night with their 7-night average",
@@ -824,10 +880,29 @@ describe("the facts of sleep in tabs", () => {
         return spokenTextOf(main);
       });
       const spoken = [first, ...boxes, ...chosen].join("\n");
+      const headerOf = (chart: string): string =>
+        within(main)
+          .getByRole("figure", { name: chart })
+          .querySelector('[data-part="reveal-heading"]')?.textContent ?? "";
+      const keyOf = (chart: string): string => {
+        const button = within(
+          within(main).getByRole("figure", { name: chart }),
+        ).getByRole("button", { name: "Key of the squares" });
+        fireEvent.focus(button);
+        const key = screen.getByRole("note").textContent;
+        fireEvent.blur(button);
+        return key;
+      };
+      const placeOf = ({ inHeaderOf, inKeyOf }: Omit<Fact, "atlas">): string =>
+        inHeaderOf !== undefined
+          ? headerOf(inHeaderOf)
+          : inKeyOf !== undefined
+            ? keyOf(inKeyOf)
+            : spoken;
 
       expect(
         SLEEP_FACTS_IN_TABS.filter(
-          ({ on, studio }) => on === tab && !spoken.includes(studio),
+          (each) => each.on === tab && !placeOf(each).includes(each.studio),
         ).map(({ fact }) => fact),
       ).toEqual([]);
     },

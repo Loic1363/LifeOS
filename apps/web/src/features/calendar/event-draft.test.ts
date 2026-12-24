@@ -27,6 +27,7 @@ const STORED: CalendarEvent = {
   title: "Anne's birthday",
   notes: "Call her",
   allDay: true,
+  dayOff: false,
   startDate: "2024-02-29",
   startTime: null,
   endDate: "2024-02-29",
@@ -40,6 +41,7 @@ describe("a new event", () => {
       title: "",
       calendarId: 2,
       allDay: false,
+      dayOff: false,
       startDate: "2026-11-16",
       startTime: "10:00",
       endDate: "2026-11-16",
@@ -107,12 +109,22 @@ describe("a stored event", () => {
       title: "Trip",
       notes: null,
       allDay: true,
+      dayOff: false,
       startDate: "2026-11-16",
       startTime: null,
       endDate: "2026-11-16",
       endTime: null,
       recurrence: { frequency: "weekly", interval: 2, until: "2027-06-30" },
     });
+  });
+
+  it("keeps a day off on an all-day event only", () => {
+    const leave = draft({ allDay: true, dayOff: true });
+
+    expect(toEventInput(leave).dayOff).toBe(true);
+    expect(draftOfEvent({ ...STORED, dayOff: true }).dayOff).toBe(true);
+    expect(toEventInput({ ...leave, allDay: false }).dayOff).toBe(false);
+    expect(whenSummary(leave)).toMatch(/ · All day · Day off$/);
   });
 
   it("cannot be sent without a calendar", () => {

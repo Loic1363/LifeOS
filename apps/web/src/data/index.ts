@@ -38,6 +38,7 @@ export {
   useCalendarEvent,
   useCalendars,
   useOccurrences,
+  useDayMarks,
   type CalendarActions,
 } from "./queries/calendar-queries";
 export {

@@ -9,7 +9,25 @@ export {
   type DotMark,
   type SleepLevel,
 } from "./chart-marks";
-export { DayMatrix, type DayMatrixProps, type MatrixDay } from "./DayMatrix";
+export {
+  DayMatrix,
+  type DayMatrixProps,
+  type MarkerKeyEntry,
+  type MatrixDay,
+  type MatrixReveal,
+} from "./DayMatrix";
+export { InfoTip, type InfoTipProps } from "./InfoTip";
+export {
+  NIGHT_MARKERS,
+  NightMarkerIcon,
+  type NightMarker,
+} from "./NightMarkerIcon";
+export {
+  RevealHeading,
+  type RevealedFigure,
+  type RevealedHeader,
+  type RevealHeadingProps,
+} from "./RevealHeading";
 export {
   DayStrip,
   type DayMark,

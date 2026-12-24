@@ -52,7 +52,7 @@ interface ListedPlans {
   readonly periods: readonly PeriodView[];
 }
 
-function requireOccurrenceRange(
+export function requireOccurrenceRange(
   fromText: string,
   toText: string,
 ): { from: CalendarDate; to: CalendarDate } {

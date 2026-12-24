@@ -28,6 +28,10 @@ The calendar at `/calendar` (ADR-0018, ADR-0020) stores calendars and events wit
 
 Only user calendars exist. Each has one switch per automatic source (`belgianHolidays`, `runs`, `outings`, `workouts`), on for a new calendar, and one calendar is the default: it receives new events and cannot be deleted. An automatic item appears once, as soon as one visible calendar includes its source. Routines are not a source: every occurrence of every routine is listed whatever the calendars are, with the periods of the frequency routines (`periods`), and the "Routines" switch of the calendar page, kept in the browser, is the only way to hide them (ADR-0038). The page shows a month (the default) or a week as lists, without an hour grid; `?day=` opens a day.
 
+An all-day event can be marked as a day off ("Day off" in the event panel, `dayOff` on the event). A timed event cannot: the API refuses it and the database checks it. A day off counts in every calendar, hidden ones included.
+
+`GET /api/calendar/day-marks` gives, for each day of a range that has one, the reasons that make it stand out: its public holidays and eves (`publicDays`, by key and kind), whether it is a day off, its number of outings and its number of alcoholic drinks. The public days are computed by country, Belgium being the only one and the default: the ten Belgian public holidays, and 24 and 31 December as eves. Studio Sleep marks its nights with them.
+
 | Route                                           | Purpose                                                                                        |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `GET /api/calendar/calendars`                   | Calendars with their default flag, source switches and event counts, and the automatic sources |
@@ -37,6 +41,7 @@ Only user calendars exist. Each has one switch per automatic source (`belgianHol
 | `GET /api/calendar/occurrences?from=&to=`       | Events of the visible calendars and the sources they include, for 400 days at most             |
 | `GET`, `PUT`, `DELETE /api/calendar/events/:id` | Read, replace or delete an event and its whole series                                          |
 | `POST /api/calendar/events`                     | Add an event                                                                                   |
+| `GET /api/calendar/day-marks?from=&to=`         | Public holidays and eves, days off, outings and alcoholic drinks of each day, 400 days at most |
 
 ## Outings, people and the score
 
@@ -103,6 +108,8 @@ Studio has its own Drinks and Sleep. Sleep, and Drinks in its Tabs layout, show 
 Sleep has four tabs, each with its value and a small chart drawn from one chart of its panel:
 
 - **Last night**: the time slept in large figures with the bedtime and the wake time, night by night over 7 nights ("Show 30 nights" for the 30), the four stages of the night, the score of every night, the hours per night and the score per week. "Go to a night" in the header shows another night. The small chart is the night's stages, grouped, each on its own level: Garmin gives their totals, not their order.
+  - "Score every night" shows its title alone with a round "i". Hovering or focusing the header, or tapping it, shows the 30-night average, the best score and the 7-night average beside the title, with the nights they cover when some are missing. The "i" opens the key: the four score levels, "No score", "Not recorded" and the markers.
+  - A night is marked by the day it starts on, the evening before waking, with one icon in the corner of its square: a star for a public holiday or an eve, then a sun for a day off, then two people for an outing, then a glass for alcoholic drinks. The box of the square names every reason.
 - **Duration**: the average of 7 nights against the nightly target, the hours of every night, the average, longest and shortest of 30 nights, the hours per night with the target line and the time missed this week under the target.
 - **Stages**: deep sleep of the night, the stages of the last 14 nights, REM, light and awake, deep sleep of every night, and deep sleep and REM per night. The box of each stage figure gives its longest and shortest night of the 30, with their days.
 - **Schedule**: the bedtime of the night against its average and the wake time, bed to wake over 14 nights, the average bedtime and wake time and their regularity, the bedtime of every night, the bedtime per night with the goal line and the late nights per week.

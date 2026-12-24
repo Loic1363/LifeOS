@@ -56,6 +56,7 @@ function meeting(
     title: "Team meeting",
     notes: null,
     allDay: false,
+    dayOff: false,
     startDate: day(11, 16),
     startMinute: 600,
     endDate: day(11, 16),
@@ -282,13 +283,14 @@ describe("PrismaCalendarEventRepository", () => {
     expect(await events.find(added.id)).toEqual(added);
   });
 
-  it("round trips an all-day event of several days", async () => {
+  it("round trips an all-day day off of several days", async () => {
     const personal = await calendars.add(PERSONAL);
     const trip: EventDetails = {
       calendarId: personal.id,
       title: "Trip",
       notes: null,
       allDay: true,
+      dayOff: true,
       startDate: day(11, 20),
       startMinute: null,
       endDate: day(11, 22),
@@ -432,6 +434,7 @@ describe("PrismaCalendarEventRepository", () => {
       { recurrenceUntil: toDateColumn(day(12, 1)) },
     ],
     ["a frequency without an interval", { recurrenceFrequency: "weekly" }],
+    ["a day off with times", { dayOff: true }],
     [
       "an interval of 0",
       { recurrenceFrequency: "weekly", recurrenceInterval: 0 },
