@@ -6,15 +6,15 @@ import {
 import { cubicBezierCss } from "../motion/cubic-bezier";
 import type { Theme, ThemeScheme } from "../tokens/theme";
 import {
-  studioTabsDarkColors,
+  studioTabsColorsOf,
   studioTabsEasings,
   studioTabsFactors,
   studioTabsLayout,
-  studioTabsLightColors,
   studioTabsMotionMs,
   studioTabsRadiiPx,
   studioTabsSizesPx,
   studioTabsTextStyles,
+  type StudioTabsArea,
   type StudioTabsColors,
 } from "./studio-tabs-tokens";
 import type { CubicBezierPoints, TextStyle } from "../tokens/scale";
@@ -59,11 +59,6 @@ const TABS_MEASURES: StudioMeasures = {
   motionMs: studioTabsMotionMs,
   easings: studioTabsEasings,
   factors: studioTabsFactors,
-};
-
-const TABS_COLORS: Readonly<Record<ThemeScheme, StudioTabsColors>> = {
-  dark: studioTabsDarkColors,
-  light: studioTabsLightColors,
 };
 
 const PHONE_COLORS: Readonly<Record<ThemeScheme, StudioColors>> = {
@@ -195,6 +190,9 @@ export function studioLookOf(theme: Theme, onPhone = false): StudioLook {
   return lookWith(theme, studioColorsOf(theme, onPhone), WINDOW_MEASURES);
 }
 
-export function studioTabsLookOf(theme: Theme): StudioLook<StudioTabsColors> {
-  return lookWith(theme, TABS_COLORS[theme.scheme], TABS_MEASURES);
+export function studioTabsLookOf(
+  theme: Theme,
+  area?: StudioTabsArea,
+): StudioLook<StudioTabsColors> {
+  return lookWith(theme, studioTabsColorsOf(theme.scheme, area), TABS_MEASURES);
 }

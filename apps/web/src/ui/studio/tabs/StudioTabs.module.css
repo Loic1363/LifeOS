@@ -228,6 +228,10 @@
   --tab-name: var(--studio-color-tab-name-slate);
 }
 
+.tab[data-accent="social"] {
+  --tab-name: var(--studio-color-tab-name-social);
+}
+
 .frame:not([data-span="phone"])
   .tab[aria-selected="false"]:focus-visible::before {
   background: var(--studio-color-hovered-tab);

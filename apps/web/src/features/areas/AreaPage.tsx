@@ -5,8 +5,7 @@ import { EnglishScope } from "../../ui";
 import { ActivityPage } from "./ActivityPage";
 import { BodyPage } from "./BodyPage";
 import { HeartPage } from "./HeartPage";
-import { SocialPage } from "./SocialPage";
-import { DrinksArea, SleepArea } from "./styled-areas";
+import { DrinksArea, SleepArea, SocialArea } from "./styled-areas";
 import { FIRST_VIEW, type AreaViews } from "./area-views";
 
 export interface AreaPageProps {
@@ -14,6 +13,7 @@ export interface AreaPageProps {
   now?: () => Date;
   views?: AreaViews;
   onEditLastDrink?: (day: CalendarDateText) => void;
+  onLogOuting?: () => void;
 }
 
 export function AreaPage({
@@ -21,6 +21,7 @@ export function AreaPage({
   now,
   views = FIRST_VIEW,
   onEditLastDrink,
+  onLogOuting,
 }: AreaPageProps): ReactElement {
   switch (area) {
     case "body":
@@ -39,9 +40,10 @@ export function AreaPage({
       );
     case "social":
       return (
-        <EnglishScope>
-          <SocialPage />
-        </EnglishScope>
+        <SocialArea
+          views={views}
+          {...(onLogOuting === undefined ? {} : { onLogOuting })}
+        />
       );
     case "sleep":
       return <SleepArea views={views} />;

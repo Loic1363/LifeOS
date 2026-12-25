@@ -55,6 +55,62 @@ export {
   type MarkLegendProps,
 } from "./MarkLegend";
 export {
+  MiniBars,
+  keptBars,
+  type MiniBarsProps,
+  type TabBar,
+} from "./tabs/MiniBars";
+export {
+  AvatarRow,
+  PERSON_TONES,
+  PersonAvatar,
+  initialOf,
+  personToneOf,
+  type AvatarPerson,
+  type PersonTone,
+} from "./tabs/PersonAvatar";
+export {
+  PeopleBubbles,
+  nameFits,
+  type BubblePerson,
+  type PeopleBubblesProps,
+} from "./tabs/PeopleBubbles";
+export {
+  PeopleBars,
+  type PeopleBarsProps,
+  type PersonBar,
+} from "./tabs/PeopleBars";
+export {
+  QuietPeople,
+  type QuietPeopleProps,
+  type QuietPerson,
+} from "./tabs/QuietPeople";
+export {
+  OutingList,
+  type ListedOuting,
+  type OutingListProps,
+} from "./tabs/OutingList";
+export {
+  EVENING_AXIS,
+  EveningRanges,
+  axisHours,
+  axisShareOf,
+  type EveningRange,
+  type EveningRangesProps,
+} from "./tabs/EveningRanges";
+export {
+  ComparedBars,
+  type ComparedBar,
+  type ComparedBarsProps,
+} from "./tabs/ComparedBars";
+export { PointsMeter, type PointsMeterProps } from "./tabs/PointsMeter";
+export {
+  bubbleLayout,
+  type BubbleBox,
+  type BubbleValue,
+  type PlacedBubble,
+} from "./tabs/bubble-layout";
+export {
   MINI_ROWS,
   MiniColumns,
   type MiniColumn,
@@ -129,6 +185,7 @@ export { BoardRow, BoardStack, StudioBoard } from "./tabs/StudioBoard";
 export {
   RoundedBars,
   type BarGoal,
+  type BarsInfo,
   type RoundedBar,
   type RoundedBarsProps,
 } from "./tabs/RoundedBars";

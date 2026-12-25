@@ -71,4 +71,65 @@ describe("PrismaPeopleRepository", () => {
 
     expect(await names()).toEqual(["Romain"]);
   });
+
+  it("lists no outing in an empty database", async () => {
+    expect(await people.listOutingsThrough(NOVEMBER_TENTH)).toEqual([]);
+  });
+
+  it("lists the outings through a day in order, with the ids of their people", async () => {
+    await dayLogs.save({
+      ...emptyDayLog(NOVEMBER_NINTH),
+      outings: [
+        {
+          description: "Lunch",
+          startMinute: 720,
+          endMinute: 840,
+          people: ["Zoé", "Romain"],
+        },
+        {
+          description: "Bar",
+          startMinute: 1320,
+          endMinute: 1530,
+          people: [],
+        },
+      ],
+    });
+    await dayLogs.save(dayWith(NOVEMBER_TENTH, ["romain"]));
+    await dayLogs.save(dayWith(unsafeCalendarDate(2026, 11, 11), ["Sarah"]));
+    const ids = new Map(
+      (await people.list()).map((person) => [person.name, person.id]),
+    );
+
+    const outings = await people.listOutingsThrough(NOVEMBER_TENTH);
+
+    expect(outings).toEqual([
+      {
+        date: NOVEMBER_NINTH,
+        position: 0,
+        description: "Lunch",
+        startMinute: 720,
+        endMinute: 840,
+        people: [
+          { id: ids.get("Zoé"), name: "Zoé" },
+          { id: ids.get("Romain"), name: "Romain" },
+        ],
+      },
+      {
+        date: NOVEMBER_NINTH,
+        position: 1,
+        description: "Bar",
+        startMinute: 1320,
+        endMinute: 1530,
+        people: [],
+      },
+      {
+        date: NOVEMBER_TENTH,
+        position: 0,
+        description: "Lunch",
+        startMinute: null,
+        endMinute: null,
+        people: [{ id: ids.get("Romain"), name: "Romain" }],
+      },
+    ]);
+  });
 });

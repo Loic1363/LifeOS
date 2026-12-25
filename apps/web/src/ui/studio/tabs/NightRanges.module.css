@@ -72,7 +72,7 @@
 }
 
 .range[data-late="true"] {
-  background: var(--studio-color-stage-deep);
+  background: var(--studio-color-coral);
 }
 
 .missing {

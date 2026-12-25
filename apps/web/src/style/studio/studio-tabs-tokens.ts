@@ -17,6 +17,24 @@ interface FourLevels {
   readonly four: string;
 }
 
+interface TenColors {
+  readonly zero: string;
+  readonly one: string;
+  readonly two: string;
+  readonly three: string;
+  readonly four: string;
+  readonly five: string;
+  readonly six: string;
+  readonly seven: string;
+  readonly eight: string;
+  readonly nine: string;
+}
+
+export interface PersonColors {
+  readonly fill: TenColors;
+  readonly initial: string;
+}
+
 interface MarkerColors {
   readonly icon: string;
   readonly halo: string;
@@ -48,6 +66,7 @@ export interface StudioTabsColors extends StudioColors {
   readonly tabName: {
     readonly coral: string;
     readonly slate: string;
+    readonly social: string;
   };
   readonly matrix: StudioColors["matrix"] & {
     readonly number: Omit<FourLevels, "four">;
@@ -55,6 +74,8 @@ export interface StudioTabsColors extends StudioColors {
     readonly energy: FourLevels;
     readonly sleep: FourLevels;
     readonly sleepNumber: FourLevels;
+    readonly social: FourLevels;
+    readonly socialNumber: FourLevels;
     readonly marker: MarkerColors;
   };
   readonly mini: {
@@ -73,6 +94,8 @@ export interface StudioTabsColors extends StudioColors {
     readonly shortest: string;
     readonly average: string;
   };
+  readonly person: PersonColors;
+  readonly warning: string;
 }
 
 const SLEEP_CORAL = {
@@ -94,6 +117,59 @@ const SLEEP_NUMBER = {
   dark: { one: "#ffffff", two: "#1c0a06", three: "#1c0a06", four: "#1c0a06" },
   light: { one: "#1c0a06", two: "#ffffff", three: "#ffffff", four: "#ffffff" },
 } as const satisfies Readonly<Record<string, FourLevels>>;
+
+const SOCIAL = {
+  dark: {
+    one: "#b83c71",
+    two: "#d8457f",
+    three: "#ff5a9c",
+    four: "#ffa3c6",
+  },
+  light: {
+    one: "#f20575",
+    two: "#c80a62",
+    three: "#9c0a4f",
+    four: "#6a0736",
+  },
+} as const satisfies Readonly<Record<string, FourLevels>>;
+
+const SOCIAL_NUMBER = {
+  dark: { one: "#ffffff", two: "#1c0710", three: "#1c0710", four: "#1c0710" },
+  light: { one: "#1c0710", two: "#ffffff", three: "#ffffff", four: "#ffffff" },
+} as const satisfies Readonly<Record<string, FourLevels>>;
+
+const PEOPLE = {
+  dark: {
+    fill: {
+      zero: "#ff8fb8",
+      one: "#ffb36b",
+      two: "#8ccfff",
+      three: "#c7a6ff",
+      four: "#8fe0b0",
+      five: "#ffd56b",
+      six: "#ff9a8b",
+      seven: "#7fe0e0",
+      eight: "#e7a8f0",
+      nine: "#c9e58a",
+    },
+    initial: "#161616",
+  },
+  light: {
+    fill: {
+      zero: "#c2185b",
+      one: "#b45309",
+      two: "#1d6fb8",
+      three: "#6d4bc9",
+      four: "#177a4c",
+      five: "#806500",
+      six: "#c0392b",
+      seven: "#0e7a84",
+      eight: "#9c2fae",
+      nine: "#55760f",
+    },
+    initial: "#ffffff",
+  },
+} as const satisfies Readonly<Record<string, PersonColors>>;
 
 const SLATE = {
   dark: {
@@ -124,7 +200,11 @@ export const studioTabsDarkColors: StudioTabsColors = {
     arc: studioWideDarkColors.coralMark,
     end: "#ffffff",
   },
-  tabName: { coral: studioWideDarkColors.coralText, slate: SLATE.dark.four },
+  tabName: {
+    coral: studioWideDarkColors.coralText,
+    slate: SLATE.dark.four,
+    social: SOCIAL.dark.three,
+  },
   matrix: {
     ...studioWideDarkColors.matrix,
     number: { one: "#ffffff", two: "#1c0a06", three: "#1c0a06" },
@@ -135,6 +215,8 @@ export const studioTabsDarkColors: StudioTabsColors = {
     energy: SLEEP_CORAL.dark,
     sleep: SLEEP_CORAL.dark,
     sleepNumber: SLEEP_NUMBER.dark,
+    social: SOCIAL.dark,
+    socialNumber: SOCIAL_NUMBER.dark,
     marker: {
       icon: studioWideDarkColors.text,
       halo: studioWideDarkColors.window,
@@ -158,6 +240,8 @@ export const studioTabsDarkColors: StudioTabsColors = {
     shortest: studioWideDarkColors.coralMarkLow,
     average: "#ffffff",
   },
+  person: PEOPLE.dark,
+  warning: "#f2c063",
 };
 
 export const studioTabsLightColors: StudioTabsColors = {
@@ -180,6 +264,7 @@ export const studioTabsLightColors: StudioTabsColors = {
   tabName: {
     coral: studioWideLightColors.coralText,
     slate: SLATE.light.four,
+    social: "#b0085a",
   },
   matrix: {
     ...studioWideLightColors.matrix,
@@ -191,6 +276,8 @@ export const studioTabsLightColors: StudioTabsColors = {
     energy: SLEEP_CORAL.light,
     sleep: SLEEP_CORAL.light,
     sleepNumber: SLEEP_NUMBER.light,
+    social: SOCIAL.light,
+    socialNumber: SOCIAL_NUMBER.light,
     marker: {
       icon: studioWideLightColors.text,
       halo: studioWideLightColors.window,
@@ -209,7 +296,237 @@ export const studioTabsLightColors: StudioTabsColors = {
     shortest: studioWideLightColors.coralMarkLow,
     average: studioWideLightColors.text,
   },
+  person: PEOPLE.light,
+  warning: "#7a4b00",
 };
+
+export type StudioTabsArea = "drinks" | "sleep";
+
+export interface AreaAccent {
+  readonly steps: FourLevels;
+  readonly numbers: FourLevels;
+  readonly text: string;
+  readonly ink: string;
+  readonly tint: {
+    readonly surface: string;
+    readonly text: string;
+    readonly count: string;
+  };
+}
+
+const AREA_INK = "#0a0c1c";
+
+export const studioTabsAreaAccents: Readonly<
+  Record<StudioTabsArea, Readonly<Record<"dark" | "light", AreaAccent>>>
+> = {
+  sleep: {
+    dark: {
+      steps: {
+        one: "#5865e0",
+        two: "#6c7eff",
+        three: "#9aa6ff",
+        four: "#cbd1ff",
+      },
+      numbers: {
+        one: "#ffffff",
+        two: AREA_INK,
+        three: AREA_INK,
+        four: AREA_INK,
+      },
+      text: "#9aa6ff",
+      ink: AREA_INK,
+      tint: { surface: "#262b55", text: "#b3bcff", count: "#cbd1ff" },
+    },
+    light: {
+      steps: {
+        one: "#8068fa",
+        two: "#664af8",
+        three: "#4628d0",
+        four: "#2c1891",
+      },
+      numbers: {
+        one: AREA_INK,
+        two: "#ffffff",
+        three: "#ffffff",
+        four: "#ffffff",
+      },
+      text: "#4628d0",
+      ink: AREA_INK,
+      tint: { surface: "#e6e1fe", text: "#3a1fb3", count: "#2c1891" },
+    },
+  },
+  drinks: {
+    dark: {
+      steps: {
+        one: "#1c76b0",
+        two: "#1c91d8",
+        three: "#62b8ee",
+        four: "#acdaf7",
+      },
+      numbers: {
+        one: "#ffffff",
+        two: AREA_INK,
+        three: AREA_INK,
+        four: AREA_INK,
+      },
+      text: "#62b8ee",
+      ink: AREA_INK,
+      tint: { surface: "#14354d", text: "#8ccbf3", count: "#acdaf7" },
+    },
+    light: {
+      steps: {
+        one: "#2786c9",
+        two: "#136cb2",
+        three: "#0c4f86",
+        four: "#07325a",
+      },
+      numbers: {
+        one: AREA_INK,
+        two: "#ffffff",
+        three: "#ffffff",
+        four: "#ffffff",
+      },
+      text: "#0c4f86",
+      ink: AREA_INK,
+      tint: { surface: "#dcecf8", text: "#0c4f86", count: "#07325a" },
+    },
+  },
+};
+
+function withDarkAccent(
+  colors: StudioTabsColors,
+  { steps, numbers, text, ink, tint }: AreaAccent,
+): StudioTabsColors {
+  return {
+    ...colors,
+    coral: steps.two,
+    onCoral: ink,
+    coralText: text,
+    coralMark: steps.three,
+    coralMarkLow: steps.one,
+    worse: text,
+    worsePill: { text: tint.text, surface: tint.surface },
+    current: { ...colors.current, surface: tint.surface, count: tint.count },
+    pill: { ...colors.pill, coral: { text: tint.text, surface: tint.surface } },
+    dial: { ...colors.dial, arc: steps.three },
+    tabName: { ...colors.tabName, coral: text },
+    matrix: {
+      ...colors.matrix,
+      drinks: { one: steps.one, two: steps.two, three: steps.four },
+      drank: steps.two,
+      number: { one: numbers.one, two: numbers.two, three: numbers.four },
+      energy: steps,
+      sleep: steps,
+      sleepNumber: numbers,
+    },
+    dot: { ...colors.dot, drink: steps.two, over: steps.four },
+    mini: { ...colors.mini, drink: steps.two },
+    weekBars: { ...colors.weekBars, past: steps.two, current: steps.three },
+    shortfall: {
+      one: steps.four,
+      two: steps.three,
+      three: steps.two,
+      four: steps.one,
+    },
+    records: { ...colors.records, longest: steps.three, shortest: steps.one },
+  };
+}
+
+function withLightAccent(
+  colors: StudioTabsColors,
+  { steps, numbers, text, ink, tint }: AreaAccent,
+): StudioTabsColors {
+  return {
+    ...colors,
+    coral: steps.one,
+    onCoral: ink,
+    coralText: text,
+    coralMark: steps.two,
+    coralMarkLow: steps.three,
+    worse: text,
+    worsePill: { text: tint.text, surface: tint.surface },
+    current: { ...colors.current, surface: tint.surface, count: tint.count },
+    pill: { ...colors.pill, coral: { text: tint.text, surface: tint.surface } },
+    dial: { ...colors.dial, arc: steps.two },
+    tabName: { ...colors.tabName, coral: text },
+    matrix: {
+      ...colors.matrix,
+      drinks: { one: steps.one, two: steps.two, three: steps.four },
+      drank: steps.one,
+      number: { one: numbers.one, two: numbers.two, three: numbers.four },
+      energy: steps,
+      sleep: steps,
+      sleepNumber: numbers,
+    },
+    dot: { ...colors.dot, drink: steps.one, over: steps.two },
+    mini: { ...colors.mini, drink: steps.two },
+    weekBars: { ...colors.weekBars, past: steps.two, current: steps.one },
+    shortfall: steps,
+    records: { ...colors.records, longest: steps.one, shortest: steps.three },
+  };
+}
+
+const SLEEP_GREYS = {
+  dark: {
+    light: "#a9a9b4",
+    shortfall: {
+      one: "#c8c8d0",
+      two: "#a6a6b0",
+      three: "#888892",
+      four: "#6e6e78",
+    },
+  },
+  light: {
+    light: "#575761",
+    shortfall: {
+      one: "#8e8e98",
+      two: "#74747e",
+      three: "#5a5a64",
+      four: "#3e3e46",
+    },
+  },
+} as const satisfies Readonly<
+  Record<"dark" | "light", { light: string; shortfall: FourLevels }>
+>;
+
+function withSleepOnly(
+  colors: StudioTabsColors,
+  { steps, text, tint }: AreaAccent,
+  scheme: "dark" | "light",
+): StudioTabsColors {
+  const greys = SLEEP_GREYS[scheme];
+  return {
+    ...colors,
+    stage: {
+      ...colors.stage,
+      deep: steps.three,
+      rem: steps.one,
+      light: greys.light,
+    },
+    green: text,
+    pill: { ...colors.pill, green: { text: tint.text, surface: tint.surface } },
+    worse: colors.secondary,
+    worsePill: colors.pill.neutral,
+    shortfall: greys.shortfall,
+  };
+}
+
+export function studioTabsColorsOf(
+  scheme: "dark" | "light",
+  area: StudioTabsArea | undefined,
+): StudioTabsColors {
+  const colors =
+    scheme === "dark" ? studioTabsDarkColors : studioTabsLightColors;
+  if (area === undefined) {
+    return colors;
+  }
+  const accent = studioTabsAreaAccents[area][scheme];
+  const accented =
+    scheme === "dark"
+      ? withDarkAccent(colors, accent)
+      : withLightAccent(colors, accent);
+  return area === "sleep" ? withSleepOnly(accented, accent, scheme) : accented;
+}
 
 const sans = { family: "sans" } as const;
 
@@ -320,6 +637,22 @@ export const studioTabsSizesPx = {
   miniBar: 8,
   miniBarGap: 4,
   miniBars: 36,
+  avatar: 26,
+  avatarSmall: 22,
+  avatarGap: 4,
+  bubbles: 280,
+  bubbleGap: 6,
+  bubbleNameRoom: 8,
+  personBar: 8,
+  quietBar: 4,
+  emptyBar: 6,
+  meter: 10,
+  eveningRow: 30,
+  eveningBar: 12,
+  eveningDate: 88,
+  outingRow: 52,
+  socialBarsPlot: 236,
+  pointsBarRoom: 36,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -330,6 +663,8 @@ export const studioTabsRadiiPx = {
   nightBar: 6,
   strip: 3,
   miniBar: 2,
+  eveningBar: 6,
+  meter: 5,
 } as const;
 
 export const studioTabsMotionMs = {
@@ -364,6 +699,11 @@ export const studioTabsMotionMs = {
   ringStep: 200,
   ringGrow: 180,
   miniStep: 40,
+  bubbleGrow: 600,
+  bubbleStep: 70,
+  rangeStep: 50,
+  figureRise: 500,
+  figureStep: 80,
 } as const;
 
 const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
@@ -380,6 +720,8 @@ export const studioTabsEasings = {
   barGrow: SETTLING,
   loupe: SETTLING,
   ringDraw: SETTLING,
+  bubble: SETTLING,
+  figureRise: SETTLING,
 } as const satisfies Readonly<Record<string, CubicBezierPoints>>;
 
 export const studioTabsFactors = {

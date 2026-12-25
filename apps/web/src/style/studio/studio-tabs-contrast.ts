@@ -5,7 +5,7 @@ import {
   type ContrastShortfall,
 } from "../theme-contrast";
 import { studioContrastPairsOf } from "./studio-contrast";
-import type { StudioTabsColors } from "./studio-tabs-tokens";
+import type { AreaAccent, StudioTabsColors } from "./studio-tabs-tokens";
 
 export interface ContrastException {
   readonly mark: string;
@@ -47,6 +47,11 @@ export function studioTabsContrastPairsOf(
   const sleepNumbers: Readonly<Record<string, string>> = {
     ...matrix.sleepNumber,
   };
+  const socials: Readonly<Record<string, string>> = { ...matrix.social };
+  const socialNumbers: Readonly<Record<string, string>> = {
+    ...matrix.socialNumber,
+  };
+  const people: Readonly<Record<string, string>> = { ...colors.person.fill };
   const onPanel = (name: string, color: string): readonly ContrastPair[] =>
     contrastPairsBetween("mark", name, color, [["the panel", window]]);
   return [
@@ -83,6 +88,28 @@ export function studioTabsContrastPairsOf(
         ["its square", sleeps[level] ?? color],
       ]),
     ),
+    ...Object.entries(socials).flatMap(([level, color]) =>
+      contrastPairsBetween("mark", `outings, level ${level}`, color, [
+        ["the panel", window],
+        ["a closed tab", closedTab],
+        ["a hovered tab", hoveredTab],
+      ]),
+    ),
+    ...Object.entries(socialNumbers).flatMap(([level, color]) =>
+      contrastPairsBetween("text", `number of outings, level ${level}`, color, [
+        ["its square", socials[level] ?? color],
+      ]),
+    ),
+    ...Object.entries(people).flatMap(([index, color]) => [
+      ...onPanel(`person ${index}`, color),
+      ...contrastPairsBetween(
+        "text",
+        `initial of person ${index}`,
+        colors.person.initial,
+        [["its circle", color]],
+      ),
+    ]),
+    ...onPanel("person not seen for over 30 days", colors.warning),
     ...contrastPairsBetween("mark", "marker of a night", matrix.marker.icon, [
       ["its halo", matrix.marker.halo],
     ]),
@@ -126,4 +153,44 @@ export function studioTabsContrastShortfallsOf(
       return exception === undefined || ratio < exception.required;
     },
   );
+}
+
+export function areaAccentContrastPairsOf(
+  accent: AreaAccent,
+  colors: StudioTabsColors,
+): readonly ContrastPair[] {
+  const { closedTab, hoveredTab, window } = colors;
+  const surfaces: readonly (readonly [string, string])[] = [
+    ["the panel", window],
+    ["a closed tab", closedTab],
+    ["a hovered tab", hoveredTab],
+  ];
+  const steps: Readonly<Record<string, string>> = { ...accent.steps };
+  const numbers: Readonly<Record<string, string>> = { ...accent.numbers };
+  return [
+    ...Object.entries(steps).flatMap(([level, color]) =>
+      contrastPairsBetween("mark", `accent, level ${level}`, color, surfaces),
+    ),
+    ...Object.entries(numbers).flatMap(([level, color]) =>
+      contrastPairsBetween(
+        "text",
+        `number on the accent, level ${level}`,
+        color,
+        [["its square", steps[level] ?? color]],
+      ),
+    ),
+    ...contrastPairsBetween("text", "accent text", accent.text, surfaces),
+    ...contrastPairsBetween("text", "text on the accent", accent.ink, [
+      ["the accent", colors.coral],
+    ]),
+    ...contrastPairsBetween(
+      "text",
+      "accent text on its tint",
+      accent.tint.text,
+      [["the tint", accent.tint.surface]],
+    ),
+    ...contrastPairsBetween("text", "count on the tint", accent.tint.count, [
+      ["the tint", accent.tint.surface],
+    ]),
+  ];
 }

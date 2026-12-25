@@ -7,6 +7,7 @@ import { EnglishScope } from "../ui";
 import { GymRoute } from "./GymRoutes";
 import { lastDrinkEditState } from "./last-drink-edit";
 import { LearningRoute } from "./LearningRoute";
+import { logOutingState } from "./log-outing";
 import { NotFoundRoute } from "./NotFoundRoute";
 import {
   AREA_VIEW_PARAMETER,
@@ -42,6 +43,9 @@ function PageOfArea({ area }: { area: PageArea }): ReactElement {
       views={views}
       onEditLastDrink={(day) => {
         void navigate(TODAY_PATH, { state: lastDrinkEditState(day) });
+      }}
+      onLogOuting={() => {
+        void navigate(TODAY_PATH, { state: logOutingState() });
       }}
     />
   );

@@ -14,6 +14,7 @@ import type {
   RecordsResponse,
   ScoreHistoryResponse,
   ScoreResponse,
+  SocialResponse,
   StreakResponse,
   WeekProgressResponse,
   WeekRangeResponse,
@@ -40,6 +41,7 @@ import {
   fetchRecords,
   fetchScore,
   fetchScoreHistory,
+  fetchSocial,
   fetchStreak,
   fetchWeekProgress,
   fetchWeekRange,
@@ -121,6 +123,15 @@ export function usePeopleSeen(
   return useQuery({
     queryKey: queryKeys.peopleSeen(date),
     queryFn: () => fetchPeopleSeen(date),
+  });
+}
+
+export function useSocial(
+  date?: CalendarDateText,
+): ServerState<SocialResponse> {
+  return useQuery({
+    queryKey: queryKeys.social(date),
+    queryFn: () => fetchSocial(date),
   });
 }
 

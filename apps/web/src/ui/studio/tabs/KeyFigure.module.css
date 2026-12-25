@@ -56,3 +56,9 @@
 [data-span="phone"] .note {
   white-space: normal;
 }
+
+.label[data-info="true"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}

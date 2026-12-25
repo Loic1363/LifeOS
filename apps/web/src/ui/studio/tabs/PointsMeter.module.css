@@ -1,0 +1,14 @@
+.meter {
+  align-self: stretch;
+  height: var(--studio-size-meter);
+  border-radius: var(--studio-radius-meter);
+  background: var(--studio-color-week-bars-track);
+}
+
+.fill {
+  --share: 0;
+
+  height: 100%;
+  width: calc(var(--share) * 100%);
+  border-radius: var(--studio-radius-meter);
+}

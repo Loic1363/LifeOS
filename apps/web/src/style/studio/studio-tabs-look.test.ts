@@ -3,8 +3,17 @@ import { contrastRatio } from "../color/contrast";
 import { themeRegistry } from "../registered-themes";
 import { spacingUnitPx } from "../tokens/scale";
 import { studioLookOf, studioTabsLookOf } from "./studio-look";
-import { studioTabsSizesPx, studioTabsTextStyles } from "./studio-tabs-tokens";
 import {
+  studioTabsAreaAccents,
+  studioTabsDarkColors,
+  studioTabsLightColors,
+  studioTabsSizesPx,
+  studioTabsTextStyles,
+} from "./studio-tabs-tokens";
+import { colorDistance } from "../color/distance";
+import { shortfallsOf } from "../theme-contrast";
+import {
+  areaAccentContrastPairsOf,
   studioContrastExceptions,
   studioTabsContrastPairsOf,
   studioTabsContrastShortfallsOf,
@@ -156,7 +165,7 @@ describe("the look of a Studio page with tabs", () => {
 
 describe("the hover of a closed tab", () => {
   it.each(themes)(
-    "takes a surface one step from the closed tab in $id, and names in coral and slate",
+    "takes a surface one step from the closed tab in $id, and names in coral, slate and the Social colour",
     ({ theme }) => {
       const { colors } = studioTabsLookOf(theme);
       const dark = theme.scheme === "dark";
@@ -165,6 +174,7 @@ describe("the hover of a closed tab", () => {
       expect(colors.tabName).toEqual({
         coral: colors.coralText,
         slate: colors.matrix.stretch,
+        social: dark ? colors.matrix.social.three : "#b0085a",
       });
     },
   );
@@ -520,4 +530,174 @@ describe("the list toggle of Night by night", () => {
       shift: "6px",
     });
   });
+});
+
+describe("the colours of Social in tabs", () => {
+  it.each(themes)(
+    "builds the four steps of outings in $id around the Social colour of the sidebar, from the quietest to the strongest",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme);
+      const { social } = colors.matrix;
+      const steps = [social.one, social.two, social.three, social.four];
+      const sidebar = theme.color.area.social.accent;
+
+      expect(steps).toContain(sidebar);
+      expect(new Set(steps).size).toBe(4);
+      const ratios = steps.map((step) => contrastRatio(step, colors.window));
+      expect([...ratios].sort((left, right) => left - right)).toEqual(ratios);
+      expect(colors.matrix.zero).not.toBe(social.one);
+    },
+  );
+
+  it.each(themes)(
+    "gives people ten colours in $id, each with its initial, and the warning of the theme for people not seen for long",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme);
+
+      expect(new Set(Object.values(colors.person.fill)).size).toBe(10);
+      expect(colors.warning).toBe(theme.color.status.warning.text);
+    },
+  );
+});
+
+const AREAS = ["drinks", "sleep"] as const;
+
+const valuesOf = (levels: object): readonly string[] =>
+  Object.values(levels as Readonly<Record<string, string>>);
+
+describe("the area colors of Drinks and Sleep in tabs", () => {
+  const cases = themes.flatMap(({ id, theme }) =>
+    AREAS.map((area) => ({ id, theme, area })),
+  );
+
+  it.each(cases)(
+    "builds the accent of $area in $id from the color of the area in the sidebar, with every contrast kept",
+    ({ theme, area }) => {
+      const { colors } = studioTabsLookOf(theme, area);
+      const accent = studioTabsAreaAccents[area][theme.scheme];
+      const steps = valuesOf(accent.steps);
+
+      expect(steps).toContain(theme.color.area[area].accent);
+      expect(new Set(steps).size).toBe(4);
+      const ratios = steps.map((step) => contrastRatio(step, colors.window));
+      expect([...ratios].sort((left, right) => left - right)).toEqual(ratios);
+      expect(studioTabsContrastShortfallsOf(colors)).toEqual([]);
+      expect(shortfallsOf(areaAccentContrastPairsOf(accent, colors))).toEqual(
+        [],
+      );
+    },
+  );
+
+  it.each(cases)(
+    "replaces the coral of $area in $id and keeps the slate, and on Drinks the stages and the green",
+    ({ theme, area }) => {
+      const before = studioTabsLookOf(theme).colors;
+      const { colors } = studioTabsLookOf(theme, area);
+      const steps = valuesOf(studioTabsAreaAccents[area][theme.scheme].steps);
+
+      for (const color of [
+        colors.coral,
+        colors.coralMark,
+        colors.coralMarkLow,
+        colors.dial.arc,
+        colors.mini.drink,
+        colors.weekBars.past,
+        colors.weekBars.current,
+        colors.records.longest,
+        colors.records.shortest,
+        ...valuesOf(colors.matrix.drinks),
+        ...valuesOf(colors.matrix.sleep),
+        ...valuesOf(colors.matrix.energy),
+        ...(area === "drinks" ? valuesOf(colors.shortfall) : []),
+      ]) {
+        expect(steps).toContain(color);
+      }
+      if (area === "drinks") {
+        expect(colors.stage).toEqual(before.stage);
+        expect(colors.green).toBe(before.green);
+      }
+      expect(colors.matrix.free).toBe(before.matrix.free);
+      expect(colors.matrix.stretch).toBe(before.matrix.stretch);
+      expect(colors.matrix.met).toBe(before.matrix.met);
+      expect(colors.matrix.amount).toEqual(before.matrix.amount);
+      expect(colors.tabName.slate).toBe(before.tabName.slate);
+      expect(colors.matrix.social).toEqual(before.matrix.social);
+    },
+  );
+
+  it.each(themes)(
+    "keeps the colors of a tab page without an area in $id, as Social has them",
+    ({ theme }) => {
+      expect(studioTabsLookOf(theme).colors).toBe(
+        theme.scheme === "dark" ? studioTabsDarkColors : studioTabsLightColors,
+      );
+    },
+  );
+});
+
+const isGrey = (hex: string): boolean => {
+  const value = Number.parseInt(hex.slice(1), 16);
+  const red = (value >> 16) & 255;
+  const green = (value >> 8) & 255;
+  const blue = value & 255;
+  return red === green && blue - red >= 0 && blue - red <= 12;
+};
+
+describe("Sleep in tabs without a color from outside its area", () => {
+  it.each(themes)(
+    "draws Deep and REM in two shades of Sleep in $id, Deep the stronger, Light and Awake in greys, four stages apart",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme, "sleep");
+      const steps = valuesOf(studioTabsAreaAccents.sleep[theme.scheme].steps);
+      const { deep, rem, light, awake } = colors.stage;
+
+      expect(steps).toContain(deep);
+      expect(steps).toContain(rem);
+      expect(contrastRatio(deep, colors.window)).toBeGreaterThan(
+        contrastRatio(rem, colors.window),
+      );
+      expect(isGrey(light) && isGrey(awake)).toBe(true);
+      const stages = [deep, rem, light, awake];
+      stages.forEach((one, index) => {
+        expect(contrastRatio(one, colors.window)).toBeGreaterThanOrEqual(3);
+        for (const other of stages.slice(index + 1)) {
+          expect(colorDistance(one, other)).toBeGreaterThanOrEqual(20);
+        }
+      });
+    },
+  );
+
+  it.each(themes)(
+    "writes a better value in the Sleep accent and a worse one in the neutral secondary text in $id",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme, "sleep");
+      const accent = studioTabsAreaAccents.sleep[theme.scheme];
+
+      expect(colors.green).toBe(accent.text);
+      expect(colors.pill.green).toEqual({
+        text: accent.tint.text,
+        surface: accent.tint.surface,
+      });
+      expect(colors.worse).toBe(colors.secondary);
+      expect(colors.worsePill).toEqual(colors.pill.neutral);
+      expect(valuesOf(colors.shortfall).every(isGrey)).toBe(true);
+      expect(valuesOf(colors.shortfall)).not.toContain(colors.green);
+      expect(contrastRatio(colors.green, colors.window)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    },
+  );
+
+  it.each(themes)(
+    "keeps the worse values of Drinks in its accent and of a page without an area in coral in $id",
+    ({ theme }) => {
+      const drinks = studioTabsLookOf(theme, "drinks").colors;
+      const plain = studioTabsLookOf(theme).colors;
+
+      expect(drinks.worse).toBe(drinks.coralText);
+      expect(drinks.worsePill).toEqual(drinks.pill.coral);
+      expect(plain.worse).toBe(plain.coralText);
+      expect(plain.worsePill).toEqual(plain.pill.coral);
+    },
+  );
 });

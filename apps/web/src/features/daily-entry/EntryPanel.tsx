@@ -322,15 +322,25 @@ function PanelContent({
     [people.data],
   );
 
+  const ready = entry.draft !== undefined && entry.date !== undefined;
+  const focusedSection = useRef<EntrySection | null>(null);
+
   useEffect(() => {
-    if (startFocus === undefined) {
-      content.current
-        ?.querySelector<HTMLElement>(
-          `[data-section="${startSection}"] ${FIRST_CONTROL}`,
-        )
-        ?.focus();
+    if (
+      startFocus !== undefined ||
+      !ready ||
+      focusedSection.current === startSection
+    ) {
+      return;
     }
-  }, [startSection, startFocus]);
+    const control = content.current?.querySelector<HTMLElement>(
+      `[data-section="${startSection}"] ${FIRST_CONTROL}`,
+    );
+    if (control !== null && control !== undefined) {
+      control.focus();
+      focusedSection.current = startSection;
+    }
+  }, [startSection, startFocus, ready]);
 
   return (
     <div ref={content} className={styles["cards"]}>

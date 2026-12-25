@@ -1,0 +1,67 @@
+.bars {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.bar {
+  --order: 0;
+
+  display: grid;
+  gap: var(--space-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    animation: rise var(--studio-motion-figure-rise)
+      var(--studio-ease-figure-rise) both;
+    animation-delay: calc(var(--order) * var(--studio-motion-figure-step));
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--studio-size-reveal-shift));
+  }
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+}
+
+.value {
+  margin: 0;
+  color: var(--studio-color-text);
+  font: var(--studio-text-figure);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unit,
+.note {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-figure-unit);
+}
+
+.track {
+  height: var(--studio-size-person-bar);
+  margin: 0;
+  border-radius: var(--studio-radius-mini);
+  background: var(--studio-color-week-bars-track);
+}
+
+.fill {
+  --share: 0;
+
+  height: 100%;
+  width: calc(var(--share) * 100%);
+  border-radius: var(--studio-radius-mini);
+}
+
+.line {
+  margin: var(--space-3) 0 0;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+}

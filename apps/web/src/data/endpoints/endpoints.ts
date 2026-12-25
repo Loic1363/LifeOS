@@ -7,6 +7,7 @@ import {
   goalsSchema,
   peopleResponseSchema,
   peopleSeenResponseSchema,
+  socialResponseSchema,
   recordsResponseSchema,
   scoreHistoryResponseSchema,
   scoreResponseSchema,
@@ -28,6 +29,7 @@ import {
   type IsoWeekText,
   type PeopleResponse,
   type PeopleSeenResponse,
+  type SocialResponse,
   type RecordsResponse,
   type ScoreHistoryResponse,
   type ScoreResponse,
@@ -158,6 +160,12 @@ export function fetchScoreHistory(
 
 export function fetchPeople(): Promise<PeopleResponse> {
   return requestJson(peopleResponseSchema, "/people");
+}
+
+export function fetchSocial(date?: CalendarDateText): Promise<SocialResponse> {
+  const query =
+    date === undefined ? "" : `?${new URLSearchParams({ date }).toString()}`;
+  return requestJson(socialResponseSchema, `/social${query}`);
 }
 
 export function fetchPeopleSeen(

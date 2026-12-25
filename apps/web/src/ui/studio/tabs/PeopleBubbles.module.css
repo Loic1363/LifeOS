@@ -1,0 +1,76 @@
+.field {
+  position: relative;
+  min-height: var(--studio-size-bubbles);
+}
+
+.cloud {
+  display: block;
+  overflow: visible;
+}
+
+.bubble {
+  --bubble-step: 0;
+  --person-fill: var(--studio-color-person-fill-zero);
+
+  outline: none;
+  cursor: default;
+}
+
+.circle {
+  fill: var(--person-fill);
+}
+
+.bubble:focus-visible .circle {
+  stroke: var(--studio-color-text);
+  stroke-width: var(--border-focus);
+}
+
+.name {
+  fill: var(--studio-color-person-initial);
+  font: var(--studio-text-label-strong);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.cloud[data-pointing="true"] .bubble:not([data-active="true"]) {
+  opacity: var(--studio-factor-bar-faded);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble {
+    transition: opacity var(--studio-motion-bar-fade) var(--studio-ease-fade);
+  }
+
+  .circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bubble-in var(--studio-motion-bubble-grow)
+      var(--studio-ease-bubble) both;
+    animation-delay: calc(
+      var(--bubble-step) * var(--studio-motion-bubble-step)
+    );
+  }
+
+  .name {
+    animation: name-in var(--studio-motion-bubble-grow) var(--studio-ease-fade)
+      both;
+    animation-delay: calc(
+      var(--bubble-step) * var(--studio-motion-bubble-step) +
+        var(--studio-motion-bubble-step)
+    );
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes name-in {
+  from {
+    opacity: 0;
+  }
+}

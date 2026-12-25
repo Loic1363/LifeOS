@@ -139,7 +139,7 @@ describe("the 30-night strip", () => {
     ).toContain("border-radius: var(--studio-radius-strip)");
   });
 
-  it("puts the nights at the goal on the left in green and the gap on the right in coral", () => {
+  it("puts the nights at the goal on the left in green and the gap on the right in the color of a worse value", () => {
     render(strip());
     const notes = partsNamed("strip-note");
 
@@ -162,7 +162,7 @@ describe("the 30-night strip", () => {
       rules.find(
         ({ selector }) => selector === '.note[data-tone="coral"] .figure',
       )?.body,
-    ).toContain("var(--studio-color-coral-text)");
+    ).toContain("var(--studio-color-worse)");
   });
 
   it("writes No target alone when there is no goal", () => {

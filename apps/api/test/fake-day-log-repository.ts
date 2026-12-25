@@ -14,6 +14,7 @@ import { alcoholicDrinks } from "../src/domain/day/day-totals.js";
 import { lastAlcoholicDrinkIn } from "../src/domain/day/drink-statistics.js";
 import type { Person } from "../src/domain/people/person.js";
 import { normalizePersonName } from "../src/domain/people/person-name.js";
+import type { SocialOuting } from "../src/domain/social/social-outing.js";
 import {
   type LoggedWeight,
   isEstimated,
@@ -82,6 +83,23 @@ export class FakeDayLogRepository
 
   list(): Promise<readonly Person[]> {
     return Promise.resolve([...this.people.values()]);
+  }
+
+  listOutingsThrough(to: CalendarDate): Promise<readonly SocialOuting[]> {
+    return Promise.resolve(
+      this.inDateOrder()
+        .filter((day) => compareCalendarDates(day.date, to) <= 0)
+        .flatMap((day) =>
+          day.outings.map((outing, position) => ({
+            date: day.date,
+            position,
+            description: outing.description,
+            startMinute: outing.startMinute,
+            endMinute: outing.endMinute,
+            people: outing.people.map((name) => this.storedPerson(name)),
+          })),
+        ),
+    );
   }
 
   private inDateOrder(): readonly DayLog[] {

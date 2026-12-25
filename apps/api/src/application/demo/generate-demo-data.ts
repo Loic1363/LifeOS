@@ -1,5 +1,6 @@
 import {
   type CalendarDate,
+  daysBetween,
   daysInMonth,
   formatCalendarDate,
   unsafeCalendarDate,
@@ -37,6 +38,7 @@ import {
   demoEvening,
   goesOut,
   goesOutByDay,
+  withNewcomer,
 } from "./demo-outing.js";
 import { type DemoWord, generateDemoVocabulary } from "./demo-vocabulary.js";
 import { DEMO_MEMOS } from "./demo-texts.js";
@@ -156,7 +158,12 @@ export function generateDemoData(today: CalendarDate): DemoData {
       drinkTimes: NO_DRINK_TIMES,
       outings: [
         ...(goesOutByDay(isWeekend(day.date), daytimeRandom)
-          ? [demoDaytimeOuting(daytimeRandom)]
+          ? [
+              withNewcomer(
+                demoDaytimeOuting(daytimeRandom),
+                daysBetween(day.date, today),
+              ),
+            ]
           : []),
         ...(wentOut ? [demoEvening(random)] : []),
       ],

@@ -102,7 +102,7 @@
 }
 
 .factValue[data-tone="bad"] .figure {
-  color: var(--studio-color-coral-text);
+  color: var(--studio-color-worse);
 }
 
 .factNote {

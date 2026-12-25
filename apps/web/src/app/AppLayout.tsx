@@ -3,7 +3,11 @@ import { QuestionCircleIcon } from "@solar-icons/react/linear/question-circle";
 import { useState, type ReactElement } from "react";
 import { Outlet, useLocation, useMatch, useNavigate } from "react-router";
 import { useServerReachability } from "../data";
-import { DrinksArea, SleepArea } from "../features/areas/styled-areas";
+import {
+  DrinksArea,
+  SleepArea,
+  SocialArea,
+} from "../features/areas/styled-areas";
 import { CalendarPanelProvider } from "../features/calendar/CalendarPanelProvider";
 import { ServerUnreachablePage } from "../features/errors/ServerUnreachablePage";
 import { GarminKeyBanner } from "../features/garmin/GarminKeyBanner";
@@ -71,8 +75,11 @@ function useOnWindowedArea(): boolean {
   const area = areaNamed(useMatch(AREA_PATH)?.params.area);
   const drinksInWindow = useIsOverridden(DrinksArea);
   const sleepInWindow = useIsOverridden(SleepArea);
+  const socialInWindow = useIsOverridden(SocialArea);
   return (
-    (area === "drinks" && drinksInWindow) || (area === "sleep" && sleepInWindow)
+    (area === "drinks" && drinksInWindow) ||
+    (area === "sleep" && sleepInWindow) ||
+    (area === "social" && socialInWindow)
   );
 }
 

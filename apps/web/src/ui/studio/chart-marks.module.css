@@ -89,8 +89,28 @@
   color: var(--studio-color-matrix-sleep-number-four);
 }
 
+.mark[data-mark="social-one"] {
+  background: var(--studio-color-matrix-social-one);
+  color: var(--studio-color-matrix-social-number-one);
+}
+
+.mark[data-mark="social-two"] {
+  background: var(--studio-color-matrix-social-two);
+  color: var(--studio-color-matrix-social-number-two);
+}
+
+.mark[data-mark="social-three"] {
+  background: var(--studio-color-matrix-social-three);
+  color: var(--studio-color-matrix-social-number-three);
+}
+
+.mark[data-mark="social-four"] {
+  background: var(--studio-color-matrix-social-four);
+  color: var(--studio-color-matrix-social-number-four);
+}
+
 .mark[data-mark="late"] {
-  background: var(--studio-color-stage-deep);
+  background: var(--studio-color-coral);
 }
 
 .mark[data-mark="asleep"] {

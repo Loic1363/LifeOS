@@ -4,6 +4,7 @@ import { defineOverridable, EnglishScope } from "../../ui";
 import type { AreaViews } from "./area-views";
 import { DrinksPage } from "./DrinksPage";
 import { SleepPage } from "./SleepPage";
+import { SocialPage } from "./SocialPage";
 
 export interface DrinksAreaProps {
   views: AreaViews;
@@ -13,6 +14,11 @@ export interface DrinksAreaProps {
 
 export interface SleepAreaProps {
   views: AreaViews;
+}
+
+export interface SocialAreaProps {
+  views: AreaViews;
+  onLogOuting?: () => void;
 }
 
 function EnglishDrinksPage({
@@ -37,8 +43,20 @@ function EnglishSleepPage(): ReactElement {
   );
 }
 
+function EnglishSocialPage(): ReactElement {
+  return (
+    <EnglishScope>
+      <SocialPage />
+    </EnglishScope>
+  );
+}
+
 export const DrinksArea = defineOverridable("drinks area", EnglishDrinksPage);
 export const SleepArea = defineOverridable<SleepAreaProps>(
   "sleep area",
   EnglishSleepPage,
+);
+export const SocialArea = defineOverridable<SocialAreaProps>(
+  "social area",
+  EnglishSocialPage,
 );

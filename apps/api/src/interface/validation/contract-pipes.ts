@@ -63,6 +63,7 @@ import {
   type ProfileInput,
   type ScoreHistoryQuery,
   type ScoreQuery,
+  type SocialQuery,
   type SeriesSearchQuery,
   type SenseUpdateInput,
   type SeriesUpdateInput,
@@ -154,6 +155,7 @@ import {
   scoreHistoryQuerySchema,
   scoreQuerySchema,
   seriesSearchQuerySchema,
+  socialQuerySchema,
   senseUpdateInputSchema,
   seriesUpdateInputSchema,
   settingsInputSchema,
@@ -258,6 +260,10 @@ export const runningWeeksQueryPipe = new ZodValidationPipe<RunningWeeksQuery>(
 
 export const peopleSeenQueryPipe = new ZodValidationPipe<PeopleSeenQuery>(
   peopleSeenQuerySchema,
+);
+
+export const socialQueryPipe = new ZodValidationPipe<SocialQuery>(
+  socialQuerySchema,
 );
 
 export const scoreQueryPipe = new ZodValidationPipe<ScoreQuery>(

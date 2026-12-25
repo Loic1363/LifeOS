@@ -219,8 +219,8 @@ describe("ComparisonDumbbells", () => {
       "border-color: var(--studio-color-green);",
     ]);
     expect(colorOf("worse")).toEqual([
-      "color: var(--studio-color-coral-text);",
-      "border-color: var(--studio-color-coral-text);",
+      "color: var(--studio-color-worse);",
+      "border-color: var(--studio-color-worse);",
     ]);
   });
 

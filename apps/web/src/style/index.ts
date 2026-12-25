@@ -53,6 +53,8 @@ export {
   studioTabsMotionMs,
   studioTabsRadiiPx,
   studioTabsSizesPx,
+  studioTabsTextStyles,
+  type StudioTabsArea,
 } from "./studio/studio-tabs-tokens";
 export {
   studioDays,

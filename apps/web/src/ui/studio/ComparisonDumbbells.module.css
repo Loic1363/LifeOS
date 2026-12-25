@@ -74,7 +74,7 @@
 }
 
 .difference[data-judgement="worse"] {
-  color: var(--studio-color-coral-text);
+  color: var(--studio-color-worse);
 }
 
 .difference[data-judgement="even"],
@@ -182,7 +182,7 @@
 }
 
 .hollow[data-judgement="worse"] {
-  border-color: var(--studio-color-coral-text);
+  border-color: var(--studio-color-worse);
 }
 
 .filled {

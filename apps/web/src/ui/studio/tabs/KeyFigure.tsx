@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { Boxed, type FigureBox } from "./FigureBox";
 import { FigureChips, type FigureChip } from "./FigureChips";
+import { InfoTip } from "../InfoTip";
 import styles from "./KeyFigure.module.css";
 
 export interface KeyFigureProps {
@@ -10,6 +11,7 @@ export interface KeyFigureProps {
   chips?: readonly FigureChip[] | undefined;
   note?: string | undefined;
   box?: FigureBox | undefined;
+  info?: { readonly label: string; readonly text: string } | undefined;
 }
 
 export function KeyFigure({
@@ -19,10 +21,16 @@ export function KeyFigure({
   chips = [],
   note,
   box,
+  info,
 }: KeyFigureProps): ReactElement {
   return (
     <div className={styles["figure"]} data-part="key-figure">
-      <dt className={styles["label"]}>{label}</dt>
+      <dt className={styles["label"]} data-info={info !== undefined}>
+        {label}
+        {info !== undefined && (
+          <InfoTip label={info.label}>{info.text}</InfoTip>
+        )}
+      </dt>
       <dd className={styles["value"]}>
         <Boxed box={box}>
           <span>

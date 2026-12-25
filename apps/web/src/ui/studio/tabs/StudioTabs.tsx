@@ -5,7 +5,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { studioTabsSizesPx } from "../../../style";
+import { studioTabsSizesPx, type StudioTabsArea } from "../../../style";
 import { useNarrowViewport } from "../../AppShell/use-narrow-viewport";
 import { useElementWidth } from "../../GroupedList/use-element-width";
 import { Icon, type IconGlyph } from "../../Icon/Icon";
@@ -15,7 +15,7 @@ import { studioSpanAt, type StudioSpan } from "../studio-span";
 import styles from "./StudioTabs.module.css";
 import { useWordsGiveWay } from "./use-words-give-way";
 
-export type StudioTabAccent = "coral" | "slate";
+export type StudioTabAccent = "coral" | "slate" | "social";
 
 export interface StudioTab {
   readonly key: string;
@@ -32,6 +32,7 @@ export interface StudioTabsProps {
   title: string;
   subtitle: string;
   label: string;
+  area?: StudioTabsArea | undefined;
   actions?: ReactNode;
   tabs: readonly StudioTab[];
   current: string;
@@ -179,6 +180,7 @@ export function StudioTabs({
   title,
   subtitle,
   label,
+  area,
   actions,
   tabs,
   current,
@@ -193,7 +195,7 @@ export function StudioTabs({
   const tabIdOf = (key: string): string => `${id}${key}`;
   const openIndex = tabs.findIndex((tab) => tab.key === current);
   return (
-    <StudioScope className={styles["place"]} look="tabs">
+    <StudioScope className={styles["place"]} look="tabs" area={area}>
       <div
         ref={frame}
         className={styles["frame"]}
