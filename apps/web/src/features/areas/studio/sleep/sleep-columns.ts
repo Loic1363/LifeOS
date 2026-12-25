@@ -7,7 +7,7 @@ import {
 } from "../../../../data";
 import type { Wording } from "../../../../style";
 import type { FigureChip, MatrixMark, SquareColumn } from "../../../../ui";
-import { averageOf, lastDays } from "../../garmin-view";
+import { lastDays } from "../../garmin-view";
 import {
   asleepSecondsOf,
   averageValue,
@@ -16,7 +16,6 @@ import {
   clockTextOf,
   isLate,
   MINUTES_PER_HOUR,
-  scoreOfNight,
   SECONDS_PER_HOUR,
   SECONDS_PER_MINUTE,
   stageOfNight,
@@ -39,8 +38,6 @@ export const WEEKS_OF_COLUMNS = 6;
 const DAYS_OF_A_WEEK = 7;
 const DECIMALS = 10;
 const LEAST_HOUR_ROWS = 9;
-const SCORE_STEP = 20;
-const SCORE_ROWS = 5;
 const STAGE_STEP_MINUTES = 10;
 const LEAST_STAGE_ROWS = 6;
 const ASLEEP_STEP_MINUTES = 30;
@@ -262,43 +259,6 @@ function weekColumn(
     valueText,
     mark,
     state: index === count - 1 ? "in-progress" : undefined,
-  };
-}
-
-export function scorePerWeekChart(
-  history: readonly GarminDay[],
-  today: CalendarDateText,
-  wording: Wording,
-): SleepColumnsChart {
-  const words = wording.messages.studioSleepTabs;
-  const weeks = weeksOfNights(history, today, WEEKS_OF_COLUMNS);
-  return {
-    title: words.lastNight.scorePerWeek,
-    summary: words.summaries.weeks(words.lastNight.scorePerWeek, weeks.length),
-    columns: weeks.map((week, index) => {
-      const scores = week.nights.flatMap((day) => {
-        const score = scoreOfNight(day);
-        return score === null ? [] : [score];
-      });
-      const average = averageOf(scores);
-      const rounded = average === null ? null : Math.round(average);
-      return weekColumn(
-        week,
-        index,
-        weeks.length,
-        rounded === null ? 0 : rounded / SCORE_STEP,
-        rounded === null ? "" : String(rounded),
-        rounded === null
-          ? words.lastNight.weekNoScore
-          : words.lastNight.weekScore(rounded, scores.length),
-        "sleep-three",
-        wording,
-      );
-    }),
-    step: 1,
-    rows: SCORE_ROWS,
-    chips: [],
-    by: "week",
   };
 }
 

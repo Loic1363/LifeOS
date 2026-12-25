@@ -97,6 +97,26 @@
   background: var(--studio-color-stage-light);
 }
 
+.mark[data-mark="goal-met"] {
+  background: var(--studio-color-green);
+}
+
+.mark[data-mark="short-one"] {
+  background: var(--studio-color-shortfall-one);
+}
+
+.mark[data-mark="short-two"] {
+  background: var(--studio-color-shortfall-two);
+}
+
+.mark[data-mark="short-three"] {
+  background: var(--studio-color-shortfall-three);
+}
+
+.mark[data-mark="short-four"] {
+  background: var(--studio-color-shortfall-four);
+}
+
 .mark[data-mark="missing"] {
   border: var(--border-hairline) solid var(--studio-color-matrix-missing);
 }

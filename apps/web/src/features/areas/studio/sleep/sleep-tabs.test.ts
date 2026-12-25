@@ -33,7 +33,7 @@ import {
   sleepTabOf,
   type SleepTabData,
 } from "./sleep-tabs";
-import { otherStageFiguresOf, stageBoxOf } from "./stage-figures";
+import { stageBoxOf } from "./stage-figures";
 
 const TODAY = "2026-11-18";
 const english = wordingOf("en");
@@ -222,18 +222,16 @@ describe("Last night", () => {
 });
 
 describe("Duration", () => {
-  it("sets the 7-night average against the target, and says when there is none", () => {
-    const nights = nightsBack(10);
-    const withTarget = averageFigureOf(nights, 480, english);
+  it("gives the 7-night average in large figures, without chips", () => {
+    const average = averageFigureOf(nightsBack(10), english);
 
-    expect(withTarget.title).toBe("Average, 7 nights");
-    expect(withTarget.chips).toEqual([
-      { text: "Target 8 h · met 0 of 10", tone: "neutral" },
-      { text: "−48 min a night", tone: "coral" },
-    ]);
-    expect(averageFigureOf(nights, null, english).chips).toEqual([
-      { text: "No target", tone: "neutral" },
-    ]);
+    expect(average).toEqual({
+      title: "Average, 7 nights",
+      slots: [
+        { value: "7", unit: "h" },
+        { value: "12", unit: "min" },
+      ],
+    });
   });
 
   it("adds up the time missed this week under the target", () => {
@@ -263,7 +261,7 @@ describe("Duration", () => {
 });
 
 describe("Stages", () => {
-  it("puts the longest and the shortest night of a stage, with their days, in its box", () => {
+  it("puts the 30-night average, then the longest and the shortest night of a stage with their days, in its box", () => {
     const nights = [
       night(2, { deepSeconds: 3600 }),
       night(1, { deepSeconds: 7200 }),
@@ -272,31 +270,9 @@ describe("Stages", () => {
 
     expect(stageBoxOf(nights, "deep", english)).toEqual({
       lead: "Last 3 nights",
-      value: "Longest 2 h, Tue 17 Nov",
-      detail: "Shortest 1 h, Mon 16 Nov",
+      value: "Avg 1 h 30 min · 3 n",
+      detail: "Longest 2 h, Tue 17 Nov · Shortest 1 h, Mon 16 Nov",
     });
-  });
-
-  it("gives REM a record, and light sleep and the time awake their 30-night average", () => {
-    const nights = [
-      night(3, { remSeconds: 3000, awakeSeconds: 900 }),
-      night(2, { remSeconds: 3000, awakeSeconds: 900 }),
-      night(1, { remSeconds: 3000, awakeSeconds: 900 }),
-      night(0, { remSeconds: 6000, awakeSeconds: 300 }),
-    ];
-    const figures = otherStageFiguresOf(nights, nights, TODAY, english);
-
-    expect(
-      figures.map(({ label, chips }) => [
-        label,
-        chips?.map(({ text }) => text),
-      ]),
-    ).toEqual([
-      ["REM", ["23%", "Best in 4 nights"]],
-      ["Light", ["55%", "Avg 4 h · 4 n"]],
-      ["Awake", ["1%", "Avg 13 min · 4 n"]],
-    ]);
-    expect(figures.every(({ chips = [] }) => chips.length <= 2)).toBe(true);
   });
 });
 

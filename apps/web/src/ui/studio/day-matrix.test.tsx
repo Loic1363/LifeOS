@@ -4,7 +4,12 @@ import { rulesOf } from "../../../test/css-rules";
 import { amountMarkOf, drinksMarkOf, sleepLevelMarkOf } from "./chart-marks";
 import { DayMatrix, type MatrixDay } from "./DayMatrix";
 import matrixStyles from "./DayMatrix.module.css?raw";
-import { dayAt, matrixLayoutOf, monthLabelsOf } from "./matrix-layout";
+import {
+  dayAt,
+  loupeRingOf,
+  matrixLayoutOf,
+  monthLabelsOf,
+} from "./matrix-layout";
 
 const partsNamed = (name: string): HTMLElement[] => [
   ...document.querySelectorAll<HTMLElement>(`[data-part="${name}"]`),
@@ -358,5 +363,115 @@ describe("the markers of a matrix", () => {
     ]);
     expect(fading[0]?.body).toContain("var(--studio-motion-marker-fade)");
     expect(fading[0]?.body).toContain("var(--studio-motion-marker-fade-delay)");
+  });
+});
+
+describe("the loupe of a matrix", () => {
+  const WEEKS: readonly MatrixDay[] = Array.from(
+    { length: 21 },
+    (_, index) => ({
+      key: `night-${String(index)}`,
+      title: `Night ${String(index)}`,
+      month: "Dec",
+      mark: "sleep-two",
+      valueText: "7 h",
+      detail: index === 13 ? "Day off" : undefined,
+    }),
+  );
+
+  const loupe = (on: boolean) => (
+    <DayMatrix
+      titleFrom={() => "Hours every night"}
+      summaryOf={() => "21 nights."}
+      days={WEEKS}
+      firstRow={0}
+      weekdays={WEEKDAYS}
+      loupe={on}
+      emptyMessage="Not enough nights"
+    />
+  );
+
+  const ringsOf = (): (string | undefined)[] =>
+    partsNamed("matrix-day").map((square) => square.dataset["ring"]);
+
+  it("measures each ring as the steps to the square pointed at, the diagonals included, two rings at most", () => {
+    const focus = { week: 1, row: 3 };
+
+    expect(loupeRingOf({ week: 1, row: 3 }, focus)).toBe(0);
+    expect(loupeRingOf({ week: 0, row: 2 }, focus)).toBe(1);
+    expect(loupeRingOf({ week: 2, row: 4 }, focus)).toBe(1);
+    expect(loupeRingOf({ week: 3, row: 1 }, focus)).toBe(2);
+    expect(loupeRingOf({ week: 1, row: 6 }, focus)).toBeUndefined();
+    expect(loupeRingOf({ week: 1, row: 3 }, null)).toBeUndefined();
+  });
+
+  it("rings the square chosen with the keyboard and its neighbours, shows its box, and leaves them all when it goes", () => {
+    render(loupe(true));
+    const reader = screen.getByRole("slider");
+
+    expect(ringsOf().every((ring) => ring === undefined)).toBe(true);
+    fireEvent.focus(reader);
+    fireEvent.keyDown(reader, { key: "ArrowLeft" });
+
+    const rings = ringsOf();
+    expect(rings[13]).toBe("0");
+    expect([rings[5], rings[6], rings[12], rings[19], rings[20]]).toEqual([
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+    ]);
+    expect([rings[4], rings[11], rings[18]]).toEqual(["2", "2", "2"]);
+    expect(rings[0]).toBeUndefined();
+    expect(screen.getByText("Night 13")).toBeInTheDocument();
+    expect(screen.getByText("Day off")).toBeInTheDocument();
+
+    fireEvent.blur(reader);
+    expect(ringsOf().every((ring) => ring === undefined)).toBe(true);
+  });
+
+  it("rings a tapped square too, and nothing in a matrix without the loupe", () => {
+    const { unmount } = render(loupe(true));
+    fireEvent.pointerDown(screen.getByRole("slider"), {
+      pointerType: "touch",
+      clientX: 1,
+      clientY: 1,
+    });
+    expect(ringsOf()[0]).toBe("0");
+    unmount();
+
+    render(loupe(false));
+    const reader = screen.getByRole("slider");
+    fireEvent.focus(reader);
+    expect(ringsOf().every((ring) => ring === undefined)).toBe(true);
+  });
+
+  it("scales the square to 1.32, its neighbours to 1.14 and the next ring to 1.05 in 180 ms, the square pointed at on top, and nothing with reduced motion", () => {
+    const rules = rulesOf(matrixStyles);
+    const ruleOf = (selector: string) =>
+      rules.find((rule) => rule.selector === selector);
+    const rings = [
+      ['.matrix[data-loupe="true"] .square[data-ring="0"]', "center", "3"],
+      ['.matrix[data-loupe="true"] .square[data-ring="1"]', "near", "2"],
+      ['.matrix[data-loupe="true"] .square[data-ring="2"]', "far", "1"],
+    ] as const;
+
+    for (const [selector, factor, layer] of rings) {
+      const rule = ruleOf(selector);
+      expect(rule?.body).toContain(
+        `transform: scale(var(--studio-factor-loupe-${factor}))`,
+      );
+      expect(rule?.body).toContain(`z-index: ${layer}`);
+      expect(
+        rule?.media.some((query) =>
+          query.includes("prefers-reduced-motion: no-preference"),
+        ),
+      ).toBe(true);
+    }
+    expect(ruleOf('.matrix[data-loupe="true"] .square')?.body).toContain(
+      "transition: transform var(--studio-motion-loupe) var(--studio-ease-loupe)",
+    );
+    expect(ruleOf(".squares")?.body).toContain("isolation: isolate");
   });
 });

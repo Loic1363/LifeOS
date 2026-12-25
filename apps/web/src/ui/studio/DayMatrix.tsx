@@ -18,10 +18,12 @@ import { NightMarkerIcon, type NightMarker } from "./NightMarkerIcon";
 import type { RevealedFigure } from "./RevealHeading";
 import {
   DAYS_OF_A_WEEK,
+  loupeRingOf,
   matrixLayoutOf,
   monthLabelsOf,
   placeOfDay,
   type MatrixLayout,
+  type MatrixPlace,
 } from "./matrix-layout";
 import { StudioFigure } from "./StudioFigure";
 import { useReportRowPlot } from "./tabs/row-plot";
@@ -64,6 +66,7 @@ export interface DayMatrixProps {
   lines?: readonly string[] | undefined;
   legendInOneRow?: boolean;
   revealed?: MatrixReveal | undefined;
+  loupe?: boolean;
   emptyMessage: string;
 }
 
@@ -75,15 +78,26 @@ interface PlotProps {
   layout: MatrixLayout;
   width: number;
   fitsText: boolean;
+  loupe: boolean;
 }
 
 const LEAST_DAYS = 2;
 
 const Squares = memo(function Squares({
   days,
+  firstRow,
+  focusWeek,
+  focusRow,
 }: {
   days: readonly MatrixDay[];
+  firstRow: number;
+  focusWeek: number | null;
+  focusRow: number | null;
 }): ReactElement {
+  const focus: MatrixPlace | null =
+    focusWeek === null || focusRow === null
+      ? null
+      : { week: focusWeek, row: focusRow };
   return (
     <>
       {days.map((day, index) => (
@@ -94,6 +108,7 @@ const Squares = memo(function Squares({
           data-mark={day.mark}
           data-today={index === days.length - 1}
           data-marked={day.marker !== undefined || undefined}
+          data-ring={loupeRingOf(placeOfDay(index, firstRow), focus)}
         >
           {day.number}
           {day.marker !== undefined && (
@@ -113,6 +128,7 @@ function Plot({
   layout,
   width,
   fitsText,
+  loupe,
 }: PlotProps): ReactElement {
   const { wording, metrics } = useChartStyle();
   const words = wording.messages.charts;
@@ -122,11 +138,13 @@ function Plot({
   const active = index === null ? undefined : days[index];
   const read = active ?? days.at(-1);
   const place = index === null ? null : placeOfDay(index, firstRow);
+  const focus = loupe ? place : null;
   const namesEveryDay = pitch >= studioSizesPx.matrixName;
   return (
     <div
       className={styles["matrix"]}
       data-names={names > 0}
+      data-loupe={loupe || undefined}
       data-numbers={
         cell >= studioTabsSizesPx.matrixNumber ? "regular" : "small"
       }
@@ -166,7 +184,12 @@ function Plot({
       )}
       <div className={styles["area"]}>
         <div className={styles["squares"]} aria-hidden="true">
-          <Squares days={days} />
+          <Squares
+            days={days}
+            firstRow={firstRow}
+            focusWeek={focus?.week ?? null}
+            focusRow={focus?.row ?? null}
+          />
         </div>
         <div
           className={styles["reader"]}
@@ -251,6 +274,7 @@ export function DayMatrix({
   lines,
   legendInOneRow = inTabs,
   revealed,
+  loupe = false,
   emptyMessage,
 }: DayMatrixProps): ReactElement {
   const [area, width] = useChartWidth();
@@ -299,6 +323,7 @@ export function DayMatrix({
               layout={layout}
               width={width}
               fitsText={inTabs}
+              loupe={loupe}
             />
           ) : (
             <EmptySurface message={emptyMessage} size="sm" />

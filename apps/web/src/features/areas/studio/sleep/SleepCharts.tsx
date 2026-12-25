@@ -39,11 +39,13 @@ export function SleepMatrix({
   chips,
   lines,
   revealed,
+  loupe = false,
 }: {
   figures: SleepMatrixFigures;
   chips?: readonly FigureChip[];
   lines?: readonly string[];
   revealed?: MatrixReveal;
+  loupe?: boolean;
 }): ReactElement {
   const { studioWindow } = useWording().messages;
   return (
@@ -52,6 +54,7 @@ export function SleepMatrix({
       chips={chips}
       lines={lines}
       revealed={revealed}
+      loupe={loupe}
       emptyMessage={studioWindow.notEnoughDays}
     />
   );

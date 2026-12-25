@@ -10,6 +10,8 @@ import {
   studioTabsContrastShortfallsOf,
 } from "./studio-tabs-contrast";
 
+const BLACK = "#000000";
+
 const themes = themeRegistry.themes.map((theme) => ({ id: theme.id, theme }));
 
 describe("the look of a Studio page with tabs", () => {
@@ -341,18 +343,132 @@ describe("the score of every night on Last night", () => {
 });
 
 describe("the bottom row of Last night", () => {
-  it("keeps under the matrix the height of the two label lines of a column chart", () => {
+  it("keeps under each bar the height of its two label lines", () => {
     const valueLine = studioTabsTextStyles.value.lineHeightPx;
-    const labelBlock = studioTabsSizesPx.columnLabels + 2 * spacingUnitPx;
+    const labelLine = studioTabsTextStyles.label.lineHeightPx;
 
-    expect(studioTabsSizesPx.columnFoot).toBe(
-      spacingUnitPx + valueLine + labelBlock,
+    expect(studioTabsSizesPx.nightBarsFoot).toBe(
+      spacingUnitPx + valueLine + labelLine,
     );
     expect(
       studioTabsLookOf(themeRegistry.resolve("default")).properties[
-        "--studio-size-column-foot"
+        "--studio-size-night-bars-foot"
       ],
-    ).toBe("56px");
+    ).toBe("40px");
+  });
+
+  it("writes the hours of narrow slots smaller, on the same line height, so the baseline stays", () => {
+    expect(studioTabsTextStyles.barValueSmall.lineHeightPx).toBe(
+      studioTabsTextStyles.value.lineHeightPx,
+    );
+    expect(studioTabsTextStyles.barValueSmall.sizePx).toBeLessThan(
+      studioTabsTextStyles.value.sizePx,
+    );
+  });
+
+  it("draws bars of about 24 px with 6 px corners, grown in 700 ms, 35 ms apart, and fades the others to 40 %", () => {
+    const { properties } = studioTabsLookOf(themeRegistry.resolve("default"));
+
+    expect(properties["--studio-size-night-bar"]).toBe("24px");
+    expect(properties["--studio-radius-night-bar"]).toBe("6px");
+    expect(properties["--studio-motion-bar-grow"]).toBe("700ms");
+    expect(properties["--studio-motion-bar-grow-step"]).toBe("35ms");
+    expect(properties["--studio-motion-week-grow-step"]).toBe("60ms");
+    expect(properties["--studio-ease-bar-grow"]).toBe(
+      "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    );
+    expect(properties["--studio-factor-bar-faded"]).toBe("0.4");
+  });
+
+  it.each(themes)(
+    "draws the weeks in the Sleep coral, the current one brighter, on the panel in $id",
+    ({ id }) => {
+      const colors = studioTabsLookOf(themeRegistry.resolve(id)).colors;
+      const { past, current } = colors.weekBars;
+
+      expect(past).not.toBe(current);
+      for (const color of [past, current]) {
+        expect(
+          contrastRatio(color, colors.window),
+          color,
+        ).toBeGreaterThanOrEqual(3);
+      }
+      expect(contrastRatio(current, BLACK)).toBeGreaterThan(
+        contrastRatio(past, BLACK),
+      );
+    },
+  );
+});
+
+describe("the top row of Duration", () => {
+  it("brings the strip in 18 ms apart and grows the records 120 ms apart, and scales the loupe to 1.32, 1.14 and 1.05 in 180 ms", () => {
+    const { properties } = studioTabsLookOf(themeRegistry.resolve("default"));
+
+    expect(properties["--studio-motion-strip-step"]).toBe("18ms");
+    expect(properties["--studio-motion-record-grow-step"]).toBe("120ms");
+    expect(properties["--studio-motion-loupe"]).toBe("180ms");
+    expect(properties["--studio-ease-loupe"]).toBe(
+      "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    );
+    expect([
+      properties["--studio-factor-loupe-center"],
+      properties["--studio-factor-loupe-near"],
+      properties["--studio-factor-loupe-far"],
+    ]).toEqual(["1.32", "1.14", "1.05"]);
+  });
+
+  it.each(themes)(
+    "makes a night short of the goal deeper the further below it, in $id",
+    ({ id }) => {
+      const { shortfall } = studioTabsLookOf(themeRegistry.resolve(id)).colors;
+      const brightness = [
+        shortfall.one,
+        shortfall.two,
+        shortfall.three,
+        shortfall.four,
+      ].map((color) => contrastRatio(color, BLACK));
+
+      expect(brightness).toEqual([...brightness].sort((a, b) => b - a));
+      expect(new Set(brightness).size).toBe(4);
+    },
+  );
+
+  it.each(themes)(
+    "draws the longest night brighter than the shortest, the average on a halo of the panel, in $id",
+    ({ id }) => {
+      const { colors } = studioTabsLookOf(themeRegistry.resolve(id));
+      const { longest, shortest, average } = colors.records;
+
+      expect(contrastRatio(longest, BLACK)).toBeGreaterThan(
+        contrastRatio(shortest, BLACK),
+      );
+      for (const color of [longest, shortest, colors.green]) {
+        expect(
+          contrastRatio(color, colors.window),
+          color,
+        ).toBeGreaterThanOrEqual(3);
+      }
+      expect(contrastRatio(average, colors.window)).toBeGreaterThanOrEqual(3);
+    },
+  );
+});
+
+describe("the top row of Stages", () => {
+  it("draws a ring of about 140 px, deep 16 px thick against 10 px, its arcs 1 s each and 200 ms apart, and the mini bars 40 ms apart, the past nights at 45 %", () => {
+    const { properties } = studioTabsLookOf(themeRegistry.resolve("default"));
+
+    expect([
+      properties["--studio-size-ring"],
+      properties["--studio-size-ring-deep"],
+      properties["--studio-size-ring-stage"],
+    ]).toEqual(["140px", "16px", "10px"]);
+    expect(properties["--studio-motion-ring-draw"]).toBe("1000ms");
+    expect(properties["--studio-motion-ring-step"]).toBe("200ms");
+    expect(properties["--studio-ease-ring-draw"]).toBe(
+      "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    );
+    expect(properties["--studio-motion-mini-step"]).toBe("40ms");
+    expect(properties["--studio-factor-mini-past"]).toBe("0.45");
   });
 });
 

@@ -38,7 +38,7 @@ interface NightFigure {
 const A_MONDAY = "2026-01-05";
 const DAYS_AFTER_MONDAY = [0, 1, 2, 3, 4, 5, 6] as const;
 export const SCORE_BANDS = [60, 80, 90] as const;
-const HOUR_BANDS = [6, 7, 8] as const;
+export const HOUR_BANDS = [6, 7, 8] as const;
 const BEDTIME_BANDS = [-MINUTES_PER_HOUR, 0, MINUTES_PER_HOUR] as const;
 const LEVELS: readonly MatrixMark[] = [
   sleepLevelMarkOf(1),
@@ -55,6 +55,12 @@ export function levelIn(
   return value >= fourth ? 4 : value >= third ? 3 : value >= second ? 2 : 1;
 }
 
+export function scoreMarkOf(score: number | null): MatrixMark {
+  return score === null
+    ? "zero"
+    : sleepLevelMarkOf(levelIn(score, SCORE_BANDS));
+}
+
 function figureReader(
   matrix: SleepMatrix,
   history: readonly GarminDay[],
@@ -67,9 +73,9 @@ function figureReader(
       return (day) => {
         const score = scoreOfNight(day);
         return score === null
-          ? { mark: "zero", text: words.noScore }
+          ? { mark: scoreMarkOf(score), text: words.noScore }
           : {
-              mark: sleepLevelMarkOf(levelIn(score, SCORE_BANDS)),
+              mark: scoreMarkOf(score),
               text: String(score),
               number: String(score),
             };
@@ -183,6 +189,19 @@ export function scoreKeyOf({ messages }: Wording): readonly LegendEntry[] {
     },
     { marks: [sleepLevelMarkOf(4)], label: levels.atLeast(fourth) },
     { marks: ["zero"], label: words.noScore },
+    { marks: ["missing"], label: words.notRecorded },
+  ];
+}
+
+export function hoursKeyOf({ messages }: Wording): readonly LegendEntry[] {
+  const words = messages.studioSleepTabs;
+  const levels = words.duration.hourLevels;
+  const [second, third, fourth] = HOUR_BANDS;
+  return [
+    { marks: [sleepLevelMarkOf(1)], label: levels.below(second) },
+    { marks: [sleepLevelMarkOf(2)], label: levels.between(second, third) },
+    { marks: [sleepLevelMarkOf(3)], label: levels.between(third, fourth) },
+    { marks: [sleepLevelMarkOf(4)], label: levels.atLeast(fourth) },
     { marks: ["missing"], label: words.notRecorded },
   ];
 }

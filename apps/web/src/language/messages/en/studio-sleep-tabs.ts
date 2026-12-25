@@ -130,17 +130,44 @@ export const studioSleepTabs = {
         `${String(count)} ${count === 1 ? "drink" : "drinks"}`,
     },
     hoursPerNight: "Hours per night",
+    hoursAndScorePerNight: "Hours and score per night",
+    hours: (figure: string) => `${figure} h`,
+    barScore: (score: number) => `score ${String(score)}`,
+    barNoScore: "no score",
     scorePerWeek: "Score per week",
-    weekScore: (average: number, scored: number) =>
-      `Average ${String(average)} · ${nights(scored)} scored`,
+    weekAverage: (score: number) => `avg score ${String(score)}`,
     weekNoScore: "No score",
   },
   duration: {
     average: (count: number) => `Average, ${nights(count)}`,
-    target: (target: string, met: number, count: number) =>
-      `Target ${target} · met ${String(met)} of ${String(count)}`,
     noTarget: "No target",
     gap: (sign: string, duration: string) => `${sign}${duration} a night`,
+    gapValue: (sign: string, duration: string) => `${sign}${duration}`,
+    aNight: "a night",
+    lastNights: (count: number) => `Last ${nights(count)}`,
+    againstGoal: (count: number, goal: string) =>
+      `Last ${nights(count)} against your ${goal} goal`,
+    atGoal: "at goal",
+    averageLabel: "Average",
+    nightAverage: (count: number) => `${String(count)}-night average`,
+    header: {
+      longest: "longest",
+    },
+    spoken: {
+      average: (duration: string, recorded: number, count: number) =>
+        `Avg ${duration} · ${String(recorded)} of ${String(count)} n`,
+      longest: (duration: string) => `Longest ${duration}`,
+      week: (duration: string | null, recorded: number, count: number) =>
+        duration === null
+          ? `${nights(count)}: not recorded`
+          : `${nights(count)}: avg ${duration}, ${String(recorded)} of ${String(count)} recorded`,
+    },
+    hourLevels: {
+      below: (hours: number) => `Under ${String(hours)} h`,
+      between: (from: number, to: number) =>
+        `${String(from)} to ${String(to)} h`,
+      atLeast: (hours: number) => `${String(hours)} h and over`,
+    },
     everyNight: "Hours every night",
     longest: "Longest",
     shortest: "Shortest",
@@ -161,6 +188,16 @@ export const studioSleepTabs = {
     longest: (duration: string, day: string) => `Longest ${duration}, ${day}`,
     shortest: (duration: string, day: string) => `Shortest ${duration}, ${day}`,
     shareOfDeep: (share: string) => `deep ${share}`,
+    deepShare: (share: string) => `deep · ${share}`,
+    versusMonth: (difference: string, count: number) =>
+      `${difference} vs ${String(count)} n`,
+    rowBest: (count: number) => `best in ${nights(count)}`,
+    ringLabel: (parts: readonly string[]) =>
+      `Stages of the night: ${parts.join(", ")}`,
+    arcPart: (stage: string, duration: string, share: string) =>
+      `${stage} ${duration} (${share})`,
+    lastNightsOf: (stage: string, count: number) =>
+      `${stage}, last ${nights(count)}`,
   },
   schedule: {
     asleepLastNight: "Asleep last night",

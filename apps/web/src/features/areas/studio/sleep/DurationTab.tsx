@@ -2,8 +2,8 @@ import { useMemo, type ReactElement } from "react";
 import {
   BoardRow,
   CounterFigure,
-  KeyFigure,
-  KeyFigures,
+  NightStrip,
+  RecordFigures,
   SquareBar,
   StudioBoard,
   useWording,
@@ -12,13 +12,16 @@ import {
 } from "../../../../ui";
 import {
   averageFigureOf,
-  durationFiguresOf,
+  hoursHeaderOf,
   missedThisWeek,
+  nightStripOf,
+  recordsFigureOf,
 } from "./duration-figures";
+import { MARKER_PRIORITY, nightMarksOf } from "./night-marks";
 import { SECONDS_PER_HOUR } from "./night-values";
 import { SleepColumns, SleepMatrix } from "./SleepCharts";
 import { hoursPerNightChart } from "./sleep-columns";
-import { sleepMatrixOf } from "./sleep-matrices";
+import { hoursKeyOf, sleepMatrixOf } from "./sleep-matrices";
 import type { SleepTabData } from "./sleep-tabs";
 
 const NO_DETAILS: ReadonlyMap<string, string> = new Map();
@@ -58,28 +61,64 @@ function MissedThisWeek({ data }: { data: SleepTabData }): ReactElement {
   );
 }
 
+function HoursEveryNight({ data }: { data: SleepTabData }): ReactElement {
+  const wording = useWording();
+  const { history, nights, averages, goals, dayMarks } = data;
+  const words = wording.messages.studioSleepTabs.lastNight;
+  const header = hoursHeaderOf(nights, averages.asleep, wording);
+  const figures = useMemo(() => {
+    const marks = nightMarksOf(
+      history.map(({ date }) => date),
+      dayMarks,
+      wording,
+    );
+    const matrix = sleepMatrixOf(
+      "hours",
+      history,
+      goals.bedtime,
+      NO_DETAILS,
+      wording,
+      marks,
+    );
+    return {
+      ...matrix,
+      legend:
+        matrix.legend === undefined
+          ? undefined
+          : { ...matrix.legend, entries: hoursKeyOf(wording) },
+    };
+  }, [history, goals.bedtime, dayMarks, wording]);
+  return (
+    <SleepMatrix
+      figures={figures}
+      loupe
+      revealed={{
+        figures: header.figures,
+        spoken: header.spoken,
+        infoLabel: words.header.info,
+        markers: MARKER_PRIORITY.map((marker) => ({
+          marker,
+          label: words.key.markers[marker],
+        })),
+      }}
+    />
+  );
+}
+
 export function DurationTab({ data }: { data: SleepTabData }): ReactElement {
   const wording = useWording();
-  const { nights, history, today, averages, goals } = data;
-  const average = averageFigureOf(nights, goals.nightlySleepMinutes, wording);
-  const matrix = useMemo(
-    () => sleepMatrixOf("hours", history, goals.bedtime, NO_DETAILS, wording),
-    [history, goals.bedtime, wording],
-  );
+  const { nights, today, averages, goals } = data;
+  const average = averageFigureOf(nights, wording);
   return (
     <StudioBoard>
       <BoardRow layout="thirds">
-        <CounterFigure
-          title={average.title}
-          slots={average.slots}
-          chips={average.chips}
-        />
-        <SleepMatrix figures={matrix} />
-        <KeyFigures>
-          {durationFiguresOf(nights, averages.asleep, wording).map((figure) => (
-            <KeyFigure key={figure.label} {...figure} />
-          ))}
-        </KeyFigures>
+        <CounterFigure title={average.title} slots={average.slots}>
+          <NightStrip
+            {...nightStripOf(nights, goals.nightlySleepMinutes, wording)}
+          />
+        </CounterFigure>
+        <HoursEveryNight data={data} />
+        <RecordFigures {...recordsFigureOf(nights, averages.asleep, wording)} />
       </BoardRow>
       <BoardRow layout="wide-first">
         <SleepColumns

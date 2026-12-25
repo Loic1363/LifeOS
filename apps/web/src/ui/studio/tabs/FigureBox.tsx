@@ -1,4 +1,10 @@
-import { useId, useState, type ReactElement, type ReactNode } from "react";
+import {
+  useId,
+  useState,
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { ChartTooltip } from "../../charts/ChartFrame";
 import styles from "./FigureBox.module.css";
 
@@ -14,9 +20,13 @@ function boxText({ lead, value, detail }: FigureBox): string {
 
 export function Boxed({
   box,
+  boxAlign = "start",
+  keepsOnTap = false,
   children,
 }: {
   box: FigureBox | undefined;
+  boxAlign?: "start" | "end";
+  keepsOnTap?: boolean;
   children: ReactNode;
 }): ReactElement {
   const [open, setOpen] = useState(false);
@@ -30,6 +40,17 @@ export function Boxed({
   const hide = (): void => {
     setOpen(false);
   };
+  const pointing = keepsOnTap
+    ? {
+        onPointerEnter: show,
+        onPointerDown: show,
+        onPointerLeave: ({ pointerType }: PointerEvent<HTMLElement>) => {
+          if (pointerType !== "touch") {
+            hide();
+          }
+        },
+      }
+    : { onMouseEnter: show, onMouseLeave: hide };
   return (
     <span className={styles["place"]}>
       <span
@@ -37,8 +58,7 @@ export function Boxed({
         tabIndex={0}
         aria-describedby={boxId}
         data-part="figure-box"
-        onMouseEnter={show}
-        onMouseLeave={hide}
+        {...pointing}
         onFocus={show}
         onBlur={hide}
       >
@@ -47,7 +67,7 @@ export function Boxed({
       <span id={boxId} className={styles["text"]}>
         {boxText(box)}
       </span>
-      {open && (
+      {open && boxAlign === "start" && (
         <ChartTooltip
           lead={box.lead}
           value={box.value}
@@ -57,6 +77,20 @@ export function Boxed({
           y={0}
           plotWidth={Number.POSITIVE_INFINITY}
         />
+      )}
+      {open && boxAlign === "end" && (
+        <span className={styles["endAnchor"]} data-part="box-end">
+          <ChartTooltip
+            lead={box.lead}
+            value={box.value}
+            detail={box.detail}
+            fitsText
+            align="end"
+            x={0}
+            y={0}
+            plotWidth={0}
+          />
+        </span>
       )}
     </span>
   );

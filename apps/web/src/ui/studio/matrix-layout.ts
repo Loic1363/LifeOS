@@ -125,6 +125,22 @@ export function placeOfDay(index: number, firstRow: number): MatrixPlace {
   };
 }
 
+export const LOUPE_RINGS = 2;
+
+export function loupeRingOf(
+  place: MatrixPlace,
+  focus: MatrixPlace | null,
+): number | undefined {
+  if (focus === null) {
+    return undefined;
+  }
+  const ring = Math.max(
+    Math.abs(place.week - focus.week),
+    Math.abs(place.row - focus.row),
+  );
+  return ring <= LOUPE_RINGS ? ring : undefined;
+}
+
 export function dayAt(
   { week, row }: MatrixPlace,
   firstRow: number,

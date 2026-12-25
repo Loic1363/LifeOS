@@ -21,6 +21,11 @@ export type MatrixMark =
   | "sleep-four"
   | "late"
   | "asleep"
+  | "goal-met"
+  | "short-one"
+  | "short-two"
+  | "short-three"
+  | "short-four"
   | "missing";
 
 export type DotMark = "dot-drink" | "dot-over" | "dot-empty";

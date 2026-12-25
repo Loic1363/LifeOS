@@ -155,3 +155,17 @@ describe("French gym, learning, outings and routines", () => {
     expect(withPlainSpaces(text)).toBe(expected);
   });
 });
+
+describe("one decimal", () => {
+  it("keeps one decimal, a whole number included, with the sign of each language", () => {
+    const english = wordingOf("en").formats;
+
+    expect(
+      [7, 7.25, 9.46].map((value) => english.formatOneDecimal(value)),
+    ).toEqual(["7.0", "7.3", "9.5"]);
+    expect([7, 9.46].map((value) => french.formatOneDecimal(value))).toEqual([
+      "7,0",
+      "9,5",
+    ]);
+  });
+});

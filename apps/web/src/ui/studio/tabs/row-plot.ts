@@ -47,25 +47,3 @@ export function useReportRowPlot(plot: RowPlot | null): void {
     }
   }, [report, cell, gap, rows]);
 }
-
-export interface FittedSquares {
-  readonly cell: number;
-  readonly gap: number;
-  readonly height: number;
-}
-
-export function fittedSquaresOf(
-  plot: RowPlot,
-  rows: number,
-  slot: number,
-  foot: number,
-): FittedSquares {
-  const height = Math.max(0, rowPlotHeight(plot) - foot);
-  const byHeight = (height - (rows - 1) * plot.gap) / Math.max(1, rows);
-  const bySlot = slot - plot.gap;
-  return {
-    cell: Math.max(1, Math.min(plot.cell, byHeight, bySlot)),
-    gap: plot.gap,
-    height,
-  };
-}

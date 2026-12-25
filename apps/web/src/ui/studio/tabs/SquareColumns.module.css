@@ -6,7 +6,6 @@
   --cell: 0;
   --gap: 0;
   --corner: 0;
-  --plot-height: 0;
 
   position: relative;
   display: flex;
@@ -68,23 +67,6 @@
   right: 0;
   left: 0;
   border-top: var(--border-focus) dashed var(--studio-color-text);
-}
-
-.columns[data-fitted="true"] {
-  padding-top: 0;
-}
-
-.columns[data-fitted="true"] .squares {
-  box-sizing: border-box;
-  height: var(--plot-height);
-  padding-top: 0;
-}
-
-.columns[data-fitted="true"] .target {
-  top: calc(
-    var(--plot-height) - var(--below) * (var(--cell) + var(--gap)) +
-      var(--gap) / 2 - var(--border-hairline)
-  );
 }
 
 .value {

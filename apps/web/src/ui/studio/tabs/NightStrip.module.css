@@ -1,0 +1,66 @@
+.strip {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.line {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.plot {
+  position: relative;
+}
+
+.bars {
+  --bar-width: 0;
+
+  display: flex;
+  height: var(--studio-size-strip);
+}
+
+.slot {
+  display: flex;
+  flex: 1 1 0%;
+  justify-content: center;
+  min-width: 0;
+}
+
+.bar {
+  box-sizing: border-box;
+  width: var(--bar-width);
+  height: 100%;
+  border-radius: var(--studio-radius-strip);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.figure {
+  font-variant-numeric: tabular-nums;
+}
+
+.note[data-tone="green"] .figure {
+  color: var(--studio-color-green);
+}
+
+.note[data-tone="coral"] .figure {
+  color: var(--studio-color-coral-text);
+}

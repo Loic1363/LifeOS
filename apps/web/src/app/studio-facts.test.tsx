@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { goalsSchema } from "@lifeos/contracts";
 import { FakeApi } from "../../test/fake-api";
 import {
   fillDrinks,
@@ -485,14 +486,91 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
   },
   {
     fact: "the average sleep of 30 nights",
-    studio: "Average, 29 nights7 h 12 min",
+    studio: "Average 29 n7 h12 min",
     on: "duration",
   },
   {
+    fact: "the 30 nights of the strip, while no goal is set",
+    studio: "Last 30 nights",
+    on: "duration",
+  },
+  {
+    fact: "no target while none is set",
+    studio: "No target",
+    on: "duration",
+  },
+  {
+    fact: "the longest night of 30, with its date",
+    studio: "LongestTue 20 Oct7 h12 min",
+    on: "duration",
+  },
+  {
+    fact: "the shortest night of 30, with its date",
+    studio: "ShortestTue 20 Oct7 h12 min",
+    on: "duration",
+  },
+  {
+    fact: "the 30-night average on the bars of the longest and shortest nights",
+    studio: "30-night average 7 h 12",
+    on: "duration",
+  },
+  {
+    fact: "the 30-night average of the hours beside the title, with the nights it covers",
+    studio: "avg7 h 1229 n",
+    on: "duration",
+    inHeaderOf: "Hours every night",
+  },
+  {
+    fact: "the longest night beside the title",
+    studio: "longest7 h 12",
+    on: "duration",
+    inHeaderOf: "Hours every night",
+  },
+  {
+    fact: "the 7-night average of the hours beside the title, with the nights it covers",
+    studio: "6 n7 h 12",
+    on: "duration",
+    inHeaderOf: "Hours every night",
+  },
+  {
+    fact: "the levels of the hours and a night not recorded, which the legend gave",
+    studio: "Under 6 h6 to 7 h7 to 8 h8 h and overNot recorded",
+    on: "duration",
+    inKeyOf: "Hours every night",
+  },
+  {
+    fact: "the meaning of each marker of a night on the hours",
+    studio: "Public holiday or eveDay offOutingAlcoholic drinks",
+    on: "duration",
+    inKeyOf: "Hours every night",
+  },
+  {
     fact: "the deep sleep of the night",
-    studio: "Deep sleep last night1 h30 min",
+    studio: "Deep sleep last night1 h 30",
     on: "stages",
   },
+  {
+    fact: "the share of deep sleep in the night",
+    studio: "20% of the night",
+    on: "stages",
+  },
+  {
+    fact: "the four stages of the night on the ring",
+    studio:
+      "Stages of the night: Deep 1 h 30 min (20%), REM 1 h 42 min (23%), Light 4 h (54%), Awake 10 min (2%)",
+    on: "stages",
+  },
+  ...(
+    [
+      ["REM", "1 h 42", "23%"],
+      ["Light", "4 h 00", "54%"],
+      ["Awake", "10 min", "2%"],
+    ] as const
+  ).map(([stage, value, share]) => ({
+    fact: `the ${stage} of the night, its share and its difference with the 30-night share`,
+    studio: `${stage}${value}${share} · 0 vs 29 n`,
+    on: "stages",
+  })),
   {
     fact: "the 30-night average of deep sleep",
     studio: "Deep sleep per nightAvg 1 h 30 min · 29 n",
@@ -521,8 +599,8 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
       ["the time awake", "10 min"],
     ] as const
   ).map(([stage, duration]) => ({
-    fact: `the longest and shortest night of ${stage}, with their days`,
-    studio: `Last 30 nights · Longest ${duration}, Tue 20 Oct · Shortest ${duration}, Tue 20 Oct`,
+    fact: `the 30-night average, the longest and shortest night of ${stage}, with their days`,
+    studio: `Last 30 nights · Avg ${duration} · 29 n · Longest ${duration}, Tue 20 Oct · Shortest ${duration}, Tue 20 Oct`,
     on: "stages",
   })),
   {
@@ -959,8 +1037,26 @@ describe("the facts of sleep in tabs", () => {
     [
       "the hours of a night",
       "last-night",
-      "Hours per night",
-      /^Tue 17 Nov: 7 h 12 min$/,
+      "Hours and score per night",
+      /^Tue 17 Nov: 7\.2 h · score 79$/,
+    ],
+    [
+      "the hours of a night without a score",
+      "last-night",
+      "Hours and score per night",
+      /^Sat 14 Nov: 7\.2 h · no score$/,
+    ],
+    [
+      "the score of a week",
+      "last-night",
+      "Score per week",
+      /^W46: avg score 7\d$/,
+    ],
+    [
+      "the score of the current week, in progress",
+      "last-night",
+      "Score per week",
+      /^W47 · in progress: avg score 79$/,
     ],
   ] as const)(
     "give %s on %s, with the keyboard",
@@ -971,4 +1067,61 @@ describe("the facts of sleep in tabs", () => {
       expect(readAll(figure).some((text) => reading.test(text))).toBe(true);
     },
   );
+
+  it("give the score of each of the last 14 nights in the box of its bar, the same as in the matrix", async () => {
+    const main = await tabShown("last-night");
+    const scoreOf = (pattern: RegExp, texts: readonly string[]) =>
+      new Map(
+        texts.flatMap((text) => {
+          const found = pattern.exec(text);
+          return found?.[1] === undefined ? [] : [[found[1], found[2]]];
+        }),
+      );
+    const bars = scoreOf(
+      /^(\w{3} \d+ \w{3}): [\d.]+ h · (score \d+|no score)$/,
+      readAll(
+        within(main).getByRole("figure", { name: "Hours and score per night" }),
+      ),
+    );
+    const matrix = scoreOf(
+      /^(\w{3} \d+ \w{3}): (\d+|No score)/,
+      readAllDays(
+        within(main).getByRole("figure", { name: "Score every night" }),
+      ),
+    );
+
+    expect(bars.size).toBe(13);
+    for (const [night, score] of bars) {
+      expect(score, night).toBe(
+        matrix.get(night) === "No score"
+          ? "no score"
+          : `score ${matrix.get(night) ?? "?"}`,
+      );
+    }
+  });
+
+  it("give the nightly goal on the hours of Last night", async () => {
+    api.goals = goalsSchema.parse({ nightlySleepMinutes: 480 });
+    const main = await tabShown("last-night");
+
+    expect(
+      spokenTextOf(
+        within(main).getByRole("figure", { name: "Hours and score per night" }),
+      ),
+    ).toContain("8 h");
+  });
+
+  it("give the goal, the nights at it and the 7-night gap to it on Duration", async () => {
+    api.goals = goalsSchema.parse({ nightlySleepMinutes: 480 });
+    const main = await tabShown("duration");
+    const spoken = spokenTextOf(main);
+
+    for (const fact of [
+      "Last 30 nights against your 8 h goal",
+      "0 at goal",
+      "−48 min a night",
+    ]) {
+      expect(spoken).toContain(fact);
+    }
+  });
 });

@@ -52,6 +52,7 @@
 }
 
 .squares {
+  isolation: isolate;
   display: grid;
   grid-auto-columns: var(--cell);
   grid-auto-flow: column;
@@ -155,6 +156,31 @@
   border-radius: var(--corner);
   outline: var(--border-focus) solid var(--studio-color-text);
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .matrix[data-loupe="true"] .square {
+    transition: transform var(--studio-motion-loupe) var(--studio-ease-loupe);
+  }
+
+  .matrix[data-loupe="true"] .square[data-ring="0"] {
+    z-index: 3;
+    transform: scale(var(--studio-factor-loupe-center));
+  }
+
+  .matrix[data-loupe="true"] .square[data-ring="1"] {
+    z-index: 2;
+    transform: scale(var(--studio-factor-loupe-near));
+  }
+
+  .matrix[data-loupe="true"] .square[data-ring="2"] {
+    z-index: 1;
+    transform: scale(var(--studio-factor-loupe-far));
+  }
+
+  .matrix[data-loupe="true"] .active {
+    display: none;
+  }
 }
 
 .reader {

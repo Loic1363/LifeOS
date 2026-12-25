@@ -1,0 +1,106 @@
+.plot {
+  position: relative;
+}
+
+.bars {
+  --plot-height: 0;
+  --bar-width: 0;
+  --goal-room: 0;
+
+  position: relative;
+  display: flex;
+  padding-right: var(--goal-room);
+}
+
+.slot {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  align-self: stretch;
+  height: var(--plot-height);
+}
+
+.bar {
+  --share: 0;
+
+  box-sizing: border-box;
+  width: var(--bar-width);
+  height: calc(var(--share) * var(--plot-height));
+  border-radius: var(--studio-radius-night-bar);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    transition: opacity var(--studio-motion-bar-fade) var(--studio-ease-fade);
+  }
+}
+
+.bar[data-mark="missing"] {
+  height: 100%;
+}
+
+.bars[data-pointing="true"] .slot:not([data-active="true"]) .bar {
+  opacity: var(--studio-factor-bar-faded);
+}
+
+.value {
+  padding-top: var(--space-1);
+  color: var(--studio-color-text);
+  font: var(--studio-text-value);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bars[data-narrow="true"] .value {
+  font: var(--studio-text-bar-value-small);
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.label[data-strong="true"] {
+  color: var(--studio-color-text);
+  font: var(--studio-text-label-strong);
+}
+
+.goal {
+  --goal: 0;
+
+  position: absolute;
+  top: calc((1 - var(--goal)) * var(--plot-height) - var(--border-focus) / 2);
+  right: var(--goal-room);
+  left: 0;
+  border-top: var(--border-focus) dashed var(--studio-color-text);
+  pointer-events: none;
+}
+
+.goalLabel {
+  position: absolute;
+  top: calc(-1 * var(--border-focus) / 2);
+  left: 100%;
+  padding-left: var(--space-1);
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}

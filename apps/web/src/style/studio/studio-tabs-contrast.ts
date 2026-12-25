@@ -41,6 +41,9 @@ export function studioTabsContrastPairsOf(
   const energies: Readonly<Record<string, string>> = { ...matrix.energy };
   const numbers: Readonly<Record<string, string>> = matrix.number;
   const sleeps: Readonly<Record<string, string>> = { ...matrix.sleep };
+  const shortfalls: Readonly<Record<string, string>> = {
+    ...colors.shortfall,
+  };
   const sleepNumbers: Readonly<Record<string, string>> = {
     ...matrix.sleepNumber,
   };
@@ -84,6 +87,20 @@ export function studioTabsContrastPairsOf(
       ["its halo", matrix.marker.halo],
     ]),
     ...onPanel("week at its target", matrix.met),
+    ...onPanel("score of a past week", colors.weekBars.past),
+    ...onPanel("score of the current week", colors.weekBars.current),
+    ...Object.entries(shortfalls).flatMap(([level, color]) =>
+      onPanel(`night short of the goal, level ${level}`, color),
+    ),
+    ...onPanel("longest night", colors.records.longest),
+    ...onPanel("shortest night", colors.records.shortest),
+    ...onPanel("night at the goal", colors.green),
+    ...contrastPairsBetween(
+      "mark",
+      "30-night average",
+      colors.records.average,
+      [["its halo", window]],
+    ),
     ...[
       ["lit square of a tab", mini.lit] as const,
       ["drink in a tab", mini.drink] as const,

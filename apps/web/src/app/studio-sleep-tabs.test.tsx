@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { goalsSchema } from "@lifeos/contracts";
 import { FakeApi } from "../../test/fake-api";
@@ -103,7 +103,7 @@ describe("Sleep in tabs", () => {
       "Night by night",
       "Last night",
       "Score every night",
-      "Hours per night",
+      "Hours and score per night",
       "Score per week",
     ]);
     expect(main.querySelectorAll('[data-part="night"]')).toHaveLength(7);
@@ -291,6 +291,7 @@ describe("Sleep in tabs", () => {
       [
         "Average, 6 nights",
         "Hours every night",
+        "Last 30 nights",
         "Hours per night",
         "Missed this week",
       ],
@@ -535,34 +536,224 @@ describe("the score of every night", () => {
 describe("the bottom row of Last night", () => {
   const bottomRow = (main: HTMLElement): HTMLElement | undefined =>
     [...main.querySelectorAll<HTMLElement>('[data-part="board-row"]')].at(-1);
+  const heightOf = (part: string, property: string): string =>
+    partsNamed(part)[0]?.style.getPropertyValue(property) ?? "";
 
-  it("aligns the plots of the matrix and the two column charts when they stand side by side", async () => {
+  it("has the matrix, then the hours coloured by score and the weeks as a list, fitted to the height of the matrix", async () => {
     const { main } = await opened();
     const row = bottomRow(main);
 
     expect(row).toHaveAttribute("data-plots", "aligned");
     expect(
       [...(row?.querySelectorAll("h2") ?? [])].map((h) => h.textContent),
-    ).toEqual(["Score every night", "Hours per night", "Score per week"]);
+    ).toEqual([
+      "Score every night",
+      "Hours and score per night",
+      "Score per week",
+    ]);
+    expect(row?.querySelectorAll('[data-part="bar-slot"]')).toHaveLength(14);
+    expect(row?.querySelectorAll('[data-part="list-row"]')).toHaveLength(6);
     await vi.waitFor(() => {
-      expect(row?.querySelectorAll('[data-fitted="true"]')).toHaveLength(2);
+      expect(heightOf("bar-list", "--list-height")).not.toBe("168px");
     });
-    const [hours, weeks] = [
-      ...(row?.querySelectorAll<HTMLElement>('[data-fitted="true"]') ?? []),
-    ];
-    expect(hours?.style.getPropertyValue("--plot-height")).not.toBe("");
-    expect(hours?.style.getPropertyValue("--plot-height")).toBe(
-      weeks?.style.getPropertyValue("--plot-height"),
+    const whole = Number.parseFloat(heightOf("bar-list", "--list-height"));
+    expect(Number.parseFloat(heightOf("rounded-bars", "--plot-height"))).toBe(
+      whole - 40,
     );
     expect(main.querySelectorAll('[data-plots="aligned"]')).toHaveLength(1);
+    expect(row?.querySelectorAll('[data-part="square-column"]')).toHaveLength(
+      0,
+    );
   });
 
-  it("leaves the stacked rows of the phone as they were", async () => {
+  it("colours each bar by the score of its night, greys a night without a score and leaves an empty slot for a night not recorded", async () => {
+    const { main } = await opened();
+    const marksOf = [
+      ...(bottomRow(main)?.querySelectorAll<HTMLElement>(
+        '[data-part="bar-slot"]',
+      ) ?? []),
+    ].map(
+      (slot) =>
+        slot.querySelector<HTMLElement>(
+          '[data-part="rounded-bar"], [data-part="empty-slot"]',
+        )?.dataset["mark"],
+    );
+
+    expect(marksOf.slice(-6)).toEqual([
+      "missing",
+      "zero",
+      "sleep-two",
+      "sleep-two",
+      "sleep-two",
+      "sleep-three",
+    ]);
+  });
+
+  it("leaves the stacked rows of the phone unaligned, with their own heights", async () => {
     setViewportWidth(NARROW_VIEWPORT_WIDTH);
     const { main } = await opened();
 
     expect(bottomRow(main)).not.toHaveAttribute("data-plots");
-    expect(main.querySelectorAll('[data-fitted="true"]')).toHaveLength(0);
+    expect(heightOf("rounded-bars", "--plot-height")).toBe("120px");
+    expect(heightOf("bar-list", "--list-height")).toBe("168px");
+  });
+});
+
+describe("the top row of Duration", () => {
+  const hoursMatrix = (main: HTMLElement): HTMLElement =>
+    within(main).getByRole("figure", { name: "Hours every night" });
+
+  it("draws 30 nights in the strip, in the coral of their hours and without the chips of the target, while no goal is set", async () => {
+    const { main } = await opened("/areas/sleep?view=duration");
+
+    expect(partsNamed("strip-bar")).toHaveLength(30);
+    expect(partsNamed("strip-line")[0]).toHaveTextContent("Last 30 nights");
+    expect(partsNamed("strip-note").map((note) => note.textContent)).toEqual([
+      "No target",
+    ]);
+    expect(
+      new Set(partsNamed("strip-bar").map((bar) => bar.dataset["mark"])),
+    ).toEqual(new Set(["sleep-three", "missing"]));
+    expect(
+      main.querySelector('[data-part="counter"] [data-part="figure-chips"]'),
+    ).toBeNull();
+  });
+
+  it("gives the average, the longest and the shortest of 30 nights with their dates and bars", async () => {
+    await opened("/areas/sleep?view=duration");
+    const records = partsNamed("record-figures")[0];
+
+    expect(records).toHaveTextContent("Last 30 nightsAverage 29 n7 h12 min");
+    expect(
+      partsNamed("record").map((record) => [
+        record.querySelector('[data-part="record-date"]')?.textContent,
+        record.dataset["tone"],
+      ]),
+    ).toEqual([
+      [expect.stringMatching(/^\w{3} \d+ \w{3}$/), "bright"],
+      [expect.stringMatching(/^\w{3} \d+ \w{3}$/), "deep"],
+    ]);
+    expect(partsNamed("average-tick")).toHaveLength(2);
+  });
+
+  it("stands Hours every night alone with a round i, its legend out of view, and reveals its figures with their real counts", async () => {
+    const { main } = await opened("/areas/sleep?view=duration");
+    const figure = hoursMatrix(main);
+
+    expect(
+      within(figure).getByRole("button", { name: "Key of the squares" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(within(figure).queryByRole("list")).toBeNull();
+    expect(
+      [...figure.querySelectorAll('[data-part="revealed"]')].map(
+        (each) => each.textContent,
+      ),
+    ).toEqual(["avg7 h 1229 n", "longest7 h 12", "6 n7 h 12"]);
+  });
+
+  it("keys the four hour levels and the nights not recorded beside the four markers, in the box of the i", async () => {
+    const { main } = await opened("/areas/sleep?view=duration");
+    fireEvent.focus(
+      within(hoursMatrix(main)).getByRole("button", {
+        name: "Key of the squares",
+      }),
+    );
+
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Under 6 h6 to 7 h7 to 8 h8 h and overNot recorded" +
+        "Public holiday or eveDay offOutingAlcoholic drinks",
+    );
+  });
+
+  it("marks the nights and lists their reasons in the box of a square, which the loupe enlarges", async () => {
+    api.calendar.dayMarks = MARKED_DAYS;
+    const { main } = await opened("/areas/sleep?view=duration");
+    const figure = hoursMatrix(main);
+
+    expect(figure.querySelector('[data-loupe="true"]')).not.toBeNull();
+    expect(
+      figure.querySelectorAll('[data-marked="true"]').length,
+    ).toBeGreaterThan(0);
+    expect(readEveryNight(figure)).toContainEqual(
+      expect.stringMatching(/^Tue 17 Nov: 7 h 12 min · 2 outings · 1 drink/),
+    );
+    const slider = within(figure).getByRole("slider");
+    fireEvent.focus(slider);
+    expect(figure.querySelectorAll('[data-ring="0"]')).toHaveLength(1);
+  });
+
+  it("opens Go to a night under its button", async () => {
+    const { main } = await opened("/areas/sleep?view=duration");
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Go to a night" }),
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Go to a night" });
+    expect(dialog.parentElement?.className).toMatch(/actions/);
+  });
+});
+
+describe("the top row of Stages", () => {
+  it("draws the night as a ring of four arcs, deep first, with the deep sleep in its centre and no chips", async () => {
+    const { main } = await opened("/areas/sleep?view=stages");
+
+    expect(partsNamed("ring-arc").map((arc) => arc.dataset["stage"])).toEqual([
+      "deep",
+      "rem",
+      "light",
+      "awake",
+    ]);
+    expect(partsNamed("ring-figure")[0]?.textContent).toBe("1 h 30");
+    expect(partsNamed("ring-note")[0]?.textContent).toBe("deep · 20%");
+    expect(partsNamed("ring-line")[0]?.textContent).toBe("20% of the night");
+    expect(main.querySelectorAll('[data-part="figure-chips"]')).toHaveLength(0);
+  });
+
+  it("gives REM, light and awake one row each with the minutes of the last 7 nights, readable night by night", async () => {
+    const { main } = await opened("/areas/sleep?view=stages");
+
+    expect(partsNamed("stage-row").map((row) => row.dataset["stage"])).toEqual([
+      "rem",
+      "light",
+      "awake",
+    ]);
+    const reader = within(main).getByRole("slider", {
+      name: "REM, last 7 nights, day by day",
+    });
+    fireEvent.focus(reader);
+    fireEvent.keyDown(reader, { key: "Home" });
+    const readings = Array.from({ length: 7 }, () => {
+      const text = reader.getAttribute("aria-valuetext");
+      fireEvent.keyDown(reader, { key: "ArrowRight" });
+      return text;
+    });
+    expect(readings).toEqual([
+      "Thu 12 Nov: 1 h 42 min",
+      "Fri 13 Nov: Not recorded",
+      "Sat 14 Nov: 1 h 42 min",
+      "Sun 15 Nov: 1 h 42 min",
+      "Mon 16 Nov: 1 h 42 min",
+      "Tue 17 Nov: 1 h 42 min",
+      "Wed 18 Nov: 1 h 42 min",
+    ]);
+  });
+
+  it("ends the mini bars on another night when it is chosen", async () => {
+    const { main } = await opened("/areas/sleep?view=stages");
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Go to a night" }),
+    );
+    fireEvent.change(screen.getByLabelText("Night to show"), {
+      target: { value: "2026-11-15" },
+    });
+
+    const reader = within(main).getByRole("slider", {
+      name: "REM, last 7 nights, day by day",
+    });
+    expect(reader).toHaveAttribute("aria-valuetext", "Sun 15 Nov: 1 h 42 min");
+    expect(
+      within(main).getByRole("heading", { name: "Deep sleep that night" }),
+    ).toBeVisible();
   });
 });
 
@@ -584,12 +775,40 @@ describe("the sleep goals in the tabs", () => {
     });
     const { main } = await opened("/areas/sleep?view=duration");
 
-    expect(main).toHaveTextContent("Target 8 h · met 0 of 29");
-    expect(main).toHaveTextContent("−48 min a night");
+    expect(partsNamed("strip-line")[0]).toHaveTextContent(
+      "Last 30 nights against your 8 h goal",
+    );
+    expect(partsNamed("strip-note").map((note) => note.textContent)).toEqual([
+      "0 at goal",
+      "−48 min a night",
+    ]);
+    expect(
+      partsNamed("strip-bar").filter(
+        (bar) => bar.dataset["mark"] === "missing",
+      ),
+    ).toHaveLength(1);
     expect(partsNamed("target-line")).toHaveLength(1);
     expect(
       within(main).getByRole("region", { name: "Missed this week" }),
     ).toHaveTextContent("2 h 24 min under target");
+  });
+
+  it("draw the nightly goal on the hours of Last night, labelled with its value, and no line without one", async () => {
+    api.goals = goalsSchema.parse({ nightlySleepMinutes: 480 });
+    const { main } = await opened();
+
+    expect(partsNamed("goal-line")).toHaveLength(1);
+    expect(partsNamed("goal-line")[0]?.style.getPropertyValue("--goal")).toBe(
+      "0.8",
+    );
+    expect(
+      within(main).getByRole("figure", { name: "Hours and score per night" }),
+    ).toHaveTextContent("8 h");
+    cleanup();
+
+    api.goals = goalsSchema.parse({});
+    await opened();
+    expect(partsNamed("goal-line")).toHaveLength(0);
   });
 
   it("colour the nights asleep after the bedtime goal, and count them a week", async () => {
