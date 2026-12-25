@@ -14,6 +14,7 @@ import { studioDrinks } from "./studio-drinks";
 import { studioDrinksTabs } from "./studio-drinks-tabs";
 import { studioSleep } from "./studio-sleep";
 import { studioSleepTabs } from "./studio-sleep-tabs";
+import { studioSocialTabs } from "./studio-social-tabs";
 import { studioWindow } from "./studio-window";
 import { today } from "./today";
 import { ui } from "./shared-ui";
@@ -36,6 +37,7 @@ export const en = {
   studioDrinksTabs,
   studioSleep,
   studioSleepTabs,
+  studioSocialTabs,
   studioWindow,
   today,
   ui,

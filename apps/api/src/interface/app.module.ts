@@ -20,6 +20,7 @@ import { RecordsModule } from "./records/records.module.js";
 import { RoadModule } from "./road/road.module.js";
 import { ScoreModule } from "./score/score.module.js";
 import { SettingsModule } from "./settings/settings.module.js";
+import { SocialModule } from "./social/social.module.js";
 import { StatisticsModule } from "./statistics/statistics.module.js";
 import { UpdatesModule } from "./updates/updates.module.js";
 import { WeightModule } from "./weight/weight.module.js";
@@ -43,6 +44,7 @@ import { WeightModule } from "./weight/weight.module.js";
     StatisticsModule,
     MilestonesModule,
     SettingsModule,
+    SocialModule,
     ProfileModule,
     FilesModule,
     AboutModule,

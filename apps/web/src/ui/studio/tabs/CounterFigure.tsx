@@ -1,4 +1,5 @@
-import type { ReactElement, ReactNode } from "react";
+import { useId, type ReactElement, type ReactNode } from "react";
+import { RevealHeading } from "../RevealHeading";
 import styles from "./CounterFigure.module.css";
 import { Boxed, type FigureBox } from "./FigureBox";
 import { FigureChips, type FigureChip } from "./FigureChips";
@@ -15,7 +16,9 @@ export interface CounterFigureProps {
   timer?: string | undefined;
   chips?: readonly FigureChip[] | undefined;
   line?: string | undefined;
+  lines?: readonly string[] | undefined;
   box?: FigureBox | undefined;
+  info?: { readonly label: string; readonly text: string } | undefined;
   children?: ReactNode;
 }
 
@@ -35,12 +38,27 @@ export function CounterFigure({
   timer,
   chips = [],
   line,
+  lines = [],
   box,
+  info,
   children,
 }: CounterFigureProps): ReactElement {
+  const titleId = useId();
   return (
     <section className={styles["counter"]} data-part="counter">
-      <h2 className={styles["title"]}>{title}</h2>
+      {info === undefined ? (
+        <h2 className={styles["title"]}>{title}</h2>
+      ) : (
+        <RevealHeading
+          title={title}
+          titleId={titleId}
+          level="h2"
+          figures={[]}
+          spoken={[]}
+          infoLabel={info.label}
+          info={info.text}
+        />
+      )}
       <p
         className={styles["figure"]}
         role={timer === undefined ? undefined : "timer"}
@@ -64,6 +82,11 @@ export function CounterFigure({
           {line}
         </p>
       )}
+      {lines.map((text) => (
+        <p key={text} className={styles["line"]} data-part="figure-line">
+          {text}
+        </p>
+      ))}
     </section>
   );
 }

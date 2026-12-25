@@ -68,6 +68,17 @@ interface OpenPanel {
 }
 
 const LAST_DRINK_PANEL: OpenPanel = { section: "drinks", focus: "lastDrink" };
+const OUTINGS_PANEL: OpenPanel = { section: "outings" };
+
+function requestedPanel(
+  editLastDrinkOn: CalendarDateText | null,
+  logOuting: boolean,
+): OpenPanel | null {
+  if (editLastDrinkOn !== null) {
+    return LAST_DRINK_PANEL;
+  }
+  return logOuting ? OUTINGS_PANEL : null;
+}
 
 export interface TodayPageProps {
   autosaveDelayMilliseconds?: number;
@@ -77,6 +88,7 @@ export interface TodayPageProps {
   onOpenPlans?: () => void;
   onPlanRoutine?: () => void;
   editLastDrinkOn?: CalendarDateText | null;
+  logOuting?: boolean;
 }
 
 const currentTime = (): Date => new Date();
@@ -89,6 +101,7 @@ export function TodayPage({
   onOpenPlans,
   onPlanRoutine,
   editLastDrinkOn = null,
+  logOuting = false,
 }: TodayPageProps = {}): ReactElement {
   const wording = useWording();
   const { formats } = wording;
@@ -96,8 +109,8 @@ export function TodayPage({
   const [chosenDay, setChosenDay] = useState<CalendarDateText | null>(
     editLastDrinkOn,
   );
-  const [panel, setPanel] = useState<OpenPanel | null>(
-    editLastDrinkOn === null ? null : LAST_DRINK_PANEL,
+  const [panel, setPanel] = useState<OpenPanel | null>(() =>
+    requestedPanel(editLastDrinkOn, logOuting),
   );
 
   const defaultDay = useDefaultDay();

@@ -78,7 +78,7 @@
 }
 
 .insight[data-tone="bad"] .insightFigure {
-  color: var(--studio-color-coral-text);
+  color: var(--studio-color-worse);
 }
 
 .summary {

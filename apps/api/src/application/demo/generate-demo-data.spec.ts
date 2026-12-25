@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   compareCalendarDates,
+  daysBetween,
   formatCalendarDate,
   parseCalendarDate,
   unsafeCalendarDate,
@@ -14,7 +15,7 @@ import { createDrinkServings } from "../../domain/day/drink-serving.js";
 import { createGoals } from "../../domain/goals/goals.js";
 import { createProfile } from "../../domain/profile/profile.js";
 import type { ReplaceDayInput } from "../day-log/replace-day.js";
-import { isDemoEvening } from "./demo-outing.js";
+import { DEMO_NEWCOMER, NEWCOMER_DAYS, isDemoEvening } from "./demo-outing.js";
 import {
   DEMO_DAYTIME_OUTINGS,
   DEMO_EVENING_DESCRIPTIONS,
@@ -471,6 +472,17 @@ describe("the demo daytime outings", () => {
     }
     expect(counts.size).toBeGreaterThanOrEqual(3);
     expect(Math.max(...counts.values())).toBeGreaterThanOrEqual(2);
+  });
+
+  it("bring a newcomer in the last weeks only, seen for the first time", () => {
+    const named = DEMO.days.filter((day) =>
+      day.outings.some((outing) => outing.people.includes(DEMO_NEWCOMER)),
+    );
+
+    expect(named.length).toBeGreaterThan(0);
+    for (const day of named) {
+      expect(daysBetween(dateOf(day), TODAY)).toBeLessThan(NEWCOMER_DAYS);
+    }
   });
 
   it("leave the rest of the demo data as it was without them", () => {

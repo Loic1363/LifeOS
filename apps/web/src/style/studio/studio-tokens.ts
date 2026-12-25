@@ -20,6 +20,8 @@ export interface StudioColors {
   readonly coralMarkLow: string;
   readonly green: string;
   readonly alert: string;
+  readonly worse: string;
+  readonly worsePill: StudioPair;
   readonly current: StudioPair & { readonly count: string };
   readonly pill: {
     readonly coral: StudioPair;
@@ -77,6 +79,8 @@ export const studioDarkColors: StudioColors = {
   coralMarkLow: "#b64a35",
   green: "#5ad097",
   alert: "#ff8b7b",
+  worse: "#ff8a73",
+  worsePill: { text: "#ffa08c", surface: "#57291f" },
   current: { text: "#ffffff", surface: "#4a2620", count: "#ffc2b5" },
   pill: {
     coral: { text: "#ffa08c", surface: "#57291f" },
@@ -126,6 +130,8 @@ export const studioLightColors: StudioColors = {
   coralMarkLow: "#b23a22",
   green: "#177245",
   alert: "#b42318",
+  worse: "#b23a22",
+  worsePill: { text: "#8f2d19", surface: "#fbe0da" },
   current: { text: "#1d1d1f", surface: "#f9d9d2", count: "#8f2d19" },
   pill: {
     coral: { text: "#8f2d19", surface: "#fbe0da" },

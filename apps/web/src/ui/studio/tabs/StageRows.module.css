@@ -42,7 +42,7 @@
 }
 
 .versus[data-tone="worse"] {
-  color: var(--studio-color-coral-text);
+  color: var(--studio-color-worse);
 }
 
 .mini {

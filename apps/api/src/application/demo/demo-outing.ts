@@ -15,6 +15,9 @@ export const LATEST_DAYTIME_START_MINUTE = 15 * 60;
 export const DAYTIME_WEEKEND_CHANCE = 0.3;
 export const DAYTIME_WEEKDAY_CHANCE = 0.08;
 
+export const DEMO_NEWCOMER = "Nora";
+export const NEWCOMER_DAYS = 25;
+
 const QUARTER_HOUR = 15;
 const WEEKEND_NIGHT_CHANCE = 0.38;
 const WEEKDAY_CHANCE = 0.04;
@@ -109,4 +112,15 @@ export function demoDaytimeOuting(random: SeededRandom): OutingDraft {
   return random.chance(DAYTIME_WITHOUT_END_CHANCE)
     ? outingOf(text, start, null)
     : outingOf(text, start, end);
+}
+
+export function withNewcomer(
+  outing: OutingDraft,
+  daysBeforeToday: number,
+): OutingDraft {
+  return daysBeforeToday < NEWCOMER_DAYS &&
+    outing.people.length > 0 &&
+    !outing.people.includes(DEMO_NEWCOMER)
+    ? { ...outing, people: [...outing.people, DEMO_NEWCOMER] }
+    : outing;
 }

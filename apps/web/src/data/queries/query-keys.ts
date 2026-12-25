@@ -22,6 +22,7 @@ export const queryKeys = {
   alcoholFreeStretch: ["alcohol-free-stretch"],
   allScores: ["score"],
   score: ["score", "current"],
+  social: (date?: CalendarDateText) => ["score", "social", date ?? ""],
   weeklyTargets: (isoWeek: IsoWeekText, through?: CalendarDateText) => [
     "score",
     "weekly-targets",

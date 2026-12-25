@@ -83,6 +83,7 @@ export function SleepInTabs({ views }: SleepAreaProps): ReactElement {
           : nightTitle(chosen, wording)
       }
       label={words.tabList}
+      area="sleep"
       actions={
         load.recorded &&
         first !== undefined &&

@@ -124,6 +124,48 @@ export type {
 } from "./people/people.js";
 
 export {
+  LOG_DAY_MINUTE_MAX,
+  SOCIAL_COMPARED_DAYS,
+  SOCIAL_LEAST_COMPARED_NIGHTS,
+  SOCIAL_QUIET_DAYS,
+  SOCIAL_RANGES_DAYS,
+  SOCIAL_RECENT_DAYS,
+  SOCIAL_WEEKLY_GOAL_MAX,
+  socialComparedGroupSchema,
+  socialEveningsSchema,
+  socialOutingDaySchema,
+  socialOutingSchema,
+  socialOutingsSchema,
+  socialPeopleSchema,
+  socialPeriodSchema,
+  socialPersonSeenSchema,
+  socialQuerySchema,
+  socialQuietPersonSchema,
+  socialRangeSchema,
+  socialResponseSchema,
+  socialScoreSchema,
+  socialScoreWeekSchema,
+  socialWeekSchema,
+} from "./social/social.js";
+export type {
+  SocialComparedGroup,
+  SocialEvenings,
+  SocialOuting,
+  SocialOutingDay,
+  SocialOutings,
+  SocialPeople,
+  SocialPeriod,
+  SocialPersonSeen,
+  SocialQuery,
+  SocialQuietPerson,
+  SocialRange,
+  SocialResponse,
+  SocialScore,
+  SocialScoreWeek,
+  SocialWeek,
+} from "./social/social.js";
+
+export {
   DAY_RANGE_MAX_DAYS,
   MEMO_MAX_LENGTH,
   SCORE_MAX,

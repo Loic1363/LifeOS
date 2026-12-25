@@ -47,6 +47,15 @@
   height: 100%;
 }
 
+.bar[data-stub="true"] {
+  height: var(--studio-size-empty-bar);
+}
+
+.bar[data-progress="true"] {
+  outline: var(--border-focus) dashed var(--studio-color-text);
+  outline-offset: var(--border-focus);
+}
+
 .bars[data-pointing="true"] .slot:not([data-active="true"]) .bar {
   opacity: var(--studio-factor-bar-faded);
 }
@@ -73,6 +82,10 @@
 .label[data-strong="true"] {
   color: var(--studio-color-text);
   font: var(--studio-text-label-strong);
+}
+
+.bars[data-narrow="true"][data-small-labels="true"] .label {
+  font: var(--studio-text-bar-value-small);
 }
 
 .goal {

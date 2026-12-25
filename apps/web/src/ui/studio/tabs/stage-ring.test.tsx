@@ -304,7 +304,7 @@ describe("the rows of REM, light and awake", () => {
       rules.find(({ selector }) =>
         selector.includes('.versus[data-tone="worse"]'),
       )?.body,
-    ).toContain("var(--studio-color-coral-text)");
+    ).toContain("var(--studio-color-worse)");
     expect(
       rules.find(({ selector }) =>
         selector.includes('.versus[data-tone="better"]'),

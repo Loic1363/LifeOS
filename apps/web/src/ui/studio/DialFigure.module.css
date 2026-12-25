@@ -129,7 +129,7 @@
 }
 
 .note[data-tone="below"] {
-  color: var(--studio-color-coral-text);
+  color: var(--studio-color-worse);
 }
 
 .box {

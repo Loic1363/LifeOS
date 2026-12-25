@@ -96,6 +96,7 @@ export function DrinksInTabs({
             )
       }
       label={words.tabList}
+      area="drinks"
       actions={
         onEditLastDrink !== undefined && (
           <EditLastDrink data={data} onEditLastDrink={onEditLastDrink} />

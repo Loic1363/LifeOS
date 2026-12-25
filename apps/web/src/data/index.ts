@@ -145,6 +145,7 @@ export {
   useSaveGoals,
   useScore,
   useScoreHistory,
+  useSocial,
   useStreak,
   useWeekProgress,
   useWeekRange,

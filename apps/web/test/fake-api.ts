@@ -37,6 +37,7 @@ import {
   type RoadDayResponse,
   type RoadMapResponse,
   type ScoreHistoryResponse,
+  type SocialResponse,
   type ScoreResponse,
   type SettingsResponse,
   type AboutResponse,
@@ -81,6 +82,7 @@ import { NEW_CHARACTER, NO_ARTWORK_MANIFEST } from "./character-fixtures";
 import { ACHIEVEMENTS, NO_COINS, NO_GAINS } from "./reward-fixtures";
 import { emptyRoadDay } from "./road-fixtures";
 import { EMPTY_SCORE } from "./score-fixtures";
+import { emptySocial } from "./social-fixtures";
 
 const ETHANOL_GRAMS_PER_MILLILITRE = 0.789;
 const GRAMS_PER_UNIT = 10;
@@ -298,6 +300,7 @@ export class FakeApi {
   };
   score: ScoreResponse = EMPTY_SCORE;
   scoreHistory: ScoreHistoryResponse = { weeks: [] };
+  social: SocialResponse | null = null;
   goals: GoalsResponse = goalsSchema.parse({});
   roadDays: Readonly<Record<CalendarDateText, RoadDayResponse>> = {};
   roadConfigured = false;
@@ -556,6 +559,12 @@ export class FakeApi {
     }
     if (method === "GET" && path === "/people") {
       return json(200, this.people());
+    }
+    if (method === "GET" && path === "/social") {
+      return json(
+        200,
+        this.social ?? emptySocial(query.get("date") ?? this.defaultDay),
+      );
     }
     if (method === "GET" && path === "/people/seen") {
       return json(200, this.peopleSeen(query.get("date") ?? this.defaultDay));

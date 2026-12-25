@@ -1,0 +1,43 @@
+.tone {
+  --person-fill: var(--studio-color-person-fill-zero);
+}
+
+.tone[data-person="zero"] {
+  --person-fill: var(--studio-color-person-fill-zero);
+}
+
+.tone[data-person="one"] {
+  --person-fill: var(--studio-color-person-fill-one);
+}
+
+.tone[data-person="two"] {
+  --person-fill: var(--studio-color-person-fill-two);
+}
+
+.tone[data-person="three"] {
+  --person-fill: var(--studio-color-person-fill-three);
+}
+
+.tone[data-person="four"] {
+  --person-fill: var(--studio-color-person-fill-four);
+}
+
+.tone[data-person="five"] {
+  --person-fill: var(--studio-color-person-fill-five);
+}
+
+.tone[data-person="six"] {
+  --person-fill: var(--studio-color-person-fill-six);
+}
+
+.tone[data-person="seven"] {
+  --person-fill: var(--studio-color-person-fill-seven);
+}
+
+.tone[data-person="eight"] {
+  --person-fill: var(--studio-color-person-fill-eight);
+}
+
+.tone[data-person="nine"] {
+  --person-fill: var(--studio-color-person-fill-nine);
+}

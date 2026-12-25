@@ -51,6 +51,8 @@ const ROUTES = [
   "/api/score",
   "/api/score?date=2026-06-30",
   "/api/score/history?from=2025-11-20&to=2026-11-13",
+  "/api/social",
+  "/api/social?date=2026-06-30",
   "/api/milestones/character",
   "/api/milestones/achievements",
 ];

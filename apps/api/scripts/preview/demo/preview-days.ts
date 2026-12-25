@@ -28,6 +28,8 @@ import {
   PREVIEW_ALCOHOL_FREE_EVENING,
   PREVIEW_DAYTIMES,
   PREVIEW_EVENINGS,
+  PREVIEW_LATE_EVENING,
+  PREVIEW_NEWCOMER,
   PREVIEW_LONG_HIKE,
   PREVIEW_MEMOS,
   type PreviewOutingText,
@@ -39,6 +41,10 @@ export const LAST_DRINK_DAYS_AGO = 9;
 export const LAST_DRINK_MINUTES = [20 * 60 + 40, 21 * 60 + 55] as const;
 export const HIKE_DAYS_AGO = 44;
 export const ALCOHOL_FREE_EVENING_DAYS_AGO = 2;
+export const NEWCOMER_DAYS = 20;
+export const LATE_EVENING_DAYS_AGO = 6;
+const OPEN_ENDED_EVERY_DAYS = 3;
+const OPEN_ENDED_DAY = 1;
 export const ALWAYS_LOGGED_RECENT_DAYS = 21;
 
 const DAYS_SEED = PREVIEW_SEED + 1;
@@ -107,7 +113,24 @@ function outingOf(
   };
 }
 
-function eveningOuting(
+function withoutEndSometimes(
+  outing: OutingDraft,
+  day: PreviewDay,
+): OutingDraft {
+  return day.daysAgo % OPEN_ENDED_EVERY_DAYS === OPEN_ENDED_DAY
+    ? { ...outing, end: null }
+    : outing;
+}
+
+function withNewcomer(outing: OutingDraft, day: PreviewDay): OutingDraft {
+  return day.daysAgo < NEWCOMER_DAYS &&
+    outing.people.length > 0 &&
+    !outing.people.includes(PREVIEW_NEWCOMER)
+    ? { ...outing, people: [...outing.people, PREVIEW_NEWCOMER] }
+    : outing;
+}
+
+function drawnEveningOuting(
   day: PreviewDay,
   random: SeededRandom,
 ): OutingDraft | null {
@@ -121,11 +144,24 @@ function eveningOuting(
     return null;
   }
   const start = quarterBetween(random, 19 * 60, 21 * 60);
+  const text = random.pick(PREVIEW_EVENINGS);
   return outingOf(
-    random.pick(PREVIEW_EVENINGS),
+    text,
     start,
-    Math.min(23 * 60 + 45, start + random.integer(8, 14) * QUARTER_HOUR),
+    isWeekendNight(day)
+      ? start + random.integer(18, 26) * QUARTER_HOUR
+      : Math.min(23 * 60 + 45, start + random.integer(8, 14) * QUARTER_HOUR),
   );
+}
+
+function eveningOuting(
+  day: PreviewDay,
+  random: SeededRandom,
+): OutingDraft | null {
+  const drawn = drawnEveningOuting(day, random);
+  return day.daysAgo === LATE_EVENING_DAYS_AGO
+    ? outingOf(PREVIEW_LATE_EVENING, 21 * 60 + 30, 26 * 60 + 30)
+    : drawn;
 }
 
 function daytimeOuting(
@@ -258,8 +294,10 @@ function dayLogOf(
     drinks: drinksOf(day, wentOut, random),
     drinkTimes: drinkTimesOf(day),
     outings: [
-      ...(daytime === null ? [] : [daytime]),
-      ...(evening === null ? [] : [evening]),
+      ...(daytime === null
+        ? []
+        : [withNewcomer(withoutEndSometimes(daytime, day), day)]),
+      ...(evening === null ? [] : [withNewcomer(evening, day)]),
     ],
     mood: scored ? score(random.between(2.8, 4.4) + lift) : null,
     energy: scored

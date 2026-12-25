@@ -21,8 +21,8 @@
 }
 
 .chip[data-tone="coral"] {
-  background: var(--studio-color-pill-coral-surface);
-  color: var(--studio-color-pill-coral-text);
+  background: var(--studio-color-worse-pill-surface);
+  color: var(--studio-color-worse-pill-text);
 }
 
 .chip[data-tone="green"] {

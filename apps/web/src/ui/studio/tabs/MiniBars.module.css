@@ -1,0 +1,31 @@
+.room {
+  display: flex;
+  flex: 1 1 0%;
+  justify-content: inherit;
+  min-width: 0;
+}
+
+.bars {
+  display: flex;
+  flex: none;
+  gap: var(--studio-size-mini-stack-gap);
+  height: var(--studio-size-mini-height);
+}
+
+.slot {
+  display: flex;
+  align-items: flex-end;
+  width: var(--studio-size-mini-stack);
+}
+
+.bar {
+  --share: 0;
+  --wave-step: 0;
+
+  width: 100%;
+  height: max(
+    var(--studio-size-mini-cell-gap),
+    calc(var(--share) * var(--studio-size-mini-height))
+  );
+  border-radius: var(--studio-radius-mini);
+}

@@ -7,6 +7,7 @@ import {
 import { ChartTooltip } from "../../charts/ChartFrame";
 import { useChartStyle } from "../../charts/use-chart-style";
 import { useChartWidth } from "../../charts/use-chart-width";
+import { newestColumns } from "../../charts/whole-columns";
 import { EmptySurface } from "../../EmptySurface/EmptySurface";
 import type { MatrixMark } from "../chart-marks";
 import marks from "../chart-marks.module.css";
@@ -27,11 +28,18 @@ export interface RoundedBar {
   readonly strong: boolean;
   readonly valueText: string;
   readonly detail?: string | undefined;
+  readonly progress?: boolean | undefined;
+  readonly shortLabel?: string | undefined;
 }
 
 export interface BarGoal {
   readonly value: number;
   readonly label: string;
+}
+
+export interface BarsInfo {
+  readonly label: string;
+  readonly text: string;
 }
 
 export interface RoundedBarsProps {
@@ -42,11 +50,20 @@ export interface RoundedBarsProps {
   goal?: BarGoal | undefined;
   replayKey: string;
   emptyMessage: string;
+  info?: BarsInfo | undefined;
+  fitLeast?: number | undefined;
+  emptyAsStub?: boolean;
+  plotHeight?: number | undefined;
+  slotRoom?: number | undefined;
 }
 
-interface PlotProps extends Omit<RoundedBarsProps, "summary" | "emptyMessage"> {
+interface PlotProps extends Omit<
+  RoundedBarsProps,
+  "summary" | "emptyMessage" | "info" | "fitLeast"
+> {
   summaryId: string;
   width: number;
+  smallLabels?: boolean;
 }
 
 const LEAST_BARS = 2;
@@ -58,6 +75,16 @@ export function roundedBarsHeight(plot: RowPlot | null): number {
   return plot === null
     ? studioTabsSizesPx.nightBarsPlot
     : Math.max(0, rowPlotHeight(plot) - studioTabsSizesPx.nightBarsFoot);
+}
+
+export function barsThatFit(
+  count: number,
+  width: number,
+  least: number,
+  room: number = studioTabsSizesPx.nightBarRoom,
+): number {
+  const fitting = Math.floor(Math.max(0, width) / room);
+  return Math.min(count, Math.max(least, fitting));
 }
 
 export function roundedBarWidth(slot: number): number {
@@ -78,10 +105,15 @@ function Plot({
   goal,
   replayKey,
   width,
+  emptyAsStub = false,
+  plotHeight,
+  smallLabels = false,
+  slotRoom = studioTabsSizesPx.nightBarRoom,
 }: PlotProps): ReactElement {
   const words = useChartStyle().wording.messages.charts;
   const field = useRef<HTMLDivElement>(null);
-  const height = roundedBarsHeight(useRowPlot());
+  const rowHeight = roundedBarsHeight(useRowPlot());
+  const height = plotHeight ?? rowHeight;
   const goalRoom = goal === undefined ? 0 : studioTabsSizesPx.goalLabel;
   const room = Math.max(0, width - goalRoom);
   const slot = slotWidth(bars.length, room, 0);
@@ -102,7 +134,8 @@ function Plot({
         className={styles["bars"]}
         data-part="rounded-bars"
         data-pointing={active !== undefined}
-        data-narrow={slot < studioTabsSizesPx.nightBarRoom}
+        data-narrow={slot < slotRoom}
+        data-small-labels={smallLabels}
         aria-hidden="true"
         style={
           {
@@ -126,10 +159,19 @@ function Plot({
                   data-mark="missing"
                   data-part="empty-slot"
                 />
+              ) : emptyAsStub && bar.value <= 0 ? (
+                <span
+                  className={`${marks["mark"] ?? ""} ${styles["bar"] ?? ""}`}
+                  data-mark="missing"
+                  data-stub="true"
+                  data-progress={bar.progress === true}
+                  data-part="empty-bar"
+                />
               ) : (
                 <span
                   className={`${marks["mark"] ?? ""} ${styles["bar"] ?? ""}`}
                   data-mark={bar.mark}
+                  data-progress={bar.progress === true}
                   data-part="rounded-bar"
                   {...{ [GROWN_ATTRIBUTE]: order }}
                   style={
@@ -148,7 +190,9 @@ function Plot({
               data-part="bar-label"
               data-strong={bar.strong}
             >
-              {bar.label}
+              {smallLabels && slot < slotRoom
+                ? (bar.shortLabel ?? bar.label)
+                : bar.label}
             </span>
           </div>
         ))}
@@ -208,18 +252,37 @@ export function RoundedBars({
   summary,
   bars,
   emptyMessage,
+  info,
+  fitLeast,
   ...plot
 }: RoundedBarsProps): ReactElement {
   const [area, width] = useChartWidth();
+  const goalRoom = plot.goal === undefined ? 0 : studioTabsSizesPx.goalLabel;
+  const shown =
+    fitLeast === undefined
+      ? bars
+      : newestColumns(
+          bars,
+          barsThatFit(bars.length, width - goalRoom, fitLeast, plot.slotRoom),
+        );
   return (
-    <StudioFigure title={title} summary={summary}>
+    <StudioFigure
+      title={title}
+      summary={summary}
+      revealed={
+        info === undefined
+          ? undefined
+          : { figures: [], spoken: [], infoLabel: info.label, info: info.text }
+      }
+    >
       {(summaryId) => (
         <div ref={area} className={styles["plot"]}>
-          {bars.length >= LEAST_BARS ? (
+          {shown.length >= LEAST_BARS ? (
             <Plot
               {...plot}
               title={title}
-              bars={bars}
+              bars={shown}
+              smallLabels={fitLeast !== undefined}
               summaryId={summaryId}
               width={width}
             />

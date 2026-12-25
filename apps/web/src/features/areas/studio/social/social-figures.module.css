@@ -1,0 +1,29 @@
+.figures {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .figures [data-part="key-figure"] {
+    animation: rise var(--studio-motion-figure-rise)
+      var(--studio-ease-figure-rise) both;
+  }
+
+  .figures [data-part="key-figure"]:nth-child(2) {
+    animation-delay: var(--studio-motion-figure-step);
+  }
+
+  .figures [data-part="key-figure"]:nth-child(3) {
+    animation-delay: calc(2 * var(--studio-motion-figure-step));
+  }
+
+  .figures [data-part="key-figure"]:nth-child(4) {
+    animation-delay: calc(3 * var(--studio-motion-figure-step));
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--studio-size-reveal-shift));
+  }
+}
