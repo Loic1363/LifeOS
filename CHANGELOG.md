@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.20.0] — 2026-12-25
+
+- 0079 — Studio polish series 2 ([report](docs/reports/0079-studio-polish-2.md))
+
 ## [0.19.0] — 2026-12-24
 
 - 0078 — Studio polish series ([report](docs/reports/0078-studio-polish.md))
