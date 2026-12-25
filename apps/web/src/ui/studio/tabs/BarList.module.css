@@ -1,0 +1,75 @@
+.list {
+  position: relative;
+}
+
+.rows {
+  --list-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--list-height);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    var(--studio-size-week-label) minmax(0, 1fr)
+    var(--studio-size-week-value);
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.track {
+  display: flex;
+  height: var(--studio-size-week-bar);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--studio-color-week-bars-track);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    transition: opacity var(--studio-motion-bar-fade) var(--studio-ease-fade);
+  }
+}
+
+.bar {
+  --share: 0;
+
+  width: calc(var(--share) * 100%);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-week-bars-past);
+}
+
+.row[data-current="true"] .bar {
+  background: var(--studio-color-week-bars-current);
+}
+
+.rows[data-pointing="true"] .row:not([data-active="true"]) .track {
+  opacity: var(--studio-factor-bar-faded);
+}
+
+.value {
+  color: var(--studio-color-text);
+  font: var(--studio-text-value);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}

@@ -1,0 +1,109 @@
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.title {
+  color: var(--studio-color-text);
+  font: var(--studio-text-section);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.average,
+.record {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.note {
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+  white-space: nowrap;
+}
+
+.value {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  color: var(--studio-color-text);
+  font: var(--studio-text-figure);
+}
+
+.slot {
+  white-space: nowrap;
+}
+
+.unit {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-figure-unit);
+}
+
+.track {
+  --share: 0;
+  --average: 0;
+
+  position: relative;
+  display: flex;
+  height: var(--studio-size-record-bar);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-week-bars-track);
+  cursor: help;
+}
+
+.bar {
+  width: calc(var(--share) * 100%);
+  border-radius: var(--radius-full);
+}
+
+.record[data-tone="bright"] .bar {
+  background: var(--studio-color-records-longest);
+}
+
+.record[data-tone="deep"] .bar {
+  background: var(--studio-color-records-shortest);
+}
+
+.tick {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--average) * 100%);
+  width: var(--studio-size-record-tick-width);
+  height: var(--studio-size-record-tick);
+  border-radius: var(--radius-full);
+  background: var(--studio-color-records-average);
+  outline: var(--border-hairline) solid var(--studio-color-window);
+  transform: translate(-50%, -50%);
+}

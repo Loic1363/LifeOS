@@ -222,18 +222,16 @@ describe("Last night", () => {
 });
 
 describe("Duration", () => {
-  it("sets the 7-night average against the target, and says when there is none", () => {
-    const nights = nightsBack(10);
-    const withTarget = averageFigureOf(nights, 480, english);
+  it("gives the 7-night average in large figures, without chips", () => {
+    const average = averageFigureOf(nightsBack(10), english);
 
-    expect(withTarget.title).toBe("Average, 7 nights");
-    expect(withTarget.chips).toEqual([
-      { text: "Target 8 h · met 0 of 10", tone: "neutral" },
-      { text: "−48 min a night", tone: "coral" },
-    ]);
-    expect(averageFigureOf(nights, null, english).chips).toEqual([
-      { text: "No target", tone: "neutral" },
-    ]);
+    expect(average).toEqual({
+      title: "Average, 7 nights",
+      slots: [
+        { value: "7", unit: "h" },
+        { value: "12", unit: "min" },
+      ],
+    });
   });
 
   it("adds up the time missed this week under the target", () => {

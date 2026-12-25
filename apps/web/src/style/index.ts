@@ -48,8 +48,10 @@ export {
 } from "./studio/studio-look";
 export {
   studioTabsEasings,
+  studioTabsFactors,
   studioTabsMatrixWeeks,
   studioTabsMotionMs,
+  studioTabsRadiiPx,
   studioTabsSizesPx,
 } from "./studio/studio-tabs-tokens";
 export {

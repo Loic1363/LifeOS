@@ -127,6 +127,25 @@ export {
 export { squaresFor, squareStepOf } from "./tabs/square-stacks";
 export { BoardRow, BoardStack, StudioBoard } from "./tabs/StudioBoard";
 export {
+  RoundedBars,
+  type BarGoal,
+  type RoundedBar,
+  type RoundedBarsProps,
+} from "./tabs/RoundedBars";
+export { BarList, type BarListProps, type ListBar } from "./tabs/BarList";
+export {
+  NightStrip,
+  type NightStripProps,
+  type StripBar,
+  type StripNote,
+  type StripTone,
+} from "./tabs/NightStrip";
+export {
+  RecordFigures,
+  type RecordFiguresProps,
+  type RecordRow,
+} from "./tabs/RecordFigures";
+export {
   StudioTabs,
   type StudioTab,
   type StudioTabAccent,

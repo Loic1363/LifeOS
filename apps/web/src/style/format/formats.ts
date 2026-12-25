@@ -33,6 +33,7 @@ function createFormats(language: Language) {
     formatListed: context.words.listed,
     formatCount: context.tools.count,
     formatFigure: context.tools.figure,
+    formatOneDecimal: (value: number) => context.tools.fixed(value, 1),
     formatFieldNumber: (value: number) =>
       String(value).replace(".", context.tools.decimalSign),
     formatAmount: (amount: number, unit: string) =>

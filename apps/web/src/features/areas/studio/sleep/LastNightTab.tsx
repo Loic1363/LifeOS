@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactElement } from "react";
 import {
+  BarList,
   BoardRow,
   BoardStack,
   ComparisonDumbbells,
@@ -7,6 +8,7 @@ import {
   ListToggle,
   NightBars,
   nightRowsHeight,
+  RoundedBars,
   StudioBoard,
   StudioBlock,
   StudioSegments,
@@ -21,10 +23,10 @@ import {
   STAGES,
 } from "../sleep-figures";
 import { placedInsight } from "../tabs/tab-insight";
+import { hoursAndScoresOf, scoreWeeksOf } from "./last-night-bars";
 import { scoreHeaderOf, sleepDialOf } from "./last-night-figures";
 import { MARKER_PRIORITY, nightMarksOf } from "./night-marks";
-import { SleepColumns, SleepMatrix } from "./SleepCharts";
-import { hoursPerNightChart, scorePerWeekChart } from "./sleep-columns";
+import { SleepMatrix } from "./SleepCharts";
 import { scoreKeyOf, sleepMatrixOf } from "./sleep-matrices";
 import type { SleepTabData } from "./sleep-tabs";
 import {
@@ -224,6 +226,7 @@ export function LastNightTab(props: LastNightTabProps): ReactElement {
   const words = wording.messages.studioSleepTabs;
   const { data } = props;
   const { nights, history, chosen, today, averages, goals } = data;
+  const { notEnoughDays } = wording.messages.studioWindow;
   const dial = sleepDialOf(nights, chosen, averages.score, wording);
   return (
     <StudioBoard>
@@ -239,15 +242,21 @@ export function LastNightTab(props: LastNightTabProps): ReactElement {
       </BoardRow>
       <BoardRow layout="thirds" alignPlots={props.plotsAligned ?? false}>
         <ScoreEveryNight data={data} />
-        <SleepColumns
-          chart={hoursPerNightChart(
+        <RoundedBars
+          {...hoursAndScoresOf(
             nights,
             chosen,
             goals.nightlySleepMinutes,
             wording,
           )}
+          replayKey={chosen}
+          emptyMessage={notEnoughDays}
         />
-        <SleepColumns chart={scorePerWeekChart(history, today, wording)} />
+        <BarList
+          {...scoreWeeksOf(history, today, wording)}
+          replayKey={chosen}
+          emptyMessage={notEnoughDays}
+        />
       </BoardRow>
     </StudioBoard>
   );

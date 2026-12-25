@@ -62,6 +62,17 @@ export interface StudioTabsColors extends StudioColors {
     readonly lit: string;
     readonly drink: string;
   };
+  readonly weekBars: {
+    readonly track: string;
+    readonly past: string;
+    readonly current: string;
+  };
+  readonly shortfall: FourLevels;
+  readonly records: {
+    readonly longest: string;
+    readonly shortest: string;
+    readonly average: string;
+  };
 }
 
 const SLEEP_CORAL = {
@@ -131,6 +142,22 @@ export const studioTabsDarkColors: StudioTabsColors = {
   },
   dot: { ...studioDarkColors.dot, empty: "#333333" },
   mini: { unlit: "#26262a", lit: "#6a6a6a", drink: "#c4563f" },
+  weekBars: {
+    track: "#333333",
+    past: studioWideDarkColors.coral,
+    current: studioWideDarkColors.coralMark,
+  },
+  shortfall: {
+    one: SLEEP_CORAL.dark.four,
+    two: SLEEP_CORAL.dark.three,
+    three: SLEEP_CORAL.dark.two,
+    four: SLEEP_CORAL.dark.one,
+  },
+  records: {
+    longest: studioWideDarkColors.coralMark,
+    shortest: studioWideDarkColors.coralMarkLow,
+    average: "#ffffff",
+  },
 };
 
 export const studioTabsLightColors: StudioTabsColors = {
@@ -171,6 +198,17 @@ export const studioTabsLightColors: StudioTabsColors = {
   },
   dot: { ...studioLightColors.dot, empty: "#e0e0e0" },
   mini: { unlit: "#dcdcdc", lit: "#808080", drink: "#cc5a43" },
+  weekBars: {
+    track: "#e0e0e0",
+    past: SLEEP_CORAL.light.two,
+    current: studioWideLightColors.coral,
+  },
+  shortfall: SLEEP_CORAL.light,
+  records: {
+    longest: studioWideLightColors.coral,
+    shortest: studioWideLightColors.coralMarkLow,
+    average: studioWideLightColors.text,
+  },
 };
 
 const sans = { family: "sans" } as const;
@@ -188,6 +226,7 @@ export const studioTabsTextStyles = {
   amount: { ...sans, sizePx: 17, lineHeightPx: 22, weight: 600 },
   squareNumber: { ...sans, sizePx: 14, lineHeightPx: 16, weight: 600 },
   squareNumberSmall: { ...sans, sizePx: 11, lineHeightPx: 14, weight: 600 },
+  barValueSmall: { ...sans, sizePx: 11, lineHeightPx: 20, weight: 600 },
 } as const satisfies Record<string, TextStyle>;
 
 export const studioTabsSizesPx = {
@@ -254,7 +293,22 @@ export const studioTabsSizesPx = {
   infoGap: 4,
   infoMargin: 8,
   keyGap: 2,
-  columnFoot: 56,
+  nightBar: 24,
+  nightBarGapLeast: 2,
+  nightBarRoom: 30,
+  nightBarsPlot: 120,
+  nightBarsFoot: 40,
+  goalLabel: 36,
+  weekBar: 8,
+  weekLabel: 40,
+  weekValue: 28,
+  weekRow: 28,
+  strip: 32,
+  stripGap: 3,
+  stripBarLeast: 2,
+  recordBar: 6,
+  recordTick: 14,
+  recordTickWidth: 2,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -262,6 +316,8 @@ export const studioTabsRadiiPx = {
   panel: 20,
   chip: 8,
   mini: 2,
+  nightBar: 6,
+  strip: 3,
 } as const;
 
 export const studioTabsMotionMs = {
@@ -285,6 +341,13 @@ export const studioTabsMotionMs = {
   reveal: 300,
   markerFade: 200,
   markerFadeDelay: 150,
+  barGrow: 700,
+  barGrowStep: 35,
+  weekGrowStep: 60,
+  barFade: 200,
+  stripStep: 18,
+  recordGrowStep: 120,
+  loupe: 180,
 } as const;
 
 const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
@@ -298,6 +361,8 @@ export const studioTabsEasings = {
   dialDraw: SETTLING,
   countUp: [0, 0, 0.58, 1],
   reveal: SETTLING,
+  barGrow: SETTLING,
+  loupe: SETTLING,
 } as const satisfies Readonly<Record<string, CubicBezierPoints>>;
 
 export const studioTabsFactors = {
@@ -308,6 +373,10 @@ export const studioTabsFactors = {
   listLineThird: 1.1,
   dotGrow: 1.25,
   press: 0.94,
+  barFaded: 0.4,
+  loupeCenter: 1.32,
+  loupeNear: 1.14,
+  loupeFar: 1.05,
 } as const;
 
 export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;
