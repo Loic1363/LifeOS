@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.19.0] — 2026-12-24
+
+- 0078 — Studio polish series ([report](docs/reports/0078-studio-polish.md))
+
 ## [0.18.0] — 2026-12-23
 
 - 0076 — Charts: whole columns only, never cut ([report](docs/reports/0076-whole-columns.md))
