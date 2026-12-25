@@ -453,6 +453,25 @@ describe("the top row of Duration", () => {
   );
 });
 
+describe("the top row of Stages", () => {
+  it("draws a ring of about 140 px, deep 16 px thick against 10 px, its arcs 1 s each and 200 ms apart, and the mini bars 40 ms apart, the past nights at 45 %", () => {
+    const { properties } = studioTabsLookOf(themeRegistry.resolve("default"));
+
+    expect([
+      properties["--studio-size-ring"],
+      properties["--studio-size-ring-deep"],
+      properties["--studio-size-ring-stage"],
+    ]).toEqual(["140px", "16px", "10px"]);
+    expect(properties["--studio-motion-ring-draw"]).toBe("1000ms");
+    expect(properties["--studio-motion-ring-step"]).toBe("200ms");
+    expect(properties["--studio-ease-ring-draw"]).toBe(
+      "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    );
+    expect(properties["--studio-motion-mini-step"]).toBe("40ms");
+    expect(properties["--studio-factor-mini-past"]).toBe("0.45");
+  });
+});
+
 describe("the list toggle of Night by night", () => {
   it.each(themes)(
     "lightens one step on hover in dark, and keeps the light hover, in $id",

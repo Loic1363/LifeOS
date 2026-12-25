@@ -180,6 +180,13 @@ export const studioSleepTabs: Messages["studioSleepTabs"] = {
     longest: (duration, day) => `Le plus ${duration}, ${day}`,
     shortest: (duration, day) => `Le moins ${duration}, ${day}`,
     shareOfDeep: (share) => `profond ${share}`,
+    deepShare: (share) => `profond · ${share}`,
+    versusMonth: (difference, number) =>
+      `${difference} face à ${String(number)} n`,
+    rowBest: (number) => `record en ${nights(number)}`,
+    ringLabel: (parts) => `Phases de la nuit : ${parts.join(", ")}`,
+    arcPart: (stage, duration, share) => `${stage} ${duration} (${share})`,
+    lastNightsOf: (stage, number) => `${stage}, ${nights(number)}`,
   },
   schedule: {
     asleepLastNight: "Endormi, dernière nuit",

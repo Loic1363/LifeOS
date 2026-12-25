@@ -8,6 +8,7 @@ In progress. Each part is reported below as it is done.
 | --- | --- | --- |
 | 1 | Last night's bottom row: the hours of 14 nights as bars coloured by their score, the score of 6 weeks as a list of bars | Done |
 | 2 | Duration's top row: a 30-night strip under the 7-night average, record bars for the last 30 nights, the matrix header with its key and marked nights, a loupe on hover; "Go to a night" no longer scrolls the page | Done |
+| 3 | Stages' top row: deep sleep as a ring of the night's four stages, REM, Light and Awake as rows with their difference against the 30-night share and 7-night mini bars | Done |
 
 ## Part 1 — Last night bottom row: hours coloured by score, weeks as a bar list
 
@@ -364,3 +365,143 @@ What the tests cover, in the spec's order:
 ### Finding of Part 1, now fixed
 
 "Opening 'Go to a night' scrolls the whole page down 66 px" (Part 1) is fixed in D above.
+
+## Part 3 — Stages tab: deep sleep as a ring, REM/Light/Awake with 7-night mini bars
+
+### Status
+
+Done. Columns 1 and 3 of the top row of Stages are rebuilt. "Stages, last 14 nights" and the bottom row are unchanged.
+
+- **A. "Deep sleep last night"** is a ring of 140 px showing the whole night.
+  - Four arcs run clockwise from the top: deep, REM, light, awake. Each takes its stage colour and its share of the night.
+  - Deep is 16 px thick and the others 10 px. A stage with no time, such as a night with no awake time, has no arc.
+  - In the centre: "1 h 25", with the hours and minutes large and "h" small and grey, and under it "deep · 17%" in grey.
+  - Right of the ring: "▲ Best in 5 nights" in green when it applies, then "17% of the night" in grey. No chips.
+  - **The arcs** draw one after another (1 s each, 200 ms apart, `cubic-bezier(.2,.8,.2,1)`), on display and when another night is chosen.
+  - **Hover or focus on an arc** thickens it by 3 px and opens a box with the stage, its duration and its share. A tap does the same.
+  - **With reduced motion**, the ring is drawn at once.
+- **B. REM, Light and Awake** have one row each, without chips.
+  - **On the left:**
+    - the grey label;
+    - the value in large figures ("1 h 41");
+    - one grey line, "20% · −1 vs 30 n · best in 11 nights".
+  - The difference is in points against the 30-night average share:
+    - green when better, coral when worse;
+    - grey for Light, and grey when equal;
+    - more REM is better, and less time awake is better.
+  - **On the right:** the stage's minutes for the last 7 nights as small rounded bars. The night shown is in full colour, the others at 45 %.
+  - **The facts the chips held** are in the box of the row (hover, focus, tap): the 30-night average, then the longest and shortest nights with their dates.
+  - **Hovering a bar** gives its date and its minutes, and dims the others.
+  - **The bars** grow from the baseline, 40 ms apart, on display and when another night is chosen.
+
+### Measures (headless Edge, demo data, 25 December)
+
+| Window | Language | Ring | Rows | Page |
+| --- | --- | --- | --- | --- |
+| 1920 × 960 | English | 140 px; deep 16 px, REM, light and awake 10 px; centre "1 h 25 \| deep · 17%" (600 30/34, unit 500 14/18); "▲ Best in 5 nights" green, "17% of the night" grey | "REM 1 h 41, 20% · −1 vs 30 n · best in 11 nights" (coral), "Light 4 h 57, 60% · +2 vs 30 n" (grey), "Awake 14 min, 3% · 0 vs 30 n" (grey); 7 bars 8 px wide, 36 px high | no scroll, nothing past the column's edge |
+| 1920 × 960 | French | « profond · 17 % », « ▲ Record en 5 nuits », « 17 % de la nuit » | « −1 face à 30 n · record en 11 nuits » | no scroll |
+| 1920 × 960, light | English | the same, in the light colours | coral `#b23a22` for worse | no scroll |
+| 1440 × 800 | English and French | the same | the same, nothing past the column's edge | no scroll |
+| 390 (phone) | English | 140 px | 334 px wide each | nothing overflows sideways |
+
+- **Animation, from `document.getAnimations()`:**
+  - the four arcs start at 0, 200, 400 and 600 ms, 1,000 ms each;
+  - the mini bars start at 0 to 240 ms in steps of 40, 700 ms each.
+  - Choosing another night (22 December) starts the 4 arcs and the 21 bars again. The title becomes "Deep sleep that night", and the REM bars end on Tue 22 Dec.
+- **Boxes:**
+  - the arcs: "Deep \| 1 h 25 min \| 17%", "REM \| 1 h 41 min \| 20%", "Light \| 4 h 57 min \| 60%", "Awake \| 14 min \| 3%";
+  - the REM row: "Last 30 nights \| Avg 1 h 32 min · 30 n \| Longest 1 h 57 min, Sat 12 Dec · Shortest 1 h 12 min, Thu 17 Dec", anchored at the row's right edge;
+  - the ring's centre: the same for deep sleep;
+  - a Light bar: "Mon 21 Dec \| 4 h 54 min".
+- **Hover states:**
+  - with the REM arc hovered, it is 13 px thick and the others stay at 16 and 10;
+  - with a mini bar hovered, the other bars are at 0.18 (past nights) and 0.4 (the night shown).
+- **Reduced motion:** no animation, the arcs at their full length at once, and no transition.
+- **Touch, with real touch events:** an arc, a mini bar and a row each open their box with a tap, and it stays.
+- **Outbound requests:** none.
+
+### Screenshots
+
+- `part-3-stages-1920x960-dark.png`
+- `part-3-stages-1920x960-light.png`
+- `part-3-mid-animation-1920x960-dark.png`: deep almost drawn, REM starting, light and awake not yet begun, the mini bars growing. Taken with the page's animations slowed ten times (`Animation.setPlaybackRate`), 360 ms into their timing, because at full speed the settling curve fills the arcs before a picture can be taken.
+- `part-3-arc-hovered-1920x960-dark.png`: REM thickened, with its box.
+- `part-3-row-box-open-1920x960-dark.png`: the box of REM, right-aligned in the last column.
+- `part-3-stages-390-dark.png` and `part-3-stages-rows-390-dark.png`: the phone, the ring and the rows.
+
+### Checks
+
+Run on 25 December 2026. Your preview was running, so I built the web app only; the API, contracts and updater did not change.
+
+| Check | Result |
+| --- | --- |
+| Tests of the touched modules | 125 of 125 files, 2,149 of 2,149 tests |
+| New tests | `features/areas/studio/sleep/stage-figures.test.ts` 8, `ui/studio/tabs/stage-ring.test.tsx` 9 |
+| Updated | `style/studio/studio-tabs-look.test.ts` 37, `sleep-tabs.test.ts` 23, `app/studio-sleep-tabs.test.tsx` 41, `app/studio-facts.test.tsx` 51 |
+| `npm run build -w @lifeos/web`, `npm run lint`, `npm run format:check` | Pass |
+| Live run | Scratch PostgreSQL (`127.0.0.1:5433`, `lifeos_test`), API on 4100 ("Outbound variables empty: 14 of 14", Garmin sync off), web on 5174. All stopped and the container removed; your preview and Docker kept running |
+
+What the tests cover, in the spec's order:
+
+- **The arcs:**
+  - order deep, REM, light, awake;
+  - each arc's share and its place on the ring (start and length);
+  - the 2 px gap;
+  - a night with no awake time drawing three arcs;
+  - deep thicker;
+  - the box on hover, focus and tap;
+  - the drawing at 0, 200, 400 and 600 ms, 1 s each, again only when another night is chosen, never with reduced motion;
+  - a night not recorded giving an empty ring.
+- **The difference colours per stage:**
+  - REM better when more, Awake better when less, Light always grey, equal grey;
+  - the text "+9 vs 8 n" and the French « +9 face à 8 n »;
+  - the best only for REM and Awake.
+- **The mini bars:**
+  - the last 7 nights up to the night shown, ending on another night when one is chosen;
+  - heights against the highest of the 7;
+  - the night shown in full colour, the others at 45 %;
+  - a night not recorded empty;
+  - the box from the keyboard, the dimming of the others, growth 40 ms apart.
+- **The facts test** keeps every fact:
+  - the deep sleep of the night and its share;
+  - the four stages of the night, read from the ring;
+  - each stage's value, share and difference;
+  - the 30-night averages;
+  - the longest and shortest nights of each stage with their days, now after the average in the same box.
+
+### What changed
+
+- **Style:** `style/studio/studio-tabs-tokens.ts`:
+  - sizes `ring`, `ringDeep`, `ringStage`, `ringGrow`, `ringGap`, `ringAside`, `miniBar`, `miniBarGap`, `miniBars`;
+  - radius `miniBar`;
+  - durations `ringDraw`, `ringStep`, `ringGrow`, `miniStep`;
+  - easing `ringDraw`;
+  - factor `miniPast`;
+  - texts `ringFigure` and `ringUnit`.
+- **UI:**
+  - `ui/studio/tabs/StageRing` and `StageRows`, each with its stylesheet (new);
+  - `tabs/FigureBox.tsx` and its stylesheet: `boxAlign="end"` and `keepsOnTap`, both opt-in;
+  - `ui/charts/ChartFrame.tsx`: an optional `align` for `ChartTooltip`;
+  - `ui/studio/index.ts`.
+- **Sleep feature:**
+  - `stage-figures.ts`: `ringOf`, `stageRowsOf` and `versusOf`;
+  - the stage box now leads with the 30-night average;
+  - Light keeps no record;
+  - the former chips' functions are removed;
+  - `StagesTab.tsx`.
+- **Wording:** `language/messages/en|fr/studio-sleep-tabs.ts`.
+- **Docs:** `docs/features.md` and `docs/architecture.md`.
+
+### Choices
+
+1. **The comparison reuses Last night's.** The 30-night shares and the rule for better and worse are the ones of the dumbbells (Task 0078 Part 3), so both tabs give the same difference for a stage. An equal share reads "0 vs 30 n".
+2. **"Best in N nights" appears only for REM and Awake.** More REM, or less time awake, is good news; Light has no good direction, so it gets no best.
+3. **The deep sleep's records went into a box on the ring's centre:** the 30-night average, the longest and the shortest night. Spec A does not place them, and the facts test must keep them.
+4. **The centre reads "1 h 25"**: the hours with a small "h", then the minutes without "min", as in the prototype's example.
+5. **The mini bars show the 7 nights up to the night shown**, so choosing another night moves them with it, and the night shown is the one in full colour.
+6. **The row's box opens towards the left,** right-aligned to the row. Column 3 is the page's last column, and a box opening to the right reached the window's edge.
+7. **A tapped box stays open** until another tap, as on every chart. To do so the row and ring-centre boxes use pointer events and ignore a finger lifting. The boxes of other pages keep their mouse behaviour, since both options are opt-in.
+
+### Deviations
+
+None.

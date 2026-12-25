@@ -13,6 +13,12 @@
   outline-offset: var(--border-focus);
 }
 
+.endAnchor {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
 .text {
   position: absolute;
   width: var(--border-hairline);

@@ -2,15 +2,18 @@ import type { CalendarDateText, GarminDay } from "@lifeos/contracts";
 import { toLocalDate } from "../../../../data";
 import type { Wording } from "../../../../style";
 import type {
+  CounterSlot,
   FigureBox,
-  FigureChip,
-  KeyFigureProps,
+  RingArc,
   StageColumn,
   StageName,
+  StageRingProps,
+  StageRow,
+  VersusTone,
 } from "../../../../ui";
 import { lastDays } from "../../garmin-view";
-import { nightText } from "../sleep-figures";
-import { shareText, sleptSlots, type SleptFigure } from "./last-night-figures";
+import { nightText, SHORT_NIGHTS, STAGES } from "../sleep-figures";
+import { shareText, sleptSlots } from "./last-night-figures";
 import {
   averageValue,
   datedValues,
@@ -23,132 +26,200 @@ import {
   type RecordWay,
 } from "./night-values";
 import { NIGHTS_OF_COLUMNS } from "./sleep-columns";
+import { comparedShares, judgementOf, sharesOfNight } from "./stage-comparison";
 
 const NO_VALUE = "–";
+const MINUS = "−";
 
-const RECORD_WAYS: Readonly<Record<StageName, RecordWay>> = {
+const RECORD_WAYS: Readonly<Record<StageName, RecordWay | null>> = {
   deep: "highest",
   rem: "highest",
-  light: "highest",
+  light: null,
   awake: "lowest",
 };
+
+export const ROW_STAGES = ["rem", "light", "awake"] as const;
 
 export function stageBoxOf(
   nights: readonly GarminDay[],
   stage: StageName,
   { formats, messages }: Wording,
 ): FigureBox | undefined {
-  const words = messages.studioSleepTabs.stages;
+  const words = messages.studioSleepTabs;
   const values = datedValues(nights, stageOfNight(stage));
   const longest = highestOf(values);
   const shortest = lowestOf(values);
-  if (longest === undefined || shortest === undefined) {
+  const average = averageValue(nights, stageOfNight(stage));
+  if (longest === undefined || shortest === undefined || average === null) {
     return undefined;
   }
   const day = (date: string): string => formats.formatDate(toLocalDate(date));
   return {
-    lead: words.boxLead(nights.length),
-    value: words.longest(
-      formats.formatDuration(longest.value),
-      day(longest.date),
-    ),
-    detail: words.shortest(
-      formats.formatDuration(shortest.value),
-      day(shortest.date),
-    ),
+    lead: words.stages.boxLead(nights.length),
+    value: words.average(formats.formatDuration(average.value), average.count),
+    detail: [
+      words.stages.longest(
+        formats.formatDuration(longest.value),
+        day(longest.date),
+      ),
+      words.stages.shortest(
+        formats.formatDuration(shortest.value),
+        day(shortest.date),
+      ),
+    ].join(" · "),
   };
 }
 
-function recordChip(
+function recordText(
   history: readonly GarminDay[],
   chosen: CalendarDateText,
   stage: StageName,
-  { messages }: Wording,
-): readonly FigureChip[] {
+  text: (nights: number) => string,
+): string | undefined {
   const way = RECORD_WAYS[stage];
+  if (way === null) {
+    return undefined;
+  }
   const nights = recordNights(history, chosen, stageOfNight(stage), way);
-  const words = messages.studioSleepTabs;
-  return nights === null
-    ? []
-    : [
-        {
-          text:
-            way === "highest" ? words.bestIn(nights) : words.fewestIn(nights),
-          tone: "green",
-        },
-      ];
+  return nights === null ? undefined : text(nights);
 }
 
-function secondsOn(
-  nights: readonly GarminDay[],
-  chosen: CalendarDateText,
-  stage: StageName,
-): { readonly seconds: number | null; readonly total: number } {
-  const day = nights.find(({ date }) => date === chosen);
-  return {
-    seconds: day === undefined ? null : stageOfNight(stage)(day),
-    total: day === undefined ? 0 : inBedSecondsOf(day),
-  };
+function ringSlots(
+  seconds: number | null,
+  wording: Wording,
+): readonly CounterSlot[] {
+  return sleptSlots(seconds, wording).map((slot, index) =>
+    index === 0 ? slot : { ...slot, unit: "" },
+  );
 }
 
-export function deepFigureOf(
+export function ringOf(
   nights: readonly GarminDay[],
   history: readonly GarminDay[],
   chosen: CalendarDateText,
   wording: Wording,
-): Omit<SleptFigure, "line"> & { readonly box: FigureBox | undefined } {
-  const words = wording.messages.studioSleepTabs.stages;
-  const { seconds, total } = secondsOn(nights, chosen, "deep");
-  return {
-    slots: sleptSlots(seconds, wording),
-    chips: [
-      ...recordChip(history, chosen, "deep", wording),
-      ...(seconds === null
-        ? []
-        : [
-            {
-              text: words.ofTheNight(shareText(seconds, total, wording)),
-              tone: "neutral" as const,
-            },
-          ]),
-    ],
-    box: stageBoxOf(nights, "deep", wording),
-  };
-}
-
-export function otherStageFiguresOf(
-  nights: readonly GarminDay[],
-  history: readonly GarminDay[],
-  chosen: CalendarDateText,
-  wording: Wording,
-): readonly KeyFigureProps[] {
+): Omit<StageRingProps, "title" | "replayKey"> {
   const { formats, messages } = wording;
-  return (["rem", "light", "awake"] as const).map((stage) => {
-    const { seconds, total } = secondsOn(nights, chosen, stage);
-    const average = averageValue(nights, stageOfNight(stage));
-    const share: readonly FigureChip[] =
-      seconds === null
-        ? []
-        : [{ text: shareText(seconds, total, wording), tone: "neutral" }];
-    const second: readonly FigureChip[] =
-      stage === "rem"
-        ? recordChip(history, chosen, stage, wording)
-        : average === null
-          ? []
-          : [
-              {
-                text: messages.studioSleepTabs.average(
-                  formats.formatDuration(average.value),
-                  average.count,
-                ),
-                tone: "neutral",
-              },
-            ];
+  const words = messages.studioSleepTabs.stages;
+  const day = nights.find(({ date }) => date === chosen);
+  const shares = sharesOfNight(day);
+  const deep = shares?.get("deep");
+  const arcs: RingArc[] = STAGES.flatMap((stage) => {
+    const share = shares?.get(stage);
+    if (share === undefined) {
+      return [];
+    }
+    const title = messages.studioSleep.stages[stage];
+    const valueText = formats.formatDuration(share.seconds);
+    const shareText = formats.formatShare(Math.round(share.share));
+    return [
+      {
+        stage,
+        share: share.share,
+        title,
+        valueText,
+        shareText,
+        spoken: words.arcPart(title, valueText, shareText),
+      },
+    ];
+  });
+  const deepShare =
+    deep === undefined
+      ? undefined
+      : formats.formatShare(Math.round(deep.share));
+  return {
+    label: words.ringLabel(arcs.map(({ spoken }) => spoken)),
+    arcs,
+    slots: ringSlots(deep?.seconds ?? null, wording),
+    note: deepShare === undefined ? undefined : words.deepShare(deepShare),
+    box: stageBoxOf(nights, "deep", wording),
+    best: recordText(history, chosen, "deep", messages.studioSleepTabs.bestIn),
+    line: deepShare === undefined ? undefined : words.ofTheNight(deepShare),
+  };
+}
+
+export function versusOf(
+  stage: StageName,
+  night: number | undefined,
+  month: number | undefined,
+): { readonly points: number; readonly tone: VersusTone } | null {
+  if (night === undefined || month === undefined) {
+    return null;
+  }
+  const points = Math.round(night) - Math.round(month);
+  const judgement = judgementOf(stage, points);
+  return {
+    points,
+    tone:
+      judgement === "better"
+        ? "better"
+        : judgement === "worse"
+          ? "worse"
+          : "plain",
+  };
+}
+
+const pointsText = (points: number): string =>
+  points === 0 ? "0" : `${points > 0 ? "+" : MINUS}${String(Math.abs(points))}`;
+
+export function stageRowsOf(
+  nights: readonly GarminDay[],
+  history: readonly GarminDay[],
+  chosen: CalendarDateText,
+  wording: Wording,
+): readonly StageRow[] {
+  const { formats, messages } = wording;
+  const words = messages.studioSleepTabs.stages;
+  const night = sharesOfNight(nights.find(({ date }) => date === chosen));
+  const month = comparedShares(history, chosen).month;
+  const week = lastDays(
+    nights.filter(({ date }) => date <= chosen),
+    SHORT_NIGHTS,
+  );
+  return ROW_STAGES.map((stage) => {
+    const mine = night?.get(stage);
+    const versus = versusOf(
+      stage,
+      mine?.share,
+      month?.shares.get(stage)?.share,
+    );
+    const label = messages.studioSleep.stages[stage];
+    const valueOf = stageOfNight(stage);
     return {
-      label: messages.studioSleep.stages[stage],
-      value: seconds === null ? NO_VALUE : formats.formatDuration(seconds),
-      chips: [...share, ...second],
+      key: stage,
+      stage,
+      label,
+      value:
+        mine === undefined
+          ? NO_VALUE
+          : formats.formatShortDuration(mine.seconds),
+      share:
+        mine === undefined
+          ? NO_VALUE
+          : formats.formatShare(Math.round(mine.share)),
+      versus:
+        versus === null || month === null
+          ? null
+          : {
+              text: words.versusMonth(pointsText(versus.points), month.nights),
+              tone: versus.tone,
+            },
+      best: recordText(history, chosen, stage, words.rowBest),
       box: stageBoxOf(nights, stage, wording),
+      barsLabel: words.lastNightsOf(label, week.length),
+      bars: week.map((day) => {
+        const seconds = day.sleep === null ? null : valueOf(day);
+        return {
+          key: day.date,
+          title: formats.formatDate(toLocalDate(day.date)),
+          seconds,
+          valueText:
+            seconds === null
+              ? messages.studioSleepTabs.notRecorded
+              : formats.formatDuration(seconds),
+          current: day.date === chosen,
+        };
+      }),
     };
   });
 }

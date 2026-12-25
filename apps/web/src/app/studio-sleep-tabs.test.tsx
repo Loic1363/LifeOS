@@ -693,6 +693,70 @@ describe("the top row of Duration", () => {
   });
 });
 
+describe("the top row of Stages", () => {
+  it("draws the night as a ring of four arcs, deep first, with the deep sleep in its centre and no chips", async () => {
+    const { main } = await opened("/areas/sleep?view=stages");
+
+    expect(partsNamed("ring-arc").map((arc) => arc.dataset["stage"])).toEqual([
+      "deep",
+      "rem",
+      "light",
+      "awake",
+    ]);
+    expect(partsNamed("ring-figure")[0]?.textContent).toBe("1 h 30");
+    expect(partsNamed("ring-note")[0]?.textContent).toBe("deep · 20%");
+    expect(partsNamed("ring-line")[0]?.textContent).toBe("20% of the night");
+    expect(main.querySelectorAll('[data-part="figure-chips"]')).toHaveLength(0);
+  });
+
+  it("gives REM, light and awake one row each with the minutes of the last 7 nights, readable night by night", async () => {
+    const { main } = await opened("/areas/sleep?view=stages");
+
+    expect(partsNamed("stage-row").map((row) => row.dataset["stage"])).toEqual([
+      "rem",
+      "light",
+      "awake",
+    ]);
+    const reader = within(main).getByRole("slider", {
+      name: "REM, last 7 nights, day by day",
+    });
+    fireEvent.focus(reader);
+    fireEvent.keyDown(reader, { key: "Home" });
+    const readings = Array.from({ length: 7 }, () => {
+      const text = reader.getAttribute("aria-valuetext");
+      fireEvent.keyDown(reader, { key: "ArrowRight" });
+      return text;
+    });
+    expect(readings).toEqual([
+      "Thu 12 Nov: 1 h 42 min",
+      "Fri 13 Nov: Not recorded",
+      "Sat 14 Nov: 1 h 42 min",
+      "Sun 15 Nov: 1 h 42 min",
+      "Mon 16 Nov: 1 h 42 min",
+      "Tue 17 Nov: 1 h 42 min",
+      "Wed 18 Nov: 1 h 42 min",
+    ]);
+  });
+
+  it("ends the mini bars on another night when it is chosen", async () => {
+    const { main } = await opened("/areas/sleep?view=stages");
+    fireEvent.click(
+      within(main).getByRole("button", { name: "Go to a night" }),
+    );
+    fireEvent.change(screen.getByLabelText("Night to show"), {
+      target: { value: "2026-11-15" },
+    });
+
+    const reader = within(main).getByRole("slider", {
+      name: "REM, last 7 nights, day by day",
+    });
+    expect(reader).toHaveAttribute("aria-valuetext", "Sun 15 Nov: 1 h 42 min");
+    expect(
+      within(main).getByRole("heading", { name: "Deep sleep that night" }),
+    ).toBeVisible();
+  });
+});
+
 describe("the sleep goals in the tabs", () => {
   it("say there is no target nor goal, and draw no target line, while none is set", async () => {
     const { main } = await opened("/areas/sleep?view=duration");

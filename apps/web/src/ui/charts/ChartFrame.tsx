@@ -93,6 +93,7 @@ export interface ChartTooltipProps {
   note?: string;
   fitsText?: boolean;
   wraps?: boolean;
+  align?: "start" | "center" | "end";
   x: number;
   y: number;
   plotWidth: number;
@@ -123,6 +124,7 @@ export function ChartTooltip({
   note,
   fitsText = false,
   wraps = false,
+  align,
   x,
   y,
   plotWidth,
@@ -130,7 +132,7 @@ export function ChartTooltip({
   return (
     <div
       className={styles["tooltip"]}
-      data-align={alignmentAt(x, plotWidth)}
+      data-align={align ?? alignmentAt(x, plotWidth)}
       data-fits-text={fitsText || undefined}
       data-wraps={wraps || undefined}
       style={

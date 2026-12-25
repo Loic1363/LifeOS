@@ -1,11 +1,10 @@
 import { useMemo, type ReactElement } from "react";
 import {
   BoardRow,
-  CounterFigure,
-  KeyFigure,
-  KeyFigures,
   StageColumns,
   StageLegend,
+  StageRing,
+  StageRows,
   StudioBoard,
   useWording,
 } from "../../../../ui";
@@ -14,11 +13,7 @@ import { SleepColumns, SleepMatrix } from "./SleepCharts";
 import { NIGHTS_OF_COLUMNS, stagePerNightChart } from "./sleep-columns";
 import { sleepMatrixOf } from "./sleep-matrices";
 import type { SleepTabData } from "./sleep-tabs";
-import {
-  deepFigureOf,
-  otherStageFiguresOf,
-  stageColumnsOf,
-} from "./stage-figures";
+import { ringOf, stageColumnsOf, stageRowsOf } from "./stage-figures";
 
 const NO_DETAILS: ReadonlyMap<string, string> = new Map();
 
@@ -30,7 +25,6 @@ export function StagesTab({ data }: { data: SleepTabData }): ReactElement {
     studioWindow,
   } = wording.messages;
   const { nights, history, chosen, today, goals } = data;
-  const deep = deepFigureOf(nights, history, chosen, wording);
   const columns = stageColumnsOf(nights, chosen, wording);
   const title = words.stages.lastNights(
     Math.min(NIGHTS_OF_COLUMNS, nights.length),
@@ -42,15 +36,14 @@ export function StagesTab({ data }: { data: SleepTabData }): ReactElement {
   return (
     <StudioBoard>
       <BoardRow layout="thirds">
-        <CounterFigure
+        <StageRing
           title={
             chosen === today
               ? words.stages.deepLastNight
               : words.stages.deepThatNight
           }
-          slots={deep.slots}
-          chips={deep.chips}
-          box={deep.box}
+          replayKey={chosen}
+          {...ringOf(nights, history, chosen, wording)}
         />
         <StageColumns
           title={title}
@@ -67,13 +60,10 @@ export function StagesTab({ data }: { data: SleepTabData }): ReactElement {
           }
           emptyMessage={studioWindow.notEnoughDays}
         />
-        <KeyFigures>
-          {otherStageFiguresOf(nights, history, chosen, wording).map(
-            (figure) => (
-              <KeyFigure key={figure.label} {...figure} />
-            ),
-          )}
-        </KeyFigures>
+        <StageRows
+          rows={stageRowsOf(nights, history, chosen, wording)}
+          replayKey={chosen}
+        />
       </BoardRow>
       <BoardRow layout="thirds">
         <SleepMatrix figures={matrix} />

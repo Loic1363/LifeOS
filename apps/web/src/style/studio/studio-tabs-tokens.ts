@@ -227,6 +227,8 @@ export const studioTabsTextStyles = {
   squareNumber: { ...sans, sizePx: 14, lineHeightPx: 16, weight: 600 },
   squareNumberSmall: { ...sans, sizePx: 11, lineHeightPx: 14, weight: 600 },
   barValueSmall: { ...sans, sizePx: 11, lineHeightPx: 20, weight: 600 },
+  ringFigure: { ...sans, sizePx: 30, lineHeightPx: 34, weight: 600 },
+  ringUnit: { ...sans, sizePx: 14, lineHeightPx: 18, weight: 500 },
 } as const satisfies Record<string, TextStyle>;
 
 export const studioTabsSizesPx = {
@@ -309,6 +311,15 @@ export const studioTabsSizesPx = {
   recordBar: 6,
   recordTick: 14,
   recordTickWidth: 2,
+  ring: 140,
+  ringDeep: 16,
+  ringStage: 10,
+  ringGrow: 3,
+  ringGap: 2,
+  ringAside: 160,
+  miniBar: 8,
+  miniBarGap: 4,
+  miniBars: 36,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -318,6 +329,7 @@ export const studioTabsRadiiPx = {
   mini: 2,
   nightBar: 6,
   strip: 3,
+  miniBar: 2,
 } as const;
 
 export const studioTabsMotionMs = {
@@ -348,6 +360,10 @@ export const studioTabsMotionMs = {
   stripStep: 18,
   recordGrowStep: 120,
   loupe: 180,
+  ringDraw: 1000,
+  ringStep: 200,
+  ringGrow: 180,
+  miniStep: 40,
 } as const;
 
 const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
@@ -363,6 +379,7 @@ export const studioTabsEasings = {
   reveal: SETTLING,
   barGrow: SETTLING,
   loupe: SETTLING,
+  ringDraw: SETTLING,
 } as const satisfies Readonly<Record<string, CubicBezierPoints>>;
 
 export const studioTabsFactors = {
@@ -377,6 +394,7 @@ export const studioTabsFactors = {
   loupeCenter: 1.32,
   loupeNear: 1.14,
   loupeFar: 1.05,
+  miniPast: 0.45,
 } as const;
 
 export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;

@@ -53,3 +53,16 @@ C. "Hours every night" matrix (column 2)
 D. "Go to a night": opening it no longer scrolls the page (the 66 px jump of report 0079 Part 1). Find the cause and fix it without changing how the picker works.
 Both languages; tokens for everything; the list-of-facts test keeps every fact (average, gap, nights at goal, longest and shortest with their dates, the levels).
 Checks: tests for the 30-night strip colours with and without a goal, the record bars and the average line, the loupe scale per ring, the header reveal and key; screenshots at 1920 × 960 dark and light, header hovered, the "i" box open, one square hovered with its neighbours scaled, and the phone.
+
+Part 3 — Stages tab: deep sleep as a ring, REM/Light/Awake with 7-night mini bars
+The project lead chose from a prototype. Stages tab of Studio Sleep, top row, columns 1 and 3 only; "Stages, last 14 nights" and the bottom row do not change.
+A. Column 1, "Deep sleep last night"
+1. A ring (about 140 px) showing the whole night: four arcs in order deep, REM, light, awake, clockwise from the top, each in its stage colour and proportional to its share; the deep arc is thicker (about 16 px against 10 px). In the centre: the deep sleep duration ("1 h 25", hours and minutes in the big style, units small and grey) and "deep · 17 %" in grey.
+2. Right of the ring: "▲ Best in N nights" in green when it applies, then "17 % of the night" in grey. No chips.
+3. Animation: the arcs draw one after another (about 1 s each, 200 ms apart, cubic-bezier(.2,.8,.2,1)) on display and when another night is chosen. Hover or focus on an arc: it thickens slightly and a box shows the stage, its duration and share. Touch: tap. Reduced motion: shown at once.
+B. Column 3, REM, Light and Awake (chips removed)
+1. For each stage, one row: on the left the grey label, the value in large figures ("1 h 41") and one grey line "20 % · +1 vs 30 n" (difference in points with the 30-night average share; green when better, coral when worse, grey for Light and for equal; REM more is better, Awake less is better) followed by "· best in N nights" in green when it applies. On the right, the stage's minutes for the last 7 nights as small rounded bars (last night full colour, the others at 45 % opacity).
+2. The facts the chips held stay: the 30-night average duration and the longest and shortest nights with their dates go to the box of the row (hover, focus, tap). Hovering a mini bar shows its date and minutes.
+3. Animation: the mini bars grow from the baseline (40 ms apart) on display and when another night is chosen; hover dims the others.
+C. Both languages; tokens for everything; the list-of-facts test keeps every fact; nothing else changes.
+Checks: tests for the ring arcs (shares, order, a night with no awake time), the difference colours per stage, the mini bars; screenshots at 1920 × 960 dark and light, mid-animation, an arc hovered, a row's box open, and the phone.

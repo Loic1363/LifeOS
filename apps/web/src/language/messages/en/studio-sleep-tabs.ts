@@ -188,6 +188,16 @@ export const studioSleepTabs = {
     longest: (duration: string, day: string) => `Longest ${duration}, ${day}`,
     shortest: (duration: string, day: string) => `Shortest ${duration}, ${day}`,
     shareOfDeep: (share: string) => `deep ${share}`,
+    deepShare: (share: string) => `deep · ${share}`,
+    versusMonth: (difference: string, count: number) =>
+      `${difference} vs ${String(count)} n`,
+    rowBest: (count: number) => `best in ${nights(count)}`,
+    ringLabel: (parts: readonly string[]) =>
+      `Stages of the night: ${parts.join(", ")}`,
+    arcPart: (stage: string, duration: string, share: string) =>
+      `${stage} ${duration} (${share})`,
+    lastNightsOf: (stage: string, count: number) =>
+      `${stage}, last ${nights(count)}`,
   },
   schedule: {
     asleepLastNight: "Asleep last night",

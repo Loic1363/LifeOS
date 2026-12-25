@@ -1,0 +1,121 @@
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+}
+
+.value {
+  color: var(--studio-color-text);
+  font: var(--studio-text-figure);
+  white-space: nowrap;
+}
+
+.line {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-note);
+  white-space: nowrap;
+}
+
+.versus[data-tone="better"],
+.best {
+  color: var(--studio-color-green);
+}
+
+.versus[data-tone="worse"] {
+  color: var(--studio-color-coral-text);
+}
+
+.mini {
+  position: relative;
+  flex: none;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--studio-size-mini-bar-gap);
+  height: var(--studio-size-mini-bars);
+}
+
+.slot {
+  display: flex;
+  align-items: flex-end;
+  width: var(--studio-size-mini-bar);
+  height: 100%;
+}
+
+.bar {
+  --share: 0;
+
+  width: 100%;
+  height: calc(var(--share) * 100%);
+  border-radius: var(--studio-radius-mini-bar);
+  opacity: var(--studio-factor-mini-past);
+}
+
+.bar[data-stage="rem"] {
+  background: var(--studio-color-stage-rem);
+}
+
+.bar[data-stage="light"] {
+  background: var(--studio-color-stage-light);
+}
+
+.bar[data-stage="awake"] {
+  background: var(--studio-color-stage-awake);
+}
+
+.bar[data-stage="deep"] {
+  background: var(--studio-color-stage-deep);
+}
+
+.bar[data-current="true"],
+.slot[data-active="true"] .bar {
+  opacity: 1;
+}
+
+.mini[data-pointing="true"] .slot:not([data-active="true"]) .bar {
+  opacity: calc(
+    var(--studio-factor-mini-past) * var(--studio-factor-bar-faded)
+  );
+}
+
+.mini[data-pointing="true"]
+  .slot:not([data-active="true"])
+  .bar[data-current="true"] {
+  opacity: var(--studio-factor-bar-faded);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    transition: opacity var(--studio-motion-bar-fade) var(--studio-ease-fade);
+  }
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}

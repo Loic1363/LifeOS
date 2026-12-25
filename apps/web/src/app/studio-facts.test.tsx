@@ -546,9 +546,31 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
   },
   {
     fact: "the deep sleep of the night",
-    studio: "Deep sleep last night1 h30 min",
+    studio: "Deep sleep last night1 h 30",
     on: "stages",
   },
+  {
+    fact: "the share of deep sleep in the night",
+    studio: "20% of the night",
+    on: "stages",
+  },
+  {
+    fact: "the four stages of the night on the ring",
+    studio:
+      "Stages of the night: Deep 1 h 30 min (20%), REM 1 h 42 min (23%), Light 4 h (54%), Awake 10 min (2%)",
+    on: "stages",
+  },
+  ...(
+    [
+      ["REM", "1 h 42", "23%"],
+      ["Light", "4 h 00", "54%"],
+      ["Awake", "10 min", "2%"],
+    ] as const
+  ).map(([stage, value, share]) => ({
+    fact: `the ${stage} of the night, its share and its difference with the 30-night share`,
+    studio: `${stage}${value}${share} · 0 vs 29 n`,
+    on: "stages",
+  })),
   {
     fact: "the 30-night average of deep sleep",
     studio: "Deep sleep per nightAvg 1 h 30 min · 29 n",
@@ -577,8 +599,8 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
       ["the time awake", "10 min"],
     ] as const
   ).map(([stage, duration]) => ({
-    fact: `the longest and shortest night of ${stage}, with their days`,
-    studio: `Last 30 nights · Longest ${duration}, Tue 20 Oct · Shortest ${duration}, Tue 20 Oct`,
+    fact: `the 30-night average, the longest and shortest night of ${stage}, with their days`,
+    studio: `Last 30 nights · Avg ${duration} · 29 n · Longest ${duration}, Tue 20 Oct · Shortest ${duration}, Tue 20 Oct`,
     on: "stages",
   })),
   {

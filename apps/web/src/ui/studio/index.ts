@@ -141,6 +141,20 @@ export {
   type StripTone,
 } from "./tabs/NightStrip";
 export {
+  StageRing,
+  placedArcsOf,
+  type PlacedArc,
+  type RingArc,
+  type StageRingProps,
+} from "./tabs/StageRing";
+export {
+  StageRows,
+  type MiniBar,
+  type StageRow,
+  type StageRowsProps,
+  type VersusTone,
+} from "./tabs/StageRows";
+export {
   RecordFigures,
   type RecordFiguresProps,
   type RecordRow,
