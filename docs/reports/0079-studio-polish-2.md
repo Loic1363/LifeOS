@@ -2,13 +2,34 @@
 
 ## Status of the series
 
-In progress. Each part is reported below as it is done.
+Done. The three parts of the spec are in, and the final check passes with no failure: nothing had to be fixed. Nothing is released; the version stays 0.19.0.
 
 | Part | What it brought | Status |
 | --- | --- | --- |
 | 1 | Last night's bottom row: the hours of 14 nights as bars coloured by their score, the score of 6 weeks as a list of bars | Done |
 | 2 | Duration's top row: a 30-night strip under the 7-night average, record bars for the last 30 nights, the matrix header with its key and marked nights, a loupe on hover; "Go to a night" no longer scrolls the page | Done |
 | 3 | Stages' top row: deep sleep as a ring of the night's four stages, REM, Light and Awake as rows with their difference against the 30-night share and 7-night mini bars | Done |
+
+## Final check
+
+Run on 25 December 2026, once, after Part 3.
+
+| Check | Result |
+| --- | --- |
+| `npm run test` | Contracts 532 of 532 (34 files); API 5,064 passed and 2 skipped of 5,066 (333 files); web 4,779 of 4,779 (267 files); updater 202 of 202 (12 files); release 23 of 23 (1 file) |
+| `npm run test:integration` | 429 of 429 (42 files), on "Database target: host 127.0.0.1:5432, database lifeos_test". 31 migrations found, none pending: this series adds no migration |
+| Build | Passes, built in parts because your preview was running (see below) |
+| `npm run lint`, `npm run format:check` | Pass |
+
+**No failure.** Every suite passed on its first run, so nothing was fixed.
+
+**How the build ran.** Your preview was running (API 4000, web 5173), and its API runs from `apps/api/dist`, which the full `npm run build` empties. As the series rules ask, and as in Task 0078:
+
+- `npm run build -w @lifeos/contracts`, `-w @lifeos/web` and `-w @lifeos/updater` ran as usual and passed;
+- the API was compiled with its build configuration (`tsc -p tsconfig.build.json`, the builder of `nest build`) into a scratchpad folder, with no message and `main.js` included;
+- `prisma generate` was not run: this series changes neither the schema nor the API.
+
+**Not touched:** `lifeos`, `.env`, port 4000 and your preview. Every live run used a scratch container (`127.0.0.1:5433`) with every outbound setting cleared, and was removed afterwards. Docker stays on for your preview.
 
 ## Part 1 — Last night bottom row: hours coloured by score, weeks as a bar list
 
@@ -189,7 +210,7 @@ What the tests cover, in the spec's order:
 
 None.
 
-### Finding (not fixed)
+### Finding (fixed in Part 2, D)
 
 1. **Opening "Go to a night" scrolls the whole page down 66 px** in headless Edge at 1920 × 960, while its date field has focus. The page comes back to 0 when the box closes. This part does not touch it, and I did not change it.
 
@@ -505,3 +526,33 @@ What the tests cover, in the spec's order:
 ### Deviations
 
 None.
+
+## Files touched in the series
+
+Folded from the progress file of the series, which is now deleted.
+
+- **Docs**
+  - `docs/specs/0079-studio-polish-2.md`: the task and its three parts, verbatim.
+  - This report and its 19 screenshots in `docs/reports/0079-studio-polish-2/`.
+  - `docs/features.md` and `docs/architecture.md` (Parts 1 to 3).
+- **Web style**
+  - `style/studio/studio-tabs-tokens.ts`, `studio-tabs-contrast.ts`, `studio-tabs-look.test.ts` (Parts 1 to 3);
+  - `style/index.ts`, `style/format/formats.ts` and `style/format/french-formats.test.ts` (Part 1).
+- **Web UI** (`ui/studio/`)
+  - Part 1: `tabs/RoundedBars`, `tabs/BarList`, `tabs/use-bar-growth.ts`, `tabs/use-touchable-point.ts`, `tabs/rounded-bars.test.tsx` (new); `tabs/row-plot.ts`, `tabs/row-plot.test.tsx`, `tabs/SquareColumns` (the fitted mode removed).
+  - Part 2: `tabs/NightStrip`, `tabs/RecordFigures`, `tabs/night-strip.test.tsx` (new); `DayMatrix.tsx` and `.module.css`, `day-matrix.test.tsx`, `matrix-layout.ts`, `chart-marks.ts` and `.module.css`, `tabs/StudioTabs.module.css`.
+  - Part 3: `tabs/StageRing`, `tabs/StageRows`, `tabs/stage-ring.test.tsx` (new); `tabs/FigureBox.tsx` and `.module.css`; `ui/charts/ChartFrame.tsx`.
+  - `index.ts`.
+- **Sleep feature** (`features/areas/studio/sleep/`)
+  - Part 1: `last-night-bars.ts` and `.test.ts` (new), `LastNightTab.tsx`, `sleep-columns.ts`.
+  - Part 2: `duration-figures.ts`, `duration-figures.test.ts` (new), `DurationTab.tsx`, `SleepCharts.tsx`.
+  - Part 3: `stage-figures.ts`, `stage-figures.test.ts` (new), `StagesTab.tsx`.
+  - Parts 1 and 2: `sleep-matrices.ts`. Parts 2 and 3: `sleep-tabs.test.ts`.
+- **Wording:** `language/messages/en/studio-sleep-tabs.ts` and `language/messages/fr/studio-sleep-tabs.ts`.
+- **Page tests:** `app/studio-sleep-tabs.test.tsx` and `app/studio-facts.test.tsx`.
+- **Not changed:** the API, the contracts, the database and the tools.
+
+## What to do on your machine
+
+1. Nothing to migrate or restart: the series changes neither the API nor the database.
+2. Your preview's web server (5173) picks up the changes by itself; reload the Sleep page to see them.
