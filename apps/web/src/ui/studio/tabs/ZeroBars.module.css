@@ -1,0 +1,106 @@
+.plot {
+  position: relative;
+}
+
+.plot[data-fills="true"] {
+  flex: 1 1 0;
+  min-height: calc(
+    var(--studio-size-zero-bars-plot) + var(--studio-size-zero-bar-foot)
+  );
+}
+
+.bars {
+  --plot-height: 0;
+  --zero: 0;
+  --bar-width: 0;
+
+  position: relative;
+  display: flex;
+}
+
+.zeroLine {
+  position: absolute;
+  top: var(--zero);
+  right: 0;
+  left: 0;
+  border-top: var(--border-hairline) solid var(--studio-color-compare-axis);
+  pointer-events: none;
+}
+
+.slot {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.track {
+  position: relative;
+  align-self: stretch;
+  height: var(--plot-height);
+}
+
+.bar {
+  position: absolute;
+  left: calc(50% - var(--bar-width) / 2);
+  box-sizing: border-box;
+  width: var(--bar-width);
+  border-radius: var(--studio-radius-night-bar);
+}
+
+.missing {
+  position: absolute;
+  top: calc(var(--zero) - var(--studio-size-empty-bar) / 2);
+  left: calc(50% - var(--bar-width) / 2);
+  box-sizing: border-box;
+  width: var(--bar-width);
+  height: var(--studio-size-empty-bar);
+  border-radius: var(--studio-radius-night-bar);
+}
+
+.bar[data-progress="true"] {
+  outline: var(--border-focus) dashed var(--studio-color-text);
+  outline-offset: var(--border-focus);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    transition: opacity var(--studio-motion-bar-fade) var(--studio-ease-fade);
+  }
+}
+
+.bars[data-pointing="true"] .slot:not([data-active="true"]) .bar {
+  opacity: var(--studio-factor-bar-faded);
+}
+
+.value {
+  padding-top: var(--space-1);
+  color: var(--studio-color-text);
+  font: var(--studio-text-value);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bars[data-narrow="true"] .value {
+  font: var(--studio-text-bar-value-small);
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bars[data-narrow="true"] .label {
+  font: var(--studio-text-bar-value-small);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}

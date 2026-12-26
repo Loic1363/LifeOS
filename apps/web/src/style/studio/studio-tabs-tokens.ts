@@ -78,6 +78,8 @@ export interface StudioTabsColors extends StudioColors {
     readonly socialNumber: FourLevels;
     readonly area: FourLevels;
     readonly areaNumber: FourLevels;
+    readonly weighIn: WeighInColors;
+    readonly neutral: string;
     readonly marker: MarkerColors;
   };
   readonly mini: {
@@ -98,6 +100,12 @@ export interface StudioTabsColors extends StudioColors {
   };
   readonly person: PersonColors;
   readonly warning: string;
+  readonly overPlan: string;
+}
+
+export interface WeighInColors {
+  readonly day: string;
+  readonly afterDrinks: string;
 }
 
 const SLEEP_CORAL = {
@@ -221,6 +229,8 @@ export const studioTabsDarkColors: StudioTabsColors = {
     socialNumber: SOCIAL_NUMBER.dark,
     area: SLEEP_CORAL.dark,
     areaNumber: SLEEP_NUMBER.dark,
+    weighIn: { day: SLEEP_CORAL.dark.three, afterDrinks: SLEEP_CORAL.dark.one },
+    neutral: "#6e6e6e",
     marker: {
       icon: studioWideDarkColors.text,
       halo: studioWideDarkColors.window,
@@ -246,6 +256,7 @@ export const studioTabsDarkColors: StudioTabsColors = {
   },
   person: PEOPLE.dark,
   warning: "#f2c063",
+  overPlan: "#f0476d",
 };
 
 export const studioTabsLightColors: StudioTabsColors = {
@@ -284,6 +295,11 @@ export const studioTabsLightColors: StudioTabsColors = {
     socialNumber: SOCIAL_NUMBER.light,
     area: SLEEP_CORAL.light,
     areaNumber: SLEEP_NUMBER.light,
+    weighIn: {
+      day: SLEEP_CORAL.light.one,
+      afterDrinks: SLEEP_CORAL.light.three,
+    },
+    neutral: "#858585",
     marker: {
       icon: studioWideLightColors.text,
       halo: studioWideLightColors.window,
@@ -304,9 +320,10 @@ export const studioTabsLightColors: StudioTabsColors = {
   },
   person: PEOPLE.light,
   warning: "#7a4b00",
+  overPlan: "#c8143f",
 };
 
-export type StudioTabsArea = "drinks" | "sleep" | "activity" | "heart";
+export type StudioTabsArea = "drinks" | "sleep" | "activity" | "heart" | "body";
 
 export interface AreaAccent {
   readonly steps: FourLevels;
@@ -469,6 +486,42 @@ export const studioTabsAreaAccents: Readonly<
       tint: { surface: "#f6e3f7", text: "#76267c", count: "#4f1853" },
     },
   },
+  body: {
+    dark: {
+      steps: {
+        one: "#b85a33",
+        two: "#d86e41",
+        three: "#eea27f",
+        four: "#f8d6c3",
+      },
+      numbers: {
+        one: "#ffffff",
+        two: AREA_INK,
+        three: AREA_INK,
+        four: AREA_INK,
+      },
+      text: "#eea27f",
+      ink: AREA_INK,
+      tint: { surface: "#45261a", text: "#f5bfa3", count: "#f8d6c3" },
+    },
+    light: {
+      steps: {
+        one: "#dd5902",
+        two: "#b0480c",
+        three: "#86360a",
+        four: "#5a2406",
+      },
+      numbers: {
+        one: AREA_INK,
+        two: "#ffffff",
+        three: "#ffffff",
+        four: "#ffffff",
+      },
+      text: "#86360a",
+      ink: AREA_INK,
+      tint: { surface: "#fce8dc", text: "#86360a", count: "#5a2406" },
+    },
+  },
 };
 
 function withDarkAccent(
@@ -498,6 +551,7 @@ function withDarkAccent(
       sleepNumber: numbers,
       area: steps,
       areaNumber: numbers,
+      weighIn: { day: steps.three, afterDrinks: steps.one },
     },
     dot: { ...colors.dot, drink: steps.two, over: steps.four },
     mini: { ...colors.mini, drink: steps.two },
@@ -539,6 +593,7 @@ function withLightAccent(
       sleepNumber: numbers,
       area: steps,
       areaNumber: numbers,
+      weighIn: { day: steps.one, afterDrinks: steps.three },
     },
     dot: { ...colors.dot, drink: steps.one, over: steps.two },
     mini: { ...colors.mini, drink: steps.two },
@@ -606,6 +661,7 @@ const AREAS_WITH_OWN_VALUES: readonly StudioTabsArea[] = [
   "sleep",
   "activity",
   "heart",
+  "body",
 ];
 
 export function studioTabsColorsOf(
@@ -772,6 +828,36 @@ export const studioTabsSizesPx = {
   runDate: 96,
   runBar: 8,
   runValue: 76,
+  trendLine: 2.5,
+  overPlanLine: 3.5,
+  weightPlotLeast: 280,
+  weightAxis: 40,
+  weightFoot: 26,
+  weightTop: 20,
+  weightTickRoom: 64,
+  weightBadge: 13,
+  weightBadgeRoom: 30,
+  weightBadgeRing: 2,
+  weightRing: 6,
+  weightStart: 4,
+  weightEstimate: 3,
+  weightDot: 5,
+  weightLabelGap: 8,
+  weightHatch: 7,
+  weightHatchLine: 3,
+  bandEdgeDash: 2,
+  bandEdgeGap: 3,
+  targetDash: 2,
+  targetGap: 4,
+  projectionDash: 6,
+  projectionGap: 6,
+  zeroBarsPlot: 150,
+  zeroBar: 22,
+  zeroBarLeast: 2,
+  zeroBarFoot: 40,
+  zeroBarSlot: 38,
+  timelineDot: 12,
+  timelineRow: 44,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -830,6 +916,11 @@ export const studioTabsMotionMs = {
   dayLineDot: 500,
   dayLineFade: 900,
   dayLineFadeDelay: 400,
+  weightDraw: 1200,
+  weightFade: 700,
+  weightBadge: 320,
+  weightBadgeStep: 90,
+  timelineStep: 80,
 } as const;
 
 const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
@@ -864,6 +955,8 @@ export const studioTabsFactors = {
   loupeFar: 1.05,
   miniPast: 0.45,
   dayLineArea: 0.14,
+  bandFill: 0.05,
+  bandHatch: 0.1,
 } as const;
 
 export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;

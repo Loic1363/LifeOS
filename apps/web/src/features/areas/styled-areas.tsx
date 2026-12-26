@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { defineOverridable, EnglishScope } from "../../ui";
 import { ActivityPage } from "./ActivityPage";
 import type { AreaViews } from "./area-views";
+import { BodyPage } from "./BodyPage";
 import { DrinksPage } from "./DrinksPage";
 import { HeartPage } from "./HeartPage";
 import { SleepPage } from "./SleepPage";
@@ -25,6 +26,18 @@ export interface SocialAreaProps {
 
 export interface GarminAreaProps {
   views: AreaViews;
+}
+
+export interface BodyAreaProps {
+  views: AreaViews;
+}
+
+function EnglishBodyPage(): ReactElement {
+  return (
+    <EnglishScope>
+      <BodyPage />
+    </EnglishScope>
+  );
 }
 
 function EnglishDrinksPage({
@@ -89,4 +102,8 @@ export const ActivityArea = defineOverridable<GarminAreaProps>(
 export const HeartArea = defineOverridable<GarminAreaProps>(
   "heart area",
   EnglishHeartPage,
+);
+export const BodyArea = defineOverridable<BodyAreaProps>(
+  "body area",
+  EnglishBodyPage,
 );

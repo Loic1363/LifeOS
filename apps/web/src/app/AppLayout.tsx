@@ -5,6 +5,7 @@ import { Outlet, useLocation, useMatch, useNavigate } from "react-router";
 import { useServerReachability } from "../data";
 import {
   ActivityArea,
+  BodyArea,
   DrinksArea,
   HeartArea,
   SleepArea,
@@ -80,12 +81,14 @@ function useOnWindowedArea(): boolean {
   const socialInWindow = useIsOverridden(SocialArea);
   const activityInWindow = useIsOverridden(ActivityArea);
   const heartInWindow = useIsOverridden(HeartArea);
+  const bodyInWindow = useIsOverridden(BodyArea);
   return (
     (area === "drinks" && drinksInWindow) ||
     (area === "sleep" && sleepInWindow) ||
     (area === "social" && socialInWindow) ||
     (area === "activity" && activityInWindow) ||
-    (area === "heart" && heartInWindow)
+    (area === "heart" && heartInWindow) ||
+    (area === "body" && bodyInWindow)
   );
 }
 

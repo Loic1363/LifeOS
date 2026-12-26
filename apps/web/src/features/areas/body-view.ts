@@ -149,7 +149,7 @@ export function periodRange({
   };
 }
 
-function targetOf(plan: WeightPlanResponse | undefined): number | null {
+export function targetOf(plan: WeightPlanResponse | undefined): number | null {
   return plan?.plan?.targetWeightKg ?? plan?.journey.targetWeightKg ?? null;
 }
 
@@ -346,6 +346,52 @@ export const PLAN_HEADLINE_TEXT: Readonly<Record<PlanHeadlineCode, string>> = {
 
 const NO_VALUE = "–";
 
+export type NeededPace =
+  | { readonly kind: "none" }
+  | { readonly kind: "passed" }
+  | { readonly kind: "pace"; readonly kgPerWeek: number };
+
+export function neededPaceOf(plan: WeightPlanResponse): NeededPace {
+  if (plan.status === null) {
+    return { kind: "none" };
+  }
+  const required = plan.status.requiredKgPerWeek;
+  return required === null
+    ? { kind: "passed" }
+    : { kind: "pace", kgPerWeek: required };
+}
+
+export type Arrival =
+  | { readonly kind: "none" }
+  | { readonly kind: "not-at-this-pace" }
+  | {
+      readonly kind: "date";
+      readonly date: CalendarDateText;
+      readonly daysFromTargetDate: number | null;
+    };
+
+export function arrivalOf(plan: WeightPlanResponse): Arrival {
+  const { projectedDate, daysFromTargetDate, kgPerWeek } = plan.trend;
+  if (projectedDate === null) {
+    return kgPerWeek === null ? { kind: "none" } : { kind: "not-at-this-pace" };
+  }
+  return { kind: "date", date: projectedDate, daysFromTargetDate };
+}
+
+export function remainingKgOf(
+  plan: WeightPlanResponse,
+  targetWeightKg: number,
+): number | null {
+  const latest = plan.journey.latestWeightKg;
+  return latest === null
+    ? null
+    : Math.round(Math.abs(latest - targetWeightKg) * HUNDREDTHS) / HUNDREDTHS;
+}
+
+export function hasWeightPlan(plan: WeightPlanResponse): boolean {
+  return plan.plan !== null && plan.headline !== null;
+}
+
 function currentPaceRow(plan: WeightPlanResponse): BodyStatusRow {
   const { kgPerWeek } = plan.trend;
   return {
@@ -358,31 +404,31 @@ function currentPaceRow(plan: WeightPlanResponse): BodyStatusRow {
 }
 
 function neededPaceRow(plan: WeightPlanResponse): BodyStatusRow {
-  const required = plan.status?.requiredKgPerWeek;
+  const needed = neededPaceOf(plan);
   const value =
-    plan.status === null
+    needed.kind === "none"
       ? NO_VALUE
-      : required === null || required === undefined
+      : needed.kind === "passed"
         ? "Target date passed"
-        : formatWeeklyWeightChange(required);
+        : formatWeeklyWeightChange(needed.kgPerWeek);
   return { label: "Needed pace", value };
 }
 
 function arrivalRow(plan: WeightPlanResponse): BodyStatusRow {
-  const { projectedDate, daysFromTargetDate, kgPerWeek } = plan.trend;
-  if (projectedDate === null) {
+  const arrival = arrivalOf(plan);
+  if (arrival.kind !== "date") {
     return {
       label: "Projected arrival",
-      value: kgPerWeek === null ? NO_VALUE : "Not at this pace",
+      value: arrival.kind === "none" ? NO_VALUE : "Not at this pace",
     };
   }
-  const month = formatMonthYear(toLocalDate(projectedDate));
+  const month = formatMonthYear(toLocalDate(arrival.date));
   return {
     label: "Projected arrival",
     value:
-      daysFromTargetDate === null
+      arrival.daysFromTargetDate === null
         ? month
-        : `${month} · ${formatDateDifference(daysFromTargetDate)}`,
+        : `${month} · ${formatDateDifference(arrival.daysFromTargetDate)}`,
   };
 }
 
@@ -390,16 +436,10 @@ function remainingRow(
   plan: WeightPlanResponse,
   targetWeightKg: number,
 ): BodyStatusRow {
-  const latest = plan.journey.latestWeightKg;
+  const remaining = remainingKgOf(plan, targetWeightKg);
   return {
     label: "Remaining",
-    value:
-      latest === null
-        ? NO_VALUE
-        : formatWeight(
-            Math.round(Math.abs(latest - targetWeightKg) * HUNDREDTHS) /
-              HUNDREDTHS,
-          ),
+    value: remaining === null ? NO_VALUE : formatWeight(remaining),
   };
 }
 

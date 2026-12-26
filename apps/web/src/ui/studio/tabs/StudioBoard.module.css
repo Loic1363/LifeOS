@@ -46,6 +46,19 @@
   grid-column: 2 / span 2;
 }
 
+.row[data-layout="whole"] > * {
+  grid-column: 1 / -1;
+}
+
+.board[data-fills="true"] {
+  flex: 1 0 auto;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.board[data-fills="true"] > .row:last-child {
+  align-items: stretch;
+}
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -74,4 +87,8 @@
 
 [data-span="phone"] .board {
   --board-gap: var(--space-8);
+}
+
+[data-span="regular"] .row[data-layout="whole"] > * {
+  grid-column: 1 / -1;
 }

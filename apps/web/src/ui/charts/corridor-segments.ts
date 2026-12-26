@@ -2,6 +2,8 @@ import type { BandPoint, TimePoint } from "./chart-geometry";
 
 export type CorridorSide = "inside" | "above" | "below";
 
+export const OUTSIDE_SIDES: readonly CorridorSide[] = ["above", "below"];
+
 export interface BandBounds {
   readonly low: number;
   readonly high: number;
@@ -145,18 +147,20 @@ function isOutside(
   to: TimePoint,
   band: readonly BandPoint[],
   time: number,
+  sides: readonly CorridorSide[],
 ): boolean {
   const side = corridorSideOf(
     valueAt(from, to, time),
     boundsAtTime(band, time),
   );
-  return side === "above" || side === "below";
+  return side !== null && sides.includes(side);
 }
 
 function piecesOf(
   from: TimePoint,
   to: TimePoint,
   band: readonly BandPoint[],
+  sides: readonly CorridorSide[],
 ): Piece[] {
   const times = breakTimes(from, to, band);
   return times.slice(1).map((end, index) => {
@@ -164,7 +168,7 @@ function piecesOf(
     return {
       from: { date: new Date(start), value: valueAt(from, to, start) },
       to: { date: new Date(end), value: valueAt(from, to, end) },
-      outside: isOutside(from, to, band, (start + end) / 2),
+      outside: isOutside(from, to, band, (start + end) / 2, sides),
     };
   });
 }
@@ -185,6 +189,7 @@ function mergedSegments(pieces: readonly Piece[]): CorridorSegment[] {
 export function splitAtCorridor(
   points: readonly TimePoint[],
   band: readonly BandPoint[],
+  sides: readonly CorridorSide[] = OUTSIDE_SIDES,
 ): readonly CorridorSegment[] {
   const line = sortedByTime(points);
   const sortedBand = sortedByTime(band);
@@ -194,14 +199,14 @@ export function splitAtCorridor(
       only.value,
       boundsAtTime(sortedBand, timeOf(only)),
     );
-    return [{ outside: side === "above" || side === "below", points: line }];
+    return [{ outside: side !== null && sides.includes(side), points: line }];
   }
   if (sortedBand.length < 2) {
     return line.length === 0 ? [] : [{ outside: false, points: line }];
   }
   const pieces = line.slice(1).flatMap((to, index) => {
     const from = line[index];
-    return from === undefined ? [] : piecesOf(from, to, sortedBand);
+    return from === undefined ? [] : piecesOf(from, to, sortedBand, sides);
   });
   return mergedSegments(pieces);
 }

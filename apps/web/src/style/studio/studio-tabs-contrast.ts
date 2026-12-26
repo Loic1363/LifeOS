@@ -110,6 +110,10 @@ export function studioTabsContrastPairsOf(
       ),
     ]),
     ...onPanel("person not seen for over 30 days", colors.warning),
+    ...onPanel("weight above the plan corridor", colors.overPlan),
+    ...onPanel("day weighed", matrix.weighIn.day),
+    ...onPanel("neutral bar", matrix.neutral),
+    ...onPanel("day weighed after a drinking day", matrix.weighIn.afterDrinks),
     ...contrastPairsBetween("mark", "marker of a night", matrix.marker.icon, [
       ["its halo", matrix.marker.halo],
     ]),

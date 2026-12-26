@@ -60,43 +60,40 @@ afterEach(() => {
 });
 
 describe("the pages Studio does not redesign", () => {
-  it.each([
-    "/",
-    "/statistics/insights",
-    "/areas/body",
-    "/areas/gym",
-    "/routines",
-  ])("show %s exactly as Atlas does", async (path) => {
-    renderStyled(api, path, { styleId: "atlas" });
-    await settled();
-    await vi.waitFor(() => {
-      expect(screen.getByRole("main").querySelector('[aria-busy="true"]')).toBe(
-        null,
-      );
-    });
-    const stable = async (): Promise<string> => {
-      let before = "";
-      await vi.waitFor(
-        () => {
-          const now = withoutIds(screen.getByRole("main").innerHTML);
-          const same = now === before;
-          before = now;
-          expect(same).toBe(true);
-        },
-        { interval: 80 },
-      );
-      return before;
-    };
-    const atlas = await stable();
-    cleanup();
+  it.each(["/", "/statistics/insights", "/areas/gym", "/routines"])(
+    "show %s exactly as Atlas does",
+    async (path) => {
+      renderStyled(api, path, { styleId: "atlas" });
+      await settled();
+      await vi.waitFor(() => {
+        expect(
+          screen.getByRole("main").querySelector('[aria-busy="true"]'),
+        ).toBe(null);
+      });
+      const stable = async (): Promise<string> => {
+        let before = "";
+        await vi.waitFor(
+          () => {
+            const now = withoutIds(screen.getByRole("main").innerHTML);
+            const same = now === before;
+            before = now;
+            expect(same).toBe(true);
+          },
+          { interval: 80 },
+        );
+        return before;
+      };
+      const atlas = await stable();
+      cleanup();
 
-    renderStyled(api, path, { styleId: "studio" });
-    await settled();
-    expect(studioWindow()).toBeNull();
-    await vi.waitFor(() => {
-      expect(withoutIds(screen.getByRole("main").innerHTML)).toBe(atlas);
-    });
-  });
+      renderStyled(api, path, { styleId: "studio" });
+      await settled();
+      expect(studioWindow()).toBeNull();
+      await vi.waitFor(() => {
+        expect(withoutIds(screen.getByRole("main").innerHTML)).toBe(atlas);
+      });
+    },
+  );
 
   it.each([
     "/",

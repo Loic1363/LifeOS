@@ -194,6 +194,10 @@
   flex: 1 0 auto;
 }
 
+.panel:has(> [data-part="board"][data-fills="true"]) {
+  flex: 1 0 auto;
+}
+
 .panel[data-first="true"] {
   border-top-left-radius: 0;
 }

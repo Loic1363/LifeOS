@@ -73,7 +73,9 @@ export function ComparedBars({
                   <dd className={styles["value"]}>
                     {bar.valueLabel}
                     <span className={styles["unit"]}> {bar.unit}</span>
-                    <span className={styles["note"]}> · {bar.note}</span>
+                    {bar.note !== "" && (
+                      <span className={styles["note"]}> · {bar.note}</span>
+                    )}
                   </dd>
                   <dd className={styles["track"]} aria-hidden="true">
                     <span
