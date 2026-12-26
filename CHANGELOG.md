@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.23.0] — 2026-12-26
+
+- 0082 — Body in tabs (Studio) ([report](docs/reports/0082-body-tabs.md))
+
 ## [0.22.0] — 2026-12-26
 
 - 0081 — Activity and Heart in tabs (Studio) ([report](docs/reports/0081-activity-heart-tabs.md))
