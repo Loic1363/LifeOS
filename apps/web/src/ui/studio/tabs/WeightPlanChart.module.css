@@ -1,0 +1,196 @@
+.chart {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.caption > :first-child {
+  flex: 0 1 auto;
+}
+
+.summary {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.plot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--studio-size-weight-plot-least);
+}
+
+.field {
+  --plot-height: 0;
+
+  position: absolute;
+  inset: 0;
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--studio-color-compare-axis);
+  stroke-width: var(--border-hairline);
+}
+
+.tick {
+  fill: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  fill: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.band {
+  fill: var(--studio-color-text);
+  opacity: var(--studio-factor-band-fill);
+}
+
+.hatch {
+  stroke: var(--studio-color-text);
+  stroke-width: var(--studio-size-weight-hatch-line);
+  opacity: var(--studio-factor-band-hatch);
+}
+
+.bandEdge {
+  fill: none;
+  stroke: var(--studio-color-secondary);
+  stroke-width: var(--border-hairline);
+  stroke-dasharray: var(--studio-size-band-edge-dash)
+    var(--studio-size-band-edge-gap);
+}
+
+.target {
+  stroke: var(--studio-color-secondary);
+  stroke-width: var(--border-hairline);
+  stroke-dasharray: var(--studio-size-target-dash) var(--studio-size-target-gap);
+}
+
+.today,
+.fresh {
+  stroke: var(--studio-color-secondary);
+  stroke-width: var(--border-hairline);
+  stroke-dasharray: var(--studio-size-target-dash) var(--studio-size-target-gap);
+}
+
+.projection {
+  fill: none;
+  stroke: var(--studio-color-secondary);
+  stroke-width: var(--studio-size-day-line-average);
+  stroke-dasharray: var(--studio-size-projection-dash)
+    var(--studio-size-projection-gap);
+}
+
+.estimate {
+  fill: var(--studio-color-window);
+  stroke: var(--studio-color-secondary);
+  stroke-width: var(--border-hairline);
+}
+
+.trend {
+  fill: none;
+  stroke: var(--studio-color-coral);
+  stroke-width: var(--studio-size-trend-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.over {
+  fill: none;
+  stroke: var(--studio-color-over-plan);
+  stroke-width: var(--studio-size-over-plan-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.start {
+  fill: var(--studio-color-window);
+  stroke: var(--studio-color-secondary);
+  stroke-width: var(--studio-size-weight-badge-ring);
+}
+
+.arrival {
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: var(--studio-color-window);
+  stroke: var(--studio-color-coral);
+  stroke-width: var(--studio-size-weight-badge-ring);
+}
+
+.badge {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.badgeRing {
+  fill: var(--studio-color-window);
+  stroke: var(--studio-color-coral);
+  stroke-width: var(--studio-size-weight-badge-ring);
+}
+
+.badgeNumber {
+  fill: var(--studio-color-text);
+  font: var(--studio-text-square-number-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.latest,
+.dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: var(--studio-color-coral);
+  stroke: var(--studio-color-window);
+  stroke-width: var(--studio-size-day-line-halo);
+}
+
+.cursor {
+  stroke: var(--studio-color-secondary);
+  stroke-width: var(--border-hairline);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .latest,
+  .estimate,
+  .projection {
+    transition: opacity var(--studio-motion-bar-fade) var(--studio-ease-fade);
+  }
+}
+
+.field[data-pointing="true"] .latest,
+.field[data-pointing="true"] .estimate {
+  opacity: var(--studio-factor-bar-faded);
+}
+
+.reader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}

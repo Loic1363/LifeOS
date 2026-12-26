@@ -1,10 +1,9 @@
 import type { CalendarDateText } from "@lifeos/contracts";
 import type { ReactElement } from "react";
 import type { AreaName } from "../../style";
-import { EnglishScope } from "../../ui";
-import { BodyPage } from "./BodyPage";
 import {
   ActivityArea,
+  BodyArea,
   DrinksArea,
   HeartArea,
   SleepArea,
@@ -29,11 +28,7 @@ export function AreaPage({
 }: AreaPageProps): ReactElement {
   switch (area) {
     case "body":
-      return (
-        <EnglishScope>
-          <BodyPage />
-        </EnglishScope>
-      );
+      return <BodyArea views={views} />;
     case "drinks":
       return (
         <DrinksArea

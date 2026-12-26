@@ -560,11 +560,11 @@ describe("the colours of Social in tabs", () => {
   );
 });
 
-const AREAS = ["drinks", "sleep", "activity", "heart"] as const;
+const AREAS = ["drinks", "sleep", "activity", "heart", "body"] as const;
 
 const LEAST_MARK_CONTRAST = 3;
 
-const CLOSEST_SHADE_DISTANCE = 5;
+const CLOSEST_SHADE_DISTANCE = 6;
 
 const valuesOf = (levels: object): readonly string[] =>
   Object.values(levels as Readonly<Record<string, string>>);
@@ -718,9 +718,13 @@ describe("Sleep in tabs without a color from outside its area", () => {
   );
 });
 
-describe("Activity and Heart in tabs without a color from outside their area", () => {
+describe("Activity, Heart and Body in tabs without a color from outside their area", () => {
   const cases = themes.flatMap(({ id, theme }) =>
-    (["activity", "heart"] as const).map((area) => ({ id, theme, area })),
+    (["activity", "heart", "body"] as const).map((area) => ({
+      id,
+      theme,
+      area,
+    })),
   );
 
   it.each(cases)(
@@ -752,6 +756,67 @@ describe("Activity and Heart in tabs without a color from outside their area", (
         contrastRatio(step, colors.window),
       );
       expect(Math.max(...ratios)).toBe(ratios.at(-1));
+    },
+  );
+});
+
+const hueOf = (hex: string): number => {
+  const value = Number.parseInt(hex.slice(1), 16);
+  const [red, green, blue] = [value >> 16, value >> 8, value].map(
+    (channel) => (channel & 255) / 255,
+  ) as [number, number, number];
+  const highest = Math.max(red, green, blue);
+  const spread = highest - Math.min(red, green, blue);
+  if (spread === 0) {
+    return 0;
+  }
+  const sector =
+    highest === red
+      ? ((green - blue) / spread) % 6
+      : highest === green
+        ? (blue - red) / spread + 2
+        : (red - green) / spread + 4;
+  return (sector * 60 + 360) % 360;
+};
+
+const hueGapOf = (first: string, second: string): number => {
+  const gap = Math.abs(hueOf(first) - hueOf(second)) % 360;
+  return Math.min(gap, 360 - gap);
+};
+
+describe("the colors of Body in tabs", () => {
+  it.each(themes)(
+    "draws the weight above the plan corridor in a crimson at 3 : 1 on the panel in $id, at least 30 degrees of hue from every Body step",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme, "body");
+      const steps = valuesOf(studioTabsAreaAccents.body[theme.scheme].steps);
+
+      expect(
+        contrastRatio(colors.overPlan, colors.window),
+      ).toBeGreaterThanOrEqual(LEAST_MARK_CONTRAST);
+      const hue = hueOf(colors.overPlan);
+      expect(hue > 330 || hue < 15).toBe(true);
+      for (const step of steps) {
+        expect(hueGapOf(colors.overPlan, step)).toBeGreaterThanOrEqual(30);
+      }
+      expect(studioTabsSizesPx.overPlanLine).toBeGreaterThan(
+        studioTabsSizesPx.trendLine,
+      );
+    },
+  );
+
+  it.each(themes)(
+    "draws a day weighed in a Body step and a day weighed after a drinking day in a darker one in $id",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme, "body");
+      const steps = valuesOf(studioTabsAreaAccents.body[theme.scheme].steps);
+      const { day, afterDrinks } = colors.matrix.weighIn;
+
+      expect(steps).toContain(day);
+      expect(steps).toContain(afterDrinks);
+      expect(contrastRatio(afterDrinks, BLACK)).toBeLessThan(
+        contrastRatio(day, BLACK),
+      );
     },
   );
 });

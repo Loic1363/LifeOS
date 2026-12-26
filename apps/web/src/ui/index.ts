@@ -45,6 +45,13 @@ export type {
   TimeDomain,
   TimePoint,
 } from "./charts/chart-geometry";
+export {
+  bandBoundsAt,
+  corridorSideOf,
+  splitAtCorridor,
+  type BandBounds,
+  type CorridorSide,
+} from "./charts/corridor-segments";
 export { LineChart, type LineChartProps } from "./charts/LineChart";
 export type {
   ChartAnnotation,

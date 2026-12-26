@@ -3,7 +3,7 @@ import { Boxed, type FigureBox } from "./FigureBox";
 import { FigureChips, type FigureChip } from "./FigureChips";
 import { InfoTip } from "../InfoTip";
 import styles from "./KeyFigure.module.css";
-import type { ValueTone } from "./value-tone";
+import type { TonedLine, ValueTone } from "./value-tone";
 
 export interface KeyFigureProps {
   label: string;
@@ -14,6 +14,7 @@ export interface KeyFigureProps {
   box?: FigureBox | undefined;
   info?: { readonly label: string; readonly text: string } | undefined;
   tone?: ValueTone | undefined;
+  toned?: TonedLine | undefined;
 }
 
 export function KeyFigure({
@@ -25,6 +26,7 @@ export function KeyFigure({
   box,
   info,
   tone,
+  toned,
 }: KeyFigureProps): ReactElement {
   return (
     <div className={styles["figure"]} data-part="key-figure">
@@ -51,6 +53,14 @@ export function KeyFigure({
       {note !== undefined && (
         <dd className={styles["note"]} data-part="figure-line">
           {note}
+        </dd>
+      )}
+      {toned !== undefined && (
+        <dd className={styles["note"]} data-part="figure-line">
+          <span className={styles["toned"]} data-tone={toned.tone}>
+            {toned.lead}
+          </span>{" "}
+          {toned.rest}
         </dd>
       )}
     </div>

@@ -8,15 +8,21 @@ import {
 import { RowPlotContext, sameRowPlot, type RowPlot } from "./row-plot";
 import styles from "./StudioBoard.module.css";
 
-export type BoardLayout = "thirds" | "wide-first" | "wide-last";
+export type BoardLayout = "thirds" | "wide-first" | "wide-last" | "whole";
 
 export function StudioBoard({
+  fills = false,
   children,
 }: {
+  fills?: boolean;
   children: ReactNode;
 }): ReactElement {
   return (
-    <div className={styles["board"]} data-part="board">
+    <div
+      className={styles["board"]}
+      data-part="board"
+      data-fills={fills || undefined}
+    >
       {children}
     </div>
   );

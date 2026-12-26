@@ -109,6 +109,18 @@
   color: var(--studio-color-matrix-area-number-four);
 }
 
+.mark[data-mark="weigh-in"] {
+  background: var(--studio-color-matrix-weigh-in-day);
+}
+
+.mark[data-mark="weigh-in-after-drinks"] {
+  background: var(--studio-color-matrix-weigh-in-after-drinks);
+}
+
+.mark[data-mark="neutral"] {
+  background: var(--studio-color-matrix-neutral);
+}
+
 .mark[data-mark="social-one"] {
   background: var(--studio-color-matrix-social-one);
   color: var(--studio-color-matrix-social-number-one);

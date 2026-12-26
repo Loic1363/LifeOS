@@ -217,6 +217,34 @@ export {
 } from "./tabs/RoundedBars";
 export { BarList, type BarListProps, type ListBar } from "./tabs/BarList";
 export { DayLine, type DayLineProps } from "./tabs/DayLine";
+export {
+  dayIndexAt,
+  keptApart,
+  trendRunsOf,
+  weightChartPlotOf,
+  weightChartScalesOf,
+  type WeightChartDay,
+  type WeightChartFrame,
+  type WeightChartInput,
+  type WeightChartMark,
+  type WeightChartMilestone,
+  type WeightChartPlot,
+  type WeightChartScale,
+  type WeightChartTick,
+} from "./tabs/weight-chart-model";
+export {
+  zeroBarsLayoutOf,
+  type ZeroBar,
+  type ZeroBarShape,
+  type ZeroBarsLayout,
+} from "./tabs/zero-bars-model";
+export { type TimelineKind, type TimelineRow } from "./tabs/timeline-model";
+export { TimelineRows, type TimelineRowsProps } from "./tabs/TimelineRows";
+export {
+  WeightPlanChart,
+  type WeightPlanChartProps,
+} from "./tabs/WeightPlanChart";
+export { ZeroBars, type ZeroBarsProps } from "./tabs/ZeroBars";
 export { LevelStacks, type LevelStacksProps } from "./tabs/LevelStacks";
 export { RangeColumns, type RangeColumnsProps } from "./tabs/RangeColumns";
 export { RunList, type RunListProps } from "./tabs/RunList";

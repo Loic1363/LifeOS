@@ -17,6 +17,7 @@ export interface MiniBarsProps {
   keep?: "newest" | "first";
   tone?: "social" | "area";
   floor?: number | undefined;
+  centered?: boolean;
 }
 
 const TONE_MARKS = {
@@ -42,6 +43,21 @@ export function miniBarShapeOf(
   return { base, share: Math.max(0, (value - floor) / span - base) };
 }
 
+export function centeredBarShapeOf(
+  value: number,
+  values: readonly number[],
+): MiniBarShape {
+  const up = Math.max(0, ...values);
+  const down = Math.max(0, ...values.map((each) => -each));
+  const total = up + down;
+  if (total === 0) {
+    return { base: 0, share: 0 };
+  }
+  const zero = down / total;
+  const share = Math.abs(value) / total;
+  return { base: value < 0 ? zero - share : zero, share };
+}
+
 const BAR_COLUMN = {
   column: studioTabsSizesPx.miniStack,
   gap: studioTabsSizesPx.miniStackGap,
@@ -65,6 +81,7 @@ export function MiniBars({
   keep = "newest",
   tone = "social",
   floor = 0,
+  centered = false,
 }: MiniBarsProps): ReactElement {
   const [room, fitting] = useWholeColumns(BAR_COLUMN);
   const shown = keptBars(bars, fitting, keep);
@@ -74,13 +91,19 @@ export function MiniBars({
     <span ref={room} className={styles["room"]} aria-hidden="true">
       <span className={styles["bars"]} data-part="mini-bars">
         {shown.map((bar, column) => {
-          const shape = miniBarShapeOf(bar, highest, floor);
+          const shape = centered
+            ? centeredBarShapeOf(
+                bar.value,
+                shown.map(({ value }) => value),
+              )
+            : miniBarShapeOf(bar, highest, floor);
+          const empty = centered ? bar.value === 0 : bar.value <= 0;
           return (
             <span key={bar.key} className={styles["slot"]}>
               <span
                 className={`${marks["mark"] ?? ""} ${styles["bar"] ?? ""}`}
                 data-mark={
-                  bar.value <= 0
+                  empty
                     ? "zero"
                     : bar.strong
                       ? toneMarks.strong

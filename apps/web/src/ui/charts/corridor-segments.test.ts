@@ -215,3 +215,49 @@ describe("splitAtCorridor", () => {
     ]);
   });
 });
+
+describe("splitAtCorridor above the corridor only", () => {
+  it("marks the parts above the corridor and leaves the parts below it inside", () => {
+    const line = [point(0, 95), point(2, 105), point(4, 95), point(6, 85)];
+
+    expect(shape(splitAtCorridor(line, FLAT_BAND, ["above"]))).toEqual([
+      {
+        outside: false,
+        points: [
+          [0, 95],
+          [1, 100],
+        ],
+      },
+      {
+        outside: true,
+        points: [
+          [1, 100],
+          [2, 105],
+          [3, 100],
+        ],
+      },
+      {
+        outside: false,
+        points: [
+          [3, 100],
+          [4, 95],
+          [5, 90],
+          [6, 85],
+        ],
+      },
+    ]);
+  });
+
+  it("marks a single point above the corridor and not one below it", () => {
+    expect(
+      splitAtCorridor([point(3, 102)], FLAT_BAND, ["above"])[0]?.outside,
+    ).toBe(true);
+    expect(
+      splitAtCorridor([point(3, 88)], FLAT_BAND, ["above"])[0]?.outside,
+    ).toBe(false);
+  });
+
+  it("keeps marking both sides by default", () => {
+    expect(splitAtCorridor([point(3, 88)], FLAT_BAND)[0]?.outside).toBe(true);
+  });
+});
