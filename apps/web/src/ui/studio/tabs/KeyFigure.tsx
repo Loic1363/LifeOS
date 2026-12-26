@@ -3,6 +3,7 @@ import { Boxed, type FigureBox } from "./FigureBox";
 import { FigureChips, type FigureChip } from "./FigureChips";
 import { InfoTip } from "../InfoTip";
 import styles from "./KeyFigure.module.css";
+import type { ValueTone } from "./value-tone";
 
 export interface KeyFigureProps {
   label: string;
@@ -12,6 +13,7 @@ export interface KeyFigureProps {
   note?: string | undefined;
   box?: FigureBox | undefined;
   info?: { readonly label: string; readonly text: string } | undefined;
+  tone?: ValueTone | undefined;
 }
 
 export function KeyFigure({
@@ -22,6 +24,7 @@ export function KeyFigure({
   note,
   box,
   info,
+  tone,
 }: KeyFigureProps): ReactElement {
   return (
     <div className={styles["figure"]} data-part="key-figure">
@@ -31,7 +34,7 @@ export function KeyFigure({
           <InfoTip label={info.label}>{info.text}</InfoTip>
         )}
       </dt>
-      <dd className={styles["value"]}>
+      <dd className={styles["value"]} data-tone={tone}>
         <Boxed box={box}>
           <span>
             {value}
@@ -56,13 +59,20 @@ export function KeyFigure({
 
 export function KeyFigures({
   inRow = false,
+  rising = false,
   children,
 }: {
   inRow?: boolean;
+  rising?: boolean;
   children: ReactNode;
 }): ReactElement {
   return (
-    <dl className={styles["figures"]} data-row={inRow} data-part="key-figures">
+    <dl
+      className={styles["figures"]}
+      data-row={inRow}
+      data-rising={rising}
+      data-part="key-figures"
+    >
       {children}
     </dl>
   );

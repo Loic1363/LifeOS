@@ -64,7 +64,6 @@ describe("the pages Studio does not redesign", () => {
     "/",
     "/statistics/insights",
     "/areas/body",
-    "/areas/heart",
     "/areas/gym",
     "/routines",
   ])("show %s exactly as Atlas does", async (path) => {

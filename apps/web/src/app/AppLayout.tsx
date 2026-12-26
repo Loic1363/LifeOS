@@ -4,7 +4,9 @@ import { useState, type ReactElement } from "react";
 import { Outlet, useLocation, useMatch, useNavigate } from "react-router";
 import { useServerReachability } from "../data";
 import {
+  ActivityArea,
   DrinksArea,
+  HeartArea,
   SleepArea,
   SocialArea,
 } from "../features/areas/styled-areas";
@@ -76,10 +78,14 @@ function useOnWindowedArea(): boolean {
   const drinksInWindow = useIsOverridden(DrinksArea);
   const sleepInWindow = useIsOverridden(SleepArea);
   const socialInWindow = useIsOverridden(SocialArea);
+  const activityInWindow = useIsOverridden(ActivityArea);
+  const heartInWindow = useIsOverridden(HeartArea);
   return (
     (area === "drinks" && drinksInWindow) ||
     (area === "sleep" && sleepInWindow) ||
-    (area === "social" && socialInWindow)
+    (area === "social" && socialInWindow) ||
+    (area === "activity" && activityInWindow) ||
+    (area === "heart" && heartInWindow)
   );
 }
 

@@ -190,3 +190,8 @@
   cursor: crosshair;
   touch-action: pan-y;
 }
+
+.keyNote {
+  margin: 0 0 var(--space-2);
+  font: var(--studio-text-label);
+}

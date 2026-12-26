@@ -12,8 +12,10 @@ import { profile } from "./profile";
 import { routines } from "./routines";
 import { settings } from "./settings";
 import { statistics } from "./statistics";
+import { studioActivityTabs } from "./studio-activity-tabs";
 import { studioDrinks } from "./studio-drinks";
 import { studioDrinksTabs } from "./studio-drinks-tabs";
+import { studioHeartTabs } from "./studio-heart-tabs";
 import { studioSleep } from "./studio-sleep";
 import { studioSleepTabs } from "./studio-sleep-tabs";
 import { studioSocialTabs } from "./studio-social-tabs";
@@ -35,8 +37,10 @@ const messages: Messages = {
   routines,
   settings,
   statistics,
+  studioActivityTabs,
   studioDrinks,
   studioDrinksTabs,
+  studioHeartTabs,
   studioSleep,
   studioSleepTabs,
   studioSocialTabs,

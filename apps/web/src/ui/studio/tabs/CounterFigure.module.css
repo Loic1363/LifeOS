@@ -16,6 +16,19 @@
   white-space: nowrap;
 }
 
+.toned {
+  color: var(--studio-color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.toned[data-tone="better"] {
+  color: var(--studio-color-green);
+}
+
+.toned[data-tone="worse"] {
+  color: var(--studio-color-worse);
+}
+
 .title {
   color: var(--studio-color-text);
   font: var(--studio-text-section);

@@ -89,6 +89,26 @@
   color: var(--studio-color-matrix-sleep-number-four);
 }
 
+.mark[data-mark="area-one"] {
+  background: var(--studio-color-matrix-area-one);
+  color: var(--studio-color-matrix-area-number-one);
+}
+
+.mark[data-mark="area-two"] {
+  background: var(--studio-color-matrix-area-two);
+  color: var(--studio-color-matrix-area-number-two);
+}
+
+.mark[data-mark="area-three"] {
+  background: var(--studio-color-matrix-area-three);
+  color: var(--studio-color-matrix-area-number-three);
+}
+
+.mark[data-mark="area-four"] {
+  background: var(--studio-color-matrix-area-four);
+  color: var(--studio-color-matrix-area-number-four);
+}
+
 .mark[data-mark="social-one"] {
   background: var(--studio-color-matrix-social-one);
   color: var(--studio-color-matrix-social-number-one);

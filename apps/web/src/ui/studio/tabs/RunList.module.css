@@ -1,0 +1,94 @@
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run {
+  --order: 0;
+
+  display: grid;
+  grid-template-columns: var(--studio-size-run-date) minmax(0, 1fr) repeat(
+      3,
+      var(--studio-size-run-value)
+    );
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--studio-size-run-row);
+  padding: var(--space-1) var(--space-2);
+  border-top: var(--border-hairline) solid var(--studio-color-compare-axis);
+  border-radius: var(--radius-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .run {
+    transition: opacity var(--studio-motion-bar-fade) var(--studio-ease-fade);
+    animation: rise var(--studio-motion-figure-rise)
+      var(--studio-ease-figure-rise) both;
+    animation-delay: calc(var(--order) * var(--studio-motion-figure-step));
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--studio-size-reveal-shift));
+  }
+}
+
+@media (hover: hover) {
+  .list:hover .run:not(:hover) {
+    opacity: var(--studio-factor-bar-faded);
+  }
+
+  .run:hover {
+    background: var(--studio-color-compare-row-hover);
+  }
+}
+
+.date {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  white-space: nowrap;
+}
+
+.track {
+  height: var(--studio-size-run-bar);
+  border-radius: var(--studio-radius-run-bar);
+  background: var(--studio-color-week-bars-track);
+}
+
+.bar {
+  --share: 0;
+
+  display: block;
+  width: calc(var(--share) * 100%);
+  height: 100%;
+  border-radius: var(--studio-radius-run-bar);
+}
+
+.distance {
+  color: var(--studio-color-text);
+  font: var(--studio-text-label-strong);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.detail {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.run[data-strong="true"] .date {
+  color: var(--studio-color-text);
+}
+
+[data-span="phone"] .run {
+  grid-template-columns: auto minmax(0, 1fr) repeat(3, auto);
+  gap: var(--space-2);
+}

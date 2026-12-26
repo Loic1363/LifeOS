@@ -136,6 +136,16 @@ describe("a row with aligned plots", () => {
       )?.body,
     ).toMatch(/flex: 1 0 auto;[\s\S]*align-content: space-between/);
     expect(
+      board.find(({ selector }) => selector === '.row[data-plots="packed"]')
+        ?.body,
+    ).toContain("align-items: stretch");
+    expect(
+      board.find(
+        ({ selector }) =>
+          selector === '.board:has(> .row[data-plots="packed"])',
+      ),
+    ).toBeUndefined();
+    expect(
       rulesOf(tabStyles).find(
         ({ selector }) =>
           selector ===

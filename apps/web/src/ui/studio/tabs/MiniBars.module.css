@@ -20,9 +20,11 @@
 
 .bar {
   --share: 0;
+  --base: 0;
   --wave-step: 0;
 
   width: 100%;
+  margin-bottom: calc(var(--base) * var(--studio-size-mini-height));
   height: max(
     var(--studio-size-mini-cell-gap),
     calc(var(--share) * var(--studio-size-mini-height))
