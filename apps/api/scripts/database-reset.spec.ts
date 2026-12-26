@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  BAD_PORT_ADDRESS,
+  NAMELESS_ADDRESS,
+  addressFreeFailureOf,
+} from "../test/database-address-leaks.ts";
+import {
   confirmationQuestion,
   isConfirmed,
   planDatabaseReset,
@@ -63,5 +68,26 @@ describe("quotedIdentifier", () => {
   it("quotes a name for SQL and doubles embedded quotes", () => {
     expect(quotedIdentifier("lifeos")).toBe('"lifeos"');
     expect(quotedIdentifier('life"os')).toBe('"life""os"');
+  });
+});
+
+describe("planDatabaseReset with an address that cannot be used", () => {
+  it.each([
+    [
+      "an address without a database name",
+      NAMELESS_ADDRESS,
+      "DATABASE_URL does not name a database",
+    ],
+    [
+      "an invalid port",
+      BAD_PORT_ADDRESS,
+      "DATABASE_URL is not a valid database address",
+    ],
+  ])("refuses %s without showing the address", (_case, address, message) => {
+    const error = addressFreeFailureOf(
+      () => planDatabaseReset({ DATABASE_URL: address }),
+      address,
+    );
+    expect(error.message).toBe(message);
   });
 });

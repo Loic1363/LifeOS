@@ -1,5 +1,10 @@
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  BAD_PORT_ADDRESS,
+  NAMELESS_ADDRESS,
+  addressFreeFailureOf,
+} from "../../test/database-address-leaks.ts";
 import { readBackupNowRequest } from "../backup-now.ts";
 import { dropRefusal } from "../drop-replaced-database.ts";
 import { exportFileName } from "../export-data.ts";
@@ -26,6 +31,7 @@ import { readOperationsEnvironment } from "./operations-environment.ts";
 import {
   developmentPostgresClient,
   localPostgresClient,
+  postgresClientFor,
 } from "./postgres-client.ts";
 
 const URL_TEXT = "postgresql://lifeos:s%40cret@postgres:5432/lifeos";
@@ -389,5 +395,78 @@ describe("the confirmations the updater gives", () => {
       expect(dropRefusal("lifeos", name)).toContain("nothing was dropped");
     }
     expect(dropRefusal("lifeos", undefined)).toContain("Name the database");
+  });
+});
+
+describe("database addresses that cannot be used", () => {
+  const parsing: readonly [string, (address: string) => unknown][] = [
+    ["databaseNameOfUrl", databaseNameOfUrl],
+    ["localPostgresClient", localPostgresClient],
+    [
+      "developmentPostgresClient",
+      (address) => developmentPostgresClient(address, ROOT),
+    ],
+    [
+      "postgresClientFor local",
+      (address) => postgresClientFor("local", address, ROOT),
+    ],
+    [
+      "postgresClientFor development",
+      (address) => postgresClientFor("development", address, ROOT),
+    ],
+  ];
+
+  it.each(parsing)(
+    "%s refuses an invalid port without showing the address",
+    (_name, use) => {
+      const error = addressFreeFailureOf(
+        () => use(BAD_PORT_ADDRESS),
+        BAD_PORT_ADDRESS,
+      );
+      expect(error.message).toBe(
+        "DATABASE_URL is not a valid database address",
+      );
+    },
+  );
+
+  it("refuses an address without a database name when the name is read, without showing it", () => {
+    const error = addressFreeFailureOf(
+      () => databaseNameOfUrl(NAMELESS_ADDRESS),
+      NAMELESS_ADDRESS,
+    );
+    expect(error.message).toBe("DATABASE_URL does not name a database");
+  });
+
+  it("lets the PostgreSQL programs use an address without a database name, the database being given apart", () => {
+    const local = localPostgresClient(NAMELESS_ADDRESS).invocation(
+      "psql",
+      "lifeos",
+      [],
+    );
+    expect(local.env).toMatchObject({
+      PGHOST: "127.0.0.1",
+      PGPORT: "5432",
+      PGUSER: "lifeos",
+    });
+    expect(
+      developmentPostgresClient(NAMELESS_ADDRESS, ROOT).invocation(
+        "psql",
+        "lifeos",
+        [],
+      ).args,
+    ).toContain("lifeos");
+  });
+
+  it("keeps the encoded name and the default port of a valid address", () => {
+    const address = "postgresql://life%40os:s%40cret@db.local/life%5Fos";
+    expect(databaseNameOfUrl(address)).toBe("life_os");
+    expect(
+      localPostgresClient(address).invocation("psql", "life_os", []).env,
+    ).toMatchObject({
+      PGHOST: "db.local",
+      PGPORT: "5432",
+      PGUSER: "life@os",
+      PGPASSWORD: "s@cret",
+    });
   });
 });

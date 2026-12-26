@@ -1,5 +1,8 @@
 import { join } from "node:path";
-import { SESSION_TIME_ZONE } from "../../src/infrastructure/database/utc-session.ts";
+import {
+  SESSION_TIME_ZONE,
+  parseDatabaseUrl,
+} from "../../src/infrastructure/database/utc-session.ts";
 import type { PostgresClientKind } from "./operations-environment.ts";
 
 export type PostgresProgram = "pg_dump" | "psql";
@@ -36,7 +39,7 @@ function userOf(url: URL): string {
 }
 
 export function localPostgresClient(databaseUrl: string): PostgresClient {
-  const url = new URL(databaseUrl);
+  const url = parseDatabaseUrl(databaseUrl);
   return {
     kind: "local",
     invocation(program, database, args, options = {}) {
@@ -61,7 +64,7 @@ export function developmentPostgresClient(
   databaseUrl: string,
   repositoryRoot: string,
 ): PostgresClient {
-  const user = userOf(new URL(databaseUrl));
+  const user = userOf(parseDatabaseUrl(databaseUrl));
   return {
     kind: "development",
     invocation(program, database, args, options = {}) {

@@ -1,17 +1,19 @@
+import { parseDatabaseUrl } from "../../src/infrastructure/database/utc-session.ts";
+
 export const TEST_DATABASE_SUFFIX = "_test";
 
 export const POSTGRES_ADMINISTRATIVE_DATABASE = "postgres";
 
 export function databaseNameOf(databaseUrl: string): string {
-  const name = new URL(databaseUrl).pathname.replace(/^\//, "");
+  const name = parseDatabaseUrl(databaseUrl).pathname.replace(/^\//, "");
   if (name === "") {
-    throw new Error(`${databaseUrl} does not name a database`);
+    throw new Error("DATABASE_URL does not name a database");
   }
   return name;
 }
 
 export function withDatabaseName(databaseUrl: string, name: string): string {
-  const url = new URL(databaseUrl);
+  const url = parseDatabaseUrl(databaseUrl);
   url.pathname = `/${name}`;
   return url.toString();
 }

@@ -24,7 +24,7 @@ jobs:
         image: public.ecr.aws/docker/library/postgres:18.6-trixie@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
         env:
           POSTGRES_USER: lifeos
-          POSTGRES_PASSWORD: ci-throwaway
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
           POSTGRES_DB: lifeos
         ports:
           - 5432:5432
@@ -34,7 +34,7 @@ jobs:
           --health-timeout 5s
           --health-retries 24
     env:
-      DATABASE_URL: postgresql://lifeos:ci-throwaway@localhost:5432/lifeos
+      DATABASE_URL: postgresql://lifeos:ci-${{ github.run_id }}-${{ github.run_attempt }}@localhost:5432/lifeos
       API_PORT: "3000"
       TZ: Europe/Brussels
     steps:
@@ -46,7 +46,7 @@ jobs:
           node-version: 26.13.1
           cache: npm
       - name: Install
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build
         run: npm run build
       - name: Lint

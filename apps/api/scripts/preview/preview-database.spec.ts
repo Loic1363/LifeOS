@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  BAD_PORT_ADDRESS,
+  NAMELESS_ADDRESS,
+  addressFreeFailureOf,
+} from "../../test/database-address-leaks.ts";
+import {
   PREVIEW_DATABASE,
   PreviewDatabaseRefusal,
   administrativeUrlOf,
@@ -112,4 +117,40 @@ describe("every preview database operation", () => {
       },
     );
   }
+});
+
+describe("preview database addresses that cannot be used", () => {
+  const parsing: readonly [string, (address: string) => unknown][] = [
+    ["previewDatabaseUrlFrom", previewDatabaseUrlFrom],
+    ["requirePreviewDatabaseUrl", requirePreviewDatabaseUrl],
+    ["administrativeUrlOf", administrativeUrlOf],
+  ];
+
+  it.each(parsing)(
+    "%s refuses an invalid port without showing the address",
+    (_name, use) => {
+      const error = addressFreeFailureOf(
+        () => use(BAD_PORT_ADDRESS),
+        BAD_PORT_ADDRESS,
+      );
+      expect(error).toBeInstanceOf(PreviewDatabaseRefusal);
+      expect(error.message).toBe(
+        "The database address is not a valid PostgreSQL URL.",
+      );
+    },
+  );
+
+  it.each([
+    ["requirePreviewDatabaseUrl", requirePreviewDatabaseUrl],
+    ["administrativeUrlOf", administrativeUrlOf],
+  ])(
+    "%s refuses an address without a database name without showing it",
+    (_name, use) => {
+      const error = addressFreeFailureOf(
+        () => use(NAMELESS_ADDRESS),
+        NAMELESS_ADDRESS,
+      );
+      expect(error).toBeInstanceOf(PreviewDatabaseRefusal);
+    },
+  );
 });

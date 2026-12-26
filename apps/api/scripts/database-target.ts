@@ -1,3 +1,5 @@
+import { parseDatabaseUrl } from "../src/infrastructure/database/utc-session.ts";
+
 export interface DatabaseTarget {
   readonly host: string;
   readonly database: string;
@@ -8,16 +10,8 @@ export type Print = (line: string) => void;
 const DEFAULT_POSTGRES_PORT = "5432";
 const PRISMA_COMMAND_WITHOUT_DATABASE = "generate";
 
-function parsedAddress(databaseUrl: string): URL {
-  try {
-    return new URL(databaseUrl);
-  } catch {
-    throw new Error("DATABASE_URL is not a valid database address");
-  }
-}
-
 export function databaseTargetOf(databaseUrl: string): DatabaseTarget {
-  const url = parsedAddress(databaseUrl);
+  const url = parseDatabaseUrl(databaseUrl);
   const database = decodeURIComponent(url.pathname.replace(/^\//, ""));
   if (url.hostname === "" || database === "") {
     throw new Error("DATABASE_URL must name a host and a database");
