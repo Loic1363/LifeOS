@@ -1,7 +1,11 @@
 import type { StyleSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
 import { themeRegistry, type Theme } from "../../style";
-import { routeMapStyle, type MapBackground } from "./route-map-style";
+import {
+  nameSideOf,
+  routeMapStyle,
+  type MapBackground,
+} from "./route-map-style";
 
 const BACKGROUND: MapBackground = {
   tiles: "http://lifeos.test/api/road/map/tiles/{z}/{x}/{y}?version=v1",
@@ -108,5 +112,52 @@ describe("the map style", () => {
     expect(JSON.stringify(style)).toContain(
       "[[172.57,-43.58],[172.68,-43.55]]",
     );
+  });
+});
+
+describe("the map style with the route drawn apart", () => {
+  const theme = themeRegistry.resolve("default-dark");
+  const style = routeMapStyle(
+    {
+      background: BACKGROUND,
+      ...ROUTE,
+      places: [...ROUTE.places, { latitude: -43.6, longitude: 172.5 }],
+      placeNames: ["Harbourline Depot", null],
+      routeApart: true,
+    },
+    theme,
+  );
+
+  it("leaves the track and the markers to the page, and writes the place names", () => {
+    expect(layerIds(style)).not.toContain("track");
+    expect(layerIds(style)).not.toContain("places");
+    expect(layerIds(style).at(-1)).toBe("place-names");
+    expect(JSON.stringify(style.sources["place-names"])).toContain(
+      '"name":"Harbourline Depot"',
+    );
+    expect(JSON.stringify(style.sources["place-names"])).not.toContain("null");
+  });
+
+  it("keeps room for every place name, which the page draws above the route", () => {
+    const layer = style.layers.find(({ id }) => id === "place-names");
+    expect(
+      layer?.type === "symbol" ? layer.layout?.["text-allow-overlap"] : null,
+    ).toBe(true);
+    expect(
+      layer?.type === "symbol" ? layer.paint?.["text-opacity"] : null,
+    ).toBe(0);
+  });
+
+  it("asks nothing of any other address than the map tiles", () => {
+    expect(
+      [...JSON.stringify(style).matchAll(ADDRESS)].map(([address]) => address),
+    ).toEqual([BACKGROUND.tiles]);
+  });
+});
+
+describe("nameSideOf", () => {
+  it("writes a place name toward the middle of the route", () => {
+    expect(nameSideOf({ latitude: 0, longitude: 10 }, 5)).toBe("right");
+    expect(nameSideOf({ latitude: 0, longitude: 1 }, 5)).toBe("left");
   });
 });

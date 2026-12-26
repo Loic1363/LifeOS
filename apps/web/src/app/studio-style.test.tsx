@@ -60,7 +60,29 @@ afterEach(() => {
 });
 
 describe("the pages Studio does not redesign", () => {
-  it.each(["/", "/statistics/insights", "/areas/gym", "/routines"])(
+  it("keep the header of the day on / and put the Studio Today under it, without a window", async () => {
+    const header = (): string =>
+      withoutIds(
+        screen.getByRole("main").querySelector("header")?.outerHTML ?? "",
+      );
+    renderStyled(api, "/", { styleId: "atlas" });
+    await settled();
+    await screen.findByRole("button", { name: "Log day" });
+    const atlas = header();
+    cleanup();
+
+    renderStyled(api, "/", { styleId: "studio" });
+    await settled();
+    expect(studioWindow()).toBeNull();
+    await screen.findByRole("region", { name: "Greeting" });
+    expect(header()).toBe(atlas);
+    expect(document.querySelector('[data-style="atlas"]')).toBeNull();
+    expect(
+      document.querySelector('[data-style="studio-today"]'),
+    ).not.toBeNull();
+  });
+
+  it.each(["/statistics/insights", "/areas/gym", "/routines"])(
     "show %s exactly as Atlas does",
     async (path) => {
       renderStyled(api, path, { styleId: "atlas" });

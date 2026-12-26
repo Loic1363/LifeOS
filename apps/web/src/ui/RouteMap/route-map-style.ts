@@ -6,6 +6,7 @@ import type {
 } from "maplibre-gl";
 import type { Theme } from "../../style";
 import {
+  boundsOf,
   longitudeLatitude,
   type RouteBounds,
   type RouteLine,
@@ -23,11 +24,18 @@ export interface RouteMapContent {
   readonly background: MapBackground | null;
   readonly lines: readonly RouteLine[];
   readonly places: readonly RoutePoint[];
+  readonly placeNames?: readonly (string | null)[] | undefined;
+  readonly routeApart?: boolean | undefined;
 }
 
 const REGION = "region";
 const TRACK = "track";
 const PLACES = "places";
+const PLACE_NAMES = "place-names";
+const NAME = "name";
+const SIDE = "side";
+const EAST = "right";
+const WEST = "left";
 
 const GREEN_KINDS = [
   "forest",
@@ -89,6 +97,71 @@ function placesSource(
         coordinates: places.map(longitudeLatitude),
       },
     },
+  };
+}
+
+export function nameSideOf(
+  place: RoutePoint,
+  middleLongitude: number,
+): typeof EAST | typeof WEST {
+  return place.longitude > middleLongitude ? EAST : WEST;
+}
+
+function placeNamesSource(
+  places: readonly RoutePoint[],
+  names: readonly (string | null)[],
+  lines: readonly RouteLine[],
+): GeoJSONSourceSpecification {
+  const bounds = boundsOf([...lines.flat(), ...places]);
+  const middle = bounds === null ? 0 : (bounds.west + bounds.east) / 2;
+  return {
+    type: "geojson",
+    data: {
+      type: "FeatureCollection",
+      features: places.flatMap((place, index) => {
+        const name = names[index] ?? null;
+        return name === null
+          ? []
+          : [
+              {
+                type: "Feature" as const,
+                properties: {
+                  [NAME]: name,
+                  [SIDE]: nameSideOf(place, middle),
+                },
+                geometry: {
+                  type: "Point" as const,
+                  coordinates: longitudeLatitude(place),
+                },
+              },
+            ];
+      }),
+    },
+  };
+}
+
+function placeNamesLayer({ scale }: Theme): LayerSpecification {
+  const label = scale.textStyles.tick;
+  return {
+    id: PLACE_NAMES,
+    type: "symbol",
+    source: PLACE_NAMES,
+    layout: {
+      "text-field": ["get", NAME],
+      "text-font": familiesOf(scale.fontFamilies[label.family]),
+      "text-size": label.sizePx,
+      "text-line-height": label.lineHeightPx / label.sizePx,
+      "text-anchor": ["get", SIDE],
+      "text-offset": [
+        "case",
+        ["==", ["get", SIDE], EAST],
+        ["literal", [-LABEL_OFFSET_EMS, 0]],
+        ["literal", [LABEL_OFFSET_EMS, 0]],
+      ],
+      "text-allow-overlap": true,
+      "text-ignore-placement": false,
+    },
+    paint: { "text-opacity": 0 },
   };
 }
 
@@ -233,17 +306,39 @@ function placeLayer({ map, scale }: Theme): LayerSpecification {
 }
 
 export function routeMapStyle(
-  { background, lines, places }: RouteMapContent,
+  { background, lines, places, placeNames, routeApart }: RouteMapContent,
   theme: Theme,
 ): StyleSpecification {
-  const route = {
-    [TRACK]: trackSource(lines),
-    [PLACES]: placesSource(places),
-  };
   const ground: LayerSpecification = {
     id: "ground",
     type: "background",
     paint: { "background-color": theme.map.ground },
+  };
+  if (routeApart === true) {
+    const named = {
+      [PLACES]: placesSource(places),
+      [PLACE_NAMES]: placeNamesSource(places, placeNames ?? [], lines),
+    };
+    return background === null
+      ? {
+          version: 8,
+          sources: named,
+          layers: [ground, placeNamesLayer(theme)],
+        }
+      : {
+          version: 8,
+          sources: { [REGION]: regionSource(background), ...named },
+          layers: [
+            ground,
+            ...regionLayers(theme),
+            ...townLayers(theme),
+            placeNamesLayer(theme),
+          ],
+        };
+  }
+  const route = {
+    [TRACK]: trackSource(lines),
+    [PLACES]: placesSource(places),
   };
   return background === null
     ? {

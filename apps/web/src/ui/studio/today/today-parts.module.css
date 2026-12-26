@@ -1,0 +1,261 @@
+[data-area="body"] {
+  --today-area: var(--color-area-body-accent);
+}
+
+[data-area="sleep"] {
+  --today-area: var(--color-area-sleep-accent);
+}
+
+[data-area="activity"] {
+  --today-area: var(--color-area-activity-accent);
+}
+
+[data-area="heart"] {
+  --today-area: var(--color-area-heart-accent);
+}
+
+[data-area="drinks"] {
+  --today-area: var(--color-area-drinks-accent);
+}
+
+[data-area="social"] {
+  --today-area: var(--color-area-social-accent);
+}
+
+[data-area="learning"] {
+  --today-area: var(--color-area-learning-accent);
+}
+
+[data-area="gym"] {
+  --today-area: var(--color-area-gym-accent);
+}
+
+.hidden {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rings {
+  --ring-size: 0;
+
+  position: relative;
+  display: grid;
+  flex: none;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  margin: 0;
+  place-items: center;
+}
+
+.ringField {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.ringTrack,
+.ringArc {
+  fill: none;
+}
+
+.ringTrack {
+  stroke: var(--studio-today-color-track);
+}
+
+.ringArc {
+  stroke: var(--today-area);
+  stroke-linecap: round;
+}
+
+.ringCentre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.ringFigure {
+  color: var(--color-text-primary);
+  font: var(--studio-today-text-figure);
+  font-size: calc(var(--ring-size) * var(--studio-today-factor-score-figure));
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ringLine {
+  max-width: calc(var(--ring-size) * var(--studio-today-factor-centre-line));
+  color: var(--color-text-muted);
+  font: var(--studio-today-text-score-line);
+}
+
+.greetingIcon {
+  flex: none;
+  width: var(--studio-today-size-icon);
+  height: var(--studio-today-size-icon);
+  fill: none;
+  stroke: var(--color-text-primary);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--studio-today-size-icon-stroke);
+}
+
+.star {
+  fill: var(--color-text-primary);
+  stroke: none;
+}
+
+.weekBars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  width: var(--studio-today-size-week-bars);
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weekDay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.weekPlot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: var(--studio-today-size-week-bars-height);
+}
+
+.weekBar {
+  --bar-share: 0%;
+
+  width: var(--studio-today-size-week-bar);
+  height: max(var(--studio-today-size-week-bar-least), var(--bar-share));
+  border-radius: var(--radius-sm);
+  background: var(--studio-today-color-week-bar);
+  transform-origin: 50% 100%;
+}
+
+.weekDay[data-highlighted="true"] .weekBar {
+  background: var(--studio-today-color-week-bar-today);
+}
+
+.weekLabel {
+  color: var(--color-text-muted);
+  font: var(--studio-today-text-label);
+}
+
+.sparkline {
+  display: block;
+  width: var(--studio-today-size-sparkline-width);
+  height: var(--studio-today-size-sparkline-height);
+  overflow: visible;
+}
+
+.sparkLine {
+  fill: none;
+  stroke: var(--studio-today-color-sparkline);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--studio-today-size-sparkline-stroke);
+  vector-effect: non-scaling-stroke;
+}
+
+.confettiScope {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  background: none;
+  pointer-events: none;
+}
+
+.confetti {
+  position: fixed;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--studio-today-size-confetti-width);
+  height: var(--studio-today-size-confetti-height);
+  border-radius: var(--radius-sm);
+  background: var(--today-area);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.route {
+  fill: none;
+  stroke: var(--studio-today-color-route);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.place {
+  fill: var(--studio-today-color-place);
+  stroke: var(--studio-today-color-place-edge);
+}
+
+.home {
+  fill: var(--studio-today-color-home);
+  stroke: var(--studio-today-color-home);
+}
+
+.placeLabel {
+  fill: var(--studio-today-color-place-label);
+  font: var(--studio-today-text-place-label);
+  paint-order: stroke;
+  stroke: var(--color-map-label-halo);
+  stroke-linejoin: round;
+  stroke-width: var(--studio-today-size-label-halo);
+}
+
+.homeHalo {
+  fill: var(--studio-today-color-home-halo);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .homeHalo {
+    animation: breathe var(--studio-today-motion-breathe)
+      var(--studio-today-ease-breathe) infinite alternate;
+  }
+}
+
+@keyframes breathe {
+  from {
+    r: var(--studio-today-size-home-radius);
+    opacity: var(--studio-today-factor-home-halo-opacity);
+  }
+
+  to {
+    r: var(--studio-today-size-home-breath);
+    opacity: 0;
+  }
+}

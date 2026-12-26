@@ -15,7 +15,7 @@ export const MEASURED_FIGURE_AREAS: readonly AreaName[] = [
 const MILLISECONDS_PER_MINUTE = 60_000;
 const UNITS_IN_A_FIGURE = 2;
 
-interface DurationUnit {
+export interface DurationUnit {
   readonly amount: number;
   readonly unit: string;
 }
@@ -33,15 +33,23 @@ function unitsOf(
   ];
 }
 
+export function largestUnitsOf(
+  parts: StretchParts,
+  wording: Wording,
+): readonly DurationUnit[] {
+  const largest = unitsOf(parts, wording);
+  const first = largest.findIndex((unit) => unit.amount > 0);
+  return first === -1 ? largest.slice(-1) : largest.slice(first);
+}
+
 function largestUnits(
   parts: StretchParts,
   wording: Wording,
 ): readonly string[] {
   const { formatAmount } = wording.formats;
-  const largest = unitsOf(parts, wording);
-  const first = largest.findIndex((unit) => unit.amount > 0);
-  const shown = first === -1 ? largest.slice(-1) : largest.slice(first);
-  return shown.map(({ amount, unit }) => formatAmount(amount, unit));
+  return largestUnitsOf(parts, wording).map(({ amount, unit }) =>
+    formatAmount(amount, unit),
+  );
 }
 
 export function stretchFigure(

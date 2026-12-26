@@ -6,6 +6,8 @@ export interface DrawnStillMap extends StillMapOptions {
 
 export const drawnMaps: DrawnStillMap[] = [];
 
+const FAKE_SCALE = 10;
+
 const drawing = { fails: false };
 
 export function failToDrawMaps(): void {
@@ -27,6 +29,10 @@ export function fakeStillMapModule(): {
       }
       const map: DrawnStillMap = { ...options, removed: false };
       drawnMaps.push(map);
+      options.onView?.(({ latitude, longitude }) => ({
+        x: longitude * FAKE_SCALE,
+        y: -latitude * FAKE_SCALE,
+      }));
       return {
         remove: () => {
           map.removed = true;

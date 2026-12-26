@@ -19,6 +19,15 @@ import {
 } from "./studio-tabs-tokens";
 import type { CubicBezierPoints, TextStyle } from "../tokens/scale";
 import {
+  studioTodayColorsOf,
+  studioTodayEasings,
+  studioTodayMotionMs,
+  studioTodaySizesPx,
+  studioTodayTextStyles,
+  studioTodayShares,
+  type StudioTodayColors,
+} from "./studio-today-tokens";
+import {
   studioDarkColors,
   studioLightColors,
   studioRadiiPx,
@@ -59,6 +68,15 @@ const TABS_MEASURES: StudioMeasures = {
   motionMs: studioTabsMotionMs,
   easings: studioTabsEasings,
   factors: studioTabsFactors,
+};
+
+const TODAY_MEASURES: StudioMeasures = {
+  text: studioTodayTextStyles,
+  sizes: studioTodaySizesPx,
+  radii: {},
+  motionMs: studioTodayMotionMs,
+  easings: studioTodayEasings,
+  factors: studioTodayShares,
 };
 
 const PHONE_COLORS: Readonly<Record<ThemeScheme, StudioColors>> = {
@@ -138,8 +156,9 @@ function studioThemeOf(theme: Theme, colors: StudioColors): Theme {
 
 function studioPropertiesOf(
   theme: Theme,
-  colors: StudioColors,
+  colors: object,
   measures: StudioMeasures,
+  prefix = "studio",
 ): CustomProperties {
   const text = Object.fromEntries(
     Object.entries(measures.text).map(([name, style]) => [
@@ -148,27 +167,27 @@ function studioPropertiesOf(
     ]),
   );
   return {
-    ...customPropertiesOf("studio-color", colors),
-    ...customPropertiesOf("studio-text", text),
+    ...customPropertiesOf(`${prefix}-color`, colors),
+    ...customPropertiesOf(`${prefix}-text`, text),
     ...customPropertiesOf(
-      "studio-size",
+      `${prefix}-size`,
       convertedValues(measures.sizes, pixels),
     ),
     ...customPropertiesOf(
-      "studio-radius",
+      `${prefix}-radius`,
       convertedValues(measures.radii, pixels),
     ),
-    ...customPropertiesOf("studio-layout", measures.layout ?? {}),
+    ...customPropertiesOf(`${prefix}-layout`, measures.layout ?? {}),
     ...customPropertiesOf(
-      "studio-motion",
+      `${prefix}-motion`,
       convertedValues(measures.motionMs ?? {}, milliseconds),
     ),
     ...customPropertiesOf(
-      "studio-ease",
+      `${prefix}-ease`,
       convertedValues(measures.easings ?? {}, cubicBezierCss),
     ),
     ...customPropertiesOf(
-      "studio-factor",
+      `${prefix}-factor`,
       convertedValues(measures.factors ?? {}, String),
     ),
   };
@@ -195,4 +214,25 @@ export function studioTabsLookOf(
   area?: StudioTabsArea,
 ): StudioLook<StudioTabsColors> {
   return lookWith(theme, studioTabsColorsOf(theme.scheme, area), TABS_MEASURES);
+}
+
+export interface StudioTodayLook {
+  readonly theme: Theme;
+  readonly colors: StudioTodayColors;
+  readonly properties: CustomProperties;
+}
+
+export function studioTodayLookOf(theme: Theme): StudioTodayLook {
+  const colors = studioTodayColorsOf(theme.scheme);
+  const { map, ...marks } = colors;
+  return {
+    theme: { ...theme, map },
+    colors,
+    properties: studioPropertiesOf(
+      theme,
+      marks,
+      TODAY_MEASURES,
+      "studio-today",
+    ),
+  };
 }

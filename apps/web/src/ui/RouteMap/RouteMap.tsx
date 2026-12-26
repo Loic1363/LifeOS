@@ -1,6 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { useTheme } from "../theme/ThemeProvider";
-import { boundsOf } from "./route-geometry";
+import { boundsOf, type MapProjection } from "./route-geometry";
 import { routeMapStyle, type RouteMapContent } from "./route-map-style";
 import styles from "./RouteMap.module.css";
 import type { StillMap } from "./still-map";
@@ -11,6 +18,7 @@ export const MAP_CREDIT_ADDRESS = "https://www.openstreetmap.org/copyright";
 export interface RouteMapProps extends RouteMapContent {
   label: string;
   note?: string | undefined;
+  overlay?: ((project: MapProjection) => ReactNode) | undefined;
 }
 
 type Drawing = "waiting" | "drawn" | "failed";
@@ -19,17 +27,28 @@ export function RouteMap({
   background,
   lines,
   places,
+  placeNames,
+  routeApart,
   label,
   note,
+  overlay,
 }: RouteMapProps): ReactElement {
   const { mapFailed } = useWording().messages.today.road;
   const theme = useTheme();
   const container = useRef<HTMLDivElement>(null);
   const [drawing, setDrawing] = useState<Drawing>("waiting");
+  const [projection, setProjection] = useState<{
+    readonly project: MapProjection;
+  } | null>(null);
   const style = useMemo(
-    () => routeMapStyle({ background, lines, places }, theme),
-    [background, lines, places, theme],
+    () =>
+      routeMapStyle(
+        { background, lines, places, placeNames, routeApart },
+        theme,
+      ),
+    [background, lines, places, placeNames, routeApart, theme],
   );
+  const viewWanted = overlay !== undefined;
   const bounds = useMemo(
     () => boundsOf([...lines.flat(), ...places]),
     [lines, places],
@@ -53,6 +72,11 @@ export function RouteMap({
         onDrawn: () => {
           setDrawing("drawn");
         },
+        onView: viewWanted
+          ? (project) => {
+              setProjection({ project });
+            }
+          : undefined,
       });
     };
     draw().catch(() => {
@@ -64,7 +88,7 @@ export function RouteMap({
       wanted = false;
       map?.remove();
     };
-  }, [style, bounds, marginPx]);
+  }, [style, bounds, marginPx, viewWanted]);
 
   const shownNote = drawing === "failed" ? mapFailed : note;
   return (
@@ -75,6 +99,11 @@ export function RouteMap({
         role="img"
         aria-label={label}
       />
+      {overlay !== undefined && projection !== null && (
+        <div className={styles["overlay"]} aria-hidden="true">
+          {overlay(projection.project)}
+        </div>
+      )}
       {shownNote !== undefined && <p className={styles["note"]}>{shownNote}</p>}
       {background !== null && (
         <a

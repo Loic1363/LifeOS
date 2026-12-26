@@ -13,6 +13,12 @@
   height: 100%;
 }
 
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .credit,
 .note {
   position: absolute;

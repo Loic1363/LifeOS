@@ -20,6 +20,7 @@ import { studioHeartTabs } from "./studio-heart-tabs";
 import { studioSleep } from "./studio-sleep";
 import { studioSleepTabs } from "./studio-sleep-tabs";
 import { studioSocialTabs } from "./studio-social-tabs";
+import { studioToday } from "./studio-today";
 import { studioWindow } from "./studio-window";
 import { today } from "./today";
 import { ui } from "./shared-ui";
@@ -46,6 +47,7 @@ const messages: Messages = {
   studioSleep,
   studioSleepTabs,
   studioSocialTabs,
+  studioToday,
   studioWindow,
   today,
   ui,

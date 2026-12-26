@@ -15,6 +15,8 @@ import {
 import { AtlasTodayFrame } from "../features/today/atlas/AtlasTodayFrame";
 import { AtlasTodayHero } from "../features/today/atlas/AtlasTodayHero";
 import { SourceTodayHero } from "../features/today/source/SourceTodayHero";
+import { StudioTodayFrame } from "../features/today/studio/StudioTodayFrame";
+import { StudioTodayHero } from "../features/today/studio/StudioTodayHero";
 import { TodayFrame } from "../features/today/TodayFrame";
 import { TodayHero } from "../features/today/TodayHero";
 import { overrideOf, type StyleOverrides } from "../ui";
@@ -32,5 +34,7 @@ export const STYLE_OVERRIDES: StyleOverrides = {
     overrideOf(ActivityArea, ActivityInTabs),
     overrideOf(HeartArea, HeartInTabs),
     overrideOf(BodyArea, BodyInTabs),
+    overrideOf(TodayFrame, StudioTodayFrame),
+    overrideOf(TodayHero, StudioTodayHero),
   ],
 };

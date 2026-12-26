@@ -4,6 +4,7 @@ import {
   FIRST_PAINT_STORAGE_KEY,
   studioLookOf,
   studioTabsLookOf,
+  studioTodayLookOf,
   themeRegistry,
   toCustomProperties,
 } from "../src/style";
@@ -99,6 +100,7 @@ describe("every stylesheet", () => {
         ...pagePropertiesOfTheShell,
         ...Object.keys(studioLookOf(theme).properties),
         ...Object.keys(studioTabsLookOf(theme).properties),
+        ...Object.keys(studioTodayLookOf(theme).properties),
       ]);
       const unknown = Object.entries(stylesheets).flatMap(([path, css]) =>
         findUnknownTokens(css, knownTokens).map((name) => `${path}: ${name}`),

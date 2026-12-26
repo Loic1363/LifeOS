@@ -190,7 +190,7 @@ afterEach(() => {
 });
 
 describe("Today in French", () => {
-  it.each(["atlas", CLASSIC_STYLE_ID, "source"])(
+  it.each(["atlas", CLASSIC_STYLE_ID, "source", "studio"])(
     "leaves no English in the %s style",
     async (styleId) => {
       api.settings = { ...api.settings, styleId };
