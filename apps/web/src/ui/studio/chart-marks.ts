@@ -23,6 +23,10 @@ export type MatrixMark =
   | "social-two"
   | "social-three"
   | "social-four"
+  | "area-one"
+  | "area-two"
+  | "area-three"
+  | "area-four"
   | "late"
   | "asleep"
   | "goal-met"
@@ -68,6 +72,19 @@ const SLEEP_MARKS: Readonly<Record<SleepLevel, MatrixMark>> = {
 
 export function sleepLevelMarkOf(level: SleepLevel): MatrixMark {
   return SLEEP_MARKS[level];
+}
+
+export type AreaLevel = 1 | 2 | 3 | 4;
+
+const AREA_MARKS: Readonly<Record<AreaLevel, MatrixMark>> = {
+  1: "area-one",
+  2: "area-two",
+  3: "area-three",
+  4: "area-four",
+};
+
+export function areaMarkOf(level: AreaLevel): MatrixMark {
+  return AREA_MARKS[level];
 }
 
 export const AMOUNT_SCALE: readonly MatrixMark[] = ["zero", ...AMOUNT_LEVELS];

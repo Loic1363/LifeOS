@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties, type ReactElement } from "react";
 import { studioTabsMotionMs, studioTabsRadiiPx } from "../../../style";
+import type { MatrixMark } from "../chart-marks";
 import marks from "../chart-marks.module.css";
 import styles from "./PointsMeter.module.css";
 import { GROWN_ATTRIBUTE, useBarGrowth } from "./use-bar-growth";
@@ -7,11 +8,13 @@ import { GROWN_ATTRIBUTE, useBarGrowth } from "./use-bar-growth";
 export interface PointsMeterProps {
   share: number;
   reading: string;
+  mark?: MatrixMark;
 }
 
 export function PointsMeter({
   share,
   reading,
+  mark = "social-four",
 }: PointsMeterProps): ReactElement {
   const field = useRef<HTMLDivElement>(null);
   useBarGrowth(field, {
@@ -31,7 +34,7 @@ export function PointsMeter({
     >
       <span
         className={`${marks["mark"] ?? ""} ${styles["fill"] ?? ""}`}
-        data-mark="social-four"
+        data-mark={mark}
         {...{ [GROWN_ATTRIBUTE]: 0 }}
         style={{ "--share": String(clamped) } as CSSProperties}
       />

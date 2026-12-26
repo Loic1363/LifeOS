@@ -1,0 +1,105 @@
+.plot {
+  position: relative;
+}
+
+.field {
+  --plot-height: 0;
+
+  position: relative;
+  padding-bottom: var(--studio-size-day-line-foot);
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--studio-color-compare-axis);
+  stroke-width: var(--border-hairline);
+}
+
+.tick {
+  fill: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.area {
+  fill: var(--studio-color-matrix-area-two);
+  opacity: var(--studio-factor-day-line-area);
+}
+
+.average {
+  fill: none;
+  stroke: var(--studio-color-secondary);
+  stroke-width: var(--studio-size-day-line-average);
+  stroke-dasharray: var(--studio-size-day-line-dash)
+    var(--studio-size-day-line-dash);
+}
+
+.line {
+  fill: none;
+  stroke: var(--studio-color-matrix-area-two);
+  stroke-width: var(--studio-size-day-line-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.latest {
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: var(--studio-color-matrix-area-four);
+  stroke: var(--studio-color-window);
+  stroke-width: var(--studio-size-day-line-halo);
+}
+
+.guide {
+  stroke: var(--studio-color-secondary);
+  stroke-width: var(--border-hairline);
+}
+
+.dot {
+  fill: var(--studio-color-matrix-area-four);
+  stroke: var(--studio-color-window);
+  stroke-width: var(--studio-size-day-line-halo);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .area,
+  .average {
+    transition: opacity var(--studio-motion-bar-fade) var(--studio-ease-fade);
+  }
+}
+
+.field[data-pointing="true"] .area,
+.field[data-pointing="true"] .average,
+.field[data-pointing="true"] .latest {
+  opacity: var(--studio-factor-bar-faded);
+}
+
+.labels {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: var(--studio-size-day-line-foot);
+}
+
+.label {
+  position: absolute;
+  bottom: 0;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.reader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}

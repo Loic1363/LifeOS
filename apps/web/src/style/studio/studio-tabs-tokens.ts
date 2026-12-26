@@ -76,6 +76,8 @@ export interface StudioTabsColors extends StudioColors {
     readonly sleepNumber: FourLevels;
     readonly social: FourLevels;
     readonly socialNumber: FourLevels;
+    readonly area: FourLevels;
+    readonly areaNumber: FourLevels;
     readonly marker: MarkerColors;
   };
   readonly mini: {
@@ -217,6 +219,8 @@ export const studioTabsDarkColors: StudioTabsColors = {
     sleepNumber: SLEEP_NUMBER.dark,
     social: SOCIAL.dark,
     socialNumber: SOCIAL_NUMBER.dark,
+    area: SLEEP_CORAL.dark,
+    areaNumber: SLEEP_NUMBER.dark,
     marker: {
       icon: studioWideDarkColors.text,
       halo: studioWideDarkColors.window,
@@ -278,6 +282,8 @@ export const studioTabsLightColors: StudioTabsColors = {
     sleepNumber: SLEEP_NUMBER.light,
     social: SOCIAL.light,
     socialNumber: SOCIAL_NUMBER.light,
+    area: SLEEP_CORAL.light,
+    areaNumber: SLEEP_NUMBER.light,
     marker: {
       icon: studioWideLightColors.text,
       halo: studioWideLightColors.window,
@@ -300,7 +306,7 @@ export const studioTabsLightColors: StudioTabsColors = {
   warning: "#7a4b00",
 };
 
-export type StudioTabsArea = "drinks" | "sleep";
+export type StudioTabsArea = "drinks" | "sleep" | "activity" | "heart";
 
 export interface AreaAccent {
   readonly steps: FourLevels;
@@ -391,6 +397,78 @@ export const studioTabsAreaAccents: Readonly<
       tint: { surface: "#dcecf8", text: "#0c4f86", count: "#07325a" },
     },
   },
+  activity: {
+    dark: {
+      steps: {
+        one: "#1d8b72",
+        two: "#27b393",
+        three: "#6fd3b9",
+        four: "#b8ecdf",
+      },
+      numbers: {
+        one: AREA_INK,
+        two: AREA_INK,
+        three: AREA_INK,
+        four: AREA_INK,
+      },
+      text: "#6fd3b9",
+      ink: AREA_INK,
+      tint: { surface: "#123b31", text: "#8fdcc8", count: "#b8ecdf" },
+    },
+    light: {
+      steps: {
+        one: "#11937a",
+        two: "#0c7562",
+        three: "#0a5a4a",
+        four: "#063d31",
+      },
+      numbers: {
+        one: AREA_INK,
+        two: "#ffffff",
+        three: "#ffffff",
+        four: "#ffffff",
+      },
+      text: "#0a5a4a",
+      ink: AREA_INK,
+      tint: { surface: "#dcf3ec", text: "#0a5a4a", count: "#063d31" },
+    },
+  },
+  heart: {
+    dark: {
+      steps: {
+        one: "#b85ebd",
+        two: "#ec74f0",
+        three: "#f3a7f5",
+        four: "#fad6fb",
+      },
+      numbers: {
+        one: AREA_INK,
+        two: AREA_INK,
+        three: AREA_INK,
+        four: AREA_INK,
+      },
+      text: "#f3a7f5",
+      ink: AREA_INK,
+      tint: { surface: "#45213f", text: "#f5b8f6", count: "#fad6fb" },
+    },
+    light: {
+      steps: {
+        one: "#bf59c6",
+        two: "#9d37a4",
+        three: "#76267c",
+        four: "#4f1853",
+      },
+      numbers: {
+        one: AREA_INK,
+        two: "#ffffff",
+        three: "#ffffff",
+        four: "#ffffff",
+      },
+      text: "#76267c",
+      ink: AREA_INK,
+      tint: { surface: "#f6e3f7", text: "#76267c", count: "#4f1853" },
+    },
+  },
 };
 
 function withDarkAccent(
@@ -418,6 +496,8 @@ function withDarkAccent(
       energy: steps,
       sleep: steps,
       sleepNumber: numbers,
+      area: steps,
+      areaNumber: numbers,
     },
     dot: { ...colors.dot, drink: steps.two, over: steps.four },
     mini: { ...colors.mini, drink: steps.two },
@@ -457,6 +537,8 @@ function withLightAccent(
       energy: steps,
       sleep: steps,
       sleepNumber: numbers,
+      area: steps,
+      areaNumber: numbers,
     },
     dot: { ...colors.dot, drink: steps.one, over: steps.two },
     mini: { ...colors.mini, drink: steps.two },
@@ -489,9 +571,22 @@ const SLEEP_GREYS = {
   Record<"dark" | "light", { light: string; shortfall: FourLevels }>
 >;
 
-function withSleepOnly(
+function withOwnValues(
   colors: StudioTabsColors,
-  { steps, text, tint }: AreaAccent,
+  { text, tint }: AreaAccent,
+): StudioTabsColors {
+  return {
+    ...colors,
+    green: text,
+    pill: { ...colors.pill, green: { text: tint.text, surface: tint.surface } },
+    worse: colors.secondary,
+    worsePill: colors.pill.neutral,
+  };
+}
+
+function withSleepStages(
+  colors: StudioTabsColors,
+  { steps }: AreaAccent,
   scheme: "dark" | "light",
 ): StudioTabsColors {
   const greys = SLEEP_GREYS[scheme];
@@ -503,13 +598,15 @@ function withSleepOnly(
       rem: steps.one,
       light: greys.light,
     },
-    green: text,
-    pill: { ...colors.pill, green: { text: tint.text, surface: tint.surface } },
-    worse: colors.secondary,
-    worsePill: colors.pill.neutral,
     shortfall: greys.shortfall,
   };
 }
+
+const AREAS_WITH_OWN_VALUES: readonly StudioTabsArea[] = [
+  "sleep",
+  "activity",
+  "heart",
+];
 
 export function studioTabsColorsOf(
   scheme: "dark" | "light",
@@ -525,7 +622,10 @@ export function studioTabsColorsOf(
     scheme === "dark"
       ? withDarkAccent(colors, accent)
       : withLightAccent(colors, accent);
-  return area === "sleep" ? withSleepOnly(accented, accent, scheme) : accented;
+  const valued = AREAS_WITH_OWN_VALUES.includes(area)
+    ? withOwnValues(accented, accent)
+    : accented;
+  return area === "sleep" ? withSleepStages(valued, accent, scheme) : valued;
 }
 
 const sans = { family: "sans" } as const;
@@ -653,6 +753,25 @@ export const studioTabsSizesPx = {
   outingRow: 52,
   socialBarsPlot: 236,
   pointsBarRoom: 36,
+  dayLinePlot: 200,
+  dayLineStroke: 2,
+  dayLineAverage: 1.5,
+  dayLineDash: 4,
+  dayLineDot: 5,
+  dayLineHalo: 3,
+  dayLineAxis: 34,
+  dayLineInset: 6,
+  dayLineFoot: 22,
+  garminBarsPlot: 182,
+  thousandsBarRoom: 52,
+  levelStack: 26,
+  levelStackGap: 2,
+  rangeColumn: 12,
+  rangeColumnLeast: 4,
+  runRow: 30,
+  runDate: 96,
+  runBar: 8,
+  runValue: 76,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -665,6 +784,9 @@ export const studioTabsRadiiPx = {
   miniBar: 2,
   eveningBar: 6,
   meter: 5,
+  levelStack: 4,
+  rangeColumn: 6,
+  runBar: 4,
 } as const;
 
 export const studioTabsMotionMs = {
@@ -704,6 +826,10 @@ export const studioTabsMotionMs = {
   rangeStep: 50,
   figureRise: 500,
   figureStep: 80,
+  dayLineDraw: 1200,
+  dayLineDot: 500,
+  dayLineFade: 900,
+  dayLineFadeDelay: 400,
 } as const;
 
 const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
@@ -737,6 +863,7 @@ export const studioTabsFactors = {
   loupeNear: 1.14,
   loupeFar: 1.05,
   miniPast: 0.45,
+  dayLineArea: 0.14,
 } as const;
 
 export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;

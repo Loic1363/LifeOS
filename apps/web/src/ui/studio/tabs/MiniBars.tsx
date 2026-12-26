@@ -9,11 +9,37 @@ export interface TabBar {
   readonly key: string;
   readonly value: number;
   readonly strong: boolean;
+  readonly low?: number | undefined;
 }
 
 export interface MiniBarsProps {
   bars: readonly TabBar[];
   keep?: "newest" | "first";
+  tone?: "social" | "area";
+  floor?: number | undefined;
+}
+
+const TONE_MARKS = {
+  social: { strong: "social-four", regular: "social-three" },
+  area: { strong: "area-four", regular: "area-two" },
+} as const;
+
+export interface MiniBarShape {
+  readonly base: number;
+  readonly share: number;
+}
+
+export function miniBarShapeOf(
+  { value, low }: Pick<TabBar, "value" | "low">,
+  highest: number,
+  floor: number,
+): MiniBarShape {
+  const span = highest - floor;
+  if (span <= 0 || value <= floor) {
+    return { base: 0, share: 0 };
+  }
+  const base = low === undefined ? 0 : Math.max(0, (low - floor) / span);
+  return { base, share: Math.max(0, (value - floor) / span - base) };
 }
 
 const BAR_COLUMN = {
@@ -37,31 +63,42 @@ export function keptBars<Bar>(
 export function MiniBars({
   bars,
   keep = "newest",
+  tone = "social",
+  floor = 0,
 }: MiniBarsProps): ReactElement {
   const [room, fitting] = useWholeColumns(BAR_COLUMN);
   const shown = keptBars(bars, fitting, keep);
   const highest = Math.max(0, ...shown.map(({ value }) => value));
+  const toneMarks = TONE_MARKS[tone];
   return (
     <span ref={room} className={styles["room"]} aria-hidden="true">
       <span className={styles["bars"]} data-part="mini-bars">
-        {shown.map(({ key, value, strong }, column) => (
-          <span key={key} className={styles["slot"]}>
-            <span
-              className={`${marks["mark"] ?? ""} ${styles["bar"] ?? ""}`}
-              data-mark={
-                value <= 0 ? "zero" : strong ? "social-four" : "social-three"
-              }
-              data-part="mini-bar"
-              data-wave-step={column}
-              style={
-                {
-                  "--share": String(highest <= 0 ? 0 : value / highest),
-                  "--wave-step": String(column),
-                } as CSSProperties
-              }
-            />
-          </span>
-        ))}
+        {shown.map((bar, column) => {
+          const shape = miniBarShapeOf(bar, highest, floor);
+          return (
+            <span key={bar.key} className={styles["slot"]}>
+              <span
+                className={`${marks["mark"] ?? ""} ${styles["bar"] ?? ""}`}
+                data-mark={
+                  bar.value <= 0
+                    ? "zero"
+                    : bar.strong
+                      ? toneMarks.strong
+                      : toneMarks.regular
+                }
+                data-part="mini-bar"
+                data-wave-step={column}
+                style={
+                  {
+                    "--share": String(shape.share),
+                    "--base": String(shape.base),
+                    "--wave-step": String(column),
+                  } as CSSProperties
+                }
+              />
+            </span>
+          );
+        })}
       </span>
     </span>
   );

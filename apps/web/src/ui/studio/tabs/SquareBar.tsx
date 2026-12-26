@@ -19,6 +19,18 @@ export interface SquareBarProps {
   reading: string;
   size?: "large" | "regular" | "small";
   box?: SquareBarBox | undefined;
+  lit?: number | undefined;
+}
+
+export function squareSharesOf(
+  value: number,
+  step: number,
+  squares: number,
+  lit: number | undefined,
+): readonly number[] {
+  return lit === undefined
+    ? filledSharesOf(value, step, squares)
+    : Array.from({ length: squares }, (_, index) => (index === lit ? 1 : 0));
 }
 
 function Squares({
@@ -26,10 +38,14 @@ function Squares({
   step,
   squares,
   mark,
-}: Pick<SquareBarProps, "value" | "step" | "squares" | "mark">): ReactElement {
+  lit,
+}: Pick<
+  SquareBarProps,
+  "value" | "step" | "squares" | "mark" | "lit"
+>): ReactElement {
   return (
     <>
-      {filledSharesOf(value, step, squares).map((share, index) => (
+      {squareSharesOf(value, step, squares, lit).map((share, index) => (
         <span key={index} className={styles["square"]}>
           {share > 0 && (
             <span

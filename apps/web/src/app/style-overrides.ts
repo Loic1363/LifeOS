@@ -1,8 +1,12 @@
+import { ActivityInTabs } from "../features/areas/studio/activity/ActivityInTabs";
+import { HeartInTabs } from "../features/areas/studio/heart/HeartInTabs";
 import { StudioDrinks } from "../features/areas/studio/StudioDrinks";
 import { SleepInTabs } from "../features/areas/studio/sleep/SleepInTabs";
 import { SocialInTabs } from "../features/areas/studio/social/SocialInTabs";
 import {
+  ActivityArea,
   DrinksArea,
+  HeartArea,
   SleepArea,
   SocialArea,
 } from "../features/areas/styled-areas";
@@ -23,5 +27,7 @@ export const STYLE_OVERRIDES: StyleOverrides = {
     overrideOf(DrinksArea, StudioDrinks),
     overrideOf(SleepArea, SleepInTabs),
     overrideOf(SocialArea, SocialInTabs),
+    overrideOf(ActivityArea, ActivityInTabs),
+    overrideOf(HeartArea, HeartInTabs),
   ],
 };

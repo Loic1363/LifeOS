@@ -2,10 +2,14 @@ import type { CalendarDateText } from "@lifeos/contracts";
 import type { ReactElement } from "react";
 import type { AreaName } from "../../style";
 import { EnglishScope } from "../../ui";
-import { ActivityPage } from "./ActivityPage";
 import { BodyPage } from "./BodyPage";
-import { HeartPage } from "./HeartPage";
-import { DrinksArea, SleepArea, SocialArea } from "./styled-areas";
+import {
+  ActivityArea,
+  DrinksArea,
+  HeartArea,
+  SleepArea,
+  SocialArea,
+} from "./styled-areas";
 import { FIRST_VIEW, type AreaViews } from "./area-views";
 
 export interface AreaPageProps {
@@ -48,16 +52,8 @@ export function AreaPage({
     case "sleep":
       return <SleepArea views={views} />;
     case "activity":
-      return (
-        <EnglishScope>
-          <ActivityPage />
-        </EnglishScope>
-      );
+      return <ActivityArea views={views} />;
     case "heart":
-      return (
-        <EnglishScope>
-          <HeartPage />
-        </EnglishScope>
-      );
+      return <HeartArea views={views} />;
   }
 }

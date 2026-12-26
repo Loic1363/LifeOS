@@ -560,12 +560,16 @@ describe("the colours of Social in tabs", () => {
   );
 });
 
-const AREAS = ["drinks", "sleep"] as const;
+const AREAS = ["drinks", "sleep", "activity", "heart"] as const;
+
+const LEAST_MARK_CONTRAST = 3;
+
+const CLOSEST_SHADE_DISTANCE = 5;
 
 const valuesOf = (levels: object): readonly string[] =>
   Object.values(levels as Readonly<Record<string, string>>);
 
-describe("the area colors of Drinks and Sleep in tabs", () => {
+describe("the area colors of the pages in tabs", () => {
   const cases = themes.flatMap(({ id, theme }) =>
     AREAS.map((area) => ({ id, theme, area })),
   );
@@ -577,7 +581,16 @@ describe("the area colors of Drinks and Sleep in tabs", () => {
       const accent = studioTabsAreaAccents[area][theme.scheme];
       const steps = valuesOf(accent.steps);
 
-      expect(steps).toContain(theme.color.area[area].accent);
+      const sidebar = theme.color.area[area].accent;
+      const sidebarPasses =
+        contrastRatio(sidebar, colors.hoveredTab) >= LEAST_MARK_CONTRAST;
+      if (sidebarPasses) {
+        expect(steps).toContain(sidebar);
+      } else {
+        expect(colorDistance(accent.steps.one, sidebar)).toBeLessThan(
+          CLOSEST_SHADE_DISTANCE,
+        );
+      }
       expect(new Set(steps).size).toBe(4);
       const ratios = steps.map((step) => contrastRatio(step, colors.window));
       expect([...ratios].sort((left, right) => left - right)).toEqual(ratios);
@@ -608,12 +621,15 @@ describe("the area colors of Drinks and Sleep in tabs", () => {
         ...valuesOf(colors.matrix.drinks),
         ...valuesOf(colors.matrix.sleep),
         ...valuesOf(colors.matrix.energy),
-        ...(area === "drinks" ? valuesOf(colors.shortfall) : []),
+        ...valuesOf(colors.matrix.area),
+        ...(area === "sleep" ? [] : valuesOf(colors.shortfall)),
       ]) {
         expect(steps).toContain(color);
       }
-      if (area === "drinks") {
+      if (area !== "sleep") {
         expect(colors.stage).toEqual(before.stage);
+      }
+      if (area === "drinks") {
         expect(colors.green).toBe(before.green);
       }
       expect(colors.matrix.free).toBe(before.matrix.free);
@@ -698,6 +714,44 @@ describe("Sleep in tabs without a color from outside its area", () => {
       expect(drinks.worsePill).toEqual(drinks.pill.coral);
       expect(plain.worse).toBe(plain.coralText);
       expect(plain.worsePill).toEqual(plain.pill.coral);
+    },
+  );
+});
+
+describe("Activity and Heart in tabs without a color from outside their area", () => {
+  const cases = themes.flatMap(({ id, theme }) =>
+    (["activity", "heart"] as const).map((area) => ({ id, theme, area })),
+  );
+
+  it.each(cases)(
+    "writes a better value of $area in its accent and a worse one in the neutral secondary text in $id",
+    ({ theme, area }) => {
+      const { colors } = studioTabsLookOf(theme, area);
+      const accent = studioTabsAreaAccents[area][theme.scheme];
+
+      expect(colors.green).toBe(accent.text);
+      expect(colors.pill.green).toEqual({
+        text: accent.tint.text,
+        surface: accent.tint.surface,
+      });
+      expect(colors.worse).toBe(colors.secondary);
+      expect(colors.worsePill).toEqual(colors.pill.neutral);
+      expect(colors.coralText).toBe(accent.text);
+      expect(colors.tabName.coral).toBe(accent.text);
+    },
+  );
+
+  it.each(cases)(
+    "draws the area marks of $area in $id in its four steps, the brightest the strongest on the panel",
+    ({ theme, area }) => {
+      const { colors } = studioTabsLookOf(theme, area);
+      const { steps } = studioTabsAreaAccents[area][theme.scheme];
+
+      expect(colors.matrix.area).toEqual(steps);
+      const ratios = valuesOf(colors.matrix.area).map((step) =>
+        contrastRatio(step, colors.window),
+      );
+      expect(Math.max(...ratios)).toBe(ratios.at(-1));
     },
   );
 });

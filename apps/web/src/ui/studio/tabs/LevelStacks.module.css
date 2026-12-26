@@ -1,0 +1,79 @@
+.plot {
+  position: relative;
+}
+
+.stacks {
+  --plot-height: 0;
+
+  display: flex;
+}
+
+.slot {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  align-self: stretch;
+  height: var(--plot-height);
+}
+
+.column {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--studio-size-level-stack-gap);
+  width: var(--studio-size-level-stack);
+  border-radius: var(--studio-radius-level-stack);
+}
+
+.column[data-progress="true"] {
+  outline: var(--border-focus) dashed var(--studio-color-text);
+  outline-offset: var(--border-focus);
+}
+
+.segment {
+  --share: 0;
+
+  height: calc(
+    var(--share) * var(--plot-height) - var(--studio-size-level-stack-gap)
+  );
+  min-height: var(--border-focus);
+  border-radius: var(--studio-radius-level-stack);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .column {
+    transition: opacity var(--studio-motion-bar-fade) var(--studio-ease-fade);
+  }
+}
+
+.stacks[data-pointing="true"] .slot:not([data-active="true"]) .column {
+  opacity: var(--studio-factor-bar-faded);
+}
+
+.label {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.label[data-strong="true"] {
+  color: var(--studio-color-text);
+  font: var(--studio-text-label-strong);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+  cursor: crosshair;
+  touch-action: pan-y;
+}

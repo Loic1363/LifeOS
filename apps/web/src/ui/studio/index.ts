@@ -4,7 +4,9 @@ export {
   SLEEP_SCALE,
   amountMarkOf,
   drinksMarkOf,
+  areaMarkOf,
   sleepLevelMarkOf,
+  type AreaLevel,
   type MatrixMark,
   type DotMark,
   type SleepLevel,
@@ -17,6 +19,30 @@ export {
   type MatrixReveal,
 } from "./DayMatrix";
 export { InfoTip, type InfoTipProps } from "./InfoTip";
+export type { TonedLine, ValueTone } from "./tabs/value-tone";
+export {
+  areaPathOf,
+  linePathOf,
+  paddedScaleOf,
+  pathLengthOf,
+  plotPointsOf,
+  pointXOf,
+  pointYOf,
+  type LinePlot,
+  type LinePoint,
+  type LineScale,
+  type LineTick,
+  type PlotPoint,
+} from "./tabs/day-line-model";
+export {
+  rangeSharesOf,
+  stackSharesOf,
+  type LevelStack,
+  type ListedRun,
+  type RangeColumn,
+  type RangeShares,
+  type StackLevel,
+} from "./tabs/garmin-chart-models";
 export {
   NIGHT_MARKERS,
   NightMarkerIcon,
@@ -190,6 +216,10 @@ export {
   type RoundedBarsProps,
 } from "./tabs/RoundedBars";
 export { BarList, type BarListProps, type ListBar } from "./tabs/BarList";
+export { DayLine, type DayLineProps } from "./tabs/DayLine";
+export { LevelStacks, type LevelStacksProps } from "./tabs/LevelStacks";
+export { RangeColumns, type RangeColumnsProps } from "./tabs/RangeColumns";
+export { RunList, type RunListProps } from "./tabs/RunList";
 export {
   NightStrip,
   type NightStripProps,

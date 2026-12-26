@@ -51,6 +51,7 @@ export interface MatrixReveal {
   readonly spoken: readonly string[];
   readonly infoLabel: string;
   readonly markers?: readonly MarkerKeyEntry[] | undefined;
+  readonly note?: string | undefined;
 }
 
 export interface DayMatrixProps {
@@ -238,12 +239,19 @@ function Plot({
 function MatrixKey({
   legend,
   markers,
+  note,
 }: {
   legend: MarkLegendProps | undefined;
   markers: MatrixReveal["markers"];
+  note: MatrixReveal["note"];
 }): ReactNode {
   return (
     <>
+      {note !== undefined && (
+        <p className={styles["keyNote"]} data-part="key-note">
+          {note}
+        </p>
+      )}
       {legend !== undefined && <MarkLegend {...legend} stacked />}
       {markers !== undefined && (
         <ul className={styles["markerKey"]} data-part="marker-key">
@@ -303,7 +311,13 @@ export function DayMatrix({
               figures: revealed.figures,
               spoken: revealed.spoken,
               infoLabel: revealed.infoLabel,
-              info: <MatrixKey legend={legend} markers={revealed.markers} />,
+              info: (
+                <MatrixKey
+                  legend={legend}
+                  markers={revealed.markers}
+                  note={revealed.note}
+                />
+              ),
             }
       }
       aside={

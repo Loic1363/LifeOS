@@ -3,6 +3,7 @@ import { RevealHeading } from "../RevealHeading";
 import styles from "./CounterFigure.module.css";
 import { Boxed, type FigureBox } from "./FigureBox";
 import { FigureChips, type FigureChip } from "./FigureChips";
+import type { TonedLine } from "./value-tone";
 
 export interface CounterSlot {
   readonly value: string;
@@ -19,6 +20,7 @@ export interface CounterFigureProps {
   lines?: readonly string[] | undefined;
   box?: FigureBox | undefined;
   info?: { readonly label: string; readonly text: string } | undefined;
+  toned?: TonedLine | null | undefined;
   children?: ReactNode;
 }
 
@@ -41,6 +43,7 @@ export function CounterFigure({
   lines = [],
   box,
   info,
+  toned,
   children,
 }: CounterFigureProps): ReactElement {
   const titleId = useId();
@@ -87,6 +90,15 @@ export function CounterFigure({
           {text}
         </p>
       ))}
+      {toned !== undefined && toned !== null && (
+        <p className={styles["line"]} data-part="figure-line">
+          {toned.before !== undefined && `${toned.before} · `}
+          <span className={styles["toned"]} data-tone={toned.tone}>
+            {toned.lead}
+          </span>{" "}
+          {toned.rest}
+        </p>
+      )}
     </section>
   );
 }

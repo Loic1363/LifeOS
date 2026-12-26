@@ -1,8 +1,10 @@
 import type { CalendarDateText } from "@lifeos/contracts";
 import type { ReactElement } from "react";
 import { defineOverridable, EnglishScope } from "../../ui";
+import { ActivityPage } from "./ActivityPage";
 import type { AreaViews } from "./area-views";
 import { DrinksPage } from "./DrinksPage";
+import { HeartPage } from "./HeartPage";
 import { SleepPage } from "./SleepPage";
 import { SocialPage } from "./SocialPage";
 
@@ -19,6 +21,10 @@ export interface SleepAreaProps {
 export interface SocialAreaProps {
   views: AreaViews;
   onLogOuting?: () => void;
+}
+
+export interface GarminAreaProps {
+  views: AreaViews;
 }
 
 function EnglishDrinksPage({
@@ -51,6 +57,22 @@ function EnglishSocialPage(): ReactElement {
   );
 }
 
+function EnglishActivityPage(): ReactElement {
+  return (
+    <EnglishScope>
+      <ActivityPage />
+    </EnglishScope>
+  );
+}
+
+function EnglishHeartPage(): ReactElement {
+  return (
+    <EnglishScope>
+      <HeartPage />
+    </EnglishScope>
+  );
+}
+
 export const DrinksArea = defineOverridable("drinks area", EnglishDrinksPage);
 export const SleepArea = defineOverridable<SleepAreaProps>(
   "sleep area",
@@ -59,4 +81,12 @@ export const SleepArea = defineOverridable<SleepAreaProps>(
 export const SocialArea = defineOverridable<SocialAreaProps>(
   "social area",
   EnglishSocialPage,
+);
+export const ActivityArea = defineOverridable<GarminAreaProps>(
+  "activity area",
+  EnglishActivityPage,
+);
+export const HeartArea = defineOverridable<GarminAreaProps>(
+  "heart area",
+  EnglishHeartPage,
 );

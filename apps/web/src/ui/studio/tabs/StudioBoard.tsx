@@ -32,9 +32,11 @@ export function BoardStack({
 
 function AlignedRow({
   layout,
+  packed,
   children,
 }: {
   layout: BoardLayout;
+  packed: boolean;
   children: ReactNode;
 }): ReactElement {
   const [plot, setPlot] = useState<RowPlot | null>(null);
@@ -48,7 +50,7 @@ function AlignedRow({
         className={styles["row"]}
         data-layout={layout}
         data-part="board-row"
-        data-plots="aligned"
+        data-plots={packed ? "packed" : "aligned"}
       >
         {children}
       </div>
@@ -59,14 +61,20 @@ function AlignedRow({
 export function BoardRow({
   layout,
   alignPlots = false,
+  packed = false,
   children,
 }: {
   layout: BoardLayout;
   alignPlots?: boolean;
+  packed?: boolean;
   children: ReactNode;
 }): ReactElement {
   if (alignPlots) {
-    return <AlignedRow layout={layout}>{children}</AlignedRow>;
+    return (
+      <AlignedRow layout={layout} packed={packed}>
+        {children}
+      </AlignedRow>
+    );
   }
   return (
     <div className={styles["row"]} data-layout={layout} data-part="board-row">
