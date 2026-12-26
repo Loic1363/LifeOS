@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.24.0] — 2026-12-26
+
+- 0084 — Today in Studio ([report](docs/reports/0084-studio-today.md))
+
 ## [0.23.1] — 2026-12-26
 
 - 0083 — Database address errors and CI hardening ([report](docs/reports/0083-database-address-and-ci-hardening.md))
