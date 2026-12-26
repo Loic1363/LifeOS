@@ -67,10 +67,15 @@ export function weekdayName(day: CalendarDateText, wording: Wording): string {
   return formatCapitalized(formatPlanWeekday(isoWeekdayOf(day)));
 }
 
+export function isShownInAtlas(line: DayLine): boolean {
+  return !isShownElsewhere(line);
+}
+
 export function atlasDayList(
   list: DayList,
   day: CalendarDateText,
   wording: Wording,
+  isShown: (line: DayLine) => boolean = isShownInAtlas,
 ): AtlasDayListView {
   const words = wording.messages.today.list;
   const titles: Readonly<Record<AtlasGroupKey, string>> = {
@@ -79,7 +84,7 @@ export function atlasDayList(
     closed: words.closed,
   };
   const groups = list.groups.flatMap((group): readonly AtlasDayGroup[] => {
-    const lines = group.lines.filter((line) => !isShownElsewhere(line));
+    const lines = group.lines.filter(isShown);
     const key = GROUP_OF_TONE[group.key];
     return lines.length === 0 ? [] : [{ key, title: titles[key], lines }];
   });

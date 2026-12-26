@@ -5,6 +5,13 @@ export interface RoutePoint {
 
 export type RouteLine = readonly RoutePoint[];
 
+export interface ScreenPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+export type MapProjection = (point: RoutePoint) => ScreenPoint;
+
 export type LongitudeLatitude = [longitude: number, latitude: number];
 
 export interface RouteBounds {

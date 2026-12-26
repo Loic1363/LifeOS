@@ -15,6 +15,11 @@ export interface LanguageTools {
   readonly figure: (value: number) => string;
   readonly grouped: (value: number) => string;
   readonly fixed: (value: number, decimals: number) => string;
+  readonly shaped: (
+    value: number,
+    decimals: number,
+    grouped: boolean,
+  ) => string;
   readonly isOne: (value: number) => boolean;
   readonly nounFor: (value: number, noun: Noun) => string;
   readonly count: (value: number, noun: Noun) => string;
@@ -78,6 +83,12 @@ function createTools(language: Language): LanguageTools {
         maximumFractionDigits: decimals,
         useGrouping: groupsEveryFigure,
       }).format(value),
+    shaped: (value, decimals, grouping) =>
+      new Intl.NumberFormat(locale, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+        useGrouping: grouping,
+      }).format(withoutNegativeZero(value)),
     isOne,
     nounFor,
     count: (value, noun) => `${figure(value)} ${nounFor(value, noun)}`,

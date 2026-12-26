@@ -133,8 +133,14 @@ export {
 } from "./charts/overlay-model";
 export { DayBars, type DayBar, type DayBarsProps } from "./charts/DayBars";
 export { MAP_CREDIT, RouteMap, type RouteMapProps } from "./RouteMap/RouteMap";
-export type { RouteLine, RoutePoint } from "./RouteMap/route-geometry";
-export type { MapBackground } from "./RouteMap/route-map-style";
+export type {
+  MapProjection,
+  RouteLine,
+  RoutePoint,
+  ScreenPoint,
+} from "./RouteMap/route-geometry";
+export { nameSideOf, type MapBackground } from "./RouteMap/route-map-style";
+export { boundsOf } from "./RouteMap/route-geometry";
 export { RingGauge, type RingGaugeProps } from "./RingGauge/RingGauge";
 export { useCountUp } from "./motion/use-count-up";
 export { useElementWidth } from "./GroupedList/use-element-width";

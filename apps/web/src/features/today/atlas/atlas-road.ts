@@ -56,7 +56,7 @@ export type RoadView =
       readonly periods: RoadPeriodsView;
     };
 
-type DrivenDay = Extract<RoadDayResponse, { state: "ready" | "empty" }>;
+export type DrivenDay = Extract<RoadDayResponse, { state: "ready" | "empty" }>;
 
 export function stopTimes(stop: RoadStop, wording: Wording): string {
   const { formatTime, formatTimeSpan, formatWeekday } = wording.formats;
@@ -124,7 +124,7 @@ function routeView(day: RoadReadyDay, wording: Wording): RoadRouteView | null {
   };
 }
 
-function periodsView(day: DrivenDay, wording: Wording): RoadPeriodsView {
+export function periodsView(day: DrivenDay, wording: Wording): RoadPeriodsView {
   const {
     formatDistance,
     formatFullMonthYear,
