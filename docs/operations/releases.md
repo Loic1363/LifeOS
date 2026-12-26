@@ -6,7 +6,7 @@ ADR-0032. Every change reaches `main` through a pull request whose checks passed
 
 `.github/workflows/ci.yml` runs on every pull request to `main` and on every push to `main`, in one job named **Build, lint and test**:
 
-1. `npm ci`
+1. `npm ci --ignore-scripts --no-audit --no-fund`: no package script runs during the install, the root `postinstall` included; the next step builds the contracts and generates the Prisma client
 2. `npm run build`
 3. `npm run lint`
 4. `npm run format:check`

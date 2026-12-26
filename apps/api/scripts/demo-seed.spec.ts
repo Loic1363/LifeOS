@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import {
+  BAD_PORT_ADDRESS,
+  NAMELESS_ADDRESS,
+  addressFreeFailureOf,
+} from "../test/database-address-leaks.ts";
 import { unsafeCalendarDate } from "../src/domain/calendar/calendar-date.ts";
 import { summarizeDemoData } from "../src/application/demo/demo-data-summary.ts";
 import { generateDemoData } from "../src/application/demo/generate-demo-data.ts";
@@ -155,5 +160,26 @@ describe("formatDemoSummary", () => {
       "Goals: alcohol none at most and none a week, running none a week, weight change none a week",
     );
     expect(text).toContain("Weight plan: none on none to none on none");
+  });
+});
+
+describe("planDemoSeed with an address that cannot be used", () => {
+  it.each([
+    [
+      "an address without a database name",
+      NAMELESS_ADDRESS,
+      "DATABASE_URL does not name a database",
+    ],
+    [
+      "an invalid port",
+      BAD_PORT_ADDRESS,
+      "DATABASE_URL is not a valid database address",
+    ],
+  ])("refuses %s without showing the address", (_case, address, message) => {
+    const error = addressFreeFailureOf(
+      () => planDemoSeed({ DATABASE_URL: address }, "lifeos_test"),
+      address,
+    );
+    expect(error.message).toBe(message);
   });
 });

@@ -1,3 +1,5 @@
+import { parseDatabaseUrl } from "../../src/infrastructure/database/utc-session.ts";
+
 export const TEST_SUFFIX = "_test";
 export const VERIFY_DATABASE = "lifeos_verify_test";
 export const MAINTENANCE_DATABASE = "postgres";
@@ -15,7 +17,9 @@ export function isTestDatabase(name: string): boolean {
 }
 
 export function databaseNameOfUrl(databaseUrl: string): string {
-  const name = decodeURIComponent(new URL(databaseUrl).pathname.slice(1));
+  const name = decodeURIComponent(
+    parseDatabaseUrl(databaseUrl).pathname.slice(1),
+  );
   if (name === "") {
     throw new Error("DATABASE_URL does not name a database");
   }

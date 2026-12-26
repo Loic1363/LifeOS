@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  BAD_PORT_ADDRESS,
+  NAMELESS_ADDRESS,
+  addressFreeFailureOf,
+} from "../test/database-address-leaks.ts";
+import {
   announceDatabaseTarget,
   announcePrismaTarget,
   databaseTargetLine,
@@ -113,5 +118,57 @@ describe("announcing the target of a Prisma command", () => {
         announcePrismaTarget(SCRATCH_URL, ["generate"], print);
       }),
     ).toEqual([]);
+  });
+});
+
+describe("addresses that cannot be used", () => {
+  const silent = (): void => undefined;
+  const parsing: readonly [string, (address: string) => unknown][] = [
+    ["databaseTargetOf", databaseTargetOf],
+    ["databaseTargetLine", databaseTargetLine],
+    [
+      "announceDatabaseTarget",
+      (address) => {
+        announceDatabaseTarget(address, silent);
+      },
+    ],
+    [
+      "announcePrismaTarget",
+      (address) => {
+        announcePrismaTarget(address, ["migrate", "deploy"], silent);
+      },
+    ],
+  ];
+
+  it.each(parsing)(
+    "%s refuses an address without a database name without showing it",
+    (_name, use) => {
+      const error = addressFreeFailureOf(
+        () => use(NAMELESS_ADDRESS),
+        NAMELESS_ADDRESS,
+      );
+      expect(error.message).toBe(
+        "DATABASE_URL must name a host and a database",
+      );
+    },
+  );
+
+  it.each(parsing)(
+    "%s refuses an invalid port without showing the address",
+    (_name, use) => {
+      const error = addressFreeFailureOf(
+        () => use(BAD_PORT_ADDRESS),
+        BAD_PORT_ADDRESS,
+      );
+      expect(error.message).toBe(
+        "DATABASE_URL is not a valid database address",
+      );
+    },
+  );
+
+  it("decodes an encoded database name", () => {
+    expect(
+      databaseTargetOf("postgresql://lifeos@127.0.0.1:5433/life%5Fos"),
+    ).toEqual({ host: "127.0.0.1:5433", database: "life_os" });
   });
 });

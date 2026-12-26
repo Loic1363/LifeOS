@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { UTC_SESSION_OPTION, withUtcSession } from "./utc-session.js";
+import {
+  BAD_PORT_ADDRESS,
+  NAMELESS_ADDRESS,
+  addressFreeFailureOf,
+} from "../../../test/database-address-leaks.js";
+import {
+  UTC_SESSION_OPTION,
+  parseDatabaseUrl,
+  withUtcSession,
+} from "./utc-session.js";
 
 const URL_TEXT = "postgresql://lifeos:s%40cret@postgres:5432/lifeos";
 
@@ -51,4 +60,37 @@ describe("the UTC session of a database address", () => {
     const once = withUtcSession(URL_TEXT);
     expect(withUtcSession(once)).toBe(once);
   });
+});
+
+describe("parsing a database address", () => {
+  it("gives the parts of a valid address, encoded characters, port and options kept", () => {
+    const url = parseDatabaseUrl(`${URL_TEXT}?sslmode=disable`);
+    expect(url.username).toBe("lifeos");
+    expect(url.password).toBe("s%40cret");
+    expect(url.hostname).toBe("postgres");
+    expect(url.port).toBe("5432");
+    expect(url.pathname).toBe("/lifeos");
+    expect(url.searchParams.get("sslmode")).toBe("disable");
+  });
+
+  it("accepts an address without a database name, which it leaves to its callers", () => {
+    expect(parseDatabaseUrl(NAMELESS_ADDRESS).pathname).toBe("");
+    expect(optionsOf(withUtcSession(NAMELESS_ADDRESS))).toBe("-c TimeZone=UTC");
+  });
+
+  it.each([
+    ["parseDatabaseUrl", parseDatabaseUrl],
+    ["withUtcSession", withUtcSession],
+  ])(
+    "%s refuses an invalid port without showing the address",
+    (_name, parse) => {
+      const error = addressFreeFailureOf(
+        () => parse(BAD_PORT_ADDRESS),
+        BAD_PORT_ADDRESS,
+      );
+      expect(error.message).toBe(
+        "DATABASE_URL is not a valid database address",
+      );
+    },
+  );
 });

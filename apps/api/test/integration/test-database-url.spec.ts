@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  BAD_PORT_ADDRESS,
+  NAMELESS_ADDRESS,
+  addressFreeFailureOf,
+} from "../database-address-leaks.js";
+import {
   databaseNameOf,
   requireTestDatabaseUrl,
   resolveTestDatabaseUrl,
@@ -43,7 +48,7 @@ describe("resolveTestDatabaseUrl", () => {
   it("refuses a URL that does not name a database", () => {
     expect(() =>
       resolveTestDatabaseUrl("postgresql://lifeos@127.0.0.1:5432"),
-    ).toThrow("does not name a database");
+    ).toThrow(/^DATABASE_URL does not name a database$/);
   });
 });
 
@@ -81,6 +86,57 @@ describe("reading and replacing the database name", () => {
   it("replaces the name and leaves the rest of the URL alone", () => {
     expect(withDatabaseName(DEVELOPMENT_URL, "postgres")).toBe(
       "postgresql://lifeos:secret@127.0.0.1:5432/postgres",
+    );
+  });
+});
+
+describe("addresses that cannot be used", () => {
+  const nameless: readonly [string, (address: string) => unknown][] = [
+    ["databaseNameOf", databaseNameOf],
+    ["resolveTestDatabaseUrl", resolveTestDatabaseUrl],
+    ["requireTestDatabaseUrl", requireTestDatabaseUrl],
+  ];
+  const parsing: readonly [string, (address: string) => unknown][] = [
+    ...nameless,
+    ["withDatabaseName", (address) => withDatabaseName(address, "lifeos")],
+  ];
+
+  it.each(nameless)(
+    "%s refuses an address without a database name without showing it",
+    (_name, use) => {
+      const error = addressFreeFailureOf(
+        () => use(NAMELESS_ADDRESS),
+        NAMELESS_ADDRESS,
+      );
+      expect(error.message).toBe("DATABASE_URL does not name a database");
+    },
+  );
+
+  it.each(parsing)(
+    "%s refuses an invalid port without showing the address",
+    (_name, use) => {
+      const error = addressFreeFailureOf(
+        () => use(BAD_PORT_ADDRESS),
+        BAD_PORT_ADDRESS,
+      );
+      expect(error.message).toBe(
+        "DATABASE_URL is not a valid database address",
+      );
+    },
+  );
+
+  it("gives a name to an address that has none", () => {
+    expect(withDatabaseName(NAMELESS_ADDRESS, "lifeos_test")).toBe(
+      `${NAMELESS_ADDRESS}/lifeos_test`,
+    );
+  });
+
+  it("keeps encoded characters, the port and the options of a valid address", () => {
+    const address =
+      "postgresql://life%20os:s%40cret@db.local:6543/lifeos?sslmode=disable";
+    expect(databaseNameOf(address)).toBe("lifeos");
+    expect(resolveTestDatabaseUrl(address)).toBe(
+      "postgresql://life%20os:s%40cret@db.local:6543/lifeos_test?sslmode=disable",
     );
   });
 });

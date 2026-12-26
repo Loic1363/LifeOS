@@ -28,6 +28,7 @@ Ideas kept for later. Nothing here is a decision; decisions live in docs/decisio
 - A latest-version badge in `README.md` once the repository is public.
 - A copy of the backups outside the Raspberry Pi, on a network share or in the cloud.
 - Absolute links to the task reports in the release notes.
+- Navigation drawer focus on narrow screens: the drawer of `AppShell` should take the keyboard focus when it opens, keep it inside while open and give it back when it closes, as `SidePanel` and `BottomSheet` do with `ui/overlay/use-modal-focus`. This comes from reading the code (Task 0083: the drawer only closes on Escape); it still has to be confirmed in a browser.
 
 ## Confirmed modules (planned)
 
