@@ -13,7 +13,8 @@ import { TimelineRows } from "./TimelineRows";
 import {
   dayIndexAt,
   keptApart,
-  trendRunsOf,
+  linePointsOf,
+  lineValueOn,
   weightChartPlotOf,
   weightChartScalesOf,
   type WeightChartDay,
@@ -69,12 +70,17 @@ afterEach(() => {
   setViewportWidth(WIDE_VIEWPORT_WIDTH);
 });
 
+const ESTIMATED_DAY = 3;
+const ESTIMATE = 93.2;
+const WEIGHTS = [95.2, 94.4, 94, null, 93.4, 93.6, 94.4, 94.6, 93, 92.6];
+
 function day(index: number, trend: number | null): WeightChartDay {
   return {
     key: `d${String(index)}`,
     date: on(index),
+    weight: WEIGHTS[index] ?? (index === ESTIMATED_DAY ? ESTIMATE : null),
     trend,
-    estimated: index === 3 ? 93.2 : null,
+    estimated: index === ESTIMATED_DAY ? ESTIMATE : null,
     title: `Day ${String(index)}`,
     lines: [
       trend === null ? "Not weighed" : `${String(trend)} kg`,
@@ -105,7 +111,8 @@ const INPUT: WeightChartInput = {
     {
       key: "m94",
       date: on(2),
-      value: 94.2,
+      on: on(2),
+      value: 94,
       label: "95",
       title: "Day 2",
       text: "Under 95 kg for the first time",
@@ -113,7 +120,8 @@ const INPUT: WeightChartInput = {
     {
       key: "m93",
       date: on(9),
-      value: 92.8,
+      on: on(9),
+      value: 92.6,
       label: "93",
       title: "Day 9",
       text: "Under 93 kg for the first time",
@@ -148,32 +156,97 @@ const FRAME: WeightChartFrame = {
 };
 
 describe("the weight chart model", () => {
-  it("splits the trend where a day has none", () => {
-    const runs = trendRunsOf(INPUT.days);
+  it("runs one line through every logged weight, an estimated one included, across a day without any", () => {
+    const points = linePointsOf(INPUT.days);
 
-    expect(runs.map((run) => run.length)).toEqual([3, 6]);
+    expect(points.map((point) => point.value)).toEqual([
+      95.2,
+      94.4,
+      94,
+      ESTIMATE,
+      93.4,
+      93.6,
+      94.4,
+      94.6,
+      93,
+      92.6,
+    ]);
+    const gap = linePointsOf(
+      INPUT.days.map((each, index) =>
+        index === 5 ? { ...each, weight: null } : each,
+      ),
+    );
+    expect(gap).toHaveLength(9);
+    expect(
+      weightChartPlotOf(
+        {
+          ...INPUT,
+          band: [],
+          days: INPUT.days.map((each, index) =>
+            index === 5 ? { ...each, weight: null } : each,
+          ),
+        },
+        FRAME,
+      ).line,
+    ).toHaveLength(1);
   });
 
-  it("paints red only the parts of the trend above the corridor", () => {
+  it("paints red only the parts of the line above the corridor", () => {
     const plot = weightChartPlotOf(INPUT, FRAME);
     const { y } = weightChartScalesOf(INPUT, FRAME);
 
-    expect(plot.trend).toHaveLength(2);
-    expect(plot.over.length).toBeGreaterThan(0);
-    expect(plot.over.every((segment) => segment.over)).toBe(true);
+    expect(plot.line.some((segment) => segment.over)).toBe(true);
+    expect(plot.line.some((segment) => !segment.over)).toBe(true);
     const below = weightChartPlotOf(
       {
         ...INPUT,
-        days: INPUT.days.map((each) => ({
-          ...each,
-          trend: each.trend === null ? null : 91,
-        })),
+        days: INPUT.days.map((each) => ({ ...each, weight: 91 })),
       },
       FRAME,
     );
-    expect(below.over).toEqual([]);
+    expect(below.line).toHaveLength(1);
+    expect(below.line.every((segment) => !segment.over)).toBe(true);
     expect(y(96)).toBe(FRAME.top);
     expect(y(89)).toBe(FRAME.height - FRAME.bottom);
+  });
+
+  it("follows the chart curve of the theme, smooth or straight", () => {
+    const smooth = weightChartPlotOf({ ...INPUT, band: [] }, FRAME);
+    const straight = weightChartPlotOf(
+      { ...INPUT, band: [] },
+      FRAME,
+      "straight",
+    );
+
+    expect(smooth.line[0]?.path).toContain("C");
+    expect(straight.line[0]?.path).not.toContain("C");
+    expect(straight.line[0]?.path).toMatch(/^M0,/);
+  });
+
+  it("reads the line on a day, between two weights, and nowhere outside them", () => {
+    const points = linePointsOf(INPUT.days);
+
+    expect(lineValueOn(points, on(4))).toBe(93.4);
+    expect(lineValueOn(points, new Date(on(4).getTime() + DAY_MS / 2))).toBe(
+      93.5,
+    );
+    expect(lineValueOn(points, on(-1))).toBeNull();
+    expect(lineValueOn(points, on(10))).toBeNull();
+  });
+
+  it("puts each badge on its place and the latest point at the end of the line", () => {
+    const { x, y } = weightChartScalesOf(INPUT, FRAME);
+    const [first] = INPUT.milestones;
+    if (first === undefined) {
+      throw new Error("The input has no milestone");
+    }
+    const plot = weightChartPlotOf(
+      { ...INPUT, milestones: [{ ...first, on: on(1), value: 94.4 }] },
+      FRAME,
+    );
+
+    expect(plot.milestones[0]).toMatchObject({ x: x(on(1)), y: y(94.4) });
+    expect(plot.latest).toEqual({ x: x(on(9)), y: y(92.6) });
   });
 
   it("places the corridor, its dotted top, the target, the start, today, the projection and its arrival", () => {
@@ -231,7 +304,6 @@ function chart(change: Partial<Parameters<typeof WeightPlanChart>[0]> = {}) {
       input={INPUT}
       empty={false}
       emptyMessage="No trend yet"
-      replayKey="a"
       info={INFO}
       aside={<span>Period</span>}
       {...change}
@@ -240,7 +312,7 @@ function chart(change: Partial<Parameters<typeof WeightPlanChart>[0]> = {}) {
 }
 
 describe("the weight chart", () => {
-  it("draws the band, the target, today, the projection, the trend in two parts, the red part and the badges, with no fill under the line", () => {
+  it("draws the band, the target, today, the projection, the weight line, its red part and the badges, with no fill under the line", () => {
     chart();
 
     expect(
@@ -253,30 +325,55 @@ describe("the weight chart", () => {
     expect(parts("weight-today")).toHaveLength(1);
     expect(parts("weight-projection")).toHaveLength(1);
     expect(parts("weight-arrival")).toHaveLength(1);
-    expect(parts("weight-trend")).toHaveLength(2);
+    expect(parts("weight-weigh-ins").length).toBeGreaterThan(0);
     expect(parts("weight-over-plan").length).toBeGreaterThan(0);
+    expect(parts("weight-trend")).toHaveLength(0);
     expect(parts("weight-milestone")).toHaveLength(1);
     expect(parts("weight-estimate")).toHaveLength(1);
     expect(screen.getByText("Target 90 kg")).toBeInTheDocument();
     expect(screen.getByText("Start 95 kg")).toBeInTheDocument();
     expect(screen.getByText("Fresh start")).toBeInTheDocument();
-    for (const path of parts("weight-trend")) {
+    for (const path of [
+      ...parts("weight-weigh-ins"),
+      ...parts("weight-over-plan"),
+    ]) {
       expect(path.getAttribute("d")).not.toMatch(/Z/);
     }
   });
 
-  it("styles the trend in the accent, the red part in the over-plan colour, thicker, and the band neutral", () => {
+  it("styles the line thin in the text colour, its red part in the over-plan colour, the badges ringed in Body step two, and the band neutral", () => {
     const rules = rulesOf(chartStyles);
     const bodyOf = (selector: string): string =>
       rules.find((rule) => rule.selector === selector)?.body ?? "";
 
-    expect(bodyOf(".trend")).toContain("var(--studio-color-coral)");
-    expect(bodyOf(".trend")).toContain("var(--studio-size-trend-line)");
-    expect(bodyOf(".over")).toContain("var(--studio-color-over-plan)");
-    expect(bodyOf(".over")).toContain("var(--studio-size-over-plan-line)");
+    expect(bodyOf(".line")).toContain("var(--studio-color-text)");
+    expect(bodyOf(".line")).toContain("var(--studio-size-weight-line)");
+    expect(bodyOf('.line[data-over="true"]')).toContain(
+      "var(--studio-color-over-plan)",
+    );
+    expect(bodyOf('.line[data-over="true"]')).not.toContain("stroke-width");
+    expect(bodyOf(".badgeRing")).toContain("var(--studio-color-window)");
+    expect(bodyOf(".badgeRing")).toContain(
+      "var(--studio-color-matrix-area-two)",
+    );
+    expect(bodyOf(".badgeNumber")).toContain("var(--studio-color-text)");
     expect(bodyOf(".band")).toContain("var(--studio-color-text)");
     expect(bodyOf(".bandEdge")).toContain("stroke-dasharray");
-    expect(bodyOf(".trend")).not.toContain("fill: var");
+    expect(bodyOf(".line")).not.toContain("fill: var");
+  });
+
+  it("puts the cursor dot on the line of the day read", () => {
+    chart();
+    const reader = document.querySelector("[aria-valuetext]");
+    fireEvent.keyDown(reader ?? document.body, { key: "End" });
+    fireEvent.keyDown(reader ?? document.body, { key: "ArrowLeft" });
+    const dot = parts("weight-cursor-dot")[0];
+    const latest = parts("weight-latest")[0];
+
+    expect(dot?.getAttribute("cy")).not.toBeNull();
+    expect(Number(dot?.getAttribute("cy"))).toBeLessThan(
+      Number(latest?.getAttribute("cy")),
+    );
   });
 
   it("shows the box of the day read with the keyboard, its date, weight, trend and corridor", () => {
@@ -327,21 +424,32 @@ describe("the weight chart", () => {
     expect(parts("weight-chart")).toHaveLength(0);
   });
 
-  it("draws the line, fades the band and pops the badges only without reduced motion", () => {
-    chart();
-    expect(calls.length).toBeGreaterThan(5);
-    expect(calls.some((element) => element.hasAttribute("data-draw"))).toBe(
-      true,
-    );
-    expect(
-      calls.filter((element) => element.hasAttribute("data-pop")).length,
-    ).toBeGreaterThanOrEqual(1);
+  it.each([false, true])(
+    "starts no animation and is complete on its first render, reduced motion %s",
+    (reducedMotion) => {
+      setViewportWidth(WIDE_VIEWPORT_WIDTH, { reducedMotion });
+      const { rerender } = chart();
 
-    calls = [];
-    setViewportWidth(WIDE_VIEWPORT_WIDTH, { reducedMotion: true });
-    chart({ replayKey: "b" });
-    expect(calls).toEqual([]);
-  });
+      expect(calls).toEqual([]);
+      expect(parts("weight-weigh-ins").length).toBeGreaterThan(0);
+      expect(parts("weight-milestone")).toHaveLength(1);
+      expect(parts("weight-latest")).toHaveLength(1);
+      expect(
+        document.querySelectorAll("[data-draw], [data-fade], [data-pop]"),
+      ).toHaveLength(0);
+      rerender(
+        <WeightPlanChart
+          title="Last 30 days"
+          summary="Ten days"
+          input={{ ...INPUT, domain: { from: on(1), to: on(12) } }}
+          empty={false}
+          emptyMessage="No trend yet"
+          info={INFO}
+        />,
+      );
+      expect(calls).toEqual([]);
+    },
+  );
 });
 
 const BARS: readonly ZeroBar[] = [
@@ -352,7 +460,7 @@ const BARS: readonly ZeroBar[] = [
     value: -0.4,
     valueLabel: "−0.4",
     valueText: "−0.4 kg",
-    strong: true,
+    role: "accent",
   },
   {
     key: "b",
@@ -361,7 +469,7 @@ const BARS: readonly ZeroBar[] = [
     value: null,
     valueLabel: "",
     valueText: "No trend this week",
-    strong: false,
+    role: "neutral",
   },
   {
     key: "c",
@@ -370,7 +478,7 @@ const BARS: readonly ZeroBar[] = [
     value: 0.2,
     valueLabel: "+0.2",
     valueText: "+0.2 kg · in progress",
-    strong: false,
+    role: "neutral",
     current: true,
   },
 ];
@@ -406,7 +514,7 @@ describe("the bars around zero", () => {
 
     const drawn = parts("zero-bar");
     expect(drawn.map((bar) => bar.getAttribute("data-mark"))).toEqual([
-      "area-three",
+      "area-two",
       "neutral",
     ]);
     expect(drawn[1]?.getAttribute("data-progress")).toBe("true");

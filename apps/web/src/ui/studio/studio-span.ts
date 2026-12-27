@@ -11,11 +11,3 @@ export function studioSpanAt(width: number, onPhone: boolean): StudioSpan {
   }
   return width >= studioSizesPx.spanRegular ? "regular" : "single";
 }
-
-export function isTightAt(span: StudioSpan): boolean {
-  return span === "regular";
-}
-
-export function fillsWindowAt(span: StudioSpan): boolean {
-  return span === "wide" || isTightAt(span);
-}

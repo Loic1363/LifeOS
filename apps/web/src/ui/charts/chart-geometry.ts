@@ -235,6 +235,18 @@ export function linePathOf(
   );
 }
 
+export function placedLinePathOf(
+  points: readonly { readonly x: number; readonly y: number }[],
+  curve: ChartCurveVariant = DEFAULT_CHART_STYLE.curve,
+): string {
+  return (
+    line<{ readonly x: number; readonly y: number }>()
+      .x((point) => point.x)
+      .y((point) => point.y)
+      .curve(CURVES[curve])([...points]) ?? ""
+  );
+}
+
 export function bandPathOf(
   points: readonly BandPoint[],
   x: TimeScale,

@@ -11,9 +11,6 @@ export const STYLE_ID_PATTERN = THEME_ID_PATTERN;
 export const LANGUAGES = ["en", "fr"] as const;
 export const DEFAULT_LANGUAGE = "en";
 
-export const DRINKS_LAYOUTS = ["tabs", "sidebar"] as const;
-export const DEFAULT_DRINKS_LAYOUT = "tabs";
-
 const SLUG_MESSAGE = "must be lower-case words joined by hyphens";
 
 export const themeIdSchema = z
@@ -28,13 +25,10 @@ export const styleIdSchema = z
 
 export const languageSchema = z.enum(LANGUAGES);
 
-export const drinksLayoutSchema = z.enum(DRINKS_LAYOUTS);
-
 export const settingsSchema = z.strictObject({
   themeId: themeIdSchema,
   styleId: styleIdSchema,
   language: languageSchema,
-  drinksLayout: drinksLayoutSchema,
 });
 
 export const settingsInputSchema = z
@@ -42,16 +36,20 @@ export const settingsInputSchema = z
     themeId: themeIdSchema.optional(),
     styleId: styleIdSchema.optional(),
     language: languageSchema.optional(),
-    drinksLayout: drinksLayoutSchema.optional(),
+    drinksLayout: z.unknown().optional(),
   })
   .refine(
     (input) => Object.values(input).some((value) => value !== undefined),
-    { error: "must hold a theme, a style, a language or a layout of Drinks" },
-  );
+    { error: "must hold a theme, a style or a language" },
+  )
+  .transform(({ themeId, styleId, language }) => ({
+    ...(themeId === undefined ? {} : { themeId }),
+    ...(styleId === undefined ? {} : { styleId }),
+    ...(language === undefined ? {} : { language }),
+  }));
 
 export type ThemeId = z.infer<typeof themeIdSchema>;
 export type StyleId = z.infer<typeof styleIdSchema>;
 export type Language = z.infer<typeof languageSchema>;
-export type DrinksLayout = z.infer<typeof drinksLayoutSchema>;
 export type SettingsInput = z.infer<typeof settingsInputSchema>;
 export type SettingsResponse = z.infer<typeof settingsSchema>;

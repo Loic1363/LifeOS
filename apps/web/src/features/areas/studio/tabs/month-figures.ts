@@ -7,7 +7,7 @@ import { toLocalDate } from "../../../../data";
 import type { Wording } from "../../../../style";
 import type { ChipTone, KeyFigureProps } from "../../../../ui";
 import { oneDecimal } from "../drinks-figures";
-import { bestInWeeks } from "../drinks-sentence";
+import { bestInWeeks } from "../drinks-weeks";
 
 export const NO_VALUE = "–";
 

@@ -27,6 +27,7 @@ import {
   morningPairsOf,
   patternCountsOf,
   patternFiguresOf,
+  weekdayBarRoleOf,
   weekdayBarsOf,
   weekdayDifferencesOf,
   weekdayExtremesOf,
@@ -34,15 +35,16 @@ import {
 } from "./patterns-view";
 import {
   journeyRingOf,
-  monthChangesOf,
   paceOf,
   planFiguresOf,
   planTimelineOf,
+  weekBarRoleOf,
   weekChangesOf,
   weeklyBarsOf,
 } from "./plan-tab-view";
 import {
   chartTicksOf,
+  milestonePlaceOf,
   milestonesWithin,
   trendChangeOf,
   weightChartOf,
@@ -203,9 +205,13 @@ describe("the milestones", () => {
     );
   });
 
-  it("draws only the milestones inside the period, on the trend line", () => {
-    const all = weightChartOf(DATA, "All", wording).input.milestones;
+  it("draws only the milestones inside the period, each on the weight line", () => {
+    const chart = weightChartOf(DATA, "All", wording).input;
+    const all = chart.milestones;
     const recent = weightChartOf(DATA, "30D", wording).input.milestones;
+    const weightOn = (date: Date): number | null =>
+      chart.days.find((each) => each.date.getTime() === date.getTime())
+        ?.weight ?? null;
 
     expect(all.map((milestone) => milestone.label)).toEqual([
       "95",
@@ -218,8 +224,33 @@ describe("the milestones", () => {
       expect(milestone.text).toBe(
         `Under ${milestone.label} kg for the first time`,
       );
-      expect(milestone.value).toBeLessThan(Number(milestone.label));
+      expect(milestone.on.getTime()).toBeLessThanOrEqual(
+        milestone.date.getTime(),
+      );
+      expect(milestone.value).toBe(weightOn(milestone.on));
     }
+  });
+
+  it("puts a badge on the weigh-in of its day, else on the nearest earlier weigh-in, else on the trend", () => {
+    const weighIns = weighInsOf([
+      weighIn("2026-11-01", 95.6),
+      weighIn("2026-11-03", 95.2),
+      weighIn("2026-11-06", 94.6),
+    ]);
+
+    expect(milestonePlaceOf(weighIns, "2026-11-03", "2026-11-01")).toEqual({
+      date: "2026-11-03",
+      kg: 95.2,
+    });
+    expect(milestonePlaceOf(weighIns, "2026-11-05", "2026-11-01")).toEqual({
+      date: "2026-11-03",
+      kg: 95.2,
+    });
+    expect(milestonePlaceOf(weighIns, "2026-11-05", "2026-11-04")).toEqual({
+      date: "2026-11-05",
+      kg: trendOn(weighIns, "2026-11-05"),
+    });
+    expect(milestonePlaceOf(weighIns, "2026-11-20", "2026-11-15")).toBeNull();
   });
 
   it("are counted from the start of the journey, a fresh start inside the period only adding its marker", () => {
@@ -337,6 +368,10 @@ describe("the Weight tab", () => {
     );
 
     expect(estimated?.estimated).toBe(91.9);
+    expect(estimated?.weight).toBe(91.9);
+    expect(notWeighed?.weight).toBeNull();
+    expect(byKey.get(BODY_TODAY)?.weight).toBe(91.4);
+    expect(days.filter((day) => day.key > BODY_TODAY).length).toBe(0);
     expect(estimated?.lines[0]).toBe("Estimated 91.9 kg");
     expect(estimated?.lines[1]).toMatch(/^Trend 91\.\d kg$/);
     expect(estimated?.lines[2]).toMatch(/^Plan \d+(\.\d)?–\d+(\.\d)? kg$/);
@@ -440,10 +475,12 @@ describe("the Plan tab", () => {
     expect(weeks).toHaveLength(14);
     expect(weeks.at(-1)?.current).toBe(true);
     expect(isoWeekdayOf(weeks[0]?.monday ?? "")).toBe(1);
-    expect(bars.bars.filter((bar) => bar.strong).length).toBeGreaterThan(0);
+    expect(
+      bars.bars.filter((bar) => bar.role === "accent").length,
+    ).toBeGreaterThan(0);
     for (const bar of bars.bars) {
       if (bar.value !== null) {
-        expect(bar.strong).toBe(bar.value <= -0.22);
+        expect(bar.role).toBe(bar.value <= -0.22 ? "accent" : "neutral");
       }
     }
     expect(bars.bars.at(-1)?.valueText).toMatch(/in progress$/);
@@ -459,18 +496,20 @@ describe("the Plan tab", () => {
       weeklyBarsOf(gap, wording).bars.some((bar) => bar.value === null),
     ).toBe(true);
     expect(
-      weeklyBarsOf(NO_PLAN, wording).bars.every((bar) => !bar.strong),
+      weeklyBarsOf(NO_PLAN, wording).bars.every(
+        (bar) => bar.role === "neutral",
+      ),
     ).toBe(true);
     expect(weeklyBarsOf(NO_WEIGHT, wording).empty).toBe(true);
   });
 
-  it("measures the change of each month for the small chart", () => {
-    const months = monthChangesOf(DATA);
-
-    expect(months).toHaveLength(12);
-    expect(months.at(-1)?.month).toBe("2026-12-01");
-    expect(months.at(-2)?.change).toBeLessThan(0);
-    expect(months[0]?.change).toBeNull();
+  it("lights a week at the needed pace or faster, and leaves a slower, a missing or a plan-less week grey", () => {
+    expect(weekBarRoleOf(-0.22, DATA.plan)).toBe("accent");
+    expect(weekBarRoleOf(-0.8, DATA.plan)).toBe("accent");
+    expect(weekBarRoleOf(-0.21, DATA.plan)).toBe("neutral");
+    expect(weekBarRoleOf(0.3, DATA.plan)).toBe("neutral");
+    expect(weekBarRoleOf(null, DATA.plan)).toBe("neutral");
+    expect(weekBarRoleOf(-0.8, NO_PLAN.plan)).toBe("neutral");
   });
 
   it("lists the start, today, the arrival and the target", () => {
@@ -593,6 +632,9 @@ describe("the Patterns tab", () => {
       valueText: "No weigh-in on this day",
     });
     expect(bars[0]?.label).toBe("Mon");
+    expect(bars.map((bar) => bar.role)).toEqual(
+      differences.map(({ mean }) => weekdayBarRoleOf(mean)),
+    );
     const extremes = weekdayExtremesOf(differences);
     expect(extremes?.lightest.weekday).not.toBe(7);
     expect(extremes?.heaviest.weekday).not.toBe(7);
@@ -650,7 +692,7 @@ describe("the Patterns tab", () => {
 });
 
 describe("the small charts of the tabs", () => {
-  it("gives Weight the latest weight and the recent trend from a floor", () => {
+  it("gives Weight the latest weight and the recent trend from a floor, every bar in the accent", () => {
     const summary = bodyTabSummaryOf("weight", DATA, wording);
 
     expect(summary).toMatchObject({
@@ -659,27 +701,59 @@ describe("the small charts of the tabs", () => {
       centered: false,
     });
     expect(summary.bars).toHaveLength(60);
-    expect(summary.bars.at(-1)?.strong).toBe(true);
+    expect(summary.bars.every((bar) => bar.role === "accent")).toBe(true);
     expect(summary.floor).toBeLessThan(91.6);
   });
 
-  it("gives Plan what is left with the headline, and the change of each month around zero", () => {
-    expect(bodyTabSummaryOf("plan", DATA, wording)).toMatchObject({
+  it("gives Plan what is left with the headline, and the 14 weeks of its chart around zero, each in the role of its bar there", () => {
+    const summary = bodyTabSummaryOf("plan", DATA, wording);
+    const weekly = weeklyBarsOf(DATA, wording).bars;
+
+    expect(summary).toMatchObject({
       value: "6.4",
       unit: "On track",
       centered: true,
     });
+    expect(summary.bars).toHaveLength(14);
+    expect(summary.bars.map((bar) => bar.key)).toEqual(
+      weekly.map((bar) => bar.key),
+    );
+    expect(summary.bars.map((bar) => bar.value)).toEqual(
+      weekly.map((bar) => bar.value ?? 0),
+    );
+    expect(summary.bars.map((bar) => bar.role)).toEqual(
+      weekly.map((bar) => bar.role),
+    );
+    expect(summary.bars.some((bar) => bar.role === "accent")).toBe(true);
+    expect(summary.bars.some((bar) => bar.role === "neutral")).toBe(true);
     expect(bodyTabSummaryOf("plan", NO_PLAN, wording).unit).toBe(
       "No weight plan",
     );
   });
 
-  it("gives Patterns the morning after drinks and the seven weekdays", () => {
-    const summary = bodyTabSummaryOf("patterns", pairedData(6, 6), wording);
+  it("gives Patterns the morning after drinks and the seven weekdays of its chart, each in the role of its bar there", () => {
+    const paired = pairedData(6, 6);
+    const summary = bodyTabSummaryOf("patterns", paired, wording);
+    const weekdays = weekdayBarsOf(weekdayDifferencesOf(paired), wording);
 
     expect(summary.value).toBe("+0.6");
     expect(summary.unit).toBe("kg after drinks");
     expect(summary.bars).toHaveLength(7);
+    expect(summary.bars.map((bar) => bar.role)).toEqual(
+      weekdays.map((bar) => bar.role),
+    );
+    expect(summary.bars.map((bar) => bar.value)).toEqual(
+      weekdays.map((bar) => bar.value ?? 0),
+    );
+  });
+
+  it("lights a weekday lighter than the trend by a tenth or more, and leaves zero, a gain and a missing weekday grey", () => {
+    expect(weekdayBarRoleOf(-0.3)).toBe("accent");
+    expect(weekdayBarRoleOf(-0.06)).toBe("accent");
+    expect(weekdayBarRoleOf(-0.04)).toBe("neutral");
+    expect(weekdayBarRoleOf(0)).toBe("neutral");
+    expect(weekdayBarRoleOf(0.2)).toBe("neutral");
+    expect(weekdayBarRoleOf(null)).toBe("neutral");
   });
 
   it("shows dashes without a weight", () => {

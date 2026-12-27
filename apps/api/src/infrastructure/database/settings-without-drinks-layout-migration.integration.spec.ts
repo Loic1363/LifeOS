@@ -4,7 +4,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { testDatabaseUrl } from "../../../test/integration/test-database.js";
 
-const SCRATCH_SCHEMA = "drinks_layout_check";
+const SCRATCH_SCHEMA = "drinks_layout_removal_check";
 const EARLIER_MIGRATIONS = [
   "20261111200122_daily_log",
   "20261112145248_weight_plan_and_running_goal",
@@ -34,8 +34,11 @@ const EARLIER_MIGRATIONS = [
   "20261216180000_statistics_start",
   "20261216210000_statistics_chart",
   "20261219120000_interface_language",
+  "20261221180000_drinks_layout",
+  "20261223180000_sleep_goals",
+  "20261224120000_event_day_off",
 ];
-const MIGRATION = "20261221180000_drinks_layout";
+const MIGRATION = "20261227120000_drop_drinks_layout";
 const SETTINGS_ROW =
   "SELECT id, theme_id, style_id, language, statistics_from, created_at, updated_at FROM app_settings";
 
@@ -79,32 +82,32 @@ afterAll(async () => {
   await client.end();
 });
 
-describe("the migration of the layout of Drinks", () => {
-  it("keeps the settings row as it is and starts on the tabs", async () => {
+async function settingsColumns(): Promise<readonly string[]> {
+  return (
+    await rows(
+      `SELECT column_name FROM information_schema.columns WHERE table_schema = '${SCRATCH_SCHEMA}' AND table_name = 'app_settings' ORDER BY column_name`,
+    )
+  ).map((row) => String(row["column_name"]));
+}
+
+describe("the migration that removes the layout of Drinks", () => {
+  it("keeps the settings row as it is, whatever layout it held, and drops the column", async () => {
     await client.query(
-      "UPDATE app_settings SET theme_id = 'default-dark', style_id = 'studio', language = 'fr' WHERE id = 1",
+      "UPDATE app_settings SET theme_id = 'default-dark', style_id = 'studio', language = 'fr', drinks_layout = 'sidebar' WHERE id = 1",
     );
     const before = await rows(SETTINGS_ROW);
 
     await migrate();
 
     expect(await rows(SETTINGS_ROW)).toEqual(before);
-    expect(await rows("SELECT drinks_layout FROM app_settings")).toEqual([
-      { drinks_layout: "tabs" },
+    expect(await settingsColumns()).toEqual([
+      "created_at",
+      "id",
+      "language",
+      "statistics_from",
+      "style_id",
+      "theme_id",
+      "updated_at",
     ]);
-  });
-
-  it("stores the sidebar and refuses an empty layout", async () => {
-    await migrate();
-    await client.query(
-      "UPDATE app_settings SET drinks_layout = 'sidebar' WHERE id = 1",
-    );
-
-    expect(await rows("SELECT drinks_layout FROM app_settings")).toEqual([
-      { drinks_layout: "sidebar" },
-    ]);
-    await expect(
-      client.query("UPDATE app_settings SET drinks_layout = NULL WHERE id = 1"),
-    ).rejects.toThrow();
   });
 });

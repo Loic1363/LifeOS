@@ -1,9 +1,15 @@
-import type { BandPoint, TimePoint } from "../../charts/chart-geometry";
+import type { ChartCurveVariant } from "../../../style";
+import {
+  placedLinePathOf,
+  type BandPoint,
+  type TimePoint,
+} from "../../charts/chart-geometry";
 import { splitAtCorridor } from "../../charts/corridor-segments";
 
 export interface WeightChartDay {
   readonly key: string;
   readonly date: Date;
+  readonly weight: number | null;
   readonly trend: number | null;
   readonly estimated: number | null;
   readonly title: string;
@@ -19,6 +25,7 @@ export interface WeightChartMark {
 export interface WeightChartMilestone {
   readonly key: string;
   readonly date: Date;
+  readonly on: Date;
   readonly value: number;
   readonly label: string;
   readonly title: string;
@@ -63,7 +70,7 @@ export interface WeightChartFrame {
   readonly latestRoom: number;
 }
 
-export interface TrendSegment {
+export interface LineSegment {
   readonly key: string;
   readonly path: string;
   readonly over: boolean;
@@ -79,9 +86,8 @@ export interface WeightChartPlot {
   readonly plotRight: number;
   readonly plotTop: number;
   readonly plotBottom: number;
-  readonly trend: readonly TrendSegment[];
-  readonly over: readonly TrendSegment[];
-  readonly trendLength: number;
+  readonly line: readonly LineSegment[];
+  readonly latest: { readonly x: number; readonly y: number } | null;
   readonly bandPath: string | null;
   readonly bandTopPath: string | null;
   readonly target: {
@@ -133,34 +139,35 @@ function pathThrough(
     .join(" ");
 }
 
-function lengthOf(
-  points: readonly { readonly x: number; readonly y: number }[],
-): number {
-  return points.slice(1).reduce((total, point, index) => {
-    const previous = points[index] ?? point;
-    return total + Math.hypot(point.x - previous.x, point.y - previous.y);
-  }, 0);
+export function linePointsOf(
+  days: readonly WeightChartDay[],
+): readonly TimePoint[] {
+  return days.flatMap((day) =>
+    day.weight === null ? [] : [{ date: day.date, value: day.weight }],
+  );
 }
 
-export function trendRunsOf(
-  days: readonly WeightChartDay[],
-): readonly (readonly TimePoint[])[] {
-  const runs: TimePoint[][] = [];
-  let current: TimePoint[] = [];
-  for (const day of days) {
-    if (day.trend === null) {
-      if (current.length > 0) {
-        runs.push(current);
-      }
-      current = [];
-    } else {
-      current.push({ date: day.date, value: day.trend });
-    }
+export function lineValueOn(
+  points: readonly TimePoint[],
+  date: Date,
+): number | null {
+  const time = timeOf(date);
+  const nextIndex = points.findIndex((point) => timeOf(point.date) >= time);
+  const next = points[nextIndex];
+  if (next === undefined) {
+    return null;
   }
-  if (current.length > 0) {
-    runs.push(current);
+  if (timeOf(next.date) === time) {
+    return next.value;
   }
-  return runs;
+  const previous = points[nextIndex - 1];
+  if (previous === undefined) {
+    return null;
+  }
+  const share =
+    (time - timeOf(previous.date)) /
+    (timeOf(next.date) - timeOf(previous.date));
+  return previous.value + (next.value - previous.value) * share;
 }
 
 export function keptApart<Item extends { readonly x: number }>(
@@ -265,6 +272,7 @@ function bandPathsOf(
 export function weightChartPlotOf(
   input: WeightChartInput,
   frame: WeightChartFrame,
+  curve: ChartCurveVariant = "smooth",
 ): WeightChartPlot {
   const { x, y } = weightChartScalesOf(input, frame);
   const plotLeft = frame.left;
@@ -275,30 +283,24 @@ export function weightChartPlotOf(
     x: x(point.date),
     y: y(point.value),
   });
-  const runs = trendRunsOf(input.days);
-  const segments = runs.flatMap((run, runIndex) =>
-    splitAtCorridor(run, input.band, ["above"]).map((segment, index) => ({
-      key: `${String(runIndex)}-${String(index)}`,
-      path: pathThrough(segment.points.map(place)),
+  const points = linePointsOf(input.days);
+  const line = splitAtCorridor(points, input.band, ["above"]).map(
+    (segment, index) => ({
+      key: String(index),
+      path: placedLinePathOf(segment.points.map(place), curve),
       over: segment.outside,
-    })),
+    }),
   );
-  const trend = runs.map((run, index) => ({
-    key: String(index),
-    path: pathThrough(run.map(place)),
-    over: false,
-  }));
   const bandPaths = bandPathsOf(input.band, x, y);
   const projection = input.projection.map(place);
-  const latestRun = runs.at(-1);
-  const latestPoint = latestRun?.at(-1);
+  const latestPoint = points.at(-1);
   const latest = latestPoint === undefined ? null : place(latestPoint);
   const placedMilestones = keptApart(
     input.milestones
       .filter((milestone) => inside(milestone.date, input))
       .map((milestone) => ({
         ...milestone,
-        x: x(milestone.date),
+        x: x(milestone.on),
         y: y(milestone.value),
       }))
       .filter(
@@ -325,12 +327,8 @@ export function weightChartPlotOf(
     plotRight,
     plotTop,
     plotBottom,
-    trend,
-    over: segments.filter((segment) => segment.over),
-    trendLength: runs.reduce(
-      (total, run) => total + lengthOf(run.map(place)),
-      0,
-    ),
+    line,
+    latest,
     bandPath: bandPaths.area,
     bandTopPath: bandPaths.top,
     target:

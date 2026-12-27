@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { goalsSchema } from "@lifeos/contracts";
 import { FakeApi } from "../../test/fake-api";
@@ -618,7 +618,7 @@ const SLEEP_FACTS_IN_TABS: readonly Omit<Fact, "atlas">[] = [
 interface Reading {
   readonly fact: string;
   readonly atlas: readonly [chart: string, reading: RegExp];
-  readonly studio: readonly [
+  readonly studio?: readonly [
     on: string,
     chart: string,
     reading: RegExp,
@@ -633,21 +633,11 @@ const DRINKS_READINGS: readonly Reading[] = [
       "Alcoholic drinks per week · last 12 weeks",
       /^W46 · 9 Nov – 15 Nov: 3 drinks · 1\.5 L of beer$/,
     ],
-    studio: [
-      "drinks",
-      "Drinks per week",
-      /^W46 · 9 Nov – 15 Nov: 3 drinks · 1\.5 L of beer$/,
-    ],
   },
   {
     fact: "the logged days of a week",
     atlas: [
       "Alcohol-free days per week · last 12 weeks",
-      /6 alcohol-free days · 7 days logged$/,
-    ],
-    studio: [
-      "alcohol-free",
-      "Alcohol-free days per week",
       /6 alcohol-free days · 7 days logged$/,
     ],
   },
@@ -657,21 +647,14 @@ const DRINKS_READINGS: readonly Reading[] = [
       "Alcohol energy per week · last 12 weeks",
       /^W46 .*: 645 kcal · 0\.08 kg$/,
     ],
-    studio: [
-      "energy",
-      "Alcohol energy per week",
-      /^W46 .*: 645 kcal · 0\.08 kg$/,
-    ],
   },
   {
     fact: "the water of a day",
     atlas: ["Water per day · last 30 days", /^Tue 17 Nov: 1\.25 L$/],
-    studio: ["water", "Water per day", /^Tue 17 Nov: 1\.25 L$/],
   },
   {
     fact: "the coffee of a day",
     atlas: ["Coffee per day · last 30 days", /^Tue 17 Nov: 2 cups$/],
-    studio: ["coffee", "Coffee per day", /^Tue 17 Nov: 2 cups$/],
   },
 ];
 
@@ -713,12 +696,11 @@ async function shownOn(
   area: string,
   styleId: "atlas" | "studio",
   view?: string,
-  drinksLayout: "tabs" | "sidebar" = "sidebar",
 ): Promise<HTMLElement> {
   renderStyled(
     api,
     `/areas/${area}${view === undefined ? "" : `?view=${view}`}`,
-    { styleId, drinksLayout },
+    { styleId },
   );
   const main = await screen.findByRole("main");
   await vi.waitFor(() => {
@@ -785,12 +767,14 @@ describe.each([
       facts.filter((each) => !atlas.includes(each.atlas)).map((f) => f.fact),
     ).toEqual([]);
   });
+});
 
-  it.each([...new Set(facts.map(({ on }) => on))])(
-    "keep their place in Studio on %s",
+describe("the facts of sleep in Studio", () => {
+  it.each([...new Set(SLEEP_FACTS.map(({ on }) => on))])(
+    "keep their place on %s",
     async (view) => {
-      const main = await shownOn(area, "studio", view);
-      const boxes = facts.flatMap(({ on, inBoxOf }) =>
+      const main = await shownOn("sleep", "studio", view);
+      const boxes = SLEEP_FACTS.flatMap(({ on, inBoxOf }) =>
         on === view && inBoxOf !== undefined
           ? readAllDays(within(main).getByRole("figure", { name: inBoxOf }))
           : [],
@@ -798,9 +782,9 @@ describe.each([
       const studio = [spokenTextOf(main), ...boxes].join("\n");
 
       expect(
-        facts
-          .filter((each) => each.on === view && !studio.includes(each.studio))
-          .map(({ fact }) => fact),
+        SLEEP_FACTS.filter(
+          (each) => each.on === view && !studio.includes(each.studio),
+        ).map(({ fact }) => fact),
       ).toEqual([]);
     },
   );
@@ -810,7 +794,7 @@ describe("the facts of drinks in tabs", () => {
   const inTabs = [...DRINKS_FACTS_IN_TABS, ...SIDEBAR_FACTS_IN_TABS];
 
   async function tabShown(tab: string): Promise<HTMLElement> {
-    const main = await shownOn("drinks", "studio", tab, "tabs");
+    const main = await shownOn("drinks", "studio", tab);
     await vi.waitFor(() => {
       expect(main).not.toHaveTextContent("–");
       expect(main.querySelector('[data-part="matrix-day"]')).not.toBeNull();
@@ -899,8 +883,8 @@ describe.each([
   ["sleep", SLEEP_READINGS],
 ] as const)("the charts of %s", (area, readings) => {
   it.each(readings)(
-    "give $fact in Atlas and in Studio, with the keyboard",
-    async ({ atlas, studio }) => {
+    "give $fact in Atlas, with the keyboard",
+    async ({ atlas }) => {
       const [atlasChart, atlasReading] = atlas;
       await shownOn(area, "atlas");
       expect(
@@ -908,10 +892,19 @@ describe.each([
           atlasReading.test(text),
         ),
       ).toBe(true);
+    },
+  );
+});
 
-      cleanup();
+describe("the charts of sleep in Studio", () => {
+  it.each(SLEEP_READINGS)(
+    "give $fact, with the keyboard",
+    async ({ studio }) => {
+      if (studio === undefined) {
+        throw new Error("A sleep reading has its place in Studio");
+      }
       const [view, studioChart, studioReading, by] = studio;
-      await shownOn(area, "studio", view);
+      await shownOn("sleep", "studio", view);
       const figure = screen.getByRole("figure", { name: studioChart });
       expect(
         (by === "days" ? readAllDays(figure) : readAll(figure)).some((text) =>

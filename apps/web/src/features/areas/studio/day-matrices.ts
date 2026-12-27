@@ -4,16 +4,12 @@ import type { Wording } from "../../../style";
 import {
   AMOUNT_SCALE,
   amountMarkOf,
-  drinksMarkOf,
   type DayMatrixProps,
   type MatrixMark,
   type LegendEntry,
   type MatrixDay,
 } from "../../../ui";
-import { dailyFigureOf, total } from "./drinks-figures";
-
-export type MatrixView =
-  "drinks" | "alcohol-free" | "water" | "coffee" | "soda" | "energy";
+import { total } from "./drinks-figures";
 
 export type MatrixFigures = Omit<DayMatrixProps, "emptyMessage">;
 
@@ -51,83 +47,10 @@ export function isInCurrentStretch(
   );
 }
 
-function drinksReading({ messages }: Wording): Reading {
-  const { matrix, week } = messages.studioDrinks;
-  return {
-    figureOf: ({ alcoholicDrinks }) => ({
-      mark: drinksMarkOf(alcoholicDrinks),
-      text: alcoholicDrinks > 0 ? week.drinks(alcoholicDrinks) : week.free,
-    }),
-    legend: [
-      {
-        marks: ["drinks-one", "drinks-two", "drinks-three"],
-        label: matrix.drinkLevels,
-      },
-      { marks: ["free"], label: week.free },
-    ],
-    summaryOf: (period, logged, notLogged) =>
-      matrix.drinksSummary(period, {
-        drinks: total(logged.map((day) => day.alcoholicDrinks)),
-        withDrinks: logged.filter((day) => !isFree(day)).length,
-        free: logged.filter(isFree).length,
-        notLogged,
-      }),
-  };
-}
-
-function alcoholFreeReading(
-  stretch: AlcoholFreeStretchResponse | undefined,
-  { messages }: Wording,
-): Reading {
-  const { matrix, week } = messages.studioDrinks;
-  const current = (day: DaySummary): boolean =>
-    isInCurrentStretch(day, stretch);
-  return {
-    figureOf: (day) =>
-      !isFree(day)
-        ? { mark: "drank", text: week.drinks(day.alcoholicDrinks) }
-        : current(day)
-          ? { mark: "stretch", text: week.free, detail: matrix.currentStretch }
-          : { mark: "free", text: week.free },
-    legend: [
-      { marks: ["stretch"], label: matrix.currentStretch },
-      { marks: ["free"], label: week.free },
-      { marks: ["drank"], label: matrix.withDrinks },
-    ],
-    summaryOf: (period, logged, notLogged) =>
-      matrix.alcoholFreeSummary(period, {
-        free: logged.filter(isFree).length,
-        stretch: logged.filter(current).length,
-        withDrinks: logged.filter((day) => !isFree(day)).length,
-        notLogged,
-      }),
-  };
-}
-
 export interface Amount {
   readonly value: (day: DaySummary) => number;
   readonly text: (value: number) => string;
   readonly detail?: (day: DaySummary) => string;
-}
-
-function amountOf(
-  view: "water" | "coffee" | "soda" | "energy",
-  wording: Wording,
-): Amount {
-  if (view !== "energy") {
-    return dailyFigureOf(view, wording);
-  }
-  const { formatKilocalories } = wording.formats;
-  const { energyParts } = wording.messages.studioDrinks.matrix;
-  return {
-    value: (day) => day.alcoholicKcal + day.sugaryKcal,
-    text: formatKilocalories,
-    detail: (day) =>
-      energyParts(
-        formatKilocalories(day.alcoholicKcal),
-        formatKilocalories(day.sugaryKcal),
-      ),
-  };
 }
 
 export function amountReading(
@@ -158,22 +81,6 @@ export function amountReading(
       });
     },
   };
-}
-
-function readingOf(
-  view: MatrixView,
-  history: readonly DaySummary[],
-  stretch: AlcoholFreeStretchResponse | undefined,
-  wording: Wording,
-): Reading {
-  switch (view) {
-    case "drinks":
-      return drinksReading(wording);
-    case "alcohol-free":
-      return alcoholFreeReading(stretch, wording);
-    default:
-      return amountReading(amountOf(view, wording), history, wording);
-  }
 }
 
 export function matrixFiguresOf(
@@ -235,19 +142,4 @@ export function matrixFiguresOf(
           );
     },
   };
-}
-
-export function dayMatrixOf(
-  view: MatrixView,
-  history: readonly DaySummary[],
-  stretch: AlcoholFreeStretchResponse | undefined,
-  wording: Wording,
-): MatrixFigures {
-  const { matrix } = wording.messages.studioDrinks;
-  return matrixFiguresOf(
-    readingOf(view, history, stretch, wording),
-    view === "energy" ? matrix.energySince : matrix.since,
-    history,
-    wording,
-  );
 }

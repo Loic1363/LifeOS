@@ -66,7 +66,6 @@ describe("createSettings", () => {
       themeId: "pixel-art",
       styleId: "studio",
       language: "en",
-      drinksLayout: "tabs",
       statisticsFrom: null,
     } as const;
 
@@ -79,7 +78,6 @@ describe("createSettings", () => {
         themeId: "Default Dark",
         styleId: "Source",
         language: "en",
-        drinksLayout: "tabs",
         statisticsFrom: null,
       }),
     ).toEqual({
@@ -96,7 +94,6 @@ describe("createSettings", () => {
       themeId: "default",
       styleId: "atlas",
       language: "en",
-      drinksLayout: "tabs",
       statisticsFrom: null,
     });
   });
@@ -107,7 +104,6 @@ describe("changedSettings", () => {
     themeId: "default-dark",
     styleId: "classic",
     language: "en",
-    drinksLayout: "tabs",
     statisticsFrom: LATE_NOVEMBER,
   } as const;
 
@@ -129,13 +125,6 @@ describe("changedSettings", () => {
     expect(changedSettings(current, { language: "fr" })).toEqual({
       ok: true,
       value: { ...current, language: "fr" },
-    });
-  });
-
-  it("changes the layout of Drinks only and keeps the rest", () => {
-    expect(changedSettings(current, { drinksLayout: "sidebar" })).toEqual({
-      ok: true,
-      value: { ...current, drinksLayout: "sidebar" },
     });
   });
 

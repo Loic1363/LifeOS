@@ -9,7 +9,7 @@ import type { StudioColors } from "./studio-tokens";
 type Named = readonly (readonly [string, string])[];
 
 function textPairs(colors: StudioColors): readonly ContrastPair[] {
-  const { current, pill } = colors;
+  const { pill } = colors;
   const surfaces: Named = [
     ["the window", colors.window],
     ["the raised surface", colors.raised],
@@ -31,15 +31,6 @@ function textPairs(colors: StudioColors): readonly ContrastPair[] {
     ...contrastPairsBetween("text", "worse pill", colors.worsePill.text, [
       ["its fill", colors.worsePill.surface],
     ]),
-    ...contrastPairsBetween("text", "current entry", current.text, [
-      ["its fill", current.surface],
-    ]),
-    ...contrastPairsBetween(
-      "text",
-      "count of the current entry",
-      current.count,
-      [["its fill", current.surface]],
-    ),
     ...Object.entries(pill).flatMap(([tone, pair]) =>
       contrastPairsBetween("text", `${tone} pill`, pair.text, [
         ["its fill", pair.surface],

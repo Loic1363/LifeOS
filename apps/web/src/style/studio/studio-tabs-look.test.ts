@@ -799,8 +799,39 @@ describe("the colors of Body in tabs", () => {
       for (const step of steps) {
         expect(hueGapOf(colors.overPlan, step)).toBeGreaterThanOrEqual(30);
       }
-      expect(studioTabsSizesPx.overPlanLine).toBeGreaterThan(
-        studioTabsSizesPx.trendLine,
+    },
+  );
+
+  it.each(themes)(
+    "draws the weight line as thin as the line of the other styles, in a text colour at 3 : 1 on the panel in $id",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme, "body");
+
+      expect(`${String(studioTabsSizesPx.weightLine)}px`).toBe(
+        theme.chart.lineWidth,
+      );
+      expect(contrastRatio(colors.text, colors.window)).toBeGreaterThanOrEqual(
+        LEAST_MARK_CONTRAST,
+      );
+    },
+  );
+
+  it.each(themes)(
+    "draws the milestone rings and the accent bars in Body step two, at 3 : 1 on the panel and apart from the neutral grey, in $id",
+    ({ theme }) => {
+      const { colors } = studioTabsLookOf(theme, "body");
+      const { two } = studioTabsAreaAccents.body[theme.scheme].steps;
+
+      expect(colors.matrix.area.two).toBe(two);
+      expect(two).toBe(theme.scheme === "dark" ? "#d86e41" : "#b0480c");
+      expect(contrastRatio(two, colors.window)).toBeGreaterThanOrEqual(
+        LEAST_MARK_CONTRAST,
+      );
+      expect(
+        contrastRatio(colors.matrix.neutral, colors.window),
+      ).toBeGreaterThanOrEqual(LEAST_MARK_CONTRAST);
+      expect(colorDistance(two, colors.matrix.neutral)).toBeGreaterThanOrEqual(
+        20,
       );
     },
   );

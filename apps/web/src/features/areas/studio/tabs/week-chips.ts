@@ -1,7 +1,7 @@
 import type { GoalsResponse, WeekProgressResponse } from "@lifeos/contracts";
 import type { Wording } from "../../../../style";
 import type { FigureChip, TrackColumn } from "../../../../ui";
-import { limitStandingOf } from "../drinks-sentence";
+import { limitStandingOf } from "../drinks-weeks";
 import { oneDecimal } from "../drinks-figures";
 import type { PeriodAverage } from "../recent-averages";
 

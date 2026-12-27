@@ -17,5 +17,5 @@ export {
   type Language,
 } from "./languages";
 export type { Messages } from "./messages/en";
-export type { DayAmounts, LimitStanding } from "./messages/en/studio-drinks";
+export type { LimitStanding } from "./messages/en/studio-drinks";
 export type { Comparison } from "./messages/en/studio-sleep-tabs";

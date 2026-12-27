@@ -1,7 +1,7 @@
 # ADR-0048 — Tabs on a Studio page
 
 ## Status
-Accepted. Amends ADR-0046.
+Accepted, amended by ADR-0054
 
 ## Context
 ADR-0046 made the Studio sidebar drill down into any page with sub-pages. For Drinks, the project lead preferred the layout of direction B: a few tabs at the top that already show their value and a small chart, joined to a large panel. He wants to compare both layouts in daily use before choosing.

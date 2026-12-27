@@ -1,15 +1,9 @@
-import type { CalendarDateText } from "@lifeos/contracts";
-import {
-  addDays,
-  addMonths,
-  isoWeekOf,
-  monthEndOf,
-  monthStartOf,
-  toLocalDate,
-} from "../../../../data";
+import type { CalendarDateText, WeightPlanResponse } from "@lifeos/contracts";
+import { addDays, isoWeekOf, toLocalDate } from "../../../../data";
 import type { Wording } from "../../../../style";
 import {
   areaMarkOf,
+  type BarRole,
   type ComparedBar,
   type KeyFigureProps,
   type TimelineRow,
@@ -42,7 +36,6 @@ import {
 } from "./body-trend";
 
 export const PLAN_WEEKS = 14;
-export const PLAN_MONTHS = 12;
 
 const PERCENT = 100;
 const HUNDREDTHS = 100;
@@ -267,12 +260,19 @@ export function weekChangesOf(data: BodyTabData): readonly WeekChange[] {
   });
 }
 
-function atNeededPace(
-  change: number,
-  needed: number | null,
-  wanted: number,
-): boolean {
-  return needed !== null && wanted !== 0 && change * wanted >= needed * wanted;
+export function weekBarRoleOf(
+  change: number | null,
+  plan: WeightPlanResponse,
+): BarRole {
+  const needed = neededPaceOf(plan);
+  const neededKg = needed.kind === "pace" ? needed.kgPerWeek : null;
+  const wanted = wantedSignOf(plan);
+  return change !== null &&
+    neededKg !== null &&
+    wanted !== 0 &&
+    change * wanted >= neededKg * wanted
+    ? "accent"
+    : "neutral";
 }
 
 export interface WeeklyBars {
@@ -284,9 +284,6 @@ export interface WeeklyBars {
 export function weeklyBarsOf(data: BodyTabData, wording: Wording): WeeklyBars {
   const { formats, messages } = wording;
   const words = messages.studioBodyTabs.plan;
-  const needed = neededPaceOf(data.plan);
-  const neededKg = needed.kind === "pace" ? needed.kgPerWeek : null;
-  const wanted = wantedSignOf(data.plan);
   const weeks = weekChangesOf(data);
   const bars = weeks.map(({ monday, change, current }): ZeroBar => {
     const label = formats.formatWeekNumber(isoWeekOf(monday));
@@ -301,7 +298,7 @@ export function weeklyBarsOf(data: BodyTabData, wording: Wording): WeeklyBars {
         change === null
           ? words.noWeek
           : words.weekValue(changeText(change, wording), current),
-      strong: change !== null && atNeededPace(change, neededKg, wanted),
+      role: weekBarRoleOf(change, data.plan),
       current,
     };
   });
@@ -311,31 +308,6 @@ export function weeklyBarsOf(data: BodyTabData, wording: Wording): WeeklyBars {
     summary: present === 0 ? words.noWeekly : words.weeklySummary(present),
     empty: present === 0,
   };
-}
-
-export interface MonthChange {
-  readonly month: CalendarDateText;
-  readonly change: number | null;
-}
-
-export function monthChangesOf(data: BodyTabData): readonly MonthChange[] {
-  const weighIns = weighInsOf(data.weights);
-  const thisMonth = monthStartOf(data.today);
-  const months = Array.from({ length: PLAN_MONTHS + 1 }, (_, index) =>
-    addMonths(thisMonth, index - PLAN_MONTHS),
-  );
-  const ends = months.map((month) => {
-    const end = monthEndOf(month);
-    return latestTrendIn(weighIns, month, end > data.today ? data.today : end);
-  });
-  return months.slice(1).map((month, index) => {
-    const end = ends[index + 1] ?? null;
-    const before = ends[index] ?? null;
-    return {
-      month,
-      change: end === null || before === null ? null : end - before,
-    };
-  });
 }
 
 export function planTimelineOf(

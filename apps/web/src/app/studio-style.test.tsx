@@ -1,11 +1,10 @@
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeApi } from "../../test/fake-api";
 import { leftoverEnglishIn } from "../../test/leftover-english";
 import {
   fillDrinks,
   fillSleep,
-  monthOfDrinks,
   renderStyled,
   STUDIO_TODAY,
 } from "../../test/studio-fixtures";
@@ -14,7 +13,7 @@ import {
   setViewportWidth,
   WIDE_VIEWPORT_WIDTH,
 } from "../../test/viewport";
-import { DRINKS_VIEWS } from "../features/areas/studio/drinks-views";
+import { DRINKS_TABS } from "../features/areas/studio/tabs/drinks-tabs";
 import { SLEEP_TABS } from "../features/areas/studio/sleep/sleep-tabs";
 
 let api: FakeApi;
@@ -30,13 +29,6 @@ async function settled(): Promise<HTMLElement> {
   });
   return main;
 }
-
-const SERVER_ERROR = {
-  error: { code: "internal_error", message: "Failed", issues: [] },
-};
-
-const requestedPath = (asked: RequestInfo | URL): string =>
-  asked instanceof Request ? asked.url : String(asked);
 
 const withoutIds = (html: string): string =>
   html.replace(/_r_[a-z0-9]+_/g, "id").replace(/ data-entrance="[a-z]+"/g, "");
@@ -197,340 +189,11 @@ describe("the pages Studio does not redesign", () => {
   });
 });
 
-describe("Drinks in Studio", () => {
-  it("opens on the overview: strip, sentence, chart, week, ring, month and thirty days", async () => {
-    renderStyled(api, "/areas/drinks", { styleId: "studio" });
-    const main = await settled();
-
-    expect(
-      within(main).getByRole("heading", { level: 1, name: "Drinks" }),
-    ).toBeVisible();
-    expect(within(main).getByText("Wednesday 18 November 2026")).toBeVisible();
-    expect(
-      within(
-        within(main).getByRole("group", { name: "Choose a day" }),
-      ).getAllByRole("button"),
-    ).toHaveLength(14);
-    expect(main.querySelector('[data-part="sentence"]')).toHaveTextContent(
-      "You have been alcohol-free for 7 days and counted 3 alcohol-free days this week.",
-    );
-    expect(
-      within(main)
-        .getAllByRole("heading", { level: 2 })
-        .map((heading) => heading.textContent),
-    ).toEqual([
-      "Drinks per week",
-      "This week, day by day",
-      "Alcohol-free",
-      "November so far",
-      "Last 30 days",
-    ]);
-    expect(
-      [...main.querySelectorAll('[data-part="column"]')]
-        .map((column) => column.getAttribute("data-state"))
-        .slice(-3),
-    ).toEqual(["plain", "highlighted", "in-progress"]);
-    expect(main).toHaveTextContent("7 d15 h 00 min");
-    expect(
-      screen.getByRole("navigation", { name: "Drinks pages" }).textContent,
-    ).toBe(
-      "OverviewAlcohol, this monthDrinks 6Alcohol-free days 14Energy 1,290Other drinks, todayWater 1 LCoffee 1Soda 0 clBody, this monthWeight +0.2 kg",
-    );
-    expect(main).toHaveTextContent("Limit 2");
-    expect(main).toHaveTextContent("Standard units11.8");
-    expect(main).toHaveTextContent("L on average over 29 days");
-  });
-
-  it("leaves the units and the average water to their pages when the columns are narrow", async () => {
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1008);
-    renderStyled(api, "/areas/drinks", { styleId: "studio" });
-    const main = await settled();
-
-    expect(studioWindow()).toHaveAttribute("data-span", "regular");
-    expect(main).not.toHaveTextContent("Standard units");
-    expect(main).toHaveTextContent("1 L today, 1.5 L at most");
-    vi.restoreAllMocks();
-  });
-
-  it("gives the two goals on their pages, and says when they are not set", async () => {
-    renderStyled(api, "/areas/drinks?view=drinks", { styleId: "studio" });
-    expect(await settled()).toHaveTextContent("Weekly limit2 drinks");
-    cleanup();
-    renderStyled(api, "/areas/drinks?view=alcohol-free", { styleId: "studio" });
-    const free = await settled();
-    expect(free).toHaveTextContent("Target 5");
-    expect(free).toHaveTextContent("Weekly target5 days");
-    cleanup();
-
-    api.setGoals({ weeklyDrinkLimit: null, weeklyAlcoholFreeDays: null });
-    for (const [view, text] of [
-      ["drinks", "Weekly limitNot set"],
-      ["alcohol-free", "Weekly targetNot set"],
-    ] as const) {
-      renderStyled(api, `/areas/drinks?view=${view}`, { styleId: "studio" });
-      const main = await settled();
-      await vi.waitFor(() => {
-        expect(main).toHaveTextContent(text);
-      });
-      cleanup();
-    }
-  });
-
-  it("follows the chosen day in the date, the sentence and the week, and leaves the month on today", async () => {
-    renderStyled(api, "/areas/drinks", { styleId: "studio" });
-    const main = await settled();
-
-    fireEvent.click(
-      within(main).getByRole("button", {
-        name: "Tuesday 10 November: 3 drinks",
-      }),
-    );
-
-    expect(within(main).getByText("Tuesday 10 November 2026")).toBeVisible();
-    expect(main.querySelector('[data-part="sentence"]')).toHaveTextContent(
-      /^On Tuesday 10 November, you had 3 drinks with/,
-    );
-    const week = within(main).getByRole("region", {
-      name: "That week, day by day",
-    });
-    expect(within(week).getAllByRole("listitem")).toHaveLength(7);
-    expect(week).toHaveTextContent("9 Nov to 15 Nov");
-    expect(
-      within(main).getByRole("region", { name: "November so far" }),
-    ).toBeVisible();
-  });
-
-  it("keeps the open page in the address, and an unknown one opens the overview", async () => {
-    const router = renderStyled(api, "/areas/drinks?view=water", {
-      styleId: "studio",
-    });
-    const main = await settled();
-    expect(
-      within(main).getByRole("heading", { level: 1, name: "Water" }),
-    ).toBeVisible();
-
-    fireEvent.click(screen.getByRole("link", { name: /^Coffee/ }));
-    await within(main).findByRole("heading", { level: 1, name: "Coffee" });
-    expect(router.state.location.search).toBe("?view=coffee");
-    fireEvent.click(screen.getByRole("link", { name: "Overview" }));
-    await within(main).findByRole("heading", { level: 1, name: "Drinks" });
-    expect(router.state.location.search).toBe("");
-
-    cleanup();
-    renderStyled(api, "/areas/drinks?view=lemonade", { styleId: "studio" });
-    expect(
-      within(await settled()).getByRole("heading", {
-        level: 1,
-        name: "Drinks",
-      }),
-    ).toBeVisible();
-  });
-
-  it("opens the goals, and the day of the last drink on Today", async () => {
-    const router = renderStyled(api, "/areas/drinks", { styleId: "studio" });
-    const main = await settled();
-
-    fireEvent.click(within(main).getByRole("button", { name: "Edit goals" }));
-    expect(
-      await screen.findByRole("dialog", { name: "Goals" }),
-    ).toBeInTheDocument();
-    fireEvent.click(
-      within(main).getByRole("button", { name: "Edit last drink" }),
-    );
-    await vi.waitFor(() => {
-      expect(router.state.location.pathname).toBe("/");
-    });
-  });
-
-  it("says what it cannot know: no drink, no goal, no impact, a failed answer", async () => {
-    api = new FakeApi(STUDIO_TODAY);
-    api.setGoals({ weeklyDrinkLimit: null, weeklyAlcoholFreeDays: null });
-    api.install();
-    renderStyled(api, "/areas/drinks", { styleId: "studio" });
-    const main = await settled();
-    await vi.waitFor(() => {
-      expect(main).toHaveTextContent("No alcoholic drink is logged yet.");
-    });
-    expect(main).toHaveTextContent("No drink logged yet");
-    expect(
-      within(main).queryByRole("button", { name: "Edit last drink" }),
-    ).toBeNull();
-
-    cleanup();
-    api.drinkStatistics = monthOfDrinks({
-      weightImpact: { monthKg: 0.2, withoutAlcohol: null, nextMonth: null },
-    });
-    renderStyled(api, "/areas/drinks?view=weight", { styleId: "studio" });
-    await vi.waitFor(() => {
-      expect(screen.getByRole("main")).toHaveTextContent(
-        "The change without alcohol and the pace need more weights and more days.",
-      );
-    });
-  });
-
-  it("offers to retry when the server fails", async () => {
-    const answer = globalThis.fetch;
-    let failing = true;
-    vi.stubGlobal(
-      "fetch",
-      (...request: Parameters<typeof fetch>): Promise<Response> =>
-        failing && requestedPath(request[0]).includes("/api/weeks?")
-          ? Promise.resolve(Response.json(SERVER_ERROR, { status: 500 }))
-          : answer(...request),
-    );
-    renderStyled(api, "/areas/drinks", { styleId: "studio" });
-
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Couldn't load the drinks");
-    failing = false;
-    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
-    await vi.waitFor(() => {
-      expect(screen.queryByRole("alert")).toBeNull();
-    });
-  });
-
-  it("puts the ring first and a bar of five tabs at the bottom on the phone", async () => {
-    setViewportWidth(NARROW_VIEWPORT_WIDTH);
-    renderStyled(api, "/areas/drinks?view=energy", { styleId: "studio" });
-    const main = await settled();
-    const bar = within(main).getByRole("navigation", {
-      name: "Drinks sections",
-    });
-
-    expect(
-      within(bar)
-        .getAllByRole("link")
-        .map((tab) => [tab.textContent, tab.getAttribute("aria-current")]),
-    ).toEqual([
-      ["Overview", null],
-      ["Alcohol", "page"],
-      ["Water", null],
-      ["Coffee", null],
-      ["Weight", null],
-    ]);
-    fireEvent.click(within(bar).getByRole("link", { name: "Overview" }));
-    await within(main).findByRole("heading", { level: 1, name: "Drinks" });
-    expect(
-      within(main).getAllByRole("heading", { level: 2 })[0],
-    ).toHaveTextContent("Alcohol-free");
-    expect(main.querySelector('[data-part="sentence"]')).toHaveTextContent(
-      "You have been alcohol-free for 7 days with 1 L of water and 1 coffee today.",
-    );
-  });
-});
-
-describe("the day matrices and the dot columns in Studio", () => {
-  const squaresIn = (main: HTMLElement): HTMLElement[] => [
-    ...main.querySelectorAll<HTMLElement>('[data-part="matrix-day"]'),
-  ];
-
-  async function openedOn(path: string): Promise<HTMLElement> {
-    renderStyled(api, path, { styleId: "studio" });
-    return settled();
-  }
-
-  beforeEach(() => {
-    api.statisticsStart = {
-      chosen: "2026-10-19",
-      firstDay: "2026-10-20",
-      from: "2026-10-19",
-    };
-  });
-
-  it.each([
-    ["drinks", "Every day since 19 October"],
-    ["alcohol-free", "Every day since 19 October"],
-    ["water", "Every day since 19 October"],
-    ["coffee", "Every day since 19 October"],
-    ["soda", "Every day since 19 October"],
-    ["weight", "Energy from alcohol and soda, every day since 19 October"],
-  ])(
-    "show on %s every day since the start of the statistics",
-    async (view, title) => {
-      const main = await openedOn(`/areas/drinks?view=${view}`);
-      const squares = squaresIn(main);
-
-      expect(within(main).getByRole("figure", { name: title })).toBeVisible();
-      expect(squares).toHaveLength(31);
-      expect(squares[0]).toHaveAttribute("data-mark", "missing");
-      expect(
-        squares.slice(1).map((square) => square.dataset["mark"]),
-      ).not.toContain("missing");
-      expect(squares.at(-1)).toHaveAttribute("data-today", "true");
-    },
-  );
-
-  it.each(["/areas/drinks", "/areas/drinks?view=energy"])(
-    "leave %s as it was",
-    async (path) => {
-      const main = await openedOn(path);
-
-      expect(squaresIn(main)).toHaveLength(0);
-      expect(main.querySelector('[data-part="dot-column"]')).toBeNull();
-    },
-  );
-
-  it("mark the current stretch, and start after a later fresh start", async () => {
-    const main = await openedOn("/areas/drinks?view=alcohol-free");
-    expect(
-      squaresIn(main).filter(({ dataset }) => dataset["mark"] === "stretch"),
-    ).toHaveLength(8);
-    cleanup();
-
-    api.updates.freshStart = {
-      ...api.updates.freshStart,
-      categoryStarts: {
-        ...api.updates.freshStart.categoryStarts,
-        drinks: "2026-11-09",
-      },
-    };
-    const later = await openedOn("/areas/drinks?view=water");
-    await vi.waitFor(() => {
-      expect(squaresIn(later)).toHaveLength(10);
-    });
-    expect(later).toHaveTextContent("Every day since 9 November");
-  });
-
-  it("read the days of Weight with the keyboard, both energies included", async () => {
-    const main = await openedOn("/areas/drinks?view=weight");
-    const reader = within(main).getByRole("slider");
-
-    fireEvent.focus(reader);
-    fireEvent.keyDown(reader, { key: "ArrowUp" });
-    expect(reader).toHaveAttribute(
-      "aria-valuetext",
-      "Tue 17 Nov: 140 kcal · alcohol 0 kcal, soda 140 kcal",
-    );
-    fireEvent.keyDown(reader, { key: "ArrowLeft" });
-    expect(reader).toHaveAttribute(
-      "aria-valuetext",
-      "Tue 10 Nov: 645 kcal · alcohol 645 kcal, soda 0 kcal",
-    );
-  });
-
-  it("count the drinks of a week in dots on Drinks, against the limit", async () => {
-    api.setGoals({ weeklyDrinkLimit: 3, weeklyAlcoholFreeDays: 5 });
-    const main = await openedOn("/areas/drinks?view=drinks");
-    const lastWeek = [...main.querySelectorAll('[data-part="dot-column"]')].at(
-      -2,
-    );
-
-    expect(
-      [...(lastWeek?.querySelectorAll("[data-mark]") ?? [])].map((dot) =>
-        dot.getAttribute("data-mark"),
-      ),
-    ).toEqual(["dot-drink", "dot-drink", "dot-drink"]);
-    expect(main).toHaveTextContent("Full column: 3 drinks, the limit");
-    expect(main.querySelector('[data-part="column"]')).toBeNull();
-  });
-});
-
 describe.each(["en", "fr"] as const)("the Studio pages in %s", (language) => {
   const VIEWS = [
-    ...DRINKS_VIEWS.map((view) => ["drinks", view] as const),
+    ...DRINKS_TABS.map((view) => ["drinks", view] as const),
     ...SLEEP_TABS.map((view) => ["sleep", view] as const),
   ];
-  const WITH_SENTENCE = ["overview"];
 
   it.each(VIEWS)("have no note under a chart on %s, %s", async (area, view) => {
     for (const width of [WIDE_VIEWPORT_WIDTH, NARROW_VIEWPORT_WIDTH]) {
@@ -556,23 +219,15 @@ describe.each(["en", "fr"] as const)("the Studio pages in %s", (language) => {
   });
 
   it.each(VIEWS)(
-    "have their sentence in the header, or none, on %s, %s",
+    "have no sentence of the day on %s, %s",
     async (area, view) => {
       renderStyled(api, `/areas/${area}?view=${view}`, {
         styleId: "studio",
         language,
       });
       const main = await settled();
-      const sentences = [...main.querySelectorAll('[data-part="sentence"]')];
-      const header = main.querySelector("header");
 
-      expect(sentences).toHaveLength(WITH_SENTENCE.includes(view) ? 1 : 0);
-      for (const sentence of sentences) {
-        expect(header?.lastElementChild).toContainElement(
-          sentence as HTMLElement,
-        );
-        expect(header?.nextElementSibling).toHaveAttribute("role", "group");
-      }
+      expect(main.querySelectorAll('[data-part="sentence"]')).toHaveLength(0);
     },
   );
 });
@@ -597,7 +252,7 @@ describe("Studio in French", () => {
   });
 
   it.each([
-    ...DRINKS_VIEWS.map((view) => ["drinks", view] as const),
+    ...DRINKS_TABS.map((view) => ["drinks", view] as const),
     ...SLEEP_TABS.map((view) => ["sleep", view] as const),
   ])("leaves no English on %s, %s", async (area, view) => {
     for (const width of [WIDE_VIEWPORT_WIDTH, NARROW_VIEWPORT_WIDTH]) {
@@ -609,13 +264,11 @@ describe("Studio in French", () => {
       const main = await settled();
       expect(studioWindow()?.closest("[lang]")).toBe(document.documentElement);
       expect(leftoverEnglishIn(main)).toEqual([]);
-      const navigation = screen.queryByRole("navigation", {
-        name: /^Pages de (Boissons|Sommeil)$/,
-      })?.parentElement;
-      expect(navigation == null).toBe(
-        area === "sleep" || width === NARROW_VIEWPORT_WIDTH,
-      );
-      expect(navigation ? leftoverEnglishIn(navigation) : []).toEqual([]);
+      expect(
+        screen.queryByRole("navigation", {
+          name: /^Pages de (Boissons|Sommeil)$/,
+        }),
+      ).toBeNull();
       cleanup();
     }
     expect(

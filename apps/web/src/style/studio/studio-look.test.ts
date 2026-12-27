@@ -130,8 +130,8 @@ describe("the look of Studio", () => {
       for (const name of Object.keys(look.properties)) {
         expect(name).toMatch(/^--studio-/);
       }
-      expect(look.properties["--studio-text-title"]).toMatch(
-        /^600 26px\/32px /,
+      expect(look.properties["--studio-text-title-phone"]).toMatch(
+        /^600 28px\/34px /,
       );
     },
   );

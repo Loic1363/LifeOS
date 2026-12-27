@@ -308,6 +308,19 @@ export function milestonesWithin(
   ).filter((milestone) => milestone.date >= from && milestone.date <= to);
 }
 
+export function milestonePlaceOf(
+  weighIns: WeighIns,
+  date: CalendarDateText,
+  from: CalendarDateText,
+): { readonly date: CalendarDateText; readonly kg: number } | null {
+  const earlier = latestWeighInOf(weighIns, date);
+  if (earlier !== null && earlier.date >= from) {
+    return earlier;
+  }
+  const trend = trendOn(weighIns, date);
+  return trend === null ? null : { date, kg: trend };
+}
+
 export function weightChartOf(
   data: BodyTabData,
   period: BodyPeriod,
@@ -335,11 +348,13 @@ export function weightChartOf(
       .filter((milestone) => milestone.date === date)
       .map((milestone) => words.milestone(kgText(milestone.kg, wording)));
   const days: WeightChartDay[] = datesBetween(from, to).map((date) => {
-    const trend = date > data.today ? null : trendOn(weighIns, date);
+    const past = date <= data.today;
+    const trend = past ? trendOn(weighIns, date) : null;
     const estimated = estimates.get(date);
     return {
       key: date,
       date: toLocalDate(date),
+      weight: past ? (weighIns.get(date) ?? estimated ?? null) : null,
       trend,
       estimated: estimated ?? null,
       title: formats.formatDate(toLocalDate(date)),
@@ -354,14 +369,15 @@ export function weightChartOf(
     };
   });
   const milestones: WeightChartMilestone[] = reached.flatMap((milestone) => {
-    const trend = trendOn(weighIns, milestone.date);
-    return trend === null
+    const place = milestonePlaceOf(weighIns, milestone.date, from);
+    return place === null
       ? []
       : [
           {
             key: `${milestone.date}-${String(milestone.kg)}`,
             date: toLocalDate(milestone.date),
-            value: trend,
+            on: toLocalDate(place.date),
+            value: place.kg,
             label: formats.formatFigure(milestone.kg),
             title: formats.formatDate(toLocalDate(milestone.date)),
             text: words.milestone(kgText(milestone.kg, wording)),
@@ -374,6 +390,9 @@ export function weightChartOf(
   const shown = (date: CalendarDateText): boolean => date >= from && date <= to;
   const trendValues = days.flatMap((day) =>
     day.trend === null ? [] : [day.trend],
+  );
+  const weightValues = days.flatMap((day) =>
+    day.weight === null ? [] : [day.weight],
   );
   const estimateValues = days.flatMap((day) =>
     day.estimated === null ? [] : [day.estimated],
@@ -448,6 +467,7 @@ export function weightChartOf(
       domain: chart.domain,
       scale: weightScaleOf(
         [
+          ...weightValues,
           ...trendValues,
           ...estimateValues,
           ...bandValues,

@@ -90,6 +90,12 @@ export function areaMarkOf(level: AreaLevel): MatrixMark {
   return AREA_MARKS[level];
 }
 
+export type BarRole = "accent" | "neutral";
+
+export function roleMarkOf(role: BarRole): MatrixMark {
+  return role === "accent" ? areaMarkOf(2) : "neutral";
+}
+
 export const AMOUNT_SCALE: readonly MatrixMark[] = ["zero", ...AMOUNT_LEVELS];
 
 export const ENERGY_SCALE: readonly MatrixMark[] = ["zero", ...ENERGY_LEVELS];

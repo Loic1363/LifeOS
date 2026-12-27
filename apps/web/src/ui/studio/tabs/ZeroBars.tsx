@@ -16,7 +16,7 @@ import { useChartStyle } from "../../charts/use-chart-style";
 import { newestColumns } from "../../charts/whole-columns";
 import { EmptySurface } from "../../EmptySurface/EmptySurface";
 import { useThemeMediaQueries } from "../../theme/ThemeProvider";
-import { areaMarkOf } from "../chart-marks";
+import { roleMarkOf } from "../chart-marks";
 import marks from "../chart-marks.module.css";
 import { slotCenters, slotWidth } from "../column-slots";
 import { StudioFigure } from "../StudioFigure";
@@ -166,7 +166,7 @@ function Plot({
                 ) : (
                   <span
                     className={`${marks["mark"] ?? ""} ${styles["bar"] ?? ""}`}
-                    data-mark={bar.strong ? areaMarkOf(3) : "neutral"}
+                    data-mark={roleMarkOf(bar.role)}
                     data-progress={bar.current === true}
                     data-below={shape.below}
                     data-grow-order={order}
