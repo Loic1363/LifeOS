@@ -40,7 +40,6 @@ export function WeightTab({ data }: { data: BodyTabData }): ReactElement {
           input={chart.input}
           empty={chart.empty}
           emptyMessage={words.chart.noLine}
-          replayKey={`${data.today}-${period}`}
           info={{ label: words.chart.info, text: words.chart.infoText }}
           aside={
             <StudioSegments

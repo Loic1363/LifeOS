@@ -2,6 +2,7 @@ import type { CSSProperties, ReactElement } from "react";
 import { studioTabsSizesPx } from "../../../style";
 import { useWholeColumns } from "../../charts/use-whole-columns";
 import { newestColumns } from "../../charts/whole-columns";
+import { roleMarkOf, type BarRole, type MatrixMark } from "../chart-marks";
 import marks from "../chart-marks.module.css";
 import styles from "./MiniBars.module.css";
 
@@ -10,6 +11,7 @@ export interface TabBar {
   readonly value: number;
   readonly strong: boolean;
   readonly low?: number | undefined;
+  readonly role?: BarRole | undefined;
 }
 
 export interface MiniBarsProps {
@@ -58,6 +60,20 @@ export function centeredBarShapeOf(
   return { base: value < 0 ? zero - share : zero, share };
 }
 
+export function miniBarMarkOf(
+  bar: Pick<TabBar, "strong" | "role">,
+  empty: boolean,
+  tone: NonNullable<MiniBarsProps["tone"]>,
+): MatrixMark {
+  if (empty) {
+    return "zero";
+  }
+  if (bar.role !== undefined) {
+    return roleMarkOf(bar.role);
+  }
+  return bar.strong ? TONE_MARKS[tone].strong : TONE_MARKS[tone].regular;
+}
+
 const BAR_COLUMN = {
   column: studioTabsSizesPx.miniStack,
   gap: studioTabsSizesPx.miniStackGap,
@@ -86,7 +102,6 @@ export function MiniBars({
   const [room, fitting] = useWholeColumns(BAR_COLUMN);
   const shown = keptBars(bars, fitting, keep);
   const highest = Math.max(0, ...shown.map(({ value }) => value));
-  const toneMarks = TONE_MARKS[tone];
   return (
     <span ref={room} className={styles["room"]} aria-hidden="true">
       <span className={styles["bars"]} data-part="mini-bars">
@@ -102,13 +117,7 @@ export function MiniBars({
             <span key={bar.key} className={styles["slot"]}>
               <span
                 className={`${marks["mark"] ?? ""} ${styles["bar"] ?? ""}`}
-                data-mark={
-                  empty
-                    ? "zero"
-                    : bar.strong
-                      ? toneMarks.strong
-                      : toneMarks.regular
-                }
+                data-mark={miniBarMarkOf(bar, empty, tone)}
                 data-part="mini-bar"
                 data-wave-step={column}
                 style={

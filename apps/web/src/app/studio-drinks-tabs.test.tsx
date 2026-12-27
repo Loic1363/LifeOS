@@ -19,7 +19,7 @@ import { DRINKS_TABS } from "../features/areas/studio/tabs/drinks-tabs";
 
 let api: FakeApi;
 
-const IN_TABS: StyledPage = { styleId: "studio", drinksLayout: "tabs" };
+const IN_TABS: StyledPage = { styleId: "studio" };
 const FRENCH = "une phrase déjà écrite en français";
 
 const tab = (name: RegExp): HTMLElement => screen.getByRole("tab", { name });
@@ -344,30 +344,6 @@ describe("the addresses of the tabs", () => {
 
     expect(openTab()).toMatch(name);
   });
-
-  it.each([
-    ["alcohol", "Drinks"],
-    ["energy", "Energy"],
-    ["water", "Water"],
-    ["coffee", "Coffee"],
-    ["weight", "Weight"],
-  ])(
-    "open the closest page of the sidebar layout from ?view=%s",
-    async (view, title) => {
-      renderStyled(api, `/areas/drinks?view=${view}`, {
-        styleId: "studio",
-        drinksLayout: "sidebar",
-      });
-
-      expect(
-        await screen.findByRole("heading", { level: 1, name: title }),
-      ).toBeVisible();
-      expect(
-        screen.getByRole("navigation", { name: "Drinks pages" }),
-      ).toBeVisible();
-      expect(screen.queryByRole("tablist")).toBeNull();
-    },
-  );
 });
 
 describe.each([WIDE_VIEWPORT_WIDTH, NARROW_VIEWPORT_WIDTH])(

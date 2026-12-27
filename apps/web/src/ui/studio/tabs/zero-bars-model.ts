@@ -1,3 +1,5 @@
+import type { BarRole } from "../chart-marks";
+
 export interface ZeroBar {
   readonly key: string;
   readonly title: string;
@@ -5,7 +7,7 @@ export interface ZeroBar {
   readonly value: number | null;
   readonly valueLabel: string;
   readonly valueText: string;
-  readonly strong: boolean;
+  readonly role: BarRole;
   readonly current?: boolean | undefined;
 }
 

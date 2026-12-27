@@ -1,6 +1,5 @@
 import type { CalendarDate } from "../calendar/calendar-date.js";
 import { DEFAULT_LANGUAGE, type Language } from "../language/language.js";
-import { DEFAULT_DRINKS_LAYOUT, type DrinksLayout } from "./drinks-layout.js";
 import { IssueCollector, type Validated } from "../validation/issue.js";
 
 export const DEFAULT_THEME_ID = "default";
@@ -17,19 +16,17 @@ export interface Settings {
   readonly themeId: string;
   readonly styleId: string;
   readonly language: Language;
-  readonly drinksLayout: DrinksLayout;
   readonly statisticsFrom: CalendarDate | null;
 }
 
 export type SettingsChange = Partial<
-  Pick<Settings, "themeId" | "styleId" | "language" | "drinksLayout">
+  Pick<Settings, "themeId" | "styleId" | "language">
 >;
 
 export const DEFAULT_SETTINGS: Settings = {
   themeId: DEFAULT_THEME_ID,
   styleId: DEFAULT_STYLE_ID,
   language: DEFAULT_LANGUAGE,
-  drinksLayout: DEFAULT_DRINKS_LAYOUT,
   statisticsFrom: null,
 };
 
@@ -60,7 +57,6 @@ export function createSettings(draft: Settings): Validated<Settings> {
     themeId: draft.themeId,
     styleId: draft.styleId,
     language: draft.language,
-    drinksLayout: draft.drinksLayout,
     statisticsFrom: draft.statisticsFrom,
   }));
 }
@@ -73,7 +69,6 @@ export function changedSettings(
     themeId: change.themeId ?? current.themeId,
     styleId: change.styleId ?? current.styleId,
     language: change.language ?? current.language,
-    drinksLayout: change.drinksLayout ?? current.drinksLayout,
     statisticsFrom: current.statisticsFrom,
   });
 }

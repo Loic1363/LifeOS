@@ -26,20 +26,6 @@
   font: var(--studio-text-note);
 }
 
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--studio-radius-block);
-  background: var(--studio-color-raised);
-}
-
-[data-fill="true"] .panel {
-  flex: 2 0 auto;
-}
-
 .facts {
   padding: var(--border-focus) var(--space-4);
   border-radius: var(--studio-radius-block);

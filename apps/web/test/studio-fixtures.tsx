@@ -1,7 +1,6 @@
 import type {
   CalendarDateText,
   ChartInsight,
-  DrinksLayout,
   DrinkStatisticsResponse,
   InsightChart,
 } from "@lifeos/contracts";
@@ -22,17 +21,15 @@ type Router = ReturnType<typeof createMemoryRouter>;
 export interface StyledPage {
   readonly styleId: "atlas" | "studio";
   readonly language?: Language;
-  readonly drinksLayout?: DrinksLayout;
 }
 
 export function renderStyled(
   api: FakeApi,
   path: string,
-  { styleId, language = "en", drinksLayout = "sidebar" }: StyledPage,
+  { styleId, language = "en" }: StyledPage,
 ): Router {
   api.settings = { ...api.settings, styleId };
   api.language = language;
-  api.drinksLayout = drinksLayout;
   const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
   render(
     <AppProviders

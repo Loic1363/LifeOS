@@ -1,18 +1,15 @@
 import {
   KCAL_PER_KG_BODY_WEIGHT,
-  type CalendarDateText,
   type DaySummary,
-  type DrinkStatisticsResponse,
   type GoalsResponse,
   type WeekProgressResponse,
 } from "@lifeos/contracts";
 import { toLocalDate } from "../../../data";
 import type { Wording } from "../../../style";
-import type { Fact, ThinColumn, TrackColumn } from "../../../ui";
-import type { DrinksAverages, PeriodAverage } from "./recent-averages";
+import type { ThinColumn, TrackColumn } from "../../../ui";
+import type { PeriodAverage } from "./recent-averages";
 
 const TENTHS = 10;
-const HUNDREDTHS = 100;
 
 export function total(values: readonly number[]): number {
   return values.reduce((sum, value) => sum + value, 0);
@@ -20,10 +17,6 @@ export function total(values: readonly number[]): number {
 
 export function oneDecimal(value: number): number {
   return Math.round(value * TENTHS) / TENTHS;
-}
-
-function twoDecimals(value: number): number {
-  return Math.round(value * HUNDREDTHS) / HUNDREDTHS;
 }
 
 export interface WeekFigure {
@@ -79,7 +72,7 @@ function periodOfWeeks(
       );
 }
 
-export function averageOverWeeks(
+function averageOverWeeks(
   average: PeriodAverage,
   { formats, messages }: Wording,
 ): readonly [average: string, over: string] {
@@ -222,109 +215,6 @@ export function energyPerWeek(
   };
 }
 
-export function weekFacts(
-  view: "drinks" | "alcoholFree" | "energy",
-  weeks: readonly WeekProgressResponse[],
-  goals: GoalsResponse | undefined,
-  averages: DrinksAverages,
-  wording: Wording,
-): readonly Fact[] {
-  const { formats, messages } = wording;
-  const words = messages.studioDrinks.period;
-  const overWeeksShown = messages.studioWindow.over.weeks(weeks.length);
-  const averageFacts = (average: PeriodAverage | null): readonly Fact[] => {
-    if (average === null) {
-      return [];
-    }
-    const [value, over] = averageOverWeeks(average, wording);
-    return [
-      {
-        key: "average",
-        label: words.average,
-        value: words.perWeek(value),
-        note: over,
-      },
-    ];
-  };
-  const goalNotSet = (key: string, label: string): readonly Fact[] =>
-    goals === undefined ? [] : [{ key, label, value: words.notSet }];
-  if (view === "energy") {
-    const kcal = weeks.map((week) => week.drinksEnergy.alcoholicKcal);
-    return [
-      {
-        key: "total",
-        label: words.total,
-        value: formats.formatKilocalories(total(kcal)),
-        note: `${formats.formatWeight(total(kcal) / KCAL_PER_KG_BODY_WEIGHT)} · ${overWeeksShown}`,
-      },
-      {
-        key: "week",
-        label: words.thisWeek,
-        value: formats.formatKilocalories(kcal.at(-1) ?? 0),
-        note: formats.formatWeight(
-          (kcal.at(-1) ?? 0) / KCAL_PER_KG_BODY_WEIGHT,
-        ),
-      },
-    ];
-  }
-  if (view === "drinks") {
-    const drinks = weeks.map((week) => week.alcohol.drinks);
-    const limit = goals?.weeklyDrinkLimit ?? null;
-    return [
-      ...averageFacts(averages.drinks),
-      {
-        key: "week",
-        label: words.thisWeek,
-        value: formats.formatDrinks(drinks.at(-1) ?? 0),
-      },
-      ...(limit === null
-        ? goalNotSet("limit", words.limit)
-        : [
-            {
-              key: "limit",
-              label: words.limit,
-              value: formats.formatDrinks(limit),
-            },
-            {
-              key: "over",
-              label: words.overLimit,
-              value: words.ofWeeks(
-                drinks.filter((value) => value > limit).length,
-                weeks.length,
-              ),
-            },
-          ]),
-    ];
-  }
-  const days = weeks.map((week) => week.alcohol.alcoholFreeDays);
-  const target = goals?.weeklyAlcoholFreeDays ?? null;
-  return [
-    ...averageFacts(averages.alcoholFreeDays),
-    {
-      key: "week",
-      label: words.thisWeek,
-      value: formats.formatDays(days.at(-1) ?? 0),
-    },
-    ...(target === null
-      ? goalNotSet("target", words.target)
-      : [
-          {
-            key: "target",
-            label: words.target,
-            value: formats.formatDays(target),
-          },
-          {
-            key: "reached",
-            label: words.atTarget,
-            value: words.ofWeeks(
-              days.filter((value) => value >= target).length,
-              weeks.length,
-            ),
-          },
-        ]),
-  ];
-}
-
 export interface DailyFigure {
   readonly value: (day: DaySummary) => number;
   readonly text: (value: number) => string;
@@ -407,181 +297,4 @@ export function dailyChartOf(
     overDaysShown: over.days(days.length),
     highest: text(Math.max(0, ...values)),
   };
-}
-
-export function dailyFacts(
-  view: "water" | "coffee" | "soda",
-  chart: DailyChart,
-  { messages }: Wording,
-): readonly Fact[] {
-  const words = messages.studioDrinks.period;
-  return [
-    { key: "today", label: words.today, value: chart.today },
-    ...(chart.average === null
-      ? []
-      : [
-          {
-            key: "average",
-            label: words.average,
-            value: words.perDay(chart.average.text),
-            note: chart.average.over,
-          },
-        ]),
-    { key: "highest", label: words.highest, value: chart.highest },
-    ...(view === "water"
-      ? []
-      : [
-          {
-            key: "total",
-            label: words.total,
-            value: chart.total,
-            note: chart.overDaysShown,
-          },
-        ]),
-  ];
-}
-
-export function bodyWeightText(
-  kilograms: number,
-  { formats, messages }: Wording,
-): string {
-  return messages.studioDrinks.month.bodyWeight(
-    formats.formatWeight(twoDecimals(kilograms)),
-  );
-}
-
-export interface MonthFacts {
-  readonly drinks: Fact;
-  readonly alcoholFree: Fact;
-  readonly energy: Fact;
-  readonly units: Fact;
-  readonly sugary: Fact;
-}
-
-const NO_VALUE = "–";
-
-export function monthFactsOf(
-  statistics: DrinkStatisticsResponse | undefined,
-  wording: Wording,
-): MonthFacts {
-  const { formats, messages } = wording;
-  const words = messages.studioDrinks.month;
-  const pending = (key: string, label: string): Fact => ({
-    key,
-    label,
-    value: NO_VALUE,
-  });
-  if (statistics === undefined) {
-    return {
-      drinks: pending("drinks", words.drinks),
-      alcoholFree: pending("alcohol-free", words.alcoholFree),
-      energy: pending("energy", words.energy),
-      units: pending("units", words.units),
-      sugary: pending("sugary", words.sugary),
-    };
-  }
-  const { month, previousMonth, changes } = statistics;
-  const percent =
-    changes.alcoholicDrinksFraction === null || changes.alcoholicDrinks === 0
-      ? ""
-      : ` · ${formats.formatPercentageChange(changes.alcoholicDrinksFraction)}`;
-  return {
-    drinks: {
-      key: "drinks",
-      label: words.drinks,
-      value: formats.formatFigure(month.alcoholicDrinks),
-      note: words.change(
-        `${formats.formatDrinksChange(changes.alcoholicDrinks)}${percent}`,
-        formats.formatFigure(previousMonth.alcoholicDrinks),
-        formats.formatDayMonth(toLocalDate(previousMonth.to)),
-      ),
-    },
-    alcoholFree: {
-      key: "alcohol-free",
-      label: words.alcoholFree,
-      value: formats.formatFigure(month.alcoholFreeDays),
-      note: words.ofLogged(formats.formatDays(month.loggedDays)),
-    },
-    energy: {
-      key: "energy",
-      label: words.energy,
-      value: formats.formatKilocalories(month.alcoholicKcal),
-      note: bodyWeightText(month.alcoholicBodyWeightKg, wording),
-    },
-    units: {
-      key: "units",
-      label: words.units,
-      value: formats.formatFigure(oneDecimal(month.alcoholUnits)),
-    },
-    sugary: {
-      key: "sugary",
-      label: words.sugary,
-      value: formats.formatKilocalories(month.sugaryKcal),
-      note: bodyWeightText(month.sugaryBodyWeightKg, wording),
-    },
-  };
-}
-
-export interface ImpactFacts {
-  readonly facts: readonly Fact[];
-  readonly complete: boolean;
-}
-
-export function impactFactsOf(
-  statistics: DrinkStatisticsResponse | undefined,
-  { formats, messages }: Wording,
-): ImpactFacts {
-  const words = messages.studioDrinks.impact;
-  if (statistics === undefined) {
-    return {
-      facts: [{ key: "month", label: words.month, value: NO_VALUE }],
-      complete: true,
-    };
-  }
-  const { monthKg, withoutAlcohol, nextMonth } = statistics.weightImpact;
-  const without = monthKg <= 0 ? null : withoutAlcohol;
-  return {
-    facts: [
-      {
-        key: "month",
-        label: words.month,
-        value: formats.formatWeightImpact(monthKg),
-        tone: monthKg > 0 ? "plain" : "good",
-      },
-      ...(without === null
-        ? []
-        : [
-            {
-              key: "without",
-              label: words.without,
-              value: formats.formatWeightImpactChange(
-                without.withoutAlcoholChangeKg,
-              ),
-              note: words.insteadOf(
-                formats.formatWeightImpactChange(without.actualChangeKg),
-              ),
-            },
-          ]),
-      ...(nextMonth === null
-        ? []
-        : [
-            {
-              key: "next",
-              label: words.pace,
-              value: formats.formatWeightImpactChange(nextMonth.kg),
-              note: words.nextMonth,
-              tone: nextMonth.kg > 0 ? ("bad" as const) : ("plain" as const),
-            },
-          ]),
-    ],
-    complete: monthKg <= 0 || (without !== null && nextMonth !== null),
-  };
-}
-
-export function daysOfWeek(
-  days: readonly DaySummary[],
-  from: CalendarDateText,
-  to: CalendarDateText,
-): readonly DaySummary[] {
-  return days.filter(({ date }) => date >= from && date <= to).reverse();
 }

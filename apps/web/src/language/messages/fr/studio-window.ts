@@ -8,15 +8,6 @@ const DAY: Noun = { one: "jour", several: "jours" };
 const NIGHT: Noun = { one: "nuit", several: "nuits" };
 
 export const studioWindow: Messages["studioWindow"] = {
-  pages: (area) => `Pages de ${area}`,
-  sections: (area) => `Rubriques de ${area}`,
-  siblings: "Pages de cette rubrique",
-  showList: "Afficher la liste des pages",
-  hideList: "Masquer la liste des pages",
-  previous: (page) => `Page précédente : ${page}`,
-  noPrevious: "Aucune page précédente",
-  next: (page) => `Page suivante : ${page}`,
-  noNext: "Aucune page suivante",
   inProgress: "en cours",
   over: {
     weeks: (weeks) => `sur ${count(weeks, WEEK)}`,

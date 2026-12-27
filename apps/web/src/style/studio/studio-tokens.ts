@@ -22,7 +22,6 @@ export interface StudioColors {
   readonly alert: string;
   readonly worse: string;
   readonly worsePill: StudioPair;
-  readonly current: StudioPair & { readonly count: string };
   readonly pill: {
     readonly coral: StudioPair;
     readonly green: StudioPair;
@@ -81,7 +80,6 @@ export const studioDarkColors: StudioColors = {
   alert: "#ff8b7b",
   worse: "#ff8a73",
   worsePill: { text: "#ffa08c", surface: "#57291f" },
-  current: { text: "#ffffff", surface: "#4a2620", count: "#ffc2b5" },
   pill: {
     coral: { text: "#ffa08c", surface: "#57291f" },
     green: { text: "#7fe0b1", surface: "#1f3d30" },
@@ -132,7 +130,6 @@ export const studioLightColors: StudioColors = {
   alert: "#b42318",
   worse: "#b23a22",
   worsePill: { text: "#8f2d19", surface: "#fbe0da" },
-  current: { text: "#1d1d1f", surface: "#f9d9d2", count: "#8f2d19" },
   pill: {
     coral: { text: "#8f2d19", surface: "#fbe0da" },
     green: { text: "#11603a", surface: "#dcf3e6" },
@@ -204,7 +201,6 @@ export const studioWideLightColors: StudioColors = {
 const sans = { family: "sans" } as const;
 
 export const studioTextStyles = {
-  title: { ...sans, sizePx: 26, lineHeightPx: 32, weight: 600 },
   titlePhone: { ...sans, sizePx: 28, lineHeightPx: 34, weight: 600 },
   date: { ...sans, sizePx: 14, lineHeightPx: 20, weight: 400 },
   sentence: { ...sans, sizePx: 18, lineHeightPx: 30, weight: 500 },
@@ -220,16 +216,11 @@ export const studioTextStyles = {
   note: { ...sans, sizePx: 13, lineHeightPx: 18, weight: 400 },
   label: { ...sans, sizePx: 12, lineHeightPx: 16, weight: 400 },
   labelStrong: { ...sans, sizePx: 12, lineHeightPx: 16, weight: 500 },
-  tab: { ...sans, sizePx: 11, lineHeightPx: 14, weight: 500 },
 } as const satisfies Record<string, TextStyle>;
 
 export const studioSizesPx = {
   round: 32,
-  toolbar: 48,
-  sideWide: 372,
-  sideRegular: 300,
   entry: 34,
-  branch: 13,
   day: 60,
   dayMark: 6,
   dayDash: 12,
@@ -237,7 +228,6 @@ export const studioSizesPx = {
   pill: 26,
   row: 38,
   weekRow: 28,
-  weekRowMost: 46,
   nightRow: 34,
   nightBar: 36,
   nightName: 118,
@@ -246,7 +236,6 @@ export const studioSizesPx = {
   nightNamePhone: 88,
   nightScorePhone: 32,
   nightTimePhone: 72,
-  weekMeter: 200,
   meter: 6,
   columns: 250,
   columnsLeast: 150,
@@ -276,7 +265,6 @@ export const studioSizesPx = {
   dotSlotPhone: 18,
   ring: 96,
   ringStroke: 8,
-  sheetEntry: 44,
   spanWide: 1144,
   spanRegular: 900,
   fullStrip: 700,
@@ -286,13 +274,10 @@ export const studioSizesPx = {
 export const studioRadiiPx = {
   block: 14,
   day: 16,
-  entry: 9,
   column: 10,
   columnPhone: 7,
   night: 4,
   thin: 3,
-  tabBar: 24,
-  tab: 18,
 } as const;
 
 export const studioShares = {

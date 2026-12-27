@@ -1158,9 +1158,6 @@ export {
   THEME_ID_MAX_LENGTH,
   THEME_ID_PATTERN,
   languageSchema,
-  DEFAULT_DRINKS_LAYOUT,
-  DRINKS_LAYOUTS,
-  drinksLayoutSchema,
   settingsInputSchema,
   settingsSchema,
   styleIdSchema,
@@ -1168,7 +1165,6 @@ export {
 } from "./settings/settings.js";
 export type {
   Language,
-  DrinksLayout,
   SettingsInput,
   SettingsResponse,
   StyleId,

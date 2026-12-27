@@ -1,18 +1,16 @@
 import type { Wording } from "../../../../style";
-import type { TabBar } from "../../../../ui";
+import type { BarRole, TabBar } from "../../../../ui";
 import { remainingKgOf, targetOf } from "../../body-view";
 import { datesEndingOn } from "../garmin-tabs/garmin-tab-days";
-import {
-  NO_VALUE,
-  changeValue,
-  headlineTextOf,
-  kgValue,
-  wantedSignOf,
-} from "./body-figures";
+import { NO_VALUE, changeValue, headlineTextOf, kgValue } from "./body-figures";
 import type { BodyTab, BodyTabData } from "./body-tabs";
 import { latestWeighInOf, trendOn, weighInsOf } from "./body-trend";
-import { monthChangesOf } from "./plan-tab-view";
-import { morningPairsOf, weekdayDifferencesOf } from "./patterns-view";
+import { weekBarRoleOf, weekChangesOf } from "./plan-tab-view";
+import {
+  morningPairsOf,
+  weekdayBarRoleOf,
+  weekdayDifferencesOf,
+} from "./patterns-view";
 
 export const MINI_TREND_DAYS = 60;
 const TREND_FLOOR_MARGIN_KG = 0.5;
@@ -23,6 +21,10 @@ export interface BodyTabSummary {
   readonly bars: readonly TabBar[];
   readonly floor?: number | undefined;
   readonly centered: boolean;
+}
+
+function barOfRole(key: string, value: number | null, role: BarRole): TabBar {
+  return { key, value: value ?? 0, strong: role === "accent", role };
 }
 
 export function bodyTabSummaryOf(
@@ -48,7 +50,8 @@ export function bodyTabSummaryOf(
         bars: trends.map(({ date, trend }) => ({
           key: date,
           value: trend ?? 0,
-          strong: date === data.today,
+          strong: true,
+          role: "accent",
         })),
         floor:
           values.length === 0
@@ -61,21 +64,14 @@ export function bodyTabSummaryOf(
       const target = targetOf(data.plan);
       const remaining =
         target === null ? null : remainingKgOf(data.plan, target);
-      const wanted = wantedSignOf(data.plan);
-      const months = monthChangesOf(data);
-      const first = months.findIndex(({ change }) => change !== null);
       return {
         value: remaining === null ? NO_VALUE : kgValue(remaining, wording),
         unit:
           data.plan.headline === null || data.plan.plan === null
             ? words.noPlan
             : headlineTextOf(data.plan.headline.code, wording),
-        bars: (first < 0 ? [] : months.slice(first)).map(
-          ({ month, change }) => ({
-            key: month,
-            value: change ?? 0,
-            strong: change !== null && wanted !== 0 && change * wanted > 0,
-          }),
+        bars: weekChangesOf(data).map(({ monday, change }) =>
+          barOfRole(monday, change, weekBarRoleOf(change, data.plan)),
         ),
         centered: true,
       };
@@ -91,12 +87,8 @@ export function bodyTabSummaryOf(
         unit: pairs.enough
           ? words.tabUnits.afterDrinks
           : words.tabUnits.noPairs,
-        bars: weekdayDifferencesOf(data).map(
-          ({ weekday, mean: difference }) => ({
-            key: String(weekday),
-            value: difference ?? 0,
-            strong: difference !== null && difference < 0,
-          }),
+        bars: weekdayDifferencesOf(data).map(({ weekday, mean: difference }) =>
+          barOfRole(String(weekday), difference, weekdayBarRoleOf(difference)),
         ),
         centered: true,
       };

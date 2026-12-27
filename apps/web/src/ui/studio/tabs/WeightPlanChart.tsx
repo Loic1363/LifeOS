@@ -1,30 +1,22 @@
 import {
   useId,
-  useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type CSSProperties,
   type PointerEvent,
   type ReactElement,
   type ReactNode,
-  type RefObject,
 } from "react";
-import {
-  cubicBezierCss,
-  studioTabsEasings,
-  studioTabsMotionMs,
-  studioTabsSizesPx,
-} from "../../../style";
-import { useMediaQuery } from "../../AppShell/use-media-query";
+import { studioTabsSizesPx } from "../../../style";
 import { ChartTooltip } from "../../charts/ChartFrame";
 import { pointReader, pointedIndex } from "../../charts/use-active-point";
 import { useChartStyle } from "../../charts/use-chart-style";
 import { EmptySurface } from "../../EmptySurface/EmptySurface";
-import { useThemeMediaQueries } from "../../theme/ThemeProvider";
 import { RevealHeading } from "../RevealHeading";
 import { useElementSize } from "./use-element-size";
 import {
+  linePointsOf,
+  lineValueOn,
   weightChartPlotOf,
   weightChartScalesOf,
   type WeightChartFrame,
@@ -39,7 +31,6 @@ export interface WeightPlanChartProps {
   input: WeightChartInput;
   empty: boolean;
   emptyMessage: string;
-  replayKey: string;
   info: { readonly label: string; readonly text: string };
   aside?: ReactNode;
 }
@@ -49,80 +40,6 @@ const pixels = (value: number): string => `${String(value)}px`;
 const SIZES = studioTabsSizesPx;
 
 const plainId = (id: string): string => id.replace(/[^a-zA-Z0-9_-]/g, "");
-
-function useWeightMotion(
-  root: RefObject<SVGSVGElement | null>,
-  replayKey: string,
-): void {
-  const still = useMediaQuery(useThemeMediaQueries().reducedMotion);
-  useLayoutEffect(() => {
-    const svg = root.current;
-    if (still || svg === null) {
-      return undefined;
-    }
-    const easing = cubicBezierCss(studioTabsEasings.barGrow);
-    const run = (
-      selector: string,
-      frames: (element: SVGElement) => Keyframe[],
-      timing: (element: SVGElement) => KeyframeAnimationOptions,
-    ): Animation[] =>
-      [...svg.querySelectorAll<SVGElement>(selector)].flatMap((element) =>
-        typeof element.animate === "function"
-          ? [
-              element.animate(frames(element), {
-                easing,
-                fill: "backwards",
-                ...timing(element),
-              }),
-            ]
-          : [],
-      );
-    const orderOf = (element: SVGElement): number =>
-      Number(element.getAttribute("data-order") ?? "0");
-    const animations = [
-      ...run(
-        "[data-draw]",
-        (element) => {
-          const length = element.getAttribute("data-draw") ?? "0";
-          return [
-            {
-              strokeDasharray: `${length} ${length}`,
-              strokeDashoffset: length,
-            },
-            { strokeDasharray: `${length} ${length}`, strokeDashoffset: "0" },
-          ];
-        },
-        () => ({ duration: studioTabsMotionMs.weightDraw }),
-      ),
-      ...run(
-        "[data-fade]",
-        () => [{ opacity: 0 }, { opacity: 1 }],
-        (element) => ({
-          duration: studioTabsMotionMs.weightFade,
-          delay:
-            element.getAttribute("data-fade") === "late"
-              ? studioTabsMotionMs.weightDraw
-              : 0,
-        }),
-      ),
-      ...run(
-        "[data-pop]",
-        () => [{ transform: "scale(0)" }, { transform: "scale(1)" }],
-        (element) => ({
-          duration: studioTabsMotionMs.weightBadge,
-          delay:
-            studioTabsMotionMs.weightDraw / 2 +
-            orderOf(element) * studioTabsMotionMs.weightBadgeStep,
-        }),
-      ),
-    ];
-    return () => {
-      for (const animation of animations) {
-        animation.cancel();
-      }
-    };
-  }, [root, replayKey, still]);
-}
 
 function insidePlot(y: number, plot: WeightChartPlot): boolean {
   return y >= plot.plotTop && y <= plot.plotBottom;
@@ -205,7 +122,7 @@ function Marks({
       ))}
       <g clipPath={`url(#${clipId})`}>
         {plot.bandPath !== null && (
-          <g data-fade="" data-part="weight-band">
+          <g data-part="weight-band">
             <path className={styles["band"]} d={plot.bandPath} />
             <path d={plot.bandPath} fill={`url(#${hatchId})`} />
           </g>
@@ -214,7 +131,6 @@ function Marks({
           <path
             className={styles["bandEdge"]}
             d={plot.bandTopPath}
-            data-fade=""
             data-part="weight-band-edge"
           />
         )}
@@ -225,7 +141,6 @@ function Marks({
             x2={plot.plotRight}
             y1={target.y}
             y2={target.y}
-            data-fade=""
             data-part="weight-target"
           />
         )}
@@ -236,7 +151,6 @@ function Marks({
             x2={fresh.x}
             y1={plot.plotTop}
             y2={plot.plotBottom}
-            data-fade=""
             data-part="weight-fresh-start"
           />
         )}
@@ -254,7 +168,6 @@ function Marks({
           <path
             className={styles["projection"]}
             d={plot.projectionPath}
-            data-fade="late"
             data-part="weight-projection"
           />
         )}
@@ -265,26 +178,16 @@ function Marks({
             cx={estimate.x}
             cy={estimate.y}
             r={SIZES.weightEstimate}
-            data-fade="late"
             data-part="weight-estimate"
           />
         ))}
-        {plot.trend.map((segment) => (
+        {plot.line.map((segment) => (
           <path
             key={segment.key}
-            className={styles["trend"]}
+            className={styles["line"]}
             d={segment.path}
-            data-draw={String(Math.ceil(plot.trendLength))}
-            data-part="weight-trend"
-          />
-        ))}
-        {plot.over.map((segment) => (
-          <path
-            key={segment.key}
-            className={styles["over"]}
-            d={segment.path}
-            data-fade="late"
-            data-part="weight-over-plan"
+            data-over={segment.over}
+            data-part={segment.over ? "weight-over-plan" : "weight-weigh-ins"}
           />
         ))}
       </g>
@@ -293,7 +196,6 @@ function Marks({
           className={styles["label"]}
           x={plot.plotLeft + SIZES.weightLabelGap}
           y={target.y - SIZES.weightLabelGap}
-          data-fade=""
           data-part="weight-target-label"
         >
           {target.label}
@@ -304,14 +206,13 @@ function Marks({
           className={styles["label"]}
           x={fresh.x + SIZES.weightLabelGap / 2}
           y={plot.plotTop - SIZES.weightLabelGap / 2}
-          data-fade=""
           data-part="weight-fresh-start-label"
         >
           {fresh.label}
         </text>
       )}
       {start !== null && insidePlot(start.y, plot) && (
-        <g data-fade="" data-part="weight-start">
+        <g data-part="weight-start">
           <circle
             className={styles["start"]}
             cx={start.x}
@@ -334,7 +235,6 @@ function Marks({
             cx={arrival.x}
             cy={arrival.y}
             r={SIZES.weightRing}
-            data-pop=""
           />
           <text
             className={styles["label"]}
@@ -343,20 +243,13 @@ function Marks({
             textAnchor={
               arrival.x > width - SIZES.weightTickRoom * 2 ? "end" : "middle"
             }
-            data-fade="late"
           >
             {arrival.label}
           </text>
         </g>
       )}
-      {plot.milestones.map((milestone, order) => (
-        <g
-          key={milestone.key}
-          className={styles["badge"]}
-          data-pop=""
-          data-order={order}
-          data-part="weight-milestone"
-        >
+      {plot.milestones.map((milestone) => (
+        <g key={milestone.key} data-part="weight-milestone">
           <circle
             className={styles["badgeRing"]}
             cx={milestone.x}
@@ -382,19 +275,17 @@ function Plot({
   title,
   summaryId,
   input,
-  replayKey,
   width,
   height,
 }: {
   title: string;
   summaryId: string;
   input: WeightChartInput;
-  replayKey: string;
   width: number;
   height: number;
 }): ReactElement {
-  const words = useChartStyle().wording.messages.charts;
-  const svg = useRef<SVGSVGElement>(null);
+  const { curve, wording } = useChartStyle();
+  const words = wording.messages.charts;
   const ids = plainId(useId());
   const frame = useMemo(
     (): WeightChartFrame => ({
@@ -410,7 +301,11 @@ function Plot({
     }),
     [width, height],
   );
-  const plot = useMemo(() => weightChartPlotOf(input, frame), [input, frame]);
+  const plot = useMemo(
+    () => weightChartPlotOf(input, frame, curve),
+    [input, frame, curve],
+  );
+  const points = useMemo(() => linePointsOf(input.days), [input.days]);
   const scales = useMemo(
     () => weightChartScalesOf(input, frame),
     [input, frame],
@@ -425,7 +320,6 @@ function Plot({
       ? null
       : Math.min(chosen, Math.max(0, positions.length - 1));
   const reader = pointReader({ positions, index, choose: setChosen });
-  useWeightMotion(svg, replayKey);
   const choosePointed = (event: PointerEvent<HTMLElement>): void => {
     const box = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - box.left;
@@ -445,19 +339,16 @@ function Plot({
   };
   const active = index === null ? undefined : input.days[index];
   const activeX = index === null ? null : (positions[index] ?? null);
-  const activeY =
-    active === undefined || active.trend === null
-      ? null
-      : scales.y(active.trend);
+  const activeValue =
+    active === undefined ? null : lineValueOn(points, active.date);
+  const activeY = activeValue === null ? null : scales.y(activeValue);
   const onBadge =
     active !== undefined &&
     plot.milestones.some(
-      (milestone) => milestone.date.getTime() === active.date.getTime(),
+      (milestone) => milestone.on.getTime() === active.date.getTime(),
     );
-  const latestIndex = input.days.findLastIndex((day) => day.trend !== null);
-  const latest = input.days[latestIndex];
-  const latestTrend = latest?.trend ?? null;
-  const read = active ?? latest;
+  const read =
+    active ?? input.days[input.days.findLastIndex((day) => day.trend !== null)];
   return (
     <div
       className={styles["field"]}
@@ -465,7 +356,6 @@ function Plot({
       style={{ "--plot-height": pixels(height) } as CSSProperties}
     >
       <svg
-        ref={svg}
         className={styles["svg"]}
         width={width}
         height={height}
@@ -500,14 +390,12 @@ function Plot({
             data-part="weight-cursor-dot"
           />
         )}
-        {latest !== undefined && latestTrend !== null && (
+        {plot.latest !== null && (
           <circle
             className={styles["latest"]}
-            cx={scales.x(latest.date)}
-            cy={scales.y(latestTrend)}
+            cx={plot.latest.x}
+            cy={plot.latest.y}
             r={SIZES.weightDot}
-            data-pop=""
-            data-order={plot.milestones.length}
             data-part="weight-latest"
           />
         )}
@@ -556,7 +444,6 @@ export function WeightPlanChart({
   input,
   empty,
   emptyMessage,
-  replayKey,
   info,
   aside,
 }: WeightPlanChartProps): ReactElement {
@@ -597,7 +484,6 @@ export function WeightPlanChart({
             title={title}
             summaryId={summaryId}
             input={input}
-            replayKey={replayKey}
             width={size.width}
             height={height}
           />

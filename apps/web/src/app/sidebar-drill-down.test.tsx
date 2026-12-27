@@ -19,6 +19,11 @@ import {
   WIDE_VIEWPORT_WIDTH,
 } from "../../test/viewport";
 
+vi.mock("../features/areas/studio/StudioDrinks", async () => {
+  const { PageWithSubPages } = await import("../../test/page-with-sub-pages");
+  return { StudioDrinks: PageWithSubPages };
+});
+
 let api: FakeApi;
 
 const sidebar = (): HTMLElement =>
@@ -86,7 +91,7 @@ afterEach(() => {
   setViewportWidth(WIDE_VIEWPORT_WIDTH);
 });
 
-describe("the sidebar of a Studio page with sub-pages", () => {
+describe("the sidebar of a page that publishes sub-pages", () => {
   it("slides from the main menu to the pages of the area, with the focus on the way back", async () => {
     await openStudio("/");
     expect(arrows()).toEqual([]);
@@ -305,7 +310,7 @@ describe("the sidebar everywhere else", () => {
 
     setViewportWidth(NARROW_VIEWPORT_WIDTH);
     await openStudio("/areas/drinks");
-    await screen.findByRole("navigation", { name: "Drinks sections" });
+    await screen.findByRole("heading", { level: 1, name: "Overview" });
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
     expect(inMenu("Today")).toBeVisible();
     expect(pages()).toBeNull();

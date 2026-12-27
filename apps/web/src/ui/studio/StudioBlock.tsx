@@ -40,14 +40,6 @@ export function StudioBlock({
   );
 }
 
-export function StudioPanel({
-  children,
-}: {
-  children: ReactNode;
-}): ReactElement {
-  return <div className={styles["panel"]}>{children}</div>;
-}
-
 export type FactTone = "good" | "bad" | "plain";
 
 export type StageName = "deep" | "rem" | "light" | "awake";

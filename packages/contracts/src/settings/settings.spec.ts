@@ -1,14 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_DRINKS_LAYOUT,
   DEFAULT_LANGUAGE,
-  DRINKS_LAYOUTS,
   DEFAULT_STYLE_ID,
   DEFAULT_THEME_ID,
   STYLE_ID_MAX_LENGTH,
   LANGUAGES,
   THEME_ID_MAX_LENGTH,
-  drinksLayoutSchema,
   languageSchema,
   settingsInputSchema,
   settingsSchema,
@@ -80,25 +77,12 @@ describe("languageSchema", () => {
   });
 });
 
-describe("drinksLayoutSchema", () => {
-  it("knows the tabs, the default, and the sidebar", () => {
-    expect(DRINKS_LAYOUTS).toEqual(["tabs", "sidebar"]);
-    expect(DEFAULT_DRINKS_LAYOUT).toBe("tabs");
-    expect(drinksLayoutSchema.safeParse("sidebar").success).toBe(true);
-    expect(drinksLayoutSchema.safeParse("cards").success).toBe(false);
-    expect(settingsInputSchema.parse({ drinksLayout: "sidebar" })).toEqual({
-      drinksLayout: "sidebar",
-    });
-  });
-});
-
 describe("settingsSchema", () => {
   it("holds the theme, the style and the language of the installation and nothing else", () => {
     const settings = {
       themeId: "default-dark",
       styleId: "source",
       language: "fr",
-      drinksLayout: "tabs",
     };
     expect(settingsSchema.parse(settings)).toEqual(settings);
     expect(
@@ -113,7 +97,6 @@ describe("settingsSchema", () => {
         themeId: "default",
         styleId: "classic",
         language: "en",
-        drinksLayout: "tabs",
         scheme: "dark",
       }).success,
     ).toBe(false);
@@ -134,6 +117,13 @@ describe("settingsInputSchema", () => {
     expect(
       settingsInputSchema.parse({ themeId: "default", styleId: "classic" }),
     ).toEqual({ themeId: "default", styleId: "classic" });
+  });
+
+  it("accepts and drops the retired layout of Drinks, alone or with another field", () => {
+    expect(settingsInputSchema.parse({ drinksLayout: "sidebar" })).toEqual({});
+    expect(
+      settingsInputSchema.parse({ language: "fr", drinksLayout: "tabs" }),
+    ).toStrictEqual({ language: "fr" });
   });
 
   it("refuses an empty change, an unknown field and an invalid id", () => {

@@ -144,6 +144,22 @@ describe("Body in tabs", () => {
     expect(tab(/^Weight/)).toHaveAttribute("aria-selected", "true");
   });
 
+  it("colours the bars of the small charts in Body step two or the neutral grey, never in a pale step", async () => {
+    await opened();
+    const marksOf = (name: RegExp): readonly (string | null)[] =>
+      [...tab(name).querySelectorAll('[data-part="mini-bar"]')].map((bar) =>
+        bar.getAttribute("data-mark"),
+      );
+
+    for (const name of [/^Weight/, /^Plan/, /^Patterns/]) {
+      for (const mark of marksOf(name)) {
+        expect(["area-two", "neutral", "zero"]).toContain(mark);
+      }
+    }
+    expect(marksOf(/^Weight/)).toContain("area-two");
+    expect(marksOf(/^Weight/)).not.toContain("neutral");
+  });
+
   it("opens Plan and Patterns with the mouse and the keyboard, with their own address", async () => {
     const { router } = await opened();
 
@@ -160,7 +176,7 @@ describe("Body in tabs", () => {
     expect(tab(/^Weight/)).toHaveFocus();
   });
 
-  it("shows on Weight only the strip of four figures and the large chart with its corridor, target, today, trend and badges", async () => {
+  it("shows on Weight only the strip of four figures and the large chart with its corridor, target, today, weight line and badges", async () => {
     await opened();
     const panel = screen.getByRole("tabpanel");
 
@@ -178,7 +194,8 @@ describe("Body in tabs", () => {
     expect(parts("weight-target")).toHaveLength(1);
     expect(parts("weight-today")).toHaveLength(1);
     expect(parts("weight-projection")).toHaveLength(1);
-    expect(parts("weight-trend").length).toBeGreaterThan(0);
+    expect(parts("weight-weigh-ins").length).toBeGreaterThan(0);
+    expect(parts("weight-trend")).toHaveLength(0);
     expect(parts("weight-milestone").length).toBeGreaterThanOrEqual(2);
     expect(parts("line-area")).toHaveLength(0);
     expect(

@@ -5,8 +5,10 @@ export {
   amountMarkOf,
   drinksMarkOf,
   areaMarkOf,
+  roleMarkOf,
   sleepLevelMarkOf,
   type AreaLevel,
+  type BarRole,
   type MatrixMark,
   type DotMark,
   type SleepLevel,
@@ -177,25 +179,17 @@ export {
 } from "./night-clock";
 export { PillSentence, type PillSentenceProps } from "./PillSentence";
 export { ProgressRing, type ProgressRingProps } from "./ProgressRing";
-export type { PhoneTab } from "./window-entries";
 export {
   FactList,
   StageLegend,
   StudioBlock,
-  StudioPanel,
   type Fact,
   type FactListProps,
   type FactTone,
   type StageName,
   type StudioBlockProps,
 } from "./StudioBlock";
-export {
-  RingBeside,
-  StudioColumns,
-  StudioNote,
-  type RingBesideProps,
-  type StudioColumnsProps,
-} from "./StudioColumns";
+export { RingBeside, StudioNote, type RingBesideProps } from "./StudioColumns";
 export {
   SquareBar,
   type SquareBarBox,
@@ -220,7 +214,8 @@ export { DayLine, type DayLineProps } from "./tabs/DayLine";
 export {
   dayIndexAt,
   keptApart,
-  trendRunsOf,
+  linePointsOf,
+  lineValueOn,
   weightChartPlotOf,
   weightChartScalesOf,
   type WeightChartDay,
@@ -313,13 +308,7 @@ export {
 export { StudioPopover, type StudioPopoverProps } from "./StudioPopover";
 export { StudioButton, type StudioButtonProps } from "./StudioButton";
 export { StudioScope, type StudioScopeProps } from "./StudioScope";
-export {
-  fillsWindowAt,
-  isTightAt,
-  studioSpanAt,
-  type StudioSpan,
-} from "./studio-span";
-export { StudioWindow, type StudioWindowProps } from "./StudioWindow";
+export { studioSpanAt, type StudioSpan } from "./studio-span";
 export { useKeptInView, type KeptInView } from "./use-kept-in-view";
 export {
   WeightLine,

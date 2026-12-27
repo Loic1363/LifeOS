@@ -112,20 +112,16 @@
   stroke-width: var(--border-hairline);
 }
 
-.trend {
+.line {
   fill: none;
-  stroke: var(--studio-color-coral);
-  stroke-width: var(--studio-size-trend-line);
+  stroke: var(--studio-color-text);
+  stroke-width: var(--studio-size-weight-line);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.over {
-  fill: none;
+.line[data-over="true"] {
   stroke: var(--studio-color-over-plan);
-  stroke-width: var(--studio-size-over-plan-line);
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .start {
@@ -135,21 +131,14 @@
 }
 
 .arrival {
-  transform-box: fill-box;
-  transform-origin: center;
   fill: var(--studio-color-window);
   stroke: var(--studio-color-coral);
   stroke-width: var(--studio-size-weight-badge-ring);
 }
 
-.badge {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
 .badgeRing {
   fill: var(--studio-color-window);
-  stroke: var(--studio-color-coral);
+  stroke: var(--studio-color-matrix-area-two);
   stroke-width: var(--studio-size-weight-badge-ring);
 }
 
@@ -161,8 +150,6 @@
 
 .latest,
 .dot {
-  transform-box: fill-box;
-  transform-origin: center;
   fill: var(--studio-color-coral);
   stroke: var(--studio-color-window);
   stroke-width: var(--studio-size-day-line-halo);

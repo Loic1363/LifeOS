@@ -6,7 +6,12 @@ import {
   toLocalDate,
 } from "../../../../data";
 import type { Wording } from "../../../../style";
-import type { KeyFigureProps, MatrixDay, ZeroBar } from "../../../../ui";
+import type {
+  BarRole,
+  KeyFigureProps,
+  MatrixDay,
+  ZeroBar,
+} from "../../../../ui";
 import {
   dayNameOf,
   weekdayNamesOf,
@@ -130,6 +135,10 @@ export function weekdayDifferencesOf(
   });
 }
 
+export function weekdayBarRoleOf(mean: number | null): BarRole {
+  return mean !== null && tenthsOf(mean) < 0 ? "accent" : "neutral";
+}
+
 export function weekdayBarsOf(
   differences: readonly WeekdayDifference[],
   wording: Wording,
@@ -148,7 +157,7 @@ export function weekdayBarsOf(
         mean === null
           ? words.noWeekday
           : words.weekdayValue(changeText(mean, wording), count),
-      strong: mean !== null && tenthsOf(mean) < 0,
+      role: weekdayBarRoleOf(mean),
     };
   });
 }

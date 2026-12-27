@@ -14,7 +14,6 @@ import {
   alcoholFreePerWeek,
   dailyChartOf,
   drinksPerWeek,
-  weekFacts,
 } from "./drinks-figures";
 import {
   drinksAveragesOf,
@@ -122,51 +121,25 @@ describe("the period of an average", () => {
       "en",
       "On average 3.6 alcoholic drinks a week over 17 weeks.",
       "On average 4.4 alcohol-free days a week over 17 weeks.",
-      ["3.6 a week", "over 17 weeks"],
-      ["0.02 kg · over 2 weeks"],
     ],
     [
       "fr",
       "En moyenne 3,6 verres d’alcool par semaine sur 17 semaines.",
       "En moyenne 4,4 jours sans alcool par semaine sur 17 semaines.",
-      ["3,6 par semaine", "sur 17 semaines"],
-      ["0,02 kg · sur 2 semaines"],
     ],
-  ] as const)(
-    "is said with it in %s",
-    (language, drinks, free, [value, note], [total]) => {
-      const wording = wordingOf(language);
-      const withEnergy = weeks.map((each) => ({
-        ...each,
-        drinksEnergy: { ...each.drinksEnergy, alcoholicKcal: 77 },
-      }));
+  ] as const)("is said with it in %s", (language, drinks, free) => {
+    const wording = wordingOf(language);
 
-      expect(
-        spaced(
-          drinksPerWeek(weeks, undefined, AVERAGES.drinks, wording).summary,
-        ),
-      ).toContain(drinks);
-      expect(
-        spaced(
-          alcoholFreePerWeek(
-            weeks,
-            undefined,
-            AVERAGES.alcoholFreeDays,
-            wording,
-          ).summary,
-        ),
-      ).toContain(free);
-      expect(
-        weekFacts("drinks", weeks, undefined, AVERAGES, wording)[0],
-      ).toMatchObject({ value, note });
-      expect(
-        spaced(
-          weekFacts("energy", withEnergy, undefined, AVERAGES, wording)[0]
-            ?.note ?? "",
-        ),
-      ).toBe(total);
-    },
-  );
+    expect(
+      spaced(drinksPerWeek(weeks, undefined, AVERAGES.drinks, wording).summary),
+    ).toContain(drinks);
+    expect(
+      spaced(
+        alcoholFreePerWeek(weeks, undefined, AVERAGES.alcoholFreeDays, wording)
+          .summary,
+      ),
+    ).toContain(free);
+  });
 
   it("is left out with the average while there is no complete week", () => {
     const wording = wordingOf("en");
@@ -174,11 +147,6 @@ describe("the period of an average", () => {
     expect(
       drinksPerWeek(weeks, undefined, null, wording).summary,
     ).not.toContain("average");
-    expect(
-      weekFacts("drinks", weeks, undefined, NO_DRINKS_AVERAGES, wording).map(
-        ({ key }) => key,
-      ),
-    ).toEqual(["week"]);
   });
 });
 
