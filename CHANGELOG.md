@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.25.0] — 2026-12-27
+
+- 0085 — Body visual corrections and removal of the Drinks sidebar layout ([report](docs/reports/0085-body-corrections-and-drinks-sidebar-removal.md))
+
 ## [0.24.0] — 2026-12-26
 
 - 0084 — Today in Studio ([report](docs/reports/0084-studio-today.md))
