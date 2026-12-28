@@ -1,15 +1,15 @@
 # LifeOS on the Raspberry Pi
 
+LifeOS runs at home on a single Raspberry Pi 5. This guide shows how to install it the first time, how to look after it day to day, and how to do both without disturbing anything else on the Pi.
+
+You will rarely need it: from version 0.2.0 on, new versions are installed and undone from LifeOS itself, in Settings → Versions. The commands below are for the first installation, the one-time upgrade to 0.2.0, and the days when LifeOS cannot be reached.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../images/raspberry-pi-exploded-dark.webp">
     <img src="../images/raspberry-pi-exploded-light.webp" alt="Exploded view of the Raspberry Pi running LifeOS: case lid, NVMe SSD on its NVMe HAT, fan with heatsink, Raspberry Pi 5 board, microSD card and case base" width="720">
   </picture>
 </p>
-
-LifeOS runs at home on a single Raspberry Pi 5. This guide shows how to install it the first time, how to look after it day to day, and how to do both without disturbing anything else on the Pi.
-
-You will rarely need it: from version 0.2.0 on, new versions are installed and undone from LifeOS itself, in Settings → Versions. The commands below are for the first installation, the one-time upgrade to 0.2.0, and the days when LifeOS cannot be reached.
 
 **On this page:** [The Pi](#the-pi) · [What runs](#what-runs) · [First install](#first-install) · [Upgrade to 0.2.0, once](#upgrade-to-020-once) · [Every day](#every-day)
 
