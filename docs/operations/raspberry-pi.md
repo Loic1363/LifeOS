@@ -4,8 +4,16 @@ ADR-0032 and ADR-0033. How to install LifeOS on the Raspberry Pi, run it every d
 
 ## The Pi
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../images/raspberry-pi-exploded-dark.webp">
+    <img src="../images/raspberry-pi-exploded-light.webp" alt="Exploded view of the Raspberry Pi running LifeOS: case lid, NVMe SSD on its NVMe HAT, fan with heatsink, Raspberry Pi 5 board, microSD card and case base" width="560">
+  </picture>
+</p>
+
 | Item | State |
 | --- | --- |
+| Hardware | Raspberry Pi 5 with its fan and heatsink; an NVMe HAT (PCIe to M.2) holding a 500 GB M.2 2280 NVMe SSD; the microSD card holds the system |
 | System | Ubuntu 26.04 LTS, arm64 (aarch64), 8 GB of memory |
 | Disks | System on the SD card, about 15 GB free; an NVMe SSD mounted at `/mnt/ssd` |
 | The share | `/mnt/ssd/<share>` is a Samba share used by other things. LifeOS uses it as the root of Files and changes nothing else about it |
