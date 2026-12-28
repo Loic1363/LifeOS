@@ -1,15 +1,23 @@
 # LifeOS on the Raspberry Pi
 
-ADR-0032 and ADR-0033. How to install LifeOS on the Raspberry Pi, run it every day, and keep the rest of the Pi as it is. From version 0.2.0 on, versions are installed and undone from LifeOS itself (Settings → Versions); this page keeps the command line for the first installation, for the one-time upgrade to 0.2.0, and as a fallback. Placeholders are written in angle brackets: `<pi-address>` is the address of the Pi on your network or VPN, `<user>` your account on the Pi, `<share>` the folder of the share under `/mnt/ssd`, `<owner>` the GitHub account that owns the repository, in lower case, `<version>` the version to run, such as `0.1.0`.
-
-## The Pi
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../images/raspberry-pi-exploded-dark.webp">
-    <img src="../images/raspberry-pi-exploded-light.webp" alt="Exploded view of the Raspberry Pi running LifeOS: case lid, NVMe SSD on its NVMe HAT, fan with heatsink, Raspberry Pi 5 board, microSD card and case base" width="560">
+    <img src="../images/raspberry-pi-exploded-light.webp" alt="Exploded view of the Raspberry Pi running LifeOS: case lid, NVMe SSD on its NVMe HAT, fan with heatsink, Raspberry Pi 5 board, microSD card and case base" width="720">
   </picture>
 </p>
+
+LifeOS runs at home on a single Raspberry Pi 5. This guide shows how to install it the first time, how to look after it day to day, and how to do both without disturbing anything else on the Pi.
+
+You will rarely need it: from version 0.2.0 on, new versions are installed and undone from LifeOS itself, in Settings → Versions. The commands below are for the first installation, the one-time upgrade to 0.2.0, and the days when LifeOS cannot be reached.
+
+**On this page:** [The Pi](#the-pi) · [What runs](#what-runs) · [First install](#first-install) · [Upgrade to 0.2.0, once](#upgrade-to-020-once) · [Every day](#every-day)
+
+> **Placeholders.** Values in angle brackets are yours to fill in: `<pi-address>` is the address of the Pi on your network or VPN, `<user>` your account on the Pi, `<share>` the folder of the share under `/mnt/ssd`, `<owner>` the GitHub account that owns the repository, in lower case, and `<version>` the version to run, such as `0.1.0`.
+
+Background: the choices behind this setup are recorded in [ADR-0032](../decisions/ADR-0032-production-release-and-deployment.md) and [ADR-0033](../decisions/ADR-0033-in-app-updates-and-rollback.md).
+
+## The Pi
 
 | Item | State |
 | --- | --- |
