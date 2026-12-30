@@ -122,3 +122,9 @@ What Classic's "This week" shows on Today and Atlas does not show yet (Task 0056
 - A new Health component "Home upkeep", full when every task is up to date and decreasing with the delay; it requires sharing Health's 400 points among six components (an ADR decision).
 - Shown in the calendar as a source that can be switched on.
 - Later: a streak achievement, more tasks (plants, laundry, bins).
+
+### Insights backend
+- Return each link's coefficient and its lag in days with the strength word, so the matrix can size its dots continuously, the pair detail can show the number, and a measured guide line can join the scatter.
+- Give Drivers, Best days, Aftermath and Progress a days parameter, so the period selector applies to every tab.
+- Return the days still needed for Drivers and Aftermath, as readiness.daysNeeded does for links, instead of the web deriving them.
+- Arrow-key movement between the dots of the matrix (a real grid), and keep the chosen pair in the address.
