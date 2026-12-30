@@ -30,6 +30,8 @@ export type MatrixMark =
   | "weigh-in"
   | "weigh-in-after-drinks"
   | "neutral"
+  | "mini-lit"
+  | "ink"
   | "late"
   | "asleep"
   | "goal-met"

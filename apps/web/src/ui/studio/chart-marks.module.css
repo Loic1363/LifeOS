@@ -121,6 +121,14 @@
   background: var(--studio-color-matrix-neutral);
 }
 
+.mark[data-mark="mini-lit"] {
+  background: var(--studio-color-mini-lit);
+}
+
+.mark[data-mark="ink"] {
+  background: var(--studio-color-text);
+}
+
 .mark[data-mark="social-one"] {
   background: var(--studio-color-matrix-social-one);
   color: var(--studio-color-matrix-social-number-one);

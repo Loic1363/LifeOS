@@ -101,7 +101,30 @@ export interface StudioTabsColors extends StudioColors {
   readonly person: PersonColors;
   readonly warning: string;
   readonly overPlan: string;
+  readonly insights: InsightsColors;
 }
+
+export interface InsightsColors {
+  readonly together: string;
+  readonly opposite: string;
+  readonly cell: string;
+  readonly rule: string;
+}
+
+const INSIGHTS = {
+  dark: {
+    together: "#e9e9e9",
+    opposite: "#ff7a59",
+    cell: "#262626",
+    rule: "#2a2a2a",
+  },
+  light: {
+    together: "#3a3a3a",
+    opposite: "#c43e1c",
+    cell: "#f0f0f0",
+    rule: "#e3e3e3",
+  },
+} as const satisfies Readonly<Record<string, InsightsColors>>;
 
 export interface WeighInColors {
   readonly day: string;
@@ -257,6 +280,7 @@ export const studioTabsDarkColors: StudioTabsColors = {
   person: PEOPLE.dark,
   warning: "#f2c063",
   overPlan: "#f0476d",
+  insights: INSIGHTS.dark,
 };
 
 export const studioTabsLightColors: StudioTabsColors = {
@@ -321,6 +345,7 @@ export const studioTabsLightColors: StudioTabsColors = {
   person: PEOPLE.light,
   warning: "#7a4b00",
   overPlan: "#c8143f",
+  insights: INSIGHTS.light,
 };
 
 export type StudioTabsArea = "drinks" | "sleep" | "activity" | "heart" | "body";
@@ -855,6 +880,34 @@ export const studioTabsSizesPx = {
   zeroBarSlot: 38,
   timelineDot: 12,
   timelineRow: 44,
+  insightsCell: 40,
+  insightsCellInset: 3,
+  insightsDotLight: 12,
+  insightsDotClear: 20,
+  insightsDotStrong: 28,
+  insightsKeyDot: 9,
+  insightsColumnRoom: 150,
+  insightsMatrixLeast: 360,
+  insightsDetail: 420,
+  insightsScatter: 260,
+  insightsScatterPad: 20,
+  insightsPoint: 4,
+  insightsDumbbellRow: 44,
+  insightsDumbbellDot: 7,
+  insightsDumbbellBar: 3,
+  insightsDumbbellLabel: 14,
+  insightsHabitName: 240,
+  insightsAftermathPlot: 170,
+  insightsAftermathBar: 44,
+  insightsAftermathLeast: 2,
+  insightsWhisker: 8,
+  insightsCurve: 90,
+  insightsCurveWidth: 240,
+  insightsCurvePad: 14,
+  insightsCurveDot: 6,
+  insightsCurveStroke: 2.5,
+  insightsTileLeast: 220,
+  insightsTileGap: 16,
 } as const;
 
 export const studioTabsRadiiPx = {
@@ -870,6 +923,9 @@ export const studioTabsRadiiPx = {
   levelStack: 4,
   rangeColumn: 6,
   runBar: 4,
+  insightsCell: 9,
+  insightsTile: 16,
+  insightsBar: 7,
 } as const;
 
 export const studioTabsMotionMs = {
@@ -914,6 +970,15 @@ export const studioTabsMotionMs = {
   dayLineFade: 900,
   dayLineFadeDelay: 400,
   timelineStep: 80,
+  insightsPop: 500,
+  insightsPopStep: 50,
+  insightsRise: 500,
+  insightsRiseStep: 60,
+  insightsDraw: 1100,
+  insightsDrawDelay: 200,
+  insightsGrow: 700,
+  insightsGrowStep: 80,
+  insightsPoints: 600,
 } as const;
 
 const SETTLING: CubicBezierPoints = [0.2, 0.8, 0.2, 1];
@@ -932,6 +997,7 @@ export const studioTabsEasings = {
   ringDraw: SETTLING,
   bubble: SETTLING,
   figureRise: SETTLING,
+  insights: SETTLING,
 } as const satisfies Readonly<Record<string, CubicBezierPoints>>;
 
 export const studioTabsFactors = {
@@ -950,6 +1016,9 @@ export const studioTabsFactors = {
   dayLineArea: 0.14,
   bandFill: 0.05,
   bandHatch: 0.1,
+  insightsPoint: 0.7,
+  insightsAftermathHalf: 0.36,
+  insightsQuiet: 0.75,
 } as const;
 
 export const studioTabsMatrixWeeks = { most: 34, least: 12 } as const;
@@ -970,4 +1039,5 @@ export const studioTabsLayout = {
   ]
     .map(fraction)
     .join(" "),
+  insightsLabelTurn: "40deg",
 } as const;

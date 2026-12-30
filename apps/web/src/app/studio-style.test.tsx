@@ -74,7 +74,7 @@ describe("the pages Studio does not redesign", () => {
     ).not.toBeNull();
   });
 
-  it.each(["/statistics/insights", "/areas/gym", "/routines"])(
+  it.each(["/areas/gym", "/routines"])(
     "show %s exactly as Atlas does",
     async (path) => {
       renderStyled(api, path, { styleId: "atlas" });

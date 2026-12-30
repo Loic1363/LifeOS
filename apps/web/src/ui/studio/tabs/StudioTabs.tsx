@@ -15,11 +15,12 @@ import { studioSpanAt, type StudioSpan } from "../studio-span";
 import styles from "./StudioTabs.module.css";
 import { useWordsGiveWay } from "./use-words-give-way";
 
-export type StudioTabAccent = "coral" | "slate" | "social";
+export type StudioTabAccent = "coral" | "slate" | "social" | "neutral";
 
 export interface StudioTab {
   readonly key: string;
   readonly label: string;
+  readonly shortLabel?: string | undefined;
   readonly href: string;
   readonly glyph: IconGlyph;
   readonly value: string;
@@ -98,7 +99,16 @@ function Tab({
           <span className={styles["glyph"]}>
             <Icon glyph={tab.glyph} />
           </span>
-          {tab.label}
+          {tab.shortLabel === undefined ? (
+            tab.label
+          ) : (
+            <>
+              <span className={styles["longName"]}>{tab.label}</span>
+              <span className={styles["shortName"]} aria-hidden="true">
+                {tab.shortLabel}
+              </span>
+            </>
+          )}
         </span>{" "}
         <span ref={parts.reading} className={styles["reading"]}>
           <span ref={parts.value} className={styles["value"]}>

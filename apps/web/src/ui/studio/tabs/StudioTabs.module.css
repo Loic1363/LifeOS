@@ -236,6 +236,10 @@
   --tab-name: var(--studio-color-tab-name-social);
 }
 
+.tab[data-accent="neutral"] {
+  --tab-name: var(--studio-color-text);
+}
+
 .frame:not([data-span="phone"])
   .tab[aria-selected="false"]:focus-visible::before {
   background: var(--studio-color-hovered-tab);
@@ -362,6 +366,23 @@
 
 .frame[data-span="phone"] .value {
   font: var(--studio-text-tab-value-phone);
+}
+
+.shortName {
+  display: none;
+}
+
+.frame[data-span="phone"] .longName {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.frame[data-span="phone"] .shortName {
+  display: inline;
 }
 
 .frame[data-span="phone"] .glyph,

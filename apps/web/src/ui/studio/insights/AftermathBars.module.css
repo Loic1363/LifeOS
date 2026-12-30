@@ -1,0 +1,128 @@
+.bars {
+  --tone: var(--studio-color-secondary);
+  --column: 0;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  --top: 0;
+  --height: 0;
+  --whisker-top: 0;
+  --whisker-height: 0;
+  --label: 0;
+  --step: 0;
+  --mark: var(--tone);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.slot[data-clear="false"] {
+  --mark: var(--studio-color-column);
+}
+
+.plot {
+  position: relative;
+  width: 100%;
+  height: var(--studio-size-insights-aftermath-plot);
+}
+
+.zero {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--space-3) * -1);
+  left: 0;
+  height: var(--border-hairline);
+  background: var(--studio-color-insights-rule);
+}
+
+.bar {
+  position: absolute;
+  top: calc(var(--top) * 100%);
+  left: 50%;
+  width: min(100%, var(--studio-size-insights-aftermath-bar));
+  height: max(
+    var(--studio-size-insights-aftermath-least),
+    calc(var(--height) * 100%)
+  );
+  border-radius: var(--studio-radius-insights-bar);
+  background: var(--mark);
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+}
+
+.slot[data-rises="false"] .bar {
+  transform-origin: 50% 0;
+}
+
+.whisker {
+  position: absolute;
+  top: calc(var(--whisker-top) * 100%);
+  left: 50%;
+  width: var(--border-hairline);
+  height: calc(var(--whisker-height) * 100%);
+  background: var(--studio-color-secondary);
+}
+
+.value {
+  position: absolute;
+  top: calc(var(--label) * 100%);
+  left: 50%;
+  color: var(--studio-color-text);
+  font: var(--studio-text-label-strong);
+  white-space: nowrap;
+  translate: -50% calc(-100% - var(--space-1));
+}
+
+.slot[data-rises="false"] .value {
+  translate: -50% var(--space-1);
+}
+
+.day {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    animation: grow var(--studio-motion-insights-grow)
+      var(--studio-ease-insights) backwards;
+    animation-delay: calc(
+      var(--studio-motion-insights-draw-delay) + var(--column) *
+        var(--studio-motion-insights-rise-step) + var(--step) *
+        var(--studio-motion-insights-grow-step)
+    );
+  }
+
+  .value,
+  .whisker {
+    animation: appear var(--studio-motion-insights-rise)
+      var(--studio-ease-insights) backwards;
+    animation-delay: calc(
+      var(--studio-motion-insights-grow) + var(--column) *
+        var(--studio-motion-insights-rise-step) + var(--step) *
+        var(--studio-motion-insights-grow-step)
+    );
+  }
+}
+
+@keyframes grow {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -67,6 +67,12 @@ export {
   type StudioTabsArea,
 } from "./studio/studio-tabs-tokens";
 export {
+  SERIES_TONES,
+  seriesToneColor,
+  seriesToneToken,
+  type SeriesTone,
+} from "./studio/series-tones";
+export {
   studioDays,
   studioMatrixWeeks,
   studioShares,

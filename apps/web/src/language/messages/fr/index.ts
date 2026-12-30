@@ -17,6 +17,7 @@ import { studioBodyTabs } from "./studio-body-tabs";
 import { studioDrinks } from "./studio-drinks";
 import { studioDrinksTabs } from "./studio-drinks-tabs";
 import { studioHeartTabs } from "./studio-heart-tabs";
+import { studioInsights } from "./studio-insights";
 import { studioSleep } from "./studio-sleep";
 import { studioSleepTabs } from "./studio-sleep-tabs";
 import { studioSocialTabs } from "./studio-social-tabs";
@@ -44,6 +45,7 @@ const messages: Messages = {
   studioDrinks,
   studioDrinksTabs,
   studioHeartTabs,
+  studioInsights,
   studioSleep,
   studioSleepTabs,
   studioSocialTabs,

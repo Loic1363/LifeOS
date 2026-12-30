@@ -8,6 +8,10 @@ import type { InsightsNavigation } from "../features/statistics/InsightsPeriodFr
 import { InsightsPage } from "../features/statistics/InsightsPage";
 import { MyChartsPage } from "../features/statistics/MyChartsPage";
 import { ProgressPage } from "../features/statistics/ProgressPage";
+import {
+  InsightsScreen,
+  type InsightsAddress,
+} from "../features/statistics/styled-insights";
 import { askedPeriodOf } from "../features/statistics/insights-period";
 import {
   INSIGHTS_MEASURE_PARAMETER,
@@ -17,6 +21,7 @@ import {
   INSIGHTS_TRIGGER_PARAMETER,
   insightsTabAddress,
   insightsTabPath,
+  type InsightsTabKey,
 } from "../features/statistics/insights-tabs";
 import { chosenSeriesOf } from "../features/statistics/insights-view";
 import {
@@ -30,13 +35,14 @@ import {
   selectionText,
 } from "../features/statistics/series-selection";
 
-interface InsightsAddress {
+interface InsightsRouteAddress {
   readonly navigation: InsightsNavigation;
   readonly read: (name: string) => string | null;
   readonly change: (name: string, value: string | null) => void;
+  readonly address: InsightsAddress;
 }
 
-function useInsightsAddress(): InsightsAddress {
+function useInsightsAddress(page: InsightsTabKey): InsightsRouteAddress {
   const [parameters, setParameters] = useSearchParams();
   const navigate = useNavigate();
   const asked = askedPeriodOf(parameters.get(INSIGHTS_PERIOD_PARAMETER));
@@ -54,102 +60,151 @@ function useInsightsAddress(): InsightsAddress {
       { replace: true, preventScrollReset: true },
     );
   };
-  return {
-    navigation: {
-      asked,
-      onAsked: (chosen) => {
-        change(
-          INSIGHTS_PERIOD_PARAMETER,
-          chosen === null ? null : String(chosen),
-        );
-      },
-      onTab: (key) => {
-        void navigate(insightsTabAddress(insightsTabPath(key), asked));
-      },
+  const navigation: InsightsNavigation = {
+    asked,
+    onAsked: (chosen) => {
+      change(
+        INSIGHTS_PERIOD_PARAMETER,
+        chosen === null ? null : String(chosen),
+      );
     },
-    read: (name) => parameters.get(name),
+    onTab: (key) => {
+      void navigate(insightsTabAddress(insightsTabPath(key), asked));
+    },
+  };
+  const read = (name: string): string | null => parameters.get(name);
+  return {
+    navigation,
+    read,
     change,
+    address: {
+      page,
+      asked,
+      read,
+      change,
+      onAsked: navigation.onAsked,
+      open: navigation.onTab,
+    },
   };
 }
 
 export function InsightsRoute(): ReactElement {
-  const { navigation, read, change } = useInsightsAddress();
+  const { navigation, read, change, address } = useInsightsAddress("overview");
   return (
-    <InsightsPage
-      {...navigation}
-      series={chosenSeriesOf(read(INSIGHTS_SERIES_PARAMETER))}
-      onSeries={(chosen) => {
-        change(INSIGHTS_SERIES_PARAMETER, chosen.join(","));
-      }}
+    <InsightsScreen
+      address={address}
+      classic={
+        <InsightsPage
+          {...navigation}
+          series={chosenSeriesOf(read(INSIGHTS_SERIES_PARAMETER))}
+          onSeries={(chosen) => {
+            change(INSIGHTS_SERIES_PARAMETER, chosen.join(","));
+          }}
+        />
+      }
     />
   );
 }
 
 export function AllSeriesRoute(): ReactElement {
-  const { navigation, read, change } = useInsightsAddress();
+  const { navigation, read, change, address } = useInsightsAddress("allSeries");
   return (
-    <AllSeriesPage
-      {...navigation}
-      selected={selectedSeriesOf(read(INSIGHTS_SERIES_PARAMETER))}
-      onSelect={(selected) => {
-        change(INSIGHTS_SERIES_PARAMETER, selectionText(selected));
-      }}
+    <InsightsScreen
+      address={address}
+      classic={
+        <AllSeriesPage
+          {...navigation}
+          selected={selectedSeriesOf(read(INSIGHTS_SERIES_PARAMETER))}
+          onSelect={(selected) => {
+            change(INSIGHTS_SERIES_PARAMETER, selectionText(selected));
+          }}
+        />
+      }
     />
   );
 }
 
 export function MyChartsRoute(): ReactElement {
-  const { asked, onTab } = useInsightsAddress().navigation;
-  return <MyChartsPage asked={asked} onTab={onTab} />;
+  const { navigation, address } = useInsightsAddress("myCharts");
+  return (
+    <InsightsScreen
+      address={address}
+      classic={
+        <MyChartsPage asked={navigation.asked} onTab={navigation.onTab} />
+      }
+    />
+  );
 }
 
 export function DriversRoute(): ReactElement {
-  const { navigation, read, change } = useInsightsAddress();
+  const { navigation, read, change, address } = useInsightsAddress("drivers");
   return (
-    <DriversPage
-      asked={navigation.asked}
-      onTab={navigation.onTab}
-      measure={driversMeasureOf(read(INSIGHTS_MEASURE_PARAMETER))}
-      onMeasure={(measure) => {
-        change(INSIGHTS_MEASURE_PARAMETER, measure);
-      }}
+    <InsightsScreen
+      address={address}
+      classic={
+        <DriversPage
+          asked={navigation.asked}
+          onTab={navigation.onTab}
+          measure={driversMeasureOf(read(INSIGHTS_MEASURE_PARAMETER))}
+          onMeasure={(measure) => {
+            change(INSIGHTS_MEASURE_PARAMETER, measure);
+          }}
+        />
+      }
     />
   );
 }
 
 export function BestDaysRoute(): ReactElement {
-  const { navigation, read, change } = useInsightsAddress();
+  const { navigation, read, change, address } = useInsightsAddress("bestDays");
   return (
-    <BestDaysPage
-      asked={navigation.asked}
-      onTab={navigation.onTab}
-      measure={bestDayMeasureOf(read(INSIGHTS_MEASURE_PARAMETER))}
-      onMeasure={(measure) => {
-        change(INSIGHTS_MEASURE_PARAMETER, measure);
-      }}
+    <InsightsScreen
+      address={address}
+      classic={
+        <BestDaysPage
+          asked={navigation.asked}
+          onTab={navigation.onTab}
+          measure={bestDayMeasureOf(read(INSIGHTS_MEASURE_PARAMETER))}
+          onMeasure={(measure) => {
+            change(INSIGHTS_MEASURE_PARAMETER, measure);
+          }}
+        />
+      }
     />
   );
 }
 
 export function AftermathRoute(): ReactElement {
-  const { navigation, read, change } = useInsightsAddress();
+  const { navigation, read, change, address } = useInsightsAddress("aftermath");
   return (
-    <AftermathPage
-      asked={navigation.asked}
-      onTab={navigation.onTab}
-      trigger={triggerOf(read(INSIGHTS_TRIGGER_PARAMETER))}
-      outcomes={outcomesOf(read(INSIGHTS_OUTCOMES_PARAMETER))}
-      onTrigger={(trigger) => {
-        change(INSIGHTS_TRIGGER_PARAMETER, trigger);
-      }}
-      onOutcomes={(outcomes) => {
-        change(INSIGHTS_OUTCOMES_PARAMETER, outcomes.join(","));
-      }}
+    <InsightsScreen
+      address={address}
+      classic={
+        <AftermathPage
+          asked={navigation.asked}
+          onTab={navigation.onTab}
+          trigger={triggerOf(read(INSIGHTS_TRIGGER_PARAMETER))}
+          outcomes={outcomesOf(read(INSIGHTS_OUTCOMES_PARAMETER))}
+          onTrigger={(trigger) => {
+            change(INSIGHTS_TRIGGER_PARAMETER, trigger);
+          }}
+          onOutcomes={(outcomes) => {
+            change(INSIGHTS_OUTCOMES_PARAMETER, outcomes.join(","));
+          }}
+        />
+      }
     />
   );
 }
 
 export function ProgressRoute(): ReactElement {
-  const { asked, onTab } = useInsightsAddress().navigation;
-  return <ProgressPage asked={asked} onTab={onTab} />;
+  const { navigation, address } = useInsightsAddress("progress");
+  return (
+    <InsightsScreen
+      address={address}
+      classic={
+        <ProgressPage asked={navigation.asked} onTab={navigation.onTab} />
+      }
+    />
+  );
 }

@@ -117,6 +117,15 @@ export function studioTabsContrastPairsOf(
     ...contrastPairsBetween("mark", "marker of a night", matrix.marker.icon, [
       ["its halo", matrix.marker.halo],
     ]),
+    ...[
+      ["series that go together", colors.insights.together] as const,
+      ["series that go opposite ways", colors.insights.opposite] as const,
+    ].flatMap(([name, color]) =>
+      contrastPairsBetween("mark", name, color, [
+        ["the panel", window],
+        ["a cell of the matrix", colors.insights.cell],
+      ]),
+    ),
     ...onPanel("week at its target", matrix.met),
     ...onPanel("score of a past week", colors.weekBars.past),
     ...onPanel("score of the current week", colors.weekBars.current),

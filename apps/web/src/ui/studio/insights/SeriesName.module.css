@@ -1,0 +1,24 @@
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--studio-color-text);
+  font: var(--studio-text-body);
+  white-space: nowrap;
+}
+
+.name[data-emphasis="strong"] {
+  font: var(--studio-text-body-strong);
+}
+
+.dot {
+  --tone: var(--studio-color-secondary);
+
+  display: inline-block;
+  flex: none;
+  width: var(--studio-size-insights-key-dot);
+  height: var(--studio-size-insights-key-dot);
+  border-radius: 50%;
+  background: var(--tone);
+}
