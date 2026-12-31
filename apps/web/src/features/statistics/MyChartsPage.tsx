@@ -1,11 +1,5 @@
-import type { StatisticsChart } from "@lifeos/contracts";
 import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
-import { useRef, useState, type ReactElement } from "react";
-import {
-  useStatisticsChartActions,
-  useStatisticsCharts,
-  useStatisticsInsights,
-} from "../../data";
+import type { ReactElement } from "react";
 import {
   AlertBanner,
   Button,
@@ -14,25 +8,13 @@ import {
   type BoardSpan,
   useWording,
 } from "../../ui";
-import {
-  NEW_CHART,
-  draftOf,
-  offeredCharts,
-  type ChartDraft,
-} from "./chart-draft";
+import { NEW_CHART, draftOf, offeredCharts } from "./chart-draft";
 import { ChartEditor } from "./ChartEditor";
 import { InsightsFrame, type InsightsTabNavigation } from "./InsightsFrame";
-import { movedIds } from "./my-charts-view";
 import styles from "./my-charts.module.css";
-import { MyChart, type ChartMove } from "./MyChart";
+import { MyChart } from "./MyChart";
 import { ReadyMadeCharts } from "./ReadyMadeCharts";
-
-interface Editing {
-  readonly id: number | null;
-  readonly draft: ChartDraft;
-}
-
-const NO_CHARTS: readonly StatisticsChart[] = [];
+import { useMyCharts } from "./use-my-charts";
 
 export function MyChartsPage({
   asked,
@@ -40,57 +22,24 @@ export function MyChartsPage({
 }: InsightsTabNavigation): ReactElement {
   const wording = useWording();
   const words = wording.messages.statistics.myCharts;
-  const list = useStatisticsCharts();
-  const insights = useStatisticsInsights(null, wording.language);
-  const actions = useStatisticsChartActions();
+  const {
+    list,
+    insights,
+    charts,
+    answer,
+    content,
+    editing,
+    busy,
+    failure,
+    moved,
+    announced,
+    edit: setEditing,
+    move,
+    save,
+    remove,
+    add,
+  } = useMyCharts();
   const { sizesPx } = useTheme().scale;
-  const content = useRef<HTMLDivElement>(null);
-  const [editing, setEditing] = useState<Editing | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [moved, setMoved] = useState<ChartMove | null>(null);
-  const [announced, setAnnounced] = useState("");
-  const charts = list.data?.charts ?? NO_CHARTS;
-  const { data: answer } = insights;
-
-  const run = (
-    change: () => Promise<unknown>,
-    message: string,
-    done: () => void,
-  ): void => {
-    if (busy) {
-      return;
-    }
-    setBusy(true);
-    setFailure(null);
-    change()
-      .then(done)
-      .catch((error: unknown) => {
-        console.warn("The charts could not be changed", error);
-        setFailure(message);
-      })
-      .finally(() => {
-        setBusy(false);
-      });
-  };
-
-  const move = ({ id, title }: StatisticsChart, by: -1 | 1): void => {
-    const ids = movedIds(charts, id, by);
-    run(
-      () => actions.reorder(ids),
-      words.moveFailed(title),
-      () => {
-        setMoved({ id, by });
-        setAnnounced(words.place(title, ids.indexOf(id) + 1, ids.length));
-      },
-    );
-  };
-
-  const save = async (draft: ChartDraft): Promise<void> => {
-    const id = editing?.id ?? null;
-    await (id === null ? actions.add(draft) : actions.change(id, draft));
-    setEditing(null);
-  };
 
   const body = (width: number): ReactElement | null => {
     if (list.isError || insights.isError) {
@@ -142,14 +91,7 @@ export function MyChartsPage({
                   setEditing({ id: chart.id, draft: draftOf(chart) });
                 }}
                 onDelete={() => {
-                  run(
-                    () => actions.remove(chart.id),
-                    words.deleteFailed(chart.title),
-                    () => {
-                      setAnnounced(words.deleted(chart.title));
-                      content.current?.focus();
-                    },
-                  );
+                  remove(chart);
                 }}
               />
             ))}
@@ -160,16 +102,7 @@ export function MyChartsPage({
             offers={offers}
             empty={charts.length === 0}
             busy={busy}
-            onAdd={(chart) => {
-              run(
-                () => actions.add(chart),
-                words.addFailed(chart.title),
-                () => {
-                  setAnnounced(words.added(chart.title));
-                  content.current?.focus();
-                },
-              );
-            }}
+            onAdd={add}
           />
         )}
       </div>

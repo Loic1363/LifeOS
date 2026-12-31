@@ -17,7 +17,7 @@ export interface TabBar {
 export interface MiniBarsProps {
   bars: readonly TabBar[];
   keep?: "newest" | "first";
-  tone?: "social" | "area";
+  tone?: "social" | "area" | "neutral";
   floor?: number | undefined;
   centered?: boolean;
 }
@@ -25,6 +25,7 @@ export interface MiniBarsProps {
 const TONE_MARKS = {
   social: { strong: "social-four", regular: "social-three" },
   area: { strong: "area-four", regular: "area-two" },
+  neutral: { strong: "ink", regular: "mini-lit" },
 } as const;
 
 export interface MiniBarShape {

@@ -1,0 +1,28 @@
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--studio-size-chip);
+  padding: 0 var(--space-3);
+  border: var(--border-hairline) solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--studio-color-insights-cell);
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label-strong);
+  white-space: nowrap;
+}
+
+.chip[data-level="clear"] {
+  background: var(--studio-color-pill-neutral-surface);
+  color: var(--studio-color-pill-neutral-text);
+}
+
+.chip[data-level="strong"] {
+  background: var(--studio-color-text);
+  color: var(--studio-color-window);
+}
+
+.chip[data-level="uncertain"] {
+  border: var(--border-hairline) dashed var(--studio-color-edge);
+  background: transparent;
+}

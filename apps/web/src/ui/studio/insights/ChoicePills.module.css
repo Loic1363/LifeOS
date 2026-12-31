@@ -1,0 +1,38 @@
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: var(--studio-size-entry);
+  padding: 0 var(--space-4);
+  border: var(--border-hairline) solid var(--studio-color-edge);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-body-strong);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--studio-motion-tab-hover) var(--studio-ease-insights),
+    color var(--studio-motion-tab-hover) var(--studio-ease-insights);
+}
+
+.pill:hover {
+  background: var(--studio-color-segments-hover);
+  color: var(--studio-color-text);
+}
+
+.pill:focus-visible {
+  outline: var(--border-focus) solid var(--studio-color-text);
+  outline-offset: var(--border-focus);
+}
+
+.pill[aria-pressed="true"] {
+  border-color: var(--studio-color-text);
+  background: var(--studio-color-text);
+  color: var(--studio-color-window);
+}

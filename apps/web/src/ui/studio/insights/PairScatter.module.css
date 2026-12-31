@@ -1,0 +1,50 @@
+.scatter {
+  --tone: var(--studio-color-secondary);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  max-width: var(--studio-size-insights-detail);
+  margin: 0;
+}
+
+.up,
+.across {
+  color: var(--studio-color-secondary);
+  font: var(--studio-text-label);
+}
+
+.across {
+  align-self: flex-end;
+}
+
+.plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.axis {
+  stroke: var(--studio-color-insights-rule);
+  stroke-width: var(--border-hairline);
+}
+
+.point {
+  fill: var(--tone);
+  opacity: var(--studio-factor-insights-point);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .points {
+    animation: appear var(--studio-motion-insights-points)
+      var(--studio-ease-insights) backwards;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -73,7 +73,7 @@ export function reachesStart({
   return asked === null || days < asked;
 }
 
-function datesText(
+export function datesText(
   { from, to }: Pick<AnsweredPeriod, "from" | "to">,
   wording: Wording,
 ): string {
