@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.26.0] — 2026-12-31
+
+- 0086 — Insights in the Studio style ([report](docs/reports/0086-studio-insights.md))
+
 ## [0.25.0] — 2026-12-27
 
 - 0085 — Body visual corrections and removal of the Drinks sidebar layout ([report](docs/reports/0085-body-corrections-and-drinks-sidebar-removal.md))
