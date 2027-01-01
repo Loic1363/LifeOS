@@ -2,6 +2,10 @@
 
 Each version lists the task reports merged since the version before it. The newest version comes first.
 
+## [0.26.1] — 2027-01-01
+
+- 0087 — Insights corrections in Studio ([report](docs/reports/0087-insights-corrections.md))
+
 ## [0.26.0] — 2026-12-31
 
 - 0086 — Insights in the Studio style ([report](docs/reports/0086-studio-insights.md))
