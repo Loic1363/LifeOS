@@ -7,6 +7,7 @@ import {
 } from "react";
 import { studioTabsSizesPx, type StudioTabsArea } from "../../../style";
 import { useNarrowViewport } from "../../AppShell/use-narrow-viewport";
+import { useWholeMainArea } from "../../AppShell/whole-main-area";
 import { useElementWidth } from "../../GroupedList/use-element-width";
 import { Icon, type IconGlyph } from "../../Icon/Icon";
 import { isPlainClick } from "../../plain-click";
@@ -197,6 +198,7 @@ export function StudioTabs({
   onOpen,
   children,
 }: StudioTabsProps): ReactElement {
+  useWholeMainArea();
   const onPhone = useNarrowViewport();
   const [frame, width] = useElementWidth();
   const span = studioSpanAt(width, onPhone);

@@ -11,6 +11,7 @@ export {
   scatterPlace,
   type PairScatterProps,
   type ScatterPoint,
+  type ScatterTrend,
 } from "./PairScatter";
 export { SeriesDot, SeriesName, type SeriesNameProps } from "./SeriesName";
 export {
@@ -32,13 +33,16 @@ export {
 } from "./ComparedRows";
 export {
   ProgressCurve,
-  curveEnds,
-  curvePath,
-  type CurveEnds,
+  progressLinePath,
+  progressPlace,
   type ProgressCurveProps,
+  type ProgressPlot,
+  type ProgressPoint,
+  type ProgressWindow,
 } from "./ProgressCurve";
 export {
   ChoicePills,
   type ChoicePillsProps,
   type PillChoice,
 } from "./ChoicePills";
+export { MeasureNotes, type MeasureNotesProps } from "./MeasureNotes";

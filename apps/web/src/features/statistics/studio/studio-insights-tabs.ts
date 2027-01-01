@@ -65,7 +65,3 @@ export function driversModeOf(page: InsightsTabKey): DriversMode {
 export function pageOfMode(mode: DriversMode): InsightsTabKey {
   return PAGE_OF_MODE[mode];
 }
-
-export function opensAtSeries(page: InsightsTabKey): boolean {
-  return page === "allSeries";
-}

@@ -44,7 +44,7 @@ function placeFor(area: HTMLElement, box: HTMLElement): InfoTipPlace {
   return infoTipPlaceOf(boxOf(area), size, bounds, studioTabsSizesPx.infoGap);
 }
 
-function InfoGlyph(): ReactElement {
+export function InfoGlyph(): ReactElement {
   return (
     <svg
       className={styles["glyph"]}

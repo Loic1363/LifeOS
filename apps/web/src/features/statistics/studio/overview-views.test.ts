@@ -13,7 +13,14 @@ import {
   linkedSeries,
   pairKeyOf,
 } from "./link-matrix-view";
-import { lagOf, pairView, pairedValues, placedPoints } from "./pair-view";
+import {
+  lagOf,
+  pairView,
+  pairedValues,
+  placedPoints,
+  trendLineOf,
+  type PlacedPoint,
+} from "./pair-view";
 
 const english = wordingOf("en");
 
@@ -191,5 +198,91 @@ describe("the pair of a link", () => {
       "They rise and fall together, same day.",
     );
     expect(pairView(WEIGHT_LINK, [], english).upLabel).toBe("Alcoholic drinks");
+  });
+});
+
+describe("the trend line of a pair", () => {
+  const points = (ups: readonly number[]): readonly PlacedPoint[] =>
+    ups.map((up, key) => ({ key, across: key / (ups.length - 1), up }));
+
+  it("draws the least-squares line over the range of the first values when it rises with a link together", () => {
+    expect(trendLineOf(points([0, 0.5, 1]), "together")).toEqual({
+      from: { across: 0, up: 0 },
+      to: { across: 1, up: 1 },
+    });
+    expect(trendLineOf(points([0.2, 0.6, 0.4, 0.8]), "together")).toEqual({
+      from: { across: 0, up: expect.closeTo(0.26, 10) as number },
+      to: { across: 1, up: expect.closeTo(0.74, 10) as number },
+    });
+  });
+
+  it("draws a falling line for a link opposite", () => {
+    expect(trendLineOf(points([1, 0.5, 0]), "opposite")).toEqual({
+      from: { across: 0, up: 1 },
+      to: { across: 1, up: 0 },
+    });
+  });
+
+  it("draws nothing when the slope disagrees with the direction of the link", () => {
+    expect(trendLineOf(points([0, 0.5, 1]), "opposite")).toBeNull();
+    expect(trendLineOf(points([1, 0.5, 0]), "together")).toBeNull();
+  });
+
+  it("draws nothing for a flat line, a single first value or fewer than two points", () => {
+    expect(trendLineOf(points([0.5, 0.5, 0.5]), "together")).toBeNull();
+    expect(trendLineOf(points([0.5, 0.5, 0.5]), "opposite")).toBeNull();
+    expect(
+      trendLineOf(
+        [
+          { key: 0, across: 0.5, up: 0 },
+          { key: 1, across: 0.5, up: 1 },
+        ],
+        "together",
+      ),
+    ).toBeNull();
+    expect(trendLineOf([{ key: 0, across: 0, up: 0 }], "together")).toBeNull();
+    expect(trendLineOf([], "together")).toBeNull();
+  });
+
+  it("spans only the first values shown and stays inside the plot", () => {
+    const narrow = [
+      { key: 0, across: 0.2, up: 0.1 },
+      { key: 1, across: 0.4, up: 0.5 },
+      { key: 2, across: 0.6, up: 0.9 },
+    ];
+    expect(trendLineOf(narrow, "together")).toEqual({
+      from: { across: 0.2, up: expect.closeTo(0.1, 10) as number },
+      to: { across: 0.6, up: expect.closeTo(0.9, 10) as number },
+    });
+    const steep = [
+      { key: 0, across: 0, up: 0 },
+      { key: 1, across: 1, up: 1 },
+      { key: 2, across: 0.45, up: 0 },
+      { key: 3, across: 0.55, up: 1 },
+    ];
+    const slope = 0.55 / 0.505;
+    const intercept = 0.5 - slope / 2;
+    expect(trendLineOf(steep, "together")).toEqual({
+      from: { across: expect.closeTo(-intercept / slope, 10) as number, up: 0 },
+      to: {
+        across: expect.closeTo((1 - intercept) / slope, 10) as number,
+        up: 1,
+      },
+    });
+  });
+
+  it("comes with the pair view, on its placed points", () => {
+    const series = [
+      statisticsSeries("alcoholicDrinks", 4, (day) => day),
+      statisticsSeries("sleepScore", 4, (day) => 80 - day),
+    ];
+    expect(pairView(DRINKS_LINK, series, english).trend).toEqual({
+      from: { across: 0, up: 1 },
+      to: { across: 1, up: 0 },
+    });
+    expect(
+      pairView({ ...DRINKS_LINK, direction: "together" }, series, english)
+        .trend,
+    ).toBeNull();
   });
 });

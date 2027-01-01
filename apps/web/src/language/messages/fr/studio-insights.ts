@@ -14,14 +14,14 @@ export const studioInsights: Messages["studioInsights"] = {
   tabList: "Parties d’Insights",
   tabs: {
     overview: "Vue d’ensemble",
-    drivers: "Facteurs",
+    drivers: "Ce qui aide",
     aftermath: "Après-coup",
     progress: "Progrès",
     myCharts: "Mes graphiques",
   },
   shortTabs: {
     overview: "Ensemble",
-    drivers: "Facteurs",
+    drivers: "Ce qui aide",
     aftermath: "Après",
     progress: "Progrès",
     myCharts: "Graphes",
@@ -86,15 +86,12 @@ export const studioInsights: Messages["studioInsights"] = {
     basedOn: "Calculé sur",
     neverCause:
       "Un lien dit que deux mesures varient ensemble. Ce n’est jamais une cause.",
-    showInChart: "Afficher dans le graphique",
     scatter: (first, second, timing, number) =>
       `${days(number)} de ${first} face à ${second}, ${timing}`,
     laterAxis: (series, timing) => `${series}, ${timing}`,
-    firstFour: (selected) =>
-      `Moyennes par jour de la semaine des 4 premières des ${String(selected)} mesures affichées.`,
   },
   drivers: {
-    modes: "Mode des facteurs",
+    modes: "Mode de « Ce qui aide »",
     habits: "Habitudes",
     bestDays: "Meilleurs jours",
     question: "Ce qui va avec un meilleur ou un moins bon",
@@ -122,11 +119,15 @@ export const studioInsights: Messages["studioInsights"] = {
       `mesures sur ${String(total)} vont mieux que pendant vos ${String(windowDays)} premiers jours`,
     better: "Mieux",
     notBetter: "Pas mieux",
-    tooFew: "Trop peu de jours",
+    notEnoughDays: (series) =>
+      `Pas encore assez de jours : ${series.join(", ")}`,
     curve: (series, first, last, verdict) =>
       `${series} : ${first} au début, ${last} maintenant, ${verdict.toLowerCase()}`,
   },
   myCharts: {
     newChartHint: "un titre, un type, une à quatre mesures",
+  },
+  notes: {
+    button: "Comment c’est mesuré",
   },
 };

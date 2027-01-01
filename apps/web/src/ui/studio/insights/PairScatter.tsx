@@ -8,9 +8,15 @@ export interface ScatterPoint {
   readonly up: number;
 }
 
+export interface ScatterTrend {
+  readonly from: Omit<ScatterPoint, "key">;
+  readonly to: Omit<ScatterPoint, "key">;
+}
+
 export interface PairScatterProps {
   label: string;
   points: readonly ScatterPoint[];
+  trend?: ScatterTrend | null | undefined;
   color: string;
   acrossLabel: string;
   upLabel: string;
@@ -20,7 +26,7 @@ const WIDTH = studioTabsSizesPx.insightsDetail;
 const HEIGHT = studioTabsSizesPx.insightsScatter;
 const PAD = studioTabsSizesPx.insightsScatterPad;
 
-export function scatterPlace({ across, up }: ScatterPoint): {
+export function scatterPlace({ across, up }: Omit<ScatterPoint, "key">): {
   readonly x: number;
   readonly y: number;
 } {
@@ -33,10 +39,13 @@ export function scatterPlace({ across, up }: ScatterPoint): {
 export function PairScatter({
   label,
   points,
+  trend = null,
   color,
   acrossLabel,
   upLabel,
 }: PairScatterProps): ReactElement {
+  const ends =
+    trend === null ? null : [scatterPlace(trend.from), scatterPlace(trend.to)];
   return (
     <figure
       className={styles["scatter"]}
@@ -63,6 +72,17 @@ export function PairScatter({
           y1={PAD}
           y2={HEIGHT - PAD}
         />
+        {ends !== null && (
+          <path
+            className={styles["trend"]}
+            d={ends
+              .flatMap(({ x, y }, index) => [index === 0 ? "M" : "L", x, y])
+              .map(String)
+              .join(" ")}
+            pathLength={1}
+            data-part="scatter-trend"
+          />
+        )}
         <g className={styles["points"]} data-part="scatter-points">
           {points.map((point) => {
             const { x, y } = scatterPlace(point);

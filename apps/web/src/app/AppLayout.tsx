@@ -3,14 +3,6 @@ import { QuestionCircleIcon } from "@solar-icons/react/linear/question-circle";
 import { useState, type ReactElement } from "react";
 import { Outlet, useLocation, useMatch, useNavigate } from "react-router";
 import { useServerReachability } from "../data";
-import {
-  ActivityArea,
-  BodyArea,
-  DrinksArea,
-  HeartArea,
-  SleepArea,
-  SocialArea,
-} from "../features/areas/styled-areas";
 import { CalendarPanelProvider } from "../features/calendar/CalendarPanelProvider";
 import { ServerUnreachablePage } from "../features/errors/ServerUnreachablePage";
 import { GarminKeyBanner } from "../features/garmin/GarminKeyBanner";
@@ -29,15 +21,12 @@ import {
   IconButton,
   PageNavigationProvider,
   SearchField,
-  useIsOverridden,
   useNarrowViewport,
   useWording,
 } from "../ui";
 import { AccountMenu } from "./AccountMenu";
 import { AppSidebar } from "./AppSidebar";
 import {
-  AREA_PATH,
-  areaNamed,
   CALENDAR_PATH,
   FILES_FOLDER_PATH,
   operationDetailsPath,
@@ -74,33 +63,14 @@ function TopBarActions(): ReactElement {
   );
 }
 
-function useOnWindowedArea(): boolean {
-  const area = areaNamed(useMatch(AREA_PATH)?.params.area);
-  const drinksInWindow = useIsOverridden(DrinksArea);
-  const sleepInWindow = useIsOverridden(SleepArea);
-  const socialInWindow = useIsOverridden(SocialArea);
-  const activityInWindow = useIsOverridden(ActivityArea);
-  const heartInWindow = useIsOverridden(HeartArea);
-  const bodyInWindow = useIsOverridden(BodyArea);
-  return (
-    (area === "drinks" && drinksInWindow) ||
-    (area === "sleep" && sleepInWindow) ||
-    (area === "social" && socialInWindow) ||
-    (area === "activity" && activityInWindow) ||
-    (area === "heart" && heartInWindow) ||
-    (area === "body" && bodyInWindow)
-  );
-}
-
 function LayoutContent(): ReactElement {
   const server = useServerReachability();
   const { interfaceStyle } = useStyleChoice();
   const updating = useUpdatesWatching();
   const onCalendar = useMatch(CALENDAR_PATH) !== null;
   const onFiles = useMatch(FILES_FOLDER_PATH) !== null;
-  const onWindow = useOnWindowedArea();
   const narrow = useNarrowViewport();
-  const fillsThePage = onCalendar || onWindow || (onFiles && !narrow);
+  const fillsThePage = onCalendar || (onFiles && !narrow);
   const unreachable = server.unreachable && !updating;
   return (
     <AppShell

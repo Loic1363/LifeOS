@@ -5,10 +5,12 @@ import {
   type StatisticsBestDaysResponse,
   type StatisticsDifference,
   type StatisticsDriversResponse,
+  type StatisticsInsightsResponse,
   type StatisticsProgressResponse,
   type StatisticsSeriesKey,
 } from "@lifeos/contracts";
 import type { Wording } from "../../../style";
+import type { ProgressPlot, ProgressPoint, ProgressWindow } from "../../../ui";
 import { toolsOf } from "../../../language";
 import {
   aftermathCells,
@@ -206,10 +208,12 @@ function barFigure(
     return signedFigure(value, outcome, wording);
   }
   const words = wording.messages.studioInsights.values;
-  const figure = toolsOf(wording.language).figure(
-    Math.round(Math.abs(value) * 10) / 10,
-  );
-  return value < 0 ? words.fall(figure) : words.rise(figure);
+  const { figure } = toolsOf(wording.language);
+  const rounded = Math.round(Math.abs(value) * 10) / 10;
+  if (rounded === 0) {
+    return figure(0);
+  }
+  return value < 0 ? words.fall(figure(rounded)) : words.rise(figure(rounded));
 }
 
 export interface AftermathColumn {
@@ -285,13 +289,107 @@ export function aftermathColumns(
   });
 }
 
+export const WEEK_AVERAGE_DAYS = 7;
+
+export const WEEK_AVERAGE_LEAST_DAYS = 4;
+
+export type DailyValues = readonly (number | null)[];
+
+export function weekAveragesOf(values: DailyValues): DailyValues {
+  return values.map((_, index) => {
+    const present = values
+      .slice(Math.max(0, index + 1 - WEEK_AVERAGE_DAYS), index + 1)
+      .filter((value): value is number => value !== null);
+    return present.length < WEEK_AVERAGE_LEAST_DAYS
+      ? null
+      : present.reduce((sum, value) => sum + value, 0) / present.length;
+  });
+}
+
+function runsOf(
+  averages: DailyValues,
+  acrossOf: (day: number) => number,
+  upOf: (value: number) => number,
+): readonly (readonly ProgressPoint[])[] {
+  const runs: ProgressPoint[][] = [];
+  let run: ProgressPoint[] = [];
+  averages.forEach((average, day) => {
+    if (average === null) {
+      if (run.length > 0) {
+        runs.push(run);
+      }
+      run = [];
+      return;
+    }
+    run.push({ across: acrossOf(day), up: upOf(average) });
+  });
+  if (run.length > 0) {
+    runs.push(run);
+  }
+  return runs;
+}
+
+export interface WindowAverage {
+  readonly average: number | null;
+  readonly text: string;
+}
+
+export function progressPlotOf(
+  values: DailyValues,
+  first: WindowAverage,
+  last: WindowAverage,
+  windowDays: number = STATISTICS_PROGRESS_WINDOW_DAYS,
+): ProgressPlot | null {
+  const days = values.length;
+  const averages = weekAveragesOf(values);
+  const levels = [...averages, first.average, last.average].filter(
+    (value): value is number => value !== null,
+  );
+  if (days === 0 || levels.length === 0) {
+    return null;
+  }
+  const { low, high } = extentOf(levels);
+  const acrossOf = (day: number): number =>
+    days === 1 ? 1 / 2 : day / (days - 1);
+  const upOf = (value: number): number => (value - low) / (high - low);
+  const windowOf = (
+    from: number,
+    to: number,
+    { average, text }: WindowAverage,
+  ): ProgressWindow => {
+    return {
+      from: acrossOf(from),
+      to: acrossOf(to),
+      level: average === null ? null : upOf(average),
+      text,
+    };
+  };
+  const shown = Math.min(windowDays, days);
+  return {
+    runs: runsOf(averages, acrossOf, upOf),
+    first: windowOf(0, shown - 1, first),
+    last: windowOf(days - shown, days - 1, last),
+  };
+}
+
+export type DailyOfSeries = (key: StatisticsSeriesKey) => DailyValues | null;
+
+export function progressDailyOf(
+  insights: Pick<StatisticsInsightsResponse, "from" | "to" | "series">,
+  answer: Pick<StatisticsProgressResponse, "start" | "to">,
+): DailyOfSeries | null {
+  if (insights.from !== answer.start || insights.to !== answer.to) {
+    return null;
+  }
+  return (key) =>
+    insights.series.find((series) => series.key === key)?.values ?? null;
+}
+
 export interface ProgressTile {
   readonly key: string;
   readonly label: string;
   readonly color: string;
-  readonly firstText: string;
-  readonly lastText: string;
-  readonly rises: boolean | null;
+  readonly plot: ProgressPlot | null;
   readonly better: boolean;
   readonly verdict: string;
   readonly name: string;
@@ -302,40 +400,47 @@ export interface ProgressView {
   readonly total: number;
   readonly headline: string;
   readonly tiles: readonly ProgressTile[];
+  readonly waiting: string | null;
 }
 
 export function progressView(
   answer: StatisticsProgressResponse,
   wording: Wording,
+  dailyOf: DailyOfSeries | null = null,
 ): ProgressView {
   const words = wording.messages.studioInsights.progress;
   const counted = countedSeries(answer);
   const better = counted.filter(({ verdict }) => verdict === "better").length;
   const lines = progressGroups(answer, wording).flatMap(({ lines }) => lines);
   const series = answer.areas.flatMap((area) => area.series);
+  const paired = lines.flatMap((line, index) => {
+    const each = series[index];
+    return each === undefined ? [] : [{ line, each }];
+  });
+  const waiting = paired
+    .filter(({ each }) => each.verdict === "tooFewDays")
+    .map(({ line }) => line.label);
   return {
     better,
     total: counted.length,
     headline: words.headline(counted.length, STATISTICS_PROGRESS_WINDOW_DAYS),
-    tiles: lines.flatMap((line, index) => {
-      const each = series[index];
-      if (each === undefined) {
-        return [];
-      }
-      const first = each.first.average;
-      const last = each.last.average;
-      const verdict =
-        each.verdict === "tooFewDays"
-          ? words.tooFew
-          : (line.verdictLabel ?? line.text);
-      return [
-        {
+    tiles: paired
+      .filter(({ each }) => each.verdict !== "tooFewDays")
+      .map(({ line, each }) => {
+        const verdict = line.verdictLabel ?? line.text;
+        const values = dailyOf === null ? null : dailyOf(each.key);
+        return {
           key: each.key,
           label: line.label,
           color: seriesColorOf(each.key),
-          firstText: line.first.average,
-          lastText: line.second.average,
-          rises: first === null || last === null ? null : last >= first,
+          plot:
+            values === null
+              ? null
+              : progressPlotOf(
+                  values,
+                  { average: each.first.average, text: line.first.average },
+                  { average: each.last.average, text: line.second.average },
+                ),
           better: each.verdict === "better",
           verdict,
           name: words.curve(
@@ -344,8 +449,8 @@ export function progressView(
             line.second.average,
             verdict,
           ),
-        },
-      ];
-    }),
+        };
+      }),
+    waiting: waiting.length === 0 ? null : words.notEnoughDays(waiting),
   };
 }

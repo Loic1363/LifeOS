@@ -1,26 +1,14 @@
-import { Chart2Icon } from "@solar-icons/react/linear/chart-2";
 import type { ReactElement } from "react";
-import {
-  PairScatter,
-  SeriesName,
-  StudioButton,
-  StrengthChip,
-  useWording,
-} from "../../../ui";
+import { PairScatter, SeriesName, StrengthChip, useWording } from "../../../ui";
 import type { PairView } from "./pair-view";
 import styles from "./overview.module.css";
 
 export interface PairDetailProps {
   pair: PairView;
   pairKey: string;
-  onShowInChart: () => void;
 }
 
-export function PairDetail({
-  pair,
-  pairKey,
-  onShowInChart,
-}: PairDetailProps): ReactElement {
+export function PairDetail({ pair, pairKey }: PairDetailProps): ReactElement {
   const words = useWording().messages.studioInsights.overview;
   return (
     <section className={styles["detail"]} aria-label={words.pair}>
@@ -47,6 +35,7 @@ export function PairDetail({
         key={pairKey}
         label={pair.scatterLabel}
         points={pair.points}
+        trend={pair.trend}
         color={pair.second.color}
         acrossLabel={pair.acrossLabel}
         upLabel={pair.upLabel}
@@ -59,15 +48,7 @@ export function PairDetail({
           </div>
         ))}
       </dl>
-      <div className={styles["pairFoot"]}>
-        <p className={styles["quiet"]}>{words.neverCause}</p>
-        <StudioButton
-          glyph={Chart2Icon}
-          label={words.showInChart}
-          labelled
-          onClick={onShowInChart}
-        />
-      </div>
+      <p className={styles["quiet"]}>{words.neverCause}</p>
     </section>
   );
 }

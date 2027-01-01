@@ -12,6 +12,7 @@ import { IconButton } from "../IconButton/IconButton";
 import styles from "./AppShell.module.css";
 import { useNarrowViewport } from "./use-narrow-viewport";
 import { useWidthClass } from "./use-width-class";
+import { WholeMainAreaContext, useMainAreaClaims } from "./whole-main-area";
 import { useWording } from "../wording/WordingProvider";
 
 export interface AppShellProps {
@@ -37,6 +38,7 @@ export function AppShell({
   const narrow = useNarrowViewport();
   const width = useWidthClass();
   const [drawerRequested, setDrawerRequested] = useState(false);
+  const [claimed, claim] = useMainAreaClaims();
   const drawerOpen = narrow && drawerRequested;
 
   if (!narrow && drawerRequested) {
@@ -73,7 +75,7 @@ export function AppShell({
       className={styles["shell"]}
       data-layout={narrow ? "narrow" : "wide"}
       data-width={width}
-      data-bleed={bleed}
+      data-bleed={bleed || claimed}
       data-band={continuousTopBar && !narrow ? true : undefined}
       data-sidebar-scrollbar={hidesSidebarScrollbar ? "hidden" : undefined}
     >
@@ -119,7 +121,9 @@ export function AppShell({
         </header>
         <main className={styles["content"]}>
           <div className={styles["frame"]} data-testid="content-frame">
-            {children}
+            <WholeMainAreaContext.Provider value={claim}>
+              {children}
+            </WholeMainAreaContext.Provider>
           </div>
         </main>
       </div>

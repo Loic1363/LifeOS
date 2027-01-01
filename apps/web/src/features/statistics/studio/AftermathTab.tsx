@@ -129,9 +129,7 @@ export function AftermathTab({
         </>
       }
       notes={(answer) => [
-        answer === undefined
-          ? null
-          : statistics.aftermath.triggerDays(answer.triggerDays),
+        statistics.aftermath.triggerDays(answer.triggerDays),
         statistics.aftermath.note,
         statistics.readings.adjustedDifferenceNote,
         statistics.readings.adjustedIntervalNote,
