@@ -10,6 +10,7 @@ export { AlertBanner, type AlertBannerProps } from "./AlertBanner/AlertBanner";
 export { AppShell, type AppShellProps } from "./AppShell/AppShell";
 export { useMediaQuery } from "./AppShell/use-media-query";
 export { useNarrowViewport } from "./AppShell/use-narrow-viewport";
+export { useWholeMainArea } from "./AppShell/whole-main-area";
 export { useWidthClass, type WidthClass } from "./AppShell/use-width-class";
 export { areaLabels } from "./area-labels";
 export {

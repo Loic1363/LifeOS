@@ -65,10 +65,11 @@ export function signedFigure(
 ): string {
   const { formatShortStatistic } = wording.formats;
   const words = wording.messages.studioInsights.values;
-  const figure = formatShortStatistic(
-    Math.abs(value),
-    STATISTICS_UNIT_OF_SERIES[measure],
-  );
+  const unit = STATISTICS_UNIT_OF_SERIES[measure];
+  const figure = formatShortStatistic(Math.abs(value), unit);
+  if (figure === formatShortStatistic(0, unit)) {
+    return figure;
+  }
   return value < 0 ? words.fall(figure) : words.rise(figure);
 }
 

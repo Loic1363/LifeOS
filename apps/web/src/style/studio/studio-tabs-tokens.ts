@@ -904,8 +904,8 @@ export const studioTabsSizesPx = {
   insightsCurve: 90,
   insightsCurveWidth: 240,
   insightsCurvePad: 14,
-  insightsCurveDot: 6,
   insightsCurveStroke: 2.5,
+  insightsProgressLine: 1.5,
   insightsTileLeast: 220,
   insightsTileGap: 16,
 } as const;

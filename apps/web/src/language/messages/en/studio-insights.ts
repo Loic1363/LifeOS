@@ -7,14 +7,14 @@ export const studioInsights = {
   tabList: "Insights sections",
   tabs: {
     overview: "Overview",
-    drivers: "Drivers",
+    drivers: "What helps",
     aftermath: "Aftermath",
     progress: "Progress",
     myCharts: "My charts",
   },
   shortTabs: {
     overview: "Overview",
-    drivers: "Drivers",
+    drivers: "What helps",
     aftermath: "Aftermath",
     progress: "Progress",
     myCharts: "My charts",
@@ -87,15 +87,12 @@ export const studioInsights = {
     timing: "Timing",
     basedOn: "Based on",
     neverCause: "A link says two series move together. It is never a cause.",
-    showInChart: "Show in the chart",
     scatter: (first: string, second: string, timing: string, count: number) =>
       `${days(count)} of ${first} against ${second}, ${timing}`,
     laterAxis: (series: string, timing: string) => `${series}, ${timing}`,
-    firstFour: (selected: number) =>
-      `Weekday averages of the first 4 of the ${String(selected)} series switched on.`,
   },
   drivers: {
-    modes: "Drivers mode",
+    modes: "What helps mode",
     habits: "Habits",
     bestDays: "Best days",
     question: "What goes with a better or worse",
@@ -133,11 +130,15 @@ export const studioInsights = {
       `of ${String(total)} series are better than in your first ${String(windowDays)} days`,
     better: "Better",
     notBetter: "Not better",
-    tooFew: "Too few days",
+    notEnoughDays: (series: readonly string[]) =>
+      `Not enough days yet: ${series.join(", ")}`,
     curve: (series: string, first: string, last: string, verdict: string) =>
       `${series}: ${first} at first, ${last} now, ${verdict.toLowerCase()}`,
   },
   myCharts: {
     newChartHint: "a title, a type, one to four series",
+  },
+  notes: {
+    button: "How this is measured",
   },
 };

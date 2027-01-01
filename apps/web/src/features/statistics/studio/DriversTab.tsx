@@ -73,7 +73,7 @@ function Habits({ address, span }: DriversTabProps): ReactElement {
         </>
       }
       notes={(answer) => [
-        answer === undefined ? null : skippedText(answer, wording),
+        skippedText(answer, wording),
         statistics.drivers.note(STATISTICS_COMPARISON_MINIMUM_DAYS),
         statistics.readings.adjustedDifferenceNote,
         statistics.readings.adjustedIntervalNote,
@@ -117,7 +117,7 @@ function BestDays({ address, span }: DriversTabProps): ReactElement {
         </>
       }
       notes={(answer) => [
-        answer === undefined ? null : bestDaysCounts(answer, wording),
+        bestDaysCounts(answer, wording),
         statistics.bestDays.note,
         statistics.readings.adjustedDifferenceNote,
         statistics.readings.adjustedIntervalNote,

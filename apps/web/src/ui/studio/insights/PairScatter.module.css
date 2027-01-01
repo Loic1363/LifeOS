@@ -36,15 +36,36 @@
   opacity: var(--studio-factor-insights-point);
 }
 
+.trend {
+  fill: none;
+  stroke: var(--studio-color-text);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-width: var(--studio-size-insights-curve-stroke);
+  opacity: var(--studio-factor-insights-quiet);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .points {
     animation: appear var(--studio-motion-insights-points)
       var(--studio-ease-insights) backwards;
+  }
+
+  .trend {
+    animation: draw var(--studio-motion-insights-draw)
+      var(--studio-ease-insights) backwards;
+    animation-delay: var(--studio-motion-insights-draw-delay);
   }
 }
 
 @keyframes appear {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }

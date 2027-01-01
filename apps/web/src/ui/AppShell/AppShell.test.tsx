@@ -13,6 +13,7 @@ import {
 } from "../../../test/viewport";
 import { defaultScale } from "../../style";
 import { AppShell } from "./AppShell";
+import { useWholeMainArea } from "./whole-main-area";
 
 const { breakpointsPx } = defaultScale;
 
@@ -191,6 +192,32 @@ describe("AppShell width classes", () => {
 
     const bleeding = render(<AppShell sidebar={<nav />} bleed />);
     expect(bleeding.container.firstChild).toHaveAttribute("data-bleed", "true");
+  });
+
+  it("bleeds while a frame inside claims the whole main area", () => {
+    function ClaimingFrame(): ReactElement {
+      useWholeMainArea();
+      return <p>Claiming frame</p>;
+    }
+    function Page({ claims }: { claims: boolean }): ReactElement {
+      return (
+        <AppShell sidebar={<nav />}>{claims && <ClaimingFrame />}</AppShell>
+      );
+    }
+    const page = render(<Page claims />);
+    expect(page.container.firstChild).toHaveAttribute("data-bleed", "true");
+
+    page.rerender(<Page claims={false} />);
+    expect(page.container.firstChild).toHaveAttribute("data-bleed", "false");
+  });
+
+  it("lets a frame claim the main area outside any shell without effect", () => {
+    function ClaimingFrame(): ReactElement {
+      useWholeMainArea();
+      return <p>Alone</p>;
+    }
+    render(<ClaimingFrame />);
+    expect(screen.getByText("Alone")).toBeInTheDocument();
   });
 
   it("puts the content in one frame inside the content area", () => {

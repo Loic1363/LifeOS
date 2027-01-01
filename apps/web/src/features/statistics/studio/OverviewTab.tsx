@@ -1,40 +1,24 @@
 import type { StatisticsInsightsResponse } from "@lifeos/contracts";
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactElement,
-} from "react";
+import { useId, useMemo, useState, type ReactElement } from "react";
 import { useStatisticsInsights } from "../../../data";
 import {
   EmptySurface,
   LinkButton,
   LinkMatrix,
   useWording,
-  type BoardSpan,
   type StudioSpan,
 } from "../../../ui";
 import { LoadFailure } from "../../areas/LoadFailure";
-import { INSIGHTS_SERIES_PARAMETER } from "../insights-tabs";
 import {
   longerPeriodText,
   noDataMessage,
   noLinkMessage,
   shortPeriodNote,
 } from "../insights-view";
-import {
-  selectedSeriesOf,
-  selectionText,
-  type SeriesSelection,
-} from "../series-selection";
 import type { InsightsAddress } from "../styled-insights";
 import { chosenLinkOf, linkKeyOf, linkMatrixView } from "./link-matrix-view";
 import { PairDetail } from "./PairDetail";
 import { pairView } from "./pair-view";
-import { SeriesBoard } from "./SeriesBoard";
-import { opensAtSeries } from "./studio-insights-tabs";
 import styles from "./overview.module.css";
 
 export interface OverviewTabProps {
@@ -42,20 +26,14 @@ export interface OverviewTabProps {
   span: StudioSpan;
 }
 
-function boardSpanOf(span: StudioSpan): BoardSpan {
-  return span === "phone" || span === "single" ? "narrow" : "regular";
-}
-
 function Links({
   answer,
   span,
   onAsked,
-  onShowInChart,
 }: {
   answer: StatisticsInsightsResponse;
   span: StudioSpan;
   onAsked: InsightsAddress["onAsked"];
-  onShowInChart: (selected: SeriesSelection) => void;
 }): ReactElement {
   const wording = useWording();
   const words = wording.messages.studioInsights.overview;
@@ -120,13 +98,7 @@ function Links({
         )}
       </section>
       {link !== null && pair !== null && (
-        <PairDetail
-          pair={pair}
-          pairKey={linkKeyOf(link)}
-          onShowInChart={() => {
-            onShowInChart([link.first, link.second]);
-          }}
-        />
+        <PairDetail pair={pair} pairKey={linkKeyOf(link)} />
       )}
     </div>
   );
@@ -135,25 +107,7 @@ function Links({
 export function OverviewTab({ address, span }: OverviewTabProps): ReactElement {
   const wording = useWording();
   const query = useStatisticsInsights(address.asked, wording.language);
-  const board = useRef<HTMLElement>(null);
-  const brought = useRef(false);
   const answer = query.data;
-  const selected = selectedSeriesOf(address.read(INSIGHTS_SERIES_PARAMETER));
-  const select = (chosen: SeriesSelection): void => {
-    address.change(INSIGHTS_SERIES_PARAMETER, selectionText(chosen));
-  };
-
-  useEffect(() => {
-    if (
-      answer === undefined ||
-      brought.current ||
-      !opensAtSeries(address.page)
-    ) {
-      return;
-    }
-    brought.current = true;
-    board.current?.scrollIntoView({ block: "start" });
-  }, [answer, address.page]);
 
   if (answer?.readiness.state === "noData") {
     return (
@@ -180,25 +134,7 @@ export function OverviewTab({ address, span }: OverviewTabProps): ReactElement {
       {answer === undefined ? (
         !query.isError && <div className={styles["waiting"]} />
       ) : (
-        <>
-          <Links
-            answer={answer}
-            span={span}
-            onAsked={address.onAsked}
-            onShowInChart={(pair) => {
-              select(selectedSeriesOf(pair.join(",")));
-              board.current?.scrollIntoView({ block: "start" });
-            }}
-          />
-          <SeriesBoard
-            answer={answer}
-            asked={address.asked}
-            span={boardSpanOf(span)}
-            selected={selected}
-            onSelect={select}
-            boardRef={board}
-          />
-        </>
+        <Links answer={answer} span={span} onAsked={address.onAsked} />
       )}
     </div>
   );

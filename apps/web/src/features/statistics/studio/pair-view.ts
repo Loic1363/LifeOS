@@ -1,6 +1,7 @@
 import type {
   StatisticsLink,
   StatisticsLinkDelay,
+  StatisticsLinkDirection,
   StatisticsSeries,
 } from "@lifeos/contracts";
 import type { Wording } from "../../../style";
@@ -65,6 +66,75 @@ export function placedPoints(
   }));
 }
 
+export interface TrendEnd {
+  readonly across: number;
+  readonly up: number;
+}
+
+export interface TrendLine {
+  readonly from: TrendEnd;
+  readonly to: TrendEnd;
+}
+
+function meanOf(values: readonly number[]): number {
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function clampedEnd(
+  across: number,
+  intercept: number,
+  slope: number,
+  towards: number,
+): TrendEnd {
+  const up = intercept + slope * across;
+  if (up >= 0 && up <= 1) {
+    return { across, up };
+  }
+  const bound = up > 1 ? 1 : 0;
+  const reached = (bound - intercept) / slope;
+  const nearest = Math.min(across, towards);
+  const farthest = Math.max(across, towards);
+  return {
+    across: Math.min(Math.max(reached, nearest), farthest),
+    up: bound,
+  };
+}
+
+export function trendLineOf(
+  points: readonly PlacedPoint[],
+  direction: StatisticsLinkDirection,
+): TrendLine | null {
+  if (points.length < 2) {
+    return null;
+  }
+  const acrosses = points.map(({ across }) => across);
+  const meanAcross = meanOf(acrosses);
+  const meanUp = meanOf(points.map(({ up }) => up));
+  const spread = points.reduce(
+    (sum, { across }) => sum + (across - meanAcross) ** 2,
+    0,
+  );
+  if (spread === 0) {
+    return null;
+  }
+  const slope =
+    points.reduce(
+      (sum, { across, up }) => sum + (across - meanAcross) * (up - meanUp),
+      0,
+    ) / spread;
+  const agrees = direction === "together" ? slope > 0 : slope < 0;
+  if (!agrees) {
+    return null;
+  }
+  const intercept = meanUp - slope * meanAcross;
+  const first = Math.min(...acrosses);
+  const last = Math.max(...acrosses);
+  return {
+    from: clampedEnd(first, intercept, slope, last),
+    to: clampedEnd(last, intercept, slope, first),
+  };
+}
+
 export interface PairSide {
   readonly label: string;
   readonly color: string;
@@ -82,6 +152,7 @@ export interface PairView {
   readonly strengthLabel: string;
   readonly sentence: string;
   readonly points: readonly PlacedPoint[];
+  readonly trend: TrendLine | null;
   readonly scatterLabel: string;
   readonly acrossLabel: string;
   readonly upLabel: string;
@@ -101,6 +172,7 @@ export function pairView(
   ): Pick<StatisticsSeries, "values"> =>
     series.find((each) => each.key === key) ?? { values: [] };
   const paired = pairedValues(values(link.first), values(link.second), lag);
+  const points = placedPoints(paired);
   const first = seriesLabel(link.first, wording);
   const second = seriesLabel(link.second, wording);
   const strengthLabel = strengthWord(link.strength, wording);
@@ -113,7 +185,8 @@ export function pairView(
       link.direction === "together"
         ? words.overview.together(timing)
         : words.overview.opposite(timing),
-    points: placedPoints(paired),
+    points,
+    trend: trendLineOf(points, link.direction),
     scatterLabel: words.overview.scatter(first, second, timing, paired.length),
     acrossLabel: first,
     upLabel: lag === 0 ? second : words.overview.laterAxis(second, timing),

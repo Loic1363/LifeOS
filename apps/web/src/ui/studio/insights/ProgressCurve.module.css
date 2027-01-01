@@ -2,8 +2,6 @@
   --tone: var(--studio-color-secondary);
   --order: 0;
   --ratio: 1;
-  --edge-x: 0;
-  --edge-y: 0;
   --mark: var(--studio-color-column);
 
   display: flex;
@@ -22,7 +20,7 @@
 .plot {
   position: relative;
   display: block;
-  margin: var(--space-4) 0;
+  margin-top: var(--space-2);
   aspect-ratio: var(--ratio);
 }
 
@@ -33,73 +31,40 @@
   overflow: visible;
 }
 
+.band {
+  fill: var(--studio-color-insights-cell);
+}
+
 .curve {
   fill: none;
   stroke: var(--mark);
   stroke-dasharray: 1;
   stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--studio-size-insights-progress-line);
+}
+
+.level {
+  stroke: var(--studio-color-text);
+  stroke-linecap: round;
   stroke-width: var(--studio-size-insights-curve-stroke);
 }
 
-.start {
-  fill: var(--studio-color-column);
-}
-
-.end {
-  fill: var(--mark);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.first,
-.last {
-  position: absolute;
+.values {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: calc(var(--space-2) * -1);
   font: var(--studio-text-label-strong);
   white-space: nowrap;
 }
 
 .first {
-  left: calc(var(--edge-x) * 100%);
   color: var(--studio-color-secondary);
-  translate: -50% 0;
 }
 
 .last {
-  right: calc(var(--edge-x) * 100%);
   color: var(--studio-color-text);
-  translate: 50% 0;
-}
-
-.tile[data-rises="true"] .first,
-.tile[data-rises="false"] .last {
-  top: calc((1 - var(--edge-y)) * 100%);
-}
-
-.tile[data-rises="true"] .first {
-  translate: -50% var(--space-3);
-}
-
-.tile[data-rises="false"] .last {
-  translate: 50% var(--space-3);
-}
-
-.tile[data-rises="false"] .first,
-.tile[data-rises="true"] .last {
-  bottom: calc((1 - var(--edge-y)) * 100%);
-}
-
-.tile[data-rises="false"] .first {
-  translate: -50% calc(var(--space-3) * -1);
-}
-
-.tile[data-rises="true"] .last {
-  translate: 50% calc(var(--space-3) * -1);
-}
-
-.tile[data-rises="unknown"] .first,
-.tile[data-rises="unknown"] .last {
-  top: 50%;
-  translate: 0 -50%;
 }
 
 .verdict {
@@ -128,15 +93,6 @@
         var(--studio-motion-insights-pop-step)
     );
   }
-
-  .end {
-    animation: pop var(--studio-motion-insights-pop) var(--studio-ease-insights)
-      backwards;
-    animation-delay: calc(
-      var(--studio-motion-insights-draw) + var(--order) *
-        var(--studio-motion-insights-pop-step)
-    );
-  }
 }
 
 @keyframes rise {
@@ -149,12 +105,5 @@
 @keyframes draw {
   from {
     stroke-dashoffset: 1;
-  }
-}
-
-@keyframes pop {
-  from {
-    opacity: 0;
-    scale: 0;
   }
 }

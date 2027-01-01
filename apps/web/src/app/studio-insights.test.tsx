@@ -1,5 +1,10 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  STATISTICS_COMPARISON_MINIMUM_DAYS,
+  STATISTICS_PROGRESS_MINIMUM_DAYS,
+  STATISTICS_PROGRESS_WINDOW_DAYS,
+} from "@lifeos/contracts";
 import { FakeApi } from "../../test/fake-api";
 import {
   aftermathAnswer,
@@ -15,6 +20,7 @@ import {
   outcomesOf,
   triggerOf,
 } from "../features/statistics/reading-choices";
+import { wordingOf } from "../style";
 
 const PATH = "/statistics/insights";
 
@@ -40,7 +46,7 @@ async function tabsRead(): Promise<readonly string[]> {
     expect(tab("My charts")).toHaveTextContent("chart");
     expect(tab("Progress")).toHaveTextContent("better");
     expect(tab("Aftermath")).toHaveTextContent("recover");
-    expect(tab("Drivers")).toHaveTextContent("after");
+    expect(tab("What helps")).toHaveTextContent("after");
     expect(tab("Overview")).toHaveTextContent("links found");
   });
   return screen.getAllByRole("tab").map(shownText);
@@ -74,7 +80,7 @@ describe("Insights in Studio", () => {
 
     expect(await tabsRead()).toEqual([
       "Overview 2 links found",
-      "Drivers −9 after 3+ drinks",
+      "What helps −9 after 3+ drinks",
       "Aftermath 1 day to recover",
       "Progress 1 of 21 better",
       "My charts 0 charts",
@@ -90,7 +96,11 @@ describe("Insights in Studio", () => {
     });
     expect(
       screen.getAllByRole("tab").map((each) => shownText(each).split(" ")[0]),
-    ).toEqual(["Vue", "Facteurs", "Après-coup", "Progrès", "Mes"]);
+    ).toEqual(["Vue", "Ce", "Après-coup", "Progrès", "Mes"]);
+    expect(tab("Ce qui aide")).toHaveAttribute(
+      "href",
+      "/statistics/insights/drivers",
+    );
     expect(tab("Mes graphiques")).toHaveAccessibleName(/^Mes graphiques/);
     expect(within(tab("Mes graphiques")).getByText("Graphes")).toHaveAttribute(
       "aria-hidden",
@@ -100,8 +110,8 @@ describe("Insights in Studio", () => {
 
   it.each([
     ["all-series", "Overview"],
-    ["best-days", "Drivers"],
-    ["drivers", "Drivers"],
+    ["best-days", "What helps"],
+    ["drivers", "What helps"],
     ["aftermath", "Aftermath"],
     ["progress", "Progress"],
     ["my-charts", "My charts"],
@@ -116,8 +126,11 @@ describe("Insights in Studio", () => {
     const router = renderStyled(api, `${PATH}?days=90`, { styleId: "studio" });
     await tabsRead();
 
-    expect(tab("Drivers")).toHaveAttribute("href", `${PATH}/drivers?days=90`);
-    fireEvent.click(tab("Drivers"));
+    expect(tab("What helps")).toHaveAttribute(
+      "href",
+      `${PATH}/drivers?days=90`,
+    );
+    fireEvent.click(tab("What helps"));
 
     expect(router.state.location.pathname).toBe(`${PATH}/drivers`);
     expect(router.state.location.search).toBe("?days=90");
@@ -161,6 +174,39 @@ describe("Insights in Studio", () => {
         .map(({ query }) => new URLSearchParams(query).get("measure")),
     ).toContain("sleepScore");
   });
+
+  it("fills the whole main area in Studio, as the area pages do, and nowhere else", async () => {
+    const bleeding = (): string | null =>
+      screen
+        .getByRole("main")
+        .closest("[data-bleed]")
+        ?.getAttribute("data-bleed") ?? null;
+
+    const studio = renderStyled(api, PATH, { styleId: "studio" });
+    await tabsRead();
+    expect(bleeding()).toBe("true");
+
+    await studio.navigate("/areas/body");
+    expect(await screen.findByRole("tablist")).toBeInTheDocument();
+    expect(bleeding()).toBe("true");
+
+    await studio.navigate("/");
+    await vi.waitFor(() => {
+      expect(bleeding()).toBe("false");
+    });
+  });
+
+  it("keeps Insights inside its frame in the other styles", async () => {
+    renderStyled(api, PATH, { styleId: "atlas" });
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Insights" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("main").closest("[data-bleed]")).toHaveAttribute(
+      "data-bleed",
+      "false",
+    );
+  });
 });
 
 describe("the Overview of Insights in Studio", () => {
@@ -195,7 +241,6 @@ describe("the Overview of Insights in Studio", () => {
     });
     expect(scatter.querySelectorAll("circle")).toHaveLength(89);
     expect(scatter.querySelectorAll("line")).toHaveLength(2);
-    expect(scatter.querySelector("path")).toBeNull();
     expect(
       within(pair)
         .getAllByRole("definition")
@@ -230,71 +275,92 @@ describe("the Overview of Insights in Studio", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("shows the chosen pair in the series chart", async () => {
-    const router = renderStyled(api, PATH, { styleId: "studio" });
-    const pair = await screen.findByRole("region", { name: "Selected pair" });
-    fireEvent.click(
-      within(pair).getByRole("button", { name: "Show in the chart" }),
-    );
+  it("ends with the matrix and the pair detail", async () => {
+    renderStyled(api, PATH, { styleId: "studio" });
+    await screen.findByRole("region", { name: "Selected pair" });
+    const panel = screen.getByRole("tabpanel");
 
-    expect(router.state.location.search).toBe(
-      "?series=sleepScore%2CalcoholicDrinks",
-    );
-    const legend = screen.getByRole("group", { name: "Series of the chart" });
     expect(
-      within(legend)
-        .getAllByRole("button", { pressed: true })
-        .map((each) => each.textContent),
-    ).toEqual(["Sleep score", "Alcoholic drinks"]);
+      within(panel)
+        .getAllByRole("region")
+        .map((region) => region.getAttribute("aria-label") ?? region.id),
+    ).toHaveLength(2);
+    expect(
+      within(panel).getByRole("region", { name: "What goes together" }),
+    ).toBeInTheDocument();
+    for (const gone of [
+      "All series together",
+      "Weekday averages",
+      "Today",
+      "This week",
+    ]) {
+      expect(within(panel).queryByRole("region", { name: gone })).toBeNull();
+    }
+    expect(
+      within(panel).queryByRole("button", { name: "Show in the chart" }),
+    ).toBeNull();
+    expect(
+      within(panel).queryByRole("group", { name: "Series of the chart" }),
+    ).toBeNull();
   });
 
-  it("still reads the series of an old Overview address", async () => {
-    renderStyled(api, `${PATH}?series=alcoholicDrinks,coffee`, {
+  it("opens the old All series address at the top of Overview", async () => {
+    const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+    const router = renderStyled(api, `${PATH}/all-series`, {
       styleId: "studio",
     });
-    const legend = await screen.findByRole("group", {
-      name: "Series of the chart",
-    });
 
     expect(
-      within(legend)
-        .getAllByRole("button", { pressed: true })
-        .map((each) => each.textContent),
-    ).toEqual(["Alcoholic drinks", "Coffee"]);
-  });
-
-  it("opens the old All series address on the series chart", async () => {
-    const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
-    renderStyled(api, `${PATH}/all-series`, { styleId: "studio" });
-
-    const board = await screen.findByRole("region", {
-      name: "All series together",
-    });
-    await vi.waitFor(() => {
-      expect(scrolled.mock.contexts).toContain(board);
-    });
-    expect(tab("Overview")).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("gives the weekday averages of the first four series switched on, and says so", async () => {
-    renderStyled(
-      api,
-      `${PATH}?series=sleepScore,sleepDuration,alcoholicDrinks,coffee,water`,
-      { styleId: "studio" },
-    );
-    const weekdays = await screen.findByRole("region", {
-      name: "Weekday averages",
-    });
-
-    expect(
-      within(weekdays).getByText(
-        "Weekday averages of the first 4 of the 5 series switched on.",
-      ),
+      await screen.findByRole("region", { name: "Selected pair" }),
     ).toBeInTheDocument();
-    expect(within(weekdays).getAllByRole("heading", { level: 3 })).toHaveLength(
-      4,
-    );
+    expect(tab("Overview")).toHaveAttribute("aria-selected", "true");
+    expect(router.state.location.pathname).toBe(`${PATH}/all-series`);
+    expect(scrolled).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["falls with the drinks", -3, true],
+    ["rises with the drinks", 3, false],
+  ])(
+    "draws the trend line of a pair opposite only when the sleep score %s: %s, drawn %s",
+    async (_, step, drawn) => {
+      api.statistics = (asked) => {
+        const answer = linkedStatistics(asked);
+        const drinks =
+          answer.series.find(({ key }) => key === "alcoholicDrinks")?.values ??
+          [];
+        return {
+          ...answer,
+          series: answer.series.map((series) =>
+            series.key === "sleepScore"
+              ? {
+                  ...series,
+                  values: series.values.map(
+                    (_value, day) => 70 + step * (drinks[day - 1] ?? 1),
+                  ),
+                }
+              : series,
+          ),
+        };
+      };
+      renderStyled(api, PATH, { styleId: "studio" });
+      const pair = await screen.findByRole("region", { name: "Selected pair" });
+      const trend = within(pair)
+        .getByRole("img", { name: /of Alcoholic drinks against Sleep score/ })
+        .querySelector('[data-part="scatter-trend"]');
+
+      if (!drawn) {
+        expect(trend).toBeNull();
+        return;
+      }
+      const [, fromY, , toY] = (trend?.getAttribute("d") ?? "")
+        .split(" ")
+        .filter((part) => part !== "M" && part !== "L")
+        .map(Number);
+      expect(trend).toHaveAttribute("pathLength", "1");
+      expect(toY).toBeGreaterThan(fromY ?? Number.POSITIVE_INFINITY);
+    },
+  );
 
   it("says how many paired days are still needed when there is no link", async () => {
     api.statistics = (asked) => ({
@@ -317,7 +383,7 @@ describe("the Overview of Insights in Studio", () => {
 });
 
 describe("the reading tabs of Insights in Studio", () => {
-  it("draws one row per habit in Drivers, with its difference and its days", async () => {
+  it("draws one row per habit in What helps, with its difference and its days", async () => {
     renderStyled(api, `${PATH}/drivers`, { styleId: "studio" });
     const rows = await screen.findByRole("list", { name: "Habits compared" });
 
@@ -341,10 +407,10 @@ describe("the reading tabs of Insights in Studio", () => {
     ).toBeInTheDocument();
   });
 
-  it("switches Drivers to its Best days mode at the address of Best days", async () => {
+  it("switches What helps to its Best days mode at the address of Best days", async () => {
     const router = renderStyled(api, `${PATH}/drivers`, { styleId: "studio" });
     const modes = await screen.findByRole("radiogroup", {
-      name: "Drivers mode",
+      name: "What helps mode",
     });
     fireEvent.click(within(modes).getByRole("radio", { name: "Best days" }));
 
@@ -355,7 +421,7 @@ describe("the reading tabs of Insights in Studio", () => {
     expect(within(rows).getAllByRole("listitem")[0]).toHaveAccessibleName(
       "Stress: 28.4 on the best days, 37.6 on the worst days, −9 points",
     );
-    expect(tab("Drivers")).toHaveAttribute("aria-selected", "true");
+    expect(tab("What helps")).toHaveAttribute("aria-selected", "true");
   });
 
   it("picks the habit of Aftermath among pills and draws four bars per outcome", async () => {
@@ -384,7 +450,7 @@ describe("the reading tabs of Insights in Studio", () => {
     expect(router.state.location.search).toBe("?trigger=run");
   });
 
-  it("counts the better series in Progress and draws one tile per series", async () => {
+  it("counts the better series in Progress and draws a tile only for the series with a verdict", async () => {
     renderStyled(api, `${PATH}/progress`, { styleId: "studio" });
     const tiles = await screen.findByRole("list", {
       name: "First days against last days",
@@ -393,13 +459,28 @@ describe("the reading tabs of Insights in Studio", () => {
     expect(
       screen.getByText("of 21 series are better than in your first 14 days"),
     ).toBeInTheDocument();
-    expect(within(tiles).getAllByRole("listitem")).toHaveLength(22);
+    expect(within(tiles).getAllByRole("listitem")).toHaveLength(21);
     expect(
-      within(tiles).getByRole("listitem", { name: /^Stress:/ }),
-    ).toHaveAttribute("data-better", "true");
+      within(tiles).queryByRole("listitem", { name: /^Weight:/ }),
+    ).toBeNull();
+    expect(screen.getByText("Not enough days yet: Weight")).toBeInTheDocument();
+    expect(within(tiles).queryByText("Too few days")).toBeNull();
+    const stress = within(tiles).getByRole("listitem", { name: /^Stress:/ });
+    expect(stress).toHaveAttribute("data-better", "true");
+    expect(stress.querySelectorAll('[data-part="progress-band"]')).toHaveLength(
+      2,
+    );
+    expect(
+      stress.querySelectorAll('[data-part="progress-level"]'),
+    ).toHaveLength(2);
     for (const curve of tiles.querySelectorAll("path")) {
       expect(curve).toHaveAttribute("pathLength", "1");
     }
+    expect(
+      api
+        .requestsTo("GET", "/api/statistics/insights")
+        .some(({ query }) => !new URLSearchParams(query).has("days")),
+    ).toBe(true);
   });
 
   it("shows My charts as tiles with their controls and a New chart tile", async () => {
@@ -418,5 +499,101 @@ describe("the reading tabs of Insights in Studio", () => {
     expect(tab("My charts")).toHaveTextContent("1 chart");
     fireEvent.click(within(tiles).getByRole("button", { name: /New chart/ }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+});
+
+describe("the notes of the reading tabs of Insights in Studio", () => {
+  const statistics = wordingOf("en").messages.statistics;
+
+  it.each([
+    [
+      "drivers",
+      [
+        statistics.drivers.note(STATISTICS_COMPARISON_MINIMUM_DAYS),
+        statistics.readings.adjustedDifferenceNote,
+        statistics.readings.adjustedIntervalNote,
+      ],
+    ],
+    [
+      "best-days",
+      [
+        statistics.bestDays.note,
+        statistics.readings.adjustedDifferenceNote,
+        statistics.readings.adjustedIntervalNote,
+      ],
+    ],
+    [
+      "aftermath",
+      [
+        statistics.aftermath.triggerDays(12),
+        statistics.aftermath.note,
+        statistics.readings.adjustedDifferenceNote,
+        statistics.readings.adjustedIntervalNote,
+      ],
+    ],
+    [
+      "progress",
+      [
+        statistics.progress.note(
+          STATISTICS_PROGRESS_WINDOW_DAYS,
+          STATISTICS_PROGRESS_MINIMUM_DAYS,
+        ),
+        statistics.readings.intervalNote,
+      ],
+    ],
+  ])(
+    "keeps the notes of %s behind the information button only",
+    async (path, lines) => {
+      renderStyled(api, `${PATH}/${path}`, { styleId: "studio" });
+      const button = await screen.findByRole("button", {
+        name: "How this is measured",
+      });
+      const panel = screen.getByRole("tabpanel");
+
+      for (const line of lines) {
+        expect(within(panel).queryByText(line)).toBeNull();
+      }
+      fireEvent.click(button);
+      const notes = screen.getByRole("dialog", {
+        name: "How this is measured",
+      });
+      for (const line of lines) {
+        expect(within(notes).getByText(line)).toBeInTheDocument();
+      }
+      fireEvent.keyDown(notes, { key: "Escape" });
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(button).toHaveFocus();
+    },
+  );
+
+  it("puts the button right after the headline sentence", async () => {
+    renderStyled(api, `${PATH}/aftermath`, { styleId: "studio" });
+    const button = await screen.findByRole("button", {
+      name: "How this is measured",
+    });
+
+    expect(
+      button.closest("div")?.querySelector('[role="status"]'),
+    ).toHaveTextContent(/\S/);
+
+    cleanup();
+    renderStyled(api, `${PATH}/progress`, { styleId: "studio" });
+    const progressButton = await screen.findByRole("button", {
+      name: "How this is measured",
+    });
+    expect(progressButton.closest("div")).toHaveTextContent(
+      "of 21 series are better than in your first 14 days",
+    );
+  });
+
+  it("names the button in French", async () => {
+    renderStyled(api, `${PATH}/aftermath`, {
+      styleId: "studio",
+      language: "fr",
+    });
+
+    expect(
+      await screen.findByRole("button", { name: "Comment c’est mesuré" }),
+    ).toBeInTheDocument();
   });
 });
